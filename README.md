@@ -22,10 +22,11 @@ Jeu de dieu en 3D sur une petite planète, au style BD franco-belge. Vous êtes 
 
 ## Contenu
 
-- Tutoriel, campagne de chapitres racontés et bac à sable.
+- Tutoriel, campagne de 15 chapitres racontés (dont *Le Barrage*, *Les Corbeaux* et *Roméo et Juliette*) et bac à sable.
 - Écologie : herbe, forêts, pluie, feu, saisons, biomes polaires et désertiques, jauges de la Nature et catastrophes.
 - Faune : loups (apprivoisables), corbeaux, castors et leur barrage, lapins, trois petits cochons.
 - Amours : bénir des amoureux fait naître un agneau ; les punir rend leur amour interdit… jusqu'à la fugue.
+- Générations : chaque mouton porte des traits hérités (nageur, vif, costaud, laineux, pieux, sobre… ou gourmand, frileux, fragile). Un agneau béni hérite des bons traits de ses parents : vous façonnez la lignée.
 
 Le jeu tient dans un seul fichier, `index.html`. Les sauvegardes sont stockées dans le navigateur (localStorage).
 

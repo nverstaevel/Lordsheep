@@ -595,6 +595,21 @@ body.colmin #cols .col.calm{display:none}
 #jrnList button:not(:disabled):hover{background:var(--cap)}
 body.tuto .news{display:none}
 @media(max-width:860px){#ticker{top:auto;bottom:calc(var(--dock,118px) + 200px)}#jrn{left:8px;right:8px;width:auto}}
+
+/* v30 : générations, cartes mobiles */
+.chip.trait{background:#eef8e6}.chip.trait.bad{background:#fde3dc}
+.sub.gen{margin:2px 0}
+.col .lin{font-size:13px;font-weight:700;color:var(--mute)}.col .lin span{margin-left:4px;color:var(--ink)}.col .lin .bad{opacity:.75}
+@media(max-width:860px){
+  body.colmin #cols .col{flex:0 0 auto;max-width:78vw;padding:4px 8px}
+  body.colmin #cols .col .kp{display:none}
+  body.colmin #cols .col .nm{font-size:15px}
+  body.colmin #cols .col .todo{flex-direction:row!important;align-items:center!important;padding:2px 6px}
+  body.colmin #cols .col .todo .th{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+  body.colmin #cols .col .todo .th svg{width:16px;height:16px}
+  body.colmin #side{max-height:none}
+}
+#side.sel #cols{display:none}
 </style>
 </head>
 <body>
@@ -680,7 +695,8 @@ body.tuto .news{display:none}
     <p><b>Appâts</b> : bénir un arbre le fait <b>fructifier</b> pendant 45 s ; les corbeaux affamés viennent s'y gaver au lieu de piller, et les castors n'y touchent pas. Bénir un pré le fait fleurir et <b>attire les lapins</b> loin des champs.</p>
     <p>Les <b>corbeaux</b> nichent dans les arbres et pillent les champs semés et le blé sauvage. <b>Bénis</b>, ils sont rassasiés une minute et <b>sèment</b> herbe et arbrisseaux ; <b>punis</b>, ils meurent ou fuient longtemps. Sans champ, ils picorent le <b>foin</b> en trop de la bergerie (au-delà de 12 bottes). Les sentinelles, les chiens et les moutons qui les chassent finissent par inventer l'<b>Épouvantail</b>. Les <b>castors</b> rongent les arbres près de leur hutte pour bâtir un <b>barrage</b> : une fois fini, un <b>étang</b> garde les prés verts et éteint les feux, et les moutons qui le fréquentent découvrent l'<b>Irrigation</b>. <b>Bénir</b> les castors les fait bâtir deux fois plus vite (et abattre deux fois plus d'arbres) ; <b>punir le barrage</b> le brise : du bois flotté pour le village voisin, mais l'étang disparaît et les castors recommencent.</p>
     <h3>Amours et naissances</h3>
-    <p>Deux moutons (ou deux loups) tombent parfois amoureux : des <b>cœurs</b> flottent au-dessus d'eux, et ils font des petits en priorité. <b>Bénir</b> les amoureux fait naître un agneau sur-le-champ (parfois des jumeaux) ; bénir deux loups amoureux donne un louveteau déjà un peu apprivoisé. <b>Punir</b> les amoureux rend leur amour <b>interdit</b> : plus de petits, et ils se retrouvent en cachette au lieu de travailler. Punis une seconde fois, tels <b>Roméo et Juliette</b>, ils s'enfuient ensemble et disparaissent… sauf si une bénédiction les rattrape à temps. Deux moutons de villages rivaux peuvent aussi s'aimer : seule une bénédiction les unit. Si l'un meurt, l'autre porte le deuil.</p>
+    <p>Deux moutons (ou deux loups) tombent parfois amoureux : des <b>cœurs</b> flottent au-dessus d'eux, et ils font des petits en priorité. <b>Bénir</b> les amoureux fait naître un agneau sur-le-champ (parfois des jumeaux) ; bénir deux loups amoureux donne un louveteau déjà un peu apprivoisé. <b>Punir</b> les amoureux rend leur amour <b>interdit</b> : plus de petits, et ils se retrouvent en cachette au lieu de travailler. Punis une seconde fois, tels <b>Roméo et Juliette</b>, ils s'enfuient ensemble et disparaissent… sauf si une bénédiction les rattrape à temps. Deux moutons de villages rivaux peuvent aussi s'aimer : seule une bénédiction les unit. Si l'un meurt, l'autre porte le deuil. Pour interdire l'amour de deux loups, frappez <b>à côté</b> d'eux : sur eux, la foudre tue.</p>
+    <p><b>Générations.</b> Chaque mouton peut porter jusqu'à trois traits hérités : 🌊 Nageur, 💨 Vif, 💪 Costaud, 🧶 Laineux, 🙏 Pieux, 🌾 Sobre… ou 🍽️ Gourmand, 🥶 Frileux, 🩹 Fragile. Une naissance ordinaire transmet les traits au hasard ; un agneau <b>béni</b> hérite de tous les bons traits de ses parents et presque jamais des mauvais. Bénissez les bons couples, interdisez les autres : vous façonnez la lignée. Survolez un couple avec Bénir pour voir ce qu'il transmettrait.</p>
     <p><b>Observer</b> marche aussi sur les cochons, corbeaux, castors et lapins : leur fiche dit ce qu'ils font, ce qu'ils veulent et comment les influencer.</p>
     <h3>La balance de la Nature</h3>
     <p>En haut de l'écran, cinq jauges : <b>Feu</b>, <b>Eau</b>, <b>Vie</b>, <b>Colère</b>, <b>Sol</b>. Chaque geste qui force la nature les fait monter ; elles redescendent seules si on laisse le système respirer. À 60 %, un <b>présage</b> prévient. À 100 % (bac à sable), la nature se venge : <b>grand incendie</b> suivi de sécheresse, <b>déluge</b>, <b>pullulation</b> de lapins, <b>schisme</b> du troupeau, <b>désert</b>. Un incendie ou une crue peuvent <b>raser un village</b> : bâtiments et réserves perdus, mais les savoirs restent. Bénir au bon endroit (le village en feu, la crue, le désert) limite les dégâts.</p>
@@ -752,6 +768,9 @@ body.tuto .news{display:none}
       <button class="mbtn ch" data-m="chien" disabled><i class="num">10</i><b>Le Bon Chien</b><small data-s="Apprivoiser un loup · 8 min">Apprivoiser un loup · 8 min</small><span class="stars" data-st="chien"></span></button>
       <button class="mbtn ch" data-m="deluge" disabled><i class="num">11</i><b>Le Déluge</b><small data-s="Survivre à la crue · 4 min">Survivre à la crue · 4 min</small><span class="stars" data-st="deluge"></span></button>
       <button class="mbtn ch" data-m="doctrine" disabled><i class="num">12</i><b>La Doctrine</b><small data-s="Choisir une voie sans dérégler la planète · 10 min">Choisir une voie sans dérégler la planète · 10 min</small><span class="stars" data-st="doctrine"></span></button>
+      <button class="mbtn ch" data-m="barrage" disabled><i class="num">13</i><b>Le Barrage</b><small data-s="Aider les castors sans perdre la forêt · 7 min">Aider les castors sans perdre la forêt · 7 min</small><span class="stars" data-st="barrage"></span></button>
+      <button class="mbtn ch" data-m="corbeaux" disabled><i class="num">14</i><b>Les Corbeaux</b><small data-s="Sauver la récolte sans faire la guerre · 8 min">Sauver la récolte sans faire la guerre · 8 min</small><span class="stars" data-st="corbeaux"></span></button>
+      <button class="mbtn ch" data-m="amants" disabled><i class="num">15</i><b>Roméo et Juliette</b><small data-s="Unir les amants et choisir la lignée · 8 min">Unir les amants et choisir la lignée · 8 min</small><span class="stars" data-st="amants"></span></button>
       <button class="mbtn ch bonus" data-m="rites" disabled><i class="num">★</i><b>Les Faux Rites</b><small data-s="Bonus : déraciner deux superstitions · 8 min">Bonus : déraciner deux superstitions · 8 min</small><span class="stars" data-st="rites"></span></button>
     </div>
     <details class="howto"><summary>Comment jouer ?</summary>
@@ -1355,7 +1374,7 @@ function avail(c, a) {
 function trimMem(e) { e.mem = e.mem.filter(m => T - m.t < 12); if (e.mem.length > 20) e.mem = e.mem.slice(-20); }
 function remember(e, s, a, w, extra) { e.mem.push(Object.assign({ s, a, w, t: T }, extra)); trimMem(e); }
 function signal(e, r, divine) {
-  if (e.prophet) r *= 1.5;
+  if (e.prophet) r *= 1.5; if (e.tr && e.tr.includes('pieux')) r *= 1.3;
   let bi = -1, bk = 0; const cc = !e.wolf && cols[e.col], acc = cc ? (divine ? cc.div : cc.nat) : null, accN = cc ? (divine ? cc.divN : cc.natN) : null;
   for (const m of e.mem) { const age = T - m.t; if (age > 12) continue; const i = m.s * e.na + m.a, k = LR * r * m.w * Math.exp(-age / 4); e.Q[i] = clamp(e.Q[i] + k, -2.5, 2.5); if (acc) { if (k > 0) acc[i] += k; else accN[i] -= k; } if (Math.abs(k) > Math.abs(bk)) { bk = k; bi = i; } }
   if (bi >= 0 && Math.abs(bk) > .05) e.chg = { i: bi, d: bk, t: T };
@@ -1372,10 +1391,36 @@ const skillUp = (s, a) => { s.sk[a] = Math.min(3, s.sk[a] + (cols[s.col].tech.ha
 const roleOf = s => { let b = 7; for (let a = 8; a < NA; a++) if (s.sk[a] > s.sk[b]) b = a; return s.sk[b] >= 1 ? ROLE[b] : null; };
 
 /* ---------- Moutons ---------- */
+/* Générations : traits héréditaires. Une naissance bénie transmet les bons traits, presque jamais les mauvais. */
+const TRAITS = {
+  nageur: { i: '🌊', n: 'Nageur', good: 1, d: 'se fatigue trois fois moins dans l’eau' },
+  vif: { i: '💨', n: 'Vif', good: 1, d: 'court 15 % plus vite (fuit mieux les loups)' },
+  costaud: { i: '💪', n: 'Costaud', good: 1, d: 'un point de santé de plus' },
+  laineux: { i: '🧶', n: 'Laineux', good: 1, d: 'double laine à la tonte' },
+  pieux: { i: '🙏', n: 'Pieux', good: 1, d: 'apprend 30 % plus vite de vos signes' },
+  sobre: { i: '🌾', n: 'Sobre', good: 1, d: 'a faim 20 % moins vite' },
+  gourmand: { i: '🍽️', n: 'Gourmand', good: 0, d: 'a faim 25 % plus vite' },
+  frileux: { i: '🥶', n: 'Frileux', good: 0, d: 'a très faim l’hiver' },
+  fragile: { i: '🩹', n: 'Fragile', good: 0, d: 'vit 20 % moins longtemps' }
+};
+const TRAITK = Object.keys(TRAITS), TGOOD = TRAITK.filter(k => TRAITS[k].good), TBAD = TRAITK.filter(k => !TRAITS[k].good);
+const hasT = (s, k) => !!(s.tr && s.tr.includes(k));
+const hungerK = s => !s.tr || !s.tr.length ? 1 : (hasT(s, 'sobre') ? .8 : 1) * (hasT(s, 'gourmand') ? 1.25 : 1) * (hasT(s, 'frileux') && ECO.si === 3 ? 1.5 : 1);
+const trIcons = s => s.tr && s.tr.length ? s.tr.map(k => TRAITS[k].i).join('') : '';
+function setTraits(s, tr) { s.tr = tr.slice(0, 3); if (hasT(s, 'fragile')) s.life *= .8; if (hasT(s, 'costaud')) s.hp += 1; }
+function inherit(a, b, blessed) {
+  const pool = [...new Set([...(a.tr || []), ...(b.tr || [])])], out = [];
+  for (const k of pool) { const both = hasT(a, k) && hasT(b, k), good = TRAITS[k].good;
+    const pr = blessed ? (good ? 1 : .15) : (both ? .75 : .45); if (Math.random() < pr) out.push(k); }
+  if (Math.random() < (blessed ? .22 : .08)) { const k = pick((blessed ? TGOOD : TRAITK).filter(k => !out.includes(k))); if (k) out.push(k); }
+  out.sort((x, y) => TRAITS[y].good - TRAITS[x].good); return out.slice(0, 3);
+}
+const trChips = s => s.tr && s.tr.length ? `<span class="chips">${s.tr.map(k => `<span class="chip trait${TRAITS[k].good ? '' : ' bad'}" title="${esc(TRAITS[k].n + ' : ' + TRAITS[k].d)}">${TRAITS[k].i} ${TRAITS[k].n}</span>`).join('')}</span>` : '';
 function makeSheep(col, p, Q, age = 0) {
   const s = { id: ++sid, na: NA, name: newName(NAMES), col, p: p.clone(), head: randTangent(p), hunger: rnd(0, .4), hp: 2, stam: 100, age, life: rnd(360, 480), cd: rnd(10, 30), grow: age > 30 ? 1 : .45,
     Q: new Float32Array(8 * NA), sk: new Float32Array(NA), mem: [], act: 0, st: 0, actT: 0, obsT: rnd(0, 1), memT: 3, glow: 0, alive: true, eaten: 0, carry: 0, cargo: null, work: 0, workT: 0 };
   if (Q) s.Q.set(Q.length === s.Q.length ? Q : s.Q); else for (let i = 0; i < s.Q.length; i++) s.Q[i] = rnd(-.1, .1);
+  s.gen = 1; s.tr = []; if (Math.random() < .4) setTraits(s, [pick(Math.random() < .7 ? TGOOD : TBAD)]);
   sheep.push(s); choose(s); return s;
 }
 function hayPull(s, c, st) {
@@ -1403,13 +1448,16 @@ function kill(s, cause) {
   log(`${s.name} meurt : ${CAUSE[cause]}`, cols[s.col]); if (cause === 'noyade') ono('GLOUB…', s.p, '#9adfff');
   if (selected === s) { selected = null; follow = false; }
 }
-function birth(a, b, c) {
+function birth(a, b, c, blessed) {
   const Q = new Float32Array(8 * NA); for (let i = 0; i < Q.length; i++) Q[i] = (a.Q[i] + b.Q[i]) / 2 + rnd(-.08, .08);
   for (const i of c.rites.keys()) Q[i] = Math.max(Q[i], .6);
   const l = makeSheep(a.col, offsetDir(a.p, .01, rnd(0, TAU), new V3()), Q); l.grow = .4; l.hunger = .2; l.cd = 40;
+  l.tr = []; l.hp = 2; l.life = rnd(360, 480); setTraits(l, inherit(a, b, blessed)); l.gen = Math.max(a.gen || 1, b.gen || 1) + 1; l.par = [a.name, b.name]; if (blessed) l.blessed = 1;
+  c.genMax = Math.max(c.genMax || 1, l.gen); stats.genMax = Math.max(stats.genMax || 1, l.gen); if (blessed) stats.blessBirth = (stats.blessBirth || 0) + 1;
+  if (l.tr.length) setTimeout(() => onoLite(trIcons(l), l.p, '#ffffff', 3), 500);
   a.cd = b.cd = 45;
   for (const o of sheep) if (o.alive && o !== l && o.col === a.col && o.p.dot(c.p) > Math.cos(HOMER * 1.6)) { remember(o, stateOf(o), 3, .8, { who: l.name, ev: 'naissance' }); signal(o, .5); }
-  c.births++; log(`Naissance de ${l.name}`, c); ono('BÊÊÊ !', l.p, '#ffb8cf', .9);
+  c.births++; log(`Naissance de ${l.name}${l.tr.length ? ' (' + l.tr.map(k => TRAITS[k].n.toLowerCase()).join(', ') + ')' : ''}`, c); ono('BÊÊÊ !', l.p, '#ffb8cf', .9);
 }
 function scare(w, from, r) {
   w.flee = 4; w.head.copy(w.p).sub(from); w.head.addScaledVector(w.p, -w.p.dot(w.head)); if (w.head.lengthSq() < 1e-9) w.head.copy(randTangent(w.p)); w.head.normalize();
@@ -1439,13 +1487,13 @@ function resolveCharge(s, w) {
 function updSheep(s, dt) {
   const c = cols[s.col];
   if (s.exile > 0) { s.exile -= dt; s.job = 4; if (s.exile <= 0 || stepToward(s, s.exTg, .05, dt, isLand)) { s.alive = false; fxPuff(s.p, '#c3c8d2'); } return; }
-  s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (1 + .15 * ECO.snow); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
+  s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (1 + .15 * ECO.snow) * hungerK(s); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
   if (s.grow < 1) s.grow = Math.min(1, s.grow + dt / 40);
   const wet = (H(s.p) < 0 && !iced(s.p)) || inFlood(s.p); s.wet = wet;
   if (wet && s.act === 2 && !s.swum && (s.swimT += dt) > 4) { s.swum = true; c.swims++; wayXP(c, 'pac', .3); }
   if (baits.length && T - (s.baitT || -99) > 6) { const b = nearBait(s.p, .06); if (b) { s.baitT = T; b.bites--; s.hunger = Math.max(0, s.hunger - .35); signal(s, .8, true); ono('MIAM !', b.p, '#ffd23f', .9); } }
-  if (wet && s.act !== 10) { s.stam -= dt * (c.tech.has('nage') || (zones.length && zoneAt('calm', s.p)) ? 0 : H(s.p) < 0 ? 9 : 2.6); if (s.stam <= 0) return kill(s, 'noyade'); } else s.stam = Math.min(100, s.stam + dt * 30);
-  if (s.hunger > 1.3) { s.hp -= dt * .08; if (s.hp <= 0) return kill(s, 'famine'); } else if (s.hunger < .8) s.hp = Math.min(c.bld.arene ? 3 : 2, s.hp + dt * .05);
+  if (wet && s.act !== 10) { s.stam -= dt * (c.tech.has('nage') || (zones.length && zoneAt('calm', s.p)) ? 0 : H(s.p) < 0 ? 9 : 2.6) * (hasT(s, 'nageur') ? .35 : 1); if (s.stam <= 0) return kill(s, 'noyade'); } else s.stam = Math.min(100, s.stam + dt * 30);
+  if (s.hunger > 1.3) { s.hp -= dt * .08; if (s.hp <= 0) return kill(s, 'famine'); } else if (s.hunger < .8) s.hp = Math.min((c.bld.arene ? 3 : 2) + (hasT(s, 'costaud') ? 1 : 0), s.hp + dt * .05);
   if (s.age > s.life) return kill(s, 'vieillesse');
   if (s.love && loveMove(s, dt)) return;
   if (s.ritual > 0) {
@@ -1458,7 +1506,7 @@ function updSheep(s, dt) {
   if (s.obsT <= 0) { s.obsT = rnd(.8, 1.2); observe(s, sheep); const st = stateOf(s); if (st & 2 && !(s.st & 2) && ![3, 4, 6, 11].includes(s.act)) s.done = true; if (s.hunger > .9 && s.act >= 7 && s.act !== 10) s.done = true; }
   if (s.memT <= 0) { s.memT = 3; s.st = stateOf(s); remember(s, s.st, s.act, 1, { self: 1 }); }
   if (s.actT <= 0 || s.done) choose(s);
-  const sp = .045 * (.6 + .4 * s.grow), any = () => true;
+  const sp = .045 * (.6 + .4 * s.grow) * (hasT(s, 'vif') ? 1.15 : 1), any = () => true;
   if (wet && s.act !== 2 && s.act !== 10) {
     if (!s.land) s.land = randAround(s.p, .35, isLand, 40) || randAround(s.p, .9, isLand, 80);
     if (s.land && stepToward(s, s.land, sp * .8, dt, any)) s.land = null;
@@ -1565,7 +1613,7 @@ function updSheep(s, dt) {
         const w0 = s.work; s.jobP = s.tg; s.work += dt * (1 + s.sk[12] * .4) * (c.rites.has(s.st * NA + 12) ? 1.3 : 1); const hit = Math.floor(s.work * 1.5) !== Math.floor(w0 * 1.5);
         if (f.g >= 1 && f.stock > 0) {
           s.job = 12; if (hit) workHit(s, 'foin');
-          if (s.work >= 3) { s.work = 0; const n = Math.min(f.stock, (c.tech.has('metiers') && s.sk[12] >= 2 ? 5 : 4) + (c.tech.has('entraide') ? 1 : 0)); f.stock -= n; s.carry = n; s.cargo = 'foin'; s.tg = null; if (f.stock <= 0) { f.sown = false; f.g = 0; f.stock = 0; } }
+          if (s.work >= 3) { s.work = 0; const n = Math.min(f.stock, (c.tech.has('metiers') && s.sk[12] >= 2 ? 5 : 4) + (c.tech.has('entraide') ? 1 : 0)); f.stock -= n; s.carry = n; s.cargo = 'foin'; s.tg = null; stats.fieldFoin = (stats.fieldFoin || 0) + n; if (f.stock <= 0) { f.sown = false; f.g = 0; f.stock = 0; } }
         } else if (!f.sown) {
           s.job = 13; if (hit) workHit(s, 'seme');
           if (s.work >= 3) { s.work = 0; f.sown = true; f.g = .03; f.tend = 0; signal(s, .3); ono('SEMÉ !', f.p, '#c9a46b', .7); s.done = true; }
@@ -1988,7 +2036,7 @@ function denTick(d) {
     d.spawnT = T + Math.max(14, 30 - d.stage * 5);
     const n = wolves.filter(w => w.den === dens.indexOf(d)).length;
     const cp = wolves.find(w => !w.gone && w.love && !(w.frus > 0) && w.den === dens.indexOf(d) && w.love.den === w.den && w.p.dot(d.p) > Math.cos(.25));
-    if (wolves.length < MAXW && n < DEN_MAX[d.stage] && (n === 0 || d.food >= 1 + n || (cp && d.food >= (1 + n) * .65))) { if (n) d.food = Math.max(0, d.food - (cp ? (1 + n) * .65 : 1 + n)); if (cp && n) log(`${cp.name} et ${cp.love.name} ont un louveteau`, { ui: '#8a8f98' }); const w = makeWolf(d, d.p); let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; log(`${w.name} sort de la tanière ${d.name}`, { ui: '#8a8f98' }); ono('AOUUUH !', d.p, '#d7dbe3', 1.2); }
+    if (wolves.length < MAXW && n < DEN_MAX[d.stage] && (n === 0 || d.food >= 1 + n || (cp && d.food >= (1 + n) * .9))) { if (n) d.food = Math.max(0, d.food - (cp ? (1 + n) * .9 : 1 + n)); if (cp && n) log(`${cp.name} et ${cp.love.name} ont un louveteau`, { ui: '#8a8f98' }); const w = makeWolf(d, d.p); let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; log(`${w.name} sort de la tanière ${d.name}`, { ui: '#8a8f98' }); ono('AOUUUH !', d.p, '#d7dbe3', 1.2); }
   }
 }
 function rivalTick(dt) {
@@ -2049,7 +2097,7 @@ function sim(dt) {
     if (f.wet > 0) f.wet -= dt;
     if (f.sown && f.g < 1) { f.g = Math.min(1, f.g + dt / 75 * (1 + Math.min(f.tend || 0, 1.6)) * Math.min(1.3, ECO.grow + .15) * (f.wet > 0 ? 1.6 : 1) * (c.tech.has('irrig') ? 1.4 : 1) * (desertAt(f.p) ? .1 : 1)); if (f.g >= 1) { f.stock = f.full = Math.round((10 + 4 * c.era) * (c.bld.moulin ? 1.5 : 1)); ono('C’EST MÛR !', f.p, '#ffd23f', .8); } } }
   treeTick(dt); catFrame(dt);
-  cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && isNight(s.p)) c.res.laine += dt * .012; });
+  cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && isNight(s.p)) c.res.laine += dt * .012 * (hasT(s, 'laineux') ? 2 : 1); });
   if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) spawnGrass(p, .3); } }
   if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); faunaTick1(); loveTick1(); dayTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
   if ((slow -= dt) <= 0) { slow = 2; traditions(); }
@@ -2294,6 +2342,7 @@ function crowFood(k) {
   return best;
 }
 const crowFoodOk = f => f.t ? f.t.bloom > 0 && f.t.amt >= 1 && !(f.t.fire > 0) : f.c ? !!(f.c.field && f.c.field.sown && f.c.field.g > .05) : f.g ? !(f.g.dead || f.g.amount < .05) : f.v ? f.v.res.foin > 8 : false;
+const FAUNA = { crow: 1, beav: 1 }; // réglages de chapitre (1 = normal)
 function crowGuard(k, c, at, r, any) {
   const ci = cols.indexOf(c), gd = sheep.find(s => s.alive && s.col === ci && (any || s.job === 11) && s.p.dot(at) > Math.cos(r)) || dogs.find(d => !d.gone && d.p.dot(at) > Math.cos(.1));
   if (gd && k.peckT > .6) { scareCrows(at, .14, 20); if (T - (c.crowKT || -99) > 12) { c.crowKT = T; c.crowK = (c.crowK || 0) + 1; } ono('OUSTE !', at, '#ffffff', 1); return true; }
@@ -2310,7 +2359,7 @@ function crowSeed(p) {
   if (t && trees.length < MAXT) { addRes(trees, MAXT, t, .12); trees[trees.length - 1].sap = true; onoLite('PLOC', t, '#9be07a', 2.5); stats.crowSeed = (stats.crowSeed || 0) + 1; }
 }
 function updCrow(k, dt) {
-  k.hunger = Math.min(1, k.hunger + dt / 80); k.moving = 0; if (k.fed > 0) k.fed -= dt; if (k.scare > 0) k.scare -= dt; if (k.glow > 0) k.glow -= dt;
+  k.hunger = Math.min(1, k.hunger + dt / 80 * FAUNA.crow); k.moving = 0; if (k.fed > 0) k.fed -= dt; if (k.scare > 0) k.scare -= dt; if (k.glow > 0) k.glow -= dt;
   if (!roostOk(k.tree) || !trees.includes(k.tree)) {
     k.tree = nearestIn(trees, k.p, 1.4, roostOk);
     if (!k.tree) { k.orphan += dt; if (k.orphan > 25) k.dead = true; k.st = 'fly'; k.alt = Math.min(2, k.alt + dt); if (!k.tg || stepToward(k, k.tg, .12, dt, () => true)) k.tg = offsetDir(k.p, .4, rnd(0, TAU), new V3()); return; }
@@ -2324,9 +2373,9 @@ function updCrow(k, dt) {
       const caw = (pr, txt = 'CROA !') => { if (Math.random() < dt * pr) { onoLite(txt, k.p, '#55556a', 2.2); k.caw = .7; } };
       if (f.t) { caw(.15, 'MIAM !'); f.t.shk = .3; if (Math.random() < dt * .03) crowSeed(f.t.p); stats.crowFruit = (stats.crowFruit || 0) + dt; }
       else if (f.c) {
-        const c = f.c, fl = c.field; fl.g = Math.max(0, fl.g - .009 * dt); fl.stock = Math.max(0, (fl.stock || 0) - .05 * dt); stats.crowPeck = (stats.crowPeck || 0) + dt;
+        const c = f.c, fl = c.field; fl.g = Math.max(0, fl.g - .009 * dt * FAUNA.crow); fl.stock = Math.max(0, (fl.stock || 0) - .05 * dt * FAUNA.crow); stats.crowPeck = (stats.crowPeck || 0) + dt;
         if (!stats.crowTip) { stats.crowTip = 1; log(`Des corbeaux pillent le champ de ${c.name} ! Bénissez-les pour les rassasier, foudroyez-les pour les chasser, bénissez un arbre pour les attirer ailleurs… ou laissez les moutons apprendre à les effrayer.`, c); }
-        caw(.3); crowGuard(k, c, fl.p, .07, true);
+        caw(.3); crowGuard(k, c, fl.p, .07, FAUNA.crow === 1);
       } else if (f.v) {
         const c = f.v; c.res.foin = Math.max(0, c.res.foin - .025 * dt); stats.crowHay = (stats.crowHay || 0) + dt;
         if (!stats.crowTip2) { stats.crowTip2 = 1; log(`Des corbeaux picorent le foin de ${c.name} ! Une sentinelle ou un chien les chasse ; un arbre béni les attire ailleurs.`, c); }
@@ -2407,7 +2456,7 @@ function updBeaver(b, dt) {
     }
     case 1:
       if (!b.tree || b.tree.amt < 1 || b.tree.fire > 0 || b.tree.bloom > 0) { b.st = 0; b.tree = null; return; }
-      if (b.p.dot(b.tree.p) > Math.cos(.02) || stepToward(b, b.tree.p, .045 * boost, dt, beavOk)) { b.st = 2; b.t = 8 / boost; }
+      if (b.p.dot(b.tree.p) > Math.cos(.02) || stepToward(b, b.tree.p, .045 * boost, dt, beavOk)) { b.st = 2; b.t = 8 / boost / FAUNA.beav; }
       else if (b.done) { b.done = false; b.st = 0; b.tree = null; }
       return;
     case 2: {
@@ -2423,7 +2472,7 @@ function updBeaver(b, dt) {
     case 3:
       if (b.p.dot(S.site) > Math.cos(.02) || stepToward(b, S.site, .04 * boost, dt, beavOk)) {
         b.carry = 0; b.st = 0; b.t = S.done ? rnd(50, 90) : rnd(1, 3); b.pat = 1.2;
-        if (!S.done) { S.prog = Math.min(1, S.prog + .09 * boost); burst(0, S.site, ['#8b5a2b', '#a06a35'], 6, .6, .8, .8, .05, 2); onoLite('TOC TOC', S.site, '#c98a4b', 2.4); if (S.prog >= 1) damDone(); }
+        if (!S.done) { S.prog = Math.min(1, S.prog + .09 * boost * FAUNA.beav); burst(0, S.site, ['#8b5a2b', '#a06a35'], 6, .6, .8, .8, .05, 2); onoLite('TOC TOC', S.site, '#c98a4b', 2.4); if (S.prog >= 1) damDone(); }
       } else if (b.done) { b.done = false; b.carry = 0; b.st = 0; }
       return;
     default: b.st = 0;
@@ -2599,12 +2648,12 @@ function loveBless(p, cr) {
       const cub = makeWolf(d, offsetDir(s.p, .012, rnd(0, TAU), new V3())); cub.hunger = .3; cub.tame = .3; ono('UN LOUVETEAU !', s.p, '#ffb8cf', 1.2);
       log(`Béni, le couple ${s.name} et ${o.name} met au monde ${cub.name}. Un loup de plus… mais celui-là vous doit la vie (déjà un peu apprivoisé).`, ownerOf(s)); continue;
     }
-    if (o.col !== s.col) { const c0 = cols[s.col]; log(`Votre bénédiction unit ${s.name} et ${o.name} : ${o.name} quitte ${cols[o.col].name} pour rejoindre ${c0.name} par amour !`, c0); o.col = s.col; ono('UNIS !', o.p, '#ff8fb0', 1.2); }
+    if (o.col !== s.col) { stats.unions = (stats.unions || 0) + 1; const c0 = cols[s.col]; log(`Votre bénédiction unit ${s.name} et ${o.name} : ${o.name} quitte ${cols[o.col].name} pour rejoindre ${c0.name} par amour !`, c0); o.col = s.col; ono('UNIS !', o.p, '#ff8fb0', 1.2); }
     const c = cols[s.col];
     if (c.pop >= capOf(c) || sheep.length >= MAXS) { ono('♥', s.p, '#ff5d8f', 1); log(`${s.name} et ${o.name} voudraient un agneau, mais la bergerie de ${c.name} est pleine`, c); continue; }
     if (s.cd > 0 && !happy) { ono('PATIENCE ♥', s.p, '#ff8fb0', 1); log(`${s.name} et ${o.name} viennent d’avoir un petit : encore ${Math.ceil(s.cd)} s`, c); continue; }
-    birth(s, o, c); ono('UN AGNEAU !', s.p, '#ffb8cf', 1.2); stats.loveBirth = (stats.loveBirth || 0) + 1;
-    if (Math.random() < .2 && c.pop + 1 < capOf(c)) { birth(s, o, c); setTimeout(() => ono('DES JUMEAUX !', s.p, '#ffb8cf', 1.2), 400); }
+    birth(s, o, c, true); ono('UN AGNEAU BÉNI !', s.p, '#ffb8cf', 1.2); stats.loveBirth = (stats.loveBirth || 0) + 1;
+    if (Math.random() < .2 && c.pop + 1 < capOf(c)) { birth(s, o, c, true); setTimeout(() => ono('DES JUMEAUX !', s.p, '#ffb8cf', 1.2), 400); }
     if (happy) { setTimeout(() => ono('FIN HEUREUSE !', s.p, '#ffb8cf', 1.3), 700); log(`Fin heureuse : ${s.name} et ${o.name} sont réconciliés avec le troupeau, et un agneau est né`, c); }
   }
 }
@@ -2917,7 +2966,9 @@ function envAim(tool, p) {
   for (const pg of pigs) { const hs = pg.house; if (hs.prog > 0 && hs.p.dot(p) > Math.cos(.04)) { if (tool === 'bolt') return hs.t === 'brique' ? 'la brique résiste' : `détruit la maison de ${PIGT[hs.t].n}`; if (tool === 'bless') return hs.prog < 1 ? 'aide à bâtir la maison' : 'répare et rassure'; } }
   { const pg = pigs.find(x => x.alive && !x.in && x.p.dot(p) > Math.cos(.06)); if (pg) return tool === 'bless' ? `rassure ${pg.name} (méfiant, bâtit vite)` : tool === 'bolt' ? `foudroie ${pg.name}` : ''; }
   { const lv = [...sheep, ...wolves].find(s => s.love && !isDead(s) && !isDead(s.love) && s.p.dot(p) > Math.cos(.05)); if (lv && (tool === 'bless' || tool === 'bolt')) { const o = lv.love;
-    if (tool === 'bless') return lv.elope > 0 ? `ramène ${lv.name} et ${o.name} : fin heureuse` : lv.wolf ? `bénit ${lv.name} et ${o.name} : un louveteau` : !lv.wolf && o.col !== lv.col ? `unit ${lv.name} et ${o.name} : un agneau` : `bénit ${lv.name} et ${o.name} : un agneau`;
+    const heir = lv.wolf ? '' : [...new Set([...(lv.tr || []), ...(o.tr || [])])].filter(k => TRAITS[k].good).map(k => TRAITS[k].i).join('');
+    if (tool === 'bless') return lv.elope > 0 ? `ramène ${lv.name} et ${o.name} : fin heureuse` : lv.wolf ? `bénit ${lv.name} et ${o.name} : un louveteau` : `${o.col !== lv.col ? 'unit' : 'bénit'} ${lv.name} et ${o.name} : un agneau béni${heir ? ' ' + heir : ''}`;
+    if (lv.wolf) return lv.p.dot(p) > Math.cos(.06) || o.p.dot(p) > Math.cos(.06) ? `foudroie ${lv.name} (pour interdire leur amour, frappez à côté)` : `amour interdit pour ${lv.name} et ${o.name}`;
     if (!lv.wolf) return lv.elope > 0 ? 'foudroie les fugitifs…' : lv.frus ? `${lv.name} et ${o.name} vont s’enfuir ensemble !` : `amour interdit pour ${lv.name} et ${o.name}`; } }
   const h = H(p), st = nearestIn(storms, p, .09, () => true);
   if (tool === 'bolt' && !st) { if (BEAV.site && p.dot(BEAV.site) > Math.cos(.08) && BEAV.prog > .15) return 'brise le barrage : du bois flotté, mais adieu l’étang'; if (crows.some(k => k.p.dot(p) > Math.cos(.045))) return 'foudroie les corbeaux (les autres fuient)'; if (crows.some(k => k.p.dot(p) > Math.cos(.6))) return 'effraie les corbeaux : ils fuient 40 s'; if (beavers.some(b => b.p.dot(p) > Math.cos(.06))) return 'foudroie le castor'; if (h > LAND && bioDes(p) && !zoneAt('oasis', p)) return 'vitrifie le sable : de la pierre'; }
@@ -3720,7 +3771,7 @@ function draw(rdt) {
     } else if (tool === 'look' || tool === 'prophet') {
       const e = aimTarget(hp, x, y, touchAim);
       if (e !== aimLast) { aimLast = e; if (e) uiSnd('lock', tool === 'prophet'); }
-      if (e) { setRing(tgtRing, e.vp || e.p, .04); tgtRing.material.color.set(tool === 'prophet' ? '#ffd23f' : '#ffffff'); txt = tool === 'prophet' ? (e.prophet ? `${e.name} est déjà prophète` : `oindre ${e.name}`) : `${e.name} · ${e.kind || e.house ? animalDoing(e) : e.wolf ? (WJOB[e.job || 0] ? WJOB[e.job].l : 'loup') : e.dog ? 'chien' : NOW[e.act]}${e.love && !isDead(e.love) ? (e.frus ? ' 💔' : ' ♥') : ''}`; }
+      if (e) { setRing(tgtRing, e.vp || e.p, .04); tgtRing.material.color.set(tool === 'prophet' ? '#ffd23f' : '#ffffff'); txt = tool === 'prophet' ? (e.prophet ? `${e.name} est déjà prophète` : `oindre ${e.name}`) : `${e.name}${!e.wolf && !e.kind && !e.house && !e.dog ? ' ' + trIcons(e) : ''} · ${e.kind || e.house ? animalDoing(e) : e.wolf ? (WJOB[e.job || 0] ? WJOB[e.job].l : 'loup') : e.dog ? 'chien' : NOW[e.act]}${e.love && !isDead(e.love) ? (e.frus ? ' 💔' : ' ♥') : ''}`; }
       else if (tool === 'prophet') { txt = 'visez un mouton'; ko = true; }
     } else if (tool === 'hay') {
       let best = null, bd = Math.cos(.3); for (const c of cols) if (c.p.dot(hp) > bd) { bd = c.p.dot(hp); best = c; }
@@ -4432,7 +4483,7 @@ function uiTick() {
   const skills = wolf ? '' : [7, 8, 9, 10, 11].filter(a => s.sk[a] > .05).map(a => `<span class="chip">${SHORT[a]} ${s.sk[a].toFixed(1).replace('.', ',')}</span>`).join('');
   const jb = wolf ? WJOB[s.job || 0] : null, doing = wolf ? (jb ? `<span class="wb ${jb.c}" style="position:relative;transform:none"><i>${svg(jb.i)}</i></span>${jb.l}` : `${svg('paw')}${WACTS[s.act]}`) : `<i class="pn ac">${svg(SACT[s.act])}</i>${NOW[s.act]}`;
   setHTML(el, `<h2>${esc(s.name)}</h2>
-    <div class="doing">${doing}</div>${loveTxt(s)}
+    <div class="doing">${doing}</div>${loveTxt(s)}${wolf ? '' : `<p class="sub gen">Génération ${s.gen || 1}${s.par ? ` · enfant de ${esc(s.par[0])} et ${esc(s.par[1])}` : ' · fondateur'}${s.blessed ? ' · <b>né béni</b>' : ''}</p>${trChips(s)}`}
     <p class="sub"><i class="dot" style="background:${owner.ui}"></i>${esc(owner.name)}${wolf ? '' : ` · ${Math.floor(s.age)} s`}${s.prophet ? ' · <b>prophète</b>' : ''} · <span class="now">${wolf ? (WJOB[s.job || 0] ? `<b>${WJOB[s.job].l}</b> · ` : '') + WACTS[s.act] : NOW[s.act]}</span> <span>${esc(ctx(wolf ? wstate(s) : stateOf(s)))}</span></p>
     ${wolf ? meter('Santé', 'hp', s.hp / 3) + meter('Satiété', 'hu', 1 - s.hunger / 2.6) + (s.tame ? meter('Apprivoisé', 'st', s.tame) : '') + `<p class="sub">${tameable(s) ? '<b>Il est calme près du troupeau : bénissez-le pour l’apprivoiser.</b>' : 'Bénissez-le quand il rôde près des moutons sans chasser, ou quand il est repu : il deviendra chien de berger.'}</p>` : meter('Santé', 'hp', s.hp / 2) + meter('Satiété', 'hu', 1 - s.hunger / 1.3) + (s.stam < 100 ? meter('Souffle', 'st', s.stam / 100) : '')}
     ${wolf ? '' : `<p class="sub">Métier : <b>${role || 'aucun'}</b>${s.carry ? ` · porte ${s.carry} ${s.cargo}` : ''}</p>${skills ? `<div class="chips">${skills}</div>` : ''}`}
@@ -4467,6 +4518,11 @@ function todoHtml(td, ci) {
     <small class="hi">${esc(td.sub)}</small>
     ${tools.length ? `<span class="tt">${tools.map(id => { const t = TOOLS.find(x => x.id === id); return `<button class="tch ${t.g}${mana < t.c ? ' poor' : ''}" data-tool="${id}" data-c="${ci}" title="Choisir ${t.n} et viser ${ci === 'w' ? 'les loups' : 'cette colonie'}">${svg('t_' + id)}${t.n}<span class="c">${t.c}</span></button>`; }).join('')}</span>` : ''}</span>`;
 }
+function colLine(c, ci) {
+  const n = {}; let tot = 0; for (const s of sheep) if (s.col === ci && s.tr) { tot++; for (const k of s.tr) n[k] = (n[k] || 0) + 1; }
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  return top.length || (c.genMax || 1) > 1 ? `<span class="lin" title="Lignée : génération la plus avancée et traits les plus répandus">Gén. ${c.genMax || 1}${top.map(([k, v]) => ` <span class="${TRAITS[k].good ? '' : 'bad'}" title="${esc(TRAITS[k].n + ' : ' + v + ' moutons')}">${TRAITS[k].i}${v}</span>`).join('')}</span>` : '';
+}
 function colCard(c, ci) {
   const night = isNight(c.p), sa = sated(c), wn = wolves.some(w => !w.gone && w.p.dot(c.p) > Math.cos(.3)), dg = dogs.filter(d => !d.gone && d.col === ci);
   const tr = [...c.tr].filter(i => !c.rites.has(i)).sort((a, b) => c.q[b] - c.q[a]).slice(0, 2), td = colTodo(c, ci);
@@ -4476,6 +4532,7 @@ function colCard(c, ci) {
     <span class="wy">${WAYK.map(k => `<span class="w${c.doct === k ? ' d' : ''}" style="--wc:${WAYS[k].c}" title="${esc(`${WAYS[k].v} (${WAYS[k].adj}) : palier ${wayTier(c, k)}/4, ${Math.floor(c.way[k])} pts`)}">${svg(WAYS[k].ic)}<i class="bar"><u style="width:${Math.round(wayProg(c, k) * 100)}%"></u></i><b>${wayTier(c, k)}</b></span>`).join('')}</span>
     <span class="rs">${RES.map(r => `<span class="r${c.res[r] < 2 ? ' low' : ''}${c.res[r] >= capR(c, r) * .9 ? ' full' : ''}" title="${cap(r)} : ${Math.floor(c.res[r])} sur ${capR(c, r)} places">${svg(RESI[r])}<b>${Math.floor(c.res[r])}</b><small>/${capR(c, r)}</small></span>`).join('')}</span>
     ${todoHtml(td, ci)}
+    ${colLine(c, ci)}
     ${c.site ? `<span class="bs" title="Chantier">${svg('hammer')}${BLD[c.site.t].n}<i class="bar"><u style="width:${Math.floor(c.site.prog / BLD[c.site.t].work * 100)}%;background:#c08850"></u></i></span>` : ''}
     ${c.taboos.size ? `<span class="chips">${[...c.taboos].map(i => `<span class="tabou" title="${esc('Tabou : ' + riteTxt(i))}">Tabou ${strip(i / NA | 0, i % NA, -1, false)}<span class="sr">${esc(riteTxt(i))}</span></span>`).join('')}</span>` : ''}
     ${c.rites.size ? `<span class="chips">${[...c.rites.keys()].map(i => `<span class="rite" title="${esc('Rite : ' + riteTxt(i))}">Rite ${strip(i / NA | 0, i % NA, 1, false)}<span class="sr">${esc(riteTxt(i))}</span></span>`).join('')}</span>` : ''}
@@ -4598,6 +4655,7 @@ function mapTick(rdt) {
 const fmtT = t => { t = Math.max(0, Math.ceil(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 let scenMarks = [];
 function resetWorld() {
+  FAUNA.crow = 1; FAUNA.beav = 1;
   scenMarks.forEach(g => coloniesGroup.remove(g)); scenMarks = [];
   if (slowmo) setSlow(false);
   reset();
@@ -4809,6 +4867,60 @@ Object.assign(SCEN, {
     fail() { return cols[0].pop < 5 ? 'Les eaux ont emporté le troupeau.' : null; },
     stars() { const rz = !!cols[0].razed, d = deaths.noyade || 0; return !rz && d <= 2 ? 3 : !rz ? 2 : 1; }
   },
+  barrage: {
+    n: 'Le Barrage', time: 420, star: '★★★ : barrage fini en moins de 2:00 · ★★ : en moins de 3:00',
+    brief: "Une famille de castors s'installe au bord de l'eau, près de Prés-Salés. S'ils finissent leur barrage, un étang naîtra : de l'herbe grasse pour le troupeau, et un rempart contre le feu. Bénissez les castors pour qu'ils travaillent plus vite. Mais ils rongent les arbres : bénir un arbre le fait fleurir… et les castors l'épargnent. La foudre sur le barrage le briserait.",
+    moral: "Morale : le castor abat des arbres, mais son étang nourrit toute la vallée. Un ingénieur de la nature, à condition qu'on ne lui gâche pas le travail.",
+    tools: null,
+    setup() {
+      for (let k = 0; k < 8; k++) { newWorld({ cols: 1, dens: 0, sheep: 8 }); if (BEAV.site && beavers.length) break; resetWorld(); }
+      mana = 80; FAUNA.beav = .5; this.t0 = T; this.cut0 = stats.beavCut || 0; BEAV.prog = 0; BEAV.done = false; crows.length = Math.min(crows.length, 2);
+    },
+    prog() { return [BEAV.done ? 1 : Math.min(.99, BEAV.prog), 1]; },
+    label() { return `Barrage : ${Math.round(Math.min(1, BEAV.prog) * 100)} % · arbres rongés : ${(stats.beavCut || 0) - this.cut0}`; },
+    fail() { return !BEAV.site ? 'Le barrage a disparu.' : !beavers.some(b => b.alive) ? 'Il n’y a plus de castors.' : cols[0].pop < 3 ? 'Le village s’est vidé.' : null; },
+    stars() { const t = T - this.t0; return t <= 120 ? 3 : t <= 180 ? 2 : 1; }
+  },
+  corbeaux: {
+    n: 'Les Corbeaux', time: 480, star: '★★★ : en moins de 4:00 · ★★ : en moins de 6:00',
+    brief: "Prés-Salés a semé son premier champ. Mais une bande de corbeaux affamés guette chaque épi. Rentrez 30 bottes de foin du champ en 8 minutes. La foudre effraie les corbeaux un moment ; un arbre béni porte des fruits qui les attirent loin du champ ; un corbeau béni et rassasié sème au lieu de piller. Ces corbeaux-là sont voraces : seuls des moutons sentinelles les font fuir. Bénissez ceux qui les chassent, ils inventeront l'Épouvantail.",
+    moral: "Morale : on ne gagne pas contre la faim d'un corbeau, on la détourne. Mieux vaut un arbre à partager qu'une guerre perdue d'avance.",
+    tools: null,
+    setup() {
+      newWorld({ cols: 1, dens: 0, sheep: 10 }); mana = 90; const c = cols[0]; c.tech.add('agri'); c.res.foin = 6;
+      const ax = new V3(0, 1, 0).cross(c.p).normalize(); let fp = null;
+      for (let k = 0; k < 16 && !fp; k++) { const q = c.p.clone().applyAxisAngle(ax.clone().applyAxisAngle(c.p, k / 16 * TAU), .16).normalize(); if (H(q) > LAND + .01 && !trees.some(t => t.p.dot(q) > Math.cos(.05))) fp = q; }
+      fp = fp || c.p.clone().applyAxisAngle(ax, .16).normalize(); trees = trees.filter(t => t.p.dot(fp) < Math.cos(.1));
+      c.field = { p: fp, g: .35, sown: true, stock: 0, tend: 0 };
+      for (let i = crows.length; i < 6; i++) { const t = pick(trees.filter(t => roostOk(t) && t.p.dot(fp) > Math.cos(.7))) || pick(trees.filter(roostOk)); if (t) makeCrow(t); }
+      for (const k of crows) { k.hunger = .85; k.fed = 0; } FAUNA.crow = 3;
+      this.t0 = T; this.peck0 = stats.crowPeck || 0; this.foin0 = stats.fieldFoin || 0;
+    },
+    prog() { return [Math.min(30, (stats.fieldFoin || 0) - this.foin0), 30]; },
+    label(v, n) { return `Foin rentré du champ : ${v}/${n} · corbeaux au champ : ${Math.round((stats.crowPeck || 0) - this.peck0)} s`; },
+    fail() { return !cols[0].field ? 'Le champ a disparu.' : cols[0].pop < 3 ? 'Le village s’est vidé.' : null; },
+    stars() { const t = T - this.t0; return t <= 240 ? 3 : t <= 360 ? 2 : 1; }
+  },
+  amants: {
+    n: 'Roméo et Juliette', time: 480, star: '★★★ : au moins 2 agneaux 🌊 Nageurs, aucune fugue · ★★ : aucune fugue',
+    brief: "Le printemps est là, et les cœurs s'emballent. Faites naître 4 agneaux bénis et unissez le couple impossible : Roméo, de Prés-Salés, aime Juliette, de Combe-Laineuse. Un agneau béni hérite des bons traits de ses parents. Survolez un couple avec Bénir pour voir ce qu'il transmettrait : les 🌊 Nageurs survivront mieux aux crues à venir. Les couples que vous ne voulez pas voir se reproduire, punissez-les… mais deux punitions, et ils s'enfuient.",
+    moral: "Morale : chaque génération hérite de la précédente. Choisir qui l'on aide, c'est choisir qui seront les enfants.",
+    tools: null,
+    setup() {
+      newWorld({ cols: 2, dens: 0, sheep: 6 }); mana = 100; const [c0, c1] = cols; c0.bld.maison = Math.max(c0.bld.maison, 1); c1.bld.maison = Math.max(c1.bld.maison, 1);
+      const A = sheep.filter(s => s.col === 0), B = sheep.filter(s => s.col === 1);
+      const mk = (s, tr, nm) => { s.tr = []; s.hp = 2; setTraits(s, tr); s.age = Math.max(s.age, 40); s.grow = 1; s.cd = 0; s.hunger = .1; if (nm) s.name = nm; };
+      mk(A[0], ['nageur', 'vif']); mk(A[1], ['nageur']); pairUp(A[0], A[1]);
+      mk(A[2], ['gourmand']); mk(A[3], ['fragile', 'gourmand']); pairUp(A[2], A[3]);
+      mk(A[4], ['nageur', 'sobre'], 'Roméo'); mk(B[0], ['pieux'], 'Juliette'); B[0].p.copy(offsetDir(A[4].p, .012, 0, new V3())); pairUp(A[4], B[0]);
+      for (const s of [A[5], ...B.slice(1)]) if (s) mk(s, s.tr || []);
+      this.t0 = T; this.bb0 = stats.blessBirth || 0; this.un0 = stats.unions || 0; this.el0 = stats.elopeN || 0; this.romeo = A[4]; this.juliette = B[0];
+    },
+    prog() { return [Math.min(4, (stats.blessBirth || 0) - this.bb0) + Math.min(1, (stats.unions || 0) - this.un0), 5]; },
+    label() { return `Agneaux bénis : ${Math.min(4, (stats.blessBirth || 0) - this.bb0)}/4 · Roméo et Juliette unis : ${(stats.unions || 0) - this.un0 ? 'oui' : 'non'} · nageurs nés : ${sheep.filter(s => s.blessed && hasT(s, 'nageur')).length}`; },
+    fail() { const el = (stats.elopeN || 0) - this.el0; return el >= 2 ? 'Deux couples se sont enfuis : l’amour ne se commande pas.' : (isDead(this.romeo) || isDead(this.juliette)) && !((stats.unions || 0) - this.un0) ? 'Roméo et Juliette ne seront jamais réunis.' : cols[0].pop < 3 ? 'Le village s’est vidé.' : null; },
+    stars() { const el = (stats.elopeN || 0) - this.el0, nag = sheep.filter(s => s.blessed && hasT(s, 'nageur')).length; return !el && nag >= 2 ? 3 : !el ? 2 : 1; }
+  },
   doctrine: {
     n: 'La Doctrine', time: 600, star: '★★★ : aucune jauge de la Nature au-dessus de 60 % · ★★ : 90 %',
     brief: "Prés-Salés hésite entre trois chemins : le Bélier (charger, garder), la Laine (brouter, apprivoiser) et le Troupeau (bâtir, échanger). Menez le village à une doctrine (palier 3 d'une voie), puis tenez 3 minutes. Mais la planète vous regarde : feu, eau, vie, colonie, sol. Chaque doctrine a ses conséquences : le Bélier chasse les loups (et les lapins pullulent), la Cité dévore les forêts… Gardez l'équilibre.",
@@ -4971,6 +5083,42 @@ const STORY = {
       { w: () => !!cols[0].razed, t: "Le village est rasé… mais tant qu'il reste des moutons, rien n'est perdu." }
     ],
     epi: "Et c'est ainsi que les eaux redescendirent. Depuis, à Prés-Salés, on regarde les nuages d'un autre œil." },
+  barrage: { ico: ['axe', 'swim', 'grass'],
+    open: [
+      { d: 6.5, th: 'calm', title: 1, txt: "Un matin, l'eau de la rivière se mit à clapoter d'une drôle de façon : des <b>castors</b> étaient arrivés.", shot: { tg: P(() => BEAV.site), r: 15, tilt: .55, orb: .12 } },
+      { d: 7, th: 'calm', txt: "Ils rongeaient, portaient, empilaient. Ils voulaient un <b>barrage</b>, et derrière lui un étang.", shot: { tg: P(() => beavers[0]), follow: 1, r: 13, tilt: .6, orb: .1 } },
+      { d: 6.5, th: 'calm', txt: "Les moutons de Prés-Salés regardaient leurs arbres tomber un à un, et ne savaient pas s'il fallait s'en réjouir.", shot: VIL(16, .65, .18) }
+    ],
+    beats: [
+      { w: () => BEAV.prog > .3, t: "Le barrage monte ! Bénissez encore les castors : ils travaillent deux fois plus vite." },
+      { w: d => (stats.beavCut || 0) - d.cut0 >= 4, t: "Ils rongent beaucoup d'arbres… Bénir un arbre le fait fleurir, et les castors l'épargnent." },
+      { w: () => BEAV.prog > .75, t: "Presque fini ! Surtout, pas de foudre sur le barrage." }
+    ],
+    epi: "Et c'est ainsi que naquit l'étang de Prés-Salés. L'herbe y poussa si grasse que les moutons pardonnèrent les arbres. Presque tous." },
+  corbeaux: { ico: ['wheat', 't_hay', 'shield'],
+    open: [
+      { d: 6.5, th: 'calm', title: 1, txt: "Prés-Salés avait semé son premier <b>champ</b>. Les épis levaient, dorés, prometteurs.", shot: { tg: P(() => cols[0].field), r: 14, tilt: .55, orb: .12 } },
+      { d: 7, th: 'calm', txt: "Mais dans les arbres, des yeux noirs comptaient chaque grain. « Croâ », dirent les <b>corbeaux</b>.", shot: { tg: P(() => crows[0]), follow: 1, r: 12, tilt: .6, orb: .1 } }
+    ],
+    beats: [
+      { w: d => (stats.crowPeck || 0) - d.peck0 > 8, t: "Ils pillent le champ ! Foudroyez-les pour les effrayer, ou bénissez un arbre proche : ses fruits les attireront ailleurs." },
+      { w: () => crows.some(k => k.fed > 0), t: "Un corbeau béni est rassasié : il sème des graines au lieu de piller." },
+      { w: () => cols[0].tech.has('epouv'), t: "L'Épouvantail ! Il gardera le champ à votre place." },
+      { w: d => (stats.fieldFoin || 0) - d.foin0 >= 15, t: "La moitié de la récolte est rentrée. Tenez bon." }
+    ],
+    epi: "Et c'est ainsi que les corbeaux de Prés-Salés apprirent à aimer les cerises, et les moutons à aimer les corbeaux. Enfin, de loin." },
+  amants: { ico: ['heart', 'sheep', 'heart'],
+    open: [
+      { d: 6.5, th: 'calm', title: 1, txt: "C'était le printemps, et dans les prés, des <b>cœurs</b> flottaient au-dessus des moutons.", shot: VIL(15, .6, .14) },
+      { d: 7, th: 'calm', txt: "Roméo, de Prés-Salés, n'avait d'yeux que pour Juliette, de Combe-Laineuse. Deux villages qui ne se parlaient pas.", shot: { tg: P(() => SCEN.amants.romeo), follow: 1, r: 12, tilt: .6, orb: .1 } },
+      { d: 6.5, th: 'calm', txt: "Seul un dieu pouvait les unir. Ou les séparer.", shot: VIL(18, .7, .2) }
+    ],
+    beats: [
+      { w: d => (stats.blessBirth || 0) - d.bb0 >= 1, t: "Un agneau béni ! Il hérite des bons traits de ses parents : regardez sa fiche." },
+      { w: d => (stats.unions || 0) - d.un0 >= 1, t: "Roméo et Juliette sont unis ! Juliette rejoint Prés-Salés." },
+      { w: () => sheep.some(s => s.frus > 0), t: "Un amour interdit… Une seconde punition, et ils s'enfuiront ensemble." }
+    ],
+    epi: "Et c'est ainsi que les enfants de Roméo et Juliette nagèrent mieux que tous les autres. Les deux villages finirent par se parler. Surtout pour se disputer les agneaux." },
   doctrine: { ico: ['horns', 'grass', 'hammer'],
     open: [
       { d: 6.5, th: 'calm', title: 1, txt: "Prés-Salés avait grandi. Il était temps de choisir ce qu'il <b>deviendrait</b>.", shot: VIL(26, .3, .1) },
@@ -5024,7 +5172,7 @@ function startChapCine(k) {
   started = true; paused = false; selected = null; setTool('look', true); setSpeed(1); applySnd();
   cineNext();
 }
-const CAMP = ['troupeau', 'feu1', 'hiver', 'gue', 'pluie', 'cochons', 'grandloup', 'meregrand', 'nuit', 'chien', 'deluge', 'doctrine'];
+const CAMP = ['troupeau', 'feu1', 'hiver', 'gue', 'pluie', 'cochons', 'grandloup', 'meregrand', 'nuit', 'chien', 'deluge', 'doctrine', 'barrage', 'corbeaux', 'amants'];
 CAMP.forEach((k, i) => { SCEN[k].ch = i + 1; });
 const chLocked = k => { const i = CAMP.indexOf(k); return i > 0 && !bestStars[CAMP[i - 1]]; };
 let bestStars = {};
@@ -5330,8 +5478,8 @@ function snap() {
     cols: cols.map(c => ({ p: r3(c.p), rot: c.rot, era: c.era, res: c.res, bld: c.bld, blds: c.blds.map(b => [b.t, ...r3(b.p)]), tech: [...c.tech], prac: c.prac, trades: c.trades, repel: c.repel, we: c.wheatEat || 0, pt: c.pigTrades || 0, dk: c.disgK || 0, wy: c.way, dc: c.doct, palHp: c.palHp, site: c.site && { t: c.site.t, p: r3(c.site.p), prog: c.site.prog }, tr: [...c.tr], pi: c.piety, ri: [...c.rites.keys()], tb: [...c.taboos], ck: c.crowK || 0, dm: Math.round(c.damT || 0), fd: c.field && [...r3(c.field.p), +c.field.g.toFixed(3), c.field.sown ? 1 : 0, c.field.stock] })),
     dens: dens.map(d => ({ pk: d.pk, kn: [...(d.know || [])], p: r3(d.p), food: d.food, kills: d.kills, stage: d.stage, q: rq(d.q), spawnT: Math.min(d.spawnT, 1e6) })),
     na: NA,
-    sheep: sheep.map(s => ({ n: s.name, c: s.col, p: r3(s.p), h: s.hunger, hp: s.hp, a: s.age, l: s.life, cd: s.cd, g: s.grow, Q: rq(s.Q), sk: rq(s.sk), pr: s.prophet ? 1 : 0 })),
-    wolves: wolves.map(w => ({ n: w.name, d: w.den, p: r3(w.p), h: w.hunger, hp: w.hp, Q: rq(w.Q), tm: w.tame || 0 })),
+    sheep: sheep.map(s => ({ n: s.name, c: s.col, p: r3(s.p), h: s.hunger, hp: s.hp, a: s.age, l: s.life, cd: s.cd, g: s.grow, Q: rq(s.Q), sk: rq(s.sk), pr: s.prophet ? 1 : 0, tr: s.tr && s.tr.length ? s.tr : undefined, gn: s.gen > 1 ? s.gen : undefined, pa: s.par, lv: s.love && !isDead(s.love) ? sheep.indexOf(s.love) : undefined, fr: s.frus || undefined })),
+    wolves: wolves.map(w => ({ n: w.name, d: w.den, p: r3(w.p), h: w.hunger, hp: w.hp, Q: rq(w.Q), tm: w.tame || 0, lv: w.love && !isDead(w.love) ? wolves.indexOf(w.love) : undefined, fr: w.frus || undefined })),
     dogs: dogs.map(d => ({ n: d.name, c: d.col, p: r3(d.p), hp: d.hp, l: d.loyal, Q: rq(d.Q), wn: d.wolfName || '' })),
     rabbits: rabbits.map(b => [...r3(b.p), Math.round(b.age)]),
     trees: trees.map(t => [...r3(t.p), +t.amt.toFixed(2), t.vig, t.sap ? 1 : 0]), rocks: rocks.map(t => [...r3(t.p), +t.amt.toFixed(2)]),
@@ -5364,8 +5512,10 @@ function load(d) {
   if (d.rabbits) for (const b of d.rabbits) makeRabbit(v3(b), b[3]); else seedRabbits();
   if (d.bio) { if (d.bio.bv) setBeav({ p: v3(d.bio.bv.p), w: v3(d.bio.bv.w), pc: v3(d.bio.bv.pc) }, d.bio.bv.prog, d.bio.bv.n); for (let i = 0; i < (d.bio.cr || 0); i++) { const t = pick(trees.filter(roostOk)); if (t) makeCrow(t); } } else seedFauna();
   ecoState(); ECO.last = ECO.si; ECO.frozen = ECO.freeze > .6; buildIce();
-  for (const x of d.sheep) { const s = makeSheep(x.c, v3(x.p), x.Q, x.a); Object.assign(s, { name: x.n, hunger: x.h, hp: x.hp, life: x.l, cd: x.cd, grow: x.g }); s.sk.set(x.sk); if (x.pr) { s.prophet = true; s.grace = 5; prophet = s; } }
+  for (const x of d.sheep) { const s = makeSheep(x.c, v3(x.p), x.Q, x.a); Object.assign(s, { name: x.n, hunger: x.h, hp: x.hp, life: x.l, cd: x.cd, grow: x.g }); s.sk.set(x.sk); if (x.pr) { s.prophet = true; s.grace = 5; prophet = s; } s.tr = x.tr || []; s.gen = x.gn || 1; s.par = x.pa; if (s.gen > 1) cols[s.col].genMax = Math.max(cols[s.col].genMax || 1, s.gen); }
+  d.sheep.forEach((x, i) => { const s = sheep[i], o = x.lv != null && sheep[x.lv]; if (s && o && !s.love) { pairUp(s, o); s.frus = o.frus = x.fr || 0; } });
   for (const x of d.wolves) { const w = makeWolf(dens[x.d], v3(x.p), x.Q); Object.assign(w, { name: x.n, hunger: x.h, hp: x.hp, tame: x.tm || 0 }); }
+  { const w0 = wolves.length - d.wolves.length; d.wolves.forEach((x, i) => { const w = wolves[w0 + i], o = x.lv != null && wolves[w0 + x.lv]; if (w && o && !w.love) { pairUp(w, o); w.frus = o.frus = x.fr || 0; } }); }
   for (const x of d.dogs || []) makeDog({ name: x.n, col: x.c, p: v3(x.p), hp: x.hp, loyal: x.l, Q: Float32Array.from(x.Q), wolfName: x.wn });
 }
 function reset() { bioClear(); pigs.forEach(pg => pg.house.g && pigGroup.remove(pg.house.g)); pigs = []; Object.assign(PIG, { camp: null, arrived: false, backT: 0, gen: 0 }); parts.length = 0; soils = []; fires = []; zones = []; if (floodMesh) { scene.remove(floodMesh); floodMesh = null; } flood = null; Object.assign(CAT, { blaze: null, drought: 0, plague: 0, cdT: 0, n: 0 }); NATK.forEach(k => { NAT[k] = 0; }); NAT.omen = {}; NAT.t0 = 0; mills.length = 0; rabbits = []; storms.forEach(s => scene.remove(s.g)); storms = []; ECO.last = -1; cols.forEach(c => c.glow && scene.remove(c.glow)); dens.forEach(d => d.glow && scene.remove(d.glow)); baits.forEach(b => scene.remove(b.m)); decoys.forEach(d => scene.remove(d.m)); baits = []; decoys = []; prophet = null; sheep = []; wolves = []; dogs = []; grass = []; trees = []; rocks = []; cols.forEach(c => c.g && coloniesGroup.remove(c.g)); dens.forEach(d => d.g && coloniesGroup.remove(d.g)); cols = []; dens = []; }
@@ -5400,7 +5550,7 @@ function start(d) {
   };
   requestAnimationFrame(loop);
 }
-window.__lordsheep = { H, isNight, pairUp, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
+window.__lordsheep = { H, isNight, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
