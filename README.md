@@ -1,1 +1,34 @@
 # Lordsheep
+
+Jeu de dieu en 3D sur une petite planète, au style BD franco-belge. Vous êtes le dieu des moutons : vous n'agissez qu'indirectement, par deux gestes, **Bénir** et **Punir**. Les moutons apprennent de vos signes, se forgent des croyances et des traditions, bâtissent leurs villages, tombent amoureux… pendant que loups, corbeaux, castors, lapins et trois petits cochons vivent leur vie autour d'eux.
+
+## Jouer
+
+- En ligne : via GitHub Pages (voir l'onglet *Deployments* du dépôt).
+- En local : ouvrir `index.html` dans un navigateur récent (Three.js est chargé depuis un CDN, une connexion est nécessaire).
+
+## Commandes
+
+| Action | Souris / tactile | Clavier |
+| --- | --- | --- |
+| Tourner autour de la planète | glisser | flèches |
+| Zoomer | molette / pincer | + / − |
+| Observer, Bénir, Punir | barre du bas | 1, 2, 3 |
+| Aide | bouton « ? » | H |
+| Journal des nouvelles | menu ☰ | J |
+| Arbre des Voies | menu ☰ | V |
+| Carte des croyances | menu ☰ | B |
+| Ralenti divin | sablier | R |
+
+## Contenu
+
+- Tutoriel, campagne de chapitres racontés et bac à sable.
+- Écologie : herbe, forêts, pluie, feu, saisons, biomes polaires et désertiques, jauges de la Nature et catastrophes.
+- Faune : loups (apprivoisables), corbeaux, castors et leur barrage, lapins, trois petits cochons.
+- Amours : bénir des amoureux fait naître un agneau ; les punir rend leur amour interdit… jusqu'à la fugue.
+
+Le jeu tient dans un seul fichier, `index.html`. Les sauvegardes sont stockées dans le navigateur (localStorage).
+
+## Licence
+
+AGPL-3.0, voir [LICENSE](LICENSE).
