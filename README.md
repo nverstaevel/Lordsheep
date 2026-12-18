@@ -16,6 +16,7 @@ Jeu de dieu en 3D sur une petite planète, au style BD franco-belge. Vous êtes 
 | Observer, Bénir, Punir | barre du bas | 1, 2, 3 |
 | Aide | bouton « ? » | H |
 | Journal des nouvelles | menu ☰ | J |
+| Hauts faits | menu ☰ | K |
 | Arbre des Voies | menu ☰ | V |
 | Carte des croyances | menu ☰ | B |
 | Ralenti divin | sablier | R |
@@ -27,6 +28,7 @@ Jeu de dieu en 3D sur une petite planète, au style BD franco-belge. Vous êtes 
 - Faune : loups (apprivoisables), corbeaux, castors et leur barrage, lapins, trois petits cochons.
 - Amours : bénir des amoureux fait naître un agneau ; les punir rend leur amour interdit… jusqu'à la fugue.
 - Générations : chaque mouton porte des traits hérités (nageur, vif, costaud, laineux, pieux, sobre… ou gourmand, frileux, fragile). Un agneau béni hérite des bons traits de ses parents : vous façonnez la lignée.
+- Hauts faits : 52 découvertes absurdes à débloquer (foudroyer la mer, bénir Mère-Grand, réconcilier des amants maudits…). Menu ☰ → Hauts faits, ou touche K.
 
 Le jeu tient dans un seul fichier, `index.html`. Les sauvegardes sont stockées dans le navigateur (localStorage).
 

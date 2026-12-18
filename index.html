@@ -589,6 +589,19 @@ body.colmin #cols .col.calm{display:none}
 #ticker .news{position:static;max-width:340px}#ticker .news::after{display:none}
 #jrn{position:fixed;left:12px;top:64px;width:340px;max-height:calc(100vh - 200px);overflow-y:auto;padding:10px 12px;z-index:4}
 #jrn h2{font-size:24px;margin:0}#jrn .x{float:right;min-height:32px}
+#achP{position:fixed;left:12px;top:64px;width:420px;max-height:calc(100vh - 190px);overflow-y:auto;padding:10px 12px;z-index:6}
+#achP h2{font-size:24px;margin:0}#achP .x{float:right;min-height:32px}
+#achList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#achList li{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;padding:6px 8px;border:2px solid #1b1410;border-radius:10px;background:#fff8e6}
+#achList li.lk{background:#e9e2d2;color:#5d5346;border-style:dashed}
+#achList .e{font-size:26px;text-align:center;line-height:1}#achList li.lk .e{filter:grayscale(1);opacity:.55}
+#achList b{display:block;font-size:15px}#achList small{display:block;font-size:13px;line-height:1.25}
+#achBar{height:10px;border:2px solid #1b1410;border-radius:6px;background:#efe4c8;margin-top:6px;overflow:hidden}#achBar i{display:block;height:100%;background:#ffd23f}
+#achT{position:fixed;left:50%;top:70px;transform:translate(-50%,-30px);opacity:0;z-index:20;pointer-events:none;display:flex;gap:10px;align-items:center;padding:8px 14px 8px 10px;width:max-content;max-width:min(92vw,460px);box-sizing:border-box;
+  background:#fff3c4;border:3px solid #1b1410;border-radius:14px;box-shadow:4px 4px 0 #1b1410;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+#achT.on{transform:translate(-50%,0);opacity:1}#achT .e{font-size:34px;line-height:1;flex:none}#achT small{display:block;font-size:11px;letter-spacing:.12em;font-weight:800;color:#a8743f}
+#achT b{display:block;font-size:17px}#achT span{display:block;font-size:13px;line-height:1.25}
+@media(max-width:860px){#achP{left:8px;right:8px;width:auto}#achT{top:auto;bottom:calc(var(--dock,118px) + 14px)}}
 #jrnList{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
 #jrnList button{display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;padding:3px 6px;border:1.5px solid #cdbfa5;border-radius:6px;background:#fff;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
 #jrnList button:disabled{cursor:default;opacity:.8}#jrnList button span{flex:1}#jrnList small{color:var(--mute);font-weight:700}
@@ -638,6 +651,7 @@ body.tuto .news{display:none}
   <button id="treeBtn" class="tbtn">Voies</button>
   <button id="mapBtn" class="tbtn" aria-pressed="false" aria-keyshortcuts="B" title="Carte des croyances (touche B) : voir où une règle est adoptée ou rejetée">Carte des croyances</button>
   <button id="jrnBtn" class="tbtn" aria-keyshortcuts="J" title="Journal des dernières nouvelles (touche J)">Journal</button>
+  <button id="achBtn" class="tbtn" aria-keyshortcuts="K" title="Hauts faits : vos découvertes les plus absurdes (touche K)">Hauts faits</button>
   <button id="menuBtn" class="tbtn" title="Menu : tutoriel, scénarios, bac à sable">Menu</button>
   </div>
   <div id="obj" role="status"></div>
@@ -662,6 +676,8 @@ body.tuto .news{display:none}
 </section>
 
 <ol id="log" aria-hidden="true"></ol><div id="ticker" aria-hidden="true"></div>
+<section id="achP" class="panel" hidden aria-labelledby="achPT"><button class="btn x" id="achClose">Fermer</button><h2 id="achPT">Hauts faits</h2><p class="sub" id="achSub"></p><div id="achBar"><i></i></div><ol id="achList"></ol></section>
+<div id="achT" role="status" aria-live="polite"></div>
 <section id="jrn" class="panel" hidden aria-labelledby="jrnT"><button class="btn x" id="jrnClose">Fermer</button><h2 id="jrnT">Journal</h2><p class="sub">Les 40 dernières nouvelles. Cliquez pour y aller.</p><ol id="jrnList"></ol></section>
 
 <div id="camPad" role="group" aria-label="Caméra">
@@ -697,6 +713,7 @@ body.tuto .news{display:none}
     <h3>Amours et naissances</h3>
     <p>Deux moutons (ou deux loups) tombent parfois amoureux : des <b>cœurs</b> flottent au-dessus d'eux, et ils font des petits en priorité. <b>Bénir</b> les amoureux fait naître un agneau sur-le-champ (parfois des jumeaux) ; bénir deux loups amoureux donne un louveteau déjà un peu apprivoisé. <b>Punir</b> les amoureux rend leur amour <b>interdit</b> : plus de petits, et ils se retrouvent en cachette au lieu de travailler. Punis une seconde fois, tels <b>Roméo et Juliette</b>, ils s'enfuient ensemble et disparaissent… sauf si une bénédiction les rattrape à temps. Deux moutons de villages rivaux peuvent aussi s'aimer : seule une bénédiction les unit. Si l'un meurt, l'autre porte le deuil. Pour interdire l'amour de deux loups, frappez <b>à côté</b> d'eux : sur eux, la foudre tue.</p>
     <p><b>Générations.</b> Chaque mouton peut porter jusqu'à trois traits hérités : 🌊 Nageur, 💨 Vif, 💪 Costaud, 🧶 Laineux, 🙏 Pieux, 🌾 Sobre… ou 🍽️ Gourmand, 🥶 Frileux, 🩹 Fragile. Une naissance ordinaire transmet les traits au hasard ; un agneau <b>béni</b> hérite de tous les bons traits de ses parents et presque jamais des mauvais. Bénissez les bons couples, interdisez les autres : vous façonnez la lignée. Survolez un couple avec Bénir pour voir ce qu'il transmettrait.</p>
+    <p><b>Hauts faits.</b> Plus de cinquante découvertes absurdes à débloquer : foudroyer la mer, bénir Mère-Grand, réconcilier des amants maudits… Menu ☰ → Hauts faits (touche K) : les verrouillés ne donnent qu’un indice.</p>
     <p><b>Observer</b> marche aussi sur les cochons, corbeaux, castors et lapins : leur fiche dit ce qu'ils font, ce qu'ils veulent et comment les influencer.</p>
     <h3>La balance de la Nature</h3>
     <p>En haut de l'écran, cinq jauges : <b>Feu</b>, <b>Eau</b>, <b>Vie</b>, <b>Colère</b>, <b>Sol</b>. Chaque geste qui force la nature les fait monter ; elles redescendent seules si on laisse le système respirer. À 60 %, un <b>présage</b> prévient. À 100 % (bac à sable), la nature se venge : <b>grand incendie</b> suivi de sécheresse, <b>déluge</b>, <b>pullulation</b> de lapins, <b>schisme</b> du troupeau, <b>désert</b>. Un incendie ou une crue peuvent <b>raser un village</b> : bâtiments et réserves perdus, mais les savoirs restent. Bénir au bon endroit (le village en feu, la crue, le désert) limite les dégâts.</p>
@@ -866,12 +883,16 @@ const ROTS = [0, .5, -.5, 1, -1, 1.6, -1.6];
 // La nuit, chaque mouton entre par l'avant de la bergerie et se couche à sa place sur la paille (au lieu de se figer contre le mur du fond).
 function barnSettle(s, c, dt, sp) {
   if (!c.door) return;
-  if (!s.slot || s.slotC !== c) { const a = (s.id * 2.39996) % TAU, r = .014 + ((s.id * 7) % 5) * .011; s.slot = offsetDir(c.inner || c.p, r, a, new V3()); if (s.slot.dot(c.manger) > Math.cos(.02)) s.slot = offsetDir(c.p, r, a + 2, new V3()); s.slotC = c; s.slotOk = 0; }
+  if (!s.slot || s.slotC !== c) { /* une place sur le plancher (rayon ≤ .06), loin de la mangeoire et des poteaux */
+    let a = (s.id * 2.39996) % TAU; const r = .012 + ((s.id * 7) % 5) * .012;
+    for (let i = 0; i < 6; i++, a += 1.05) { s.slot = offsetDir(c.p, r, a, new V3()); if (!c.manger || s.slot.dot(c.manger) < Math.cos(.03)) break; }
+    s.slotC = c; s.slotOk = 0; s.done = false; }
   if (s.slotOk) return;
   const dc = Math.acos(clamp(s.p.dot(c.p), -1, 1)), front = s.p.dot(c.door) >= c.p.dot(c.door) - .0004;
   const tg = dc > .07 && !front ? c.door : s.slot;
-  if (stepToward(s, tg, sp * .6, dt, () => true) && tg === s.slot) s.slotOk = 1;
-  if (s.done && tg === s.slot) { s.done = false; s.slotOk = 1; }
+  const ok = stepToward(s, tg, sp * .6, dt, () => true);
+  if (tg === s.slot && (ok || (s.done && s.p.dot(s.slot) > Math.cos(.03)))) s.slotOk = 1;
+  s.done = false;
 }
 function stepToward(e, target, spd, dt, ok) {
   const p = e.p, dot = clamp(p.dot(target), -1, 1), dist = Math.acos(dot);
@@ -2099,7 +2120,7 @@ function sim(dt) {
   treeTick(dt); catFrame(dt);
   cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && isNight(s.p)) c.res.laine += dt * .012 * (hasT(s, 'laineux') ? 2 : 1); });
   if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) spawnGrass(p, .3); } }
-  if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); faunaTick1(); loveTick1(); dayTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
+  if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); faunaTick1(); loveTick1(); dayTick(); achTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
   if ((slow -= dt) <= 0) { slow = 2; traditions(); }
 }
 
@@ -2728,6 +2749,107 @@ function animalInsp(e) {
 const lookables = () => [...sheep, ...wolves, ...dogs, ...pigs.filter(pg => pg.alive && !pg.in), ...crows, ...beavers, ...rabbits];
 const lookLine = tg => tg.kind || tg.house ? animalDoing(tg) : tg.dog ? 'chien de berger, ' + tg.state : tg.wolf ? (WJOB[tg.job || 0] ? WJOB[tg.job].l + ', ' : '') + WACTS[tg.act] : NOW[tg.act];
 
+/* ---------- v31 : hauts faits humoristiques ---------- */
+const ACH = [
+  { k: 'debut', i: '✨', n: 'Imposition des sabots', d: 'Votre toute première bénédiction. Les moutons n’ont rien compris, mais ils ont aimé.', h: 'Bénissez. N’importe quoi.' },
+  { k: 'oups', i: '😬', n: 'Oups.', d: 'Foudroyer l’un de vos propres fidèles. Les autres ne poseront plus de questions.', h: 'La foudre ne fait pas le tri.' },
+  { k: 'prophete', i: '📢', n: 'Prophète de malheur', d: 'Foudroyer votre propre prophète. Il ne l’avait pas vu venir — pour un prophète, c’est gênant.', h: 'Même les élus ne sont pas à l’abri.' },
+  { k: 'zeus', i: '⚡', n: 'Zeus sous caféine', d: 'Cinq éclairs en six secondes. Un dieu, ça se détend aussi.', h: 'Le doigt sur la gâchette…' },
+  { k: 'matrix', i: '🕶️', n: 'Bullet time ovin', d: 'Foudroyer en plein ralenti divin. Les moutons ont vu l’éclair arriver. Très, très lentement.', h: 'Le temps ralentit, pas la colère.' },
+  { k: 'faineant', i: '😴', n: 'Le septième jour', d: 'Ne rien faire pendant trois minutes. Le troupeau se débrouille… c’est presque vexant.', h: 'Parfois, le mieux est de ne rien faire.' },
+  { k: 'meteo', i: '🌥️', n: 'Météorologue amateur', d: 'La foudre sur la mer fait bouillir l’eau : un nuage est né. Bac +0 en climatologie.', h: 'Et si l’éclair tombait dans l’eau ?' },
+  { k: 'orage', i: '🌩️', n: 'Ça va chauffer', d: 'Foudroyer un nuage pour le transformer en orage. On ne réveille pas un cumulus qui dort.', h: 'Les nuages aussi ont mauvais caractère.' },
+  { k: 'nuage', i: '🌧️', n: 'Crève-nuage', d: 'Bénir un nuage jusqu’à ce qu’il pleure de joie. Littéralement.', h: 'Un nuage, ça se cajole.' },
+  { k: 'calme', i: '🌊', n: 'Mer d’huile', d: 'Bénir la mer : les flots se calment, on y nage sans boire la tasse. Les poissons sont vexés.', h: 'La mer aussi a besoin de douceur.' },
+  { k: 'fonte', i: '☃️', n: 'Chauffage central', d: 'Bénir la neige : elle fond, un brin d’herbe en plein hiver. Le bonhomme de neige porte plainte.', h: 'L’hiver, la bonté réchauffe.' },
+  { k: 'verre', i: '🫙', n: 'Souffleur de verre', d: 'Foudroyer le sable du désert : du verre ! Les cochons y voient déjà une véranda.', h: 'Le désert cache un secret brûlant.' },
+  { k: 'oasis', i: '🌴', n: 'Ce n’est pas un mirage', d: 'Bénir le désert jusqu’à faire jaillir une oasis. Les dromadaires sont en retard.', h: 'Le désert a soif de bonté.' },
+  { k: 'aurore', i: '🌌', n: 'Disco polaire', d: 'Bénir la banquise : aurore boréale. Ambiance boule à facettes sur la glace.', h: 'Que se passe-t-il quand on bénit le pôle ?' },
+  { k: 'glace', i: '🧊', n: 'Pêche au trou', d: 'Fendre la banquise d’un éclair. Attention où vous mettez les sabots.', h: 'La glace, c’est fragile.' },
+  { k: 'peche', i: '🎣', n: 'Pêche au gros', d: 'Un loup tombe à l’eau et boit la tasse. Pas de quoi en faire un plat.', h: 'Les loups nagent très mal.' },
+  { k: 'pont', i: '🌉', n: 'Ponts et chaussées', d: 'Bénir la mer en hiver : un pont de glace. Les loups vous remercient chaleureusement.', h: 'L’eau aime le froid et la bonté.' },
+  { k: 'source', i: '⛲', n: 'Château d’eau', d: 'Bénir un sommet : une source en jaillit. Eau minérale « Mont Bêê ».', h: 'Tout là-haut, sur la montagne…' },
+  { k: 'eboul', i: '🪨', n: 'Bowling de montagne', d: 'Foudroyer un sommet : éboulement. Strike.', h: 'Les sommets n’aiment pas la foudre.' },
+  { k: 'pyro', i: '🔥', n: 'Pyromane divin', d: 'Mettre le feu à un arbre d’un éclair. Les pompiers ne sont pas encore inventés.', h: 'Le bois, ça brûle.' },
+  { k: 'pompier', i: '🧯', n: 'Pompier céleste', d: 'Éteindre un incendie d’une bénédiction. Après l’avoir allumé, peut-être ?', h: 'La bonté, c’est mouillé.' },
+  { k: 'barbecue', i: '🍖', n: 'Barbecue géant', d: 'Un grand incendie ravage la planète. Quelqu’un a apporté les saucisses ?', h: 'Quand la Nature s’embrase…' },
+  { k: 'splash', i: '🦫', n: 'Démolition contrôlée', d: 'Foudroyer le barrage des castors. SPLAAASH. Ils recommenceront, ils sont têtus.', h: 'Les castors construisent ; la foudre…' },
+  { k: 'etang', i: '🏞️', n: 'Ingénieurs à dents', d: 'Les castors ont achevé leur barrage. Un étang ! Sans permis de construire.', h: 'Laissez travailler les castors.' },
+  { k: 'croa', i: '🐦‍⬛', n: 'Merci qui ?', d: 'Bénir des corbeaux : ils sèment au lieu de piller. Le crime ne paie pas, la bonté si.', h: 'Les pillards ont peut-être juste faim.' },
+  { k: 'croaaa', i: '🍗', n: 'Pluie de plumes', d: 'Foudroyer un corbeau. Les épouvantails sont au chômage technique.', h: 'Les pillards volent… bas.' },
+  { k: 'bong', i: '🧱', n: 'Le loup avait raison', d: 'Foudroyer une maison de brique : BONG. Rien. La brique, c’est la vie.', h: 'Certaines maisons sont plus solides que d’autres.' },
+  { k: 'souffle', i: '🌪️', n: 'Grand Méchant Dieu', d: 'Réduire une maison de paille en miettes. Même pas besoin de souffler.', h: 'La paille, ça ne tient pas.' },
+  { k: 'queldieu', i: '🐷', n: 'Quel dieu ?', d: 'Foudroyer un petit cochon. Il ne croyait même pas en vous.', h: 'Les cochons ne prient pas. Ça se paie ?' },
+  { k: 'groin', i: '💗', n: 'Groin de joie', d: 'Bénir un petit cochon. Il bâtit plus vite et n’ouvre plus à personne.', h: 'Les cochons aussi méritent un peu d’amour.' },
+  { k: 'demasque', i: '👵', n: 'Quelles grandes dents vous avez', d: 'Démasquer « Mère-Grand » d’un éclair. C’était le loup, évidemment.', h: 'Mère-Grand a une voix bien grave…' },
+  { k: 'benirMG', i: '🧶', n: 'Bénir Mère-Grand', d: 'Vous avez béni Mère-Grand. Avec tendresse. C’était le loup.', h: 'Les grands-mères méritent une bénédiction, non ?' },
+  { k: 'bonchien', i: '🐶', n: 'Qui c’est le bon chien ?', d: 'Bénir un chien de berger. C’est lui. C’est lui le bon chien.', h: 'Un ancien loup a besoin d’amour.' },
+  { k: 'chien', i: '🦴', n: 'Le meilleur ami du mouton', d: 'Apprivoiser un loup à force de bénédictions. Il garde désormais ceux qu’il mangeait.', h: 'Et si on bénissait le loup au lieu de le foudroyer ?' },
+  { k: 'mauvais', i: '🙀', n: 'Mauvais chien !', d: 'Foudroyer un chien de berger. Même lui ne s’y attendait pas.', h: 'La fidélité a ses limites.' },
+  { k: 'reflue', i: '🛟', n: 'Marée basse', d: 'Faire refluer un déluge à coups de bénédictions. Les moutons essorent leur laine.', h: 'Contre l’eau qui monte, il faut insister.' },
+  { k: 'cupidon', i: '💘', n: 'Cupidon a des réflexes', d: 'La foudre épargne deux amoureux. L’amour est plus fort que vous.', h: 'L’amour protège-t-il de la foudre ?' },
+  { k: 'romeo', i: '🌹', n: 'Ô Roméo', d: 'Foudroyer deux amoureux : amour interdit ! Ils se verront en cachette, évidemment.', h: 'Interdire, c’est encourager.' },
+  { k: 'fugue', i: '🏃', n: 'Partis sans laisser d’adresse', d: 'Deux amoureux contrariés s’enfuient pour toujours. Bravo, belle-famille divine.', h: 'À force d’interdire…' },
+  { k: 'happy', i: '💒', n: 'Feuilleton de l’été', d: 'Réconcilier deux amoureux maudits : fin heureuse et agneau à la clé. Rideau.', h: 'Après la foudre, la bénédiction ?' },
+  { k: 'unis', i: '🤝', n: 'Diplomatie du cœur', d: 'Unir deux amoureux de villages rivaux. Plus efficace qu’un traité.', h: 'L’amour ignore les frontières.' },
+  { k: 'jumeaux', i: '👯', n: 'Deux pour le prix d’un', d: 'Une naissance bénie… et des jumeaux !', h: 'Bénir l’amour, encore et encore.' },
+  { k: 'louveteau', i: '🐺', n: 'Ça reste un bébé', d: 'Bénir un couple de loups : un louveteau. Il est mignon. Pour l’instant.', h: 'Les loups aussi tombent amoureux.' },
+  { k: 'parfait', i: '🧬', n: 'Mouton génétiquement béni', d: 'Un mouton porte trois qualités. Sans OGM, juste de la prière.', h: 'Bénissez les naissances, génération après génération.' },
+  { k: 'gen10', i: '🌳', n: 'Arbre généalogique', d: 'Dix générations de moutons. Les repas de famille deviennent compliqués.', h: 'Laissez-les se reproduire. Longtemps.' },
+  { k: 'lapins', i: '🐇', n: 'Croissez et multipliez', d: 'Bénir cinq lapins d’un coup. Vous allez le regretter.', h: 'Les lapins adorent les bénédictions. Trop.' },
+  { k: 'lapinocalypse', i: '🥕', n: 'Lapinocalypse', d: 'Les lapins pullulent. Il fallait peut-être laisser un loup ou deux.', h: 'Que se passe-t-il sans prédateurs ?' },
+  { k: 'civet', i: '🍲', n: 'Civet divin', d: 'Foudroyer trois lapins d’un coup. Il ne manque que les carottes.', h: 'Un éclair dans un terrier…' },
+  { k: 'desert', i: '🌵', n: 'Sahara ovin', d: 'Trop de bouches, trop peu d’herbe : le désert avance. Les cactus applaudissent.', h: 'Un pré n’est pas infini.' },
+  { k: 'brrr', i: '🧣', n: 'Pull-over obligatoire', d: 'Un village gèle faute de bois. Ironique, pour des moutons.', h: 'L’hiver sans bois…' },
+  { k: 'muet', i: '📵', n: 'Messagerie pleine', d: 'Décevoir trois prières. Votre répondeur divin est saturé.', h: 'Les prières ont une date limite.' },
+  { k: 'naturaliste', i: '🔎', n: 'Naturaliste', d: 'Observer un mouton, un loup, un cochon, un corbeau, un castor et un lapin. David Attenbêêrough approuve.', h: 'Observez toutes les espèces de la planète.' }
+];
+const ACH_ONO = { 'FSSSHHH !': ['meteo', 'bolt'], 'GRRROOOOM !': ['orage', 'bolt'], 'PLIC PLOC !': ['nuage', 'bless'], 'CALME…': ['calme', 'bless'], 'ÇA FOND !': ['fonte', 'bless'], 'REFLUE !': ['reflue', 'bless'],
+  'VITRIFIÉ !': ['verre', 'bolt'], 'OASIS !': ['oasis', 'bless'], 'AURORE BORÉALE !': ['aurore', 'bless'], 'PONT DE GLACE !': ['pont', 'bless'], 'SOURCE !': ['source', 'bless'], 'ÉBOULEMENT !': ['eboul', 'bolt'],
+  'AU FEU !': ['pyro', 'bolt'], 'PSCHHH !': ['pompier', 'bless'], 'SAUVÉS !': ['pompier', 'bless'], 'GRAND INCENDIE !': ['barbecue'], 'SPLAAASH !': ['splash', 'bolt'], 'UN ÉTANG !': ['etang'],
+  'CROA ? MERCI !': ['croa', 'bless'], 'CROAAA !': ['croaaa', 'bolt'], 'BONG !': ['bong', 'bolt'], 'GROIN DE JOIE !': ['groin', 'bless'], 'DÉMASQUÉ !': ['demasque', 'bolt'], '♥ OUAF !': ['bonchien', 'bless'],
+  'OUAF ! OUAF !': ['chien'], 'ÉPARGNÉS…': ['cupidon', 'bolt'], 'AMOUR INTERDIT !': ['romeo', 'bolt'], 'FIN HEUREUSE !': ['happy', 'bless'], 'UNIS !': ['unis', 'bless'],
+  'DES JUMEAUX !': ['jumeaux', 'bless'], 'UN LOUVETEAU !': ['louveteau', 'bless'], 'PULLULATION !': ['lapinocalypse'], 'DÉSERT !': ['desert'], 'BRRR !': ['brrr'], 'GLOUB !': ['peche'] };
+let achGot = {}, achCtx = null, achQ = [], achShowing = false, achBolts = [], achLastG = null; const achSeen = new Set();
+const achLive = () => !cine && $('intro').hidden;
+function ach(k) {
+  if (achGot[k] || !achLive()) return false; const a = ACH.find(x => x.k === k); if (!a) return false;
+  achGot[k] = Date.now(); store.set('ach', achGot); achQ.push(a); achShow(); renderAchBtn(); if (!$('achP').hidden) renderAch(); return true;
+}
+function achShow() {
+  if (achShowing || !achQ.length) return; achShowing = true; const a = achQ.shift(), el = $('achT');
+  setHTML(el, `<span class="e" aria-hidden="true">${a.i}</span><div><small>HAUT FAIT !</small><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div>`);
+  el.classList.add('on'); uiSnd('div', 7); announce(`Haut fait : ${a.n}`);
+  setTimeout(() => { el.classList.remove('on'); setTimeout(() => { achShowing = false; achShow(); }, 400); }, 4600);
+}
+function achOno(txt) { const e = ACH_ONO[txt]; if (!e || achGot[e[0]]) return; if (e[1] && !(achCtx && achCtx.id === e[1] && performance.now() - achCtx.t < 3000)) return; ach(e[0]); }
+function achGesture(id) {
+  const now = performance.now(); achCtx = { id, t: now }; achLastG = T;
+  if (id === 'bolt') { achBolts.push(now); achBolts = achBolts.filter(t => now - t < 6000); if (achBolts.length >= 5) ach('zeus'); if (slowmo) ach('matrix'); }
+}
+function achLook(e) {
+  if (!e) return; const k = e.wolf ? 'loup' : e.dog ? 'chien' : e.house ? 'cochon' : crows.includes(e) ? 'corbeau' : e.kind === 'beaver' ? 'castor' : e.kind === 'rabbit' ? 'lapin' : 'mouton';
+  achSeen.add(k); if (['mouton', 'loup', 'cochon', 'corbeau', 'castor', 'lapin'].every(x => achSeen.has(x))) ach('naturaliste');
+}
+function achTick() {
+  if (!achLive() || !started || paused) return;
+  if (achLastG === null || T < achLastG) achLastG = T; else if (T - achLastG > 180) ach('faineant');
+  if ((stats.genMax || 0) >= 10) ach('gen10');
+  if ((stats.elopeN || 0) >= 1) ach('fugue');
+  if ((stats.prayKo || 0) >= 3) ach('muet');
+  if (!achGot.parfait && sheep.some(s => s.alive && s.tr && s.tr.filter(t => TGOOD.includes(t)).length >= 3)) ach('parfait');
+  if (!achGot.lapinocalypse && rabbits.filter(b => b.alive).length >= 60) ach('lapinocalypse');
+}
+function renderAchBtn() { const n = ACH.filter(a => achGot[a.k]).length; $('achBtn').textContent = `Hauts faits ${n}/${ACH.length}`; }
+function renderAch() {
+  const n = ACH.filter(a => achGot[a.k]).length; $('achSub').textContent = `${n} sur ${ACH.length} découverts. Les verrouillés ne donnent qu’un indice : à vous d’expérimenter.`;
+  $('achBar').firstChild.style.width = (n / ACH.length * 100) + '%';
+  const L = [...ACH].sort((a, b) => (!!achGot[b.k]) - (!!achGot[a.k]));
+  setHTML($('achList'), L.map(a => achGot[a.k] ? `<li><span class="e" aria-hidden="true">${a.i}</span><div><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div></li>`
+    : `<li class="lk"><span class="e" aria-hidden="true">${a.i}</span><div><b>???</b><small>Indice : ${esc(a.h)}</small></div></li>`).join(''));
+}
+const toggleAch = on => { $("achP").hidden = !on; if (on) { toggleJrn(false); renderAch(); } };
+
 function preach(pr) {
   const top = [...pr.Q].map((v, i) => [i, v]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).filter(x => Math.abs(x[1]) > .2);
   if (!top.length) return; let n = 0;
@@ -3022,7 +3144,7 @@ function envBolt2(p) {
   }
   if (h < 0) {
     if (iced(p)) {
-      mkZone('crack', p, .07, 60, 10); ono('CRAAAC !', p, '#cfe6ff', 1.4); burst(0, p, ['#ffffff', '#bfe8ff', '#6fa8ff'], 18, 1.2, 1.4, 1, .06, 2);
+      mkZone('crack', p, .07, 60, 10); ach('glace'); ono('CRAAAC !', p, '#cfe6ff', 1.4); burst(0, p, ['#ffffff', '#bfe8ff', '#6fa8ff'], 18, 1.2, 1.4, 1, .06, 2);
       log('La glace se fend : qui marche dessus tombe à l’eau. Piège à loups… ou à moutons.'); return true;
     }
     const tg = cols.length ? cols.reduce((a, c) => c.p.dot(p) > a.p.dot(p) ? c : a) : null;
@@ -3249,8 +3371,8 @@ function blessPig(pg) {
   log(`${pg.name} se sent protégé : il bâtit plus vite et n'ouvrira à personne`);
 }
 function boltPigs(p) {
-  for (const pg of pigs) if (pg.alive && !pg.in && pg.p.dot(p) > Math.cos(.035)) killPig(pg, 'foudroyé par son dieu… quel dieu ?');
-  for (const pg of pigs) { const h = pg.house; if (h.prog > 0 && h.p.dot(p) > Math.cos(.04)) { if (h.t === 'brique' && h.prog >= 1) { onoLite('BONG !', h.p, '#d8d2c8', 1); log('La brique résiste à la foudre.'); } else wreck(h, 'foudre'); } }
+  for (const pg of pigs) if (pg.alive && !pg.in && pg.p.dot(p) > Math.cos(.035)) { ach('queldieu'); killPig(pg, 'foudroyé par son dieu… quel dieu ?'); }
+  for (const pg of pigs) { const h = pg.house; if (h.prog > 0 && h.p.dot(p) > Math.cos(.04)) { if (h.t === 'brique' && h.prog >= 1) { onoLite('BONG !', h.p, '#d8d2c8', 1); log('La brique résiste à la foudre.'); } else { if (h.t === 'paille') ach('souffle'); wreck(h, 'foudre'); } } }
 }
 function killPig(pg, why) {
   pg.alive = false; pg.in = null; pg.market = null; burst(0, pg.p, ['#f6b3c1', '#e0788e', '#ffffff'], 12, 1, 1.2, 1, .06, 2);
@@ -3429,7 +3551,7 @@ function checkProphet() {
   prophet = best; best.prophet = true; preachT = 4; fxBeam(best.p); ono('ÉCOUTEZ-LE !', best.p, '#ffe9a0', 1.3);
   log(`${best.name} a tant reçu votre grâce qu'il se met à prêcher : prophète de ${cols[best.col].name}`, cols[best.col]); announce(`${best.name} devient prophète de ${cols[best.col].name}`);
 }
-function apply(id, p) { if (allowed && !allowed.includes(id)) return; const m0 = mana; applyPow(id, p); if (mana < m0) { const d = mana; mana = m0; stats.spent += m0 - d; gainFaith(d - m0); } }
+function apply(id, p) { if (allowed && !allowed.includes(id)) return; const m0 = mana; achGesture(id); applyPow(id, p); if (mana < m0) { const d = mana; mana = m0; stats.spent += m0 - d; gainFaith(d - m0); } }
 function applyPow(id, p) {
   const t = TOOLS.find(x => x.id === id);
   if (!t) return;
@@ -3448,22 +3570,23 @@ function applyPow(id, p) {
   if (id === 'bless') {
     let n = 0, nw = 0; const hit = []; for (const s of sheep) if (s.p.dot(p) > cr) { signal(s, 1.5, true); n++; hit.push(s); s.grace = (s.grace || 0) + 1; }
     let tw = null; for (const w of wolves) if (w.p.dot(p) > cr) { signal(w, 1.5); nw++; hit.push(w); if (!tw || w.p.dot(p) > tw.p.dot(p)) tw = w; }
-    if (tw) tameBless(tw);
+    if (tw) tameBless(tw); if (wolves.some(w => w.disg > 0 && w.p.dot(p) > cr)) ach('benirMG');
     for (const d of dogs) if (!d.gone && d.p.dot(p) > cr) dogBless(d);
     let nb = 0; for (const b of rabbits) if (b.alive && b.p.dot(p) > cr) { b.fert = 40; b.hunger = 0; b.glowT = 2; nb++; }
     for (const pg of pigs) if (pg.alive && (pg.in ? pg.in.p : pg.p).dot(p) > cr) blessPig(pg);
     faunaBless(p, cr); loveBless(p, cr);
-    if (nb) natAdd('vie', Math.min(.15, nb * .03)); if (n) natAdd('col', -.012 * Math.min(n, 6));
+    if (nb) natAdd('vie', Math.min(.15, nb * .03)); if (nb >= 5) ach('lapins'); ach('debut'); if (n) natAdd('col', -.012 * Math.min(n, 6));
     stats.blessN++; if (hit.some(s => !s.wolf && s.job === 1)) stats.grazeBless = (stats.grazeBless || 0) + 1; fxBeam(p); ono('TADAAA !', p, '#ffd23f', 1.3); mana -= t.c; const top = lesson(p, hit, true, n, nw); checkProphet(); envBless(p);
     log(`Bénédiction : ${plural(n, 'mouton')}${nw ? ` et ${plural(nw, 'loup')}` : ''}${top ? ` · surtout « ${top} »` : ''}`);
   } else if (id === 'bolt') {
     let k = 0, n = 0, nw = 0; const spare = lovePunish(p, cr);
-    for (const s of sheep) if (s.alive && !spare.has(s) && s.p.dot(p) > Math.cos(.035)) { kill(s, 'foudre'); k++; }
+    for (const s of sheep) if (s.alive && !spare.has(s) && s.p.dot(p) > Math.cos(.035)) { if (s === prophet) ach('prophete'); kill(s, 'foudre'); k++; }
+    if (k) ach('oups');
     for (const w of wolves) if (!w.gone && !spare.has(w) && w.p.dot(p) > Math.cos(.06)) { if (w.disg > 0) unmask(w); killWolf(w, 'foudre'); }
     for (const w of wolves) if (!w.gone && w.disg > 0 && w.p.dot(p) > Math.cos(.12)) { unmask(w); w.flee = 6; w.pg = null; }
-    for (const b of rabbits) if (b.alive && b.p.dot(p) > Math.cos(.06)) b.alive = false;
+    { let kr = 0; for (const b of rabbits) if (b.alive && b.p.dot(p) > Math.cos(.06)) { b.alive = false; kr++; } if (kr >= 3) ach('civet'); }
     boltPigs(p); faunaBolt(p);
-    for (const d of dogs) if (!d.gone) { const k = d.p.dot(p); if (k > Math.cos(.05)) dogDie(d, 'foudre divine'); else if (k > cr) { d.loyal -= .4; d.glow = -1; if (d.loyal <= 0) dogRevert(d); } }
+    for (const d of dogs) if (!d.gone) { const k = d.p.dot(p); if (k > Math.cos(.05)) { ach('mauvais'); dogDie(d, 'foudre divine'); } else if (k > cr) { d.loyal -= .4; d.glow = -1; if (d.loyal <= 0) dogRevert(d); } }
     const hit = [];
     for (const s of sheep) if (s.alive && s.p.dot(p) > cr) { signal(s, -1.2, true); n++; hit.push(s); s.grace = (s.grace || 0) - 2; }
     stats.boltN = (stats.boltN || 0) + 1;
@@ -4015,6 +4138,7 @@ function card(html, p, cls) {
 }
 const announce = txt => { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = txt; }, 30); };
 function ono(txt, p, color = '#ffd23f', big = 1) {
+  achOno(txt);
   if (!p || !started) return;
   camN.copy(cam.position).normalize(); const vis = p.dot(camN) >= .25; sfx(txt, vis); if (!vis) return;
   if (onos.length > 9) { onos[0].el.remove(); onos.shift(); }
@@ -4295,8 +4419,8 @@ function act(p, touch, sx = innerWidth / 2, sy = innerHeight / 2) {
   if (!p) return;
   const tg = aimTarget(p, sx, sy, touch);
   if (tool === 'prophet' && tg) p = tg.p.clone();
-  if (tool === 'look' && tg) { if (tg.wolf) uiSnd('wolf'); else if (!tg.dog && !tg.kind && !tg.house && AU && sndMode < 2 && AU.ctx.state === 'running') bleat(AU.ctx.currentTime + .01, .4, tg.grow < .8 ? 1.4 : 1); else uiSnd('lock'); selected = tg; announce(`${tg.name} : ${lookLine(tg)}`); uiTick(); return; }
-  if (tool === 'look') { let best = null, bd = Math.cos(touch ? .085 : .05); for (const s of lookables()) { const d = s.p.dot(p); if (d > bd) { bd = d; best = s; } } selected = best; if (!best) follow = false; else announce(`${best.name} : ${lookLine(best)}`); uiTick(); }
+  if (tool === 'look' && tg) { if (tg.wolf) uiSnd('wolf'); else if (!tg.dog && !tg.kind && !tg.house && AU && sndMode < 2 && AU.ctx.state === 'running') bleat(AU.ctx.currentTime + .01, .4, tg.grow < .8 ? 1.4 : 1); else uiSnd('lock'); selected = tg; achLook(tg); announce(`${tg.name} : ${lookLine(tg)}`); uiTick(); return; }
+  if (tool === 'look') { let best = null, bd = Math.cos(touch ? .085 : .05); for (const s of lookables()) { const d = s.p.dot(p); if (d > bd) { bd = d; best = s; } } selected = best; achLook(best); if (!best) follow = false; else announce(`${best.name} : ${lookLine(best)}`); uiTick(); }
   else { const m0 = mana, t0 = tool, l0 = logs[0]; apply(tool, p); if (mana < m0 && !keepTool && tool === t0) setTool('look', true); else if (mana >= m0 && logs[0] && logs[0] !== l0) toast(logs[0].txt, sx, sy); }
 }
 function setKbd(on) { kbdMode = on; document.body.classList.toggle('kbd', on); if (!on) hoverP = null; setHint(); }
@@ -4365,6 +4489,7 @@ addEventListener('keydown', e => {
   else if (k === 'h' || k === 'H' || k === '?') openHelp(true);
   else if (k === 'b' || k === 'B') toggleMap(!bmap.on);
   else if (k === 'j' || k === 'J') toggleJrn($('jrn').hidden);
+  else if (k === 'k' || k === 'K') toggleAch($('achP').hidden);
   else if (k === 'v' || k === 'V') { const t = $('tree'); t.hidden = !t.hidden; if (!t.hidden) renderTree(); }
   else if (k === 'c' || k === 'C') { follow = false; colCycle = (colCycle + 1) % cols.length; aim(cols[colCycle].p); announce(`Vue sur ${cols[colCycle].name}`); }
   else if (k.startsWith('Arrow')) {
@@ -4381,7 +4506,7 @@ $('cols').addEventListener('click', e => { if (e.target.closest('[data-tool]')) 
 $('insp').addEventListener('click', e => { const bi = e.target.closest('[data-bi]'); if (bi) { const [k, i] = bi.dataset.bi.split(':'); toggleMap(true, { i: +i, wolf: k === 'w' }); return; } const b = e.target.closest('button'); if (!b) return; if (b.id === 'fol') follow = !follow; if (b.id === 'cls') { selected = null; follow = false; } uiTick(); });
 $('treeBtn').addEventListener('click', () => { $('tree').hidden = false; renderTree(); });
 const toggleJrn = on => { $('jrn').hidden = !on; if (on) renderJrn(); };
-$('jrnBtn').addEventListener('click', () => toggleJrn($('jrn').hidden)); $('jrnClose').addEventListener('click', () => toggleJrn(false));
+$('jrnBtn').addEventListener('click', () => toggleJrn($('jrn').hidden)); $('achBtn').addEventListener('click', () => toggleAch($('achP').hidden)); $('achClose').addEventListener('click', () => toggleAch(false)); $('jrnClose').addEventListener('click', () => toggleJrn(false));
 $('jrnList').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; const l = logs[+b.dataset.j]; if (l && l.p) { follow = false; aim(l.ent && !isDead(l.ent) ? l.ent.p : l.p); camS.d = Math.min(camS.d, 20); } });
 $('treeClose').addEventListener('click', () => { $('tree').hidden = true; });
 $('tree').addEventListener('click', e => { if (e.target.id === 'tree') $('tree').hidden = true; const b = e.target.closest('[data-tab]'); if (b) { treeTab = +b.dataset.tab; renderTree(); } });
@@ -5444,7 +5569,7 @@ function continueGame() {
   log('Partie reprise.'); play();
 }
 addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
-store.get('save').then(showCont); store.get('stars').then(v => { bestStars = v || {}; renderStars(); });
+store.get('save').then(showCont); store.get('ach').then(v => { achGot = Object.assign(v || {}, achGot); renderAchBtn(); }); store.get('stars').then(v => { bestStars = v || {}; renderStars(); });
 
 /* Panneau d'équilibrage (F2) */
 const TUNES = [['smell', 'Flair des loups', .5, 1.6, .1], ['cost', 'Coût des pouvoirs', .5, 2, .1], ['rite', 'Seuil des superstitions et tabous', 1, 10, .5], ['reward', 'Récompense des prières', .5, 2, .1], ['hunger', 'Faim des moutons', .5, 2, .1], ['rival', 'Activité du Grand Loup (0 : absent)', 0, 2, .25]];
@@ -5550,7 +5675,7 @@ function start(d) {
   };
   requestAnimationFrame(loop);
 }
-window.__lordsheep = { H, isNight, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
+window.__lordsheep = { H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
