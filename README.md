@@ -7,6 +7,13 @@ Jeu de dieu en 3D sur une petite planète. Vous êtes le dieu des moutons : vous
 - En ligne : **https://nverstaevel.github.io/Lordsheep/**
 - En local : ouvrir `index.html` dans un navigateur récent (Three.js est chargé depuis un CDN, une connexion est nécessaire).
 
+## Contemplation
+
+Une page à part : **https://nverstaevel.github.io/Lordsheep/contemplation.html** (en local, `contemplation.html`).
+Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, on écoute. Un carnet du naturaliste garde trace de chaque rencontre (30 pages, les pages vides disent où chercher). Échap ouvre la pause, Espace arrête le temps, C ouvre le carnet.
+
+`contemplation.html` est **généré** depuis `index.html` (les deux pages partagent tout le code) : après chaque modification de `index.html`, lancer `python3 tools/build_contemplation.py`.
+
 ## Commandes
 
 | Action | Souris / tactile | Clavier |
@@ -28,7 +35,7 @@ Jeu de dieu en 3D sur une petite planète. Vous êtes le dieu des moutons : vous
 - Faune : loups (apprivoisables), corbeaux, castors et leur barrage, lapins, trois petits cochons.
 - Amours : bénir des amoureux fait naître un agneau ; les punir rend leur amour interdit… jusqu'à la fugue.
 - Générations : chaque mouton porte des traits hérités (nageur, vif, costaud, laineux, pieux, sobre… ou gourmand, frileux, fragile). Un agneau béni hérite des bons traits de ses parents : vous façonnez la lignée.
-- Contemplation (mode cozy) : aucun objectif, juste la planète qui vit. Jours et nuits, saisons (pétales, pollen, feuilles mortes, neige), cycle de l'eau (brume sur la mer, nuages, pluie sur les montagnes, arcs-en-ciel), aurore australe et étoiles filantes. Animaux : cerfs, dromadaires, manchots, baleines, poissons sauteurs, vols d'oiseaux en V, papillons et lucioles. Une caméra « balade » qui flâne seule, de petits poèmes, une musique générative qui suit l'heure et la saison, et des ambiances (chouette, grenouilles, mouettes, chant des baleines). Toucher le monde fait fleurir l'herbe, ou rider l'eau. Plus de vie : renards (sieste en boule, bonds), ours (se dressent, hibernent), grenouilles, canes et canetons, cygnes, dauphins sauteurs, chauves-souris au crépuscule, chouettes de nuit ; arbres et herbe qui ondulent au vent, agneaux qui gambadent, cerfs qui s'élancent, manchots qui glissent, oiseaux qui se posent picorer ; fumée des cheminées, reflets du soleil sur la mer, plancton lumineux la nuit.
+- Contemplation (page à part, voir plus haut) : aucun objectif, juste la planète qui vit. Jours et nuits, saisons (pétales, pollen, feuilles mortes, neige), cycle de l'eau (brume sur la mer, nuages, pluie sur les montagnes, arcs-en-ciel), aurore australe et étoiles filantes. Animaux : cerfs, dromadaires, manchots, baleines, poissons sauteurs, vols d'oiseaux en V, papillons et lucioles. Une caméra « balade » qui flâne seule, de petits poèmes, une musique générative qui suit l'heure et la saison, et des ambiances (chouette, grenouilles, mouettes, chant des baleines). Toucher le monde fait fleurir l'herbe, ou rider l'eau. Plus de vie : renards (sieste en boule, bonds), ours (se dressent, hibernent), grenouilles, canes et canetons, cygnes, dauphins sauteurs, chauves-souris au crépuscule, chouettes de nuit ; arbres et herbe qui ondulent au vent, agneaux qui gambadent, cerfs qui s'élancent, manchots qui glissent, oiseaux qui se posent picorer ; fumée des cheminées, reflets du soleil sur la mer, plancton lumineux la nuit. Écosystème : le renard chasse les lapins la nuit (sans jamais les attraper), l'ours pêche au bord de l'eau en été, les abeilles butinent, les papillons se posent, la pluie ride la mer, la brume dort dans les vallées à l'aube, les canetons grandissent avec l'été.
 - Hauts faits : 52 découvertes absurdes à débloquer (foudroyer la mer, bénir Mère-Grand, réconcilier des amants maudits…). Menu ☰ → Hauts faits, ou touche K.
 
 Le jeu tient dans un seul fichier, `index.html`. La bande-annonce (`lordsheep_intro.mp4`, 720p, 12 Mo) se lance depuis le menu. Les sauvegardes sont stockées dans le navigateur (localStorage).
