@@ -286,7 +286,7 @@ body.bmap #wbx{opacity:.35}
 #slowBtn[aria-pressed=true] svg path{stroke:var(--gold)}
 #helpBtn{background:var(--cap)}
 #vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at center,transparent 50%,#1b141070 100%),radial-gradient(#1b141022 1px,transparent 1.5px) 0 0/7px 7px}
-body.slow #vig{display:block}
+body.slow #vig,body.charging #vig{display:block}
 body.slow #c{filter:saturate(.5) sepia(.22) contrast(1.06)}
 #slowCap{width:100%;transform:rotate(-.5deg);padding:4px 12px;background:var(--ink);color:var(--gold);border:3px solid var(--gold);border-radius:4px;font-family:Bangers,sans-serif;font-size:22px;letter-spacing:.05em;box-shadow:3px 3px 0 #0005;display:none;pointer-events:none}
 body.slow #slowCap{display:block}
@@ -706,6 +706,7 @@ body.tuto .news{display:none}
     <h3>La boucle du dieu</h3>
     <div class="loop"><span>1. Ils agissent seuls</span>→<span>2. Vous bénissez ou punissez</span>→<span>3. Ils retiennent la leçon</span>→<span>4. La colonie avance sur une voie</span>→<span>5. Elle adopte une doctrine</span></div>
     <p>Vous n'avez que <b>deux gestes</b> : <b>Bénir</b> (touche <kbd>2</kbd>) et <b>Punir</b> (touche <kbd>3</kbd>). Tout le reste vit sans vous : saisons, pluie, herbe qui repousse ou s'épuise, lapins, loups. Les prophètes naissent seuls : un mouton souvent béni se met à prêcher, une punition peut le faire tomber.</p>
+    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le temps ralentit ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref garde la taille normale.</p>
     <p><b>Survolez avant de cliquer</b> : la fiche d’aperçu annonce qui sera témoin et ce qu’ils feront plus (ou moins), qui mourrait sous la foudre ☠, les amoureux 💞, les loups apprivoisables ♥ et l’effet sur la nature.</p>
     <h3>Bénir et punir la nature</h3>
     <p>Bénir un arbre ou un pré le fait <b>fleurir</b> : il repousse, essaime, nourrit mieux. Bénir des flammes les éteint. Punir un arbre ou de l'herbe sèche y met le <b>feu</b>, qui se propage vite l'été et pas du tout sous la neige ; la pluie l'éteint. Punir un rocher le fend. La <b>cendre</b> devient une terre fertile où pousse du <b>blé sauvage</b> : quand les moutons en mangent (bénissez-les !), ils découvrent l'<b>agriculture</b> et y tracent leur champ.</p>
@@ -1333,8 +1334,8 @@ const WTECH = [{ n: 'Chasse en meute', st: 1, d: 'Action : chasser en meute. Cha
 let allowed = null;
 const TOOLS = [
   { id: 'look', g: '', n: 'Observer', c: 0, r: 0, h: "Cliquez un mouton, un loup, un cochon ou un animal : ce qu'il fait, ce qu'il veut, ses amours." },
-  { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, h: "Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
-  { id: 'bolt', g: 'div', n: 'Punir', c: 15, r: .28, h: "La foudre punit tous les témoins du cercle : chacun regrette ce qu'il vient de faire, et la colonie recule sur la voie de ce geste. Elle tue au point d'impact, loups compris." }
+  { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, h: "Maintenez le clic ou le doigt : le cercle grandit et le temps ralentit, relâchez à la taille voulue (plus grand = plus cher). Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
+  { id: 'bolt', g: 'div', n: 'Punir', c: 15, r: .28, h: "Maintenez pour régler la taille du cercle. La foudre punit tous les témoins du cercle : chacun regrette ce qu'il vient de faire, et la colonie recule sur la voie de ce geste. Elle tue au point d'impact, loups compris." }
 ];
 
 let keepTool = false;
@@ -3094,7 +3095,7 @@ function mkZone(k, p, r, t, n) {
   zones.push(z); return z;
 }
 const tangentTo = (p, q) => { const v = q.clone().addScaledVector(p, -p.dot(q)); return v.lengthSq() < 1e-9 ? randTangent(p) : v.normalize(); };
-function aimPreview(tool, hp, cr, env, tm) {
+function aimPreview(tool, hp, cr, env, tm, R) {
   const L = [], bolt = tool === 'bolt', ln = (i, t, c = '') => L.push(`<span class="ln ${c}">${i} ${t}</span>`);
   const W = sheep.filter(s => s.alive && s.p.dot(hp) > cr), WW = wolves.filter(w => !w.gone && w.p.dot(hp) > cr);
   if (bolt) {
@@ -3123,7 +3124,8 @@ function aimPreview(tool, hp, cr, env, tm) {
   if (!bolt) { const nb = rabbits.filter(b => b.alive && b.p.dot(hp) > cr).length; if (nb >= 3) ln('🐇', `${plural(nb, 'lapin')} béni${nb > 1 ? 's' : ''} : ils vont pulluler`, 'm'); }
   const ko = !L.length; if (ko) ln('·', 'personne, rien', 'm');
   const t = TOOLS.find(x => x.id === tool);
-  return { html: `<span class="hd">${bolt ? '⚡ Punir ici' : '✨ Bénir ici'}<i>−${t.c} foi</i></span>${L.slice(0, 6).join('')}`, ko };
+  const rr = R || t.r, sz = chargeOn() ? ` · cercle ${Math.round(rr / t.r * 100)} %` : '';
+  return { html: `<span class="hd">${bolt ? '⚡ Punir ici' : '✨ Bénir ici'}<i>−${gestCost(t, rr)} foi${sz}</i></span>${L.slice(0, 6).join('')}${chargeOn() ? '' : '<span class="ln m">maintenez pour régler la taille</span>'}`, ko };
 }
 function envAim(tool, p) {
   for (const pg of pigs) { const hs = pg.house; if (hs.prog > 0 && hs.p.dot(p) > Math.cos(.04)) { if (tool === 'bolt') return hs.t === 'brique' ? 'la brique résiste' : `détruit la maison de ${PIGT[hs.t].n}`; if (tool === 'bless') return hs.prog < 1 ? 'aide à bâtir la maison' : 'répare et rassure'; } }
@@ -3606,8 +3608,9 @@ function applyPow(id, p) {
     fxBeam(best.p); ono('ÉCOUTEZ-LE !', best.p, '#ffe9a0', 1.3); log(`${best.name} devient le prophète de ${cols[best.col].name}`, cols[best.col]);
     return;
   }
-  if (mana < t.c) { log('Pas assez de foi.'); $('faith').classList.remove('low'); void $('faith').offsetWidth; $('faith').classList.add('low'); return; }
-  const cr = Math.cos(t.r);
+  const gR = gestTool(id) && gestR ? gestR : t.r, tc = gestCost(t, gR);
+  if (mana < tc) { log('Pas assez de foi.'); $('faith').classList.remove('low'); void $('faith').offsetWidth; $('faith').classList.add('low'); return; }
+  const cr = Math.cos(gR);
   if (id === 'bless') {
     let n = 0, nw = 0; const hit = []; for (const s of sheep) if (s.p.dot(p) > cr) { signal(s, 1.5, true); n++; hit.push(s); s.grace = (s.grace || 0) + 1; }
     let tw = null; for (const w of wolves) if (w.p.dot(p) > cr) { signal(w, 1.5); nw++; hit.push(w); if (!tw || w.p.dot(p) > tw.p.dot(p)) tw = w; }
@@ -3617,7 +3620,7 @@ function applyPow(id, p) {
     for (const pg of pigs) if (pg.alive && (pg.in ? pg.in.p : pg.p).dot(p) > cr) blessPig(pg);
     faunaBless(p, cr); loveBless(p, cr);
     if (nb) natAdd('vie', Math.min(.15, nb * .03)); if (nb >= 5) ach('lapins'); ach('debut'); if (n) natAdd('col', -.012 * Math.min(n, 6));
-    stats.blessN++; if (hit.some(s => !s.wolf && s.job === 1)) stats.grazeBless = (stats.grazeBless || 0) + 1; fxBeam(p); ono('TADAAA !', p, '#ffd23f', 1.3); mana -= t.c; const top = lesson(p, hit, true, n, nw); checkProphet(); envBless(p);
+    stats.blessN++; if (hit.some(s => !s.wolf && s.job === 1)) stats.grazeBless = (stats.grazeBless || 0) + 1; fxBeam(p); ono('TADAAA !', p, '#ffd23f', 1.3); mana -= tc; const top = lesson(p, hit, true, n, nw); checkProphet(); envBless(p);
     log(`Bénédiction : ${plural(n, 'mouton')}${nw ? ` et ${plural(nw, 'loup')}` : ''}${top ? ` · surtout « ${top} »` : ''}`);
   } else if (id === 'bolt') {
     let k = 0, n = 0, nw = 0; const spare = lovePunish(p, cr);
@@ -3634,7 +3637,7 @@ function applyPow(id, p) {
     for (const w of wolves) if (!w.gone && w.p.dot(p) > cr) { signal(w, -1.2); nw++; hit.push(w); }
     lesson(p, hit, false, n, nw); natAdd('col', Math.min(.3, n * .03 + k * .1)); for (const s of hit) if (!s.wolf && cols[s.col] && s.Q) cols[s.col].wrath = (cols[s.col].wrath || 0) + .1; checkProphet(); envBolt(p);
     sheep = sheep.filter(s => s.alive); wolves = wolves.filter(w => !w.gone);
-    fxBolt(p); ono('BRAOUM !', p, '#fff27a', 1.5); mana -= t.c; log(`Foudre : ${plural(n, 'mouton')} témoin${n > 1 ? 's' : ''}${nw ? `, ${plural(nw, 'loup')}` : ''}${k ? `, ${plural(k, 'mort')}` : ''}`);
+    fxBolt(p); ono('BRAOUM !', p, '#fff27a', 1.5); mana -= tc; log(`Foudre : ${plural(n, 'mouton')} témoin${n > 1 ? 's' : ''}${nw ? `, ${plural(nw, 'loup')}` : ''}${k ? `, ${plural(k, 'mort')}` : ''}`);
   } else if (id === 'bait') {
     if (baits.length >= 3) { const o = baits.shift(); scene.remove(o.m); }
     const m = ink(new THREE.Mesh(baitGeo, toon({ vertexColors: true, emissive: '#5a4200' })), 1.15), g = new THREE.Group(); g.add(m); place(g, p, .05); scene.add(g);
@@ -3739,6 +3742,26 @@ function ringLine(n, color) { const g = new THREE.BufferGeometry(); g.setAttribu
 const _rp = new V3();
 function setRing(l, p, a) { const n = l.userData.n, arr = l.geometry.attributes.position.array; for (let i = 0; i < n; i++) { offsetDir(p, a, i / n * TAU, _rp); const r = R * (1 + Math.max(H(_rp), 0)) + .06; arr[i * 3] = _rp.x * r; arr[i * 3 + 1] = _rp.y * r; arr[i * 3 + 2] = _rp.z * r; } l.geometry.attributes.position.needsUpdate = true; l.visible = true; }
 const cursor = ringLine(72, '#ffffff'), selRing = ringLine(28, '#ff5a3c'), tgtRing = ringLine(28, '#ffd23f');
+/* anneau épais + disque translucide pour Bénir / Punir (les lignes WebGL ne font qu'un pixel) */
+const BANDN = 72, _bp = new V3();
+function mkBand() {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array((BANDN * 2 + BANDN + 1) * 3), idx = [];
+  for (let i = 0; i < BANDN; i++) { const a = i * 2, b = ((i + 1) % BANDN) * 2; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const c0 = BANDN * 2; const fill = []; for (let i = 0; i < BANDN; i++) fill.push(c0 + BANDN, c0 + i, c0 + (i + 1) % BANDN);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex([...idx, ...fill]); g.addGroup(0, idx.length, 0); g.addGroup(idx.length, fill.length, 1);
+  const m = new THREE.Mesh(g, [new THREE.MeshBasicMaterial({ color: '#ffd25a', transparent: true, opacity: .9, depthTest: false, side: THREE.DoubleSide }), new THREE.MeshBasicMaterial({ color: '#ffd25a', transparent: true, opacity: .14, depthTest: false, side: THREE.DoubleSide, depthWrite: false })]);
+  m.renderOrder = 4; m.frustumCulled = false; m.visible = false; scene.add(m); return m;
+}
+const band = mkBand();
+function setBand(p, a, w, fillOp, color) {
+  const arr = band.geometry.attributes.position.array, c0 = BANDN * 2;
+  for (let i = 0; i < BANDN; i++) { const ang = i / BANDN * TAU;
+    for (let k = 0; k < 2; k++) { offsetDir(p, a - k * w, ang, _bp); const r = R * (1 + Math.max(H(_bp), 0)) + .07; arr[(i * 2 + k) * 3] = _bp.x * r; arr[(i * 2 + k) * 3 + 1] = _bp.y * r; arr[(i * 2 + k) * 3 + 2] = _bp.z * r; }
+    offsetDir(p, a - w, ang, _bp); const r = R * (1 + Math.max(H(_bp), 0)) + .065; arr[(c0 + i) * 3] = _bp.x * r; arr[(c0 + i) * 3 + 1] = _bp.y * r; arr[(c0 + i) * 3 + 2] = _bp.z * r; }
+  { const r = R * (1 + Math.max(H(p), 0)) + .065; arr[(c0 + BANDN) * 3] = p.x * r; arr[(c0 + BANDN) * 3 + 1] = p.y * r; arr[(c0 + BANDN) * 3 + 2] = p.z * r; }
+  band.geometry.attributes.position.needsUpdate = true; band.geometry.computeBoundingSphere();
+  band.material[0].color.set(color); band.material[1].color.set(color); band.material[1].opacity = fillOp; band.visible = true;
+}
 const MAXL = 260;
 function segs(color, op) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXL * 6), 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, depthTest: false })); l.renderOrder = 3; l.visible = false; scene.add(l); return l; }
 const obsL = segs('#1b1410', .55), proL = segs('#e0a400', .95), _ra = new V3();
@@ -3765,7 +3788,7 @@ let hoverP = null, anim = 0;
 function draw(rdt) {
   anim += rdt;
   sheepMesh.count = sheep.length; let ci = 0;
-  const pdt = paused ? 0 : rdt * (slowmo ? .25 : Math.min(speed, 2)); vanim += pdt; const tc = [0, 0, 0, 0, 0], fx = !PERF.lowFx;
+  const pdt = paused ? 0 : rdt * (slowNow() ? .25 : Math.min(speed, 2)); vanim += pdt; const tc = [0, 0, 0, 0, 0], fx = !PERF.lowFx;
   sheep.forEach((s, i) => {
     const job = s.job || 0, va = vanim + s.id * 1.7; let D = 0;
     if ((job === 1 || job === 7 || job === 8 || job === 9) && s.jobP) D = job === 1 ? .024 : job === 7 ? .046 : job === 8 ? .044 : .055;
@@ -3917,11 +3940,11 @@ function draw(rdt) {
     wheatMesh.count = wi; wheatMesh.instanceMatrix.needsUpdate = true; if (wheatMesh.instanceColor) wheatMesh.instanceColor.needsUpdate = true; }
   for (const c of cols) if (c.site && c.siteMesh) c.siteMesh.scale.set(1.6, .1 + 1.4 * c.site.prog / BLD[c.site.t].work, 1.6);
   if (selected) setRing(selRing, selected.p, .035); else selRing.visible = false;
-  if (slowmo) obsLines(); else obsL.visible = proL.visible = false;
+  if (slowNow()) obsLines(); else obsL.visible = proL.visible = false;
   const t = TOOLS.find(x => x.id === tool), hp = kbdMode ? pickDir(innerWidth / 2, innerHeight / 2) : hoverP, lbl = $('aimLbl');
   tgtRing.visible = false;
   if (hp) {
-    const x = kbdMode ? innerWidth / 2 : mouseX, y = kbdMode ? innerHeight / 2 : mouseY, cr = Math.cos(t.r || .01);
+    const x = kbdMode ? innerWidth / 2 : mouseX, y = kbdMode ? innerHeight / 2 : mouseY, cr = Math.cos(curR(t) || .01);
     let txt = '', ko = false, card = '';
     if (['bless', 'bolt', 'bait', 'decoy'].includes(tool)) {
       let n = 0, nw = 0; for (const s of sheep) if (s.p.dot(hp) > cr) n++; if (tool !== 'bait') for (const w of wolves) if (w.p.dot(hp) > cr) nw++;
@@ -3930,7 +3953,7 @@ function draw(rdt) {
       if (tool === 'bless') { const bt = trees.filter(t => t.p.dot(hp) > Math.cos(.07) && !t.burnt).length, fz = fires.some(f => f.p.dot(hp) > Math.cos(.08)), so = soils.some(o => o.p.dot(hp) > Math.cos(.1)); env = fz ? 'éteint le feu' : bt ? 'fait fleurir' : so ? 'fait pousser le blé' : grass.some(g => g.p.dot(hp) > Math.cos(.08)) ? 'fleurit le pré' : ''; }
       if (tool === 'bolt') { const tt = nearestIn(trees, hp, .06, t => t.amt >= .3 && !(t.fire > 0)); env = ECO.snow > .5 && (tt || nearestIn(grass, hp, .05, () => true)) ? 'trop de neige pour brûler' : tt ? 'met le feu au bois' : nearestIn(grass, hp, .05, g => !(g.fire > 0)) ? "met le feu à l'herbe" : rocks.some(r => r.p.dot(hp) > Math.cos(.05)) ? 'fend le rocher' : ''; }
       { const e2 = envAim(tool, hp); if (e2) env = e2; }
-      if (tool === 'bless' || tool === 'bolt') { const pv = aimPreview(tool, hp, cr, env, tm); card = pv.html; ko = pv.ko; txt = 'card'; } else
+      if (tool === 'bless' || tool === 'bolt') { const pv = aimPreview(tool, hp, cr, env, tm, curR(t)); card = pv.html; ko = pv.ko; txt = 'card'; } else
       txt = tool === 'bait' ? `attire ${plural(n, 'mouton')}` : tool === 'decoy' ? `${plural(n, 'mouton')} y croiront` : [n || nw ? `${plural(n, 'témoin')}${nw ? ` + ${plural(nw, 'loup')}` : ''}` : '', tm ? `${tm} apprivoisable${tm > 1 ? 's' : ''} ♥` : '', env].filter(Boolean).join(' · ') || 'personne, rien';
       if (!card && !n && !nw && !env && tool !== 'decoy') ko = true;
     } else if (tool === 'look' || tool === 'prophet') {
@@ -3945,7 +3968,7 @@ function draw(rdt) {
     } else if (tool === 'grass') { const near = grass.filter(g => g.p.dot(hp) > Math.cos(.07)); txt = okGrass(hp) || near.length ? (near.length ? `fait reverdir ${plural(near.length, 'touffe')}` : "fait pousser de l'herbe") : 'rien ne pousse ici'; ko = !okGrass(hp) && !near.length; }
     else if (tool === 'rain') { let n = 0; for (const g of grass) if (g.p.dot(hp) > cr) n++; const f = cols.some(c => c.field && c.field.p.dot(hp) > cr); txt = `arrose ${plural(n, 'touffe')}${f ? ' + le champ' : ''}`; }
     else if (tool === 'raise' || tool === 'lower') txt = tool === 'raise' ? 'soulever la terre' : 'creuser la terre';
-    if (t.c && mana < t.c) { if (card) card += '<span class="ln w">⛔ pas assez de foi</span>'; else txt = (txt ? txt + ' · ' : '') + 'pas assez de foi'; ko = true; }
+    if (t.c && mana < gestCost(t, curR(t))) { if (card) card += '<span class="ln w">⛔ pas assez de foi</span>'; else txt = (txt ? txt + ' · ' : '') + 'pas assez de foi'; ko = true; }
     if (txt) {
       const h = (card || txt) + (ko ? '|k' : ''); if (lbl._t !== h) { if (card) lbl.innerHTML = card; else lbl.textContent = txt; lbl._t = h; lbl.classList.toggle('ko', ko && !card); lbl.classList.toggle('card', !!card); lbl.classList.toggle('bolt', tool === 'bolt'); lbl.classList.toggle('bless', tool === 'bless'); }
       lbl.style.display = 'block'; const lw = lbl.offsetWidth, lh = lbl.offsetHeight;
@@ -3953,7 +3976,11 @@ function draw(rdt) {
       lbl.style.transform = `translate(${clamp(lx, 6, innerWidth - lw - 6)}px,${clamp(ly, 6, innerHeight - lh - 6)}px)`;
     } else lbl.style.display = 'none';
   } else lbl.style.display = 'none';
-  if (hp && t.r) { setRing(cursor, hp, t.r); cursor.material.color.set(mana >= t.c ? (tool === 'bolt' ? '#ff8a6a' : tool === 'bless' ? '#ffd25a' : '#ffffff') : '#777777'); } else cursor.visible = false;
+  { const co = chargeOn(); if (co !== document.body.classList.contains('charging')) document.body.classList.toggle('charging', co); }
+  band.visible = false;
+  if (hp && t.r) { const rr = curR(t), col = mana >= gestCost(t, rr) ? (tool === 'bolt' ? '#ff8a6a' : tool === 'bless' ? '#ffd25a' : '#ffffff') : '#777777';
+    setRing(cursor, hp, rr); cursor.material.color.set(col);
+    if (gestTool(tool)) { const co = chargeOn(); setBand(hp, rr, (co ? .012 : .007) * camS.d / 26, co ? .16 + .05 * Math.sin(performance.now() / 120) : .06, col); } } else cursor.visible = false;
   for (const e of effects) { e.t += rdt; e.f(e, Math.min(1, e.t / e.life)); if (e.t >= e.life) { scene.remove(e.m); e.m.traverse(o => { if (o.geometry && o.geometry !== beamGeo) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } }
   effects = effects.filter(e => e.t < e.life);
   amb.intensity += (AMB - amb.intensity) * Math.min(1, rdt * 6);
@@ -4423,22 +4450,35 @@ addEventListener('resize', resize); resize();
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitSphere = new THREE.Sphere(new V3(), R * 1.03);
 function pickDir(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const hit = ray.ray.intersectSphere(hitSphere, new V3()); return hit ? hit.normalize() : null; }
 const ptrs = new Map(); let drag = 0, pinch = 0, touchAim = false;
+/* v34 : maintenir le clic ou le doigt règle la taille du cercle (et ralentit le temps) */
+let charge = null, gestR = null; const CH_DELAY = .18, CH_GROW = 1.3, R_MIN = .08, R_MAX = .46;
+const chargeOn = () => !!(charge && (performance.now() - charge.t0) / 1000 > CH_DELAY);
+const chargeR = () => { const h = (performance.now() - charge.t0) / 1000 - CH_DELAY, k = clamp(h / CH_GROW, 0, 1); return R_MIN + (R_MAX - R_MIN) * (1 - (1 - k) * (1 - k)); };
+const gestTool = id => id === 'bless' || id === 'bolt';
+const gestCost = (t, r) => gestTool(t.id) ? Math.max(1, Math.round(t.c * (.3 + .7 * Math.pow(r / t.r, 1.5)))) : t.c;
+const curR = t => gestTool(t.id) && chargeOn() ? chargeR() : t.r;
+const slowNow = () => slowmo || chargeOn();
 canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); touchAim = false; hoverP = null; }
-  else if (e.pointerType !== 'mouse') { touchAim = true; hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; } });
+  else if (e.pointerType !== 'mouse') { touchAim = true; hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; }
+  charge = ptrs.size === 1 && gestTool(tool) && (e.pointerType !== 'mouse' || e.button === 0) && started && !paused ? { t0: performance.now(), pid: e.pointerId } : null; });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; if (kbdMode) setKbd(false); }
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
   if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) camS.d = clamp(camS.d * pinch / d, 14.2, 42); pinch = d; drag = 99; return; }
   drag += Math.abs(dx) + Math.abs(dy);
-  if (touchAim && drag > 10) { touchAim = false; hoverP = null; }
-  if (drag > (e.pointerType === 'mouse' ? 6 : 10)) { const k = .004 * camS.d / 26; camRot(dx * k, dy * k); p.x = e.clientX; p.y = e.clientY; }
+  const thr = charge ? 16 : e.pointerType === 'mouse' ? 6 : 10;
+  if (drag > thr && charge) charge = null;
+  if (touchAim && drag > thr) { touchAim = false; hoverP = null; }
+  if (drag > thr) { const k = .004 * camS.d / 26; camRot(dx * k, dy * k); p.x = e.clientX; p.y = e.clientY; }
 });
 const up = e => {
   const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
   const wasTouch = touchAim; if (e.pointerType !== 'mouse') { touchAim = false; hoverP = null; }
-  if (!had || drag > (e.pointerType === 'mouse' ? 6 : 10) || e.type === 'pointercancel') return;
-  act(pickDir(e.clientX, e.clientY), wasTouch || e.pointerType !== 'mouse', e.clientX, e.clientY);
+  const ch = charge && charge.pid === e.pointerId ? charge : null; charge = null;
+  if (!had || drag > (ch ? 16 : e.pointerType === 'mouse' ? 6 : 10) || e.type === 'pointercancel') return;
+  if (ch && (performance.now() - ch.t0) / 1000 > CH_DELAY) { charge = ch; gestR = chargeR(); charge = null; }
+  try { act(pickDir(e.clientX, e.clientY), wasTouch || e.pointerType !== 'mouse', e.clientX, e.clientY); } finally { gestR = null; }
 };
 let aimLast = null;
 function pickEnt(sx, sy, list, px) {
@@ -5427,7 +5467,7 @@ function tutoGo(i) {
   mana = Math.max(mana, 90); const st = TUTO[i]; st.on && st.on(); renderTuto();
   announce(tutoTxt(st.t).replace(/<[^>]+>/g, ''));
 }
-const HOVT = () => matchMedia('(hover: none)').matches ? ['maintenez le doigt dessus (glissez pour annuler)', 'Visez du doigt'] : ['survolez sans cliquer', 'Survolez'];
+const HOVT = () => matchMedia('(hover: none)').matches ? ['posez le doigt dessus (glissez pour annuler)', 'Visez du doigt'] : ['survolez sans cliquer', 'Survolez'];
 const tutoTxt = t => t.replace(/\{hov\}/g, HOVT()[0]).replace(/\{Hov\}/g, HOVT()[1]);
 function renderTuto() {
   const st = TUTO[tutoS.i], btn = (k, l, on) => `<button class="btn${on ? ' on' : ''}" data-tu="${k}">${l}</button>`;
@@ -5711,7 +5751,7 @@ function start(d) {
   let last = performance.now(), ui = 0;
   let frame = 0;
   const frameStep = rdt => {
-    if (!paused) { let dt = rdt * (slowmo ? .25 : speed); while (dt > 0) { const s = Math.min(.05, dt); sim(s); dt -= s; } }
+    if (!paused) { let dt = rdt * (slowNow() ? .25 : speed); while (dt > 0) { const s = Math.min(.05, dt); sim(s); dt -= s; } }
     if (slowmo && started) { mana -= rdt * .7; stats.spent += rdt * .7; if (mana <= 0) { mana = 0; setSlow(false); log('La foi s’épuise : fin du ralenti.'); } }
     if (cine) cineTick(rdt);
     draw(rdt);
