@@ -4,7 +4,7 @@ Jeu de dieu en 3D sur une petite planète. Vous êtes le dieu des moutons : vous
 
 ## Jouer
 
-- En ligne : via GitHub Pages (voir l'onglet *Deployments* du dépôt).
+- En ligne : **https://nverstaevel.github.io/Lordsheep/**
 - En local : ouvrir `index.html` dans un navigateur récent (Three.js est chargé depuis un CDN, une connexion est nécessaire).
 
 ## Commandes
