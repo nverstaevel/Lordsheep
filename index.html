@@ -3100,10 +3100,10 @@ function aimPreview(tool, hp, cr, env, tm, R) {
   const W = sheep.filter(s => s.alive && s.p.dot(hp) > cr), WW = wolves.filter(w => !w.gone && w.p.dot(hp) > cr);
   if (bolt) {
     const spared = s => s.love && !isDead(s.love) && s.love.p.dot(s.p) > Math.cos(.06);
-    const dead = W.filter(s => s.p.dot(hp) > Math.cos(.035) && !spared(s)), dw = WW.filter(w => w.p.dot(hp) > Math.cos(.06));
-    const dp = pigs.filter(pg => pg.alive && !pg.in && pg.p.dot(hp) > Math.cos(.035)), dd = dogs.filter(d => !d.gone && d.p.dot(hp) > Math.cos(.05));
+    const kk = killK(R || .28), dead = W.filter(s => s.p.dot(hp) > Math.cos(.035 * kk) && !spared(s)), dw = WW.filter(w => w.p.dot(hp) > Math.cos(.06 * kk));
+    const dp = pigs.filter(pg => pg.alive && !pg.in && pg.p.dot(hp) > Math.cos(.035)), dd = dogs.filter(d => !d.gone && d.p.dot(hp) > Math.cos(.05 * kk));
     const kill = [...dead, ...dw, ...dp, ...dd]; if (kill.length) ln('☠', `tue ${kill.length > 2 ? kill.length + ' animaux' : kill.map(e => esc(e.name)).join(' et ')}${dead.some(s => s === prophet) ? ' (votre prophète !)' : ''}`, 'w');
-    if (W.some(spared) && W.some(s => s.p.dot(hp) > Math.cos(.035))) ln('💘', 'les amoureux seront épargnés', 'g');
+    if (W.some(spared) && W.some(s => s.p.dot(hp) > Math.cos(.035 * kk))) ln('💘', 'les amoureux seront épargnés', 'g');
   }
   if (W.length) {
     const t = {}; for (const s of W) t[s.act] = (t[s.act] || 0) + 1; const top = Object.entries(t).sort((a, b) => b[1] - a[1])[0];
@@ -3125,6 +3125,7 @@ function aimPreview(tool, hp, cr, env, tm, R) {
   const ko = !L.length; if (ko) ln('·', 'personne, rien', 'm');
   const t = TOOLS.find(x => x.id === tool);
   const rr = R || t.r, sz = chargeOn() ? ` · cercle ${Math.round(rr / t.r * 100)} %` : '';
+  if (!bolt && rr < R_SNAP && W.length + WW.length === 1) L.unshift(`<span class="ln g">🎯 ${esc((W[0] || WW[0]).name)} seul</span>`);
   return { html: `<span class="hd">${bolt ? '⚡ Punir ici' : '✨ Bénir ici'}<i>−${gestCost(t, rr)} foi${sz}</i></span>${L.slice(0, 6).join('')}${chargeOn() ? '' : '<span class="ln m">maintenez pour régler la taille</span>'}`, ko };
 }
 function envAim(tool, p) {
@@ -3610,7 +3611,8 @@ function applyPow(id, p) {
   }
   const gR = gestTool(id) && gestR ? gestR : t.r, tc = gestCost(t, gR);
   if (mana < tc) { log('Pas assez de foi.'); $('faith').classList.remove('low'); void $('faith').offsetWidth; $('faith').classList.add('low'); return; }
-  const cr = Math.cos(gR);
+  if (id === 'bless' && gR < R_SNAP) { const e = snapP(p, gR); if (e) p = e.p.clone(); }
+  const cr = Math.cos(gR), kk = killK(gR);
   if (id === 'bless') {
     let n = 0, nw = 0; const hit = []; for (const s of sheep) if (s.p.dot(p) > cr) { signal(s, 1.5, true); n++; hit.push(s); s.grace = (s.grace || 0) + 1; }
     let tw = null; for (const w of wolves) if (w.p.dot(p) > cr) { signal(w, 1.5); nw++; hit.push(w); if (!tw || w.p.dot(p) > tw.p.dot(p)) tw = w; }
@@ -3624,13 +3626,13 @@ function applyPow(id, p) {
     log(`Bénédiction : ${plural(n, 'mouton')}${nw ? ` et ${plural(nw, 'loup')}` : ''}${top ? ` · surtout « ${top} »` : ''}`);
   } else if (id === 'bolt') {
     let k = 0, n = 0, nw = 0; const spare = lovePunish(p, cr);
-    for (const s of sheep) if (s.alive && !spare.has(s) && s.p.dot(p) > Math.cos(.035)) { if (s === prophet) ach('prophete'); kill(s, 'foudre'); k++; }
+    for (const s of sheep) if (s.alive && !spare.has(s) && s.p.dot(p) > Math.cos(.035 * kk)) { if (s === prophet) ach('prophete'); kill(s, 'foudre'); k++; }
     if (k) ach('oups');
-    for (const w of wolves) if (!w.gone && !spare.has(w) && w.p.dot(p) > Math.cos(.06)) { if (w.disg > 0) unmask(w); killWolf(w, 'foudre'); }
+    for (const w of wolves) if (!w.gone && !spare.has(w) && w.p.dot(p) > Math.cos(.06 * kk)) { if (w.disg > 0) unmask(w); killWolf(w, 'foudre'); }
     for (const w of wolves) if (!w.gone && w.disg > 0 && w.p.dot(p) > Math.cos(.12)) { unmask(w); w.flee = 6; w.pg = null; }
-    { let kr = 0; for (const b of rabbits) if (b.alive && b.p.dot(p) > Math.cos(.06)) { b.alive = false; kr++; } if (kr >= 3) ach('civet'); }
+    { let kr = 0; for (const b of rabbits) if (b.alive && b.p.dot(p) > Math.cos(.06 * kk)) { b.alive = false; kr++; } if (kr >= 3) ach('civet'); }
     boltPigs(p); faunaBolt(p);
-    for (const d of dogs) if (!d.gone) { const k = d.p.dot(p); if (k > Math.cos(.05)) { ach('mauvais'); dogDie(d, 'foudre divine'); } else if (k > cr) { d.loyal -= .4; d.glow = -1; if (d.loyal <= 0) dogRevert(d); } }
+    for (const d of dogs) if (!d.gone) { const k = d.p.dot(p); if (k > Math.cos(.05 * kk)) { ach('mauvais'); dogDie(d, 'foudre divine'); } else if (k > cr) { d.loyal -= .4; d.glow = -1; if (d.loyal <= 0) dogRevert(d); } }
     const hit = [];
     for (const s of sheep) if (s.alive && s.p.dot(p) > cr) { signal(s, -1.2, true); n++; hit.push(s); s.grace = (s.grace || 0) - 2; }
     stats.boltN = (stats.boltN || 0) + 1;
@@ -3941,7 +3943,8 @@ function draw(rdt) {
   for (const c of cols) if (c.site && c.siteMesh) c.siteMesh.scale.set(1.6, .1 + 1.4 * c.site.prog / BLD[c.site.t].work, 1.6);
   if (selected) setRing(selRing, selected.p, .035); else selRing.visible = false;
   if (slowNow()) obsLines(); else obsL.visible = proL.visible = false;
-  const t = TOOLS.find(x => x.id === tool), hp = kbdMode ? pickDir(innerWidth / 2, innerHeight / 2) : hoverP, lbl = $('aimLbl');
+  const t = TOOLS.find(x => x.id === tool), lbl = $('aimLbl'); let hp = kbdMode ? pickDir(innerWidth / 2, innerHeight / 2) : hoverP, snapE = null;
+  if (hp && tool === 'bless' && chargeOn() && chargeR() < R_SNAP) { snapE = snapP(hp, chargeR()); if (snapE) hp = snapE.p; }
   tgtRing.visible = false;
   if (hp) {
     const x = kbdMode ? innerWidth / 2 : mouseX, y = kbdMode ? innerHeight / 2 : mouseY, cr = Math.cos(curR(t) || .01);
@@ -3980,7 +3983,7 @@ function draw(rdt) {
   band.visible = false;
   if (hp && t.r) { const rr = curR(t), col = mana >= gestCost(t, rr) ? (tool === 'bolt' ? '#ff8a6a' : tool === 'bless' ? '#ffd25a' : '#ffffff') : '#777777';
     setRing(cursor, hp, rr); cursor.material.color.set(col);
-    if (gestTool(tool)) { const co = chargeOn(); setBand(hp, rr, (co ? .012 : .007) * camS.d / 26, co ? .16 + .05 * Math.sin(performance.now() / 120) : .06, col); } } else cursor.visible = false;
+    if (gestTool(tool)) { const co = chargeOn(); setBand(hp, rr, Math.min(rr * .45, (co ? .012 : .007) * camS.d / 26), co ? .16 + .05 * Math.sin(performance.now() / 120) : .06, col); } } else cursor.visible = false;
   for (const e of effects) { e.t += rdt; e.f(e, Math.min(1, e.t / e.life)); if (e.t >= e.life) { scene.remove(e.m); e.m.traverse(o => { if (o.geometry && o.geometry !== beamGeo) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } }
   effects = effects.filter(e => e.t < e.life);
   amb.intensity += (AMB - amb.intensity) * Math.min(1, rdt * 6);
@@ -4451,16 +4454,19 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitSphere = new TH
 function pickDir(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); const hit = ray.ray.intersectSphere(hitSphere, new V3()); return hit ? hit.normalize() : null; }
 const ptrs = new Map(); let drag = 0, pinch = 0, touchAim = false;
 /* v34 : maintenir le clic ou le doigt règle la taille du cercle (et ralentit le temps) */
-let charge = null, gestR = null; const CH_DELAY = .18, CH_GROW = 1.3, R_MIN = .08, R_MAX = .46;
+let charge = null, gestR = null; const CH_DELAY = .18, CH_GROW = 1.8, R_MIN = .014, R_MAX = .46, R_SNAP = .045;
 const chargeOn = () => !!(charge && (performance.now() - charge.t0) / 1000 > CH_DELAY);
-const chargeR = () => { const h = (performance.now() - charge.t0) / 1000 - CH_DELAY, k = clamp(h / CH_GROW, 0, 1); return R_MIN + (R_MAX - R_MIN) * (1 - (1 - k) * (1 - k)); };
+const chargeR = () => { const h = (performance.now() - charge.t0) / 1000 - CH_DELAY, k = clamp(h / CH_GROW, 0, 1); return R_MIN + (R_MAX - R_MIN) * Math.pow(k, 1.8); };
+/* petit cercle de bénédiction : il se cale sur l'animal le plus proche */
+function snapP(p, r) { let best = null, bd = Math.cos(r + .025); for (const e of [...sheep, ...wolves, ...dogs]) { if (isDead(e) || e.gone) continue; const d = e.p.dot(p); if (d > bd) { bd = d; best = e; } } return best; }
+const killK = r => Math.min(1, r / .12);
 const gestTool = id => id === 'bless' || id === 'bolt';
 const gestCost = (t, r) => gestTool(t.id) ? Math.max(1, Math.round(t.c * (.3 + .7 * Math.pow(r / t.r, 1.5)))) : t.c;
 const curR = t => gestTool(t.id) && chargeOn() ? chargeR() : t.r;
 const slowNow = () => slowmo || chargeOn();
 canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); touchAim = false; hoverP = null; }
   else if (e.pointerType !== 'mouse') { touchAim = true; hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; }
-  charge = ptrs.size === 1 && gestTool(tool) && (e.pointerType !== 'mouse' || e.button === 0) && started && !paused ? { t0: performance.now(), pid: e.pointerId } : null; });
+  charge = ptrs.size === 1 && gestTool(tool) && (e.pointerType !== 'mouse' || e.button === 0) && started ? { t0: performance.now(), pid: e.pointerId } : null; });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; if (kbdMode) setKbd(false); }
   const p = ptrs.get(e.pointerId); if (!p) return;
@@ -5769,7 +5775,7 @@ function start(d) {
   };
   requestAnimationFrame(loop);
 }
-window.__lordsheep = { H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
+window.__lordsheep = { applyR: (id, p, r) => { mana = 100; gestR = r; try { apply(id, p); } finally { gestR = null; } }, snapP, aimPreview, H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
