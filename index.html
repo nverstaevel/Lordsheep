@@ -3738,7 +3738,8 @@ function pose(pitch, yaw, roll, sy, fz) {
 } const _wg = new THREE.Color('#ecc24a');
 const _snowC = new THREE.Color('#eef4ff'), _dryC = new THREE.Color('#c9b85a'), _autC = new THREE.Color('#b8a046'), _sickC = new THREE.Color('#9c8450'),
   _sumC = new THREE.Color('#3f9a3c'), _sprC = new THREE.Color('#7ad85e'), _au1 = new THREE.Color('#e8822e'), _au2 = new THREE.Color('#e0b030'), _au3 = new THREE.Color('#c8552a');
-function orient(p, head, pos, sc) { vy.copy(p); vz.copy(head); vx.crossVectors(vy, vz).normalize(); vz.crossVectors(vx, vy); m4.makeBasis(vx, vy, vz); m4.scale(_sc.set(sc, sc, sc)); m4.setPosition(pos); }
+const CHS = .7; /* échelle des personnages : un mouton doit tenir à huit dans sa bergerie */
+function orient(p, head, pos, sc) { sc *= CHS; vy.copy(p); vz.copy(head); vx.crossVectors(vy, vz).normalize(); vz.crossVectors(vx, vy); m4.makeBasis(vx, vy, vz); m4.scale(_sc.set(sc, sc, sc)); m4.setPosition(pos); }
 function upright(p, r, sx, sy, sz, spin) { _qt.setFromUnitVectors(UP, p); m4.makeRotationFromQuaternion(_qt); if (spin) m4.multiply(new THREE.Matrix4().makeRotationY(spin)); m4.scale(_sc.set(sx, sy, sz)); m4.setPosition(vp.copy(p).multiplyScalar(r)); }
 function ringLine(n, color) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: .9, depthTest: false })); l.renderOrder = 2; l.visible = false; l.userData.n = n; scene.add(l); return l; }
 const _rp = new V3();
@@ -3823,7 +3824,7 @@ function draw(rdt) {
     if (tool >= 0 && tc[tool] < 70) { _lq.setFromAxisAngle(_lv.set(1, 0, 0), ta); _lm2.compose(PIV_T, _lq, _sc.set(.85, .85, .85)); _lm.copy(m4).multiply(_lm2); toolMeshes[tool].setMatrixAt(tc[tool]++, _lm); }
     col.copy(tints[s.col]); if (s.glow > .02) col.lerp(GOLD, s.glow); else if (s.glow < -.02) col.lerp(RED, -s.glow);
     sheepMesh.setColorAt(i, col);
-    if (s.cargo) { vp.copy(Pv).multiplyScalar(r + lift + .55 * s.grow * sy); orient(Pv, _hd, vp, 1.2); cargoMesh.setMatrixAt(ci, m4); cargoMesh.setColorAt(ci, CARGO[s.cargo]); ci++; }
+    if (s.cargo) { vp.copy(Pv).multiplyScalar(r + lift + .55 * CHS * s.grow * sy); orient(Pv, _hd, vp, 1.2); cargoMesh.setMatrixAt(ci, m4); cargoMesh.setColorAt(ci, CARGO[s.cargo]); ci++; }
   });
   toolMeshes.forEach((m, k) => { m.count = tc[k]; m.instanceMatrix.needsUpdate = true; });
   updParts(pdt);
@@ -4386,7 +4387,7 @@ function drawThoughts() {
       if (!t) continue;
       if (e.wolf) t.cls += ' w';
       if (e.prophet) { t = { ...t, pri: Math.max(t.pri, 2.5) }; t.cls += ' pro'; }
-      const r = e.wolf ? R * (1 + Math.max(H(e.p), 0)) + .9 : (e.wet ? R - .2 : R * (1 + H(e.p))) + (e.cargo ? 1 : .8) * e.grow;
+      const r = e.wolf ? R * (1 + Math.max(H(e.p), 0)) + .9 * CHS : (e.wet ? R - .2 : R * (1 + H(e.p))) + (e.cargo ? 1 : .8) * CHS * e.grow;
       pv.copy(e.p).multiplyScalar(r).project(cam);
       if (pv.z > 1) continue;
       const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * Hh;
@@ -4473,7 +4474,7 @@ canvas.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; if (kbdMode) setKbd(false); }
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) camS.d = clamp(camS.d * pinch / d, 14.2, 42); pinch = d; drag = 99; return; }
+  if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) camS.d = clamp(camS.d * pinch / d, 13.6, 42); pinch = d; drag = 99; return; }
   drag += Math.abs(dx) + Math.abs(dy);
   const thr = charge ? 16 : e.pointerType === 'mouse' ? 6 : 10;
   if (drag > thr && charge) { charge = null; endAutoSlow(); }
@@ -4518,7 +4519,7 @@ function act(p, touch, sx = innerWidth / 2, sy = innerHeight / 2) {
 function setKbd(on) { kbdMode = on; document.body.classList.toggle('kbd', on); if (!on) hoverP = null; setHint(); }
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('pointerleave', () => { hoverP = null; });
-canvas.addEventListener('wheel', e => { e.preventDefault(); camS.d = clamp(camS.d * (1 + Math.sign(e.deltaY) * .08), 14.2, 42); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); camS.d = clamp(camS.d * (1 + Math.sign(e.deltaY) * .08), 13.6, 42); }, { passive: false });
 
 /* ---------- Interface ---------- */
 const keyLbl = i => i < 9 ? i + 1 : i === 9 ? 0 : '-';
@@ -4589,8 +4590,8 @@ addEventListener('keydown', e => {
     const st = .07 * camS.d / 26; camS.tth = null; follow = false;
     if (k === 'ArrowLeft') camRot(st, 0); else if (k === 'ArrowRight') camRot(-st, 0); else if (k === 'ArrowUp') camRot(0, st); else camRot(0, -st);
   }
-  else if (k === '+' || k === '=') camS.d = clamp(camS.d * .9, 14.2, 42);
-  else if (k === '-' || k === '_') camS.d = clamp(camS.d * 1.1, 14.2, 42);
+  else if (k === '+' || k === '=') camS.d = clamp(camS.d * .9, 13.6, 42);
+  else if (k === '-' || k === '_') camS.d = clamp(camS.d * 1.1, 13.6, 42);
   else if (k === 'Enter' && !onBtn && started) { e.preventDefault(); if (!kbdMode) setKbd(true); act(pickDir(innerWidth / 2, innerHeight / 2)); }
 });
 $('cols').addEventListener('pointerdown', e => { const tb = e.target.closest('[data-tool]'); if (!tb) return; e.preventDefault(); setTool(tb.dataset.tool); follow = false; const ci = tb.dataset.c; aim(ci === 'w' ? (wolves.find(w => !w.gone && tameable(w)) || dens[0] || cols[0]).p : cols[+ci].p); camS.d = Math.min(camS.d, 22); });
@@ -5633,8 +5634,8 @@ $('mapBtn').addEventListener('click', () => toggleMap(!bmap.on));
 $('cMap').addEventListener('click', () => toggleMap(!bmap.on));
 $('bmClose').addEventListener('click', () => toggleMap(false));
 $('bmRules').addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (!b) return; const [k, i] = b.dataset.bm.split(':'); setMapRule({ i: +i, wolf: k === 'w' }); });
-$('zIn').addEventListener('click', () => { camS.d = clamp(camS.d * .85, 14.2, 42); });
-$('zOut').addEventListener('click', () => { camS.d = clamp(camS.d * 1.18, 14.2, 42); });
+$('zIn').addEventListener('click', () => { camS.d = clamp(camS.d * .85, 13.6, 42); });
+$('zOut').addEventListener('click', () => { camS.d = clamp(camS.d * 1.18, 13.6, 42); });
 $('cNext').addEventListener('click', () => { if (!cols.length) return; follow = false; colCycle = (colCycle + 1) % cols.length; aim(cols[colCycle].p); announce(`Vue sur ${cols[colCycle].name}`); });
 
 /* Stockage : base de l'artifact si disponible, sinon stockage du navigateur */
