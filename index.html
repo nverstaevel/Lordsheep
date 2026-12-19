@@ -706,7 +706,7 @@ body.tuto .news{display:none}
     <h3>La boucle du dieu</h3>
     <div class="loop"><span>1. Ils agissent seuls</span>→<span>2. Vous bénissez ou punissez</span>→<span>3. Ils retiennent la leçon</span>→<span>4. La colonie avance sur une voie</span>→<span>5. Elle adopte une doctrine</span></div>
     <p>Vous n'avez que <b>deux gestes</b> : <b>Bénir</b> (touche <kbd>2</kbd>) et <b>Punir</b> (touche <kbd>3</kbd>). Tout le reste vit sans vous : saisons, pluie, herbe qui repousse ou s'épuise, lapins, loups. Les prophètes naissent seuls : un mouton souvent béni se met à prêcher, une punition peut le faire tomber.</p>
-    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le temps ralentit ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref bénit un petit cercle (moitié de la taille d’autrefois, environ 6 de foi) ; pour Punir, il garde la taille normale.</p>
+    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le temps ralentit ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref frappe un petit cercle (moitié de la taille d’autrefois) : environ 6 de foi pour Bénir, 8 pour Punir.</p>
     <p><b>Survolez avant de cliquer</b> : la fiche d’aperçu annonce qui sera témoin et ce qu’ils feront plus (ou moins), qui mourrait sous la foudre ☠, les amoureux 💞, les loups apprivoisables ♥ et l’effet sur la nature.</p>
     <h3>Bénir et punir la nature</h3>
     <p>Bénir un arbre ou un pré le fait <b>fleurir</b> : il repousse, essaime, nourrit mieux. Bénir des flammes les éteint. Punir un arbre ou de l'herbe sèche y met le <b>feu</b>, qui se propage vite l'été et pas du tout sous la neige ; la pluie l'éteint. Punir un rocher le fend. La <b>cendre</b> devient une terre fertile où pousse du <b>blé sauvage</b> : quand les moutons en mangent (bénissez-les !), ils découvrent l'<b>agriculture</b> et y tracent leur champ.</p>
@@ -1335,7 +1335,7 @@ let allowed = null;
 const TOOLS = [
   { id: 'look', g: '', n: 'Observer', c: 0, r: 0, h: "Cliquez un mouton, un loup, un cochon ou un animal : ce qu'il fait, ce qu'il veut, ses amours." },
   { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, quick: .14, h: "Maintenez le clic ou le doigt : le cercle grandit et le temps ralentit, relâchez à la taille voulue (plus grand = plus cher). Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
-  { id: 'bolt', g: 'div', n: 'Punir', c: 15, r: .28, h: "Maintenez pour régler la taille du cercle. La foudre punit tous les témoins du cercle : chacun regrette ce qu'il vient de faire, et la colonie recule sur la voie de ce geste. Elle tue au point d'impact, loups compris." }
+  { id: 'bolt', g: 'div', n: 'Punir', c: 15, r: .28, quick: .14, h: "Maintenez pour régler la taille du cercle. La foudre punit tous les témoins du cercle : chacun regrette ce qu'il vient de faire, et la colonie recule sur la voie de ce geste. Elle tue au point d'impact, loups compris." }
 ];
 
 let keepTool = false;
