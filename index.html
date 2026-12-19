@@ -706,7 +706,7 @@ body.tuto .news{display:none}
     <h3>La boucle du dieu</h3>
     <div class="loop"><span>1. Ils agissent seuls</span>→<span>2. Vous bénissez ou punissez</span>→<span>3. Ils retiennent la leçon</span>→<span>4. La colonie avance sur une voie</span>→<span>5. Elle adopte une doctrine</span></div>
     <p>Vous n'avez que <b>deux gestes</b> : <b>Bénir</b> (touche <kbd>2</kbd>) et <b>Punir</b> (touche <kbd>3</kbd>). Tout le reste vit sans vous : saisons, pluie, herbe qui repousse ou s'épuise, lapins, loups. Les prophètes naissent seuls : un mouton souvent béni se met à prêcher, une punition peut le faire tomber.</p>
-    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le temps ralentit ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref garde la taille normale.</p>
+    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le temps ralentit ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref bénit un petit cercle (moitié de la taille d’autrefois, environ 6 de foi) ; pour Punir, il garde la taille normale.</p>
     <p><b>Survolez avant de cliquer</b> : la fiche d’aperçu annonce qui sera témoin et ce qu’ils feront plus (ou moins), qui mourrait sous la foudre ☠, les amoureux 💞, les loups apprivoisables ♥ et l’effet sur la nature.</p>
     <h3>Bénir et punir la nature</h3>
     <p>Bénir un arbre ou un pré le fait <b>fleurir</b> : il repousse, essaime, nourrit mieux. Bénir des flammes les éteint. Punir un arbre ou de l'herbe sèche y met le <b>feu</b>, qui se propage vite l'été et pas du tout sous la neige ; la pluie l'éteint. Punir un rocher le fend. La <b>cendre</b> devient une terre fertile où pousse du <b>blé sauvage</b> : quand les moutons en mangent (bénissez-les !), ils découvrent l'<b>agriculture</b> et y tracent leur champ.</p>
@@ -1334,7 +1334,7 @@ const WTECH = [{ n: 'Chasse en meute', st: 1, d: 'Action : chasser en meute. Cha
 let allowed = null;
 const TOOLS = [
   { id: 'look', g: '', n: 'Observer', c: 0, r: 0, h: "Cliquez un mouton, un loup, un cochon ou un animal : ce qu'il fait, ce qu'il veut, ses amours." },
-  { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, h: "Maintenez le clic ou le doigt : le cercle grandit et le temps ralentit, relâchez à la taille voulue (plus grand = plus cher). Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
+  { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, quick: .14, h: "Maintenez le clic ou le doigt : le cercle grandit et le temps ralentit, relâchez à la taille voulue (plus grand = plus cher). Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
   { id: 'bolt', g: 'div', n: 'Punir', c: 15, r: .28, h: "Maintenez pour régler la taille du cercle. La foudre punit tous les témoins du cercle : chacun regrette ce qu'il vient de faire, et la colonie recule sur la voie de ce geste. Elle tue au point d'impact, loups compris." }
 ];
 
@@ -3124,7 +3124,7 @@ function aimPreview(tool, hp, cr, env, tm, R) {
   if (!bolt) { const nb = rabbits.filter(b => b.alive && b.p.dot(hp) > cr).length; if (nb >= 3) ln('🐇', `${plural(nb, 'lapin')} béni${nb > 1 ? 's' : ''} : ils vont pulluler`, 'm'); }
   const ko = !L.length; if (ko) ln('·', 'personne, rien', 'm');
   const t = TOOLS.find(x => x.id === tool);
-  const rr = R || t.r, sz = chargeOn() ? ` · cercle ${Math.round(rr / t.r * 100)} %` : '';
+  const rr = R || t.quick || t.r, sz = chargeOn() ? ` · cercle ${Math.round(rr / t.r * 100)} %` : '';
   if (!bolt && rr < R_SNAP && W.length + WW.length === 1) L.unshift(`<span class="ln g">🎯 ${esc((W[0] || WW[0]).name)} seul</span>`);
   return { html: `<span class="hd">${bolt ? '⚡ Punir ici' : '✨ Bénir ici'}<i>−${gestCost(t, rr)} foi${sz}</i></span>${L.slice(0, 6).join('')}${chargeOn() ? '' : '<span class="ln m">maintenez pour régler la taille</span>'}`, ko };
 }
@@ -3609,7 +3609,7 @@ function applyPow(id, p) {
     fxBeam(best.p); ono('ÉCOUTEZ-LE !', best.p, '#ffe9a0', 1.3); log(`${best.name} devient le prophète de ${cols[best.col].name}`, cols[best.col]);
     return;
   }
-  const gR = gestTool(id) && gestR ? gestR : t.r, tc = gestCost(t, gR);
+  const gR = gestTool(id) && gestR ? gestR : t.quick || t.r, tc = gestCost(t, gR);
   if (mana < tc) { log('Pas assez de foi.'); $('faith').classList.remove('low'); void $('faith').offsetWidth; $('faith').classList.add('low'); return; }
   if (id === 'bless' && gR < R_SNAP) { const e = snapP(p, gR); if (e) p = e.p.clone(); }
   const cr = Math.cos(gR), kk = killK(gR);
@@ -4462,7 +4462,7 @@ function snapP(p, r) { let best = null, bd = Math.cos(r + .025); for (const e of
 const killK = r => Math.min(1, r / .12);
 const gestTool = id => id === 'bless' || id === 'bolt';
 const gestCost = (t, r) => gestTool(t.id) ? Math.max(1, Math.round(t.c * (.3 + .7 * Math.pow(r / t.r, 1.5)))) : t.c;
-const curR = t => gestTool(t.id) && chargeOn() ? chargeR() : t.r;
+const curR = t => gestTool(t.id) && chargeOn() ? chargeR() : t.quick || t.r;
 const slowNow = () => slowmo || chargeOn();
 canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); touchAim = false; hoverP = null; }
   else if (e.pointerType !== 'mouse') { touchAim = true; hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; }
@@ -4523,7 +4523,7 @@ const keyLbl = i => i < 9 ? i + 1 : i === 9 ? 0 : '-';
 const visTools = () => TOOLS.filter(t => !allowed || allowed.includes(t.id));
 function setAllowed(list) { allowed = list; renderTools(); if (!visTools().some(t => t.id === tool)) setTool('look'); }
 const GRP = { div: ['Divin', 'sur les esprits'], nat: ['Nature', 'sur le monde'] };
-function toolBtn(t, i) { return `<button data-t="${t.id}" aria-pressed="${t.id === tool}" aria-keyshortcuts="${keyLbl(i)}" aria-label="${esc(`${t.n}${t.g ? ' (' + GRP[t.g][0].toLowerCase() + ')' : ''}, ${t.c ? t.c + ' foi' : 'gratuit'}, touche ${keyLbl(i)}. ${t.h}`)}"><span class="ti">${svg('t_' + t.id)}</span><b>${t.n}</b>${t.c ? `<span class="cost" aria-hidden="true">${t.c}</span>` : ''}<kbd aria-hidden="true">${keyLbl(i)}</kbd></button>`; }
+function toolBtn(t, i) { const qc = t.c ? gestCost(t, t.quick || t.r) : 0; return `<button data-t="${t.id}" aria-pressed="${t.id === tool}" aria-keyshortcuts="${keyLbl(i)}" aria-label="${esc(`${t.n}${t.g ? ' (' + GRP[t.g][0].toLowerCase() + ')' : ''}, ${t.c ? qc + ' foi' : 'gratuit'}, touche ${keyLbl(i)}. ${t.h}`)}"><span class="ti">${svg('t_' + t.id)}</span><b>${t.n}</b>${t.c ? `<span class="cost" aria-hidden="true">${qc}</span>` : ''}<kbd aria-hidden="true">${keyLbl(i)}</kbd></button>`; }
 let toolCat = 'div';
 function renderTools() { $('tools').innerHTML = visTools().map(toolBtn).join(''); }
 function renderToolsOld() {
