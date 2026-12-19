@@ -1,6 +1,6 @@
 # Lordsheep
 
-Jeu de dieu en 3D sur une petite planète, au style BD franco-belge. Vous êtes le dieu des moutons : vous n'agissez qu'indirectement, par deux gestes, **Bénir** et **Punir**. Les moutons apprennent de vos signes, se forgent des croyances et des traditions, bâtissent leurs villages, tombent amoureux… pendant que loups, corbeaux, castors, lapins et trois petits cochons vivent leur vie autour d'eux.
+Jeu de dieu en 3D sur une petite planète. Vous êtes le dieu des moutons : vous n'agissez qu'indirectement, par deux gestes, **Bénir** et **Punir**. Les moutons apprennent de vos signes, se forgent des croyances et des traditions, bâtissent leurs villages, tombent amoureux… pendant que loups, corbeaux, castors, lapins et trois petits cochons vivent leur vie autour d'eux.
 
 ## Jouer
 
