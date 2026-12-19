@@ -30,7 +30,7 @@ Jeu de dieu en 3D sur une petite planète. Vous êtes le dieu des moutons : vous
 - Générations : chaque mouton porte des traits hérités (nageur, vif, costaud, laineux, pieux, sobre… ou gourmand, frileux, fragile). Un agneau béni hérite des bons traits de ses parents : vous façonnez la lignée.
 - Hauts faits : 52 découvertes absurdes à débloquer (foudroyer la mer, bénir Mère-Grand, réconcilier des amants maudits…). Menu ☰ → Hauts faits, ou touche K.
 
-Le jeu tient dans un seul fichier, `index.html`. Les sauvegardes sont stockées dans le navigateur (localStorage).
+Le jeu tient dans un seul fichier, `index.html`. La bande-annonce (`lordsheep_intro.mp4`, 720p, 12 Mo) se lance depuis le menu. Les sauvegardes sont stockées dans le navigateur (localStorage).
 
 ## Licence
 
