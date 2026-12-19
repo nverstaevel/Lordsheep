@@ -1561,18 +1561,18 @@ function updSheep(s, dt) {
     case 3:
       if (s.slotOk && !isNight(s.p)) s.slotOk = 0;
       if (s.p.dot(c.p) > COS_HOME) {
-        if (s.hunger > .25 && c.res.foin >= .05 && c.manger && !s.cargo) {
+        if ((s.hunger > .25 || s.mgEat && s.hunger > .04) && c.res.foin >= .05 && c.manger && !s.cargo) { /* une fois à la mangeoire, on finit son repas (sinon va-et-vient autour du seuil de faim, coincé dans l'enclos) */
           if (!s.mg) s.mg = offsetDir(c.manger, rnd(.004, .016), rnd(0, TAU), new V3());
           if (s.p.dot(s.mg) > Math.cos(.016)) {
-            s.job = 1; s.jobP = c.manger; const a = Math.min(c.res.foin, .3 * dt); c.res.foin -= a; s.hunger = Math.max(0, s.hunger - a); s.eaten += a; s.actT = Math.max(s.actT, 1);
+            s.job = 1; s.jobP = c.manger; s.mgEat = 1; const a = Math.min(c.res.foin, .3 * dt); c.res.foin -= a; s.hunger = Math.max(0, s.hunger - a); s.eaten += a; s.actT = Math.max(s.actT, 1);
             if ((s.bite = (s.bite || 0) + dt) > .7) { s.bite = 0; workHit(s, 'paille'); }
-            if (s.hunger < .04 || c.res.foin < .05) { if (s.eaten > .05) signal(s, Math.min(.55, .2 + s.eaten * .6)); s.eaten = 0; s.mg = null; s.hunger = Math.min(s.hunger, .24); }
+            if (s.hunger < .04 || c.res.foin < .05) { if (s.eaten > .05) signal(s, Math.min(.55, .2 + s.eaten * .6)); s.eaten = 0; s.mg = null; s.mgEat = 0; s.hunger = Math.min(s.hunger, .24); }
           } else stepToward(s, s.mg, sp * .7, dt, isLand);
         }
         else if (s.hunger > .4 && c.res.foin < .05 && !s.cargo && (s.mg2 && s.mg2.amount > .05 && !s.mg2.dead || (s.mg2 = nearestIn(grass, c.p, protR(c) + .1, g => g.amount > .15 && !g.dead)))) {
           const g = s.mg2; if (s.p.dot(g.p) > COS_EAT) { s.job = 1; s.jobP = g.p; const a = Math.min(g.amount, .22 * dt); g.amount -= a; s.hunger = Math.max(0, s.hunger - a * 1.6); s.actT = Math.max(s.actT, 1); if ((s.bite = (s.bite || 0) + dt) > .7) { s.bite = 0; g.bite = 1; workHit(s, 'herbe'); } if (s.hunger < .1) s.mg2 = null; } else stepToward(s, g.p, sp * .7, dt, isLand);
         }
-        else if (isNight(s.p) && !s.cargo) { s.job = 3; s.actT = Math.max(s.actT, .5); barnSettle(s, c, dt, sp); } else if (!s.tg || stepToward(s, s.tg, sp * .5, dt, isLand)) s.tg = randAround(c.p, HOMER * .6, isLand, 10) || c.p.clone(); }
+        else if (isNight(s.p) && !s.cargo) { s.job = 3; s.actT = Math.max(s.actT, .5); barnSettle(s, c, dt, sp); } else dayLoiter(s, c, dt, sp); }
       else stepToward(s, c.p, sp, dt, isLand);
       break;
     case 4: { const w = nearestWolf(s.p, .6, c) || (fires.length && fireNear(s.p, .14)) || floodNear(s.p); if (!w) { s.done = true; break; } s.job = 4;
@@ -2877,6 +2877,14 @@ function preach(pr) {
 /* ---------- Monde ---------- */
 function spawnGrass(p, amount) { if (grass.length >= MAXG || desertAt(p) || polar(p) || cols.some(c => c.field && c.field.p.dot(p) > Math.cos(.09))) return null; const g = { p: p.clone(), amount, tufts: [], h: [], hp: 1, wet: 0, nw: !!randAround(p, .14, q => H(q) < 0, 16) }; for (let i = 0; i < 5; i++) g.tufts.push(offsetDir(p, rnd(0, .02), rnd(0, TAU), new V3())); g.h = g.tufts.map(t => Math.max(H(t), 0)); grass.push(g); return g; }
 const okGrass = q => { const h = H(q); return h > .012 && h < .11 && !polar(q) && !desertAt(q); };
+/* le jour, « rentrer » = flâner autour de la bergerie, dehors (on sort par la porte, on ne traverse pas les murs) */
+const BARN_R = .1;
+function dayLoiter(s, c, dt, sp) {
+  const dc = Math.acos(clamp(s.p.dot(c.p), -1, 1));
+  if (!s.tg || s.tg.dot(c.p) > Math.cos(BARN_R)) s.tg = randAround(c.p, .15, q => isLand(q) && q.dot(c.p) < Math.cos(BARN_R + .008), 20) || (c.door && c.door.clone()) || c.p.clone();
+  if (c.door && dc < BARN_R) { stepToward(s, c.door, sp * .6, dt, () => true); s.done = false; return; }
+  if (stepToward(s, s.tg, sp * .5, dt, q => isLand(q) && q.dot(c.p) < Math.cos(BARN_R - .004))) s.tg = null;
+}
 const okTree = q => { const h = H(q); return h > .03 && h < .12 && forestN(q) > .08 && !polar(q) && !desertAt(q); };
 const okRock = q => { const h = H(q); return h > .09 && h < .18; };
 function addRes(list, max, p, amt) { if (list.length >= max) return; list.push({ p, amt, h: Math.max(H(p), 0), s: rnd(.8, 1.25), r: rnd(0, TAU), vig: 3, wet: 0 }); }
