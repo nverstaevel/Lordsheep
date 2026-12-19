@@ -28,6 +28,7 @@ Jeu de dieu en 3D sur une petite planète. Vous êtes le dieu des moutons : vous
 - Faune : loups (apprivoisables), corbeaux, castors et leur barrage, lapins, trois petits cochons.
 - Amours : bénir des amoureux fait naître un agneau ; les punir rend leur amour interdit… jusqu'à la fugue.
 - Générations : chaque mouton porte des traits hérités (nageur, vif, costaud, laineux, pieux, sobre… ou gourmand, frileux, fragile). Un agneau béni hérite des bons traits de ses parents : vous façonnez la lignée.
+- Contemplation (mode cozy) : aucun objectif, juste la planète qui vit. Jours et nuits, saisons (pétales, pollen, feuilles mortes, neige), cycle de l'eau (brume sur la mer, nuages, pluie sur les montagnes, arcs-en-ciel), aurore australe et étoiles filantes. Animaux : cerfs, dromadaires, manchots, baleines, poissons sauteurs, vols d'oiseaux en V, papillons et lucioles. Une caméra « balade » qui flâne seule, de petits poèmes, une musique générative qui suit l'heure et la saison, et des ambiances (chouette, grenouilles, mouettes, chant des baleines). Toucher le monde fait fleurir l'herbe, ou rider l'eau.
 - Hauts faits : 52 découvertes absurdes à débloquer (foudroyer la mer, bénir Mère-Grand, réconcilier des amants maudits…). Menu ☰ → Hauts faits, ou touche K.
 
 Le jeu tient dans un seul fichier, `index.html`. La bande-annonce (`lordsheep_intro.mp4`, 720p, 12 Mo) se lance depuis le menu. Les sauvegardes sont stockées dans le navigateur (localStorage).

@@ -17,6 +17,23 @@ body{background:radial-gradient(circle at 50% 42%,#eaf8ff 0,#a3ddf6 38%,#4aa3dc 
 body.night #sky{opacity:1}
 body.dusk #sky{opacity:.45}
 #c{position:relative}
+#czBar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;padding:6px 8px;border-radius:999px;background:#fffaf0d9;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);z-index:30;transition:opacity 1.4s;max-width:calc(100vw - 16px)}
+body.czquiet #czBar{opacity:.15}
+#czInfo{font-weight:700;padding:0 8px;white-space:nowrap}
+.czb{font:inherit;font-size:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:3px 10px;cursor:pointer}
+.czb[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#poem{position:fixed;left:50%;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));transform:translate(-50%,10px);width:max-content;max-width:min(86vw,640px);text-align:center;font:italic 22px/1.4 Georgia,"Times New Roman",serif;color:#fffdf5;text-shadow:0 1px 3px #000b,0 0 20px #0007;opacity:0;transition:opacity 2.4s,transform 2.4s;pointer-events:none;z-index:25}
+#poem.on{opacity:1;transform:translate(-50%,0)}
+#czTip{position:fixed;transform:translateX(-50%);font:italic 17px Georgia,serif;color:#fff;text-shadow:0 1px 3px #000,0 0 10px #0008;pointer-events:none;opacity:0;z-index:26;white-space:nowrap}
+#czTip.on{animation:cztip 2.8s ease-out forwards}
+@keyframes cztip{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-14px}}
+#shoot{position:fixed;left:0;top:0;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;opacity:0;pointer-events:none;transform-origin:100% 50%;z-index:1}
+body.cozy #top,body.cozy #dock,body.cozy #colBar,body.cozy #cols,body.cozy #obj,body.cozy #log,body.cozy #ticker,body.cozy #fx,body.cozy #th,body.cozy #wbx,body.cozy #aimLbl,body.cozy #camPad,body.cozy #achT,body.cozy #slowCap,body.cozy #insp,body.cozy #reticle{display:none!important}
+body.cozy #sky::after{content:"";position:absolute;inset:0;background:radial-gradient(#fff 1.3px,transparent 2px) 31px 57px/173px 157px,radial-gradient(#dfe8ff 1.1px,transparent 1.7px) 88px 12px/211px 193px;animation:cztw 3.3s ease-in-out infinite alternate}
+body.cozy #sky::before{content:"";position:absolute;inset:0;background:radial-gradient(#fff6d8 1.2px,transparent 1.9px) 120px 90px/239px 181px;animation:cztw 4.7s ease-in-out infinite alternate-reverse}
+@keyframes cztw{from{opacity:.12}to{opacity:1}}
+.czb .sht{display:none}
+@media (max-width:600px){#poem{font-size:18px}#czBar{gap:4px;padding:4px 6px;border-radius:18px}.czb{font-size:13px;padding:2px 8px}.czb .lng{display:none}.czb .sht{display:inline}#czInfo{width:100%;text-align:center;font-size:14px}}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#ffffff70 1.3px,transparent 1.8px);background-size:11px 11px;pointer-events:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas.tool{cursor:crosshair}
@@ -641,6 +658,8 @@ body.tuto .news{display:none}
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="wbx" aria-hidden="true"></div><div id="th" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
+<div id="czBar" hidden role="toolbar" aria-label="Contemplation"><span id="czInfo"></span><button class="czb" id="czBal" aria-pressed="true" title="La caméra flâne d’elle-même, d’une merveille à l’autre. Touchez l’écran pour reprendre la main.">Balade</button><button class="czb" id="czPoe" aria-pressed="true" title="Quelques mots, de temps en temps">Poèmes</button><button class="czb" id="czSpd" title="Vitesse du temps">Temps ×1</button><button class="czb" id="czSnd">Son</button><button class="czb" id="czMenu" aria-label="Menu"><span class="lng">Menu</span><span class="sht">☰</span></button></div>
+<div id="poem" aria-live="polite"></div><div id="czTip" aria-hidden="true"></div><div id="shoot" aria-hidden="true"></div>
 
 <header id="top" class="panel">
   <h1>Lordsheep</h1>
@@ -782,6 +801,7 @@ body.tuto .news{display:none}
       <button class="mbtn" data-m="intro" disabled><b>Voir l'intro</b><small>La Grande Guerre de la Laine · 1 min</small></button>
       <button class="mbtn" data-m="trailer"><b>Bande-annonce</b><small>La vidéo du jeu · 1 min 20</small></button>
       <button class="mbtn" id="go" data-m="sandbox" disabled><b>Bac à sable</b><small>Nouvelle partie : 3 colonies, 2 tanières, le Grand Loup</small></button>
+      <button class="mbtn" data-m="cozy" disabled><b>Contemplation</b><small>Mode cozy : regarder vivre la planète, sans but ni score</small></button>
       <button class="mbtn" data-m="cont" hidden><b>Continuer</b><small id="contInfo">Partie sauvegardée</small></button>
       <h3>Le Livre des Moutons</h3>
       <button class="mbtn ch" data-m="troupeau" disabled><i class="num">1</i><b>Le Troupeau</b><small data-s="Faire grandir le village · 8 min">Faire grandir le village · 8 min</small><span class="stars" data-st="troupeau"></span></button>
@@ -1519,7 +1539,7 @@ function resolveCharge(s, w) {
 function updSheep(s, dt) {
   const c = cols[s.col];
   if (s.exile > 0) { s.exile -= dt; s.job = 4; if (s.exile <= 0 || stepToward(s, s.exTg, .05, dt, isLand)) { s.alive = false; fxPuff(s.p, '#c3c8d2'); } return; }
-  s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (1 + .15 * ECO.snow) * hungerK(s); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
+  s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (mode === 'cozy' ? .6 : 1) * (1 + .15 * ECO.snow) * hungerK(s); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
   if (s.grow < 1) s.grow = Math.min(1, s.grow + dt / 40);
   const wet = (H(s.p) < 0 && !iced(s.p)) || inFlood(s.p); s.wet = wet;
   if (wet && s.act === 2 && !s.swum && (s.swimT += dt) > 4) { s.swum = true; c.swims++; wayXP(c, 'pac', .3); }
@@ -2136,6 +2156,7 @@ function sim(dt) {
   if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) spawnGrass(p, .3); } }
   if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); faunaTick1(); loveTick1(); dayTick(); achTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
   if ((slow -= dt) <= 0) { slow = 2; traditions(); }
+  if (mode === 'cozy') czSim(dt);
 }
 
 /* ---------- Écosystème : saisons, herbe, arbres, pluie, lapins ---------- */
@@ -2274,7 +2295,7 @@ function weatherTick(dt) {
     if (h < 0 && !s.god) { s.water = Math.min(1, s.water + dt * .03); s.raining = 0; }
     else { s.raining = !(CAT.drought > 0 && !s.god) && ((s.god && s.hold > 0) || h > .065 || s.water > .65) && s.water > .04 ? 1 : 0; if (s.raining) { s.water -= dt * (h > .065 ? .03 : .02) * (s.god ? .5 : 1); rainOn(s.p, .17, snowing || polar(s.p)); } }
     if (s.thunder > 0) thunderTick(s, dt, h);
-    if (!s.raining && h >= 0 && ECO.dry > .5 && Math.random() < dt * .006) { const t = nearestIn(trees, s.p, .2, t => t.amt >= 1 && !(t.fire > 0) && !safeFromFire(t.p)); if (t && ignite(t, true)) { fxBolt(t.p); ono('ORAGE SEC !', t.p, '#fff27a', 1.1); log('La foudre d’un orage sec embrase un bois', { ui: '#e07a30' }); } }
+    if (!s.raining && h >= 0 && ECO.dry > .5 && mode !== 'cozy' && Math.random() < dt * .006) { const t = nearestIn(trees, s.p, .2, t => t.amt >= 1 && !(t.fire > 0) && !safeFromFire(t.p)); if (t && ignite(t, true)) { fxBolt(t.p); ono('ORAGE SEC !', t.p, '#fff27a', 1.1); log('La foudre d’un orage sec embrase un bois', { ui: '#e07a30' }); } }
     if ((s.t > s.life && !s.raining) || (s.water <= .03 && h >= 0)) s.dead = true;
   }
   if (storms.some(s => s.dead)) storms = storms.filter(s => { if (!s.dead) return true; scene.remove(s.g); return false; });
@@ -2825,7 +2846,7 @@ const ACH_ONO = { 'FSSSHHH !': ['meteo', 'bolt'], 'GRRROOOOM !': ['orage', 'bolt
   'OUAF ! OUAF !': ['chien'], 'ÉPARGNÉS…': ['cupidon', 'bolt'], 'AMOUR INTERDIT !': ['romeo', 'bolt'], 'FIN HEUREUSE !': ['happy', 'bless'], 'UNIS !': ['unis', 'bless'],
   'DES JUMEAUX !': ['jumeaux', 'bless'], 'UN LOUVETEAU !': ['louveteau', 'bless'], 'PULLULATION !': ['lapinocalypse'], 'DÉSERT !': ['desert'], 'BRRR !': ['brrr'], 'GLOUB !': ['peche'] };
 let achGot = {}, achCtx = null, achQ = [], achShowing = false, achBolts = [], achLastG = null; const achSeen = new Set();
-const achLive = () => !cine && $('intro').hidden;
+const achLive = () => !cine && $('intro').hidden && mode !== 'cozy';
 function ach(k) {
   if (achGot[k] || !achLive()) return false; const a = ACH.find(x => x.k === k); if (!a) return false;
   achGot[k] = Date.now(); store.set('ach', achGot); achQ.push(a); achShow(); renderAchBtn(); if (!$('achP').hidden) renderAch(); return true;
@@ -3270,12 +3291,12 @@ function natTick(dt) {
   if (zones.some(z => z.t <= 0)) zones = zones.filter(z => { if (z.t > 0) return true; if (z.k === 'desert') log('Le désert s’efface : l’herbe peut revenir'); return false; });
   catTick(dt);
 }
-function omen(k) {
+function omen(k) { if (mode === 'cozy') return;
   const D = NATD[k], c = cols.length ? pick(cols) : null;
   log(`Présage — ${D.omen}. ${D.n} déréglé (${D.why}). Si ça continue : ${D.risk}.`, { ui: D.c }); announce(`Présage : ${D.omen}…`);
   if (c) { ono('PRÉSAGE…', c.p, D.c, 1.2); const cl = { feu: ['#6b6b6b', '#3a3230', '#ff8a3c'], eau: ['#6fa8ff', '#3c8a3c'], vie: ['#c8a27a', '#9be07a'], col: ['#4a3a6b', '#2b2238'], sol: ['#c9a46b', '#a08850'] }[k]; for (let i = 0; i < 3; i++) burst(0, c.p, cl, 14, 1.4, 1.6, 2, .07, .4); }
 }
-function catastrophe(k) {
+function catastrophe(k) { if (mode === 'cozy') return;
   CAT.n++; stats.cats = (stats.cats || 0) + 1;
   const near = (c, list, a) => list.filter(o => o.p.dot(c.p) > Math.cos(a)).length;
   if (k === 'feu') {
@@ -4031,6 +4052,7 @@ function applySnd() {
   if (!AU) return; const t = AU.ctx.currentTime;
   AU.music.gain.setTargetAtTime(sndMode === 0 ? (slowmo ? .13 : .22) : 0, t, .1); AU.sfx.gain.setTargetAtTime(sndMode < 2 ? .5 : 0, t, .05);
   AU.amb.gain.setTargetAtTime(sndMode < 2 && started ? 1 : 0, t, .3); AU.mlp.frequency.setTargetAtTime(slowmo ? 650 : 18000, t, .25);
+  czApplySnd();
 }
 $('sndBtn').addEventListener('click', () => { audioInit(); sndMode = (sndMode + 1) % 3; applySnd(); });
 document.addEventListener('pointerdown', () => { if (started) audioInit(); });
@@ -4185,11 +4207,12 @@ function audioTick() {
   while (AU.next < now + .15) {
     if (AU.step % 8 === 0) {
       const want = cine ? cine.theme : AU.st ? AU.st.theme : 'calm';
-      if (want !== AU.theme) { if (sndMode === 0 && started) themeSting(AU.theme, want, AU.next); AU.theme = want; AU.bar = 0; } else if (AU.step) AU.bar++;
+      if (want !== AU.theme) { if (sndMode === 0 && started && mode !== 'cozy') themeSting(AU.theme, want, AU.next); AU.theme = want; AU.bar = 0; } else if (AU.step) AU.bar++;
     }
-    if (sndMode === 0 && started && !paused) playStep(AU.next, AU.step);
+    if (sndMode === 0 && started && !paused && mode !== 'cozy') playStep(AU.next, AU.step);
     AU.next += (THEMES[AU.theme] || THEMES.calm).e8 * (slowmo ? 1.6 : 1); AU.step++;
   }
+  if (mode === 'cozy' && started) czAudio(now);
   if (!started || paused || sndMode === 2) return;
   const S = AU.st || {};
   if ((AU.baa -= .04) <= 0) { AU.baa = rnd(6, 12) * (S.night ? 2 : 1); if (S.n) bleat(now + .02, .25, rnd(.85, 1.25)); }
@@ -4224,6 +4247,7 @@ function card(html, p, cls) {
 }
 const announce = txt => { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = txt; }, 30); };
 function ono(txt, p, color = '#ffd23f', big = 1) {
+  if (mode === 'cozy') return;
   achOno(txt);
   if (!p || !started) return;
   camN.copy(cam.position).normalize(); const vis = p.dot(camN) >= .25; sfx(txt, vis); if (!vis) return;
@@ -4521,6 +4545,7 @@ function toast(txt, x, y, cls = 'ko') {
 }
 function act(p, touch, sx = innerWidth / 2, sy = innerHeight / 2) {
   if (!p) return;
+  if (mode === 'cozy') { czTouch(p, touch, sx, sy); return; }
   const tg = aimTarget(p, sx, sy, touch);
   if (tool === 'prophet' && tg) p = tg.p.clone();
   if (tool === 'look' && tg) { if (tg.wolf) uiSnd('wolf'); else if (!tg.dog && !tg.kind && !tg.house && AU && sndMode < 2 && AU.ctx.state === 'running') bleat(AU.ctx.currentTime + .01, .4, tg.grow < .8 ? 1.4 : 1); else uiSnd('lock'); selected = tg; achLook(tg); announce(`${tg.name} : ${lookLine(tg)}`); uiTick(); return; }
@@ -4884,6 +4909,7 @@ function mapTick(rdt) {
 const fmtT = t => { t = Math.max(0, Math.ceil(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 let scenMarks = [];
 function resetWorld() {
+  czEnd();
   FAUNA.crow = 1; FAUNA.beav = 1;
   scenMarks.forEach(g => coloniesGroup.remove(g)); scenMarks = [];
   if (slowmo) setSlow(false);
@@ -5517,6 +5543,7 @@ function startMode(m) {
   resetWorld(); mode = m; $('end').hidden = true;
   if (m !== 'tuto') setColMin(true);
   if (m === 'sandbox') newWorld();
+  else if (m === 'cozy') { newWorld({ cols: 2, dens: 0, sheep: 6 }); czStart(); }
   else if (m === 'tuto') { newWorld({ cols: 1, dens: 0, sheep: 7 }); mana = 100; cols[0].prayT = 1e9; tutoS = { i: 0 }; document.body.classList.add('tuto'); setColMin(false); }
   else { const d = SCEN[m]; d.setup(); scen = { k: m, d, done: false }; setAllowed(d.tools); $('obj').classList.add('on'); }
   cols.forEach((c, ci) => colonyTick(c, ci, 0)); traditions();
@@ -5524,6 +5551,419 @@ function startMode(m) {
   if (scen) { renderObj(); $('intro').hidden = true; started = true; paused = true; setSpeed(0); brief(m); log(`Scénario : ${scen.d.n}`); }
   else { play(); if (m === 'tuto') tutoGo(0); }
 }
+/* ================= Mode Contemplation : regarder vivre la planète ================= */
+const CZ = { idle: 99, balade: true, poems: true, poemT: 7, poemGap: 0, lastPoems: [], camTg: null, camD: 24, camT: 4, poiK: '',
+  flocks: [], fish: [], whales: [], walkers: [], bf: [], ff: [], drift: [], mist: [], rb: null, rbT: 30, shootT: 12, t1: 0, C: {}, info: '', tod: '', evQ: [], vc: new V3(1, 0, 0), sec: 0 };
+const isCozy = () => mode === 'cozy';
+const czGr = p => R * (1 + Math.max(H(p), 0));
+const _zM = new THREE.Matrix4(), _zR = new THREE.Matrix4(), _zW = new THREE.Matrix4(), _zE = new THREE.Euler(), _zx = new V3(), _zy = new V3(), _zz = new V3(), _zp = new V3(), _zS = new V3(), _zt = new V3(), _zb = new V3(), _zc = new THREE.Color();
+function czBasis(p, head, r, sc, pitch = 0, roll = 0, yaw = 0, sy = 1) {
+  _zy.copy(p); _zz.copy(head).addScaledVector(p, -p.dot(head)); if (_zz.lengthSq() < 1e-9) { basis(p); _zz.copy(_b1); } _zz.normalize(); _zx.crossVectors(_zy, _zz).normalize();
+  _zM.makeBasis(_zx, _zy, _zz); if (pitch || roll || yaw) { _zE.set(pitch, yaw, roll, 'YXZ'); _zR.makeRotationFromEuler(_zE); _zM.multiply(_zR); }
+  _zM.scale(_zS.set(sc, sc * sy, sc)); _zM.setPosition(_zp.copy(p).multiplyScalar(r)); return _zM;
+}
+const czWing = (mesh, i, side, a, y, fold) => { _zW.makeTranslation(0, y, 0).multiply(_zR.makeRotationZ(side * a)); if (fold) _zW.multiply(_zR.makeScale(.5, 1, 1)); mesh.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW)); };
+function czMove(e, sp, dt) { e.p.addScaledVector(e.h, sp * dt).normalize(); e.h.addScaledVector(e.p, -e.p.dot(e.h)).normalize(); }
+function czTurn(e, a) { _zt.crossVectors(e.p, e.h); e.h.multiplyScalar(Math.cos(a)).addScaledVector(_zt, Math.sin(a)).normalize(); }
+
+/* --- Modèles --- */
+const czBirdGeo = merge([[sph(.05, 8, 6), '#ffffff', M(0, 0, 0, .8, .7, 1.7)], [sph(.036, 8, 6), '#ffffff', M(0, .02, .08)], [cone(.012, .04, 5), '#f2a922', M(0, .018, .125, 1, 1, 1, Math.PI / 2)], [box(.05, .008, .07), '#ffffff', M(0, 0, -.1)],
+  [sph(.009, 5, 4), '#111111', M(.024, .03, .1)], [sph(.009, 5, 4), '#111111', M(-.024, .03, .1)]]);
+const czFishGeo = merge([[sph(.05, 8, 6), '#ffffff', M(0, 0, 0, .45, .6, 1.25)], [cone(.035, .06, 4), '#ffffff', M(0, 0, -.085, 1, 1, 1, Math.PI / 2)], [sph(.008, 5, 4), '#111111', M(.018, .01, .04)], [sph(.008, 5, 4), '#111111', M(-.018, .01, .04)]]);
+const WHC = '#4d6680';
+const czWhaleGeo = merge([[sph(.5, 16, 12), WHC, M(0, 0, 0, 1, .62, 2.1)], [sph(.42, 14, 10), '#c9d6df', M(0, -.13, .2, .9, .42, 1.7)], [box(.95, .05, .34), WHC, M(0, .02, -1.17)],
+  [box(.5, .04, .2), WHC, M(.46, -.14, .35)], [box(.5, .04, .2), WHC, M(-.46, -.14, .35)], [sph(.05, 6, 5), '#111111', M(.31, .02, .72)], [sph(.05, 6, 5), '#111111', M(-.31, .02, .72)]]);
+const DEC = '#b07a45', DEB = '#f3e4cc', DED = '#5a3a20';
+const czDeerGeo = merge([[sph(.13, 10, 8), DEC, M(0, .36, 0, .85, .8, 1.6)], [sph(.08, 8, 6), DEB, M(0, .33, -.17, .8, .7, .5)], [cyl(.035, .05, .24, 6), DEC, M(0, .5, .17, 1, 1, 1, .55)],
+  [sph(.06, 8, 6), DEC, M(0, .61, .25, .8, .85, 1.35)], [sph(.018, 5, 4), '#222222', M(0, .6, .33)], [cone(.025, .07, 5), DEC, M(.045, .68, .22)], [cone(.025, .07, 5), DEC, M(-.045, .68, .22)],
+  [sph(.012, 5, 4), '#111111', M(.038, .63, .29)], [sph(.012, 5, 4), '#111111', M(-.038, .63, .29)], [sph(.025, 5, 4), DEB, M(0, .42, -.23)],
+  [cyl(.018, .013, .3, 5), DED, M(.06, .15, .13)], [cyl(.018, .013, .3, 5), DED, M(-.06, .15, .13)], [cyl(.018, .013, .3, 5), DED, M(.06, .15, -.13)], [cyl(.018, .013, .3, 5), DED, M(-.06, .15, -.13)]]);
+const ANT = '#efe1bf';
+const czAntGeo = merge([[cyl(.009, .009, .16, 4), ANT, M(.05, .74, .2, 1, 1, 1, -.35)], [cyl(.009, .009, .16, 4), ANT, M(-.05, .74, .2, 1, 1, 1, -.35)],
+  [cyl(.007, .007, .07, 4), ANT, M(.05, .76, .26, 1, 1, 1, .6)], [cyl(.007, .007, .07, 4), ANT, M(-.05, .76, .26, 1, 1, 1, .6)], [cyl(.007, .007, .07, 4), ANT, M(.05, .81, .16, 1, 1, 1, -.9)], [cyl(.007, .007, .07, 4), ANT, M(-.05, .81, .16, 1, 1, 1, -.9)]]);
+const CAM = '#d9a95f';
+const czCamelGeo = merge([[sph(.15, 10, 8), CAM, M(0, .48, 0, .8, .7, 1.5)], [sph(.09, 8, 6), CAM, M(0, .6, -.02, 1, 1, 1.2)], [cyl(.035, .045, .26, 6), CAM, M(0, .58, .27, 1, 1, 1, .7)],
+  [cyl(.03, .035, .15, 6), CAM, M(0, .74, .36)], [sph(.05, 8, 6), CAM, M(0, .82, .41, .8, .8, 1.4)], [sph(.01, 5, 4), '#111111', M(.035, .84, .45)], [sph(.01, 5, 4), '#111111', M(-.035, .84, .45)],
+  [cyl(.028, .02, .42, 5), '#c49456', M(.07, .21, .14)], [cyl(.028, .02, .42, 5), '#c49456', M(-.07, .21, .14)], [cyl(.028, .02, .42, 5), '#c49456', M(.07, .21, -.14)], [cyl(.028, .02, .42, 5), '#c49456', M(-.07, .21, -.14)], [box(.03, .1, .02), '#8a6232', M(0, .45, -.23)]]);
+const PGB = '#22252e', PGO = '#f2a922';
+const czPengGeo = merge([[sph(.09, 10, 8), PGB, M(0, .14, 0, .9, 1.4, .85)], [sph(.075, 10, 8), '#ffffff', M(0, .13, .028, .85, 1.25, .75)], [sph(.06, 8, 6), PGB, M(0, .29, 0)],
+  [cone(.015, .05, 5), PGO, M(0, .285, .075, 1, 1, 1, Math.PI / 2)], [sph(.011, 5, 4), '#ffffff', M(.026, .31, .045)], [sph(.011, 5, 4), '#ffffff', M(-.026, .31, .045)],
+  [box(.04, .01, .05), PGO, M(.032, .005, .03)], [box(.04, .01, .05), PGO, M(-.032, .005, .03)], [box(.015, .11, .05), PGB, M(.083, .16, 0)], [box(.015, .11, .05), PGB, M(-.083, .16, 0)]]);
+const czBfBody = merge([[cyl(.006, .006, .06, 4), '#2b2320', M(0, 0, 0, 1, 1, 1, Math.PI / 2)]]);
+const MAXBI = 54, MAXFI = 10, CZWH = 2, MAXWK = 14, MAXBF = 26, MAXFF = 60, MAXDP = 220, MAXMI = 40;
+const mkIM = (g, n, m) => { const x = new THREE.InstancedMesh(g, m || lamb(1), n); for (let i = 0; i < n; i++) x.setColorAt(i, WHITE); x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.frustumCulled = false; x.count = 0; scene.add(x); return x; };
+const czBird = mkIM(czBirdGeo, MAXBI), czBWL = mkIM(merge([[box(.16, .008, .065), '#ffffff', M(.08, 0, 0)]]), MAXBI), czBWR = mkIM(merge([[box(.16, .008, .065), '#ffffff', M(-.08, 0, 0)]]), MAXBI);
+const czFishM = mkIM(czFishGeo, MAXFI), czWhaleM = mkIM(czWhaleGeo, CZWH), czDeerM = mkIM(czDeerGeo, MAXWK), czAntM = mkIM(czAntGeo, MAXWK), czCamelM = mkIM(czCamelGeo, 4), czPengM = mkIM(czPengGeo, 12);
+const czBfM = mkIM(czBfBody, MAXBF), bfWing = side => merge([[box(.065, .003, .055), '#ffffff', M(side * .033, 0, .008)], [box(.045, .003, .04), '#ffffff', M(side * .025, 0, -.035)]]);
+const czBfL = mkIM(bfWing(1), MAXBF, toon({ vertexColors: true, side: THREE.DoubleSide })), czBfR = mkIM(bfWing(-1), MAXBF, toon({ vertexColors: true, side: THREE.DoubleSide }));
+const czDriftM = mkIM(new THREE.PlaneGeometry(1, .72), MAXDP, new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
+for (const [m, n, th] of [[czBird, MAXBI, .01], [czWhaleM, CZWH, .03], [czDeerM, MAXWK, .016], [czCamelM, 4, .016], [czPengM, 12, .014], [czFishM, MAXFI, .01]]) {
+  const h = new THREE.InstancedMesh(m.geometry, hullMat(th), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
+function czPoints(n, size, blend) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setDrawRange(0, 0);
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ size, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: blend || THREE.AdditiveBlending })); p.frustumCulled = false; scene.add(p); return p;
+}
+const czFF = czPoints(MAXFF, .62), czMist = czPoints(MAXMI, 2.2);
+/* arc-en-ciel : sept demi-anneaux */
+const czRain = new THREE.Group(); czRain.visible = false; scene.add(czRain);
+['#ff5a5a', '#ff9f43', '#ffe35a', '#6fdc6f', '#5ab4ff', '#6a6aff', '#b07aff'].forEach((c, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(2.6 - i * .09, .05, 5, 56, Math.PI), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false })); czRain.add(m); });
+/* aurore australe : un ruban ondulant autour du pôle Sud, toujours dans la nuit */
+const AUN = 110, czAur = (() => {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array((AUN + 1) * 2 * 3), colA = new Float32Array((AUN + 1) * 2 * 3), idx = [];
+  for (let i = 0; i < AUN; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+  g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.frustumCulled = false; m.visible = false; scene.add(m); return m; })();
+
+/* --- Peuplement --- */
+const BIRDK = [{ n: 'hirondelles', c: '#3a4a7a', w: '#2c3a66' }, { n: 'mouettes', c: '#f4f4f4', w: '#d9dde4' }, { n: 'moineaux', c: '#a5754a', w: '#7f5634' }, { n: 'oies sauvages', c: '#9a958a', w: '#6f6a60' }, { n: 'flamants', c: '#f59ab5', w: '#e07090' }];
+function czFlock(p) {
+  const k = pick(BIRDK), n = k.n === 'oies sauvages' ? 9 : Math.floor(rnd(5, 9));
+  return { p: p.clone(), h: randTangent(p), alt: rnd(1.3, 2.1), sp: rnd(.035, .05), n, k, st: 'fly', tree: null, ph: rnd(0, 9), turn: 0, birds: Array.from({ length: n }, (_, i) => ({ dx: rnd(-.03, .03), dy: rnd(-.03, .03), ph: rnd(0, 9), i })) };
+}
+const okDeer = q => { const h = H(q); return h > .02 && h < .12 && !polar(q) && !desertAt(q) && !cols.some(c => c.p.dot(q) > Math.cos(.28)); };
+const okCamel = q => desertAt(q) && H(q) > LAND;
+const okPeng = q => polar(q);
+function czHerd(kind, ok, n, near) {
+  let c = null; for (let i = 0; i < 3000 && !c; i++) { const q = near ? randAround(near, .25, ok, 1) : randDir(); if (q && ok(q) && (kind !== 'deer' || forestN(q) > .05 || i > 1500)) c = q; }
+  if (!c) return;
+  for (let i = 0; i < n; i++) { const p = randAround(c, kind === 'peng' ? .09 : .05, ok, 20) || c.clone(); CZ.walkers.push({ kind, p, head: randTangent(p), hc: c, ok, tg: null, st: 'walk', t: rnd(0, 4), sc: kind === 'deer' ? (i === n - 1 ? .9 : rnd(1.35, 1.5)) : kind === 'camel' ? 1.5 : rnd(1.4, 1.6), stag: kind === 'deer' && i === 0, id: i, ph: rnd(0, 9) }); }
+}
+function czStart() {
+  czEnd(true); document.body.classList.add('cozy'); setTool('look', true);
+  for (const c of cols) c.prayT = 1e9;
+  for (let i = 0; i < 5; i++) CZ.flocks.push(czFlock(randDir()));
+  for (let i = 0; i < CZWH; i++) { let q = null; for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.055 && !polar(d)) q = d; } if (!q) for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.03) q = d; } if (q) CZ.whales.push({ p: q, h: randTangent(q), st: 'swim', t: rnd(6, 20), r: R - .45, pitch: 0, roll: 0, id: i }); }
+  czHerd('deer', okDeer, 4); czHerd('deer', okDeer, 3); if (BIO.des) czHerd('camel', okCamel, 2, BIO.des.p); czHerd('peng', okPeng, 7);
+  CZ.idle = 99; CZ.poemT = 5; CZ.camT = 3; CZ.camD = 24; CZ.rbT = 25; CZ.shootT = 8; CZ.lastPoems = []; czBarSync(); czApplySnd();
+  $('czBar').hidden = false; $('poem').classList.remove('on');
+}
+function czEnd(keep) {
+  if (!keep) document.body.classList.remove('cozy');
+  CZ.flocks = []; CZ.fish = []; CZ.whales = []; CZ.walkers = []; CZ.bf = []; CZ.ff = []; CZ.drift = []; CZ.mist = []; CZ.rb = null; CZ.camTg = null;
+  for (const m of [czBird, czBWL, czBWR, czFishM, czWhaleM, czDeerM, czAntM, czCamelM, czPengM, czBfM, czBfL, czBfR, czDriftM]) m.count = 0;
+  czFF.geometry.setDrawRange(0, 0); czMist.geometry.setDrawRange(0, 0); czRain.visible = false; czAur.visible = false;
+  if (!keep) { $('czBar').hidden = true; $('poem').classList.remove('on'); czApplySnd(); }
+}
+
+/* --- Simulation (temps de jeu) --- */
+function czSim(dt) {
+  const vc = CZ.vc, day = vc.dot(sunDir) > .05;
+  for (const f of CZ.flocks) {
+    const night = isNight(f.p);
+    if (f.st === 'fly' && night) { f.tree = nearestIn(trees, f.p, 1.2, t => t.amt >= 1 && !(t.fire > 0)); f.st = f.tree ? 'home' : 'fly'; }
+    if (f.st === 'roost') { if (!night) f.st = 'fly'; continue; }
+    if (f.st === 'home') { if (!f.tree) { f.st = 'fly'; continue; } _zt.copy(f.tree.p).addScaledVector(f.p, -f.p.dot(f.tree.p)); if (_zt.lengthSq() > 1e-10) f.h.lerp(_zt.normalize(), Math.min(1, dt * 1.5)).addScaledVector(f.p, -f.p.dot(f.h)).normalize();
+      czMove(f, f.sp * 1.2, dt); if (f.p.dot(f.tree.p) > Math.cos(.012)) { f.st = 'roost'; f.p.copy(f.tree.p); } continue; }
+    f.turn += (rnd(-1, 1) * .6 - f.turn * .5) * dt; czTurn(f, f.turn * dt); czMove(f, f.sp, dt);
+  }
+  for (const w of CZ.whales) {
+    w.t -= dt; const ahead = _zt.copy(w.p).addScaledVector(w.h, .12).normalize();
+    if (H(ahead) > -.035 || polar(ahead)) czTurn(w, dt * .9); else czTurn(w, Math.sin(T * .05 + w.id * 3) * dt * .08);
+    czMove(w, w.st === 'surface' ? .006 : .012, dt);
+    const tgR = w.st === 'swim' ? R - .45 : w.st === 'rise' ? R - .1 : w.st === 'surface' ? R - .02 : R - .55;
+    w.r += (tgR - w.r) * Math.min(1, dt * (w.st === 'dive' ? .6 : .5));
+    const tgP = w.st === 'rise' ? -.12 : w.st === 'dive' ? .5 : w.st === 'surface' ? .02 * Math.sin(T * .8) : 0; w.pitch += (tgP - w.pitch) * Math.min(1, dt * 1.2);
+    if (w.st === 'surface') { const was = w.t + dt; for (const k of [5.5, 2.5]) if (was > k && w.t <= k) { const hd = w.p.clone().addScaledVector(w.h, .075).normalize(); burst(0, hd, ['#ffffff', '#dff4ff', '#bfe6ff'], 16, .22, 2.4, 1.5, .07, 1.1); czSfx('spout', hd); if (k === 5.5) czEvent('whale', hd); } }
+    if (w.t <= 0) { const n = { swim: 'rise', rise: 'surface', surface: 'dive', dive: 'swim' }[w.st]; w.st = n; w.t = { rise: 4, surface: 8, dive: 4.5, swim: rnd(22, 40) }[n]; }
+  }
+  for (const e of CZ.walkers) {
+    const night = isNight(e.p);
+    if (e.kind === 'peng') { e.t -= dt; if (e.t <= 0 || !e.tg) { e.tg = randAround(e.hc, .1, q => polar(q), 10) || e.hc.clone(); e.t = rnd(3, 9); e.st = Math.random() < .35 ? 'idle' : 'walk'; } if (e.st === 'walk' && stepToward(e, e.tg, .006, dt, () => true)) e.st = 'idle'; continue; }
+    if (night && e.kind === 'deer') { e.st = 'rest'; e.moving = 0; continue; }
+    if (e.st === 'rest') e.st = 'graze';
+    if ((e.t -= dt) > 0 && e.st === 'graze') { e.moving = 0; continue; }
+    if (e.st === 'graze') { e.st = 'walk'; e.tg = null; }
+    if (e.kind === 'deer' && e.id > 0) { const lead = CZ.walkers.find(x => x.hc === e.hc && x.id === 0); if (lead && !e.tg) e.tg = randAround(lead.p, .035, e.ok, 10); }
+    if (!e.tg) e.tg = randAround(e.hc, .11, e.ok, 15) || e.hc.clone();
+    if (stepToward(e, e.tg, e.kind === 'camel' ? .007 : .009, dt, e.ok) || e.done) { e.done = false; e.tg = null; e.st = 'graze'; e.t = rnd(3, 9); }
+  }
+  /* poissons qui sautent, près du regard */
+  if ((CZ.fishT = (CZ.fishT || 2) - dt * (ECO.si === 1 ? 1.4 : ECO.si === 3 ? .4 : 1)) <= 0) {
+    CZ.fishT = rnd(1.5, 4.5); const q = randAround(vc, .32, q => H(q) < -.012 && !iced(q), 12);
+    if (q && CZ.fish.length < MAXFI - 3) { const h = randTangent(q), n = Math.random() < .3 ? 3 : 1, c = pick(['#ff9a3c', '#c9d6e3', '#5ab4ff', '#ffd23f']); for (let i = 0; i < n; i++) CZ.fish.push({ p: offsetDir(q, i * .012, rnd(0, TAU), new V3()), h: h.clone(), t: -i * .35, dur: rnd(.8, 1.1), hi: rnd(.25, .45), c }); }
+  }
+  for (const f of CZ.fish) { const t0 = f.t; f.t += dt; if (t0 < 0 && f.t >= 0) { spawnPart(2, f.p.clone().multiplyScalar(R + .01), f.p, 0, 0, .9, .14, '#fff'); }
+    if (f.t >= f.dur && !f.done) { f.done = true; const q = f.p.clone().addScaledVector(f.h, .02).normalize(); spawnPart(2, q.clone().multiplyScalar(R + .01), q, 0, 0, 1.1, .17, '#fff'); burst(0, q, ['#ffffff', '#cfe8ff'], 5, .3, 1, .5, .04, 3); czSfx('plip', q); } }
+  CZ.fish = CZ.fish.filter(f => f.t < f.dur + .1);
+  if ((CZ.sec -= dt) <= 0) { CZ.sec = 1; czTick1(); }
+}
+function czTick1() {
+  const vc = CZ.vc, C = czCtx();
+  /* arc-en-ciel : une averse au soleil, sous les yeux */
+  if (CZ.rb) { if ((CZ.rb.t += 1) > CZ.rb.life) CZ.rb = null; }
+  else if ((CZ.rbT -= 1) <= 0) {
+    const st = storms.find(s => s.raining && s.p.dot(vc) > Math.cos(.55) && s.p.dot(sunDir) > .15);
+    if (st) { CZ.rbT = rnd(50, 80); CZ.rb = { p: offsetDir(st.p, .12, rnd(0, TAU), new V3()), t: 0, life: 22 }; czSfx('rainbow', st.p); czEvent('rainbow'); }
+  }
+  /* les saisons gouvernent les oiseaux : peu en hiver, en V au printemps et à l'automne */
+  const want = ECO.si === 3 ? 2 : 5; while (CZ.flocks.length > want) CZ.flocks.pop(); while (CZ.flocks.length < want) CZ.flocks.push(czFlock(randDir()));
+  if (C.aurora > .45 && Math.random() < .03) czEvent('aurora');
+}
+function czCtx() {
+  const vc = CZ.vc, d = vc.dot(sunDir), d2 = vc.dot(_zt.copy(sunAt(T + 3))), rising = d2 > d;
+  const tod = d > .2 ? 'jour' : d < -.2 ? 'nuit' : rising ? 'aube' : 'crépuscule', h = H(vc);
+  const C = { tod, aube: tod === 'aube', jour: tod === 'jour', crep: tod === 'crépuscule', nuit: tod === 'nuit', si: ECO.si, spring: ECO.si === 0, summer: ECO.si === 1, autumn: ECO.si === 2, winter: ECO.si === 3,
+    rain: storms.some(s => s.raining && s.p.dot(vc) > Math.cos(.5)), snow: ECO.snow > .3, sea: h < 0, desert: desertAt(vc), polar: polar(vc), mountain: h > .12, forest: h > .02 && h < .12 && forestN(vc) > .08,
+    village: cols.some(c => c.p.dot(vc) > Math.cos(.3)), mist: CZ.mist.length > 8, rainbow: !!CZ.rb, aurora: czAurK() * (vc.y < -.6 ? 1 : 0), ff: CZ.ff.length > 6, bf: CZ.bf.length > 3,
+    whale: CZ.whales.some(w => w.p.dot(vc) > Math.cos(.45)), birds: CZ.flocks.some(f => f.st === 'fly' && f.p.dot(vc) > Math.cos(.5)), vee: CZ.flocks.some(f => f.p.dot(vc) > Math.cos(.5) && (ECO.si === 0 || ECO.si === 2)),
+    deer: CZ.walkers.some(e => e.kind === 'deer' && e.p.dot(vc) > Math.cos(.35)), peng: CZ.walkers.some(e => e.kind === 'peng' && e.p.dot(vc) > Math.cos(.4)), camel: CZ.walkers.some(e => e.kind === 'camel' && e.p.dot(vc) > Math.cos(.4)),
+    sheep: sheep.some(s => s.alive && s.p.dot(vc) > Math.cos(.3)), stormy: storms.some(s => s.p.dot(vc) > Math.cos(.5)) };
+  CZ.C = C; return C;
+}
+const czAurK = () => (.5 + .5 * Math.sin(performance.now() / 9000)) * (ECO.si === 3 ? 1 : ECO.si === 1 ? .55 : .8);
+
+/* --- Rendu (temps réel) --- */
+function czFrame(rdt) {
+  const now = performance.now() / 1000, va = vanim, fx = !PERF.lowFx;
+  { const p = pickDir(innerWidth / 2, innerHeight / 2); if (p) CZ.vc.copy(p); else CZ.vc.copy(cam.position).normalize(); }
+  const vc = CZ.vc;
+  /* oiseaux */
+  let bi = 0;
+  for (const f of CZ.flocks) {
+    const vee = f.k.n === 'oies sauvages' || ECO.si === 0 || ECO.si === 2, roost = f.st === 'roost';
+    _zt.crossVectors(f.p, f.h);
+    for (const b of f.birds) { if (bi >= MAXBI) break;
+      let dx, dy; if (roost) { dx = b.dx * .5; dy = b.dy * .5; } else if (vee) { const k = Math.ceil(b.i / 2), s = b.i % 2 ? 1 : -1; dx = -k * .018; dy = s * k * .016; } else { dx = b.dx + .012 * Math.sin(now * .7 + b.ph); dy = b.dy + .012 * Math.cos(now * .6 + b.ph * 1.3); }
+      const pos = _zb.copy(f.p).addScaledVector(f.h, dx).addScaledVector(_zt, dy).normalize();
+      const r = roost && f.tree ? czGr(f.tree.p) + .55 + b.i % 3 * .05 : czGr(pos) + f.alt + .08 * Math.sin(now * 1.3 + b.ph);
+      const flap = roost ? -.2 : Math.sin(now * (vee ? 7 : 11) + b.ph * 3) * (vee ? .6 : .85);
+      czBasis(pos, f.h, r, 1.6, roost ? 0 : -.05, 0); czBird.setMatrixAt(bi, _zM); czBird.setColorAt(bi, _zc.set(f.k.c));
+      czWing(czBWL, bi, 1, flap, 0, roost); czWing(czBWR, bi, -1, flap, 0, roost); czBWL.setColorAt(bi, _zc.set(f.k.w)); czBWR.setColorAt(bi, _zc); bi++; }
+  }
+  czBird.count = czBWL.count = czBWR.count = bi;
+  /* poissons */
+  let fi = 0;
+  for (const f of CZ.fish) { if (f.t < 0 || f.t > f.dur || fi >= MAXFI) continue; const k = f.t / f.dur, q = _zp.copy(f.p).addScaledVector(f.h, .02 * k).normalize().clone();
+    czBasis(q, f.h, R + Math.sin(Math.PI * k) * f.hi, 2, (k - .5) * 2.4, Math.sin(k * 9) * .2); czFishM.setMatrixAt(fi, _zM); czFishM.setColorAt(fi, _zc.set(f.c)); fi++; }
+  czFishM.count = fi;
+  /* baleines */
+  let wi = 0; for (const w of CZ.whales) { czBasis(w.p, w.h, w.r, 1, w.pitch, Math.sin(now * .4 + w.id) * .06); czWhaleM.setMatrixAt(wi++, _zM); } czWhaleM.count = wi;
+  /* marcheurs : cerfs, dromadaires, manchots */
+  let di = 0, ai = 0, ci = 0, pi = 0;
+  for (const e of CZ.walkers) {
+    if (!e.vp) e.vp = e.p.clone(); else e.vp.lerp(e.p, Math.min(1, rdt * 6)).normalize();
+    const ph = va * 9 + e.ph, mv = e.moving;
+    if (e.kind === 'peng') { if (pi >= 12) continue; const land = isLand(e.vp); const r = land ? czGr(e.vp) : R - .05 + Math.sin(now * 2 + e.ph) * .02;
+      czBasis(e.vp, e.head, r, e.sc, land ? 0 : 1.35, land && e.st === 'walk' ? Math.sin(ph * 1.4) * .22 : 0, 0); czPengM.setMatrixAt(pi++, _zM); continue; }
+    const rest = e.st === 'rest', graze = e.st === 'graze', lift = mv ? Math.abs(Math.sin(ph)) * .03 : 0;
+    czBasis(e.vp, e.head, czGr(e.vp) + lift, e.sc, graze ? .5 + .06 * Math.sin(ph * .6) : 0, mv ? Math.sin(ph) * .05 : 0, 0, rest ? .55 : 1);
+    if (e.kind === 'camel') { if (ci < 4) czCamelM.setMatrixAt(ci++, _zM); continue; }
+    if (di < MAXWK) { czDeerM.setMatrixAt(di++, _zM); if (e.stag) czAntM.setMatrixAt(ai++, _zM); }
+  }
+  czDeerM.count = di; czAntM.count = ai; czCamelM.count = ci; czPengM.count = pi;
+  /* papillons (jour, printemps-été) */
+  const day = vc.dot(sunDir) > .1, bfWant = day && (ECO.si <= 1 || (ECO.si === 2 && ECO.f < .4)) ? (MOBILE ? 14 : MAXBF) : 0;
+  if (CZ.bf.length < bfWant && Math.random() < rdt * 4) { const q = randAround(vc, .3, q => { const h = H(q); return h > LAND && h < .12 && !polar(q) && !desertAt(q); }, 8); if (q) CZ.bf.push({ p: q, h: randTangent(q), t: 0, life: rnd(25, 45), ph: rnd(0, 9), c: pick(['#ffd23f', '#ffffff', '#ff9a3c', '#7ab8ff', '#ff9ad0', '#b98cff']), k: 0 }); }
+  let bfi = 0;
+  for (const b of CZ.bf) { b.t += rdt; b.turn = (b.turn || 0) + (rnd(-1, 1) * 6 - (b.turn || 0)) * rdt; czTurn(b, b.turn * rdt); czMove(b, .02, rdt);
+    const gone = b.t > b.life || !bfWant || b.p.dot(vc) < Math.cos(.5) || H(b.p) < 0; b.k = clamp(b.k + (gone ? -rdt : rdt), 0, 1); if (gone && b.k <= 0) b.dead = true;
+    if (bfi >= MAXBF) continue; const r = czGr(b.p) + .14 + .09 * Math.sin(now * 1.7 + b.ph), fl = Math.sin(now * 24 + b.ph) * 1.05 + .25;
+    czBasis(b.p, b.h, r, 2.6 * b.k, 0, Math.sin(now * 3 + b.ph) * .2); czBfM.setMatrixAt(bfi, _zM); czWing(czBfL, bfi, 1, fl, 0); czWing(czBfR, bfi, -1, fl, 0); _zc.set(b.c); czBfL.setColorAt(bfi, _zc); czBfR.setColorAt(bfi, _zc); bfi++; }
+  CZ.bf = CZ.bf.filter(b => !b.dead); czBfM.count = czBfL.count = czBfR.count = bfi;
+  /* lucioles (nuits douces) */
+  const nightV = vc.dot(sunDir) < -.08, ffWant = nightV && ((ECO.si === 0 && ECO.f > .3) || ECO.si === 1 || (ECO.si === 2 && ECO.f < .35)) ? (MOBILE ? 34 : MAXFF) : 0;
+  if (CZ.ff.length < ffWant && Math.random() < rdt * 12) { const q = randAround(vc, .3, q => { const h = H(q); return h > LAND && h < .12 && !polar(q); }, 8); if (q) CZ.ff.push({ p: q, h: randTangent(q), t: 0, life: rnd(20, 40), ph: rnd(0, 9), fr: rnd(1.2, 2.4), alt: rnd(.08, .45), k: 0 }); }
+  { const P = czFF.geometry.attributes.position.array, Cc = czFF.geometry.attributes.color.array; let n = 0;
+    for (const f of CZ.ff) { f.t += rdt; czTurn(f, rnd(-1, 1) * rdt * 3); czMove(f, .004, rdt); const gone = f.t > f.life || !ffWant || f.p.dot(vc) < Math.cos(.5); f.k = clamp(f.k + (gone ? -rdt : rdt * .5), 0, 1); if (gone && f.k <= 0) f.dead = true;
+      if (n >= MAXFF) continue; const r = czGr(f.p) + f.alt + .05 * Math.sin(now + f.ph), b = Math.pow(Math.max(0, Math.sin(now * f.fr + f.ph)), 4) * f.k;
+      P[n * 3] = f.p.x * r; P[n * 3 + 1] = f.p.y * r; P[n * 3 + 2] = f.p.z * r; Cc[n * 3] = b * 1.4; Cc[n * 3 + 1] = b * 1.3; Cc[n * 3 + 2] = b * .4; n++; }
+    CZ.ff = CZ.ff.filter(f => !f.dead); czFF.geometry.setDrawRange(0, n); czFF.geometry.attributes.position.needsUpdate = czFF.geometry.attributes.color.needsUpdate = true; }
+  /* brume : la mer s'évapore au soleil (le début du cycle de l'eau) */
+  if (day && CZ.mist.length < (fx ? MAXMI : MAXMI / 2) && Math.random() < rdt * (ECO.si === 1 ? 6 : 4) * (CZ.C.aube ? 2 : 1)) { const q = randAround(vc, .4, q => H(q) < -.005 && !iced(q), 6); if (q) CZ.mist.push({ p: q, t: 0, life: rnd(5, 9), h0: rnd(0, .15) }); }
+  { const P = czMist.geometry.attributes.position.array, Cc = czMist.geometry.attributes.color.array; let n = 0;
+    for (const m of CZ.mist) { m.t += rdt; if (m.t > m.life) continue; const k = m.t / m.life, r = R + m.h0 + m.t * .16, b = Math.sin(Math.PI * k) * .16;
+      P[n * 3] = m.p.x * r; P[n * 3 + 1] = m.p.y * r; P[n * 3 + 2] = m.p.z * r; Cc[n * 3] = Cc[n * 3 + 1] = Cc[n * 3 + 2] = b; n++; }
+    CZ.mist = CZ.mist.filter(m => m.t <= m.life); czMist.geometry.setDrawRange(0, n); czMist.geometry.attributes.position.needsUpdate = czMist.geometry.attributes.color.needsUpdate = true; }
+  /* feuilles, pétales, flocons, pollen */
+  czDrift(rdt, vc, day);
+  /* arc-en-ciel */
+  if (CZ.rb) { const rb = CZ.rb, k = Math.min(1, rb.t / 3, (rb.life - rb.t) / 4), up = rb.p, side = _zx.copy(cam.position).normalize().cross(up).normalize(), fw = _zz.crossVectors(side, up);
+    czRain.matrix.makeBasis(side, up, fw); czRain.matrix.setPosition(_zp.copy(up).multiplyScalar(czGr(up) - .2)); czRain.matrixAutoUpdate = false; czRain.matrixWorldNeedsUpdate = true; czRain.visible = k > 0;
+    czRain.children.forEach(m => m.material.opacity = .55 * clamp(k, 0, 1)); } else czRain.visible = false;
+  /* aurore australe */
+  { const ak = czAurK(); czAur.visible = true; czAur.material.opacity = .85; const P = czAur.geometry.attributes.position.array, Cc = czAur.geometry.attributes.color.array;
+    for (let i = 0; i <= AUN; i++) { const a = i / AUN * TAU, cl = .42 + .05 * Math.sin(a * 3 + now * .25) + .025 * Math.sin(a * 8 - now * .6), br = ak * (.45 + .55 * Math.pow(.5 + .5 * Math.sin(a * 5 + now * .7), 2)), x = Math.sin(cl) * Math.cos(a), y = -Math.cos(cl), z = Math.sin(cl) * Math.sin(a);
+      for (const [j, rr, c] of [[0, R * 1.1, [.15, 1, .45]], [1, R * 1.1 + 3.2 + .8 * Math.sin(a * 4 + now * .4), [.6, .2, 1]]]) { const o = (i * 2 + j) * 3, kk = j ? br * .35 : br; P[o] = x * rr; P[o + 1] = y * rr; P[o + 2] = z * rr; Cc[o] = c[0] * kk; Cc[o + 1] = c[1] * kk; Cc[o + 2] = c[2] * kk; } }
+    czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true; }
+  for (const m of [czBird, czBWL, czBWR, czFishM, czWhaleM, czDeerM, czAntM, czCamelM, czPengM, czBfM, czBfL, czBfR, czDriftM]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  /* étoiles filantes */
+  if (skyCls === 'night' && (CZ.shootT -= rdt) <= 0) { CZ.shootT = rnd(9, 22); czShoot(); }
+  czCam(rdt); czUi(rdt);
+}
+function czDrift(rdt, vc, day) {
+  const D = CZ.drift, cap = MOBILE ? 140 : MAXDP, snowing = ECO.snow > .25 || storms.some(s => s.raining && s.p.dot(vc) > Math.cos(.4) && (ECO.si === 3 || polar(s.p)));
+  const near = CZ.nearT && CZ.nearT.length ? CZ.nearT : null;
+  if ((CZ.nearK = (CZ.nearK || 0) - rdt) <= 0) { CZ.nearK = 1; CZ.nearT = trees.filter(t => t.amt >= 1 && !t.sap && t.p.dot(vc) > Math.cos(.35)); }
+  const add = (n, p, r, o) => { if (D.length < cap) D.push(Object.assign({ n: p.clone(), r, t: 0, wind: randTangent(p).multiplyScalar(rnd(.004, .012)), ph: rnd(0, 9), spin: rnd(1.5, 4) }, o)); };
+  const rate = (k, f) => { let n = k * rdt; while (n > 1 || Math.random() < n) { n--; f(); } };
+  if (near && ECO.aut > .05 && ECO.si !== 3) rate(ECO.aut * 9, () => { const t = pick(near); add(1, offsetDir(t.p, rnd(0, .012), rnd(0, TAU), new V3()), czGr(t.p) + rnd(.45, .8), { fall: rnd(.16, .26), size: .13, col: pick(['#e8822e', '#e0b030', '#c8552a', '#d9682a']), life: 12 }); });
+  if (near && ECO.si === 0) rate((ECO.spring + .3) * 6, () => { const t = pick(near); add(1, offsetDir(t.p, rnd(0, .014), rnd(0, TAU), new V3()), czGr(t.p) + rnd(.45, .8), { fall: rnd(.1, .16), size: .09, col: pick(['#ffc4dd', '#ffffff', '#ffb3d6']), life: 12 }); });
+  if (snowing) rate(MOBILE ? 14 : 24, () => { const q = randAround(vc, .4, () => true, 1) || vc; add(1, q, czGr(q) + rnd(1.6, 3), { fall: rnd(.22, .32), size: .075, col: '#ffffff', life: 14, snow: 1 }); });
+  if (day && ECO.si === 1) rate(4, () => { const q = randAround(vc, .3, q => H(q) > LAND, 4); if (q) add(1, q, czGr(q) + rnd(.05, .5), { fall: -.015, size: .045, col: '#ffe680', life: 7, pol: 1 }); });
+  let k = 0;
+  for (const d of D) { d.t += rdt;
+    const g = czGr(d.n) + .015; if (d.r > g) { d.r -= d.fall * rdt; d.n.addScaledVector(d.wind, rdt); basis(d.n); d.n.addScaledVector(_b1, Math.sin(d.t * 1.7 + d.ph) * .006 * rdt * 10).normalize(); } else { d.r = g; d.rest = (d.rest || 0) + rdt; }
+    if (d.pol) d.n.addScaledVector(randTangent(d.n), .003 * rdt * 10).normalize();
+    const left = d.life - d.t, sc = d.size * clamp(Math.min(left / 1.5, d.t / .4, d.rest > 3 ? Math.max(0, 1 - (d.rest - 3) / 1.5) : 1), 0, 1);
+    if (left <= 0 || (d.rest > 4.5)) { d.dead = true; continue; }
+    if (k >= MAXDP) continue;
+    _zE.set(d.rest ? Math.PI / 2 : d.t * d.spin, d.t * d.spin * .7, d.ph); _zR.makeRotationFromEuler(_zE);
+    if (d.rest) { _qt.setFromUnitVectors(UP, d.n); _zW.makeRotationFromQuaternion(_qt).multiply(_zR); _zR.copy(_zW); }
+    _zR.scale(_zS.set(sc, sc, sc)); _zR.setPosition(_zp.copy(d.n).multiplyScalar(d.r)); czDriftM.setMatrixAt(k, _zR); czDriftM.setColorAt(k, _zc.set(d.col)); k++; }
+  CZ.drift = D.filter(d => !d.dead); czDriftM.count = k;
+}
+function czShoot() {
+  const el = $('shoot'), x0 = rnd(.1, .7) * innerWidth, y0 = rnd(.05, .35) * innerHeight, a = rnd(15, 40), L = rnd(180, 320), rad = a * Math.PI / 180;
+  el.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${a}deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translate(${x0 + Math.cos(rad) * L}px,${y0 + Math.sin(rad) * L}px) rotate(${a}deg)`, opacity: 0 }], { duration: 1300, easing: 'ease-out' });
+  czSfx('shoot'); if (Math.random() < .5) czEvent('shoot');
+}
+/* --- Caméra « balade » : elle flâne d'elle-même, d'une merveille à l'autre --- */
+function czPOIs() {
+  const L = [];
+  for (const w of CZ.whales) if (w.st === 'rise' || w.st === 'surface') L.push({ k: 'whale', p: w.p, d: 17, w: 6 });
+  if (CZ.rb) L.push({ k: 'rainbow', p: CZ.rb.p, d: 24, w: 6 });
+  for (const f of CZ.flocks) if (f.st === 'fly') L.push({ k: 'birds', p: f.p, d: 20, w: 1.2 });
+  for (const e of CZ.walkers) if (e.id === 0) L.push({ k: e.kind, p: e.p, d: e.kind === 'peng' ? 16 : 16.5, w: 1.6 });
+  for (const c of cols) L.push({ k: 'village', p: c.p, d: 18, w: 1 });
+  for (const s of storms) if (s.raining && H(s.p) > 0) L.push({ k: 'rain', p: s.p, d: 23, w: 1.5 });
+  { const t = _zt.copy(sunDir).cross(UP).normalize(); L.push({ k: 'sunset', p: t.clone().multiplyScalar(Math.random() < .5 ? 1 : -1).addScaledVector(UP, rnd(-.3, .5)).normalize(), d: 27, w: 1.6 }); }
+  { const a = Math.atan2(-sunDir.z, -sunDir.x) + rnd(-.6, .6); L.push({ k: 'aurora', p: new V3(Math.sin(.8) * Math.cos(a), -Math.cos(.8), Math.sin(.8) * Math.sin(a)), d: 27, w: czAurK() > .5 ? 1.2 : .3 }); }
+  if (BIO.des) L.push({ k: 'desert', p: BIO.des.p, d: 22, w: .8 });
+  return L.filter(o => o.k !== CZ.poiK);
+}
+function czCam(rdt) {
+  CZ.idle += rdt; if (!CZ.balade || CZ.idle < 12) return;
+  if ((CZ.camT -= rdt) <= 0 || (CZ.camTg && CZ.camTg.k !== 'whale' && CZ.camTg.k !== 'rainbow' && CZ.whales.some(w => w.st === 'rise' && w.t > 2.5) && Math.random() < rdt * .3)) {
+    const L = czPOIs(); let tot = 0; for (const o of L) tot += o.w; let x = Math.random() * tot; let pk = L[0]; for (const o of L) { x -= o.w; if (x <= 0) { pk = o; break; } }
+    if (pk) { CZ.camTg = pk; CZ.poiK = pk.k; CZ.camD = pk.d; pk.fixed = ['village', 'sunset', 'aurora', 'desert'].includes(pk.k); if (pk.fixed) pk.p = pk.p.clone(); } CZ.camT = rnd(26, 42);
+  }
+  if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles();
+  const tg = CZ.camTg && CZ.camTg.p; camS.tth = null; follow = false;
+  if (tg) { const a = Math.acos(clamp(CF.dot(tg), -1, 1)); if (a > 1e-4) { _ca.crossVectors(CF, tg); if (_ca.lengthSq() > 1e-10) { _ca.normalize(); const st = Math.min(a, rdt * (.025 + a * .12)); _cqq.setFromAxisAngle(_ca, st); CF.applyQuaternion(_cqq).normalize(); CN.applyQuaternion(_cqq); } }
+    if (a < .03 && CZ.camTg.fixed) CZ.camTg = null; }
+  else { _ca.crossVectors(CF, CN).normalize(); const s = rdt * .014; CF.multiplyScalar(Math.cos(s)).addScaledVector(_ca, Math.sin(s)).normalize(); }
+  CN.addScaledVector(CF, -CF.dot(CN)).normalize(); camToAngles();
+  camS.d += (CZ.camD - camS.d) * Math.min(1, rdt * .12);
+}
+function czPoke() { CZ.idle = 0; }
+/* --- Poèmes --- */
+const POEMS = [
+  ['spring', 'Le printemps dénoue les bourgeons, un à un, sans se presser.'], ['spring', 'Une odeur d’herbe neuve monte de la vallée.'], ['spring', 'Les agneaux découvrent que le monde est grand.'], ['spring', 'Tout recommence, comme si c’était la première fois.'],
+  ['summer', 'L’été s’étire. Même les nuages prennent leur temps.'], ['summer', 'Le soleil chauffe les pierres ; les moutons cherchent l’ombre.'], ['summer', 'Un bourdonnement doux : la planète ronronne.'],
+  ['autumn', 'Les feuilles tombent sans bruit, et c’est très bien ainsi.'], ['autumn', 'L’automne repeint les forêts avec ce qu’il lui reste d’or.'], ['autumn', 'Le vent emporte une feuille, puis une autre. Il collectionne.'],
+  ['winter', 'La neige efface les chemins. On en tracera d’autres.'], ['winter', 'L’hiver retient son souffle. Tout attend, tranquille.'], ['winter', 'Sous la neige, l’herbe rêve déjà du printemps.'],
+  ['aube', 'L’aube pose une lumière rose sur les collines.'], ['aube', 'Le jour se lève doucement, sans réveiller personne.'], ['aube', 'Les premiers oiseaux essaient leur voix.'],
+  ['jour', 'Rien ne presse. La planète tourne toute seule.'], ['jour', 'Un nuage passe. On le regarde passer.'],
+  ['crep', 'Le soleil s’en va et laisse le ciel tout orange derrière lui.'], ['crep', 'À l’heure où les ombres s’allongent, les moutons rentrent.'], ['crep', 'Le soir tombe comme une couverture.'],
+  ['nuit', 'La nuit allume ses étoiles une à une.'], ['nuit', 'Tout dort. Sauf la lune, qui veille.'], ['nuit', 'Dans le noir, la planète respire lentement.'],
+  ['rain', 'La pluie tambourine doucement sur les toits de paille.'], ['rain', 'Les nuages ont bu la mer ; ils la rendent aux montagnes.'], ['rain', 'Chaque goutte retourne à la mer, par un long détour.'],
+  ['mist', 'La mer s’évapore en silence et devient nuage.'], ['stormy', 'Un nuage gonflé d’eau cherche une montagne où se poser.'],
+  ['snow', 'Les flocons tombent comme des pensées légères.'], ['rainbow', 'Un arc-en-ciel : la pluie dit merci au soleil.'], ['rainbow', 'Sept couleurs, juste le temps d’un soupir.'],
+  ['aurora', 'Au pôle, le ciel danse en vert et en violet.'], ['aurora', 'Une aurore ondule, comme un rideau que personne ne tire.'],
+  ['whale', 'Une baleine remonte respirer. Elle a tout son temps.'], ['whale', 'Le chant des baleines traverse la mer comme une berceuse.'],
+  ['vee', 'Les oiseaux dessinent un V dans le ciel : ils savent où aller.'], ['birds', 'Un vol d’oiseaux passe, et le ciel paraît plus grand.'],
+  ['ff', 'Les lucioles s’allument comme de petites lanternes.'], ['bf', 'Un papillon hésite entre deux fleurs. Il a raison : elles sont belles.'],
+  ['deer', 'Une biche lève la tête, écoute, puis se remet à brouter.'], ['peng', 'Sur la banquise, les manchots se dandinent sans but précis.'], ['camel', 'Dans le désert, les dromadaires marchent au rythme du sable.'],
+  ['sea', 'La mer berce la planète, vague après vague.'], ['desert', 'Le désert garde la chaleur du jour comme un secret.'], ['forest', 'La forêt chuchote. Personne ne sait ce qu’elle dit.'],
+  ['mountain', 'Les montagnes attrapent les nuages au passage.'], ['village', 'Au village, quelqu’un bêle une chanson.'], ['polar', 'Le froid du pôle a une lumière très pure.'], ['sheep', 'Un mouton mâchonne, les yeux mi-clos. Il a compris quelque chose.'],
+  ['shoot', 'Une étoile file. Le vœu, on le garde pour soi.'], ['fish', 'Un poisson saute, juste pour voir le ciel.'],
+  ['*', 'Respirez. La planète fait pareil.'], ['*', 'Le temps passe, et c’est très bien comme ça.'], ['*', 'Tout est cycle : la pluie, l’herbe, les moutons, la pluie.'], ['*', 'Ici, personne n’attend rien de vous.']
+];
+const SEASON_POEM = ['Le printemps arrive sur la pointe des pieds.', 'Voici l’été, long et doré.', 'L’automne entre sans frapper.', 'L’hiver s’installe, en chaussons de neige.'];
+function czEvent(k, p) { if (!isCozy()) return; if (p && p.dot(CZ.vc) < Math.cos(.6)) return; CZ.evQ.push(k); }
+function czPoem(txt) { const el = $('poem'); el.classList.remove('on'); setTimeout(() => { el.textContent = txt; el.classList.add('on'); }, 600); CZ.poemGap = 0; CZ.lastPoems.unshift(txt); CZ.lastPoems.length = Math.min(CZ.lastPoems.length, 12); }
+function czUi(rdt) {
+  if ((CZ.t1 -= rdt) <= 0) { CZ.t1 = 1; const C = CZ.C.tod ? CZ.C : czCtx(); const txt = `${SEAS[ECO.si]} · ${{ aube: 'l’aube', jour: 'le jour', 'crépuscule': 'le crépuscule', nuit: 'la nuit' }[C.tod]} · année ${ECO.year}`; if (txt !== CZ.info) { CZ.info = txt; $('czInfo').textContent = txt; }
+    czBarSync(); if (CZ.lastSi !== ECO.si) { if (CZ.lastSi != null) CZ.evQ.unshift('season'); CZ.lastSi = ECO.si; } }
+  CZ.poemGap += rdt; const el = $('poem');
+  if (el.classList.contains('on') && CZ.poemGap > 11) el.classList.remove('on');
+  if (!CZ.poems) { CZ.evQ.length = 0; return; }
+  if (CZ.evQ.length && CZ.poemGap > 14) { const k = CZ.evQ.shift(); if (k === 'season') return czPoem(SEASON_POEM[ECO.si]); const L = POEMS.filter(p => p[0] === k && !CZ.lastPoems.includes(p[1])); CZ.evQ.length = 0; if (L.length) return czPoem(pick(L)[1]); }
+  if ((CZ.poemT -= rdt) <= 0) { CZ.poemT = rnd(30, 48); const C = CZ.C; const L = POEMS.filter(p => (p[0] === '*' || C[p[0]]) && !CZ.lastPoems.includes(p[1])); const W = L.map(p => p[0] === '*' ? .4 : ['spring', 'summer', 'autumn', 'winter', 'jour', 'nuit'].includes(p[0]) ? 1 : 2.2);
+    let x = Math.random() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= W[i]; if (x <= 0) return czPoem(L[i][1]); } }
+}
+/* --- Toucher : effleurer le monde --- */
+function czTouch(p, touch, sx, sy) {
+  czPoke(); const a = touch ? .07 : .045; let best = null, bd = Math.cos(a);
+  const look = [...sheep.filter(s => s.alive).map(s => ({ p: s.p, t: `${s.name} ${NOW[s.act] || 'rêvasse'}` })), ...rabbits.filter(r => r.alive).map(r => ({ p: r.p, t: 'Un lapin grignote, l’oreille aux aguets' })),
+    ...CZ.walkers.map(e => ({ p: e.p, t: e.kind === 'peng' ? 'Un manchot, très digne' : e.kind === 'camel' ? 'Un dromadaire, patient comme le sable' : e.stag ? 'Un cerf, couronné de bois' : e.sc < 1 ? 'Un faon, encore tout tacheté de curiosité' : e.st === 'rest' ? 'Une biche endormie' : 'Une biche ' + (e.st === 'graze' ? 'broute' : 'se promène') })),
+    ...CZ.whales.map(w => ({ p: w.p, t: w.st === 'surface' ? 'Une baleine respire' : 'Une baleine, sous la mer' })), ...crows.map(k => ({ p: k.p, t: 'Un corbeau, l’œil vif' })), ...beavers.map(b => ({ p: b.p, t: 'Un castor affairé' }))];
+  for (const e of look) { const d = e.p.dot(p); if (d > bd) { bd = d; best = e; } }
+  if (best) { czTip(best.t, sx, sy); czSfx('chime', p); return; }
+  if (isLand(p)) { for (const g of grass) if (g.p.dot(p) > Math.cos(.06)) g.bloom = Math.max(g.bloom || 0, 30);
+    for (let i = 0; i < 14; i++) CZ.drift.push({ n: offsetDir(p, rnd(0, .02), rnd(0, TAU), new V3()), r: czGr(p) + rnd(.05, .25), t: 0, wind: randTangent(p).multiplyScalar(rnd(.004, .01)), ph: rnd(0, 9), spin: rnd(2, 4), fall: -rnd(.08, .2), size: .05, col: pick(['#ffc4dd', '#ffffff', '#fff4a8', '#ffb3d6']), life: rnd(2.5, 4) });
+    czSfx('chime', p); }
+  else { for (let i = 0; i < 3; i++) setTimeout(() => spawnPart(2, p.clone().multiplyScalar(R + .01), p, 0, 0, 1.6, .16 + i * .08, '#fff'), i * 260); czSfx('drop', p);
+    if (Math.random() < .6) setTimeout(() => { const h = randTangent(p); CZ.fish.push({ p: offsetDir(p, .02, rnd(0, TAU), new V3()), h, t: 0, dur: 1, hi: .4, c: pick(['#ff9a3c', '#c9d6e3', '#ffd23f']) }); }, 700); }
+}
+function czTip(t, x, y) { const el = $('czTip'); el.textContent = t; el.style.left = x + 'px'; el.style.top = (y - 40) + 'px'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+/* --- Sons : réverbération, musique générative, ambiances --- */
+function czAudioInit() {
+  if (!AU || AU.czM) return; const c = AU.ctx, len = Math.floor(c.sampleRate * 3.4), ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+  const rv = c.createConvolver(); rv.buffer = ir; const wet = c.createGain(); wet.gain.value = .6; rv.connect(wet); wet.connect(AU.master);
+  const m = c.createGain(); m.gain.value = 0; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4800; m.connect(lp); lp.connect(AU.master); const ms = c.createGain(); ms.gain.value = .9; lp.connect(ms); ms.connect(rv);
+  const as = c.createGain(); as.gain.value = 0; AU.amb.connect(as); as.connect(rv); const fs = c.createGain(); fs.gain.value = .7; fs.connect(AU.amb);
+  Object.assign(AU, { czM: m, czAs: as, czF: fs, czNext: 0, czStep: 0, czIdx: 6, czOwl: 10, czFrog: 2, czWh: 8, czGull: 5, czCk: 14, czBb: 3, czTod: '' }); czApplySnd();
+}
+function czApplySnd() { if (!AU || !AU.czM) return; const t = AU.ctx.currentTime; AU.czM.gain.setTargetAtTime(isCozy() && sndMode === 0 ? .55 : 0, t, .8); AU.czAs.gain.setTargetAtTime(isCozy() && sndMode < 2 ? .5 : 0, t, .5); }
+const CZP = { jour: [[48, [0, 4, 7, 11]], [45, [0, 3, 7, 10]], [41, [0, 4, 7, 11]], [43, [0, 4, 7, 14]]], nuit: [[45, [0, 3, 7, 14]], [41, [0, 4, 7, 11]], [48, [0, 4, 7, 11]], [43, [0, 4, 7, 14]]],
+  aube: [[41, [0, 4, 7, 11]], [43, [0, 4, 7, 14]], [48, [0, 4, 7, 11]], [45, [0, 3, 7, 10]]], 'crépuscule': [[50, [0, 3, 7, 10]], [43, [0, 4, 7, 14]], [48, [0, 4, 7, 11]], [45, [0, 3, 7, 10]]] };
+const CZS = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];
+function czNote(m, t, v, si) {
+  const f = mtof(m), M = AU.czM;
+  if (si === 0) { tone('sine', f, 0, t, 1.6, .07 * v, M, { a: .004 }); tone('sine', f * 4, 0, t, .35, .012 * v, M, { a: .002 }); }
+  else if (si === 1) { tone('triangle', f, 0, t, 1.2, .08 * v, M, { a: .003, lp: 3200 }); tone('sine', f * 2.01, 0, t, .5, .025 * v, M, { a: .002 }); }
+  else if (si === 2) { tone('triangle', f, 0, t, 2.3, .08 * v, M, { a: .008, lp: 1500 }); tone('sine', f * 2, 0, t, 1, .02 * v, M, { a: .006 }); }
+  else { tone('sine', f, 0, t, 3, .06 * v, M, { a: .002 }); tone('sine', f * 2.76, 0, t, 1.2, .02 * v, M, { a: .002 }); tone('sine', f * 5.4, 0, t, .5, .007 * v, M, { a: .002 }); }
+}
+function czMusic(now) {
+  const E = .42; if (AU.czNext < now - .3) AU.czNext = now + .1;
+  while (AU.czNext < now + .2) {
+    const t = AU.czNext, st = AU.czStep, tod = CZ.C.tod || 'jour', prog = CZP[tod], ci = Math.floor(st / 16) % 4, [root, iv] = prog[ci], si = ECO.si, night = tod === 'nuit';
+    if (sndMode === 0 && !paused) {
+      if (st % 16 === 0) { iv.forEach((x, k) => { const f = mtof(root + 12 + x); tone('triangle', f, 0, t + k * .05, 7.2, night ? .022 : .026, AU.czM, { a: 2.4, lp: night ? 700 : 1000 }); tone('sine', f * 1.004, 0, t + k * .05, 7, .018, AU.czM, { a: 2.6 }); });
+        tone('sine', mtof(root - 12 + 12), 0, t, 6.6, .09, AU.czM, { a: .9 }); }
+      if (tod !== AU.czTod) { if (AU.czTod && (tod === 'aube' || tod === 'jour')) [0, 2, 4, 7, 9].forEach((d, k) => czNote(72 + d + (k > 2 ? 0 : 0), t + k * .18, .7, si)); else if (AU.czTod && tod === 'nuit') [88, 84, 81, 76, 72].forEach((m, k) => czNote(m, t + k * .25, .5, 3)); AU.czTod = tod; }
+      const pr = (night ? .18 : .3) * (si === 3 ? .7 : 1) * (st % 32 >= 28 ? .2 : 1);
+      if (Math.random() < pr) { const lo = night ? 0 : 3, hi = night ? 8 : 12; AU.czIdx = clamp(AU.czIdx + pick([-2, -1, -1, 1, 1, 2]), lo, hi);
+        if (st % 4 === 0) { let bi = AU.czIdx, bd = 99; for (let k = Math.max(lo, AU.czIdx - 2); k <= Math.min(hi, AU.czIdx + 2); k++) if (iv.some(x => (CZS[k] - root - x) % 12 === 0) && Math.abs(k - AU.czIdx) < bd) { bd = Math.abs(k - AU.czIdx); bi = k; } AU.czIdx = bi; }
+        czNote(CZS[AU.czIdx], t, night ? .75 : 1, si); if (Math.random() < .25) czNote(CZS[AU.czIdx] + 12, t + E * 3, .3, si); }
+      if (!night && (si === 2 || si === 3) && Math.random() < .012) for (let k = 0; k < 5; k++) tone('sine', mtof(pick([84, 86, 88, 91, 93])), 0, t + k * rnd(.08, .2), 2, .012, AU.czM, { a: .002 });
+    }
+    AU.czNext += E; AU.czStep++;
+  }
+}
+function czAudio(now) {
+  if (!AU.czM) czAudioInit(); czMusic(now);
+  if (paused || sndMode === 2) return;
+  const C = CZ.C, A = AU.amb, d = .04, sea = (AU.st || {}).sea;
+  if (C.nuit && (AU.czOwl -= d) <= 0) { AU.czOwl = rnd(14, 30); const t = now + .05; tone('sine', 410, 380, t, .5, .05, A, { a: .06, vib: 5, vd: 5 }); tone('sine', 400, 370, t + .9, .25, .035, A, { a: .04 }); tone('sine', 400, 360, t + 1.2, .5, .045, A, { a: .05, vib: 5, vd: 5 }); }
+  if ((C.crep || C.nuit) && (C.spring || C.summer) && (AU.czFrog -= d) <= 0) { AU.czFrog = rnd(.9, 3); const t = now + .03, f = rnd(150, 210); tone('sawtooth', f, f * .8, t, .07, .045, A, { lp: 700, bp: 1, q: 5 }); tone('sawtooth', f, f * .8, t + .11, .08, .04, A, { lp: 700, bp: 1, q: 5 }); }
+  if ((C.jour || C.aube) && sea && !C.winter && (AU.czGull -= d) <= 0) { AU.czGull = rnd(6, 14); const t = now + .03; for (let k = 0; k < 3; k++) tone('sawtooth', 1500, 950, t + k * .28, .26, .018, A, { lp: 2600, bp: 1, q: 3, glide: .22, vib: 11, vd: 35 }); }
+  if (C.whale && (AU.czWh -= d) <= 0) { AU.czWh = rnd(11, 20); const t = now + .05; tone('sine', 230, 440, t, 3.6, .05, A, { a: .9, glide: 2.4, vib: 4, vd: 8 }); tone('sine', 430, 170, t + 3.4, 3.2, .04, A, { a: .6, glide: 2.6, vib: 3, vd: 6 }); }
+  if (C.spring && C.jour && (AU.czCk -= d) <= 0) { AU.czCk = rnd(14, 28); const t = now + .03; tone('sine', 660, 0, t, .25, .04, A, { a: .02 }); tone('sine', 528, 0, t + .32, .35, .04, A, { a: .02 }); }
+  if ((C.aube || C.jour) && !C.winter && !C.rain && (AU.czBb -= d) <= 0) { AU.czBb = rnd(4, 9) / (C.aube ? 2 : 1); const t = now + .03; let f = rnd(1700, 2600); for (let k = 0; k < Math.floor(rnd(4, 7)); k++) { const f1 = f * rnd(.8, 1.3); tone('sine', f, f1, t + k * rnd(.12, .2), .11, .025, A, { glide: .09 }); f = clamp(f1, 1500, 3400); } }
+}
+function czSfx(k, p) {
+  if (!isCozy() || !AU || sndMode === 2 || AU.ctx.state !== 'running') return; if (p && p.dot(_zt.copy(cam.position).normalize()) < .55) return;
+  const t = AU.ctx.currentTime + .02, F = AU.czF || AU.amb;
+  if (k === 'plip') { tone('sine', 700, 1500, t, .07, .05, F, { glide: .05 }); hiss(t, .05, .02, 'bandpass', 2500, F, { q: 2 }); }
+  else if (k === 'drop') { tone('sine', 520, 1300, t, .12, .07, F, { glide: .1 }); tone('sine', 900, 1700, t + .18, .08, .03, F); }
+  else if (k === 'spout') hiss(t, 1.3, .06, 'bandpass', 1100, F, { a: .15, q: .8, f1: 500 });
+  else if (k === 'chime') { const b = pick([72, 74, 76, 79, 81]); [0, 3, 7].forEach((d, i) => { const m = CZS[Math.min(CZS.length - 1, CZS.indexOf(b) + [0, 2, 4][i])]; tone('sine', mtof(m), 0, t + i * .09, 1.6, .05, F, { a: .003 }); tone('sine', mtof(m) * 2.76, 0, t + i * .09, .5, .01, F); }); }
+  else if (k === 'rainbow') [72, 76, 79, 83, 86, 91].forEach((m, i) => tone('sine', mtof(m), 0, t + i * .14, 2.4, .03, F, { a: .01 }));
+  else if (k === 'shoot') tone('sine', 3200, 1400, t, .9, .012, F, { a: .05, glide: .8 });
+}
+function czBarSync() { $('czBal').setAttribute('aria-pressed', CZ.balade); $('czPoe').setAttribute('aria-pressed', CZ.poems); $('czSpd').innerHTML = '<span class="lng">Temps </span>' + (paused ? '⏸' : `×${speed}`); $('czSnd').innerHTML = '<span class="lng">Son : ' + SND[sndMode] + '</span><span class="sht">' + ['🔊', '🔉', '🔇'][sndMode] + '</span>'; $('czSnd').setAttribute('aria-label', 'Son : ' + SND[sndMode]); }
+$('czBal').addEventListener('click', () => { CZ.balade = !CZ.balade; CZ.idle = 99; czBarSync(); });
+$('czPoe').addEventListener('click', () => { CZ.poems = !CZ.poems; if (!CZ.poems) $('poem').classList.remove('on'); else CZ.poemT = 2; czBarSync(); });
+$('czSpd').addEventListener('click', () => { const seq = [1, 2, 4, 0]; const cur = paused ? 0 : speed; setSpeed(seq[(seq.indexOf(cur) + 1) % seq.length]); czBarSync(); });
+$('czSnd').addEventListener('click', () => { audioInit(); sndMode = (sndMode + 1) % 3; applySnd(); czBarSync(); });
+$('czMenu').addEventListener('click', () => openMenu());
+canvas.addEventListener('pointerdown', czPoke); canvas.addEventListener('wheel', czPoke, { passive: true }); addEventListener('keydown', czPoke);
+{ let hideT = 0; const wake = () => { document.body.classList.remove('czquiet'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.add('czquiet'), 7000); }; addEventListener('pointermove', wake); addEventListener('pointerdown', wake); }
+
 /* ---------- Intro : la Grande Guerre de la Laine, filmée avec le moteur du jeu ---------- */
 const cv = new V3(), cu = new V3(), ca = new V3(), cb = new V3();
 const cineSheep = () => { const c = cols[0]; let b = null, bd = -2; for (const s of sheep) if (s.alive && s.col === 0) { const d = s.p.dot(c.p) - (s.hunger > 2 ? 1 : 0); if (d > bd) { bd = d; b = s; } } return b; };
@@ -5774,6 +6214,7 @@ function start(d) {
     if (!paused) { let dt = rdt * (slowNow() ? .25 : speed); while (dt > 0) { const s = Math.min(.05, dt); sim(s); dt -= s; } }
     if (slowmo && started) { mana -= rdt * .7; stats.spent += rdt * .7; if (mana <= 0) { mana = 0; setSlow(false); log('La foi s’épuise : fin du ralenti.'); } }
     if (cine) cineTick(rdt);
+    if (mode === 'cozy' && started) czFrame(rdt);
     draw(rdt);
     tutoUpdate(rdt); mapTick(rdt);
     if ((ui += rdt) > .4) { ui = 0; uiTick(); renderLog(); renderObj(); tuneStats(); }
@@ -5789,7 +6230,7 @@ function start(d) {
   };
   requestAnimationFrame(loop);
 }
-window.__lordsheep = { applyR: (id, p, r) => { mana = 100; gestR = r; try { apply(id, p); } finally { gestR = null; } }, snapP, aimPreview, H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
+window.__lordsheep = { CZ, czCtx, auInfo: () => AU && ({ st: AU.ctx.state, cz: !!AU.czM, step: AU.czStep, g: AU.czM && AU.czM.gain.value, snd: sndMode }), camInfo: () => `${camS.th.toFixed(2)},${camS.ph.toFixed(2)},${camS.d.toFixed(1)}`, sunD: () => sunDir.clone(), aurInfo: () => ({ vis: czAur.visible, op: czAur.material.opacity, k: czAurK(), c0: Array.from(czAur.geometry.attributes.color.array.slice(0, 6)), p0: Array.from(czAur.geometry.attributes.position.array.slice(0, 6)) }), find: f => { for (let i = 0; i < 8000; i++) { const q = randDir(); if (f(q)) return q; } return null; }, get dayLand() { return () => this.find(q => H(q) > .02 && H(q) < .1 && q.dot(sunDir) > .5 && !polar(q) && !desertAt(q)); }, get daySea() { return () => this.find(q => H(q) < -.02 && q.dot(sunDir) > .5 && !polar(q)); }, get nightLand() { return () => this.find(q => H(q) > .02 && H(q) < .1 && q.dot(sunDir) < -.4 && !polar(q)); }, get dayForest() { return () => this.find(q => q.dot(sunDir) > .4 && nearestIn(trees, q, .06, t => t.amt >= 1)); }, aimAt: (p, d) => { aim(p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.tp = null; camS.d = d; }, get ECO() { return ECO; }, get storms() { return storms; }, setT: v => { T = v; }, applyR: (id, p, r) => { mana = 100; gestR = r; try { apply(id, p); } finally { gestR = null; } }, snapP, aimPreview, H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return mode; }, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
