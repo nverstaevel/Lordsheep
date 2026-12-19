@@ -286,7 +286,7 @@ body.bmap #wbx{opacity:.35}
 #slowBtn[aria-pressed=true] svg path{stroke:var(--gold)}
 #helpBtn{background:var(--cap)}
 #vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at center,transparent 50%,#1b141070 100%),radial-gradient(#1b141022 1px,transparent 1.5px) 0 0/7px 7px}
-body.slow #vig,body.charging #vig{display:block}
+body.slow #vig{display:block}
 body.slow #c{filter:saturate(.5) sepia(.22) contrast(1.06)}
 #slowCap{width:100%;transform:rotate(-.5deg);padding:4px 12px;background:var(--ink);color:var(--gold);border:3px solid var(--gold);border-radius:4px;font-family:Bangers,sans-serif;font-size:22px;letter-spacing:.05em;box-shadow:3px 3px 0 #0005;display:none;pointer-events:none}
 body.slow #slowCap{display:block}
@@ -706,7 +706,7 @@ body.tuto .news{display:none}
     <h3>La boucle du dieu</h3>
     <div class="loop"><span>1. Ils agissent seuls</span>→<span>2. Vous bénissez ou punissez</span>→<span>3. Ils retiennent la leçon</span>→<span>4. La colonie avance sur une voie</span>→<span>5. Elle adopte une doctrine</span></div>
     <p>Vous n'avez que <b>deux gestes</b> : <b>Bénir</b> (touche <kbd>2</kbd>) et <b>Punir</b> (touche <kbd>3</kbd>). Tout le reste vit sans vous : saisons, pluie, herbe qui repousse ou s'épuise, lapins, loups. Les prophètes naissent seuls : un mouton souvent béni se met à prêcher, une punition peut le faire tomber.</p>
-    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le temps ralentit ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref frappe un petit cercle (moitié de la taille d’autrefois) : environ 6 de foi pour Bénir, 8 pour Punir.</p>
+    <p><b>Maintenez le clic ou le doigt</b> avec Bénir ou Punir : le cercle grandit et le <b>Ralenti divin</b> s’active (il coûte un peu de foi par seconde) ; relâchez à la taille voulue. Un petit cercle coûte moins de foi, un grand en coûte plus. Un clic bref frappe un petit cercle (moitié de la taille d’autrefois) : environ 6 de foi pour Bénir, 8 pour Punir.</p>
     <p><b>Survolez avant de cliquer</b> : la fiche d’aperçu annonce qui sera témoin et ce qu’ils feront plus (ou moins), qui mourrait sous la foudre ☠, les amoureux 💞, les loups apprivoisables ♥ et l’effet sur la nature.</p>
     <h3>Bénir et punir la nature</h3>
     <p>Bénir un arbre ou un pré le fait <b>fleurir</b> : il repousse, essaime, nourrit mieux. Bénir des flammes les éteint. Punir un arbre ou de l'herbe sèche y met le <b>feu</b>, qui se propage vite l'été et pas du tout sous la neige ; la pluie l'éteint. Punir un rocher le fend. La <b>cendre</b> devient une terre fertile où pousse du <b>blé sauvage</b> : quand les moutons en mangent (bénissez-les !), ils découvrent l'<b>agriculture</b> et y tracent leur champ.</p>
@@ -1334,7 +1334,7 @@ const WTECH = [{ n: 'Chasse en meute', st: 1, d: 'Action : chasser en meute. Cha
 let allowed = null;
 const TOOLS = [
   { id: 'look', g: '', n: 'Observer', c: 0, r: 0, h: "Cliquez un mouton, un loup, un cochon ou un animal : ce qu'il fait, ce qu'il veut, ses amours." },
-  { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, quick: .14, h: "Maintenez le clic ou le doigt : le cercle grandit et le temps ralentit, relâchez à la taille voulue (plus grand = plus cher). Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
+  { id: 'bless', g: 'div', n: 'Bénir', c: 10, r: .28, quick: .14, h: "Maintenez le clic ou le doigt : le cercle grandit et le Ralenti divin s’active, relâchez à la taille voulue (plus grand = plus cher). Récompense tous les témoins du cercle, loups compris : chacun renforce ce qu'il vient de faire ou de voir, et la colonie avance sur la voie de ce geste." },
   { id: 'bolt', g: 'div', n: 'Punir', c: 15, r: .28, quick: .14, h: "Maintenez pour régler la taille du cercle. La foudre punit tous les témoins du cercle : chacun regrette ce qu'il vient de faire, et la colonie recule sur la voie de ce geste. Elle tue au point d'impact, loups compris." }
 ];
 
@@ -2836,7 +2836,7 @@ function achShow() {
 function achOno(txt) { const e = ACH_ONO[txt]; if (!e || achGot[e[0]]) return; if (e[1] && !(achCtx && achCtx.id === e[1] && performance.now() - achCtx.t < 3000)) return; ach(e[0]); }
 function achGesture(id) {
   const now = performance.now(); achCtx = { id, t: now }; achLastG = T;
-  if (id === 'bolt') { achBolts.push(now); achBolts = achBolts.filter(t => now - t < 6000); if (achBolts.length >= 5) ach('zeus'); if (slowmo) ach('matrix'); }
+  if (id === 'bolt') { achBolts.push(now); achBolts = achBolts.filter(t => now - t < 6000); if (achBolts.length >= 5) ach('zeus'); if (slowmo && !autoSlow) ach('matrix'); }
 }
 function achLook(e) {
   if (!e) return; const k = e.wolf ? 'loup' : e.dog ? 'chien' : e.house ? 'cochon' : crows.includes(e) ? 'corbeau' : e.kind === 'beaver' ? 'castor' : e.kind === 'rabbit' ? 'lapin' : 'mouton';
@@ -3979,7 +3979,7 @@ function draw(rdt) {
       lbl.style.transform = `translate(${clamp(lx, 6, innerWidth - lw - 6)}px,${clamp(ly, 6, innerHeight - lh - 6)}px)`;
     } else lbl.style.display = 'none';
   } else lbl.style.display = 'none';
-  { const co = chargeOn(); if (co !== document.body.classList.contains('charging')) document.body.classList.toggle('charging', co); }
+  if (charge && !charge.slow && chargeOn() && !slowmo && !paused) { charge.slow = true; autoSlow = true; setSlow(true); if (!slowmo) autoSlow = false; }
   band.visible = false;
   if (hp && t.r) { const rr = curR(t), col = mana >= gestCost(t, rr) ? (tool === 'bolt' ? '#ff8a6a' : tool === 'bless' ? '#ffd25a' : '#ffffff') : '#777777';
     setRing(cursor, hp, rr); cursor.material.color.set(col);
@@ -4464,6 +4464,8 @@ const gestTool = id => id === 'bless' || id === 'bolt';
 const gestCost = (t, r) => gestTool(t.id) ? Math.max(1, Math.round(t.c * (.3 + .7 * Math.pow(r / t.r, 1.5)))) : t.c;
 const curR = t => gestTool(t.id) && chargeOn() ? chargeR() : t.quick || t.r;
 const slowNow = () => slowmo || chargeOn();
+let autoSlow = false; /* ralenti divin allumé par le maintien : on l'éteint au relâchement */
+function endAutoSlow() { if (autoSlow) { autoSlow = false; if (slowmo) setSlow(false); } }
 canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); touchAim = false; hoverP = null; }
   else if (e.pointerType !== 'mouse') { touchAim = true; hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; }
   charge = ptrs.size === 1 && gestTool(tool) && (e.pointerType !== 'mouse' || e.button === 0) && started ? { t0: performance.now(), pid: e.pointerId } : null; });
@@ -4474,7 +4476,7 @@ canvas.addEventListener('pointermove', e => {
   if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) camS.d = clamp(camS.d * pinch / d, 14.2, 42); pinch = d; drag = 99; return; }
   drag += Math.abs(dx) + Math.abs(dy);
   const thr = charge ? 16 : e.pointerType === 'mouse' ? 6 : 10;
-  if (drag > thr && charge) charge = null;
+  if (drag > thr && charge) { charge = null; endAutoSlow(); }
   if (touchAim && drag > thr) { touchAim = false; hoverP = null; }
   if (drag > thr) { const k = .004 * camS.d / 26; camRot(dx * k, dy * k); p.x = e.clientX; p.y = e.clientY; }
 });
@@ -4482,9 +4484,9 @@ const up = e => {
   const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
   const wasTouch = touchAim; if (e.pointerType !== 'mouse') { touchAim = false; hoverP = null; }
   const ch = charge && charge.pid === e.pointerId ? charge : null; charge = null;
-  if (!had || drag > (ch ? 16 : e.pointerType === 'mouse' ? 6 : 10) || e.type === 'pointercancel') return;
+  if (!had || drag > (ch ? 16 : e.pointerType === 'mouse' ? 6 : 10) || e.type === 'pointercancel') { if (ch) endAutoSlow(); return; }
   if (ch && (performance.now() - ch.t0) / 1000 > CH_DELAY) { charge = ch; gestR = chargeR(); charge = null; }
-  try { act(pickDir(e.clientX, e.clientY), wasTouch || e.pointerType !== 'mouse', e.clientX, e.clientY); } finally { gestR = null; }
+  try { act(pickDir(e.clientX, e.clientY), wasTouch || e.pointerType !== 'mouse', e.clientX, e.clientY); } finally { gestR = null; if (ch) endAutoSlow(); }
 };
 let aimLast = null;
 function pickEnt(sx, sy, list, px) {
