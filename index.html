@@ -1579,10 +1579,13 @@ function updSheep(s, dt) {
       _a.copy(s.p).sub(w.p); _a.addScaledVector(s.p, -s.p.dot(_a)); if (_a.lengthSq() < 1e-9) _a.copy(s.head); _a.normalize();
       s.tg = (s.tg || new V3()).copy(s.p).multiplyScalar(Math.cos(.2)).addScaledVector(_a, Math.sin(.2));
       s._tg = null; stepToward(s, s.tg, sp * 1.6, dt, isLand); break; }
-    case 5: { let o = null, bd = Math.cos(.45);
-      for (const x of sheep) if (x !== s && x.alive) { const d = s.p.dot(x.p) + (x.col === s.col ? .002 : 0); if (d > bd) { bd = d; o = x; } }
-      if (!o) { s.done = true; break; }
-      if (s.p.dot(o.p) < Math.cos(.035)) stepToward(s, o.p, sp * 1.1, dt, isLand); break; }
+    case 5: { /* suivre un meneur qui fait autre chose : jamais un autre suiveur (sinon tout le troupeau s'attend et se fige, souvent dans la bergerie) */
+      let o = s.lead && s.lead.alive && s.lead.act !== 5 && s.p.dot(s.lead.p) > Math.cos(.5) ? s.lead : null;
+      if (!o) { let bd = Math.cos(.45); for (const x of sheep) if (x !== s && x.alive && x.act !== 5 && !x.in) { const d = s.p.dot(x.p) + (x.col === s.col ? .002 : 0); if (d > bd) { bd = d; o = x; } } }
+      s.lead = o; if (!o) { s.done = true; break; }
+      if (s.p.dot(o.p) < Math.cos(.035)) { s.idleF = 0; stepToward(s, o.p, sp * 1.1, dt, isLand); }
+      else if ((s.idleF = (s.idleF || 0) + dt) > 4) { s.idleF = 0; s.done = true; }
+      break; }
     case 6: { const w = nearestWolf(s.p, .6); if (!w) { const b = c.tech.has('cornes') && nearestIn(rabbits, s.p, .35, b => b.alive); if (!b) { s.done = true; break; } s.job = 6; if (s.p.dot(b.p) > Math.cos(.025)) { b.alive = false; ono('POC !', b.p, '#ffb13b', .9); burst(0, b.p, ['#d8cfc0', '#ffffff'], 6, .9, 1.2, .7, .05, 3); signal(s, .35); wayXP(c, 'agr', .3); s.done = true; } else stepToward(s, b.p, sp * 1.4, dt, isLand); break; } s.job = 6;
       if (s.p.dot(w.p) > COS_HIT) resolveCharge(s, w); else stepToward(s, w.p, sp * 1.4, dt, isLand); break; }
     case 7: case 8: {
