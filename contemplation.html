@@ -2416,9 +2416,10 @@ function pickDesert() {
   return null;
 }
 function setDesert(p, r = .3) { BIO.des = p ? { p: p.clone(), r, cr: Math.cos(r) } : null; refresh(); buildDesert(); }
+var CACTI = [];
 function buildDesert() {
-  let ci = 0; const D = BIO.des;
-  if (D) for (let i = 0; i < 300 && ci < MAXCA; i++) { const q = offsetDir(D.p, Math.sqrt(Math.random()) * D.r * .9, rnd(0, TAU), new V3()), h = H(q); if (h <= .01 || h > .13) continue; const sc = rnd(.9, 1.5); upright(q, R * (1 + h), sc, sc * rnd(.8, 1.25), sc, rnd(0, TAU)); cactMesh.setMatrixAt(ci++, m4); }
+  let ci = 0; const D = BIO.des; CACTI = [];
+  if (D) for (let i = 0; i < 300 && ci < MAXCA; i++) { const q = offsetDir(D.p, Math.sqrt(Math.random()) * D.r * .9, rnd(0, TAU), new V3()), h = H(q); if (h <= .01 || h > .13) continue; const sc = rnd(.9, 1.5); upright(q, R * (1 + h), sc, sc * rnd(.8, 1.25), sc, rnd(0, TAU)); cactMesh.setMatrixAt(ci++, m4); CACTI.push({ p: q, r: .075 * sc / R }); }
   cactMesh.count = ci; cactMesh.instanceMatrix.needsUpdate = true;
 }
 function aurora(p) {
@@ -6838,21 +6839,51 @@ function z3Ground(dt) {
 }
 /* chacun garde sa place : les grosses bêtes du sol se repoussent doucement quand elles se chevauchent (même d'espèces différentes) */
 const SPR = { deer: .03, camel: .045, peng: .016 };
+/* collisions : les bêtes au sol se repoussent entre elles et contournent troncs, rochers et cactus.
+   Le prédateur et sa proie ne se repoussent pas (sinon plus de chasse) ; l'ours qui se gratte, l'écureuil, le lézard sous sa pierre ont leurs exceptions */
+const COL = { O: [], oT: 0 };
+function czObstacles() {
+  const vc = CZ.vc, cv = Math.cos(.9), O = [];
+  for (const t of trees) { if (t.dead || !(t.amt >= 1 || t.sap) || t.p.dot(vc) < cv) continue; O.push({ p: t.p, r: (.07 * trunkS(t) + .006) / R, k: 't', o: t }); }
+  for (const t of rocks) { if (t.dead || t.p.dot(vc) < cv) continue; const k = t.amt < 1 ? .55 * 1.3 : .42 + Math.min(t.amt, 3) * .3; O.push({ p: t.p, r: .15 * 1.6 * t.s * k / R, k: 'r', o: t }); }
+  for (const c of CACTI) if (c.p.dot(vc) > cv) O.push({ p: c.p, r: c.r, k: 'c', o: c });
+  COL.O = O;
+}
 function czSpread(dt) {
-  const A = [];
-  for (const x of Z2.flock) A.push([x, .032 * x.sc, okRun]);
-  for (const w of Z2.wolves) A.push([w, .027 * (w.sc || 1), okRun, 1]);
+  const A = [], vc = CZ.vc, cv = Math.cos(1);
+  const add = (x, r, ok, cls, no) => { if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no]); };
+  for (const x of Z2.flock) add(x, .032 * x.sc, okRun);
+  for (const w of Z2.wolves) add(w, .027 * (w.sc || 1), okRun, 'wolf');
   const pr = Z2.pack && Z2.pack.st === 'hunt' ? Z2.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
-  for (const e of CZ.walkers) A.push([e, (SPR[e.kind] || .02) * Math.min(1, (e.sc || 1.45) / 1.45 + .2), e.ok || okRun]);
-  for (const f of Z2.foxes) if (f.st !== 'pounce') A.push([f, .02, okRun]);
-  for (const b of Z2.bears) A.push([b, .04, okRun]);
-  for (const b of Z3.boars) A.push([b, .03, okRun]); for (const k of Z3.kids) A.push([k, .016, okRun]);
+  for (const e of CZ.walkers) add(e, (SPR[e.kind] || .02) * Math.min(1, (e.sc || 1.45) / 1.45 + .2), e.ok || okRun);
+  for (const f of Z2.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, .02, okRun, 'pred');
+  for (const b of Z2.bears) add(b, .04, okRun, 0, b.st === 'scratch' || b.st === 'toTree' ? 't' : 0);
+  for (const b of Z3.boars) add(b, .03, okRun); for (const k of Z3.kids) add(k, .016, okRun);
+  for (const r of rabbits) if (r.alive && !r.held) add(r, .017, okRun, 'prey');
+  for (const g of Z2.hogs) add(g, .016, okRun, 'prey');
+  for (const q of Z2.squirrels) if (q.st === 'ground' || q.st === 'run') add(q, .011, okRun, 'prey', 't');
+  for (const h of Z2.herons) add(h, .025, () => true, 0, 'trc');
+  for (const f of Z2.frogs) add(f, .011, () => true, 'prey', 'trc');
+  for (const l of Z3.lizards) if (l.st !== 'hide') add(l, .012, okRun, 'prey', 'r');
+  for (const v of Z3.voles) if (v.st !== 'hide' && !v.sub) add(v, .009, okRun, 'prey');
   const k = Math.min(1, dt * 3);
-  for (let i = 0; i < A.length; i++) { const [x, rx, okx] = A[i];
-    for (let j = i + 1; j < A.length; j++) { const [y, ry, oky, wy] = A[j]; if (pr && ((x === pr && wy) || (y === pr && A[i][3]))) continue; if (x.duel && x.duel === y.duel) continue; let m = rx + ry; if (x.st === 'rest' && y.st === 'rest') m *= .9; const d = x.p.dot(y.p); if (d < Math.cos(m)) continue;
+  for (let i = 0; i < A.length; i++) { const [x, rx, okx, cx] = A[i];
+    for (let j = i + 1; j < A.length; j++) { const [y, ry, oky, cy] = A[j];
+      if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue; if (x.duel && x.duel === y.duel) continue;
+      if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
+      let m = rx + ry; if (x.st === 'rest' && y.st === 'rest') m *= .9; const d = x.p.dot(y.p); if (d < Math.cos(m)) continue;
       const a = Math.acos(clamp(d, -1, 1)), push = (m - a) * .5 * k; _zt.copy(x.p).sub(y.p); if (_zt.lengthSq() < 1e-12) _zt.copy(randTangent(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
       _zb.copy(x.p).addScaledVector(_zt, push).normalize(); if (okx(_zb)) x.p.copy(_zb);
       _zb.copy(y.p).addScaledVector(_zt, -push).normalize(); if (oky(_zb)) y.p.copy(_zb); } }
+  /* le décor : on ne traverse plus les troncs, les rochers ni les cactus */
+  if ((COL.oT -= dt) <= 0) { COL.oT = .5; czObstacles(); }
+  const O = COL.O, ko = Math.min(1, dt * 8);
+  for (const [x, rx, okx, , no] of A) { const ra = rx * .7;
+    for (const o of O) { if (no && no.includes(o.k)) continue; const m = o.r + ra, d = x.p.dot(o.p); if (d < Math.cos(m)) continue;
+      const a = Math.acos(clamp(d, -1, 1)); _zt.copy(x.p).sub(o.p); if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || randTangent(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+      _zb.copy(x.p).addScaledVector(_zt, (m - a) * ko).normalize(); if (okx(_zb)) x.p.copy(_zb);
+      /* une destination dans l'obstacle : on la tient pour atteinte */
+      if (x.tg && x.tg.dot(o.p) > Math.cos(m)) x.done = true; } }
 }
 function czSim5(dt) {
   for (const L of new Set(CZ.walkers.filter(e => e.kind === 'deer').map(e => e.hc))) { const m = CZ.walkers.filter(e => e.kind === 'deer' && e.hc === L).sort((a, b) => a.id - b.id); z3Herd(m, m[0], dt); }
