@@ -919,7 +919,7 @@ function bumpAt(b, x, y, z) { const d = x * b.x + y * b.y + z * b.z; if (d <= b.
 const HMIN = -0.1, HMAX = 0.2, LAND = 0.004;
 function H(p) { if (!p) return 0; let h = baseH(p.x, p.y, p.z); for (const b of bumps) h += bumpAt(b, p.x, p.y, p.z); return clamp(h, HMIN, HMAX); }
 /* ---------- Saisons et écosystème ---------- */
-const SEASON = 180, SEAS = ['Printemps', 'Été', 'Automne', 'Hiver'];
+const SEASON = 180, CZSEASON = 72 /* en Contemplation : une saison ≈ 3 min, une année ≈ 13 min (journée de 4 min) */, SEAS = ['Printemps', 'Été', 'Automne', 'Hiver'];
 const ECO = { si: 0, f: 0, year: 1, grow: 1.6, snow: 0, aut: 0, dry: 0, freeze: 0, spring: 1, last: -1, frozen: false };
 let zones = [], flood = null;
 const zoneAt = (k, q) => { for (const z of zones) if (z.k === k && z.p.dot(q) > z.cr) return z; return null; };
@@ -2228,7 +2228,7 @@ function sim(dt) {
 /* ---------- Écosystème : saisons, herbe, arbres, pluie, lapins ---------- */
 const ss3 = x => x * x * (3 - 2 * x);
 function ecoState() {
-  const t = clk() / SEASON, si = Math.floor(t) % 4, f = t - Math.floor(t), up = k => ss3(clamp(f / k, 0, 1));
+  const t = clk() / (mode === 'cozy' ? CZSEASON : SEASON), si = Math.floor(t) % 4, f = t - Math.floor(t), up = k => ss3(clamp(f / k, 0, 1));
   ECO.si = si; ECO.f = f; ECO.year = Math.floor(t / 4) + 1;
   const G = [1.6, 1, .5, 0]; ECO.grow = G[(si + 3) % 4] + (G[si] - G[(si + 3) % 4]) * up(.15);
   ECO.snow = si === 3 ? up(.2) : si === 0 ? 1 - up(.15) : 0;
@@ -7111,7 +7111,7 @@ function fl3Start() {
 const flTop = f => (.1 * f.sc * f.b + .012);
 function fl3Near(p, r, exc) { let best = null, bd = -1; const cr = Math.cos(r); for (const f of Z5.fl) { if (f.b < .6 || f.o < .5) continue; const d = f.p.dot(p); if (d < cr || (exc && d > .9999995)) continue; const s = d + Math.random() * .002; if (s > bd) { bd = s; best = f; } } return best; }
 function fl3Sim(dt) {
-  for (const f of Z5.fl) { const tg = ECO.snow > .3 ? 0 : FLS[f.sp].s[ECO.si]; f.b += (tg - f.b) * Math.min(1, dt * .035); }
+  for (const f of Z5.fl) { const tg = ECO.snow > .3 ? 0 : FLS[f.sp].s[ECO.si]; f.b += (tg - f.b) * Math.min(1, dt * .07); }
 }
 function fl3Frame(rdt, now) {
   const vc = CZ.vc, cv = Math.cos(.62); let i = 0;
@@ -7184,14 +7184,14 @@ function czGrade(nd, rdt) {
 /* --- le brame : deux cerfs croisent leurs bois, à l'automne --- */
 function z5Duel(dt) {
   const D = Z5.duel;
-  if (!D) { if (ECO.si !== 2 || (Z5.duelT -= dt) > 0) return; Z5.duelT = rnd(80, 150);
+  if (!D) { if (ECO.si !== 2 || (Z5.duelT -= dt) > 0) return; Z5.duelT = 8;
     const vc = CZ.vc, deer = CZ.walkers.filter(e => e.kind === 'deer' && !isNight(e.p) && !(e.run > 0) && !e.z3), st = deer.filter(e => e.stag).sort((x, y) => y.p.dot(vc) - x.p.dot(vc));
     let a = st[0], b = st.find(e => e !== a && e.hc !== a.hc && e.p.dot(a.p) > Math.cos(.4)); if (!a) return;
     if (!b) { b = deer.find(e => e.hc === a.hc && e.id === 1); if (!b) return; b.stag = 1; b.young = 1; }
     let m = _v5.copy(a.p).add(b.p).normalize().clone(); if (!okDeer(m)) m = randAround(m, .05, okDeer, 20); if (!m) return;
     const ang = rnd(0, TAU), s0 = offsetDir(m, .03, ang, new V3()), s1 = offsetDir(m, .03, ang + Math.PI, new V3()); if (!okDeer(s0) || !okDeer(s1)) return;
     const N = { a, b, m, ang, sp: [s0, s1], st: 'go', t: 0, n: Math.floor(rnd(5, 9)), cl: 0, go: 0 }; Z5.duel = N; a.duel = b.duel = N; a.z3 = { k: 'duel', D: N }; b.z3 = { k: 'duel', D: N }; a.lw = b.lw = 0;
-    czEvent('duel', m); czSfx('roar', m); return; }
+    Z5.duelT = rnd(50, 90); czEvent('duel', m); czSfx('roar', m); return; }
   D.t += dt; const end = () => { for (const e of [D.a, D.b]) { if (e.z3 && e.z3.D === D) e.z3 = null; e.duel = null; e.lw = 0; if (e.st === 'duel') e.st = 'walk'; e.tg = null; if (e.young) e.youngT = 40; } Z5.duel = null; };
   if (isNight(D.m) || !D.a.z3 || D.a.z3.D !== D || !D.b.z3 || D.b.z3.D !== D || D.t > 120) return end();
   if (D.st === 'go') { if (D.a.rdy && D.b.rdy) { D.st = 'face'; D.t2 = 0; } return; }
