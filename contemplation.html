@@ -6539,6 +6539,10 @@ function z2CrowFly(k, tp, alt, dt, sp = .05) {
   if (d < .003) { k.p.copy(tp); k.alt += (alt - k.alt) * Math.min(1, dt * 6); return Math.abs(k.alt - alt) < .03; }
   czMove({ p: k.p, h: k.head }, Math.min(sp, d * 4 + .008), dt); return false;
 }
+/* un corbeau au sol se pose à côté des bêtes, jamais dedans */
+const z2Beasts = () => [...Z2.flock, ...CZ.walkers, ...Z3.boars, ...Z2.wolves, ...Z2.bears];
+const z2CrowFree = q => !z2Beasts().some(e => e.p.dot(q) > Math.cos(.05 * (e.sc || 1)));
+function z2CrowSpot(hd) { for (let i = 0; i < 10; i++) { const q = offsetDir(hd.p, rnd(.055, .08) * Math.max(1, hd.sc || 1), rnd(0, TAU), new V3()); if (H(q) > LAND && z2CrowFree(q)) return q; } return offsetDir(hd.p, .07, rnd(0, TAU), new V3()); }
 function z2CrowPick(k) {
   const c = k.cz, P = Z2.pack, E = Z2.eagle; c.t = rnd(8, 16);
   if (isNight(k.p)) { c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .5, t => t.amt >= 1) || c.tree; return; }
@@ -6550,7 +6554,7 @@ function z2CrowPick(k) {
   const x = Math.random(), sh = z2Near(Z2.flock.filter(s => !s.lamb && s.st !== 'flee'), k.p, .45);
   if (sh && x < .3 && !crows.some(o => o !== k && o.cz && o.cz.job === 'ride' && o.cz.s === sh)) { c.job = 'ride'; c.s = sh; c.t = rnd(15, 30); return; }
   const hd = z2Near([...Z2.flock, ...CZ.walkers.filter(e => e.kind === 'deer'), ...Z3.boars], k.p, .5);
-  if (hd && x < .75) { c.job = 'forage'; c.spot = randAround(hd.p, .03, q => H(q) > LAND, 8) || hd.p.clone(); c.ref = hd; return; }
+  if (hd && x < .75) { c.job = 'forage'; c.spot = z2CrowSpot(hd); c.ref = hd; return; }
   c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .4, t => t.amt >= 1) || c.tree;
 }
 function z2CrowSim(k, dt) {
@@ -6561,11 +6565,11 @@ function z2CrowSim(k, dt) {
     case 'roost': { const t = c.tree; if (t) { k.p.copy(t.p); k.alt = treeTop(t); } k.st = 'roost'; if (c.t <= 0 && !isNight(k.p)) z2CrowPick(k); else if (c.t <= 0) c.t = 5; break; }
     case 'goTree': { const t = c.tree; if (!t) { z2CrowPick(k); break; } if (z2CrowFly(k, t.p, treeTop(t), dt)) { c.job = 'roost'; c.t = isNight(k.p) ? 20 : rnd(6, 14); } break; }
     case 'forage': { if (!c.on) { if (z2CrowFly(k, c.spot, 0, dt)) { c.on = 1; c.hopT = rnd(1, 3); } break; }
-      k.st = 'peck'; if ((c.hopT -= dt) <= 0) { c.hopT = rnd(1.5, 4); const r = c.ref && !c.ref.dead && c.ref.p.dot(k.p) < Math.cos(.03) ? c.ref.p : k.p; c.spot = randAround(r, .012, q => H(q) > LAND, 6) || c.spot; c.on = 0; }
+      k.st = 'peck'; if ((c.hopT -= dt) <= 0) { c.hopT = rnd(1.5, 4); c.spot = c.ref && !c.ref.dead && c.ref.p.dot(k.p) < Math.cos(.08) ? z2CrowSpot(c.ref) : randAround(k.p, .012, q => H(q) > LAND && z2CrowFree(q), 6) || c.spot; c.on = 0; }
       if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
     case 'ride': { const s = c.s; if (!s || !Z2.flock.includes(s) || s.st === 'flee' || isNight(k.p)) { c.on = 0; z2CrowPick(k); break; }
-      const top = .46 * s.sc; if (!c.on) { if (z2CrowFly(k, s.vp || s.p, top, dt, .06)) { c.on = 1; z2See('ride', k.p); czEvent('ride', k.p); } break; }
-      k.p.copy(s.vp || s.p); k.alt = top + (s.moving ? Math.abs(Math.sin(vanim * 12 + s.ph)) * .035 : 0); k.st = 'roost'; if (s.moving) k.head.copy(s.head);
+      const top = .55 * s.sc; if (!c.on) { if (z2CrowFly(k, s.vp || s.p, top, dt, .06)) { c.on = 1; z2See('ride', k.p); czEvent('ride', k.p); } break; }
+      k.p.copy(s.vp || s.p).addScaledVector(s.head, -.004 * s.sc).normalize(); k.vp = k.p.clone(); k.alt = top + (s.moving ? Math.abs(Math.sin(vanim * 12 + s.ph)) * .035 : 0) - (s.st === 'graze' ? .09 * s.sc : s.st === 'rest' ? .2 * s.sc : 0); k.va = k.alt; k.st = 'roost'; k.head.copy(s.head);
       if (Math.random() < dt * .08) { k.caw = .7; czSfx('caw', k.p); } if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
     case 'wait': { const t = c.tree; if (!c.cc || c.cc.t <= 0) { z2CrowPick(k); break; } if (t && !c.on) { if (z2CrowFly(k, t.p, treeTop(t), dt)) c.on = 1; break; } if (t) { k.p.copy(t.p); k.alt = treeTop(t); } k.st = 'roost';
       if (Math.random() < dt * .15) { k.caw = .7; czSfx('caw', k.p); } if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
@@ -6875,6 +6879,9 @@ function czSpread(dt) {
       const a = Math.acos(clamp(d, -1, 1)), push = (m - a) * .5 * k; _zt.copy(x.p).sub(y.p); if (_zt.lengthSq() < 1e-12) _zt.copy(randTangent(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
       _zb.copy(x.p).addScaledVector(_zt, push).normalize(); if (okx(_zb)) x.p.copy(_zb);
       _zb.copy(y.p).addScaledVector(_zt, -push).normalize(); if (oky(_zb)) y.p.copy(_zb); } }
+  /* les corbeaux au sol s'écartent des bêtes (c'est le corbeau qui bouge) */
+  for (const c of crows) { const j = c.cz; if (!j || !j.on || !['forage', 'scav', 'bath'].includes(j.job) || c.p.dot(vc) < cv) continue;
+    for (const [x, rx] of A) { const m = rx * .8 + .01, d = c.p.dot(x.p); if (d > Math.cos(m)) { _zt.copy(c.p).sub(x.p).addScaledVector(c.p, -c.p.dot(_zt)); if (_zt.lengthSq() < 1e-12) _zt.copy(randTangent(c.p)); _zt.normalize(); _zb.copy(c.p).addScaledVector(_zt, m - Math.acos(clamp(d, -1, 1))).normalize(); if (H(_zb) > LAND) c.p.copy(_zb); } } }
   /* le décor : on ne traverse plus les troncs, les rochers ni les cactus */
   if ((COL.oT -= dt) <= 0) { COL.oT = .5; czObstacles(); }
   const O = COL.O, ko = Math.min(1, dt * 8);
