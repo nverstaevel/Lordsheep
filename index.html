@@ -43,8 +43,6 @@ body.cozy #sky::before{content:"";position:absolute;inset:0;background:radial-gr
 .czcard h2{font:italic 30px/1.1 Georgia,serif;margin:0 0 10px;color:#2b4a6f}
 .czcard p{margin:0 0 12px}
 .czcard .sub{color:#5a6a7a;font-style:italic;font-size:19px}
-.czgo{font:inherit;font-size:21px;padding:10px 34px;border-radius:999px;border:0;background:#2b4a6f;color:#fff;cursor:pointer;box-shadow:0 4px 14px #2b4a6f66}
-.czgo:hover,.czgo:focus-visible{background:#3b6596}
 .czlist{display:grid;gap:8px;margin:6px 0 2px}
 .czlist button,.czlist a{font:inherit;padding:10px 16px;border-radius:14px;border:1px solid #c9d4de;background:#fff;color:#2a2a35;cursor:pointer;text-decoration:none;text-align:left;display:flex;justify-content:space-between;gap:8px}
 .czlist button:hover,.czlist a:hover{background:#eef4fa}
@@ -60,7 +58,7 @@ body.cozy #sky::before{content:"";position:absolute;inset:0;background:radial-gr
 .bk .no{background:#f2f0ea;color:#8a8a8a}.bk .no b{color:#999}.bk .no i{filter:grayscale(1);opacity:.35}
 #czNote{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);padding:6px 16px;border-radius:999px;background:#fffdf6e6;font:italic 16px Georgia,serif;color:#2b4a6f;box-shadow:0 6px 20px #0003;opacity:0;transition:opacity .9s,transform .9s;z-index:31;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #czNote.on{opacity:1;transform:translate(-50%,0)}
-body.czhome #czBar,html[data-page=cozy] #intro,html[data-page=cozy] #cineGate{display:none!important}
+html[data-page=cozy] #intro,html[data-page=cozy] #cineGate{display:none!important}
 @media (max-width:600px){#poem{font-size:18px}#czBar{gap:4px;padding:4px 6px;border-radius:18px}.czb{font-size:13px;padding:2px 8px}.czb .lng{display:none}.czb .sht{display:inline}#czInfo{width:100%;text-align:center;font-size:14px}}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#ffffff70 1.3px,transparent 1.8px);background-size:11px 11px;pointer-events:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -687,7 +685,6 @@ body.tuto .news{display:none}
 <div id="wbx" aria-hidden="true"></div><div id="th" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="czBar" hidden role="toolbar" aria-label="Contemplation"><span id="czInfo"></span><button class="czb" id="czBal" aria-pressed="true" title="La caméra flâne d’elle-même, d’une merveille à l’autre. Touchez l’écran pour reprendre la main.">Balade</button><button class="czb" id="czPoe" aria-pressed="true" title="Quelques mots, de temps en temps">Poèmes</button><button class="czb" id="czSpd" title="Vitesse du temps">Temps ×1</button><button class="czb" id="czSnd">Son</button><button class="czb" id="czMenu" aria-label="Menu"><span class="lng">Menu</span><span class="sht">☰</span></button></div>
-<div id="czHome" class="czov" hidden><div class="czcard" role="dialog" aria-labelledby="czHomeT"><h1 id="czHomeT">Contemplation</h1><p class="sub">Une petite planète vit sa vie.</p><p>Les jours et les nuits, les saisons, la pluie qui monte de la mer et retombe sur les montagnes. Des bêtes qui vont et viennent. Il n’y a rien à faire, rien à gagner : juste regarder.</p><p><button class="czgo" id="czEnter">Entrer ▸</button></p><p class="czsmall">Glissez pour regarder ailleurs : la caméra repartira flâner seule. Touchez l’herbe pour la faire fleurir, l’eau pour la rider, une bête pour savoir ce qu’elle fait. Chaque rencontre s’inscrit dans le carnet du naturaliste. Avec un casque, c’est encore mieux.</p><p class="czsmall"><a href="index.html">Lordsheep, le jeu ›</a></p></div></div>
 <div id="czPanel" class="czov" hidden><div class="czcard" role="dialog" aria-labelledby="czPanelT"><h2 id="czPanelT">Une pause</h2><div class="czlist"><button id="czpRes">Reprendre <span>▸</span></button><button id="czpBook">📖 Carnet du naturaliste <span id="czpN"></span></button><button id="czpNew">🌍 Une nouvelle planète</button><button id="czpDay">☀️ Durée d’une journée <span id="czpDayV">4 min</span></button><button id="czpFs">⛶ Plein écran</button><a href="index.html">🐑 Lordsheep, le jeu <span>›</span></a></div></div></div>
 <div id="czBook" class="czov" hidden><div class="czcard" role="dialog" aria-labelledby="czBookT"><div class="head"><h2 id="czBookT">Carnet du naturaliste</h2><button class="czb" id="czbX">Fermer</button></div><p class="czsmall" id="czbN"></p><div class="bk" id="czbL"></div></div></div>
 <div id="czNote" aria-live="polite"></div>
@@ -7467,7 +7464,7 @@ function czBookTick(C) {
 }
 function czNotes(rdt) {
   const el = $('czNote'); if ((CZ.noteT -= rdt) > 0) { if (CZ.noteT < .9) el.classList.remove('on'); return; }
-  if (!CZ.noteQ.length || !started || !$('czHome').hidden) return; el.textContent = CZ.noteQ.shift(); el.classList.add('on'); CZ.noteT = 4.5;
+  if (!CZ.noteQ.length || !started) return; el.textContent = CZ.noteQ.shift(); el.classList.add('on'); CZ.noteT = 4.5;
 }
 function czBookOpen(on) {
   $('czBook').hidden = !on; if (!on) { $('czpBook').focus(); return; }
@@ -7481,11 +7478,14 @@ function czPanel(on) {
   czBarSync();
 }
 function czBoot() {
-  $('intro').hidden = true; startMode('cozy', true); document.body.classList.add('czhome');
-  { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = randDir(); if (d.dot(sunDir) > .55 && H(d) > LAND && !polar(d)) q = d; } if (q) { aim(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 24; } } $('czHome').hidden = false; $('czEnter').focus();
+  $('intro').hidden = true; startMode('cozy', true);
+  { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = randDir(); if (d.dot(sunDir) > .55 && H(d) > LAND && !polar(d)) q = d; } if (q) { aim(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 24; } } play(); CZ.idle = 99; CZ.camT = 2; czBarSync();
+  /* le son ne peut démarrer qu'après un premier geste : on le réveille au premier contact */
+  const wake = () => { audioInit(); if (AU && AU.ctx.state === 'running') for (const k of ['pointerdown', 'keydown', 'touchstart']) removeEventListener(k, wake, true); };
+  for (const k of ['pointerdown', 'keydown', 'touchstart']) addEventListener(k, wake, true);
+  CZ.noteQ.push('Glissez pour regarder ailleurs, touchez le monde pour le voir répondre · Échap : pause');
   store.get('carnet').then(v => { CZ.book = Object.assign(v || {}, CZ.book); }); store.get('czDay').then(v => { if (v) czSetDay(v); });
 }
-$('czEnter').addEventListener('click', () => { $('czHome').hidden = true; document.body.classList.remove('czhome'); play(); CZ.idle = 99; CZ.camT = 2; czBarSync(); });
 $('czpRes').addEventListener('click', () => czPanel(false));
 $('czpBook').addEventListener('click', () => czBookOpen(true));
 $('czbX').addEventListener('click', () => czBookOpen(false));
@@ -7497,7 +7497,6 @@ $('czpFs').addEventListener('click', () => { const d = document; if (d.fullscree
 for (const id of ['czPanel', 'czBook']) $(id).addEventListener('click', e => { if (e.target.id === id) id === 'czBook' ? czBookOpen(false) : czPanel(false); });
 addEventListener('keydown', e => {
   if (PAGE !== 'cozy' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!$('czHome').hidden) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!$('czBook').hidden) czBookOpen(false); else czPanel($('czPanel').hidden); return; }
   if (!$('czPanel').hidden) return;
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); e.stopImmediatePropagation(); setSpeed(paused ? (czMenuSpd || 1) : 0); czBarSync(); return; }
