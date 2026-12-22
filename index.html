@@ -5792,7 +5792,7 @@ function czSim(dt) {
   const vc = CZ.vc, day = vc.dot(sunDir) > .05;
   for (const f of CZ.flocks) {
     const night = f.murm ? f.p.dot(sunDir) < -.3 : isNight(f.p);
-    if (f.st === 'fly' && night) { f.tree = nearestIn(trees, f.p, 1.2, t => t.amt >= 1 && !(t.fire > 0)); f.st = f.tree ? 'home' : 'fly'; }
+    if (f.st === 'fly' && night) { f.tree = nearestIn(trees, f.p, 1.2, t => t.amt >= 1 && !(t.fire > 0) && !z7Big(t) && !CZ.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')); f.st = f.tree ? 'home' : 'fly'; }
     if (f.st === 'roost') { if (!night) f.st = 'fly'; continue; }
     if (f.st === 'home') { if (!f.tree) { f.st = 'fly'; continue; } _zt.copy(f.tree.p).addScaledVector(f.p, -f.p.dot(f.tree.p)); if (_zt.lengthSq() > 1e-10) f.h.lerp(_zt.normalize(), Math.min(1, dt * 1.5)).addScaledVector(f.p, -f.p.dot(f.h)).normalize();
       czMove(f, f.sp * 1.2, dt); if (f.p.dot(f.tree.p) > Math.cos(.012)) { f.st = 'roost'; f.p.copy(f.tree.p); } continue; }
@@ -5819,11 +5819,15 @@ function czSim(dt) {
     if (e.z3 && !(e.run > 0) && z3Walker(e, dt, .009)) continue;
     if (e.kind === 'camel') { const hot = e.p.dot(sunDir) > .93 || wxIn(e.p, 'sable'); if (night || hot) { if (e.st !== 'rest' && !e.kneelT) { e.kneelT = rnd(.5, 4); } if (e.kneelT > 0 && (e.kneelT -= dt) <= 0) { e.st = 'rest'; e.kneelT = 0; e.moving = 0; if (!e.restSeen) { e.restSeen = 1; czEvent('kneel', e.p); } } if (e.st === 'rest') { e.moving = 0; continue; } } else { e.kneelT = 0; e.restSeen = 0; } }
     if (e.st === 'rest') { e.st = 'graze'; e.t = rnd(2, 4); e.moving = 0; continue; }
+    if (e.kind === 'deer') { const G = e.hc.G || (e.hc.G = {}); if (!G.M || !G.M.includes(e)) z7Group(G, CZ.walkers.filter(x => x.hc === e.hc)); else if (e === G.M[0]) z7Group(G, CZ.walkers.filter(x => x.hc === e.hc));
+      if (e.run > 0) { e.run -= dt; e.st = 'walk'; if (e.tg && e.p.dot(e.tg) > Math.cos(.03)) e.tg = null; z7Flee(e, G, dt, e.ok, .032); if (e.run <= 0) { e.st = 'graze'; e.t = rnd(2, 5); e.tg = null; } continue; }
+      /* une envie de courir, sans raison ; les voisins suivent */
+      if (Math.random() < dt * .006) { e.run = rnd(3, 5); e.tg = randAround(e.hc, .16, e.ok, 15); continue; }
+      const r = G.M.find(x => x !== e && x.run > 1 && !(x.al > 0) && x.p.dot(e.p) > Math.cos(.15)); if (r && Math.random() < dt * 3) { e.run = r.run + rnd(-.3, .3); e.tg = r.tg; continue; }
+      z7Graze(e, G, HERD.deer, dt, e.ok, () => randAround(e.hc, .13, e.ok, 15)); continue; }
     if ((e.t -= dt) > 0 && e.st === 'graze') { e.moving = 0; continue; }
     if (e.st === 'graze') { e.st = 'walk'; e.tg = null; }
-    if (e.kind === 'deer' && e.id === 0 && !(e.run > 0) && Math.random() < dt * .02) { e.run = rnd(3, 5); e.tg = randAround(e.hc, .16, e.ok, 15); for (const x of CZ.walkers) if (x.hc === e.hc && x !== e) { x.run = e.run + rnd(-.3, .5); x.tg = null; x.st = 'walk'; x.t = 0; } }
     if (e.run > 0) e.run -= dt;
-    if (e.kind === 'deer' && e.id > 0) { const lead = CZ.walkers.find(x => x.hc === e.hc && x.id === 0); if (lead && (!e.tg || e.run > 0)) e.tg = randAround(lead.p, .07, e.ok, 10); }
     if (e.kind === 'camel' && e.id > 0) { const lead = CZ.walkers.find(x => x.hc === e.hc && x.id === e.id - 1); if (lead && !e.tg) e.tg = lead.p.clone().addScaledVector(lead.head, -.075).normalize(); }
     if (!e.tg) e.tg = randAround(e.hc, .11, e.ok, 15) || e.hc.clone();
     if (stepToward(e, e.tg, (e.kind === 'camel' ? .007 : .009) * (e.run > 0 ? 3.6 : 1), dt, e.ok) || e.done) { e.done = false; e.tg = null; e.st = 'graze'; e.t = rnd(3, 9); }
@@ -6142,6 +6146,7 @@ function czSfx(k, p) {
   else if (k === 'roar') { tone('sawtooth', 150, 95, t, 1.6, .03, F, { a: .25, glide: 1.4, lp: 500, vib: 6, vd: 6 }); tone('sine', 300, 190, t, 1.6, .02, F, { a: .25, glide: 1.4 }); }
   else if (k === 'buzz') { tone('sawtooth', 210, 240, t, 2.2, .012, F, { a: .3, vib: 28, vd: 14, lp: 1100 }); tone('sawtooth', 260, 230, t + .3, 1.8, .009, F, { a: .3, vib: 31, vd: 12, lp: 1200 }); }
   else if (k === 'lamb') bleat(t, .05, 1.7);
+  else if (k === 'alarm') { bleat(t, .05, 1.25); bleat(t + .28, .04, 1.4); bleat(t + .5, .035, 1.1); }
 }
 /* ================= Contemplation, deuxième souffle : plus d'animaux, plus de vie ================= */
 var Z2 = { zz: [], flock: [], herds: [], wolves: [], pack: null, bees: [], fog: [], foxes: [], bears: [], frogs: [], ducks: [], dolph: [], bats: [], owls: [], bio: [], glint: [], smoke: [], smT: 0, eagle: null, herons: [], squirrels: [], hogs: [], carcass: [], evN: {} };
@@ -6360,7 +6365,7 @@ function czPOIs2(L) {
 }
 function czLook2() {
   const SST = { graze: 'broute', walk: 'suit le troupeau', idle: 'regarde passer le temps', rest: 'dort, serré contre les autres', flee: 'détale !' }, WST = { drink: 'boit à la rivière', rest: 'somnole avec la meute', roam: 'suit la meute', hunt: 'chasse', feast: 'mange', howl: 'chante à la lune' };
-  return [...Z2.flock.map(x => ({ k: 'sheep', p: x.p, t: x.lamb ? (x.st === 'rest' ? 'Un agneau dort contre sa mère' : 'Un agneau, tout neuf') : `Un mouton ${SST[x.st] || 'broute'}` })), ...Z2.wolves.map(w => ({ k: 'wolf', p: w.p, t: `Un loup ${WST[Z2.pack ? Z2.pack.st : 'rest']}` })), ...Z2.foxes.map(f => ({ k: 'fox', p: f.p, t: f.st === 'sleep' ? 'Un renard dort, roulé en boule' : f.st === 'pounce' ? (f.mouse ? 'Le renard plonge le museau dans l’herbe' : 'Un renard bondit sur une souris imaginaire') : f.st === 'listen' ? 'Le renard écoute, la tête penchée : un mulot ?' : f.st === 'stalk' ? 'Le renard avance à pas de velours' : 'Un renard, museau au vent' })),
+  return [...Z2.flock.map(x => ({ k: 'sheep', p: x.p, t: x.lamb ? (x.st === 'rest' ? 'Un agneau dort contre sa mère' : 'Un agneau, tout neuf') : x.goal && x.st === 'walk' ? 'Ce mouton a une idée de pré. Les autres suivront peut-être' : x.al > 0 && x.gen > 0 ? 'Il n’a pas vu le loup : il a vu les autres courir' : `Un mouton ${SST[x.st] || 'broute'}` })), ...Z2.wolves.map(w => ({ k: 'wolf', p: w.p, t: Z2.pack && Z2.pack.st === 'hunt' && Z2.pack.ph === 'stalk' ? (Z2.pack.ring ? 'Les loups ont fermé le cercle' : 'Un loup s’approche, ventre au sol') : `Un loup ${WST[Z2.pack ? Z2.pack.st : 'rest']}` })), ...Z2.foxes.map(f => ({ k: 'fox', p: f.p, t: f.st === 'sleep' ? 'Un renard dort, roulé en boule' : f.st === 'pounce' ? (f.mouse ? 'Le renard plonge le museau dans l’herbe' : 'Un renard bondit sur une souris imaginaire') : f.st === 'listen' ? 'Le renard écoute, la tête penchée : un mulot ?' : f.st === 'stalk' ? 'Le renard avance à pas de velours' : 'Un renard, museau au vent' })),
     ...Z2.bears.map(b => ({ k: 'bear', p: b.p, t: b.st === 'sleep' ? (ECO.si === 3 ? 'Un ours hiberne. Chut.' : 'Un ours ronfle doucement') : b.st === 'stand' ? 'Un ours se dresse pour humer l’air' : 'Un ours flâne' })),
     ...Z2.frogs.map(f => ({ k: 'frog', p: f.p, t: 'Une grenouille, très sérieuse' })), ...Z2.ducks.flatMap(f => [{ k: f.kind, p: f.mom.p, t: f.kind === 'swan' ? 'Un cygne glisse sans effort' : f.mom.dip > 0 ? 'Une cane plonge la tête : on ne voit plus que sa queue' : 'Une cane et ses petits' }, ...f.kids.map(k => ({ k: f.kind, p: k.p, t: f.kind === 'swan' ? 'Son compagnon, jamais loin' : ECO.si <= 1 ? 'Un caneton suit le mouvement' : 'Un jeune canard' }))]),
     ...Z2.dolph.flatMap(p => p.m.map(d => ({ k: 'dolph', p: d.p, t: 'Un dauphin joue avec les vagues' }))), ...Z2.owls.map(o => ({ k: 'owl', p: o.p, t: o.st === 'swoop' ? 'La chouette fond sur un mulot, sans un bruit' : o.st === 'pounce' ? (o.got ? 'La chouette couvre sa proie de ses ailes' : 'Raté ! Le mulot a filé') : o.st === 'fly' ? (o.prey ? 'La chouette rapporte un mulot au perchoir' : 'Une chouette vole sans un bruit') : o.eat > 0 ? 'La chouette avale son mulot, tout rond' : o.hoot > 0 ? 'Hou… hou-hou-houuu : la chouette chante' : o.look ? 'La chouette fixe quelque chose dans l’herbe' : isNight(o.p) ? 'Une chouette guette, la tête qui tourne' : 'Une chouette dort, les yeux fermés' })), ...Z2.bats.map(b => ({ k: 'bat', p: b.p, t: 'Une chauve-souris zigzague' })), ...Z2.bees.map(b => ({ k: 'bee', p: b.q || b.a, t: 'Une abeille butine' })), ...CZ.bf.map(b => ({ k: 'bf', p: b.p, t: b.land > 0 ? 'Un papillon se repose sur une fleur' : 'Un papillon vagabonde' })), ...czLook5(),
@@ -6416,7 +6421,7 @@ function z2HerdSheep() {
   const ad = Z2.flock.filter(s => s.hd === hd); for (const s of ad.slice(5)) { s.lamb = 1; s.mom = pick(ad.slice(0, 5)); s.col = s.mom.col; s.sc = rnd(.55, .7); }
 }
 function z2MakePack() {
-  const c = find2(q => okDeer(q) && forestN(q) > .06 && Z2.herds.every(h => h.c.dot(q) < Math.cos(.4)), 5000) || find2(okDeer); if (!c) return;
+  const loin = q => Z2.herds.every(h => h.c.dot(q) < Math.cos(.4)), c = find2(q => okDeer(q) && forestN(q) > .06 && loin(q) && Z2.herds.some(h => h.c.dot(q) > Math.cos(.8)), 5000) || find2(q => okDeer(q) && forestN(q) > .06 && loin(q), 5000) || find2(okDeer); if (!c) return;
   Z2.pack = { home: c, st: 'rest', t: 0, full: 30, cd: 10, howlT: rnd(15, 30), prey: null, tg: null, at: null };
   const taken = []; for (let i = 0; i < 3; i++) Z2.wolves.push({ p: (() => { const q = spotFree(c, .07, okDeer, taken, .055) || c.clone(); taken.push(q); return q; })(), head: randTangent(c), id: i, ph: rnd(0, 9), sc: i ? rnd(.95, 1) : 1.08 });
 }
@@ -6424,32 +6429,108 @@ function czStart3() { z2HerdSheep(); z2HerdSheep(); z2MakePack(); Z2.immT = 120;
 const z2Hunting = () => Z2.pack && (Z2.pack.st === 'hunt' || Z2.pack.st === 'roam');
 function z2Threat(p, r) { if (!z2Hunting()) return null; let best = null, bd = Math.cos(r); for (const w of Z2.wolves) { const d = w.p.dot(p); if (d > bd) { bd = d; best = w; } } return best; }
 function z2Away(e, th, a) { _zt.copy(e.p).sub(th.p).addScaledVector(e.p, -e.p.dot(_zt)); if (_zt.lengthSq() < 1e-12) _zt.copy(e.head); _zt.normalize(); return e.p.clone().multiplyScalar(Math.cos(a)).addScaledVector(_zt, Math.sin(a)).normalize(); }
+/* ---- Troupeaux sans meneur fixe ----
+   Trois modèles se combinent :
+   - Couzin (2002) : trois zones autour de chaque bête. Trop près (rR) on s'écarte, à mi-distance (rA) on s'aligne, plus loin (rT) on se rapproche ;
+   - Ginelli (2015, moutons de Camargue) : on alterne brouter et marcher, et chacun imite ses voisins (imGo, imStop) ;
+   - Couzin (2005) : quelques bêtes « informées » connaissent un bon pré (goal). Elles entraînent les autres sans que personne ne les désigne. */
+const HERD = {
+  sheep: { rR: .08, rA: .14, rT: .45, sep: 1.8, ali: .9, coh: .55, goal: .7, v: .0075, go: 1 / 50, stop: 1 / 8, imGo: 1.6, imStop: .5, room: .045 },
+  deer: { rR: .09, rA: .17, rT: .5, sep: 1.8, ali: 1, coh: .5, goal: .7, v: .009, go: 1 / 40, stop: 1 / 9, imGo: 1.4, imStop: .5, room: .06 },
+  fuite: { rR: .07, rA: .16, rT: .4, sep: 1.1, ali: 1, coh: .45, goal: .8, away: 1.9 } };
+/* l'alarme : qui voit le loup détale, qui voit un voisin détaler détale aussi (gen = nombre de relais) */
+const ALARM = { see: .1, delay: .22, rate: 7, gen: 6, calm: 5 };
+const _h1 = new V3(), _h2 = new V3();
+function z7Group(G, M) { G.M = M; G.m = (G.m || new V3()).set(0, 0, 0); for (const e of M) G.m.add(e.p); if (G.m.lengthSq() > 1e-9) G.m.normalize(); }
+/* la direction voulue : somme pondérée des règles, lissée pour que les bêtes ne tremblent pas */
+function z7Steer(e, G, W, dt, goal, th) {
+  const p = e.p, D = _h1.set(0, 0, 0); let al = 0; const A = _h2.set(0, 0, 0); let cx = 0, cy = 0, cz = 0, m = 0;
+  for (const o of G.M) { if (o === e || o.dead) continue; const d = o.p.dot(p), a = Math.acos(clamp(d, -1, 1)); if (a > W.rT) continue; const k = 1 / Math.max(a, 1e-4);
+    if (a < W.rR) D.addScaledVector(p, k * W.sep * (1 - a / W.rR)).addScaledVector(o.p, -k * W.sep * (1 - a / W.rR));
+    else if (a < W.rA) { if (o.moving) { A.add(o.head); al++; } } else { cx += (o.p.x - p.x) * k; cy += (o.p.y - p.y) * k; cz += (o.p.z - p.z) * k; m++; } }
+  if (al) D.addScaledVector(A, W.ali / al); if (m) { const k = W.coh / m; D.x += cx * k; D.y += cy * k; D.z += cz * k; }
+  if (goal) { const a = Math.acos(clamp(goal.dot(p), -1, 1)); D.addScaledVector(_zt.copy(goal).sub(p), W.goal / Math.max(a, 1e-3)); }
+  if (th) { const a = Math.acos(clamp(th.p.dot(p), -1, 1)); D.addScaledVector(_zt.copy(p).sub(th.p), W.away / Math.max(a, 1e-3)); }
+  D.addScaledVector(e.head, .35); D.addScaledVector(p, -D.dot(p)); if (D.lengthSq() < 1e-6) D.copy(e.head); D.normalize();
+  if (!e.dv) e.dv = D.clone(); else e.dv.lerp(D, Math.min(1, dt * (th ? 6 : 2.2))); e.dv.addScaledVector(p, -e.dv.dot(p)); if (e.dv.lengthSq() < 1e-6) e.dv.copy(D); e.dv.normalize(); return e.dv;
+}
+function z7Go(e, dir, spd, dt, ok) { return stepToward(e, e.p.clone().multiplyScalar(Math.cos(.03)).addScaledVector(dir, Math.sin(.03)).normalize(), spd, dt, ok); }
+/* une bête au pré : brouter, ou marcher avec les autres */
+function z7Graze(e, G, W, dt, ok, findGoal) {
+  const n = G.M.length, far = e.p.dot(G.m) < Math.cos(W.room * Math.sqrt(n)); let go = 0, still = 0;
+  for (const o of G.M) if (o !== e && o.p.dot(e.p) > Math.cos(W.rA * 1.5)) { if (o.st === 'walk') go++; else still++; }
+  if (e.st !== 'walk') { e.moving = 0; if (e.st !== 'graze' && e.st !== 'idle') { e.st = 'graze'; e.t = rnd(1, 4); } e.t = (e.t || 0) - dt; if (e.t > 0) return;
+    if (Math.random() < dt * .05) e.st = e.st === 'idle' ? 'graze' : 'idle';
+    if (Math.random() > dt * (W.go * (1 + W.imGo * go * go) + (far ? .35 : 0))) return;
+    e.st = 'walk'; e.wt = 0; e.done = false; e.stall = e.blocked = 0; e.goal = null;
+    if (!go && !far) { e.goal = findGoal(); if (e.goal) { G.lead = e; G.moves = (G.moves || 0) + 1; } } return; }
+  e.wt = (e.wt || 0) + dt; const at = e.goal && e.p.dot(e.goal) > Math.cos(.02);
+  if (at || e.done || e.wt > 40 || (!e.goal && !far && Math.random() < dt * W.stop * (1 + W.imStop * still) * (go ? .6 : 2))) { e.st = 'graze'; e.t = rnd(3, 8); e.goal = null; e.done = false; e.moving = 0; return; }
+  /* « Qui a décidé ? » : une seule bête est partie, et presque tout le monde marche */
+  if (e.goal && go >= Math.max(3, n * .6) && !G.told) { G.told = 1; czEvent('herdgo', e.p); z2See('herdgo', e.p); } if (!go) G.told = 0;
+  z7Go(e, z7Steer(e, G, W, dt, e.goal || (far ? G.m : null)), W.v * (far && !e.goal ? 1.35 : 1), dt, ok);
+}
+/* fuir : loin du loup, mais avec les autres */
+function z7Flee(e, G, dt, ok, spd) { let th = null; if (Z2.pack) { let bd = Math.cos(.3); for (const w of Z2.wolves) { const d = w.p.dot(e.p); if (d > bd) { bd = d; th = w; } } } e.goal = null; z7Go(e, z7Steer(e, G, HERD.fuite, dt, th ? null : e.tg, th), spd, dt, ok); }
+function z7Alarm(dt) {
+  const A = [...Z2.flock, ...CZ.walkers.filter(e => e.kind === 'deer')], stalk = Z2.pack && Z2.pack.st === 'hunt' && Z2.pack.ph === 'stalk'; let wave = 0, at = null;
+  for (const e of A) { if (e.al > 0) { e.al -= dt; e.alT += dt; if (e.al <= 0) e.calm = ALARM.calm; } else e.calm = Math.max(0, (e.calm || 0) - dt);
+    e.th = z2Threat(e.p, stalk ? ALARM.see * .7 : ALARM.see); if (e.th) { if (!(e.al > 0)) { e.alT = 0; e.gen = 0; } e.al = Math.max(e.al || 0, 1.8); } }
+  for (const e of A) { if (!(e.al > 0) || e.alT < ALARM.delay || e.gen >= ALARM.gen) continue;
+    for (const o of A) if (!(o.al > 0) && !(o.calm > 0) && !o.duel && o.p.dot(e.p) > Math.cos(.13) && Math.random() < dt * ALARM.rate) { o.al = rnd(1.4, 2.4); o.alT = 0; o.gen = e.gen + 1; } }
+  for (const e of A) if (e.al > 0 && e.gen >= 2) { wave++; at = e; }
+  if (wave >= 3 && !(Z5.waveT > 0)) { Z5.waveT = 40; czEvent('alarm', at.p); z2See('alarm', at.p); czSfx('alarm', at.p); } Z5.waveT = Math.max(0, (Z5.waveT || 0) - dt);
+}
+/* ---- La chasse, d'après Muro (2011) : deux règles suffisent pour encercler ----
+   1. s'approcher de la proie jusqu'à une distance sûre (ds) ; 2. arrivé là, s'écarter des autres loups. Aucun ne commande. */
+/* un loup séparé de la meute par l'eau finit par la traverser à la nage */
+const okSwim = q => !polar(q), z7Ok = w => H(w.p) <= LAND || w.lost > 4 ? okSwim : okRun;
+function z7Lost(w, tp, dt) { const d = angB(w.p, tp); w.lost = d > .12 && d > (w.ld ?? 9) - .002 * dt ? (w.lost || 0) + dt : d < .1 ? 0 : Math.max(0, (w.lost || 0) - dt * .2); w.ld = d; if (H(w.p) < 0 && w.moving && Math.random() < dt * 3) spawnPart(2, w.p.clone().multiplyScalar(R + .01), w.p, 0, 0, .8, .1, '#fff'); }
+const PACK = { ds: .135, sep: 1.5, stalk: .02, creep: .012, wait: 45, strike: [8, 11] };
+function z7Hunt(P, W, dt) {
+  const pr = P.prey, X = pr.p, tan = (q, v) => v.copy(q).addScaledVector(X, -X.dot(q)).normalize();
+  if (P.ph === 'stalk') { const ang = []; let near = 0; const U = tan(W[0].p, _h1).clone(), V = new V3().crossVectors(X, U);
+    for (const w of W) { z7Lost(w, X, dt); const p = w.p, d = angB(p, X); const D = new V3().copy(X).sub(p).multiplyScalar(clamp((d - PACK.ds) / .05, -1.2, 1) / Math.max(d, 1e-3));
+      if (d < PACK.ds * 1.8) for (const o of W) if (o !== w) { const a = Math.max(.02, angB(o.p, p)); _zb.copy(X).addScaledVector(p, -p.dot(X)).normalize(); _zt.copy(p).sub(o.p); _zt.addScaledVector(_zb, -_zt.dot(_zb)); D.addScaledVector(_zt, PACK.sep * .09 / (a * a)); }
+      for (const o of Z2.flock) if (o !== pr) { const a = angB(o.p, p); if (a < .11) D.addScaledVector(_zt.copy(p).sub(o.p), 1.3 * (1 - a / .11) / Math.max(a, .01)); } /* contourner les autres, sans les frôler */
+      D.addScaledVector(p, -D.dot(p)); const L = D.length(); if (d < PACK.ds * 1.35) near++; tan(p, _zt); ang.push(Math.atan2(_zt.dot(V), _zt.dot(U)));
+      if (L > .15) { D.multiplyScalar(1 / L); if (!w.dv) w.dv = D.clone(); else w.dv.lerp(D, Math.min(1, dt * 3)).addScaledVector(p, -w.dv.dot(p)).normalize(); z7Go(w, w.dv, d > PACK.ds * 2 ? PACK.stalk : PACK.creep, dt, z7Ok(w)); } else { w.moving = 0; z2Head(w, X, Math.min(1, dt * 3)); } }
+    ang.sort((a, b) => a - b); let gap = TAU - ang[ang.length - 1] + ang[0]; for (let i = 1; i < ang.length; i++) gap = Math.max(gap, ang[i] - ang[i - 1]); P.gap = gap;
+    const ring = near === W.length && gap < Math.max(2.8, TAU / W.length * 1.3); P.wt = (P.wt || 0) + dt;
+    if (ring && !P.ring) { P.ring = 1; czEvent('circle', X); z2See('circle', X); }
+    P.hold = ring ? (P.hold || 0) + dt : 0;
+    if (P.hold > 2 || pr.al > 0 || (P.wt > PACK.wait && near)) { P.ph = 'strike'; P.t = rnd(...PACK.strike); czEvent('hunt', X); }
+    else if (P.wt > PACK.wait * 1.3) { P.st = 'roam'; P.cd = rnd(15, 30); P.prey = null; P.tg = null; } return false; }
+  /* l'assaut : l'un poursuit, les autres coupent la route */
+  for (const w of W) { const d = angB(w.p, X), back = _zt.copy(w.p).sub(X).dot(pr.head) < 0; let tg = X;
+    if (d > .05 && w.id) { tg = X.clone().addScaledVector(pr.head, Math.min(.05, d * .5)); const s = new V3().crossVectors(X, pr.head); tg.addScaledVector(s, (_zt.copy(w.p).sub(X).dot(s) > 0 ? 1 : -1) * (back ? .02 : 0)).normalize(); }
+    stepToward(w, tg, w.id ? .032 : .033, dt, okRun); if (angB(w.p, X) < .017) return true; }
+  return false;
+}
+/* un arbre déjà pris par une chouette, l'aigle ou un autre corbeau n'est pas libre */
+const z7Big = t => Z2.owls.some(o => o.tree === t) || !!(Z2.eagle && Z2.eagle.tree === t && ['perch', 'roost', 'eat', 'toRoost', 'carry', 'toPerch'].includes(Z2.eagle.st));
+const z7Tree = k => t => t.amt >= 1 && !z7Big(t) && !crows.some(c => c !== k && c.cz && c.cz.tree === t && ['goTree', 'roost', 'wait'].includes(c.cz.job));
 function z2SimSheep(dt) {
-  for (const hd of Z2.herds) hd.lead = Z2.flock.find(s => s.hd === hd && !s.lamb) || null;
+  z7Alarm(dt);
+  for (const hd of Z2.herds) { const M = Z2.flock.filter(s => s.hd === hd), L = hd.lead; z7Group(hd, M);
+    if (!L || L.lamb || !M.includes(L)) hd.lead = M.find(s => !s.lamb) || null; if (hd.lead && hd.lead !== hd.l0) { if (hd.l0) hd.lead.th3 = hd.l0.th3; hd.l0 = hd.lead; } }
   for (const s of Z2.flock) {
     s.hop = Math.max(0, s.hop - dt); if (s.lamb) { s.sc = Math.min(1, s.sc + dt / 500); if (s.sc >= .95) { s.lamb = 0; s.mom = null; } }
-    const th = z2Threat(s.p, .11);
-    if (th) { s.st = 'flee'; s.stam -= dt; stepToward(s, z2Away(s, th, .1), s.stam > 0 ? .036 : .02, dt, okRun); continue; }
+    if (s.al > 0) { if (s.alT < ALARM.delay) { s.moving = 0; s.st = 'idle'; continue; } s.st = 'flee'; s.stam -= dt; s.rt = s.tg = null; z7Flee(s, s.hd, dt, okRun, s.stam > 0 ? .036 : .02); continue; }
     s.stam = Math.min(3, s.stam + dt * .4); if (s.st === 'flee') { s.st = 'idle'; s.t = rnd(2, 4); s.tg = null; s.z3 = null; }
     if (s.z3 && z3Walker(s, dt, .008)) continue;
-    const hd = s.hd, L = hd.lead, ref = L ? L.p : hd.c;
+    const hd = s.hd;
     if (isNight(s.p)) { /* la nuit, on dort serrés les uns contre les autres */
-      if (s !== L && s.p.dot(ref) < Math.cos(.07)) { s.st = 'walk'; if (!s.rt) s.rt = randAround(ref, .05, okGraze, 10) || ref.clone(); if (stepToward(s, s.rt, .008, dt, okRun) || s.done) { s.done = false; s.rt = null; } }
-      else { s.st = 'rest'; s.moving = 0; s.rt = null; } continue; }
+      s.ht = (s.ht || 0) + dt; if (s.st !== 'rest' && s.ht < 30 && s.p.dot(hd.m) < Math.cos(.038 * Math.sqrt(hd.M.length))) { s.st = 'walk'; z7Go(s, z7Steer(s, hd, HERD.sheep, dt, hd.m), .009, dt, okRun); }
+      else { s.st = 'rest'; s.moving = 0; s.goal = null; } continue; }
+    s.ht = 0;
     if (s.st === 'rest') { s.st = 'idle'; s.t = rnd(1, 4); }
     if (s.lamb && s.mom && Z2.flock.includes(s.mom)) { /* l'agneau ne quitte pas sa mère */
       if (z5Lamb(s, dt)) continue;
       if (s.p.dot(s.mom.p) < Math.cos(.05)) { s.st = 'walk'; stepToward(s, s.mom.p, .011, dt, okRun); }
       else { s.moving = 0; s.st = s.mom.st === 'graze' ? 'graze' : 'idle'; if (Math.random() < dt * .1) s.hop = 1.3; } continue; }
-    if (s === L) { /* le meneur va de pré en pré */
-      if (s.st !== 'walk') { s.moving = 0; if (s.st === 'graze' && s.patch) s.patch.amount = Math.max(0, s.patch.amount - dt * .003);
-        if ((s.t -= dt) <= 0) { const g = nearestIn(grass, randAround(hd.c, .1, okGraze, 6) || hd.c, .14, g => g.amount > .15 && okGraze(g.p)); s.patch = g; s.tg = g ? g.p.clone() : randAround(hd.c, .13, okGraze, 15) || hd.c.clone(); s.st = 'walk'; } continue; }
-      if (stepToward(s, s.tg, .007, dt, okRun) || s.done) { s.done = false; s.st = 'graze'; s.t = rnd(9, 18); } continue; }
-    /* les autres suivent le meneur, sans se coller */
-    if (s.p.dot(ref) < Math.cos(.1)) { s.st = 'walk'; if (!s.tg || s.tg.dot(ref) < Math.cos(.08)) s.tg = randAround(ref, .07, okGraze, 10) || ref.clone(); if (stepToward(s, s.tg, .009, dt, okRun) || s.done) { s.done = false; s.tg = null; } continue; }
-    if (s.st === 'walk') { if (!s.tg || stepToward(s, s.tg, .006, dt, okRun) || s.done) { s.done = false; s.st = Math.random() < .8 ? 'graze' : 'idle'; s.t = rnd(4, 11); s.tg = null; } continue; }
-    s.moving = 0; if (s.st === 'graze') { const g = nearestIn(grass, s.p, .02, g => g.amount > .03); if (g) g.amount = Math.max(0, g.amount - dt * .0015); }
-    if ((s.t -= dt) <= 0) { s.st = 'walk'; s.tg = randAround(ref, .075, okGraze, 10); }
+    if (s.st === 'graze') { const g = nearestIn(grass, s.p, .02, g => g.amount > .03); if (g) g.amount = Math.max(0, g.amount - dt * .0015); }
+    z7Graze(s, hd, HERD.sheep, dt, okRun, () => { const g = nearestIn(grass, randAround(hd.c, .12, okGraze, 6) || hd.c, .14, g => g.amount > .15 && okGraze(g.p)); return g && g.p.dot(s.p) < Math.cos(.05) ? g.p.clone() : randAround(hd.c, .13, okGraze, 15); });
   }
   /* naissances au printemps */
   if (ECO.si === 0 && Math.random() < dt / 22) { const hd = pick(Z2.herds); if (hd) { const mine = Z2.flock.filter(s => s.hd === hd), ad = mine.filter(s => !s.lamb), m = mine.length < 11 && ad.length >= 2 && pick(ad);
@@ -6460,32 +6541,33 @@ function z2SimWolves(dt) {
   const P = Z2.pack, W = Z2.wolves; if (!P || !W.length) return; const A = W[0];
   const dark = isNight(A.p) || A.p.dot(sunDir) < .12; P.full = Math.max(0, P.full - dt); P.cd = Math.max(0, P.cd - dt);
   if (P.st === 'feast') { for (const w of W) { const sp = w.eatP || (w.eatP = offsetDir(P.at, .03, w.id * 2.1, new V3())); if (w.p.dot(sp) > Math.cos(.01)) { w.moving = 0; _zt.copy(P.at).addScaledVector(w.p, -w.p.dot(P.at)); if (_zt.lengthSq() > 1e-12) w.head.copy(_zt.normalize()); } else stepToward(w, sp, .02, dt, okRun); }
-    if ((P.t -= dt) <= 0) { Z2.carcass.push({ p: P.at.clone(), t: 160 }); P.st = dark ? 'roam' : 'rest'; P.full = rnd(130, 210); P.tg = null; for (const w of W) w.eatP = null; } return; }
+    if ((P.t -= dt) <= 0) { Z2.carcass.push({ p: P.at.clone(), t: 160 }); P.st = dark ? 'roam' : 'rest'; if (angB(A.p, P.home) > .6) { const q = randAround(A.p, .55, q => okDeer(q) && Z2.herds.every(h => h.c.dot(q) < Math.cos(.38)), 60); if (q) { P.home = q; for (const w of W) w.rs = null; } } P.full = rnd(130, 210); P.tg = null; for (const w of W) w.eatP = null; } return; }
   if (P.st === 'howl') { for (const w of W) w.moving = 0; if ((P.t -= dt) <= 0) P.st = 'roam'; return; }
   if (P.st === 'drink') { const D = P.drink; for (const w of W) { const sp = w.dP || (w.dP = offsetDir(D.p, .03 * Math.min(1, w.id), w.id * 2.1, new V3())); if (w.p.dot(sp) > Math.cos(.01)) { w.moving = 0; z2Head(w, D.w, 1); if (Math.random() < dt * .5) spawnPart(2, D.w.clone().multiplyScalar(R + .01), D.w, 0, 0, 1.1, .1, '#fff'); } else stepToward(w, sp, .012, dt, z3OkWalk); }
     if ((P.t -= dt) <= 0) { P.st = 'roam'; P.drink = null; for (const w of W) w.dP = null; } return; }
-  if (P.st === 'hunt') { const pr = P.prey; P.t -= dt;
+  if (P.st === 'hunt') { const pr = P.prey; if (P.ph !== 'stalk') P.t -= dt;
     if (!pr || pr.dead || pr.alive === false || P.t <= 0) { P.st = 'roam'; P.cd = rnd(25, 45); P.prey = null; P.tg = null; return; }
-    for (const w of W) { stepToward(w, pr.p, w.id ? .029 : .031, dt, okRun); if (w.p.dot(pr.p) > Math.cos(.013)) { P.at = pr.p.clone(); z2Kill(pr); P.st = 'feast'; P.t = rnd(20, 30); P.prey = null; czEvent('feast', P.at); return; } } return; }
-  if (!dark) { P.st = 'rest'; for (const w of W) { const spot = w.rs || (w.rs = offsetDir(P.home, .035, w.id * 2.1 + .5, new V3())); if (w.p.dot(spot) > Math.cos(.012)) w.moving = 0; else stepToward(w, spot, .012, dt, okRun); } return; }
+    if (z7Hunt(P, W, dt)) { P.at = pr.p.clone(); z2Kill(pr); P.st = 'feast'; P.t = rnd(20, 30); P.prey = null; czEvent('feast', P.at); } return; }
+  if (!dark) { P.st = 'rest'; for (const w of W) { const spot = w.rs || (w.rs = offsetDir(P.home, .035, w.id * 2.1 + .5, new V3())); z7Lost(w, spot, dt); if (w.p.dot(spot) > Math.cos(.012)) w.moving = 0; else stepToward(w, spot, .012, dt, z7Ok(w)); } return; }
   if (P.st === 'rest') { P.st = 'roam'; P.tg = null; }
   /* la meute rôde, en file derrière le chef */
   if (!P.tg && !P.drinkTo && (P.thirst = (P.thirst || 0) + 1) > 2 && Math.random() < .3) { const sp = z3Shore(A.p, .3); if (sp) { P.drinkTo = sp; P.tg = sp.p; P.thirst = 0; } }
-  if (!P.tg) { const h = Math.random() < .55 && pick(Z2.herds.filter(h => h.lead && Z2.flock.includes(h.lead))); P.tg = h && randAround(h.lead.p, .14, okRun, 20) || randAround(P.home, .4, okDeer, 20) || P.home.clone(); }
+  if (!P.tg) { const hs = Z2.herds.filter(h => h.lead && Z2.flock.includes(h.lead)).sort((a, b) => angB(a.lead.p, A.p) - angB(b.lead.p, A.p)), h = Math.random() < (P.full <= 0 ? .85 : .4) && (Math.random() < .75 ? hs[0] : pick(hs)); P.tg = h && randAround(h.lead.p, .14, okRun, 20) || randAround(P.home, .4, okDeer, 20) || P.home.clone(); }
   if (stepToward(A, P.tg, .017, dt, P.drinkTo ? z3OkWalk : okRun) || A.done) { A.done = false; P.tg = null; if (P.drinkTo) { P.st = 'drink'; P.drink = P.drinkTo; P.drinkTo = null; P.t = rnd(8, 12); czEvent('wolfdrink', A.p); z2See('drink', A.p); return; } }
-  for (const w of W) if (w.id) { const lead = W[w.id - 1]; if (w.p.dot(lead.p) < Math.cos(.06)) stepToward(w, lead.p, .019, dt, okRun); else w.moving = 0; }
+  for (const w of W) if (w.id) { const lead = W[w.id - 1]; z7Lost(w, lead.p, dt); if (w.p.dot(lead.p) < Math.cos(.06)) stepToward(w, lead.p, w.p.dot(lead.p) < Math.cos(.15) ? .025 : .019, dt, z7Ok(w)); else w.moving = 0; }
   if ((P.howlT -= dt) <= 0 && isNight(A.p)) { P.howlT = rnd(60, 110); P.st = 'howl'; P.t = 5.5; czEvent('howl', A.p); z2Howl(A.p); return; }
-  if (P.full <= 0 && P.cd <= 0 && Math.random() < dt * .3) {
-    let best = null, bd = Math.cos(.42);
-    for (const s of Z2.flock) { const d = A.p.dot(s.p) + (s.lamb ? .002 : 0); if (d > bd) { bd = d; best = s; } }
-    for (const e of CZ.walkers) if (e.kind === 'deer') { const d = A.p.dot(e.p); if (d > bd) { bd = d; best = e; } }
-    if (best) { P.st = 'hunt'; P.prey = best; P.t = rnd(9, 13); czEvent('hunt', A.p); } else P.cd = 6;
+  if (P.full <= 0 && P.cd <= 0 && W.every(w => w.p.dot(A.p) > Math.cos(.3)) && Math.random() < dt * .3) {
+    let best = null, bd;
+    /* la proie : proche, et à l'écart des siens (au milieu du troupeau, on est à l'abri) */
+    bd = 9; const score = (e, G) => { const a = angB(A.p, e.p); if (a > .42 || e.al > 0) return; const x = a - Math.min(.12, G && G.m ? angB(e.p, G.m) : 0) * 1.5 - (e.lamb ? .03 : 0); if (x < bd) { bd = x; best = e; } };
+    if (Z2.flock.length > 8) for (const s of Z2.flock) score(s, s.hd); const de = CZ.walkers.filter(e => e.kind === 'deer'); if (de.length > 4) for (const e of de) score(e, e.hc.G);
+    if (best) { P.st = 'hunt'; P.prey = best; P.ph = 'stalk'; P.t = 1; P.wt = P.hold = P.ring = 0; } else P.cd = 6;
   }
 }
 function czSim3(dt) {
   z2SimSheep(dt); z2SimWolves(dt);
   /* les cerfs détalent devant la meute, jusqu'à l'épuisement */
-  for (const e of CZ.walkers) if (e.kind === 'deer') { const th = z2Threat(e.p, .1); if (th) { e.fst = (e.fst || 0) + dt; if (e.fst < 6) { e.z3 = null; e.run = .6; e.st = 'walk'; e.t = 0; e.tg = z2Away(e, th, .12); } } else e.fst = Math.max(0, (e.fst || 0) - dt * .4); }
+  for (const e of CZ.walkers) if (e.kind === 'deer') { if (e.al > 0 && e.alT > ALARM.delay) { e.fst = (e.fst || 0) + dt; if (e.fst < 6) { e.z3 = null; e.run = Math.max(e.run || 0, .4); e.tg = null; } } else e.fst = Math.max(0, (e.fst || 0) - dt * .4); }
   if (CZ.walkers.some(e => e.dead)) CZ.walkers = CZ.walkers.filter(e => !e.dead);
   /* la vie revient toujours : un troupeau, une harde descendent des collines */
   if ((Z2.immT -= dt) <= 0) { Z2.immT = 120;
@@ -6527,10 +6609,11 @@ function czFrame3(rdt, now) {
     if (s.hop > 0) { const k = Math.abs(Math.sin(s.hop * 7.5)); lift += k * .16; pitch -= k * .3; }
     czBasis(s.vp, s.head, czGr(s.vp) + lift, 1.19 * s.sc, pitch, roll, yaw, sy); z2Sheep.setMatrixAt(i, _zM); z2Sheep.setColorAt(i, _zc.set(s.col)); i++; }
   z2Sheep.count = i; i = 0;
-  const st = Z2.pack ? Z2.pack.st : 'rest';
+  const st = Z2.pack ? (Z2.pack.st === 'hunt' && Z2.pack.ph === 'stalk' ? 'stalk' : Z2.pack.st) : 'rest';
   for (const w of Z2.wolves) { if (!w.vp) w.vp = w.p.clone(); else w.vp.lerp(w.p, Math.min(1, rdt * 6)).normalize(); const ph = va * (st === 'hunt' ? 15 : 10) + w.ph;
     let lift = 0, pitch = 0, roll = 0, sy = 1, yaw = 0;
-    if (w.moving) { const k = Math.sin(ph); lift = Math.abs(k) * (st === 'hunt' ? .1 : .03); pitch = st === 'hunt' ? -Math.cos(ph) * .18 : 0; roll = k * .05; }
+    if (w.moving) { const k = Math.sin(ph); lift = Math.abs(k) * (st === 'hunt' ? .1 : .03); pitch = st === 'hunt' ? -Math.cos(ph) * .18 : 0; roll = k * .05; if (st === 'stalk') { sy = .82; pitch = .1; lift *= .4; } }
+    else if (st === 'stalk') { sy = .8; pitch = .1 + .02 * Math.sin(now * 3 + w.ph); }
     else if (st === 'rest') { sy = .5 + .03 * Math.sin(now * 1.3 + w.ph); yaw = .4 * Math.sin(w.id * 2); pitch = .08; roll = .12; }
     else if (st === 'feast' || st === 'drink') pitch = .55 + .1 * Math.sin(now * 5 + w.ph);
     else if (st === 'howl') pitch = -.75 + .05 * Math.sin(now * 2 + w.id);
@@ -6603,24 +6686,24 @@ const z2CrowFree = q => !z2Beasts().some(e => e.p.dot(q) > Math.cos(.05 * (e.sc 
 function z2CrowSpot(hd) { for (let i = 0; i < 10; i++) { const q = offsetDir(hd.p, rnd(.055, .08) * Math.max(1, hd.sc || 1), rnd(0, TAU), new V3()); if (H(q) > LAND && z2CrowFree(q)) return q; } return offsetDir(hd.p, .07, rnd(0, TAU), new V3()); }
 function z2CrowPick(k) {
   const c = k.cz, P = Z2.pack, E = Z2.eagle; c.t = rnd(8, 16);
-  if (isNight(k.p)) { c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .5, t => t.amt >= 1) || c.tree; return; }
+  if (isNight(k.p)) { c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .5, z7Tree(k)) || c.tree; return; }
   const cc = z2Near(Z2.carcass, k.p, 1);
   if (cc) { const busy = Z2.wolves.some(w => w.p.dot(cc.p) > Math.cos(.05)) || (E && E.st === 'scav' && E.p.dot(cc.p) > Math.cos(.02) && Math.random() < .5);
-    if (busy) { c.job = 'wait'; c.tree = nearestIn(trees, cc.p, .12, t => t.amt >= 1) || c.tree; c.cc = cc; return; } c.job = 'scav'; c.cc = cc; c.spot = offsetDir(cc.p, rnd(.006, .014), rnd(0, TAU), new V3()); return; }
+    if (busy) { c.job = 'wait'; c.tree = nearestIn(trees, cc.p, .12, z7Tree(k)) || c.tree; c.cc = cc; return; } c.job = 'scav'; c.cc = cc; c.spot = offsetDir(cc.p, rnd(.006, .014), rnd(0, TAU), new V3()); return; }
   if (E && E.st !== 'flee' && E.p.dot(k.p) > Math.cos(.45) && !isNight(E.p) && Math.random() < .45) { for (const o of crows) if (o.p.dot(k.p) > Math.cos(.3) && o.cz) { o.cz.job = 'mob'; o.cz.tgt = E; o.cz.t = rnd(10, 16); o.cz.a = rnd(0, TAU); } return; }
   const ow = Z2.owls.find(o => o.st === 'perch' && o.p.dot(k.p) > Math.cos(.4)); if (ow && Math.random() < .2) { c.job = 'mob'; c.tgt = ow; c.a = rnd(0, TAU); c.t = rnd(8, 12); return; }
   const x = Math.random(), sh = z2Near(Z2.flock.filter(s => !s.lamb && s.st !== 'flee'), k.p, .45);
   if (sh && x < .3 && !crows.some(o => o !== k && o.cz && o.cz.job === 'ride' && o.cz.s === sh)) { c.job = 'ride'; c.s = sh; c.t = rnd(15, 30); return; }
   const hd = z2Near([...Z2.flock, ...CZ.walkers.filter(e => e.kind === 'deer'), ...Z3.boars], k.p, .5);
   if (hd && x < .75) { c.job = 'forage'; c.spot = z2CrowSpot(hd); c.ref = hd; return; }
-  c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .4, t => t.amt >= 1) || c.tree;
+  c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .4, z7Tree(k)) || c.tree;
 }
 function z2CrowSim(k, dt) {
   const c = k.cz || (k.cz = { job: 'roost', t: 3 }); c.t -= dt; k.scare = 0;
   const E = Z2.eagle; if (E && c.job !== 'mob' && c.job !== 'ride' && !isNight(k.p) && ['soar', 'carry', 'scav', 'eat', 'perch'].includes(E.st) && Math.random() < dt * (E.st === 'soar' ? .03 : .25) && E.p.dot(k.p) > Math.cos(.3)) {
     c.on = 0; for (const o of crows) if (o.cz && o.p.dot(k.p) > Math.cos(.35) && o.cz.job !== 'mob') { o.cz.job = 'mob'; o.cz.on = 0; o.cz.tgt = E; o.cz.t = rnd(10, 16); o.cz.a = rnd(0, TAU); } czSfx('caw', k.p); }
   switch (c.job) {
-    case 'roost': { const t = c.tree; if (t) { k.p.copy(t.p); k.alt = treeTop(t); } k.st = 'roost'; if (c.t <= 0 && !isNight(k.p)) z2CrowPick(k); else if (c.t <= 0) c.t = 5; break; }
+    case 'roost': { const t = c.tree; if (t && z7Big(t)) { const n = nearestIn(trees, k.p, .5, z7Tree(k)); if (n) { c.tree = n; c.job = 'goTree'; break; } } if (t) { k.p.copy(t.p); k.alt = treeTop(t); } k.st = 'roost'; if (c.t <= 0 && !isNight(k.p)) z2CrowPick(k); else if (c.t <= 0) c.t = 5; break; }
     case 'goTree': { const t = c.tree; if (!t) { z2CrowPick(k); break; } if (z2CrowFly(k, t.p, treeTop(t), dt)) { c.job = 'roost'; c.t = isNight(k.p) ? 20 : rnd(6, 14); } break; }
     case 'forage': { if (!c.on) { if (z2CrowFly(k, c.spot, 0, dt)) { c.on = 1; c.hopT = rnd(1, 3); } break; }
       k.st = 'peck'; if ((c.hopT -= dt) <= 0) { c.hopT = rnd(1.5, 4); c.spot = c.ref && !c.ref.dead && c.ref.p.dot(k.p) < Math.cos(.08) ? z2CrowSpot(c.ref) : randAround(k.p, .012, q => H(q) > LAND && z2CrowFree(q), 6) || c.spot; c.on = 0; }
@@ -6631,11 +6714,11 @@ function z2CrowSim(k, dt) {
       if (Math.random() < dt * .08) { k.caw = .7; czSfx('caw', k.p); } if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
     case 'wait': { const t = c.tree; if (!c.cc || c.cc.t <= 0) { z2CrowPick(k); break; } if (t && !c.on) { if (z2CrowFly(k, t.p, treeTop(t), dt)) c.on = 1; break; } if (t) { k.p.copy(t.p); k.alt = treeTop(t); } k.st = 'roost';
       if (Math.random() < dt * .15) { k.caw = .7; czSfx('caw', k.p); } if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
-    case 'scav': { const cc = c.cc; if (!cc || cc.t <= 0) { c.on = 0; z2CrowPick(k); break; } if (Z2.wolves.some(w => w.p.dot(cc.p) > Math.cos(.04))) { c.on = 0; c.job = 'wait'; c.tree = nearestIn(trees, cc.p, .12, t => t.amt >= 1); break; }
+    case 'scav': { const cc = c.cc; if (!cc || cc.t <= 0) { c.on = 0; z2CrowPick(k); break; } if (Z2.wolves.some(w => w.p.dot(cc.p) > Math.cos(.04))) { c.on = 0; c.job = 'wait'; c.tree = nearestIn(trees, cc.p, .12, z7Tree(k)); break; }
       if (!c.on) { if (z2CrowFly(k, c.spot, 0, dt)) { c.on = 1; z2See('scav', k.p); czEvent('scav', k.p); } break; } k.st = 'peck'; z2Head(k, cc.p, 1); if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
     case 'bath': { const pd = c.pd; if (!pd || pd.t > pd.life) { c.on = 0; z2CrowPick(k); break; } if (!c.on) { if (z2CrowFly(k, c.spot, 0, dt)) { c.on = 1; z2See('bath', k.p); czEvent('bath', k.p); czSfx('splash', k.p); } break; }
       k.st = 'peck'; if (Math.random() < dt * 3) burst(0, k.p, ['#ffffff', '#bfe6ff'], 2, .25, .9, .5, .03, 3); if (Math.random() < dt * .5) k.caw = .4; if (c.t <= 0) { c.on = 0; z2CrowPick(k); } break; }
-    case 'mob': { const T2 = c.tgt; if (!T2 || c.t <= 0 || isNight(k.p) || (T2 === Z2.eagle && T2.st === 'flee')) { c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .4, t => t.amt >= 1) || c.tree; break; }
+    case 'mob': { const T2 = c.tgt; if (!T2 || c.t <= 0 || isNight(k.p) || (T2 === Z2.eagle && T2.st === 'flee')) { c.job = 'goTree'; c.tree = nearestIn(trees, k.p, .4, z7Tree(k)) || c.tree; break; }
       c.a += dt * 2.6; const tp = offsetDir(T2.p, .03, c.a, _zb).clone(), alt = T2 === Z2.eagle ? T2.alt + .25 * Math.sin(c.a * 1.3) : (T2.tree ? treeTop(T2.tree) + .35 : .5);
       z2CrowFly(k, tp, alt, dt, .07); k.scare = 1; if (Math.random() < dt * .9) { k.caw = .7; czSfx('caw', k.p); }
       if (T2 === Z2.eagle) T2.mob += dt; else if (Z2.owls.includes(T2)) { T2.ruf = .6; T2.awake = 2; T2.yt = (T2.yt || 0) + rnd(-1, 1) * dt * 3; }
@@ -6807,11 +6890,11 @@ function z3Walker(e, dt, spd) {
 }
 function z3Herd(members, lead, dt) {
   if (!lead || members.some(m => m.z3) || isNight(lead.p) || members.some(m => m.st === 'flee' || m.run > 0)) return;
-  lead.th = (lead.th || rnd(0, 120)) + dt * (ECO.si === 1 ? 1.7 : 1);
+  lead.th3 = (lead.th3 || rnd(0, 120)) + dt * (ECO.si === 1 ? 1.7 : 1);
   let k = null, base = null;
   if (z3Rain(lead.p) && ECO.si !== 3) { const t = nearestIn(trees, lead.p, .12, t => t.amt >= 1.5); if (t) { k = 'shelter'; base = t; } }
   else if (ECO.si === 1 && lead.p.dot(sunDir) > .9 && Math.random() < dt * .1) { const t = nearestIn(trees, lead.p, .12, t => t.amt >= 1.5); if (t) { k = 'shade'; base = t; } }
-  else if (lead.th > 170 && Math.random() < dt * .2) { const sp = z3Shore(lead.p, .3); if (sp) { k = 'drink'; base = sp; } else lead.th = 100; }
+  else if (lead.th3 > 170 && Math.random() < dt * .2) { const sp = z3Shore(lead.p, .3); if (sp) { k = 'drink'; base = sp; } else lead.th3 = 100; }
   if (!k) return;
   const taken = []; members.forEach((m, i) => { const p = k === 'drink' ? (i ? spotFree(base.p, .07, q => H(q) > -.002 && H(q) < .03, taken, .05) || base.p.clone() : base.p.clone()) : offsetDir(base.p, .03 + .035 * (i % 3), i * 2.4, new V3()); taken.push(p);
     m.z3 = { k, p, w: k === 'drink' ? offsetDir(base.w, .004 * (i % 3), i * 2, new V3()) : null, lead: i === 0 }; });
@@ -7329,7 +7412,10 @@ function czPOIs7(L) { const M = CZ.flocks.find(f => f.murm && f.st === 'fly'); i
 function czLook7() { const L = []; const D = Z5.duel; if (D && D.st !== 'go') L.push({ k: 'deer', p: D.m, t: D.st === 'face' ? 'Deux cerfs se toisent, bois contre bois' : D.st === 'push' ? 'Les deux cerfs poussent, front contre front' : 'Clac ! Deux cerfs croisent leurs bois' });
   for (const s of Z2.flock) if (s.play) L.push({ k: 'sheep', p: s.p, t: 'Deux agneaux jouent à chat autour de leur mère' }); for (const b of Z2.bears) if (b.honey && b.st === 'scratch') L.push({ k: 'bear', p: b.p, t: 'L’ours a trouvé du miel… et les abeilles aussi' });
   for (const j of Z5.jelly) L.push({ k: 'jelly', p: j.p, t: 'Une méduse luit sous la vague' }); return L; }
-POEMS.push(['murm', "Mille étourneaux\nune seule pensée\nqui change d’avis"], ['murm', 'La nuée se plie, se déplie : personne ne la dirige, tout le monde la suit.'], ['ffsync', "Une luciole, puis deux\npuis le pré tout entier —\nqui a donné le signal ?"], ['ffsync', 'Les lucioles se sont mises d’accord. Elles s’allument et s’éteignent ensemble.'],
+POEMS.push(['herdgo', "Un mouton se lève\npuis deux, puis tout le troupeau —\nqui a décidé ?"], ['herdgo', 'Le troupeau change de pré. Aucun chef, juste une bonne idée qui passe de l’un à l’autre.'],
+  ['alarm', "Une oreille se dresse\nla peur court dans la laine\nplus vite que le loup"], ['alarm', 'Un seul a vu le loup. Tous s’enfuient.'],
+  ['circle', "Trois ombres dans l’herbe\nsans un mot, sans un signe\nle cercle se ferme"], ['circle', 'Les loups encerclent sans bruit. Personne ne commande.'],
+  ['murm', "Mille étourneaux\nune seule pensée\nqui change d’avis"], ['murm', 'La nuée se plie, se déplie : personne ne la dirige, tout le monde la suit.'], ['ffsync', "Une luciole, puis deux\npuis le pré tout entier —\nqui a donné le signal ?"], ['ffsync', 'Les lucioles se sont mises d’accord. Elles s’allument et s’éteignent ensemble.'],
   ['flowers', 'Le pré a mis ses fleurs du dimanche.'], ['flowers', 'Pâquerettes, boutons d’or, coquelicots : le vent les compte, il se trompe toujours.'], ['flowers', 'Les fleurs se ferment pour la nuit, comme de petits poings.'],
   ['flowers', "Le vent passe\nles coquelicots s’inclinent\npuis se relèvent"], ['flowers', "Un papillon hésite\nentre deux fleurs —\nil choisit la troisième"], ['flowers', "Pré du matin\nles fleurs ouvrent les yeux\nl’une après l’autre"],
   ['wind', "La rafale traverse le pré\nune vague verte\nsans une goutte d’eau"], ['wind', 'Les arbres se penchent ensemble, comme pour se dire un secret.'], ['wind', "Les feuilles s’envolent\nl’arbre les regarde partir\nsans les retenir"],
@@ -7547,6 +7633,7 @@ const BOOK = [['sheep', '🐑', 'Le mouton', 'Le troupeau suit son meneur de pr�
   ['flower', '🌼', 'Les fleurs des prés', 'Pâquerettes et boutons d’or au printemps, coquelicots et bleuets en été, asters à l’automne. Elles se ferment la nuit et plient sous le vent.', 'Dans les prés, hors de l’hiver'], ['jelly', '🪼', 'La méduse', 'Elle s’allume la nuit et danse sous la vague.', 'La nuit, en mer'],
   ['waves', '🌊', 'Les vagues', 'La houle roule vers les côtes et l’écume dessine les plages. Plus le vent forcit, plus la mer moutonne.', 'Sur les côtes, un jour de vent'], ['gold', '🌅', 'L’heure dorée', 'Une poussière de soleil flotte au-dessus des prés.', 'Juste avant le coucher du soleil'],
   ['bluehour', '🌆', 'L’heure bleue', 'Entre le jour et la nuit, tout devient bleu.', 'Juste après le coucher du soleil'], ['wisp', '🔮', 'Les feux follets', 'De petites lueurs bleues errent à l’orée des bois.', 'La nuit, près des forêts'],
+  ['s_herdgo', '🐑', 'Qui a décidé ?', 'Un mouton part vers un meilleur pré. Ses voisins l’imitent, puis les voisins des voisins. Demain, ce sera un autre.', 'En suivant un troupeau, le jour'], ['s_alarm', '❗', 'La vague d’alarme', 'Un seul a vu le loup. La peur passe de proche en proche, plus vite que le loup.', 'Quand la meute rôde près d’un troupeau ou d’une harde'], ['s_circle', '🐺', 'Le cercle des loups', 'Chaque loup garde ses distances avec la proie, et avec les autres loups. Le cercle se ferme tout seul.', 'La nuit, quand la meute a faim'],
   ['murm', '🐦', 'La murmuration', 'Des dizaines d’étourneaux dansent au crépuscule. Aucun chef : chacun suit ses voisins, garde ses distances, et la nuée entière ondule.', 'À l’automne et en hiver, au crépuscule'], ['ffsync', '🌟', 'À l’unisson', 'Chaque luciole règle son éclat sur celui des voisines. Au bout d’un moment, tout le pré clignote ensemble.', 'Une nuit douce, en restant longtemps près des lucioles'],
   ['s_nectar', '🦋', 'Le nectar', 'Un papillon se pose sur une fleur.', 'Scène : un papillon et des fleurs'], ['s_duel', '🦌', 'Le brame', 'Deux cerfs croisent leurs bois ; le vaincu s’en va au trot.', 'Scène : deux cerfs, à l’automne'],
   ['s_lambs', '🐑', 'Chat !', 'Deux agneaux jouent à chat autour de leur mère.', 'Scène : des agneaux, au printemps'], ['s_honey', '🍯', 'Le miel', 'L’ours a trouvé une ruche ; les abeilles le poursuivent.', 'Scène : un ours qui se gratte au printemps ou en été'],
