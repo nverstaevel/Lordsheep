@@ -6323,7 +6323,7 @@ const MA = {
   orage: { n: 'La tempête', r: 38, m: 'min', p: [0, 0, 5, 5, 3, 3, 4, 0], s: .44, b: 8, pad: [.034, 420], bo: 1, ac: ['corde', [[0, 0, .8]], 1, .1], me: ['corde', 2, .085], ba: .1, tim: 1 },
   hiver: { n: 'La neige', r: 53, m: 'maj', p: [0, 2, 5, 3, 0, 2, 3, 4], s: .4, b: 12, pad: [.02, 1000], ac: ['celesta', [[0, 2, .7], [4, 3, .5], [8, 4, .5]], 1, .075], me: ['piano', 2, .16], ba: .05, or: ['cloche', 2, .025] },
 };
-function muLieu() { const C = CZ.C; if (LOAD.on || !C.tod) return 'aube'; if (DV.on || DV.k > .5) return 'fond'; if (C.orage || C.blizzard || C.sable) return 'orage'; if (C.aurora > .4 && C.nuit) return 'aurore'; if (C.polar) return 'glace';
+function muLieu0() { const C = CZ.C; if (LOAD.on || !C.tod) return 'aube'; if (DV.on || DV.k > .5) return 'fond'; if (C.orage || C.blizzard || C.sable) return 'orage'; if (C.aurora > .4 && C.nuit) return 'aurore'; if (C.polar) return 'glace';
   if (camS.d < 24) { const G = SV.G; if (C.flamant || SV.on && G && G.M && G.M.some(e => e.p.dot(CZ.vc) > .96)) return C.nuit ? 'nuit' : 'savane'; if (C.desert) return 'desert'; if (C.mountain) return 'mont'; if (C.sea && !C.nuit) return 'mer'; if (C.forest && C.jour && !C.winter) return 'foret'; }
   return C.nuit ? 'nuit' : C.aube ? 'aube' : C.crep ? 'soir' : C.winter ? 'hiver' : 'prairie'; }
 const muD = (A, k) => { const M = MM[A.m], n = M.length, o = Math.floor(k / n); return A.r + 12 * o + M[k - o * n]; };
@@ -6333,7 +6333,7 @@ function muMotif(b) { const F = pick(MUF[b]); let d = pick([0, 2, 4, 4]); return
 /* un thème : deux idées. A, A transposé, B, puis une longue note qui se pose. Il revient à chaque visite, un peu changé */
 function muTheme(k) { const A = MA[k]; let T = MU.th[k]; if (!T) T = MU.th[k] = { a: muMotif(A.b), b: muMotif(A.b), n: 0 }; T.n++; if (T.n % 3 === 0) T.b = muMotif(A.b); return T; }
 function muVers(k, vite) { const c = AU.ctx, t = c.currentTime; if (MU.bus) { const o = MU.bus; o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0, t + (vite ? 3 : 6)); setTimeout(() => o.disconnect(), 9000); }
-  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (MU.cur ? vite ? 2 : 4 : 1.2)); g.connect(AU.czM); MU.bus = g; MU.cur = k; MU.t0 = t; MU.st = 0; MU.sec = 0; AU.czNext = t + .12; const A = MA[k], w = i => { for (let m = A.r - 4; m < A.r + 34; m += 4) MU.Q.push([i, m]); }; MU.Q.length = 0; w(A.me[0]); if (A.ac[0] !== A.me[0]) w(A.ac[0]); muMaj(); }
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (MU.cur ? vite ? 2 : 4 : 1.2)); g.connect(AU.czM); MU.bus = g; MU.cur = k; MU.t0 = t; MU.st = 0; MU.sec = 0; AU.czNext = t + .12; const A = MA[k], w = i => { for (let m = A.r - 4; m < A.r + 34; m += 4) MU.Q.push([i, m]); }; MU.Q.length = 0; if (t > 3 && !vite) [0, 2, 3, 5].forEach((i, j) => muN(A.ac[0], muAc(A, A.p[0], i) + (A.r < 47 ? 12 : 0), t + .9 + j * .22, A.ac[3] * (.35 + .1 * j), 0, -.3 + .2 * j)); w(A.me[0]); if (A.ac[0] !== A.me[0]) w(A.ac[0]); muMaj(); }
 function muMaj() { const s = $('czpMu'); if (s) s.options[0].textContent = 'auto' + (MU.cur && MU.ch === 'auto' ? ' · ' + MA[MU.cur].n : ''); }
 function muChoix(k, sv) { MU.ch = MA[k] ? k : 'auto'; const s = $('czpMu'); if (s) s.value = MU.ch; if (sv) { store.set('czMu', MU.ch); if (AU && AU.czM) { MU.want = null; const w = MU.ch === 'auto' ? muLieu() : MU.ch; if (w !== MU.cur) muVers(w, 1); } } muMaj(); }
 function czMusic(now) { if (sndMode !== 0 || paused && !LOAD.on && $('czPanel').hidden) return;
@@ -6342,7 +6342,7 @@ function czMusic(now) { if (sndMode !== 0 || paused && !LOAD.on && $('czPanel').
   const A = MA[MU.cur]; if (AU.czNext < now - .3) AU.czNext = now + .1; while (AU.czNext < now + (LOAD.on ? 1.6 : .35)) { muPas(A, AU.czNext, MU.st); AU.czNext += A.s; MU.st++; } }
 function muPas(A, t0, st) { const b = A.b, s = st % b, bar = Math.floor(st / b), ph = bar % 4, sec = Math.floor(bar / 8), c = A.p[bar % 8], t = t0 + rnd(0, .014), M = MU.bus, T = b * A.s, si = ECO.si;
   /* la musique respire : elle s'installe, chante, se retire, revient */
-  const F = sec === 0 && bar < 2 ? [1, 0, 0] : [[1, 1, 1], [1, 1, .8], [.9, .35, 1], [1, .9, 0]][sec % 4];
+  const F = sec === 0 && bar < 2 ? [1, 0, 0] : sec % 8 === 7 ? [.4, 0, 0] : [[1, 1, 1], [1, 1, .8], [.9, .35, 1], [1, .9, 0]][sec % 4]; if (t0 < (MU.tais || 0)) { F[1] *= .75; F[2] *= .2; }
   if (!st || st % (b * 8) === 0) MU.T = muTheme(MU.cur);
   if (s === 0) { const L = A.bo ? [0, 1, 2] : [0, 1, 2, 3]; L.forEach(i => { const f = mtof(muAc(A, c, i) + (A.r < 47 ? 12 : 0)), v = A.pad[0] * F[0]; tone('triangle', f * .9985, 0, t0 + i * .06, T * 1.35, v, M, { a: T * .4, lp: A.pad[1] }); tone('sine', f * 1.0025, 0, t0 + i * .06, T * 1.3, v * .7, M, { a: T * .45 }); });
     let bs = muD(A, c); while (bs > 47) bs -= 12; tone('sine', mtof(bs), 0, t0, T * .95, A.ba * 1.4, M, { a: .12 }); tone('triangle', mtof(bs + 12), 0, t0, T * .7, A.ba * .3, M, { a: .1, lp: 500 }); if (A.houle) hiss(t0, T, .012, 'lowpass', 300, M, { a: T * .5, f1: 900 }); }
@@ -6354,10 +6354,50 @@ function muPas(A, t0, st) { const b = A.b, s = st % b, bar = Math.floor(st / b),
   if (A.tam && F[1] > .5 && sec % 4 !== 3) { if (s === 0 || s === 7) tone('sine', 92, 58, t, .42, .075, M, { a: .004, glide: .1 }); if (s === 3 || s === 10) { tone('sine', 190, 140, t, .14, .028, M, { glide: .05 }); hiss(t, .05, .012, 'bandpass', 1400, M, { q: 2 }); } if (s % 3 === 2) hiss(t, .05, .008, 'highpass', 6000, M, { a: .012 }); }
   if (A.tim && s === 0 && Math.random() < .5) for (let j = 0; j < 5; j++) tone('sine', 62, 50, t + j * .13, .5, .02 + j * .012, M, { a: .02 });
   if (A.glis && s === 4 && Math.random() < .4) { const f = mtof(muAc(A, c, pick([2, 3, 4]))); tone('sine', f * .75, f, t, 3.2, .02, M, { a: 1.1, glide: 1.8, vib: 4, vd: 3 }); }
+  muVivant(A, t, s, c, F);
   if (si === 3 && !A.or && s === 0 && Math.random() < .14) muN('cloche', muAc(A, c, 4) + 12, t, .02, 0, -.5); }
 /* de petites phrases pour ce qui n'arrive pas tous les jours, dans la tonalité du moment */
 function muSigne(k) { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused) return; const A = MA[MU.cur], t = AU.czNext + .05, D = { saison: ['harpe', [0, 2, 4, 7, 9, 11, 14], .13, .12], jour: ['harpe', [0, 4, 7, 9, 11], .17, .11], nuit: ['celesta', [14, 11, 9, 7, 4], .26, .08], arc: ['harpe', [0, 1, 2, 4, 5, 7, 8, 9, 11, 14], .09, .1], etoile: ['celesta', [21, 18, 16, 14], .07, .05] }[k]; if (D) D[1].forEach((d, j) => muN(D[0], muD(A, d + 7) + (A.r < 47 ? 12 : 0), t + j * D[2], D[3], 0, -.4 + j * .8 / D[1].length)); }
 
+/* ================= v90 : l'ambiance musicale =================
+   Six timbres de plus, huit ambiances (les saisons, la pluie, le bush, deux nuits), une petite phrase pour chaque bête,
+   la pluie et les lucioles qui jouent dans la tonalité, et de vrais silences pour écouter la planète. */
+Object.assign(MUI, {
+  marimba: { d: 1.5, f(P, f) { P(f, .8, .34); P(f * 3.93, .2, .09); P(f * 9.6, .05, .03); }, a: .002, c: .025 },
+  boite: { d: 2.6, f(P, f) { P(f, .55, 1); P(f * 2.01, .12, .5); P(f * 5.4, .2, .22); P(f * 8.93, .09, .1); }, a: .002, c: .012 },
+  cello: { d: 3.6, s: [1, .82, .5, .42, .3, .22, .14, .1, .07], br: .018, a: .17, vib: 5.1, vd: .0055 },
+  choeur: { d: 4, s: [1, .5, .3, .2, .1, .05], br: .05, a: .55, vib: 5, vd: .006 },
+  bourdon: { d: 3.8, s: [1, .28, .72, .3, .56, .2, .34, .12, .2, .08], br: .03, a: .2, vib: .8, vd: .002, tr: 3.85 },
+  ocarina: { d: 2.4, s: [1, .08, .12, .02], br: .07, a: .06, vib: 5.4, vd: .006 },
+});
+Object.assign(MA, {
+  printemps: { n: 'Le printemps', r: 55, m: 'maj', p: [0, 4, 5, 2, 3, 0, 3, 4], s: .26, b: 12, pad: [.018, 1200], ac: ['harpe', [[0, 0, 1], [2, 2, .55], [4, 3, .6], [6, 1, .75], [8, 2, .5], [10, 4, .6]], 0, .14], me: ['ocarina', 1, .1], ba: .045, or: ['celesta', 2, .03] },
+  ete: { n: 'L’été', r: 50, m: 'mix', p: [0, 0, 3, 0, 6, 3, 0, 4], s: .39, b: 8, pad: [.018, 900], ac: ['guitare', [[0, 0, 1], [2, 2, .6], [3, 3, .5], [5, 1, .65], [6, 3, .5]], 0, .15], me: ['vibra', 1, .15], ba: .055 },
+  automne: { n: 'L’automne', r: 45, m: 'min', p: [0, 3, 6, 2, 5, 3, 4, 0], s: .35, b: 12, pad: [.02, 760], ac: ['piano', [[0, 0, 1], [2, 1, .5], [4, 2, .6], [6, 3, .65], [8, 2, .5], [10, 1, .45]], 1, .11], me: ['cello', 1, .095], ba: .055 },
+  pluie: { n: 'La pluie', r: 53, m: 'maj', p: [0, 2, 5, 4, 3, 0, 1, 4], s: .42, b: 8, pad: [.022, 720], ac: ['piano', [[0, 0, .9], [3, 2, .5], [5, 3, .45]], 0, .12], me: ['boite', 2, .085], ba: .05 },
+  bush: { n: 'Le bush', r: 50, m: 'dor', pe: 1, p: [0, 0, 6, 0, 3, 0, 6, 0], s: .26, b: 8, pad: [.011, 700], bo: 1, ac: ['marimba', [[0, 0, 1], [2, 2, .6], [3, 3, .75], [5, 1, .6], [6, 4, .7]], 0, .15], me: ['ocarina', 1, .1], ba: .045, bour: 1, clap: 1 },
+  nuitete: { n: 'La nuit d’été', r: 48, m: 'lyd', p: [0, 4, 1, 5, 3, 0, 1, 0], s: .43, b: 12, pad: [.022, 640], ac: ['guitare', [[0, 0, .9], [3, 2, .5], [6, 3, .55], [9, 2, .4]], 0, .11], me: ['vibra', 1, .12], ba: .05, or: ['boite', 2, .02] },
+  nuithiv: { n: 'La nuit d’hiver', r: 47, m: 'dor', p: [0, 0, 3, 3, 5, 5, 6, 0], s: .5, b: 8, pad: [.026, 900], ac: ['boite', [[0, 4, .6], [3, 5, .4], [6, 3, .35]], 1, .055], me: ['choeur', 1, .075], ba: .07 },
+  billabong: { n: 'Le billabong', r: 50, m: 'dor', p: [0, 0, 3, 3, 6, 6, 0, 0], s: .46, b: 8, pad: [.024, 560], bo: 1, ac: ['marimba', [[0, 1, .7], [3, 3, .5], [5, 4, .4]], 0, .1], me: ['ocarina', 1, .075], ba: .06, bour: .6 },
+});
+/* le lieu d'abord, puis le temps qu'il fait, puis la saison et l'heure */
+function muLieu() { const w = muLieu0(), C = CZ.C; if (LOAD.on || !C.tod) return w; const ici = camS.d < 24 && OZ.on && OZ.c.dot(CZ.vc) > .955; if (['fond', 'orage', 'aurore', 'glace'].includes(w)) return w; if (ici) return C.nuit ? 'billabong' : 'bush'; if (C.rain && !C.snow && !C.desert && w !== 'savane') return 'pluie'; if (w === 'nuit') return ECO.si === 1 ? 'nuitete' : ECO.si === 3 ? 'nuithiv' : 'nuit'; if (w === 'prairie' && ECO.f < .62) return ['printemps', 'ete', 'automne', 'hiver'][ECO.si]; return w; }
+/* Pierre et le loup : à chaque famille son timbre et sa petite phrase. [instrument, degrés, pas, force, octave] */
+const MUB = [
+  [/^(eleph|bear|wombat|boar|sanglier|blaireau|ours|bison|vautour)/, ['cor', [0, 0, 4, 2], .32, .09, 0]], [/^(wolf|louveteau|lynx|requin|orque)/, ['cello', [0, 2, 1, 0], .34, .1, 0]], [/^(fox|kit|fennec|ratel|otter|loutre|ornitho|hermine|echidne)/, ['bois', [7, 6, 7, 4, 2], .16, .085, 0]],
+  [/^(rabbit|lievre|kangourou|gerboise|squirrel|frog|crapaud|hamster|vole|moufl)/, ['marimba', [0, 4, 7, 4, 9], .15, .14, 1]], [/^(emeu|suri|marmotte|castor|beaver)/, ['marimba', [0, 0, 2, 0, 4], .15, .13, 0]], [/^(deer|girafe|camel|ibex|bouquetin)/, ['cor', [0, 4, 7, 9], .28, .065, 1]], [/^(sheep|lamb|flock|koala|hog|limace|escargot|tortue)/, ['bois', [4, 2, 4, 0], .3, .085, 0]],
+  [/^(owl|coucou|hibou|grandpaon|sphinx)/, ['ney', [7, 7, 4], .36, .08, 0]], [/^(whale|baleine|phoque|manta)/, ['choeur', [0, 4, 2], .8, .08, 0]], [/^(peng)/, ['marimba', [0, 1, 2, 0, 2, 4], .14, .12, 1]], [/^(fish|saumon|sardine|dauphin|dolph|corail|poulpe|meduse|raie)/, ['vibra', [4, 7, 9, 11], .17, .11, 0]],
+  [/^(bf|ff|bee|ruche|ant|monarque|cigale|lucane|verluisant|chenille|araignee|pisaure|libellule|bousier|termitiere|grillon)/, ['celesta', [9, 11, 14, 11], .12, .06, 1]], [/./, null]];
+function muBete(k) { if (!k || !AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused) return 0; const t0 = AU.ctx.currentTime; if (t0 < (MU.bt || 0)) return 0; const A = MA[MU.cur], v = vxDe(k), P = (MUB.find(([r]) => r.test(k)) || [])[1] || (v === 'birds' || ['kooka', 'crow', 'merle', 'geai', 'huppe', 'moineau', 'woodpecker', 'faucon', 'etourneau', 'grebe', 'tetras', 'duck', 'cacatoes', 'jardinier', 'indicateur', 'piqueboeuf'].includes(k) ? ['flute', [7, 9, 11, 9, 14], .14, .075, 0] : ['harpe', [0, 4, 7, 11], .17, .09, 0]);
+  const c = MU.ac || 0, t = Math.max(AU.czNext, t0) + .04, o = 7 * P[4] + (A.r < 47 ? 7 : 0), su = !!MUI[P[0]].s; P[1].forEach((d, j) => { let q = d + c; if (A.pe) { const z = ((q % 7) + 7) % 7; if (z === 3) q--; if (z === 6) q++; } muN(P[0], muD(A, q + o), t + j * P[2], P[3], su ? P[2] * (j === P[1].length - 1 ? 2.6 : .95) : 0, -.25 + .5 * j / P[1].length); }); MU.bt = t0 + 14; MU.tais = t + P[1].length * P[2] + .8; return P[0]; }
+/* une scène vue : l'accord s'ouvre, sans bruit */
+function muSourire() { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused || AU.ctx.currentTime < (MU.so || 0)) return; const A = MA[MU.cur], t = AU.czNext + .05; [2, 3, 5].forEach((i, j) => muN('boite', muAc(A, MU.ac || 0, i) + (A.r < 47 ? 12 : 0) + 12, t + j * .13, .04, 0, -.3 + j * .3)); MU.so = AU.ctx.currentTime + 25; }
+/* ce que le temps ajoute à chaque pas : gouttes, lucioles, bourdon, bâtons */
+function muVivant(A, t, s, c, F) { MU.ac = c; const C = CZ.C || {}, M = MU.bus, T = A.b * A.s; if (LOAD.on) return;
+  if (C.rain && !C.snow && !DV.on && MU.cur !== 'orage' && Math.random() < .3) muN('celesta', muAc(A, c, pick([3, 4, 5, 6])) + 12, t + rnd(0, A.s), rnd(.012, .032), 0, rnd(-.7, .7));
+  if (C.nuit && !DV.on && s % 4 === 2 && (CZ.ff || []).some(f => f.p && f.p.dot(CZ.vc) > .96) && Math.random() < .5) muN('boite', muAc(A, c, pick([4, 5, 6])) + 12, t, .016, 0, rnd(-.6, .6));
+  if (A.bour && s === 0) { let m = muD(A, c); while (m > 45) m -= 12; muN('bourdon', m, t, .058 * A.bour * (F[1] ? 1 : .6), T * .96, 0); }
+  if (A.clap && F[1] > .5 && (s === 0 || s === 3 || s === 6)) { tone('triangle', 2100, 1700, t, .045, .016 * (s ? .7 : 1), M, { a: .001, glide: .03 }); tone('sine', 1250, 1100, t, .06, .014, M, { a: .001 }); } }
 /* --- Une voix pour chaque espèce --- */
 let vT = 0, vF = null, vG = 1, vQ = 1;
 const vo = (ty, a, b, d, v, o, at = 0) => tone(ty, a * vQ, (b || a) * vQ, vT + at, d, Math.max(.0002, v * vG), vF, o || {}), vh = (d, v, ty, f, o, at = 0) => hiss(vT + at, d, Math.max(.0002, v * vG), ty, f, vF, o || {}), vr = (n, f) => { for (let i = 0; i < n; i++) f(i); };
@@ -6443,6 +6483,24 @@ const VX = {
 };
 const VXM = new Set('whale dolph orque requin thon barracuda poulpe manta sardine jelly tortue seal otter'.split(' ')), VXG = { ff: 3, sheep: 3.7, rabbit: 14, deer: 2.4, fox: 6.2, wolf: 6.6, bear: 3.3, camel: 3.7, peng: 9.5, frog: 9.2, duck: 7.8, swan: 6.2, whale: 1.7, dolph: 1.9, birds: 3.6, murm: 2.9, owl: 1.2, vole: 4.6, bat: 7.7, crow: 6.4, eagle: 2.2, heron: 3.9, squirrel: 3.2, hog: 13.8, boar: 7.7, woodpecker: 2.7, otter: 2.6, lizard: 2.1, beaver: 2.3, bf: 14, bee: 3.8, jelly: 1.6, saumon: 2.3, truite: 3.6, martin: 3.4, ibex: 2.4, vautour: 4.1, gypaete: 2.0, bousier: 14, necro: 14, merle: 1.9, ver: 6.2, geai: 5.4, lynx: 4.1, marmotte: 2.1, blaireau: 7.8, coucou: 2.1, tortue: 3.7, crabe: 2.3, coccinelle: 5.9, puceron: 5.3, ant: 6.6, libel: 4.2, seal: 5.6, suri: 2.3, eleph: 2.1, gardeboeuf: 9.6, drongo: 2.7, cobra: 0.8, flamant: 8.1, fou: 10.7, orque: 2.1, requin: 5.1, thon: 5.2, barracuda: 3.4, poulpe: 3.8, anguille: 7.1, langouste: 5.5, manta: 2.9, sardine: 11.8, clown: 2.3, labre: 2.0, perroquet: 4.1, merou: 5.9, papillonp: 3.4, gobie: 1.9, pagure: 2.6 };
 const VXA = { lambs: 'sheep', flock: 'sheep', louveteau: 'wolf', kit: 'fox', pengfile: 'peng', pengsea: 'peng', ruche: 'bee', ants: 'ant', adieu: 'eleph', monarque: 'bf', crapaud: 'frog', sphinx: 'bf', grandpaon: 'bf', canard: 'duck', moineau: 'birds', etourneau: 'birds', piqueboeuf: 'birds', indicateur: 'birds', fennec: 'fox', cacatoes: 'birds', jardinier: 'birds' }, vxDe = k => VX[k] ? k : VXA[k];
+/* les voix de la savane et du bush */
+Object.assign(VX, {
+  girafe: [16, 34, .5, () => { vo('sine', 88, 76, 2.4, .05, { a: .7, glide: 2 }); vo('triangle', 176, 152, 2.2, .012, { a: .7, glide: 2, lp: 420 }); }],
+  fennec: [10, 22, .4, () => vr(4, i => vo('sawtooth', 1250, 820, .07, .02, { lp: 2600, bp: 1, q: 1.6, glide: .05 }, i * .16)), 'n'],
+  gerboise: [8, 18, .1, () => vr(3, i => vo('sine', 3300, 3700, .05, .012, { glide: .04 }, i * .1)), 'ni'],
+  ratel: [12, 26, .4, () => { vo('sawtooth', 135, 95, .7, .03, { lp: 520, bp: 1, q: 1.3, vib: 34, vd: 24, a: .05 }); vh(.5, .012, 'bandpass', 900, { a: .1 }); }],
+  indicateur: [7, 15, .5, () => vr(6, i => { vh(.035, .02, 'bandpass', 2700, { q: 3 }, i * .085); vo('square', 1500, 1150, .03, .004, {}, i * .085); }), 'j'],
+  kangourou: [12, 26, .4, () => vr(3, i => { vo('sawtooth', 210, 150, .1, .02, { lp: 700, bp: 1, q: 1.4 }, i * .24); vh(.09, .014, 'bandpass', 800, { q: 1 }, i * .24); })],
+  koala: [16, 34, .5, () => vr(4, i => { vo('sawtooth', 78, 52, .42, .032, { lp: 380, vib: 23, vd: 12, a: .06 }, i * .62); vh(.3, .012, 'bandpass', 620, { a: .12, q: 1.4 }, i * .62 + .34); })],
+  emeu: [12, 26, .6, () => vr(4, i => vo('sine', 92, 70, .3, .05, { a: .015, glide: .2 }, i * .34))],
+  wombat: [12, 26, .25, () => vr(2, i => { vo('sawtooth', 160, 120, .2, .024, { lp: 520, bp: 1, q: 1.4, a: .03 }, i * .34); vh(.16, .012, 'lowpass', 600, { a: .04 }, i * .34); }), 'n'],
+  echidne: [9, 20, .12, () => vr(5, i => vh(.06, .012, 'bandpass', 1500 + 300 * (i % 2), { q: 2 }, i * .13)), 'i'],
+  ornitho: [10, 22, .2, () => { vo('sawtooth', 300, 220, .35, .016, { lp: 900, bp: 1, q: 2, vib: 27, vd: 40, a: .05 }); vh(.12, .01, 'bandpass', 1300, { q: 1 }, .42); }],
+  kooka: [16, 34, .6, () => vr(4, i => vo('sawtooth', 620 + 60 * i, 470, .09, .016, { lp: 1700, bp: 1, q: 1.2, glide: .07 }, i * .15)), 'j'],
+  cacatoes: [7, 15, .6, () => vr(3, i => { const f = rnd(1500, 1900); vo('sawtooth', f, f * .8, .12, .012, { lp: 3400, bp: 1, q: 1.2, glide: .09, a: .01 }, i * .19); vo('sine', f * .5, f * .45, .1, .006, {}, i * .19); }), 'j'],
+  jardinier: [9, 20, .3, () => { vh(.35, .016, 'bandpass', 2300, { q: 7, a: .12 }); vr(3, i => vo('triangle', 1850 - i * 170, 1500, .05, .012, {}, .42 + i * .08)); }, 'j'],
+  piqueboeuf: [7, 15, .3, () => vr(2, i => { vh(.16, .02, 'bandpass', 3300, { q: 5, a: .02 }, i * .24); vo('triangle', 2450, 2080, .13, .006, { a: .02 }, i * .24); }), 'j'],
+}); Object.assign(VXG, { girafe: 1.6, fennec: 5, gerboise: 6, ratel: 6, indicateur: 5, kangourou: 6, koala: 3.4, emeu: 1.6, wombat: 6.5, echidne: 10, ornitho: 7, kooka: 5, cacatoes: 3.6, jardinier: 6, piqueboeuf: 5 }); for (const k of ['piqueboeuf', 'indicateur', 'fennec', 'cacatoes', 'jardinier']) delete VXA[k];
 /* un bus par cri : à gauche ou à droite selon l'écran, plus doux au loin */
 function muPan(p, F) { const c = AU.ctx; if (!p || !c.createStereoPanner) return F; _zt.copy(p).multiplyScalar(R * (1 + Math.max(0, H(p)))).project(cam); const g = c.createStereoPanner(); g.pan.value = clamp(_zt.x * .75 || 0, -.8, .8); g.connect(F); return g; }
 function vxDit(k, p, t, v) { const X = VX[k]; if (!X || !AU || !AU.czF || sndMode === 2 || AU.ctx.state !== 'running') return 0; t = t || ''; vT = AU.ctx.currentTime + .03; vF = muPan(p, DV.on ? AU.muS : AU.czF); vG = v * MU.va * (VXG[k] || 1.5); vQ = (/agneau|faon|petit|chamelon|caneton|marcassin|louveteau|renardeau|éléphanteau|cabri|marmotton|baleineau|veau|jeune/i.test(t) && !/ses petits|leurs? petits/i.test(t) ? 1.45 : 1) * rnd(.95, 1.06);
@@ -7167,7 +7225,7 @@ function czStart4() {
   for (let i = 0; i < 3; i++) { const fx = Z2.foxes[i % 2], c = fx && find2(okDeer, 300, fx.hc, .09) || find2(q => okDeer(q) && forestN(q) > .04) || find2(okDeer); if (c) Z2.hogs.push({ p: c, head: randTangent(c), home: c.clone(), st: 'sleep', t: 0, curl: 0, ph: rnd(0, 9) }); }
   czStart5();
 }
-function z2See(k, p) { if (p && p.dot(CZ.vc) < Math.cos(.42)) return; czSee('s_' + k); }
+function z2See(k, p) { if (p && p.dot(CZ.vc) < Math.cos(.42)) return; czSee('s_' + k); muSourire(); }
 /* --- Corbeaux --- */
 function z2CrowFly(k, tp, alt, dt, sp = .05) {
   k.st = 'fly'; const d = Math.acos(clamp(k.p.dot(tp), -1, 1)); z2Head(k, tp, d < .1 ? 1 : Math.min(1, dt * 4)); const cruise = d > .05 ? 1.1 : alt + (1.1 - alt) * d / .05;
@@ -8580,7 +8638,7 @@ function rvFrame(rdt, now) { const vc = CZ.vc, cv = Math.cos(.95), wk = WIND; le
 var CF7 = { fol: null, zd: null, vx: 0, vy: 0, lx: 0, ly: 0, drag: 0, vm: 1, vn: 1, txt: 1, q: 'auto', lost: 0 };
 const zMin = () => isCozy() ? 12.4 : 13.6;
 function zoomBy(f) { if (RS.on) { czPoke(); if (RS.lock > 0) return; const n = RS.D * f; if (n > 1.7) return rsOut(); RS.D = clamp(n, .24, 1.7); return; } if (DV.on) { czPoke(); if (DV.lock > 0) return; const n = DV.D * f; if (n > 1.5) return dvOut(); DV.D = clamp(n, .3, 1.5); return; } if (!isCozy()) { camS.d = clamp(camS.d * f, 13.6, 42); return; } czPoke(); if (DV.k > 0 || RS.k > 0) return; const z = (CF7.zd ?? camS.d) * f; if (f < 1 && z < zMin() && camS.d < 13.3) { if ((DV.ac = (DV.ac || 0) - Math.log(f)) > .1) { const g = rsVise(); if (g && rsIn(0, g)) return; const p = dvVise(); if (p && dvIn(0, p)) return; } } else if (f > 1) DV.ac = 0; CF7.zd = clamp(z, zMin(), 42); }
-function czFollow(e) { CF7.fol = e; CF7.lost = 0; $('czFol').hidden = !e; if (e && RS.on) RS.D = Math.min(RS.D, rsPres(e.k)); if (e) { $('czFolT').textContent = e.t; if (camS.d > 15) CF7.zd = 14; } }
+function czFollow(e) { CF7.fol = e; CF7.lost = 0; $('czFol').hidden = !e; if (e && RS.on) RS.D = Math.min(RS.D, rsPres(e.k)); if (e) { $('czFolT').textContent = e.t; if (camS.d > 15) CF7.zd = 14; muBete(e.k); } }
 function cfCam(rdt) { if (!isCozy()) return; const g = Math.min(1, rdt * 5);
   if (CF7.zd !== null) { camS.d += (CF7.zd - camS.d) * g; if (Math.abs(CF7.zd - camS.d) < .02) CF7.zd = null; }
   if (!CF7.drag && (Math.abs(CF7.vx) + Math.abs(CF7.vy)) > 1e-4) { camRot(CF7.vx * rdt, CF7.vy * rdt); const k = Math.exp(-rdt * 3.4); CF7.vx *= k; CF7.vy *= k; }
