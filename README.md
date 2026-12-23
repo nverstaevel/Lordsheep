@@ -19,6 +19,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **De près.** Quand la caméra s'approche, chaque bête change de modèle sans qu'on le voie : formes rondes, laine bouclée, ailes profilées, moustaches, doigts des oiseaux, vraie main tendue de peau chez la chauve-souris. Elles respirent, clignent des yeux, les ferment pour dormir, plient le genou en marchant, et regardent parfois celui qui les regarde. Les modèles fins sont fabriqués à la demande, dans un budget de triangles qui sert les animaux avant les plantes.
 
+**Le grand jardin.** De près, les plantes ont elles aussi leur version fine : écorce à côtes et racines, feuillage feuille à feuille qui frémit au vent, sapins à étages d'aiguilles et cônes, pierres fissurées tachées de lichen, roseaux et brins d'herbe qui plient, cactus à épines. Chaque fleur ouvre et ferme ses pétales à son heure, certaines suivent le soleil, et la mousse, terne et plate quand il fait sec, gonfle et reverdit sous la pluie.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
