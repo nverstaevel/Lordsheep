@@ -25,6 +25,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Pivoter, et la boussole.** Deux doigts qui tournent, clic droit ou Maj + glisser, ou les touches A et E font pivoter la vue. La boussole montre toujours le nord : un clic (ou N) le remet en haut, et on peut aussi la faire tourner comme un cadran.
 
+**Les gestes justes.** Après chaque pose, l'animal regarde le terrain sous ses pattes et sous son museau : une patte ne s'enfonce plus dans la pente, une tête s'arrête à la surface, et qui mange descend le nez jusqu'au sol. Renards et lynx s'assoient vraiment (arrière-train replié, poitrail redressé), les loups hurlent assis. Les regards tournent au lieu de sauter d'un point à l'autre.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
