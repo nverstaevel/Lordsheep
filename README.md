@@ -39,6 +39,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Une année entière.** « 🎬 Une année entière », dans le menu, est une visite guidée d'environ huit minutes : la caméra s'arrête aux plus belles scènes de chaque saison, plonge parfois sous la mer, et le temps file entre deux arrêts. Toucher ou glisser met la visite en attente ; à la fin, une page rappelle ce qu'on a vu. Un seul bouton du menu suit désormais la saison et passe d'une scène du moment à l'autre ; le reste est rangé dans « Suivre et comprendre » et « Réglages ».
 
+**Les petits riens.** Entre les grandes scènes, les bêtes tranquilles ont une vie discrète : elles bâillent (et c'est contagieux), éternuent (tout le monde se retourne), se grattent, s'étirent, rêvent qu'elles courent, se roulent sur le dos, suivent un papillon des yeux jusqu'à ce qu'il se pose sur leur nez, ou regardent passer les oiseaux. L'hiver, un flocon se pose sur un museau ; le renard, lui, joue avec une feuille ou court après sa queue. Il suffit de rester près d'une bête, de la toucher, ou de choisir « 🍃 Un petit rien » dans le menu.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
