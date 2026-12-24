@@ -1042,11 +1042,11 @@ const GM = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 1
 GM.minFilter = GM.magFilter = THREE.NearestFilter; GM.generateMipmaps = false; GM.needsUpdate = true;
 const NIGHT_U = { value: sunDir }, SOUF = { value: 0 }, VENT = { value: 0 };
 /* aO : hauteur de l'œil, est-ce un œil, ampleur du souffle. Absent d'un modèle, il vaut zéro : rien ne bouge */
-const VIEU = 'attribute vec3 aO; uniform float uVie; uniform float uVent;\n', VIEGL = `
+const VIEU = 'attribute vec3 aO; attribute float aId; uniform float uVie; uniform float uVent;\n', VIEGL = `
 #if __VERSION__ >= 300
-float vId = float(gl_InstanceID);
+float vId = aId > .5 ? aId - 1. : float(gl_InstanceID);
 #else
-float vId = 0.;
+float vId = aId;
 #endif
 if (aO.y < -1.5) {
 #ifdef USE_INSTANCING
@@ -4243,7 +4243,7 @@ function draw(rdt) {
   /* un nuage ne passe jamais devant l'objectif : il s'efface en approchant de la caméra */
   if (isCozy()) for (const c of clouds) { const g = c.piv.children[0]; if (!g) continue; g.getWorldPosition(_cw); const k = clamp((_cw.distanceTo(cam.position) - (RS.k > .5 ? .5 : 1.7)) / (RS.k > .5 ? .5 : 1.8), 0, 1); g.visible = k > .02; g.scale.setScalar((g.userData.s0 || (g.userData.s0 = g.scale.x)) * Math.max(.02, k)); }
   updCam(rdt); gpuTri();
-  hdAvant(); hdCache(); viAvant(); try { renderer.render(scene, cam); } finally { viApres(); hdApres(); } if (PH.w) phSaisit(); doTick(rdt);
+  hdAvant(); hdCache(); try { vueAvant(); viAvant(); renderer.render(scene, cam); } finally { viApres(); vueApres(); hdApres(); } if (PH.w) phSaisit(); doTick(rdt);
   drawThoughts(); updOnos(rdt);
 }
 
@@ -10468,7 +10468,7 @@ function hdPour(m) { const lo = m.userData.lo; if (lo.userData.finG) { let g = H
 function hdMet(m, on) { const g = on ? m.userData.hi : m.userData.lo; if (m.geometry === g) return; m.geometry = g; for (const h of m.userData.ho) h.geometry = g; HD.on += on ? 1 : -1; if (!on) { HD.tri -= m.userData.cout || 0; m.userData.cout = 0; } }
 /* un troupeau : seules les bêtes les plus proches passent en version fine, par un maillage jumeau */
 const HDK = 8; HD.J = [];
-function hdJumeau(m) { const u = m.userData, g0 = u.hi, g = new THREE.BufferGeometry(); for (const k in g0.attributes) if (k !== 'iA' && k !== 'iB') g.setAttribute(k, g0.attributes[k]); const K = u.kmax || HDK, J = { m, L: [], sv: new Float32Array(K * 16) }; if (m.rig) { J.rig = m.rig.map(() => { const a = new THREE.InstancedBufferAttribute(new Float32Array(K * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; }); g.setAttribute('iA', J.rig[0]); g.setAttribute('iB', J.rig[1]); }
+function hdJumeau(m) { const u = m.userData, g0 = u.hi, g = new THREE.BufferGeometry(); for (const k in g0.attributes) if (k !== 'iA' && k !== 'iB' && k !== 'aId') g.setAttribute(k, g0.attributes[k]); const K = u.kmax || HDK, J = { m, L: [], sv: new Float32Array(K * 16) }; if (m.rig) { J.rig = m.rig.map(() => { const a = new THREE.InstancedBufferAttribute(new Float32Array(K * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; }); g.setAttribute('iA', J.rig[0]); g.setAttribute('iB', J.rig[1]); }
   const mk = b => { const x = new THREE.InstancedMesh(g, b.material, K); x.frustumCulled = false; x.count = 0; x.userData.jumeau = 1; x.renderOrder = b.renderOrder; scene.add(x); return x; }; J.x = mk(m); J.x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (m.instanceColor) { J.x.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3), 3); for (let i = 0; i < K; i++) J.x.setColorAt(i, WHITE); J.x.instanceColor.setUsage(THREE.DynamicDrawUsage); } J.h = u.ho.map(h => { const y = mk(h); y.instanceMatrix = J.x.instanceMatrix; y.b = h; return y; }); HD.J.push(J); return u.J = J; }
 function hdChoix(m, lim2, nb) { const c = cam.position, E = m.instanceMatrix.array, J = m.userData.J || hdJumeau(m), V = []; for (let i = 0; i < m.count; i++) { const o = i * 16; if (!E[o] && !E[o + 1] && !E[o + 2]) continue; let d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (J.L.includes(i)) d *= .8; if (d < lim2) V.push([d, i]); } V.sort((a, b) => a[0] - b[0]); J.L = V.slice(0, nb).map(v => v[1]).sort((a, b) => a - b); return J.L.length; }
 /* juste avant de dessiner, les proches changent de maillage ; juste après, tout reprend sa place */
@@ -12929,6 +12929,43 @@ RG.push({ k: 'MO', reset: moReset, sim: moSim, frame: moFrame, look: moLook, tou
 const HRZ = { d: new V3(0, 0, 1), c: -1 }, HZH = Math.acos(R * .965 / (R + 2.6)) + .07;
 function hzMaj() { const D = cam.position.length(); if (!(D > 1) || !isCozy() || MT.play) { HRZ.c = -1; return; } HRZ.d.copy(cam.position).multiplyScalar(1 / D); HRZ.c = Math.cos(Math.min(Math.PI, Math.acos(Math.min(1, R * .965 / D)) + HZH)); }
 const hzOut = p => p.x * HRZ.d.x + p.y * HRZ.d.y + p.z * HRZ.d.z < HRZ.c;
+/* ================= v113 : la légèreté =================
+   Juste avant de dessiner, on ne garde que ce que l'objectif peut voir : ni derrière lui, ni hors du cadre, ni derrière la courbure. Juste après, tout reprend sa place : les bêtes n'en savent rien. */
+const VUE = { off: 0, G: [], src: null, act: [], sw: [], fr: new THREE.Frustum(), pv: new THREE.Matrix4(), ro: R * .965, n: 0, k: 0, ids: new Map(), S: [] }, _vuS = new THREE.Sphere(), _vuI = new THREE.Matrix4();
+function vueGroupes() { VUE.src = GPU.L; VUE.G = []; const P = new Map(), geo = new Map();
+  for (const [m] of GPU.L) { const k = m.instanceMatrix; m.updateMatrix(); if (m.parent !== scene || !m.matrix.equals(_vuI) || m.material.isShaderMaterial) k._vuNon = 1; let g = P.get(k); if (!g) P.set(k, g = { k, M: [], A: [], gs: [] }); g.M.push(m); }
+  for (const g of P.values()) if (!g.k._vuNon) { for (const m of g.M) { const o = geo.get(m.geometry); if (o && o !== g) g.dbl = o.dbl = 1; geo.set(m.geometry, g); } VUE.G.push(g); }
+  /* une couleur ou une pose partagée entre deux troupes différentes : on n'y touche pas */
+  const own = new Map(); for (const g of VUE.G) { vueAttr(g); for (const a of g.A) { const o = own.get(a); if (o && o !== g) g.non = o.non = 1; own.set(a, g); } } }
+function vueAttr(g) { const S = new Set([g.k]); g.gs = g.M.map(m => m.geometry); g.r = 0; g.t = 0; for (const m of g.M) { const q = m.geometry; if (!q.boundingSphere) q.computeBoundingSphere(); g.r = Math.max(g.r, (q.boundingSphere.center.length() + q.boundingSphere.radius) * (m.rig || m.rigT || q.attributes.iA ? 1.6 : 1.2)); g.t += (q.index ? q.index.count : q.attributes.position.count) / 3;
+    if (q.attributes.aO && !g.dbl) { /* le souffle et les yeux suivent la bête, pas sa place dans la liste */ let a = q.attributes.aId; if (!a || a.count < g.k.count) { a = VUE.ids.get(g.k); if (!a) { a = new THREE.InstancedBufferAttribute(new Float32Array(g.k.count), 1); for (let i = 0; i < a.count; i++) a.array[i] = i + 1; a.setUsage(THREE.DynamicDrawUsage); VUE.ids.set(g.k, a); } q.setAttribute('aId', a); } }
+    if (m.instanceColor) S.add(m.instanceColor); for (const k in q.attributes) if (q.attributes[k].isInstancedBufferAttribute) S.add(q.attributes[k]); }
+  g.A = [...S]; }
+function vueAvant() { VUE.act.length = VUE.sw.length = 0; VUE.n = VUE.k = 0; if (VUE.off || !isCozy() || MT.play) return; if (VUE.src !== GPU.L) vueGroupes();
+  cam.updateMatrixWorld(); VUE.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); VUE.fr.setFromProjectionMatrix(VUE.pv); vueSols();
+  const C = cam.position, D = C.length(), hz = D > VUE.ro + .1, aD = hz ? Math.acos(VUE.ro / D) : 0, dx = C.x / D, dy = C.y / D, dz = C.z / D, PL = VUE.fr.planes, ro = VUE.ro;
+  for (const g of VUE.G) { if (g.non) continue; const M = g.M; let n = 0, ok = 1; for (const m of M) { if (!m.count) continue; if (n && m.count !== n) ok = 0; n = m.count; } if (!n || !ok || g.t * n < 160) continue;
+    for (let i = 0; i < M.length; i++) if (M[i].geometry !== g.gs[i]) { vueAttr(g); break; }
+    const E = g.k.array, V = g.V && g.V.length >= n ? g.V : g.V = new Uint16Array(g.k.count); let v = 0;
+    for (let i = 0, o = 0; i < n; i++, o += 16) { const s = Math.max(E[o] * E[o] + E[o + 1] * E[o + 1] + E[o + 2] * E[o + 2], E[o + 4] * E[o + 4] + E[o + 5] * E[o + 5] + E[o + 6] * E[o + 6], E[o + 8] * E[o + 8] + E[o + 9] * E[o + 9] + E[o + 10] * E[o + 10]); if (s < 1e-10) continue;
+      const r = g.r * Math.sqrt(s) + .06, x = E[o + 12], y = E[o + 13], z = E[o + 14]; let q = 0; for (; q < 5; q++) { const p = PL[q]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -r) break; } if (q < 5) continue;
+      if (hz) { const L = Math.sqrt(x * x + y * y + z * z), h = L + r; if (h > ro && L > 1) { const lim = aD + Math.acos(ro / h) + r / L; if (lim < Math.PI && (x * dx + y * dy + z * dz) / L < Math.cos(lim)) continue; } }
+      V[v++] = i; }
+    VUE.n += n; VUE.k += v; if (v === n) continue; let vu = 0; for (const a of g.A) if (a.count < n) vu = 1; if (vu) continue;
+    g.n = n; g.C = M.map(m => m.count); VUE.act.push(g); if (!g.S) g.S = new Map();
+    for (const a of g.A) { const w = a.itemSize, F = a.array; let S = g.S.get(a); if (!S || S.length < n * w) g.S.set(a, S = new Float32Array(Math.min(a.count, n + 16) * w)); S.set(F.length === n * w ? F : F.subarray(0, n * w)); for (let j = 0; j < v; j++) { const i = V[j]; if (i !== j) for (let q = 0; q < w; q++) F[j * w + q] = F[i * w + q]; } if (v) { a.needsUpdate = true; a.updateRange.offset = 0; a.updateRange.count = v * w; } a._ver = a.version; a._haut = 0; }
+    for (const m of M) if (m.count) m.count = v; } }
+function vueApres() { for (const g of VUE.act) { for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize)); g.M.forEach((m, i) => { m.count = g.C[i]; }); } for (const [m, g] of VUE.sw) m.geometry = g; }
+/* le sol et l'eau, par morceaux : la face cachée de la planète ne se dessine pas */
+function vueSol(geo) { const P = geo.attributes.position, I = geo.index ? geo.index.array : null, N = (I ? I.length : P.count) / 3, NB = 300, B = [], q = new V3(), T = new Uint16Array(N), at = (t, j) => I ? I[t * 3 + j] : t * 3 + j; for (let i = 0; i < NB; i++) { const y = 1 - 2 * (i + .5) / NB, r = Math.sqrt(1 - y * y), a = i * 2.39996323; B.push({ d: new V3(Math.cos(a) * r, y, Math.sin(a) * r), n: 0, a: 0 }); }
+  for (let t = 0; t < N; t++) { const a = at(t, 0) * 3, b = at(t, 1) * 3, c = at(t, 2) * 3, A = P.array; q.set(A[a] + A[b] + A[c], A[a + 1] + A[b + 1] + A[c + 1], A[a + 2] + A[b + 2] + A[c + 2]).normalize(); let k = 0, m = -2; for (let i = 0; i < NB; i++) { const u = B[i].d, d = u.x * q.x + u.y * q.y + u.z * q.z; if (d > m) { m = d; k = i; } } T[t] = k; B[k].n++; if (m < B[k].c || B[k].c === undefined) B[k].c = m; }
+  for (const b of B) { b.I = new Uint32Array(b.n * 3); b.a = Math.acos(clamp(b.c === undefined ? 1 : b.c, -1, 1)) + .03; b.n = 0; } for (let t = 0; t < N; t++) { const b = B[T[t]]; for (let j = 0; j < 3; j++) b.I[b.n++] = at(t, j); }
+  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const X = new THREE.BufferAttribute(new Uint32Array(N * 3), 1); X.setUsage(THREE.DynamicDrawUsage); g.setIndex(X); return { geo, g, B, X, v: -1, on: new Uint8Array(NB), M: [], t: 0 }; }
+function vueHaut(S) { const A = S.geo.attributes.position.array; S.v = S.geo.attributes.position.version; for (const b of S.B) { let lo = 1e9, hi = 0; for (let i = 0; i < b.I.length; i++) { const o = b.I[i] * 3, l = A[o] * A[o] + A[o + 1] * A[o + 1] + A[o + 2] * A[o + 2]; if (l < lo) lo = l; if (l > hi) hi = l; } b.lo = Math.sqrt(lo); b.hi = Math.sqrt(hi) + .12; const m = (b.lo + b.hi) / 2; b.p = b.d.clone().multiplyScalar(m); b.r = m * b.a + (b.hi - b.lo) / 2 + .15; } if (S.geo === pgeo) VUE.ro = Math.min(R * .965, Math.min(...S.B.map(b => b.lo)) - .02); S.on.fill(0); }
+function vueSols() { if (!VUE.S.length) { VUE.S = [vueSol(pgeo), vueSol(waterGeo)]; for (const S of VUE.S) scene.traverse(m => { if (m.isMesh && m.geometry === S.geo) S.M.push(m); }); }
+  const D = cam.position.length(), hz = D > VUE.ro + .1, aD = hz ? Math.acos(VUE.ro / D) : 0, vu = (b, k) => { _vuS.center.copy(b.p); _vuS.radius = b.r + k; if (!VUE.fr.intersectsSphere(_vuS)) return false; if (!hz) return true; const l = aD + Math.acos(Math.min(1, VUE.ro / b.hi)) + b.a + k * .1; return l >= Math.PI || b.d.dot(cam.position) / D > Math.cos(l); };
+  for (const S of VUE.S) { if (S.v !== S.geo.attributes.position.version) vueHaut(S); let re = 0; for (let i = 0; i < S.B.length && !re; i++) if (!S.on[i] && vu(S.B[i], 0)) re = 1; if (re || S.t++ > 240) { S.t = 0; let n = 0; S.on.fill(0); for (let i = 0; i < S.B.length; i++) if (vu(S.B[i], .7)) { S.on[i] = 1; S.X.array.set(S.B[i].I, n); n += S.B[i].I.length; } S.X.needsUpdate = true; S.X.updateRange.count = n; S.g.setDrawRange(0, n); }
+    S.g.boundingSphere = S.geo.boundingSphere; for (const k in S.geo.attributes) if (S.g.attributes[k] !== S.geo.attributes[k]) S.g.setAttribute(k, S.geo.attributes[k]); for (const m of S.M) if (m.geometry === S.geo) { VUE.sw.push([m, S.geo]); m.geometry = S.g; } } }
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */
