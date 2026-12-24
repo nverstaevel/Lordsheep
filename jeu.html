@@ -14071,7 +14071,7 @@ function czPanel(on) {
 /* ---------- La genèse, pas à pas : la planète se fabrique par petits morceaux, l'écran de chargement respire entre deux ---------- */
 function* czGenese() {
   yield [.04, 'Un peu d’argile, beaucoup de silence…'];
-  resetWorld(); mode = 'cozy'; $('end').hidden = true; setColMin(true);
+  resetWorld(); BEAV.prog = 0; meVierge(); /* le barrage et l'île de l'ancienne planète ne doivent rien changer à la nouvelle */ mode = 'cozy'; $('end').hidden = true; setColMin(true);
   yield [.1, 'La roche monte, la pluie la sculpte…'];
   for (const k of mtBuildG()) yield [.1 + .22 * k];
   yield [.36, 'L’herbe pousse, les arbres prennent racine…'];
