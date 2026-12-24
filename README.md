@@ -81,6 +81,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les chemins des bêtes (v108).** Les points d'eau sont reliés par des pistes que les pas entretiennent. Un troupeau de zèbres et de gnous les parcourt toute l'année, en file, les petits derrière leur mère ; les cerfs et les dromadaires quittent leur coin pour aller boire, puis rentrent. On se croise en route et on s'arrête pour regarder. Autour de l'eau, plusieurs espèces boivent côte à côte.
 
+**Le ciel et les climats (v109).** Chaque planète a son vent dominant, choisi pour que la carte ait un sens : la jungle du côté humide, le désert à l'abri de la pluie. Le versant au vent est vert et couvert de fougères, l'autre est blond et caillouteux ; sur les crêtes, les petits arbres poussent penchés. La brume descend dans les creux à l'aube, un nuage chapeau s'accroche aux sommets par grand vent, et des choucas jouent autour.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
