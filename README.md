@@ -55,6 +55,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les liens entre régions.** Un guêpier arc-en-ciel passe l'été dans le bush et l'hiver dans la jungle, en groupe, par-dessus la mer. La poussière du désert traverse le ciel et fait fleurir les orchidées de la jungle. Une noix de coco tombe, dérive au large et germe sur une autre plage. Les saumons que l'ours laisse sous les arbres nourrissent la forêt. Des fils de lumière relient un instant les deux bouts de chaque lien.
 
+**La toundra.** Au pôle opposé aux manchots. Les bœufs musqués font cercle autour des petits quand les loups blancs tournent, et se serrent dans le blizzard. Le renard polaire écoute sous la neige et plonge ; le harfang guette de sa butte ; les lemmings courent d'un trou à l'autre ; les rennes voyagent en file et creusent la neige ; les sternes vont d'un pôle à l'autre. Au printemps, la neige fond en taches et les pavots suivent le soleil.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
