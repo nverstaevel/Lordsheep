@@ -143,6 +143,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le grain des instruments (v137).** Le violon a une caisse, la flûte une attaque de souffle, les notes tenues s'ouvrent puis s'allègent et ne traînent plus les unes sur les autres.
 
+**Le mixage (v138).** Les 147 voix d'animaux ont été mesurées une à une et rapprochées (il y avait 30 dB d'écart entre le requin et le papillon). Quand une bête parle, la musique s'efface un instant.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
