@@ -53,6 +53,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le soin et les appareils lents.** Le héron, le canard, le cygne, la grenouille et le hérisson ont été redessinés. Un audit automatique (`t690`, hors dépôt) suit chaque bête et relève les glissades, les volte-face et les chevauchements. Sur un appareil lent, une région sur deux avance à chaque image, d'un pas deux fois plus grand ; en qualité « économe », l'image est limitée à trente par seconde pour que le téléphone reste froid.
 
+**Les liens entre régions.** Un guêpier arc-en-ciel passe l'été dans le bush et l'hiver dans la jungle, en groupe, par-dessus la mer. La poussière du désert traverse le ciel et fait fleurir les orchidées de la jungle. Une noix de coco tombe, dérive au large et germe sur une autre plage. Les saumons que l'ours laisse sous les arbres nourrissent la forêt. Des fils de lumière relient un instant les deux bouts de chaque lien.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
