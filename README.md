@@ -135,6 +135,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le nocturne (v133).** L'air de la planète est réécrit au piano, dans l'esprit d'un nocturne romantique : une longue, une brève, une longue, trois marches descendues, un bond d'octave. Larges arpèges à la main gauche, ornements, rubato, couplet mineur en automne, la nuit et dans la tempête. Chaque milieu change la main gauche (nocturne, valse, berceuse, choral, tempête) et l'instrument qui double le chant.
 
+**La ballade de la planète (v134).** L'air devient une ballade : un couplet simple au piano, puis un refrain qui s'élève (mi, sol, do tenu) porté par les cordes et l'instrument du lieu, sur une basse qui descend marche à marche. Plus d'ornements qui recouvrent le chant. L'automne, le couplet passe en mineur et le refrain garde sa lumière.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 

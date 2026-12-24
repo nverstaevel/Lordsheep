@@ -6372,7 +6372,7 @@ function muPas(A0, t0, st) { const b = A0.b, s = st % b, bar = Math.floor(st / b
   muVivant(A, t, s, c, F);
   if (si === 3 && !A.or && s === 0 && Math.random() < .14) muN('cloche', muAc(A, c, 4) + 12, t, .02, 0, -.5); }
 /* de petites phrases pour ce qui n'arrive pas tous les jours, dans la tonalité du moment */
-function muSigne(k) { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused) return; const A = thA(), t = AU.czNext + .05, D = { saison: ['harpe', [2, 3, 2, 0, 1, 2, 1, -1, 0], .2, .12], jour: ['harpe', [2, 3, 2, 0, 4], .24, .11], nuit: ['celesta', [4, 5, 4, 2, 0], .34, .08], arc: ['harpe', [0, 1, 2, 4, 5, 7, 8, 9, 11, 14], .09, .1], etoile: ['celesta', [21, 18, 16, 14], .07, .05] }[k]; if (D) D[1].forEach((d, j) => muN(D[0], muD(A, d + 7) + (A.r < 47 ? 12 : 0), t + j * D[2], D[3], 0, -.4 + j * .8 / D[1].length)); }
+function muSigne(k) { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused) return; const A = thA(), t = AU.czNext + .05, D = { saison: ['harpe', [2, 4, 7, 6, 5, 4], .26, .12], jour: ['harpe', [2, 4, 7, 9, 11], .24, .11], nuit: ['celesta', [2, 1, 0, 1, -3], .36, .08], arc: ['harpe', [0, 1, 2, 4, 5, 7, 8, 9, 11, 14], .09, .1], etoile: ['celesta', [21, 18, 16, 14], .07, .05] }[k]; if (D) D[1].forEach((d, j) => muN(D[0], muD(A, d + 7) + (A.r < 47 ? 12 : 0), t + j * D[2], D[3], 0, -.4 + j * .8 / D[1].length)); }
 
 /* ================= v90 : l'ambiance musicale =================
    Six timbres de plus, huit ambiances (les saisons, la pluie, le bush, deux nuits), une petite phrase pour chaque bête,
@@ -6411,7 +6411,7 @@ const MUB = [
 function muBete(k) { if (!k || !AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused) return 0; const t0 = AU.ctx.currentTime; if (t0 < (MU.bt || 0)) return 0; const A = thA(), v = vxDe(k), P = (MUB.find(([r]) => r.test(k)) || [])[1] || (v === 'birds' || ['kooka', 'crow', 'merle', 'geai', 'huppe', 'moineau', 'woodpecker', 'faucon', 'etourneau', 'grebe', 'tetras', 'duck', 'cacatoes', 'jardinier', 'indicateur', 'piqueboeuf', 'toucan', 'aras', 'jacana', 'ibisrouge', 'guepier'].includes(k) ? ['flute', [7, 9, 11, 9, 14], .14, .075, 0] : ['harpe', [0, 4, 7, 11], .17, .09, 0]);
   const c = 0, t = Math.max(AU.czNext, t0) + .04, o = 7 * P[4] + (A.r < 47 ? 7 : 0), su = !!MUI[P[0]].s; thCellule(k, P).forEach((d, j) => { let q = d + c; if (A.pe) { const z = ((q % 7) + 7) % 7; if (z === 3) q--; if (z === 6) q++; } muN(P[0], muD(A, q + o), t + j * P[2], P[3], su ? P[2] * (j === P[1].length - 1 ? 2.6 : .95) : 0, -.25 + .5 * j / P[1].length); }); MU.bt = t0 + 14; MU.tais = t + P[1].length * P[2] + .8; return P[0]; }
 /* une scène vue : l'accord s'ouvre, sans bruit */
-function muSourire() { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused || AU.ctx.currentTime < (MU.so || 0)) return; const A = thA(), t = AU.czNext + .05; [9, 10, 9].forEach((d, j) => muN('boite', muD(A, d) + (A.r < 47 ? 12 : 0) + 12, t + j * .13, .04, 0, -.3 + j * .3)); MU.so = AU.ctx.currentTime + 25; }
+function muSourire() { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused || AU.ctx.currentTime < (MU.so || 0)) return; const A = thA(), t = AU.czNext + .05; [2, 4, 7].forEach((d, j) => muN('boite', muD(A, d) + (A.r < 47 ? 12 : 0) + 12, t + j * .13, .04, 0, -.3 + j * .3)); MU.so = AU.ctx.currentTime + 25; }
 /* ce que le temps ajoute à chaque pas : gouttes, lucioles, bourdon, bâtons */
 function muVivant(A, t, s, c, F) { MU.ac = c; const C = CZ.C || {}, M = MU.bus, T = A.b * A.s; if (LOAD.on) return;
   if (C.rain && !C.snow && !DV.on && MU.cur !== 'orage' && Math.random() < .3) muN('celesta', muAc(A, c, pick([3, 4, 5, 6])) + 12, t + rnd(0, A.s), rnd(.012, .032), 0, rnd(-.7, .7));
@@ -13778,74 +13778,74 @@ function ccDit(E) { const L = []; if (CCT.on) { const a = (r, k) => { const n = 
 function ccForce(v, sv) { CCT.f = v ? 1 : 0; CCT.bar = -1; if (sv && v) store.set('czMu', 'concert'); const s = $('czpMu'); if (s && v) s.value = 'concert'; if (!v) { CCT.on = 0; ccDit(CCT.E); } }
 { const s = $('czpMu'); if (s) { const e = document.createElement('p'); e.id = 'ccQ'; e.hidden = true; e.setAttribute('role', 'status'); s.closest('label').after(e); const y = document.createElement('style'); y.textContent = '#ccQ{margin:0;grid-column:1/-1;flex-basis:100%;font-size:14px;line-height:1.45;color:inherit;opacity:.85}#ccQ[hidden]{display:none}'; document.head.appendChild(y); } }
 RG.push({ k: 'CCT', reset() { CCT.Q.length = 0; CCT.st = {}; CCT.bar = -1; }, sim() {}, frame() { if (!CCT.Q.length || !AU) return; const n = AU.ctx.currentTime; if (AU.ctx.state !== 'running') { CCT.Q.length = 0; return; } for (let i = CCT.Q.length - 1; i >= 0; i--) { const [t, p, c] = CCT.Q[i]; if (t > n) continue; CCT.Q.splice(i, 1); if (n - t < .5) { CCT.L++; spawnPart(2, p.clone().multiplyScalar(czGr(p) + .22), p, 0, .28, 1.3, .055, c, -.05); } } } });
-/* ================= v133 : le nocturne de la planète =================
-   Un seul air, au piano, à la manière d'un nocturne : une longue, une brève, une longue. Il descend trois marches, bondit d'une octave, s'attarde, puis s'assombrit avant de se poser.
-   Le lieu change sa main gauche, son pas et l'instrument qui double le chant ; la saison, sa couleur ; les événements le citent. */
+/* ================= v134 : la ballade de la planète =================
+   Un couplet qu'on fredonne (trois notes qui descendent, une question), puis un refrain qui s'élève : mi, sol, DO tenu, et l'on redescend. Rien ne le recouvre.
+   Le piano raconte le couplet, les cordes et l'instrument du lieu portent le refrain ; le lieu change la main gauche, la saison la couleur, les événements citent l'air. */
 Object.assign(MUI.piano, { d: 4.4, a: .005, c: .012, f(P, f) { const g = Math.pow(220 / f, .3); for (let n = 1; n < 9; n++) { const F = f * n * Math.sqrt(1 + .0003 * n * n), v = .8 / Math.pow(n, 1.75); P(F * .9995, v * .62, g * .75 / (.55 + .45 * n)); P(F * 1.0006, v * .38, g * 2.6 / (.7 + .3 * n)); } } });
 const THK = { M: [0, 4, 7], m: [0, 3, 7], d: [0, 4, 7, 10], n: [0, 3, 7, 10], s: [0, 3, 7, 9] };
-/* l'harmonie, par demi-mesure s'il le faut : [fondamentale, couleur] */
-const THC = { maj: [[0, 'M'], [4, 'd'], [9, 'm'], [2, 'n', 7, 'd'], [0, 'M'], [9, 'd'], [2, 'm', 7, 'd'], [7, 'd'], [0, 'M'], [4, 'd'], [9, 'm'], [2, 'n', 7, 'd'], [5, 'M'], [5, 's'], [0, 'M', 7, 'd'], [0, 'M']],
-  min: [[0, 'm'], [10, 'd'], [8, 'M'], [5, 'n', 7, 'd'], [0, 'm'], [0, 'd'], [5, 'm', 7, 'd'], [7, 'd'], [0, 'm'], [10, 'd'], [8, 'M'], [5, 'n', 7, 'd'], [8, 'M'], [1, 'M'], [0, 'm', 7, 'd'], [0, 'm']] };
+/* l'harmonie, par demi-mesure s'il le faut : [fondamentale, couleur] ; la basse descend marche à marche */
+const THC = { maj: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M'], [0, 'M'], [7, 'M'], [5, 'M'], [7, 'M'], [5, 'M'], [0, 'M'], [2, 'n', 7, 'd'], [0, 'M'], [5, 'M'], [4, 'd', 9, 'm'], [5, 's', 7, 'd'], [0, 'M']],
+  min: [[0, 'm'], [7, 'm'], [8, 'M'], [5, 'm'], [0, 'm'], [7, 'm'], [8, 'M'], [7, 'M'], [8, 'M'], [3, 'M'], [5, 'n', 10, 'd'], [3, 'M'], [8, 'M'], [7, 'd', 0, 'm'], [5, 'm', 7, 'd'], [0, 'm']] };
+const THB = { maj: [[0], [-1], [-3], [-7], [0], [-1], [-7], [-5], [-7], [-8], [-10, -5], [0], [-7], [-8, -3], [-7, -5], [0]], min: [[0], [-2], [-4], [-7], [0], [-2], [-4], [-5], [-4], [-5], [-7, -2], [3], [-4], [-1, 0], [-7, -5], [0]] };
 /* le chant : [place sur 12, demi-tons au-dessus de la tonique, durée] */
-const thL = (a, b, c, d) => [[0, a, 5], [5, b, 1], [6, c, 3], [9, d, 3]], thD = (a, b, c) => [[0, a, 6], [6, b, 3], [9, c, 3]];
-const THM = { maj: [thL(4, 5, 4, 0), thL(2, 4, 2, -1), thL(0, 2, 0, -3), thD(9, 7, 5), thL(7, 9, 7, 4), thD(7, 4, 1), thL(5, 7, 5, 2), [[0, 2, 9], [10, -5, 2]], thL(4, 5, 4, 0), thL(2, 4, 2, -1), thL(0, 2, 0, -3), thD(9, 7, 5), thD(12, 11, 9), thD(8, 5, 2), thL(4, 5, 4, 2), [[0, 0, 9], [10, -5, 2]]],
-  min: [thL(3, 5, 3, 0), thL(2, 3, 2, -2), thL(0, 2, 0, -4), thD(8, 7, 5), thL(7, 8, 7, 3), thD(10, 7, 4), thL(5, 7, 5, 2), [[0, 2, 9], [10, -5, 2]], thL(3, 5, 3, 0), thL(2, 3, 2, -2), thL(0, 2, 0, -4), thD(8, 7, 5), thD(12, 10, 8), thD(8, 5, 1), thL(3, 5, 3, 2), [[0, 0, 9], [10, -5, 2]]] };
-const THD = [.86, .8, .78, .98, .92, .88, .86, .74, .9, .85, .82, 1.04, 1.12, .92, .84, .7], THR = [1.03, .97, .97, 1.08, .97, .98, 1.02, 1.14, 1, .95, .95, 1.1, 1, 1.07, 1.1, 1.2];
+const thD = (a, b, c) => [[0, a, 6], [6, b, 4], [10, c, 2]], thV = (a, b, c) => [[0, a, 8], [8, b, 2], [10, c, 2]];
+const THM = { maj: [thD(4, 2, 0), [[0, 2, 6], [6, -5, 6]], thD(0, 2, 4), [[0, 4, 9], [10, -5, 2]], thD(4, 2, 0), [[0, 2, 6], [6, 7, 6]], thD(9, 7, 4), thV(2, 4, 7), thV(12, 11, 9), thD(7, 4, 7), thV(9, 7, 5), thV(4, 4, 7), thV(12, 11, 9), thD(11, 12, 9), thD(8, 5, 2), [[0, 0, 10], [10, -5, 2]]],
+  min: [thD(3, 2, 0), [[0, 2, 6], [6, -5, 6]], thD(0, 2, 3), [[0, 3, 9], [10, -5, 2]], thD(3, 2, 0), [[0, 2, 6], [6, 7, 6]], thD(8, 7, 3), thV(2, 3, 7), thV(12, 10, 8), thD(7, 3, 7), thV(8, 7, 5), thV(3, 3, 7), thV(12, 10, 8), thD(11, 12, 8), thD(8, 5, 2), [[0, 0, 10], [10, -5, 2]]] };
+const THD = [.84, .8, .82, .8, .86, .92, .94, .86, 1.12, 1, 1.02, .92, 1.16, 1.08, .94, .8], THR = [1, 1, .99, 1.02, .99, .99, 1, 1.05, 1, .99, .99, 1.02, .99, 1, 1.05, 1.1];
 /* la main gauche : v valse, b berceuse, c choral, o orage, sinon nocturne */
-const THS = { savane: 'v', printemps: 'v', route: 'v', bush: 'v', mer: 'b', mangrove: 'b', pluie: 'b', nuitete: 'b', desert: 'b', foret: 'b', billabong: 'b', jungle: 'b', mont: 'c', glace: 'c', toundra: 'c', fond: 'c', abysses: 'c', aurore: 'c', nuithiv: 'c', orage: 'o' };
-for (const k of Object.keys(MA)) { const A = MA[k]; A.s = k === 'orage' ? .25 : clamp(A.s * A.b / 12, .27, .345); A.b = 12; A.hi = A.m === 'hij'; A.m = ['min', 'dor', 'hij'].includes(A.m) ? 'min' : 'maj'; delete A.pe; A.bo = 0; A.st = THS[k] || 'n'; A.mg = ['harpe', 'guitare', 'oud', 'kalimba', 'marimba'].includes(A.ac[0]) ? A.ac[0] : 'piano'; }
-const thModeN = A => A.m === 'min' || ECO.si === 2 ? 'min' : 'maj', thA = () => Object.assign(Object.create(MA[MU.cur]), { m: thModeN(MA[MU.cur]) });
-const thMes = (A, bar) => { const X = THM[A.m][bar % 16]; return A.hi && bar % 8 === 1 ? thL(1, 3, 1, -2) : X; }, thBase = A => 66 + (((A.r - 66) % 12) + 12) % 12;
+const THS = { savane: 'v', bush: 'v', mer: 'b', mangrove: 'b', pluie: 'b', nuitete: 'b', desert: 'b', foret: 'b', billabong: 'b', jungle: 'b', mont: 'c', glace: 'c', toundra: 'c', fond: 'c', abysses: 'c', aurore: 'c', nuithiv: 'c', orage: 'o' };
+for (const k of Object.keys(MA)) { const A = MA[k]; A.s = k === 'orage' ? .23 : clamp(A.s * A.b / 12, .245, .295); A.b = 12; A.hi = A.m === 'hij'; A.m = ['min', 'hij'].includes(A.m) ? 'min' : 'maj'; A.gb = A.ba; delete A.pe; A.bo = 0; A.st = THS[k] || 'n'; A.mg = ['harpe', 'guitare', 'oud', 'kalimba', 'marimba'].includes(A.ac[0]) ? A.ac[0] : 'piano'; }
+/* l'automne, le couplet passe en mineur et le refrain garde sa lumière */
+const thModeN = (A, k = Math.floor(MU.st / 12)) => A.m === 'min' || ECO.si === 2 && k % 16 < 8 ? 'min' : 'maj', thA = () => Object.assign(Object.create(MA[MU.cur]), { m: thModeN(MA[MU.cur]) });
+const thMes = (A, bar) => A.hi && bar % 16 === 1 ? [[0, 1, 6], [6, -2, 6]] : THM[A.m][bar % 16], thBase = A => 62 + (((A.r - 62) % 12) + 12) % 12;
 /* l'habit d'une mesure : l'accord, la couleur, le pas */
-function thHabit(A, bar, s) { const H0 = Object.create(A); H0.m = thModeN(A); let X = THC[H0.m][bar % 16]; if (A.hi && bar % 8 === 1) X = [10, 'm']; const j = s >= 6 && X.length > 2 ? 2 : 0, r = X[j] > 6 ? X[j] - 12 : X[j]; H0.K = THK[X[j + 1]].map(x => x + r); H0.dm = X.length > 2; H0.c = 0; H0.s = A.s * thPas() * THR[bar % 16]; return H0; }
+function thHabit(A, bar, s) { const H0 = Object.create(A); H0.m = thModeN(A, bar); let X = THC[H0.m][bar % 16]; if (A.hi && bar % 16 === 1) X = [10, 'm']; const j = s >= 6 && X.length > 2 ? 2 : 0, r = X[j] > 6 ? X[j] - 12 : X[j]; H0.K = THK[X[j + 1]].map(x => x + r); H0.dm = X.length > 2; { const y = THB[H0.m][bar % 16]; H0.ba = y[j ? 1 : 0] ?? y[0]; } H0.c = 0; H0.s = A.s * thPas() * THR[bar % 16]; return H0; }
 const thPas = () => [.97, 1, 1.05, 1.1][ECO.si] || 1, thSouffle = (A, st) => thPas() * THR[Math.floor(st / 12) % 16];
 /* la forme : l'air ; l'air repris et orné ; puis la main gauche seule ; puis le silence */
 function thForme(bar) { const k = bar % 48; return k < 32 ? [1, 1, 1] : k < 40 ? [.9, .8, 0] : [.7, .6, 0]; }
 /* accompagnement et nappe */
-function thMain(A, t, s, bar, F, b) { const K = A.K, L = A.dm ? 6 : 12, q = s % L, M = MU.bus, si = ECO.si, reste = (L - q) * A.s; let ba = A.r + K[0]; while (ba > 47) ba -= 12; while (ba < 34) ba += 12; const N = i => { const n = K.length; let m = ba + K[i % n] - K[0] + 12 * Math.floor(i / n); return m; }, tr = K.length;
-  if (q === 0) { const D = L * A.s, v = A.pad[0] * .62 * F[0]; for (const i of [tr, tr + 1, tr + 2]) { const f = mtof(N(i)); tone('triangle', f * .9985, 0, t, D * 1.08, v, M, { a: D * .3, lp: Math.min(1000, A.pad[1]) }); tone('sine', f * 1.002, 0, t, D * 1.05, v * .7, M, { a: D * .35 }); } if (A.houle) hiss(t, D, .012, 'lowpass', 300, M, { a: D * .5, f1: 900 }); }
-  const g = F[1]; if (!g) return; const p = (i, v, x = 0) => muN(A.mg, N(i), t + x + rnd(0, .012), (A.mg === 'piano' ? .105 : .1) * v * g, Math.min(3.2, reste * 1.02), -.28 + .05 * (i % 6)), basse = v => { muN(A.mg === 'kalimba' || A.mg === 'marimba' ? 'piano' : A.mg, ba, t, .15 * v * g, Math.min(3.4, reste * 1.05), -.1); tone('sine', mtof(ba), 0, t, Math.min(3, reste), A.ba * .5 * g, M, { a: .05 }); };
-  /* accords ouverts : la basse, la quinte, puis la dixième */
-  const o = [0, 2, tr + 1, tr + 2, tr * 2, tr * 2 + 1], st = si === 3 && A.st === 'n' ? 'b' : A.st;
-  if (st === 'v') { if (q === 0) basse(1); else if (s === 6) p(2, 1); else if (s % 6 === 2 || s % 6 === 4) for (const i of [tr + 1, tr + 2, tr * 2]) p(i, .5); }
-  else if (st === 'c') { if (q === 0) { basse(.95); [2, tr + 1, tr + 2, tr * 2].forEach((i, j) => p(i, .62, .07 + j * .075)); } else if (s === 6) [tr + 1, tr + 2, tr * 2].forEach((i, j) => p(i, .42, j * .06)); }
-  else if (st === 'o') { const w = [0, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2]; if (q === 0) basse(1.25); p(w[(s * 2) % 12] + 1, .62); p(w[(s * 2 + 1) % 12] + 1, .5, A.s / 2); }
-  else if (st === 'b') { const w = [0, null, o[2], o[3], o[2], o[1]]; if (q === 0) basse(1); else if (s % 6 === 0) p(2, .75); else if (w[s % 6] != null) p(w[s % 6], s % 6 === 3 ? .62 : .5); }
-  else { const w = [0, o[1], o[2], o[3], o[4], o[3]], z = s % 6; if (q === 0) basse(1); else p(s === 6 ? o[1] : w[z], [.8, .55, .62, .58, .66, .5][z]); } }
-/* le voisin dans la gamme, pour les ornements */
-const thVois = (A, x) => { const G = MM[A.m]; for (let y = x + 1; ; y++) if (G.includes(((y % 12) + 12) % 12)) return y; };
-function thChante(A, t, s, bar, F, T) { const k = bar % 16, cy = Math.floor(bar / 16) % 3, si = ECO.si, B = thBase(A), X = thMes(A, bar);
-  if (!F[2] && bar % 48 === 47 && s === 10 && F[0]) { muN('piano', B - 5, t, .16, 2 * A.s, .08); return; }
-  if (!F[2]) { if (cy === 2 && bar % 48 < 40 && k % 4 === 0) for (const [p, x] of X) if (p === s) muN('boite', B + 12 + x, t, .045 * F[0], 0, .35); return; }
-  const g = F[2] * THD[k], loc = A.me[0], ls = !!MUI[loc].s, lv = A.me[2] * (cy === 1 ? .8 : .42), orne = k >= 8 && k < 12 || cy === 1 || si === 0, pi = (x, dt, v, d) => muN('piano', B + x, t + dt, .25 * g * v, d, .08);
-  for (const [p, x, l] of X) { if (p !== s) continue; const du = l * A.s, v = (l === 1 ? .72 : p === 0 ? 1.06 : .9) * rnd(.96, 1.03), la = .018;
-    if (orne && l === 5 && k % 2 === 0) { /* le gruppetto, posé au bout de la longue */ pi(x, la, v, du * .62); const h = thVois(A, x), e = A.s * .42; [h, x, x - 1, x].forEach((y, j) => pi(y, la + A.s * 3.1 + j * e, .5 + .05 * j, e * 1.3)); }
-    else if (l === 6 && k % 8 === 3) { /* l'octave bondit, avec sa petite note */ pi(x - 12, 0, .55, .3); pi(x, .1, v * 1.05, du); }
-    else pi(x, la, v, l >= 8 ? 3.4 : du * 1.05);
-    if (loc !== 'piano') muN(loc, B + x - (loc === 'cello' || loc === 'cor' ? 12 : 0), t + la, lv * g * (l === 1 ? .6 : 1), ls ? Math.min(2.8, du * .98) : 0, .22);
-    if (si === 1 && k > 7 && k < 15 && l > 1) { let y = x - 3; const C = A.K.map(z => ((z % 12) + 12) % 12); while (!C.includes(((y % 12) + 12) % 12)) y--; pi(y, la, v * .45, du); }
-    if (si === 2 && k > 7 && loc !== 'cello') muN('cello', B + x - 12, t + .03, .05 * g, Math.min(2.8, du), -.3);
-    if (si === 3) muN('celesta', B + x + (B + x < 76 ? 12 : 0), t + .04, .045 * g, 0, .35); }
-  /* les fioritures : une montée vers le bond, une pluie de perles à la fin des phrases */
-  if (k === 10 && s === 9) { let x = A.m === 'min' ? -4 : -3; const e = A.s * 3 / 8; for (let j = 0; j < 7; j++) { x = thVois(A, x); if (j) pi(x, .12 + j * e, .32 + .05 * j, e * 1.6); } }
-  if ((k === 7 || k === 15) && s === 3) { const N = A.K.length, e = A.s * .72; for (let j = 0; j < 7; j++) { const i = k === 7 ? 8 - j : j + 1; muN(si === 3 ? 'celesta' : 'piano', B + 12 + A.K[i % N] + 12 * Math.floor(i / N) - (B > 70 ? 12 : 0), t + j * e * (1 + j * .05), .075 * F[2] * (k === 7 ? 1 : .8), 1.4, .4 - j * .08); } }
-  if (cy === 1 && s === 0 && !ls) muN('cello', A.r + A.K[1] + (A.r < 47 ? 12 : 0), t, .05 * g, (A.dm ? 6 : 12) * A.s * .95, -.3); }
+function thMain(A, t, s, bar, F, b) { const K = A.K, L = A.dm ? 6 : 12, q = s % L, M = MU.bus, si = ECO.si, reste = (L - q) * A.s; let ba = A.r + (A.hi && bar % 16 === 1 ? -2 : A.ba); while (ba > 47) ba -= 12; while (ba < 34) ba += 12; const U = [ba]; for (let m = ba + 7; U.length < 9; m++) if (K.some(x => (((m - A.r - x) % 12) + 12) % 12 === 0)) U.push(m); const N = i => U[i], ref = bar % 16 > 7 ? 1.12 : .88;
+  if (q === 0) { const D = L * A.s, v = A.pad[0] * .62 * F[0]; for (const i of [2, 3, 4]) { const f = mtof(N(i)); tone('triangle', f * .9985, 0, t, D * 1.08, v, M, { a: D * .3, lp: Math.min(1000, A.pad[1]) }); tone('sine', f * 1.002, 0, t, D * 1.05, v * .7, M, { a: D * .35 }); } if (A.houle) hiss(t, D, .012, 'lowpass', 300, M, { a: D * .5, f1: 900 }); }
+  const g = F[1] * ref; if (!g) return; const p = (i, v, x = 0) => muN(A.mg, N(i), t + x + rnd(0, .012), (A.mg === 'piano' ? .105 : .1) * v * g, Math.min(3.2, reste * 1.02), -.28 + .05 * (i % 6)), basse = v => { muN(A.mg === 'kalimba' || A.mg === 'marimba' ? 'piano' : A.mg, ba, t, .15 * v * g, Math.min(3.4, reste * 1.05), -.1); tone('sine', mtof(ba), 0, t, Math.min(3, reste), A.gb * .5 * g, M, { a: .05 }); };
+  /* accords ouverts : la basse, la quinte, puis l'accord qui monte et redescend, toujours du même pas */
+  const st = A.st, w = L === 6 ? [0, 1, 2, 3, 4, 3] : [0, 1, 2, 3, 4, 3, 2, 3, 4, 3, 2, 1];
+  if (st === 'v') { if (q === 0) basse(1); else if (s === 6) p(1, .9); else if (s % 6 === 2 || s % 6 === 4) for (const i of [2, 3, 4]) p(i, .48); }
+  else if (st === 'c') { if (q === 0) { basse(.95); [1, 2, 3, 4].forEach((i, j) => p(i, .6, .07 + j * .075)); } else if (s === 6) [2, 3, 4].forEach((i, j) => p(i, .45, j * .06)); else if (s === 9) p(3, .4); }
+  else if (st === 'o') { const z = [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2]; if (q === 0) basse(1.25); p(z[(s * 2) % 12], .6); p(z[(s * 2 + 1) % 12], .5, A.s / 2); }
+  else if (st === 'b') { const z = [0, 0, 2, 3, 0, 2, 1, 0, 3, 4, 0, 2]; if (q === 0) basse(1); else if (z[s]) p(z[s], s === 6 ? .75 : .55); }
+  else if (q === 0) basse(1); else p(w[q], [.8, .56, .6, .6, .68, .52][q % 6]); }
+/* le chant : pur, tenu, jamais recouvert. cy 0, le piano raconte ; cy 1, l'instrument du lieu reprend, et le second refrain s'ouvre */
+function thChante(A, t, s, bar, F, T) { const k = bar % 16, cy = Math.floor(bar / 16) % 3, si = ECO.si, B = thBase(A), X = thMes(A, bar), refr = k > 7, loc = A.me[0], ls = !!MUI[loc].s, pi = (x, dt, v, d) => muN('piano', B + x, t + dt, .27 * v, d, .06);
+  if (!F[2]) { const z = bar % 48; if (z === 47 && s === 10 && F[0]) pi(-5, 0, .7, 2 * A.s); else if (z > 35 && z < 40) for (const [p, x, l] of THM[A.m][z - 28]) if (p === s) muN('boite', B + 12 + x, t, .05 * F[0], 0, .3); return; }
+  const g = F[2] * THD[k], vl = MUV[loc] || .1, fil = ls && loc !== 'choeur' ? loc : 'corde';
+  for (const [p, x, l] of X) { if (p !== s) continue; const du = l * A.s, haut = k === 7 && p > 7 || k === 11 && p > 7, v = g * (haut ? .92 : p === 0 ? 1.05 : .92) * rnd(.97, 1.03), la = .015, tenu = Math.min(2.9, du * 1.02);
+    pi(x, la, v * (cy === 1 && !refr ? .62 : 1), l >= 6 ? Math.min(3.3, du * 1.15) : du * 1.05);
+    if (cy === 1 && !refr) muN(loc, B + x - (loc === 'cello' || loc === 'cor' ? 12 : 0), t + la, vl * 1.1 * v, ls ? tenu : 0, .15);
+    if (refr || k === 7 && haut) { muN(fil, B + x, t, (MUV[fil] || .09) * .85 * v, tenu, .2); if (fil !== 'corde') muN('corde', B + x - 12, t, .055 * v, tenu, -.25); else if (!ls) muN(loc, B + x, t + la, vl * .6 * v, 0, .25); if (cy === 1) pi(x - 12, la + .01, v * .5, du); }
+    if (si === 1 && refr && l > 2) { let y = x - 3; while (!A.K.some(z => (((y - z) % 12) + 12) % 12 === 0)) y--; pi(y, la, v * .42, du); }
+    if (si === 2 && !refr) muN('cello', B + x - 12, t + .02, .06 * g, tenu, -.3);
+    if (si === 3) muN('celesta', B + x + (B + x < 76 ? 12 : 0), t + .03, .045 * g, 0, .35); }
+  /* quand le chant tient sa note, la main droite répond, tout bas, en montant */
+  if ((k === 3 || k === 11 || k === 15) && s >= 4 && s <= 7 + (k === 15 ? 2 : 0)) { const i = s - 3 + (k === 15 ? 1 : 0), n = A.K.length; muN(si === 0 ? 'harpe' : si === 3 ? 'celesta' : 'piano', B + A.K[i % n] + 12 * Math.floor(i / n), t, .07 * F[2], 1.6, .35); }
+  /* au second refrain, une voix de violoncelle descend sous le chant */
+  if (cy === 1 && refr && s % (A.dm ? 6 : 12) === 0) muN('cello', A.r + A.K[1] + (A.r < 45 ? 12 : 0), t, .055 * F[2], Math.min(3, (A.dm ? 6 : 12) * A.s * .97), -.3); }
+const MUV = { corde: .095, flute: .09, ocarina: .095, bois: .095, ney: .1, cor: .1, cello: .11, choeur: .08, vibra: .15, kalimba: .17, celesta: .13, harpe: .15, guitare: .15, oud: .16, verre: .1, boite: .09, marimba: .16 };
 /* --- les événements citent l'air --- */
-const thR = (L, u) => L.map((d, j) => [d, [5, 1, 3, 3][j % 4] * u]);
+const thR = u => [[2, 6], [1, 4], [0, 2], [1, 6], [-3, 8]].map(([d, w]) => [d, w * u]), thG = u => [[2, 2], [4, 2], [7, 8], [6, 2], [5, 2], [4, 8]].map(([d, w]) => [d, w * u]);
 const THE = [
-  ['naissance', /^(lamb|kit|alevin|arbrene|sprout|joint|mere|ponte|recifponte|refleurit|grandprintemps)$/, ['boite', thR([2, 3, 2, 0, 4], .15), .1, 12], 'cello'],
-  ['adieu', /^(adieu|necro|treefall|scav|rupture)$/, ['cello', thR([2, 3, 2, 0, 1, 2, 1, -1, 0], .24), .11, 0], 'choeur', 1],
-  ['chasse', /hunt|chase|charge|swoop|gulp|foxmouse|requin$|requinfuit|curee|eaglecatch/, ['cor', thR([2, 3, 2, 0, 1, 2, 1, -1, 0], .075), .085, 0], 'pas', 1],
-  ['fete', /danse|parade|duet|^duo$|lambplay|carrousel|saut|rosace|spirale|pagure/, ['flute', thR([2, 3, 2, 0, 4, 5, 4, 2, 7], .08), .08, 12], 'harpe'],
-  ['merveille', /^(aurora|voielactee|couleurs|ffsync|blanchi|choeuraube|puits2)$/, ['choeur', thR([2, 3, 2, 0, 4], .3), .085, 0], 'celesta'],
-  ['voyage', /^(envol|flux|trail|newherd|whale|essaim|remontee|semeur)$/, ['cor', thR([2, 3, 2, 0, 4, 5, 4, 2, 7], .13), .085, 0], 'cello']];
+  ['naissance', /^(lamb|kit|alevin|arbrene|sprout|joint|mere|ponte|recifponte|refleurit|grandprintemps)$/, ['boite', thR(.11), .1, 12], 'cello'],
+  ['adieu', /^(adieu|necro|treefall|scav|rupture)$/, ['cello', thR(.2), .11, 0], 'choeur', 1],
+  ['chasse', /hunt|chase|charge|swoop|gulp|foxmouse|requin$|requinfuit|curee|eaglecatch/, ['cor', thG(.085), .085, 0], 'pas', 1],
+  ['fete', /danse|parade|duet|^duo$|lambplay|carrousel|saut|rosace|spirale|pagure/, ['flute', thG(.1), .08, 12], 'harpe'],
+  ['merveille', /^(aurora|voielactee|couleurs|ffsync|blanchi|choeuraube|puits2)$/, ['choeur', thG(.27), .085, 0], 'celesta'],
+  ['voyage', /^(envol|flux|trail|newherd|whale|essaim|remontee|semeur)$/, ['cor', thG(.17), .085, 0], 'cello']];
 const THX = { t: 0, n: {} };
 function thEvt(k) { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused || LOAD.on || GU.on) return 0; const E = THE.find(e => e[1].test(k)), t0 = AU.ctx.currentTime; if (!E || t0 < THX.t) return 0; const A = thA(), de = E[4] && A.m === 'maj' ? -2 : 0, [i, L, v, h] = E[2], su = !!MUI[i].s, t = Math.max(AU.czNext, t0) + .05, B = thBase(A) - 12 + h, Q = d => B - A.r + muD(A, d + de); let x = 0;
-  L.forEach(([d, w], j) => { muN(i, Q(d), t + x, v * (w < .3 && j % 4 === 1 ? .75 : 1), su ? Math.min(2.9, w * (j === L.length - 1 ? 1.8 : .97)) : 0, -.2 + .4 * j / L.length); x += w; }); const D = x, bas = Q(0) - h;
+  L.forEach(([d, w], j) => { muN(i, Q(d), t + x, v * 1, su ? Math.min(2.9, w * (j === L.length - 1 ? 1.8 : .97)) : 0, -.2 + .4 * j / L.length); x += w; }); const D = x, bas = Q(0) - h;
   if (E[3] === 'pas') for (let j = 0; j * .15 < D; j++) muN('cello', bas - (j % 4 === 2 ? 2 : 0), t + j * .15, .05 * (j % 4 ? .6 : 1), .06, -.3); else if (E[3] === 'harpe') [0, 2, 4, 7, 9, 11, 14].forEach((d, j) => muN('harpe', bas + muD(A, d) - A.r, t + j * D / 8, .09, 0, .3)); else if (E[3] === 'celesta') [14, 11, 9, 7, 11, 14].forEach((d, j) => muN('celesta', bas + muD(A, d) - A.r, t + .3 + j * D / 7, .045, 0, -.5 + j * .2)); else { muN(E[3], bas, t, .06, Math.min(3, D), -.2); muN(E[3], Q(4) - h, t + .05, .04, Math.min(3, D), .2); }
   THX.t = t0 + 38; THX.n[E[0]] = (THX.n[E[0]] || 0) + 1; MU.tais = t + D + .4; return E[0]; }
 /* chaque bête garde son timbre et son rythme, sur une cellule de l'air */
-const THQ = { 3: [[2, 3, 2], [4, 5, 4]], 4: [[2, 3, 2, 0], [1, 2, 1, -1], [4, 5, 4, 2], [5, 4, 3, 1]], 5: [[2, 3, 2, 0, 4], [4, 5, 4, 2, 0], [2, 3, 2, 0, 7]], 6: [[2, 3, 2, 0, -1, 0], [2, 3, 2, 0, 4, 7]] };
+const THQ = { 3: [[2, 4, 7]], 4: [[2, 4, 7, 4], [2, 1, 0, -3], [7, 6, 5, 4]], 5: [[2, 4, 7, 6, 5], [2, 1, 0, 1, -3]], 6: [[2, 4, 7, 6, 5, 4]] };
 function thCellule(k, P) { const L = THQ[P[1].length]; if (!L) return P[1]; let h = 0; for (const x of P[0] + P[2]) h = (h * 31 + x.charCodeAt(0)) >>> 0; return L[h % L.length]; }
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
