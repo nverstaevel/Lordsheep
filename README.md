@@ -69,6 +69,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le feu et la repousse (v102).** Un été sur trois ou quatre, un orage sec allume la lande aux pins. Les animaux s'écartent, les milans suivent la fumée, la pluie arrive. Ensuite tout recommence : la chaleur a ouvert les pommes de pin, le pic à dos noir s'installe dans les troncs, les morilles puis les épilobes sortent de la cendre, et de tout petits pins reprennent la place en deux ans.
 
+**Le bord de mer (v103).** La mer monte et descend partout, deux fois par saison. Sur un rivage, elle remplit puis découvre des bassins de rochers : anémones qui s'ouvrent, étoiles de mer, et des bernard-l'ermite qui font la queue pour déménager tous ensemble. Les huîtriers vivent à l'heure de la marée, le gravelot fait semblant d'être blessé pour protéger son nid dans la dune, et les macareux rentrent à la falaise le bec plein, sous l'œil du goéland.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
