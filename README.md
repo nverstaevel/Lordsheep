@@ -67,6 +67,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La nature habitée (v101).** Les lieux de la v100 trouvent leurs habitants : les abeilles se partagent la lavande, une fleur chacune ; les merles volent les cerises et leurs noyaux donnent de nouveaux cerisiers ; des manchots et un phoque voyagent sur les icebergs ; la rémiz tisse son nid suspendu au saule ; les souris des moissons grimpent aux épis sous la crécerelle ; les belles-dames naissent du désert en fleurs et traversent la planète jusqu'à la lavande.
 
+**Le feu et la repousse (v102).** Un été sur trois ou quatre, un orage sec allume la lande aux pins. Les animaux s'écartent, les milans suivent la fumée, la pluie arrive. Ensuite tout recommence : la chaleur a ouvert les pommes de pin, le pic à dos noir s'installe dans les troncs, les morilles puis les épilobes sortent de la cendre, et de tout petits pins reprennent la place en deux ans.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
