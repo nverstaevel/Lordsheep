@@ -57,6 +57,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La toundra.** Au pôle opposé aux manchots. Les bœufs musqués font cercle autour des petits quand les loups blancs tournent, et se serrent dans le blizzard. Le renard polaire écoute sous la neige et plonge ; le harfang guette de sa butte ; les lemmings courent d'un trou à l'autre ; les rennes voyagent en file et creusent la neige ; les sternes vont d'un pôle à l'autre. Au printemps, la neige fond en taches et les pavots suivent le soleil.
 
+**Les grands fonds.** Tout en bas, chacun fabrique sa lumière : poissons-lanternes qui montent la nuit, baudroie à la lampe, cténophores, siphonophore. Le cachalot souffle, dort debout et descend chercher le calmar géant. La nuit où le corail pond, un requin-baleine vient se nourrir. Une vieille baleine tombe et nourrit le fond : un festin, puis des os, puis un jardin.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
