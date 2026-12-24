@@ -107,6 +107,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les pattes au sol (v120).** Le lapin pousse, vole et retombe au lieu de glisser ; pingouins, gravelots et kangourous posent leurs pas. Les oiseaux se jettent dans le vide, planent, freinent avant de se poser, puis replient les ailes. Les arbrisseaux des lisières sont redessinés : un vrai houppier, un tronc fin, et le vent les berce sans les coucher. Tous les textes restent dans l'écran, sous la barre du haut, et se lisent sur fond clair (`txGarde`).
 
+**Une vie entière (v121).** Chaque bête nommée retient où elle a passé ses saisons. Sa page propose « Le film de sa vie » : la caméra retourne sur ses lieux, dans l'ordre, le long d'un fil de lumière. « Suivre un petit » (menu) choisit un nouveau-né et garde un œil sur lui jusqu'au bout. Là où quelqu'un s'est endormi, des fleurs blanches poussent au printemps.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
