@@ -5806,7 +5806,7 @@ const _zM = new THREE.Matrix4(), _zR = new THREE.Matrix4(), _zW = new THREE.Matr
 let czIm = 0, czImDt = 0; const TOUR = 7, _tr = new V3();
 function czTour(p, h) {
   if (mode !== 'cozy') return h; let s = h._s; if (!s) { s = h._s = { v: h.clone(), f: czIm }; return h; } if (s.f === czIm) return s.v;
-  const k = czIm - s.f; s.f = czIm; if (k > 8) return s.v.copy(h); const c = clamp(s.v.dot(h), -1, 1), m = TOUR * czImDt * k; if (c > Math.cos(Math.min(m, Math.PI))) return s.v.copy(h);
+  const k = czIm - s.f; s.f = czIm; if (k > 8) return s.v.copy(h); const c = clamp(s.v.dot(h), -1, 1), m = (h.tv || TOUR) * czImDt * k; if (c > Math.cos(Math.min(m, Math.PI))) return s.v.copy(h);
   _tr.copy(h).addScaledVector(s.v, -c); if (_tr.lengthSq() < 1e-6) _tr.crossVectors(p, s.v); return s.v.multiplyScalar(Math.cos(m)).addScaledVector(_tr.normalize(), Math.sin(m)).normalize();
 }
 let _tilt = 0;
@@ -6755,7 +6755,7 @@ function rgSet(m, i, ph, amp, hd, tail, yaw = 0, fold = 0, gal = 0, tp = 0) { co
 /* la foulée : phase et ampleur tirées du déplacement réel ; q = { h: tête, y: regard, f: pattes repliées, g: galop, t: queue, tp: queue levée } ; leg = longueur de patte à l'écran */
 const _tq = new V3(); var _roul = 0; const GESTE = { et: 0, eb: 0 };
 function rgStep(e, rdt, leg, q, tau = 6) {
-  const r = e.rg || (e.rg = { ph: rnd(0, 6), a: 0, h: 0, y: 0, f: 0, g: 0, tp: 0, q: e.vp.clone() }); let d = r.q.distanceTo(e.vp) * R; r.q.copy(e.vp); if (d > .4) d = 0; const sp = rdt > 0 ? d / rdt : 0; if (r.rn) q = rnQ(r.rn, q, e);
+  const r = e.rg || (e.rg = { ph: rnd(0, 6), a: 0, h: 0, y: 0, f: 0, g: 0, tp: 0, q: e.vp.clone() }); let d = r.q.distanceTo(e.vp) * R; r.q.copy(e.vp); if (d > .4) d = 0; const sp = rdt > 0 ? d / rdt : 0; r.sp0 = sp; if (r.rn) q = rnQ(r.rn, q, e);
   const want = sp < .006 ? 0 : clamp(.2 + sp / leg * .16, .22, .8); r.a += (want - r.a) * Math.min(1, rdt * 7); r.ph = (r.ph + d * TAU / (4 * leg * Math.sin(Math.max(.2, r.a)))) % (TAU * 8);
   const k = Math.min(1, rdt * tau); r.h += ((q.h || 0) - r.h) * k; r.y += (rgRegard(e, r, q) - r.y) * k; r.f += ((q.f || 0) - r.f) * Math.min(1, rdt * 2.2); if (q.as || r.as) { r.as = (r.as || 0) + ((q.as || 0) - (r.as || 0)) * Math.min(1, rdt * (q.g || !q.as && q.h > 1 ? 16 : 3.2)); if (r.as < .004) r.as = 0; } r.g += ((q.g || 0) - r.g) * k; r.tp += ((q.tp || 0) - r.tp) * k;
   if (MT.on) { let g = 0; if (H(e.vp) > LAND) { const h0 = H(_tq.copy(e.vp).addScaledVector(e.head, -.016).normalize()), h1 = H(_tq.copy(e.vp).addScaledVector(e.head, .016).normalize()); g = clamp(-Math.atan((h1 - h0) / .032), -.6, .6); } r.sl = (r.sl || 0) + (g - (r.sl || 0)) * Math.min(1, rdt * 6); _tilt = Math.abs(r.sl) > .01 ? r.sl : 0;
@@ -6764,6 +6764,7 @@ function rgStep(e, rdt, leg, q, tau = 6) {
       if ((r.wk = (r.wk || 0) - rdt) <= 0) { r.wk = .5; const eau = H(e.vp) < LAND || z3Rain(e.vp) && ECO.si < 3; r.we = clamp((r.we || 0) + (eau ? .12 : -.012), 0, 1); r.sec = eau ? 0 : (r.sec || 0) + .5; if (ai && r.we > .5 && r.sec > 1 && r.a < .12 && r.f < .3) { r.eb = 1.3; r.we = 0; GESTE.eb++; } }
       if (r.et > 0) { r.et -= rdt; if (r.a > .3) r.et = 0; _tilt += .34 * Math.sin(Math.PI * clamp(r.et / 1.9, 0, 1)); r.h -= .5 * rdt; }
       if (r.eb > 0) { r.eb -= rdt; const k = Math.sin(Math.PI * clamp(r.eb / 1.3, 0, 1)); _roul = .24 * k * Math.sin(r.eb * 42); r.y = .5 * k * Math.sin(r.eb * 42 + 1); if (e.vp.dot(CZ.vc) > .9 && Math.random() < rdt * 26) burst(0, e.vp, ['#dff4ff', '#a9d8f5'], 1, 1.1, 1.3, .5, .025, 3); } } }
+  if (!paused) gsCorps(e, r, rdt, leg, q);
   if (r.rn) rnVif(r.rn, r, rdt);
   return r;
 }
@@ -10858,7 +10859,7 @@ const epDit = (k, p) => { EP.st[k] = (EP.st[k] || 0) + 1; czEvent(k, p); z2See(k
 const epPrin = () => ECO.si === 0 && ECO.f > .06, epEl = p => p.dot(sunDir);
 const epCap = (m, d, k) => { m.h.lerp(d, Math.min(1, k)).addScaledVector(m.p, -m.p.dot(m.h)); if (m.h.lengthSq() < 1e-8) m.h.copy(randTangent(m.p)); m.h.normalize(); };
 const epFace = (m, q, k) => { _ed.copy(q).sub(m.p).addScaledVector(m.p, -m.p.dot(_ed.copy(q).sub(m.p))); if (_ed.lengthSq() > 1e-10) epCap(m, _ed.normalize(), k); };
-function epVers(m, q, v, dt, tour = 3) { const d = angB(m.p, q); m.moving = 0; if (d < .0012) return true; epFace(m, q, dt * tour); _ed.copy(q).sub(m.p).normalize(); m.p.addScaledVector(_ed, Math.min(d, v * dt)).normalize(); m.moving = 1; return d < .003; }
+function epVers(m, q, v, dt, tour = 3) { const d = angB(m.p, q); m.moving = 0; if (d < .0012) return true; epFace(m, q, dt * tour); _ed.copy(q).sub(m.p).normalize(); v = gsPas(m, _ed, d, v, dt); m.p.addScaledVector(_ed, Math.min(d, v * dt)).normalize(); m.moving = 1; return d < .003; }
 
 /* ---------- les grèbes huppés : se saluer, plonger, revenir une herbe au bec, danser debout ---------- */
 const GRB = '#6b4a36', GRW = '#f7f4ee', gbC = z3IM(merge([[sph(.062, 10, 8), GRB, M(0, .022, -.01, .82, .6, 1.5)], [sph(.05, 9, 7), GRW, M(0, .016, .04, .84, .74, 1.2)], [sph(.03, 7, 5), '#d9b9a0', M(.026, .014, -.02, .7, .6, 1.8)], [sph(.03, 7, 5), '#d9b9a0', M(-.026, .014, -.02, .7, .6, 1.8)], [sph(.02, 6, 5), GRW, M(0, .034, -.092, .9, .9, .8)], [box(.026, .006, .03), '#5a6a4a', M(.018, -.012, -.1)], [box(.026, .006, .03), '#5a6a4a', M(-.018, -.012, -.1)]]), 2, .008);
@@ -11382,7 +11383,7 @@ function knReset() { Object.assign(KN, { on: 0, st: {}, c: null, A: [], G: null,
 /* le chemin direct est-il sec ? */
 function knLigne(a, b) { for (let i = 1; i < 14; i++) if (!knOk(_k3.copy(a).lerp(b, i / 14).normalize())) return false; return true; }
 /* avancer sans entrer dans l'eau ; vrai quand on y est */
-function knVa(m, q, v, dt, tour = 3, ok = knOk) { const d = angB(m.p, q); m.moving = 0; if (m.kq !== q) { m.kq = q; m.kd = d; m.kt = 0; } if ((m.kt += dt) > 2.5) { if (m.kd - d < v * .6 && d < .05) m.bl = 9; else if (m.kd - d < v * .4) m.bl = (m.bl || 0) + 1.5; m.kd = d; m.kt = 0; } if (d < .0015) return true; epFace(m, q, dt * tour); _k3.copy(q).sub(m.p).normalize(); _k3.multiplyScalar(Math.min(d, v * dt)).add(m.p).normalize(); if (!ok(_k3)) { m.bl = (m.bl || 0) + dt; return false; } m.bl = Math.max(0, (m.bl || 0) - dt * .5); m.p.copy(_k3); m.moving = 1; return d < .003; }
+function knVa(m, q, v, dt, tour = 3, ok = knOk) { const d = angB(m.p, q); m.moving = 0; if (m.kq !== q) { m.kq = q; m.kd = d; m.kt = 0; } if ((m.kt += dt) > 2.5) { if (m.kd - d < v * .6 && d < .05) m.bl = 9; else if (m.kd - d < v * .4) m.bl = (m.bl || 0) + 1.5; m.kd = d; m.kt = 0; } if (d < .0015) return true; epFace(m, q, dt * tour); _k3.copy(q).sub(m.p).normalize(); v = gsPas(m, _k3, d, v, dt); _k3.multiplyScalar(Math.min(d, v * dt)).add(m.p).normalize(); if (!ok(_k3)) { m.bl = (m.bl || 0) + dt; return false; } m.bl = Math.max(0, (m.bl || 0) - dt * .5); m.p.copy(_k3); m.moving = 1; return d < .003; }
 
 /* ---------- les girafes ---------- */
 function knPlaces(G) { const n = G.M.length, a0 = rnd(0, TAU); G.M.forEach((m, i) => { let q = null; for (let k = 0; k < 14 && !q; k++) { const p = offsetDir(G.A.p, m.petit ? .05 : .06 * G.A.s + .002 * k, a0 + i * TAU / n + k * .35, new V3()); if (knOk(p) && !CACTI.some(c => angB(c.p, p) < .012)) q = p; } m.tg = q || m.p.clone(); m.la = 0; }); }
@@ -13048,6 +13049,28 @@ function lkHtml() { const E = lkE(); if (!E) return ''; const h = E.h.slice(-24)
   return `<h4 class="bkh">Les liens</h4><p>C’est ${mot}. ${suite}</p>` + (h.length < 2 ? '<p class="czsmall">Les courbes se dessineront ici, une année après l’autre.</p>' : ligne('Le temps', 'c', '#2f7fc0', '') + ligne('Les cerfs', 'D', '#a0622d', 'cerfs') + ligne('Les loups', 'W', '#5b6472', 'loups') + ligne('Les jeunes arbres', 'J', '#3a8a3f', 'jeunes arbres') + ligne('Les lapins', 'L', '#b0567f', 'lapins')); }
 function lkLook(L) { if (!LKD.on) return; const E = lkE(); if (!E) return; for (const e of CZ.walkers) if (e.broute) { if (e.broute.dead || e.st === 'rest' || angB(e.p, e.broute.p) > .45) e.broute = null; else L.push({ k: 'deer', p: e.p, o: e, t: 'Un cerf a trouvé un jeune arbre. Ce sera vite fait' }); } if (lkPousses()) for (const t of trees) if (t.sap && !t.dead && t.p.dot(CZ.vc) > .9) L.push({ k: 'arbrisseau', p: t.p, o: t, t: lkPeur(t.p) ? 'Un jeune arbre pousse en paix : les cerfs n’osent pas venir si près des loups' : 'Un jeune arbre. S’il échappe aux cerfs, il sera grand' }); }
 RG.push({ k: 'LKD', reset: lkReset, sim: lkSim, frame() {}, look: lkLook, touch() { return false; }, poi() {} });
+/* ================= v116 : les gestes =================
+   Le corps a un poids. Il s'élance et se retient, il penche dans le virage, la tête part avant lui, et l'on piétine pour se retourner. Un éléphant ne pivote pas comme un lapin. */
+var GSG = { on: 1, t: 0 };
+const _gsA = new V3(), _gsB = new V3();
+/* un pas vers un but : on se tourne d'abord, on prend de l'élan, on ralentit en arrivant */
+function gsPas(m, dir, d, v, dt) { if (!GSG.on || !m.h) return v; if (GSG.t - (m.gsT ?? -9) > .3) m.gsA = .15; m.gsT = GSG.t; m.gsA = Math.min(1, m.gsA + dt * 2.6); const c = m.h.dot(dir); return v * m.gsA * (c < .2 ? .16 : .16 + .84 * Math.min(1, (c - .2) / .6)) * clamp(.35 + d / (v * .8), 0, 1); }
+/* par-dessus la foulée : élan, virage, regard, piétinement, et le poids qui passe d'une patte à l'autre */
+function gsCorps(e, r, rdt, leg, q) { if (!GSG.on || !(rdt > 0) || rdt > .2) return; const now = GSG.t, h = e.head && e.head._s ? e.head._s.v : e.vh || e.head || e.h; if (e.head && !e.head.tv) e.head.tv = clamp(1.5 / Math.sqrt(Math.max(.02, leg)), 2, 8);
+  const v = r.sp0 / Math.max(.05, leg), s1 = r.v1 = (r.v1 ?? v) + (v - (r.v1 ?? v)) * Math.min(1, rdt * 7), s2 = r.v2 = (r.v2 ?? v) + (v - (r.v2 ?? v)) * Math.min(1, rdt * 2.2);
+  if (!(r.eb > 0)) _roul = 0; let w = 0; if (h) { if (!r.hv) r.hv = h.clone(); _gsA.crossVectors(r.hv, h); w = clamp(Math.asin(clamp(_gsA.dot(e.vp), -1, 1)) / rdt, -5, 5); r.hv.copy(h); } r.w = (r.w || 0) + (w - (r.w || 0)) * Math.min(1, rdt * 8);
+  const deb = 1 - Math.min(1, r.f * 1.6), pf = r.f - (r.pf ?? r.f); r.pf = r.f; r.vf = (r.vf || 0) + (pf / rdt - (r.vf || 0)) * Math.min(1, rdt * 6);
+  /* l'élan se lit dans l'assiette : on se cabre à peine en partant, on pique du nez en s'arrêtant */
+  _tilt += clamp((s2 - s1) * .085, -.11, .13) * deb;
+  /* se coucher : l'avant d'abord ; se lever : l'arrière d'abord */
+  _tilt += clamp(Math.abs(r.vf) * .3, 0, .22) * (q.as ? 0 : 1);
+  /* dans le virage on penche, et la tête regarde déjà où l'on va */
+  _roul += clamp(-r.w * Math.min(1.4, s1) * .055, -.16, .16) * deb; r.y = clamp(r.y + clamp(r.w * .5, -.7, .7) * rdt * 7, -1.4, 1.4);
+  /* tourner sur place, c'est faire des petits pas */
+  const pv = Math.min(1, Math.abs(r.w) * .5) * deb; if (pv > .06 && r.a < .34) { r.a += (.34 * pv - r.a) * Math.min(1, rdt * 9) * (r.a < .34 * pv ? 1 : 0); r.ph += Math.abs(r.w) * rdt * 2.4; }
+  /* debout, immobile : le poids change de côté, sans hâte */
+  if (r.a < .06 && r.f < .1 && !r.et && !(r.eb > 0)) { const x = now * .23 + (r.ps ?? (r.ps = Math.random() * 9)), n = Math.floor(x), k = x - n, a = Math.sin(n * 12.9) * .022, b = Math.sin((n + 1) * 12.9) * .022, m = clamp((k - .75) * 4, 0, 1); _roul += a + (b - a) * m * m * (3 - 2 * m); } }
+RG.push({ k: 'GSG', reset() {}, sim(dt) { GSG.t += dt; /* qui n'avance pas ne marche pas */ for (const L of [Z2.hogs, BW.H, KN.G ? KN.G.M : null, Z2.flock]) if (L) for (const o of L) { if (!o.gsP) { o.gsP = o.p.clone(); o.gsI = 0; } if (o.gsP.distanceToSquared(o.p) > 1e-11) { o.gsP.copy(o.p); o.gsI = 0; } else if ((o.gsI += dt) > .3 && o.moving) o.moving = 0; } }, frame() {}, touch() { return false; }, poi() {} });
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */
