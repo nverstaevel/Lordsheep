@@ -97,6 +97,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les gestes (v116).** Le corps a un poids : il s'élance, se retient, penche dans les virages. La tête part avant lui, on piétine pour se retourner, et un éléphant ne pivote plus comme un lapin. On se couche par l'avant, on se tourne avant de marcher, on ralentit en arrivant.
 
+**Le temps long (v117).** La planète vieillit pour de bon. La lisière avance ou recule d'une année à l'autre, les boucles des rivières se déplacent en plaine, et trois vieux arbres portent un nom et un âge. Le journal garde un album : le même endroit, photographié une fois par an à la même saison. On peut y ajouter ses propres endroits (« Une photo d'ici, chaque année »).
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
