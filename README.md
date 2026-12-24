@@ -79,6 +79,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les lisières (v107).** Les milieux ne sont plus des disques : chaque endroit de la planète a un dosage (un peu de forêt, beaucoup de prairie, un soupçon de désert), qui décide de la couleur du sol, de l'herbe et des buissons. Entre deux mondes, on traverse de hautes herbes, des buissons, de jeunes arbres partis en éclaireurs. Les fauvettes mangent d'un côté et sèment de l'autre : elles déplacent les frontières. Les troupeaux marchent plus au large, et les éléphants partent du bord du désert.
 
+**Les chemins des bêtes (v108).** Les points d'eau sont reliés par des pistes que les pas entretiennent. Un troupeau de zèbres et de gnous les parcourt toute l'année, en file, les petits derrière leur mère ; les cerfs et les dromadaires quittent leur coin pour aller boire, puis rentrent. On se croise en route et on s'arrête pour regarder. Autour de l'eau, plusieurs espèces boivent côte à côte.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
