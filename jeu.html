@@ -1211,9 +1211,10 @@ function refresh() {
 refresh();
 const waterGeo = new THREE.SphereGeometry(R, 200, 130);
 waterGeo.setAttribute('aSh', new THREE.BufferAttribute(new Float32Array(waterGeo.attributes.position.count * 2).fill(-1), 2));
+waterGeo.setAttribute('aPe', new THREE.BufferAttribute(new Float32Array(waterGeo.attributes.position.count).fill(.05), 1));
 /* la houle : trois trains de vagues sur la sphère, l'écume qui roule vers les côtes et les moutons du large quand le vent forcit */
 const WV = { s: { value: 0 }, r: { value: [new THREE.Vector4(0, 1, 0, 0), new THREE.Vector4(0, 1, 0, 0), new THREE.Vector4(0, 1, 0, 0)] }, t: { value: 0 }, a: { value: .008 }, c: { value: .1 }, f: { value: 0 } };
-const MEU = { value: 0 }, WVGL = `uniform float uMe, uWt, uWa, uWc, uWf; attribute vec2 aSh; varying vec2 vSh; varying float vWh;
+const MEU = { value: 0 }, WVGL = `uniform float uMe, uWt, uWa, uWc, uWf; attribute vec2 aSh; attribute float aPe; varying float vPe; varying vec2 vSh; varying float vWh;
 float wvH(vec3 d) { return sin(dot(d, vec3(23., 7., -11.)) + uWt * 1.1) * .5 + sin(dot(d, vec3(-9., 19., 15.)) - uWt * 1.5) * .33 + sin(dot(d, vec3(41., -29., 13.)) + uWt * 2.3) * .17 + sin(dot(d, vec3(-57., 31., 44.)) - uWt * 3.1) * .1; }
 vec3 wvG(vec3 d) { return cos(dot(d, vec3(23., 7., -11.)) + uWt * 1.1) * .5 * vec3(23., 7., -11.) + cos(dot(d, vec3(-9., 19., 15.)) - uWt * 1.5) * .33 * vec3(-9., 19., 15.) + cos(dot(d, vec3(41., -29., 13.)) + uWt * 2.3) * .17 * vec3(41., -29., 13.); }`;
 const wvAmp = 'uWa * aSh.y * (1.0 + 0.8 * smoothstep(-0.05, -0.005, aSh.x))';
@@ -1221,16 +1222,20 @@ function wavePatch(sh, hull) {
   Object.assign(sh.uniforms, { uMe: MEU, uWt: WV.t, uWa: WV.a, uWc: WV.c, uWf: WV.f, uRf: WV.r });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + WVGL)
     .replace('#include <begin_vertex>', `#include <begin_vertex>
-    vec3 wd = normalize(position); float wh = wvH(wd); vWh = wh; vSh = aSh; transformed += wd * uMe * ${R.toFixed(1)}; transformed += wd * wh * ${wvAmp};`);
+    vec3 wd = normalize(position); float wh = wvH(wd); vWh = wh; vSh = aSh; vPe = aPe; transformed += wd * uMe * ${R.toFixed(1)}; transformed += wd * wh * ${wvAmp};`);
   if (!hull) { sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     { vec3 wd0 = normalize(position); vec3 g = wvG(wd0); g -= wd0 * dot(g, wd0); objectNormal = normalize(wd0 - g * ${wvAmp} * 2.2); }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMe, uWt, uWc, uWf; uniform vec4 uRf[3]; varying vec2 vSh; varying float vWh;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPe; uniform float uMe, uWt, uWc, uWf; uniform vec4 uRf[3]; varying vec2 vSh; varying float vWh;')
     .replace('#include <color_fragment>', `#include <color_fragment>
     { float s = vSh.x - uMe; vec3 q = vWP * 0.9; float nz = sin(q.x * 3.1 + q.z * 2.3 + uWt * .3) * sin(q.y * 2.7 - q.x * 1.7 - uWt * .2);
       float shal = smoothstep(-0.07, 0.0, s) * uWf;
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.38, 0.86, 0.88), shal * 0.55);
-      float band = smoothstep(0.62, 0.97, sin(s * 320.0 - uWt * 1.9 + nz * 2.2)) * smoothstep(-0.04, -0.012, s);
-      float edge = max(smoothstep(-0.0042, -0.0012, s), .3 * smoothstep(-0.009, -0.002, s)) * (0.75 + 0.25 * sin(uWt * 2.0 + nz * 4.0));
+      /* la pente du fond : elle change une profondeur en vraie distance au bord, et l'écume garde sa largeur sur les plages plates */
+      float pt = clamp(vPe, .002, .2), di = -s / pt;
+      float bl = mix(.985, .62, smoothstep(.004, .022, pt));
+      float band = smoothstep(bl, mix(1.0, .97, smoothstep(.004, .022, pt)), sin(s * 320.0 - uWt * 1.9 + nz * 2.2)) * smoothstep(-0.04, -0.012, s) * mix(.45, 1.0, smoothstep(.004, .022, pt));
+      vec3 lq = vWP * 15.0; float la = abs(sin(lq.x + sin(lq.y * 1.3 + uWt * .5) * 1.3) + sin(lq.z * 1.1 - lq.y + sin(lq.x * .9 - uWt * .4) * 1.2)) * .5, lg = .10 + .035 * sin(uWt * 1.1 + nz * 5.0);
+      float edge = max((1.0 - smoothstep(lg * .55, lg, abs(di))) * mix(.55 * (1.0 - smoothstep(.1, .5, la)), 1.0, smoothstep(.002, .0065, pt)), .5 * (1.0 - smoothstep(.0, .22, la)) * (1.0 - smoothstep(lg, .55, abs(di))) * smoothstep(-.012, -.001, s)) * (0.75 + 0.25 * sin(uWt * 2.0 + nz * 4.0));
       float crest = smoothstep(0.45, 0.95, vWh + nz * 0.25) * uWc * (1.0 - shal);
       float foam = max(max(band * 0.85, edge) * uWf, crest);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.99, 1.0), foam);
@@ -7979,7 +7984,7 @@ function fl3Seek(b, rdt) { const f = b.go; if (!f || f.b < .5 || (b.goT = (b.goT
   _v5.copy(f.p).sub(b.p).addScaledVector(b.p, -b.p.dot(_v5)); if (_v5.lengthSq() > 1e-12) b.h.lerp(_v5.normalize(), Math.min(1, rdt * 3)).addScaledVector(b.p, -b.p.dot(b.h)).normalize(); czMove(b, .024, rdt);
   if (b.p.dot(f.p) > Math.cos(.004)) { b.p.copy(f.p); b.fl = f; b.go = null; b.goT = 0; b.land = rnd(4, 9); z2See('nectar', b.p); } }
 /* --- les vagues : un nuancier de la côte, cuit une fois --- */
-function wvBake() { const P = waterGeo.attributes.position, A = waterGeo.attributes.aSh, q = new V3(); for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).normalize(); A.array[i * 2] = H(q); A.array[i * 2 + 1] = polar(q) ? .15 : 1; } A.needsUpdate = true; WV.f.value = 1; }
+function wvBake() { const _wvU = new V3(), _wvW = new V3(), _wvQ = new V3(), E = waterGeo.attributes.aPe, P = waterGeo.attributes.position, A = waterGeo.attributes.aSh, q = new V3(); for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).normalize(); const h0 = A.array[i * 2] = H(q); if (Math.abs(h0) < .03) { const u = _wvU.set(q.z, 0, -q.x); if (u.lengthSq() < 1e-6) u.set(1, 0, 0); u.normalize(); _wvW.crossVectors(q, u); const g = (a, d) => H(_wvQ.copy(q).addScaledVector(a, d).normalize()), z = .028; E.array[i] = Math.hypot(g(u, z) - g(u, -z), g(_wvW, z) - g(_wvW, -z)) / (2 * z * R); } else E.array[i] = .05; A.array[i * 2 + 1] = polar(q) ? .15 : 1; } A.needsUpdate = E.needsUpdate = true; WV.f.value = 1; }
 function wvTick(rdt) { const cz = isCozy(); WV.t.value = anim;
   const a = cz ? .009 + Math.min(1.6, WX.s) * .007 + (WX.ev && WX.ev.k === 'orage' ? .004 : 0) : .008; WV.a.value += (a - WV.a.value) * Math.min(1, rdt);
   WV.c.value += ((cz ? clamp((WX.s - .75) * .7, .08, .7) : .1) - WV.c.value) * Math.min(1, rdt); if (!cz) WV.f.value = 0;
