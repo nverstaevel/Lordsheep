@@ -117,6 +117,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le grand ménage (v125).** Revue des 727 modèles un par un. Les ailes en planche deviennent de vraies ailes à plumes, les queues des éventails, les pattes en bâton gagnent cuisse, jarret et sabot, pour toutes les espèces d'un coup. Cornes du bouquetin redessinées, gouttes et flocons ronds et non plus carrés, l'aurore ne coupe plus l'écran quand on est dedans.
 
+**La fluidité (v126).** Dans les réglages, « 📏 Mesurer la fluidité » : une minute, cinq vues, puis un relevé clair à copier (images par seconde, pire image, temps de calcul, nombre d'objets). Le mode automatique tient désormais compte du temps de calcul, et plus seulement du temps d'image. Les troupes sans personne ne sont plus parcourues au moment de dessiner.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
