@@ -137,6 +137,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La ballade de la planète (v134).** L'air devient une ballade : un couplet simple au piano, puis un refrain qui s'élève (mi, sol, do tenu) porté par les cordes et l'instrument du lieu, sur une basse qui descend marche à marche. Plus d'ornements qui recouvrent le chant. L'automne, le couplet passe en mineur et le refrain garde sa lumière.
 
+**La ballade irlandaise (v135).** Un air de voyage original à trois temps, sur cinq notes, en A A B A. Flûte irlandaise et violon au chant, harpe qui balance, bourdon et bodhrán de loin. Au second tour, l'instrument du lieu mène. Le même air existe en mineur (nuit, désert, tempête, reprise d'automne), et les événements le citent.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
