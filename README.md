@@ -73,6 +73,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Des animaux qu'on reconnaît (v104).** Chaque bête nommée a maintenant une biographie : sa naissance, ses petits, ses rencontres, les orages qu'elle a traversés. Son caractère change sa façon de bouger, elle se fait des amis, et l'on peut lire ce qu'elle pense quand on la suit. Une fiche s'ouvre depuis le journal ou le bouton de suivi, et un cœur permet de garder un œil sur ses préférées d'une visite à l'autre.
 
+**L'île-volcan (v105).** Au large, une île sort de la mer. Sa lave touche l'eau et devient plage ; puis viennent la première fougère, un radeau de branches avec ses iguanes, les frégates au ballon rouge, les cocotiers, les ohias, une tortue géante, une forêt. Son âge est gardé dans la mémoire de la planète : elle a grandi quand on revient.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
