@@ -99,6 +99,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le temps long (v117).** La planète vieillit pour de bon. La lisière avance ou recule d'une année à l'autre, les boucles des rivières se déplacent en plaine, et trois vieux arbres portent un nom et un âge. Le journal garde un album : le même endroit, photographié une fois par an à la même saison. On peut y ajouter ses propres endroits (« Une photo d'ici, chaque année »).
 
+**Le paysage sonore (v118).** On entend un pays avant de le voir : la mer, la forêt, la jungle ou la prairie arrivent du bon côté, et des voix appellent d'au-delà de la colline. À l'aube, au printemps et en été, les oiseaux entrent un par un, chacun à sa lumière. La neige étouffe les aigus et les échos. En ambiance automatique, la musique se tait dix mesures sur quarante-huit. Corrigé aussi : à la toute première image, le centre du regard n'était pas défini.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
