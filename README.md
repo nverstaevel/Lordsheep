@@ -113,6 +113,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le ciel (v123).** De vraies étoiles à leur vraie place, la Voie lactée et dix constellations qui se dessinent quand on regarde le ciel au ras du sol (toucher le ciel lève les yeux) : Orion l'hiver, le Cygne l'été. Une année sur deux, une éclipse : l'ombre de la lune traverse la planète, la lumière tombe, les étoiles sortent. Et l'on voit monter le souffle de la mer sous les nuages qui se forment.
 
+**Le rendez-vous (v124).** Une chose rare par vrai jour, annoncée à demi-mot : la fleur d'une nuit, la baleine bleue et son petit, la pluie d'étoiles, l'arbre à monarques. Aucun score ; si on la manque, elle revient un autre jour. Les fils des voyages (guêpiers, poussière, noix de coco, saumons, sternes) ne s'affichent plus d'eux-mêmes : on les demande dans le menu, et chacun dit son nom.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
