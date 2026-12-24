@@ -59,6 +59,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les grands fonds.** Tout en bas, chacun fabrique sa lumière : poissons-lanternes qui montent la nuit, baudroie à la lampe, cténophores, siphonophore. Le cachalot souffle, dort debout et descend chercher le calmar géant. La nuit où le corail pond, un requin-baleine vient se nourrir. Une vieille baleine tombe et nourrit le fond : un festin, puis des os, puis un jardin.
 
+**La mémoire de la planète.** Une graine enregistrée redonne la même planète à chaque visite. Une quarantaine de bêtes portent un nom, un âge et un caractère ; elles ont des petits, vieillissent et s'endorment. Une absence d'un jour vaut une année (huit au plus), racontée dans le journal, où l'on touche un nom pour aller voir la bête. « Nouvelle planète » garde la précédente et permet d'y retourner.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
