@@ -77,6 +77,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le confort et le partage (v106).** Une photo encadrée, avec la légende du moment, à garder ou à partager (bouton 📷 ou touche P). Une visite guidée qui passe d'un lieu à l'autre au rythme de la musique. Un minuteur pour s'endormir : la musique s'éloigne, la lumière baisse, la planète s'arrête et attend. Un bouton pour revenir aux réglages d'origine. Et la page calcule et dessine moins ce qui se trouve de l'autre côté de la planète.
 
+**Les lisières (v107).** Les milieux ne sont plus des disques : chaque endroit de la planète a un dosage (un peu de forêt, beaucoup de prairie, un soupçon de désert), qui décide de la couleur du sol, de l'herbe et des buissons. Entre deux mondes, on traverse de hautes herbes, des buissons, de jeunes arbres partis en éclaireurs. Les fauvettes mangent d'un côté et sèment de l'autre : elles déplacent les frontières. Les troupeaux marchent plus au large, et les éléphants partent du bord du désert.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
