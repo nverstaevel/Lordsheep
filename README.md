@@ -87,6 +87,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les petits mondes (v111).** À hauteur d'herbe, des tapis de mousse boivent, sèchent et reverdissent à la pluie. Des champignons sortent en une nuit, les vesses-de-loup soupirent, les gouttes grossissent au bout des feuilles, les font plier et tombent. On y croise des cloportes qui se roulent en boule, des sauterelles, une mante à l'affût, des ténébrions qui boivent la brume du désert la tête en bas et, de tout près, l'ours d'eau. On peut maintenant s'approcher davantage.
 
+**Le grand soin (v112).** Revue des bêtes, des collisions et de la fluidité. Ce qui se trouve derrière l'horizon ne se dessine plus : jusqu'à deux tiers des arbres et presque tout le troupeau selon l'endroit. Les cloportes et les gorettes gardent leurs distances, les kangourous et les bernard-l'ermite posent leurs pattes au bon moment.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
