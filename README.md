@@ -63,6 +63,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La révision (v99).** Relecture complète du code et des comportements : catalogue photo des espèces, comptage de toutes les scènes, audit des mouvements, mesure des voix et des musiques, lumières à toute heure. Corrigés : des fleurs qui restaient invisibles, des demi-tours instantanés (dendrobates, périophthalmes, écureuils), des voix trop fortes ou inaudibles, les blancs brûlés sur la neige, une page de carnet en double et du code mort.
 
+**La nature (v100).** Une source chaude où les macaques prennent leur bain l'hiver, et son geyser ; des icebergs qui se détachent de la banquise, dérivent et fondent ; des saules au bord des ruisseaux, un bosquet de bouleaux, un verger de cerisiers sauvages qui neige ses pétales au printemps ; un désert qui fleurit après la pluie, avec ses virevoltants ; un champ de blé et de coquelicots et une lavande où l'on voit passer le vent.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
