@@ -111,6 +111,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Sous la terre (v122).** On zoome dans l'herbe, on zoome encore, et le sol s'ouvre sur une grande coupe à l'encre : terrier, maison du blaireau, fourmilière, racines d'un arbre, ou simple pré. Lapins, taupe, vers, larves, loir et ouvrières y vivent à l'heure et à la saison d'en haut ; la pluie descend jusqu'à la nappe, le gel s'arrête à une main de profondeur, les champignons relient les arbres. Dézoomer remonte. La 3D se met en pause dessous.
 
+**Le ciel (v123).** De vraies étoiles à leur vraie place, la Voie lactée et dix constellations qui se dessinent quand on regarde le ciel au ras du sol (toucher le ciel lève les yeux) : Orion l'hiver, le Cygne l'été. Une année sur deux, une éclipse : l'ombre de la lune traverse la planète, la lumière tombe, les étoiles sortent. Et l'on voit monter le souffle de la mer sous les nuages qui se forment.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
