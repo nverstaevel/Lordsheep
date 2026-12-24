@@ -123,6 +123,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le littoral et les marées (v128).** Toute la mer monte et descend, plus fort à la pleine et à la nouvelle lune. Elle découvre du sable mouillé, des algues, des mares où vivent étoiles, oursins, anémones et petits poissons. Les crabes sortent et marchent de côté, les bécasseaux courent devant la vague, le courlis plonge son bec entier dans le sable. Touchez la bande d'oiseaux : elle s'envole.
 
+**La forêt qui se souvient (v129).** Une clairière ouverte par le grand vent se referme année après année, y compris entre deux visites : herbes, épilobes roses, ronces, bouleaux, puis chênes, fougères et jacinthes. Le rouge-gorge chante toujours du plus haut perchoir du moment. Un jour d'orage, le vieux bois s'ouvre et tout recommence. Touchez la souche : seize ans défilent en une demi-minute, légendés.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
