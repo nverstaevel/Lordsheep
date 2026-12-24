@@ -6200,16 +6200,17 @@ function czPOIs() {
   return L.filter(o => o.k !== CZ.poiK);
 }
 function czCam(rdt) {
-  cfCam(rdt); if (guCam(rdt)) return; if (uaCam(rdt)) return; if (CF7.fol) return;
-  CZ.idle += rdt; if (!CZ.balade || CZ.idle < 12) return;
+  cfCam(rdt); if (guCam(rdt)) return; if (uaCam(rdt)) return; rgdPas(rdt); if (CF7.fol) return;
+  CZ.idle += rdt; if (!CZ.balade || CZ.idle < 12) { if (RGD.o) { RGD.o = null; CZ.camTg = null; RGD.pause = 6; } return; }
   if (DV.on || DV.k > 0 || RS.on || RS.k > 0) return; if (CZ.camTg && CZ.camTg.gr && !CZ.camTg.vu && CF.dot(CZ.camTg.p) > Math.cos(.012) && camS.d < 13.4) { CZ.camTg.vu = 1; if (rsOk(CF) && rsIn(rnd(26, 40), CZ.camTg.p.clone())) return; } if (CZ.camTg && (CZ.camTg.k === 'recif' || CZ.camTg.dv) && !CZ.camTg.vu && CF.dot(CZ.camTg.p) > Math.cos(.03) && camS.d < 14.5) { CZ.camTg.vu = 1; if (Math.random() < (CZ.camTg.dv ? 1 : .75) && dvIn(rnd(28, 42), dvEau(CZ.camTg.p))) return; }
+  if (rgdCam(rdt)) return;
   if ((CZ.camT -= rdt) <= 0 || (CZ.camTg && CZ.camTg.k !== 'whale' && CZ.camTg.k !== 'rainbow' && CZ.whales.some(w => w.st === 'rise' && w.t > 2.5) && Math.random() < rdt * .3)) {
     const L = czPOIs(); let tot = 0; for (const o of L) tot += o.w; let x = Math.random() * tot; let pk = L[0]; for (const o of L) { x -= o.w; if (x <= 0) { pk = o; break; } }
     if (pk) { CZ.camTg = pk; CZ.poiK = pk.k; CZ.camD = pk.d; pk.fixed = ['village', 'sunset', 'aurora', 'desert'].includes(pk.k); if (pk.fixed) pk.p = pk.p.clone(); } CZ.camT = rnd(26, 42);
   }
   if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles();
   const tg = CZ.camTg && CZ.camTg.p; camS.tth = null; follow = false;
-  if (tg) { const a = Math.acos(clamp(CF.dot(tg), -1, 1)); if (a > 1e-4) { _ca.crossVectors(CF, tg); if (_ca.lengthSq() > 1e-10) { _ca.normalize(); const st = Math.min(a, rdt * (.025 + a * .12)); _cqq.setFromAxisAngle(_ca, st); CF.applyQuaternion(_cqq).normalize(); CN.applyQuaternion(_cqq); } }
+  if (tg) { const a = Math.acos(clamp(CF.dot(tg), -1, 1)); if (a > 1e-4) { _ca.crossVectors(CF, tg); if (_ca.lengthSq() > 1e-10) { _ca.normalize(); RGD.v += clamp(.02 + Math.min(1.6, a) * .085 - RGD.v, -rdt * .3, rdt * .05); const st = Math.min(a, rdt * RGD.v); _cqq.setFromAxisAngle(_ca, st); CF.applyQuaternion(_cqq).normalize(); CN.applyQuaternion(_cqq); } }
     if (a < .03 && CZ.camTg.fixed) CZ.camTg = null; }
   else { _ca.crossVectors(CF, CN).normalize(); const s = rdt * .014; CF.multiplyScalar(Math.cos(s)).addScaledVector(_ca, Math.sin(s)).normalize(); }
   CN.addScaledVector(CF, -CF.dot(CN)).normalize(); camToAngles();
@@ -6240,7 +6241,7 @@ const POEMS = [
   ['*', 'Respirez. La planète fait pareil.'], ['*', 'Le temps passe, et c’est très bien comme ça.'], ['*', 'Tout est cycle : la pluie, l’herbe, les moutons, la pluie.'], ['*', 'Ici, personne n’attend rien de vous.']
 ];
 const SEASON_POEM = ['Le printemps arrive sur la pointe des pieds.', 'Voici l’été, long et doré.', 'L’automne entre sans frapper.', 'L’hiver s’installe, en chaussons de neige.'];
-function czEvent(k, p) { if (!isCozy()) return; meEvt(k); vlEvt(k, p); Z2.evN[k] = (Z2.evN[k] || 0) + 1; if (p && p.dot(CZ.vc) < Math.cos(.6)) return; CZ.evQ.push(k); }
+function czEvent(k, p) { if (!isCozy()) return; rgdNote(k, p); meEvt(k); vlEvt(k, p); Z2.evN[k] = (Z2.evN[k] || 0) + 1; if (p && p.dot(CZ.vc) < Math.cos(.6)) return; CZ.evQ.push(k); }
 function czPoem(txt) { const el = $('poem'); el.classList.remove('on'); setTimeout(() => { el.textContent = txt; el.classList.add('on'); }, 600); CZ.poemGap = 0; CZ.lastPoems.unshift(txt); CZ.lastPoems.length = Math.min(CZ.lastPoems.length, 12); }
 function czUi(rdt) {
   if ((CZ.t1 -= rdt) <= 0) { CZ.t1 = 1; const C = CZ.C.tod ? CZ.C : czCtx(); const txt = `${SEAS[ECO.si]} · ${{ aube: 'l’aube', jour: 'le jour', 'crépuscule': 'le crépuscule', nuit: 'la nuit' }[C.tod]} · année ${ME.on ? ME.m.an : ECO.year}`; if (C.tod !== MU.tod) { if (MU.tod && (C.aube || C.nuit)) muSigne(C.aube ? 'jour' : 'nuit'); MU.tod = C.tod; } if (txt !== CZ.info) { CZ.info = txt; $('czInfo').textContent = txt; }
@@ -7314,7 +7315,7 @@ function czStart4() {
   for (let i = 0; i < 3; i++) { const fx = Z2.foxes[i % 2], c = fx && find2(okDeer, 300, fx.hc, .09) || find2(q => okDeer(q) && forestN(q) > .04) || find2(okDeer); if (c) Z2.hogs.push({ p: c, head: randTangent(c), home: c.clone(), st: 'sleep', t: 0, curl: 0, ph: rnd(0, 9) }); }
   czStart5();
 }
-function z2See(k, p) { if (p && p.dot(CZ.vc) < Math.cos(.42)) return; czSee('s_' + k); muSourire(); }
+function z2See(k, p) { rgdNote(k, p); if (p && p.dot(CZ.vc) < Math.cos(.42)) return; czSee('s_' + k); muSourire(); }
 /* --- Corbeaux --- */
 function z2CrowFly(k, tp, alt, dt, sp = .05) {
   k.st = 'fly'; const d = Math.acos(clamp(k.p.dot(tp), -1, 1)); z2Head(k, tp, d < .1 ? 1 : Math.min(1, dt * 4)); const cruise = d > .05 ? 1.1 : alt + (1.1 - alt) * d / .05;
@@ -8833,6 +8834,7 @@ function mtFrame(rdt, now) { if (!MT.on) { mtSap.count = mtBloc.count = 0; MTSL.
 const _mtc = new V3(), _mtf = new V3();
 function mtCam(rdt, al, k) { if (!MT.on) { MT.lift = MT.lt = 0; return; } const h0 = Math.max(0, H(CF)) * R, L0 = h0 * .92 * k + CY.al; let L = L0; const rf = R + h0, rc = camS.d + L0;
   _mtf.copy(CF).multiplyScalar(rf); _mtc.copy(CF).multiplyScalar(Math.cos(al)).addScaledVector(CN, -Math.sin(al)).multiplyScalar(rc); for (let j = 2; j <= 24; j++) { const t = j / 20; _tq.copy(_mtf).lerp(_mtc, t); const r = _tq.length(), g = R * (1 + Math.max(0, H(_tq.divideScalar(r)))) + .7 * Math.min(1, t); if (g > r) L = Math.max(L, L0 + Math.min(5, (g - r) / Math.min(1, t))); }
+  if (CZ.balade && CZ.idle > 12 && rdt < .2) { /* en balade, on monte et on descend comme un planeur */ const w = clamp((L - MT.lift) * 1.6, -1.4, 3.6); MT.lv = (MT.lv || 0) + clamp(w - (MT.lv || 0), -rdt * 5, rdt * 5); MT.lift += MT.lv * rdt; MT.lt += clamp((L0 - MT.lt) * Math.min(1, rdt * 1.6), -rdt * 1.6, rdt * 1.6); return; } MT.lv = 0;
   MT.lt += (L0 - MT.lt) * Math.min(1, rdt * 3); MT.lift += (L - MT.lift) * Math.min(1, rdt * (L > MT.lift ? 3.2 : 1.1)); }
 function mtPick() { const o = ray.ray.origin, d = ray.ray.direction; let t = Math.max(0, -o.dot(d) - R * 1.6), pr = 1; for (let k = 0; k < 260; k++, t += .1) { _tq.copy(o).addScaledVector(d, t); const r = _tq.length(); if (r > R * 1.5) { if (o.dot(d) + t > 0) return null; continue; } const g = r - R * (1 + Math.max(0, H(_tq.divideScalar(r)))); if (g <= 0) { t -= .1 * (g / (g - pr)) * -1 * 0 + .1 * clamp(-g / (pr - g), 0, 1); return new V3().copy(o).addScaledVector(d, t).normalize(); } pr = g; } return null; }
 /* --- voir naître les montagnes : on rejoue l'érosion, quelques millions d'années en douze secondes --- */
@@ -12966,6 +12968,34 @@ function vueSols() { if (!VUE.S.length) { VUE.S = [vueSol(pgeo), vueSol(waterGeo
   const D = cam.position.length(), hz = D > VUE.ro + .1, aD = hz ? Math.acos(VUE.ro / D) : 0, vu = (b, k) => { _vuS.center.copy(b.p); _vuS.radius = b.r + k; if (!VUE.fr.intersectsSphere(_vuS)) return false; if (!hz) return true; const l = aD + Math.acos(Math.min(1, VUE.ro / b.hi)) + b.a + k * .1; return l >= Math.PI || b.d.dot(cam.position) / D > Math.cos(l); };
   for (const S of VUE.S) { if (S.v !== S.geo.attributes.position.version) vueHaut(S); let re = 0; for (let i = 0; i < S.B.length && !re; i++) if (!S.on[i] && vu(S.B[i], 0)) re = 1; if (re || S.t++ > 240) { S.t = 0; let n = 0; S.on.fill(0); for (let i = 0; i < S.B.length; i++) if (vu(S.B[i], .7)) { S.on[i] = 1; S.X.array.set(S.B[i].I, n); n += S.B[i].I.length; } S.X.needsUpdate = true; S.X.updateRange.count = n; S.g.setDrawRange(0, n); }
     S.g.boundingSphere = S.geo.boundingSphere; for (const k in S.geo.attributes) if (S.g.attributes[k] !== S.geo.attributes[k]) S.g.setAttribute(k, S.geo.attributes[k]); for (const m of S.M) if (m.geometry === S.geo) { VUE.sw.push([m, S.geo]); m.geometry = S.g; } } }
+/* ================= v114 : le regard =================
+   En balade, la caméra sait ce qui se passe. Chaque scène s'annonce ; elle garde la plus rare, la plus proche, la mieux éclairée, cherche un angle dégagé, s'approche en douceur, reste, puis recule. */
+const RGD = { on: 0, S: [], n: {}, vu: {}, t: 0, pause: 14, v: 0, o: null, hist: [], to: null };
+const RGG = ['eleph', 'whale', 'orque', 'manta', 'girafe', 'camel', 'calmar', 'boeufmusque', 'gnou', 'hippo'], RGNUIT = /lun|luciol|ff|nuit|hibou|chouette|bio|aurore|verluisant|belledenuit|sphinx|paon|roussette|chauve|calmar|ponte|corail/i;
+function rgdNote(k, p) { if (!p || !p.isVector3 || !isCozy() || MT.play || !(p.lengthSq() > .5)) return; RGD.n[k] = (RGD.n[k] || 0) + 1; const S = RGD.S, o = S.find(o => o.k === k && o.p.dot(p) > .995); if (o) { o.t = 0; o.c++; return; } { const q = p.clone().normalize(); S.push({ k, p: q, q, t: 0, c: 1 }); }; if (S.length > 40) S.shift(); if (RGD.o && RGD.o.q.dot(p) > .996) { RGD.o.t0 = clamp(RGD.o.tenu + 8, RGD.o.t0, 34); } }
+function rgdNote_(o) { /* ce que vaut une scène, à cet instant */
+  const a = Math.acos(clamp(CF.dot(o.q), -1, 1)); if (a > 1.1 || o.t > 8 - a * 3) return 0; const nu = nightK(o.q), vu = RGD.vu[o.k]; if (vu && RGD.t - vu < 260) return 0;
+  return (1 + 2.6 / (1 + Math.log(1 + RGD.n[o.k]))) * (BOOKK['s_' + o.k] && !CZ.book['s_' + o.k] ? 1.5 : 1) * (1 - a * .45) * (nu > .5 && !RGNUIT.test(o.k) ? .4 : 1) * (1 + Math.min(3, o.c - 1) * .1); }
+function rgdSujet(o) { /* qui joue la scène : la bête la plus proche, qu'on ne quittera plus */
+  let b = null, d = .035; for (const l of czLookAll()) { const a = angB(l.p, o.q); if (a < d) { d = a; b = l; } } return b; }
+function rgdAngle(q, vis) { /* d'où regarder : pas d'arbre devant, le soleil de côté, et tourner le moins possible */
+  const A = new V3(), B = new V3(), T = trees.filter(t => !t.dead && t.p.dot(q) > .93); let best = 0, bs = 1e9; for (let i = 0; i < 16; i++) { const g = (i - 8) * TAU / 16; A.copy(CN).addScaledVector(q, -CN.dot(q)).normalize().applyAxisAngle(q, g); B.crossVectors(q, A); let c = Math.abs(g) * .55; for (const t of T) { const x = t.p.dot(B), y = -t.p.dot(A); if (y > .01 && y < .36 && Math.abs(x) < .05 + .03 * y) c += y < .16 ? 1.6 : .9 * (1 - (y - .16) * 3); }
+    const s = sunDir.dot(A); c += s > .35 ? (s - .35) * 1.2 : 0; if (vis) c += Math.abs(vis.dot(A)) * .35; if (c < bs) { bs = c; best = g; } } return A.copy(CN).addScaledVector(q, -CN.dot(q)).normalize().applyAxisAngle(q, best).clone(); }
+function rgdPrend(o) { const s = rgdSujet(o), k = s ? s.k : '', q = s ? s.p : o.p, e = s && s.o || {}, h = H(o.q), gr = RGG.includes(k); RGD.o = { k: o.k, s, p: q, q: o.q.clone(), t0: rnd(15, 22), tenu: 0, tot: 0, arr: 0, d: gr ? 14.4 : h < -.02 ? 13 : rnd(12, 12.9), N: rgdAngle(o.q, e.h || e.head || e.vh), nu: isNight(o.q) }; RGD.vu[o.k] = RGD.t; RGD.v *= .3; RGD.dv = 0; CZ.camTg = { k: 'scene', p: RGD.o.q, d: RGD.o.d, w: 1 }; }
+function rgdLache() { RGD.hist.push(RGD.o.k); if (RGD.hist.length > 30) RGD.hist.shift(); RGD.o = null; RGD.pause = rnd(9, 18); CZ.camTg = null; CZ.camT = rnd(5, 9); CZ.camD = rnd(16.5, 19); }
+function rgdCam(rdt) { let o = RGD.o; const pris = CZ.camTg && CZ.camTg.k === 'scene'; if (o && !pris) { RGD.o = o = null; RGD.pause = 10; }
+  if (!o) { if ((RGD.pause -= rdt) > 0) return false; let b = null, m = 1.35; for (const x of RGD.S) { const n = rgdNote_(x); if (n > m) { m = n; b = x; } } if (!b) { RGD.pause = .5; return false; } rgdPrend(b); o = RGD.o; }
+  if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles(); camS.tth = null; follow = false; o.tot += rdt;
+  /* on suit la bête, un peu devant elle */
+  if (o.s && o.p.isVector3) { if (o.p.dot(o.q) < .97) o.fin = 1; else o.q.lerp(o.p, Math.min(1, rdt * 1.6)).normalize(); }
+  const a = Math.acos(clamp(CF.dot(o.q), -1, 1)), vm = Math.min(.3, a * .7 + .004); RGD.v += clamp(vm - RGD.v, -rdt * .5, rdt * .11); if (a > 1e-4) { _ca.crossVectors(CF, o.q); if (_ca.lengthSq() > 1e-10) { _cqq.setFromAxisAngle(_ca.normalize(), Math.min(a, rdt * RGD.v)); CF.applyQuaternion(_cqq).normalize(); CN.applyQuaternion(_cqq); } }
+  CN.addScaledVector(CF, -CF.dot(CN)).normalize(); { const N = o.N; N.addScaledVector(CF, -CF.dot(N)); if (N.lengthSq() > .01) { N.normalize(); if (o.arr) N.applyAxisAngle(CF, rdt * .011); _ca.crossVectors(CN, N); const g = Math.atan2(_ca.dot(CF), CN.dot(N)); RGD.r = (RGD.r || 0) + clamp(clamp(g * .5, -.3, .3) - (RGD.r || 0), -rdt * .16, rdt * .16); CN.applyAxisAngle(CF, RGD.r * rdt); } }
+  CN.addScaledVector(CF, -CF.dot(CN)).normalize(); camToAngles();
+  /* on prend un peu de hauteur en chemin, on descend en arrivant */
+  const dv = clamp((o.d + Math.min(3.2, a * 5.5) - camS.d) * .55, -1.5, 1.2); RGD.dv += clamp(dv - RGD.dv, -rdt * .9, rdt * .9); camS.d = Math.max(zMin(), camS.d + RGD.dv * rdt);
+  if (!o.arr && a < .035 && Math.abs(camS.d - o.d) < .9) { o.arr = 1; if (BOOKK['s_' + o.k]) czSee('s_' + o.k); if (!CZ.evQ.includes(o.k)) CZ.evQ.unshift(o.k); }
+  if (o.arr) o.tenu += rdt; if (o.fin || o.tenu > o.t0 || o.tot > 48) rgdLache(); return true; }
+function rgdPas(rdt) { RGD.t += rdt; for (const o of RGD.S) o.t += rdt; if (RGD.S.length && RGD.S[0].t > 14) RGD.S.shift(); }
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */

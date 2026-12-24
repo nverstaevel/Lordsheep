@@ -91,6 +91,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La légèreté (v113).** Juste avant chaque image, on ne garde que ce que l'objectif peut voir : ni hors du cadre, ni derrière la courbure, bêtes, plantes, sol et eau compris. Trois à cinq fois moins de triangles au téléphone, pour une image identique au pixel près.
 
+**Le regard (v114).** En balade, la caméra sait ce qui se passe : elle choisit la scène la plus rare et la mieux éclairée, trouve un angle dégagé, s'approche en douceur, suit la bête, reste, puis recule. Les trajets et les reliefs se passent en planant.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
