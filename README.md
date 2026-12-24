@@ -115,6 +115,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le rendez-vous (v124).** Une chose rare par vrai jour, annoncée à demi-mot : la fleur d'une nuit, la baleine bleue et son petit, la pluie d'étoiles, l'arbre à monarques. Aucun score ; si on la manque, elle revient un autre jour. Les fils des voyages (guêpiers, poussière, noix de coco, saumons, sternes) ne s'affichent plus d'eux-mêmes : on les demande dans le menu, et chacun dit son nom.
 
+**Le grand ménage (v125).** Revue des 727 modèles un par un. Les ailes en planche deviennent de vraies ailes à plumes, les queues des éventails, les pattes en bâton gagnent cuisse, jarret et sabot, pour toutes les espèces d'un coup. Cornes du bouquetin redessinées, gouttes et flocons ronds et non plus carrés, l'aurore ne coupe plus l'écran quand on est dedans.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
