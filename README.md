@@ -109,6 +109,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Une vie entière (v121).** Chaque bête nommée retient où elle a passé ses saisons. Sa page propose « Le film de sa vie » : la caméra retourne sur ses lieux, dans l'ordre, le long d'un fil de lumière. « Suivre un petit » (menu) choisit un nouveau-né et garde un œil sur lui jusqu'au bout. Là où quelqu'un s'est endormi, des fleurs blanches poussent au printemps.
 
+**Sous la terre (v122).** On zoome dans l'herbe, on zoome encore, et le sol s'ouvre sur une grande coupe à l'encre : terrier, maison du blaireau, fourmilière, racines d'un arbre, ou simple pré. Lapins, taupe, vers, larves, loir et ouvrières y vivent à l'heure et à la saison d'en haut ; la pluie descend jusqu'à la nappe, le gel s'arrête à une main de profondeur, les champignons relient les arbres. Dézoomer remonte. La 3D se met en pause dessous.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
