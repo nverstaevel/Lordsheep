@@ -83,6 +83,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le ciel et les climats (v109).** Chaque planète a son vent dominant, choisi pour que la carte ait un sens : la jungle du côté humide, le désert à l'abri de la pluie. Le versant au vent est vert et couvert de fougères, l'autre est blond et caillouteux ; sur les crêtes, les petits arbres poussent penchés. La brume descend dans les creux à l'aube, un nuage chapeau s'accroche aux sommets par grand vent, et des choucas jouent autour.
 
+**Sous la surface (v110).** Le fond de la mer n'a plus de marches : sable, herbier, laminaires, roche, corail, tombant et abysse se mélangent selon la profondeur et l'endroit, dans les plantes, dans la couleur du sol et jusque dans la teinte de l'eau. Les milieux se parlent : les oursins broutent la forêt de laminaires, les loutres de mer mangent les oursins sur leur ventre et la forêt repousse. Des hippocampes dansent au matin dans l'herbier, et les gorettes font chaque soir le trajet du récif aux herbes, en file.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
