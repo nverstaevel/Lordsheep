@@ -103,6 +103,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le paysage sonore (v118).** On entend un pays avant de le voir : la mer, la forêt, la jungle ou la prairie arrivent du bon côté, et des voix appellent d'au-delà de la colline. À l'aube, au printemps et en été, les oiseaux entrent un par un, chacun à sa lumière. La neige étouffe les aigus et les échos. En ambiance automatique, la musique se tait dix mesures sur quarante-huit. Corrigé aussi : à la toute première image, le centre du regard n'était pas défini ; et revenir sur une ancienne planète pouvait déplacer une région, à cause de l'île de la planète quittée.
 
+**Le grand confort (v119).** La planète s'ouvre plus vite : le sol n'est peint qu'une fois, à la fin de la genèse, et les programmes graphiques se préparent tous ensemble pendant la construction. Sur téléphone, les boutons du haut ont la taille d'un doigt ; les poèmes et le plein écran passent dans les réglages. Les consignes tiennent en entier et suivent la taille de texte choisie.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 

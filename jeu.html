@@ -94,10 +94,10 @@ body.ua #poem{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px)}
 .bk b{display:block;font-size:15px;color:#2b4a6f}
 .bk i{font-style:normal;font-size:24px;float:right;margin-left:4px}
 .bk .no{background:#f2f0ea;color:#8a8a8a}.bk .no b{color:#999}.bk .no i{filter:grayscale(1);opacity:.35}
-#czNote{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);padding:6px 16px;border-radius:999px;background:#fffdf6e6;font:italic 16px Georgia,serif;color:#2b4a6f;box-shadow:0 6px 20px #0003;opacity:0;transition:opacity .9s,transform .9s;z-index:31;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#czNote{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 52px);transform:translate(-50%,-8px);padding:7px 18px;border-radius:20px;background:#fffdf6f2;font:italic calc(16px * var(--czt,1))/1.35 Georgia,serif;color:#2b4a6f;box-shadow:0 6px 20px #0003;opacity:0;transition:opacity .9s,transform .9s;z-index:31;pointer-events:none;width:max-content;max-width:min(94vw,46em);text-align:center;text-wrap:balance}
 #czNote.on{opacity:1;transform:translate(-50%,0)}
 html[data-page=cozy] #intro,html[data-page=cozy] #cineGate{display:none!important}
-@media (max-width:600px){#poem{font-size:calc(18px * var(--czt,1))}#czBar{gap:4px;padding:4px 6px;border-radius:18px}.czb{font-size:13px;padding:2px 8px}.czb .lng{display:none}.czb .sht{display:inline}#czInfo{width:100%;text-align:center;font-size:14px}}
+@media (max-width:600px){#poem{font-size:calc(18px * var(--czt,1))}#czBar{gap:4px;padding:4px 6px;border-radius:18px}.czb{font-size:14px;padding:2px 8px}#czBar .czb{min-height:42px;min-width:46px;padding:2px 13px;font-size:15px}#czBar #czPoe,#czBar #czFs{display:none}#czNote{top:calc(max(10px,env(safe-area-inset-top)) + 86px)}.czb .lng{display:none}.czb .sht{display:inline}#czInfo{width:100%;text-align:center;font-size:14px}}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#ffffff70 1.3px,transparent 1.8px);background-size:11px 11px;pointer-events:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas.tool{cursor:crosshair}
@@ -1183,6 +1183,7 @@ function refresh() {
   if (MT.on) for (let i = 0; i < NV; i++) MT.h[vid[i]] = clamp(hv[i], HMIN, hTop);
   const P = ppos.array, C = pgeo.attributes.color.array, N = pgeo.attributes.normal.array;
   for (let i = 0; i < NV; i++) { const h = clamp(hv[i], HMIN, hTop), r = R * (1 + h); P[i * 3] = dirs[i * 3] * r; P[i * 3 + 1] = dirs[i * 3 + 1] * r; P[i * 3 + 2] = dirs[i * 3 + 2] * r;
+    if (rfGen) continue; /* pendant la genèse : le relief et les pentes, mais pas la peinture */
     terrCol(h);
     { const ay = Math.abs(dirs[i * 3 + 1]); if (ay > POLE - .05 && h > -.004) tc.lerp(_polC, clamp((ay - POLE + .05) / .05, 0, 1) * .92);
       if (LI && LI.on) liSol(dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2], h, tc); else if (BIO.des && h > LAND) { const D = BIO.des, a = Math.acos(clamp(dirs[i * 3] * D.p.x + dirs[i * 3 + 1] * D.p.y + dirs[i * 3 + 2] * D.p.z, -1, 1)), k = clamp((D.r + .03 - a) / .06, 0, 1); if (k > 0) { _dsC.copy(_dsA).lerp(_dsB, .5 + .5 * Math.sin(a * 90 + dirs[i * 3] * 40)); tc.lerp(_dsC, k * .95); } }
@@ -1199,6 +1200,7 @@ function refresh() {
     for (let k = 0; k < 3; k++) { const u = vid[f + k] * 3; accN[u] += nx; accN[u + 1] += ny; accN[u + 2] += nz; }
   }
   for (let i = 0; i < NV; i++) { const u = vid[i] * 3, x = accN[u], y = accN[u + 1], z = accN[u + 2], l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l; }
+  if (rfGen) { rfDu = 1; if (MT.on) mtPente(N); return; }
   if (MT.on) mtPaint(C, N);
   if (document.documentElement.dataset.page === 'cozy') for (let i = 0; i < NV; i++) { const k = clamp((-.008 - hv[i]) / .02, 0, 1) * .72; if (k <= 0) continue; const j = i * 3, x = N[j] + (dirs[j] - N[j]) * k, y = N[j + 1] + (dirs[j + 1] - N[j + 1]) * k, z = N[j + 2] + (dirs[j + 2] - N[j + 2]) * k, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l; }
   ppos.needsUpdate = true; pgeo.attributes.color.needsUpdate = true; pgeo.attributes.normal.needsUpdate = true; pgeo.computeBoundingSphere();
@@ -8823,6 +8825,7 @@ function* mtBuildG() { mtGraph(); const t0 = performance.now(), h = new Float64A
   for (const m of L) { let b = -1; for (let u = 0; u < NU; u++) if (mtDir[u * 3] * m.c.x + mtDir[u * 3 + 1] * m.c.y + mtDir[u * 3 + 2] * m.c.z > Math.cos(.4) && (b < 0 || h[u] > h[b])) b = u; m.top = new V3(mtDir[b * 3], mtDir[b * 3 + 1], mtDir[b * 3 + 2]).normalize(); m.h = h[b]; }
   yield 1; ruBuild(); mtTrees(); MT.ms = performance.now() - t0; }
 /* couleurs : la roche nue affleure où c'est raide ; pente gardée pour la marche */
+function mtPente(N) { for (let i = 0; i < NV; i++) { const c = Math.max(.05, N[i * 3] * dirs[i * 3] + N[i * 3 + 1] * dirs[i * 3 + 1] + N[i * 3 + 2] * dirs[i * 3 + 2]); MT.sl[vid[i]] = Math.sqrt(Math.max(0, 1 - c * c)) / c; } }
 function mtPaint(C, N) { mtGraph(); if (!MT.cv) MT.cv = new Float32Array(NU); for (let u = 0; u < NU; u++) { let m = 0, c = 0; for (let n = 0; n < 6; n++) { const j = mtNb[u * 6 + n]; if (j >= 0) { m += MT.h[j]; c++; } } MT.cv[u] = MT.h[u] > .05 ? clamp((MT.h[u] - m / c) * 55, -.42, .3) : 0; }
   for (let i = 0; i < NV; i++) { const cv = MT.cv[vid[i]] * clamp((hv[i] - .05) / .05, 0, 1); const c = Math.max(.05, N[i * 3] * dirs[i * 3] + N[i * 3 + 1] * dirs[i * 3 + 1] + N[i * 3 + 2] * dirs[i * 3 + 2]), sl = Math.sqrt(Math.max(0, 1 - c * c)) / c; MT.sl[vid[i]] = sl; const h = hv[i], k = clamp((sl - .8) / .3, 0, 1) * clamp((h - .04) / .04, 0, 1); if (cv) { C[i * 3] *= 1 + cv; C[i * 3 + 1] *= 1 + cv; C[i * 3 + 2] *= 1 + cv * .85; } if (k <= 0) continue; const m = (1 + vjit[vid[i]] * 1.2 + cv) * (1 + .07 * Math.sin(h * 210 + vjit[vid[i]] * 8)); C[i * 3] += (_roc.r * .92 * m - C[i * 3]) * k; C[i * 3 + 1] += (_roc.g * .92 * m - C[i * 3 + 1]) * k; C[i * 3 + 2] += (_roc.b * .92 * m - C[i * 3 + 2]) * k; } }
 /* --- sapins et blocs --- */
@@ -13162,6 +13165,12 @@ function psTait(bar) { const b = bar % 48, q = MU.ch === 'auto' && !LOAD.on && !
 function psSon(d, now) { if ((PSG.t -= d) <= 0) { PSG.t = .8; psEcoute(); } const C = CZ.C, nv = ['mer', 'jungle', 'sable'].includes(PSG.la) ? 0 : PSG.la === 'glace' ? .7 : clamp((ECO.snow - .25) / .4, 0, 1); PSG.n += ((DV.on ? 0 : nv) - PSG.n) * Math.min(1, d * .35); PSG.si += ((PSG.sq && sndMode === 0 || sndMode === 1 ? 1 : 0) - PSG.si) * Math.min(1, d * .4);
   if ((PSG.tb = (PSG.tb || 0) - d) <= 0) { PSG.tb = .12; psFonds(now); } if (DV.on) return; psAube(d, now); if ((PSG.lo -= d) <= 0) PSG.lo = psLoin() ? rnd(9, 19) * (1 - .4 * PSG.si) * (1 + PSG.n * .8) : 3; }
 RG.push({ k: 'PSG', reset() { PSG.A = []; PSG.n = 0; PSG.m = {}; PSG.t = 0; PSG.vu = 0; }, sim() {}, frame() {}, touch() { return false; }, poi() {} });
+/* ================= v119 : le grand confort =================
+   Ouvrir vite, lire sans effort, toucher sans viser. */
+renderer.debug.checkShaderErrors = false; /* demander au pilote son verdict, programme par programme, bloquait toute l'ouverture */
+/* tous les programmes d'un coup : le pilote les prépare pendant que la planète se construit */
+function cfPrepare() { if (LOAD.chaud || LOAD.pre) return; LOAD.pre = 1; try { renderer.compile(scene, cam); } catch (e) {} }
+{ const b = $('czpTxt'); b.insertAdjacentHTML('beforebegin', '<button id="czpPo" aria-pressed="true">🪶 Poèmes <span id="czpPoV">oui</span></button>'); $('czpPo').addEventListener('click', () => $('czPoe').click()); }
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */
@@ -14054,7 +14063,7 @@ function czBookTick(C) {
 }
 function czNotes(rdt) {
   const el = $('czNote'); if ((CZ.noteT -= rdt) > 0) { if (CZ.noteT < .9) el.classList.remove('on'); return; }
-  if (!CZ.noteQ.length || !started) return; el.textContent = CZ.noteQ.shift(); el.classList.add('on'); CZ.noteT = 4.5;
+  if (!CZ.noteQ.length || !started) return; el.textContent = CZ.noteQ.shift(); el.classList.add('on'); CZ.noteT = Math.max(4.5, el.textContent.length / 13);
 }
 function czBookOpen(on) {
   $('czBook').hidden = !on; if (!on) { $('czpBook').focus(); return; }
@@ -14069,7 +14078,9 @@ function czPanel(on) {
   czBarSync();
 }
 /* ---------- La genèse, pas à pas : la planète se fabrique par petits morceaux, l'écran de chargement respire entre deux ---------- */
-function* czGenese() {
+var rfGen, rfDu;
+function* czGenese() { rfGen = 1; rfDu = 0; try { yield* czGenese0(); } finally { rfGen = 0; } }
+function* czGenese0() {
   yield [.04, 'Un peu d’argile, beaucoup de silence…'];
   resetWorld(); BEAV.prog = 0; meVierge(); /* le barrage et l'île de l'ancienne planète ne doivent rien changer à la nouvelle */ mode = 'cozy'; $('end').hidden = true; setColMin(true);
   yield [.1, 'La roche monte, la pluie la sculpte…'];
@@ -14077,9 +14088,10 @@ function* czGenese() {
   yield [.36, 'L’herbe pousse, les arbres prennent racine…'];
   newWorld({ cols: 0, dens: 0, sheep: 0 });
   yield [.52, 'Les bêtes sortent de leurs tanières…'];
-  LOAD.q = null; czStart();
+  LOAD.q = null; cfPrepare(); czStart();
   const L = LOAD.q || [], M = [[0, 'Les abeilles et les fourmis se mettent au travail…'], [8, 'Les ruisseaux trouvent la mer…'], [13, 'Les oiseaux cherchent une branche…'], [16, 'Le récif ouvre ses fleurs…']];
   for (let i = 0; i < L.length; i++) { const m = M.find(m => m[0] === i); yield [.58 + .2 * i / L.length, m && m[1]]; L[i](); }
+  rfGen = 0; if (rfDu) refresh();
   LOAD.q = null; colonyTick && traditions(); aim(Z2.herds[0] ? Z2.herds[0].c : UP); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 22;
   if (!LOAD.chaud) { LOAD.chaud = 1; yield [.8, 'La lumière se lève…']; for (const k of czLumiere()) yield [.8 + .19 * k]; }
 }
@@ -14106,7 +14118,7 @@ for (const k of ['keydown', 'keyup']) addEventListener(k, e => { if (LOAD.on) e.
 function czBoot() { $('intro').hidden = true; czCharge(czOuvre); }
 function czOuvre() {
   { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = randDir(); if (d.dot(sunDir) > .55 && H(d) > LAND && !polar(d)) q = d; } if (q) { aim(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 34; } } play(); CZ.idle = 99; CZ.camT = 2; czBarSync();
-  CZ.noteQ.push('Glissez pour regarder ailleurs, pivotez à deux doigts (ou clic droit) pour tourner, touchez le monde pour le voir répondre · Échap : pause');
+  CZ.noteQ.push(...(matchMedia('(pointer:coarse)').matches ? ['Glissez pour voyager, pincez pour approcher', 'Touchez une bête, un arbre, l’eau : le monde répond'] : ['Glissez pour voyager, molette pour approcher, clic droit pour tourner', 'Touchez le monde, il répond · Échap : pause']));
   store.get('carnet').then(v => { CZ.book = Object.assign(v || {}, CZ.book); }); store.get('czDay').then(v => { if (v) czSetDay(v); }); cfInit();
 }
 $('czpRes').addEventListener('click', () => czPanel(false));
@@ -14134,7 +14146,7 @@ addEventListener('keydown', e => {
   if (e.key === 'f' || e.key === 'F') fsVa(); if (e.key === 'p' || e.key === 'P') phPrend();
   czPoke(); if (!/^Arrow|^[-+=]$/.test(e.key)) e.stopImmediatePropagation();
 }, true);
-function czBarSync() { $('czBal').setAttribute('aria-pressed', CZ.balade); $('czPoe').setAttribute('aria-pressed', CZ.poems); $('czSpd').innerHTML = '<span class="lng">Temps </span>' + (paused ? '⏸' : `×${speed}`); $('czSnd').innerHTML = '<span class="lng">Son : ' + SND[sndMode] + '</span><span class="sht">' + ['🔊', '🔉', '🔇'][sndMode] + '</span>'; $('czSnd').setAttribute('aria-label', 'Son : ' + SND[sndMode]); }
+function czBarSync() { $('czBal').setAttribute('aria-pressed', CZ.balade); $('czPoe').setAttribute('aria-pressed', CZ.poems); $('czpPo').setAttribute('aria-pressed', CZ.poems); $('czpPoV').textContent = CZ.poems ? 'oui' : 'non'; $('czSpd').innerHTML = '<span class="lng">Temps </span>' + (paused ? '⏸' : `×${speed}`); $('czSnd').innerHTML = '<span class="lng">Son : ' + SND[sndMode] + '</span><span class="sht">' + ['🔊', '🔉', '🔇'][sndMode] + '</span>'; $('czSnd').setAttribute('aria-label', 'Son : ' + SND[sndMode]); }
 $('czBal').addEventListener('click', () => { CZ.balade = !CZ.balade; CZ.idle = 99; czBarSync(); });
 $('czPoe').addEventListener('click', () => { CZ.poems = !CZ.poems; if (!CZ.poems) $('poem').classList.remove('on'); else CZ.poemT = 2; czBarSync(); });
 $('czSpd').addEventListener('click', () => { const seq = [1, 2, 4, 0]; const cur = paused ? 0 : speed; setSpeed(seq[(seq.indexOf(cur) + 1) % seq.length]); czBarSync(); });
