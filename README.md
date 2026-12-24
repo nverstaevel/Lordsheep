@@ -75,6 +75,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **L'île-volcan (v105).** Au large, une île sort de la mer. Sa lave touche l'eau et devient plage ; puis viennent la première fougère, un radeau de branches avec ses iguanes, les frégates au ballon rouge, les cocotiers, les ohias, une tortue géante, une forêt. Son âge est gardé dans la mémoire de la planète : elle a grandi quand on revient.
 
+**Le confort et le partage (v106).** Une photo encadrée, avec la légende du moment, à garder ou à partager (bouton 📷 ou touche P). Une visite guidée qui passe d'un lieu à l'autre au rythme de la musique. Un minuteur pour s'endormir : la musique s'éloigne, la lumière baisse, la planète s'arrête et attend. Un bouton pour revenir aux réglages d'origine. Et la page calcule et dessine moins ce qui se trouve de l'autre côté de la planète.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
