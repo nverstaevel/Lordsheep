@@ -4697,7 +4697,7 @@ function perfTick(ms) {
   if (PERF.acc < 1000) return;
   const avg = PERF.acc / PERF.n; PERF.fps = Math.round(1000 / avg); PERF.acc = PERF.n = 0;
   if (document.hidden || CF7.q !== 'auto') return;
-  if (avg > 26) { PERF.fastT = 0; if (++PERF.slowT >= 2 && PERF.pr > 1) { PERF.pr = Math.max(1, +(PERF.pr - .25).toFixed(2)); PERF.slowT = 0; renderer.setPixelRatio(PERF.pr); resize(); } if (avg > 40) PERF.lowFx = PERF.lent = true; }
+  if (avg > 26) { PERF.fastT = 0; if (++PERF.slowT >= 2 && PERF.pr > 1) { PERF.pr = Math.max(1, +(PERF.pr - .25).toFixed(2)); PERF.slowT = 0; renderer.setPixelRatio(PERF.pr); resize(); } if (avg > 40) PERF.lowFx = PERF.lent = true; if (PERF.slowT >= 1) PERF.demi = true; }
   else if (avg < 18) { PERF.slowT = 0; if (++PERF.fastT >= 8 && PERF.pr < PERF.max) { PERF.pr = Math.min(PERF.max, PERF.pr + .25); PERF.fastT = 0; renderer.setPixelRatio(PERF.pr); resize(); } }
   else { PERF.slowT = 0; PERF.fastT = 0; }
 }
@@ -6762,6 +6762,9 @@ const TAILLE = { deer: .82, camel: .86, sheep: 1.02, wolf: .8, fox: .98, bear: 1
 /* ================= Contemplation, deuxième souffle : plus d'animaux, plus de vie ================= */
 var Z2 = { zz: [], flock: [], herds: [], wolves: [], pack: null, bees: [], fog: [], foxes: [], bears: [], frogs: [], ducks: [], dolph: [], bats: [], owls: [], bio: [], glint: [], smoke: [], smT: 0, eagle: null, herons: [], squirrels: [], hogs: [], carcass: [], evN: {} };
 const FOX = '#e0782e', BRC = '#7a4f2e', BRD = '#4f3220', FRC = '#5fb84a';
+/* un cou, une patte : un tube qui suit des points [y, z] */
+const tubYZ = (P, r0, r1, c, x = 0, n = 6) => P.slice(1).map((b, i) => { const a = P[i], dy = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dy, dz), k = P.length - 1, u = i / k, w = (i + 1) / k; return [cyl(lerp(r0, r1, w), lerp(r0, r1, u), l * 1.12, n), c, M(x, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1, 1, 1, Math.atan2(dz, dy))]; });
+const oeil3 = (x, y, z, r, iris = '#1a1613') => [1, -1].flatMap(k => [[sph(r, 7, 5), iris, M(k * x, y, z)], [sph(r * .55, 5, 4), '#0c0a09', M(k * (x + r * .55), y, z + r * .25)], [sph(r * .32, 4, 3), '#ffffff', M(k * (x + r * .85), y + r * .5, z + r * .5)]]);
 const eyes2 = (x, y, z, r = .012) => [[sph(r, 5, 4), '#111111', M(x, y, z)], [sph(r, 5, 4), '#111111', M(-x, y, z)]];
 const legs4 = (r, h, x, z, c) => [[cyl(r, r * .85, h, 5), c, M(x, h / 2, z)], [cyl(r, r * .85, h, 5), c, M(-x, h / 2, z)], [cyl(r, r * .85, h, 5), c, M(x, h / 2, -z)], [cyl(r, r * .85, h, 5), c, M(-x, h / 2, -z)]];
 const z2FoxGeo = merge([[sph(.09, 10, 8), FOX, M(0, .2, 0, .8, .75, 1.6)], [sph(.05, 8, 6), '#ffffff', M(0, .19, .09, .8, .8, 1)], [sph(.06, 8, 6), FOX, M(0, .27, .16, 1, .9, 1.1)],
@@ -6769,13 +6772,16 @@ const z2FoxGeo = merge([[sph(.09, 10, 8), FOX, M(0, .2, 0, .8, .75, 1.6)], [sph(
   ...eyes2(.03, .29, .21, .01), ...legs4(.014, .15, .045, .08, '#2b2320'), [sph(.06, 8, 6), FOX, M(0, .23, -.2, .7, .7, 1.8)], [sph(.035, 6, 5), '#ffffff', M(0, .24, -.31)]]);
 const z2BearGeo = merge([[sph(.16, 10, 8), BRC, M(0, .29, 0, .9, .85, 1.4)], [sph(.1, 8, 6), BRC, M(0, .37, .2)], [sph(.05, 6, 5), '#c9a27a', M(0, .34, .29, 1, .8, 1)], [sph(.017, 5, 4), '#111111', M(0, .36, .33)],
   [sph(.032, 6, 5), BRC, M(.065, .46, .18)], [sph(.032, 6, 5), BRC, M(-.065, .46, .18)], ...eyes2(.04, .4, .28, .012), ...legs4(.042, .2, .085, .13, BRD)]);
-const z2FrogGeo = merge([[sph(.04, 8, 6), FRC, M(0, .035, 0, 1, .7, 1.15)], [sph(.017, 6, 5), FRC, M(.022, .06, .03)], [sph(.017, 6, 5), FRC, M(-.022, .06, .03)], ...eyes2(.024, .07, .04, .008),
-  ...[[.036, -.022, .013], [-.036, -.022, .013], [.03, .03, .008], [-.03, .03, .008]].map(([x, z, r]) => [cyl(r, r * .7, .036, 6), '#4a9a3a', M(x, .018, z)]), [sph(.03, 6, 5), '#d8f0a0', M(0, .025, .02, .8, .5, .9)]]);
-const z2DuckGeo = merge([[sph(.06, 8, 6), '#8a6a4a', M(0, .03, 0, .9, .65, 1.35)], [sph(.035, 8, 6), '#2f7d4a', M(0, .09, .06)], [box(.03, .01, .04), PGO, M(0, .085, .1)], [cyl(.025, .025, .01, 8), '#ffffff', M(0, .065, .055)],
-  [cone(.02, .05, 4), '#3a3a3a', M(0, .05, -.08, 1, 1, 1, -2)], ...eyes2(.022, .1, .08, .006)]);
+const z2FrogGeo = merge([[sph(.04, 10, 7), FRC, M(0, .032, -.004, 1.02, .62, 1.2, -.18)], [sph(.034, 9, 6), '#d8f0a0', M(0, .024, .006, .95, .5, 1.15)], [sph(.012, 6, 4), '#3f8a34', M(.014, .054, -.016, 1, .35, 1.3)], [sph(.011, 6, 4), '#3f8a34', M(-.016, .053, -.006, 1.1, .35, 1)], [sph(.008, 6, 4), '#3f8a34', M(.002, .052, -.034, 1.2, .4, 1)],
+  [sph(.031, 9, 7), FRC, M(0, .046, .032, 1.12, .62, .95)], [sph(.029, 9, 5), '#e4f5b4', M(0, .038, .035, 1.1, .4, .95)], [box(.05, .0025, .008), '#2f6b28', M(0, .0445, .0585)], ...[1, -1].flatMap(k => [[sph(.0125, 7, 6), FRC, M(k * .0195, .063, .031)], [sph(.0088, 7, 6), '#f2c93a', M(k * .0235, .0655, .0365)], [sph(.0055, 6, 5), '#141210', M(k * .0265, .066, .0405, 1.2, .8, .8)]]),
+  ...[1, -1].flatMap(k => [[sph(.021, 8, 6), '#4fa53e', M(k * .036, .02, -.02, .62, .72, 1.25, .25, k * .35)], [sph(.012, 6, 5), '#4fa53e', M(k * .044, .009, -.004, .7, .5, 1.5, 0, k * -.35)], [sph(.013, 6, 4), '#7cc85e', M(k * .046, .003, -.026, 1.15, .22, 1.3, 0, k * .5)], [cyl(.0065, .0055, .03, 6), '#4fa53e', M(k * .029, .016, .03, 1, 1, 1, .15, 0, k * -.25)], [sph(.0095, 6, 4), '#7cc85e', M(k * .034, .003, .038, 1.1, .25, 1)]])]);
+const z2DuckGeo = merge([[sph(.06, 11, 8), '#b9b0a4', M(0, .03, -.006, .92, .66, 1.42)], [sph(.045, 9, 7), '#6d4128', M(0, .04, .044, .95, .82, .9)], [sph(.03, 7, 5), '#22201f', M(0, .043, -.072, .95, .62, 1.1)], [sph(.02, 7, 5), '#f4f2ee', M(0, .047, -.094, 1, .45, 1.4, .3)],
+  ...[1, -1].flatMap(k => [[sph(.045, 9, 6), '#94867a', M(k * .042, .047, -.014, .38, .66, 1.42, .1)], [box(.004, .009, .028), '#3a62c8', M(k * .0565, .041, -.034, 1, 1, 1, .1)], [cone(.012, .05, 5), '#6a5e54', M(k * .026, .063, -.074, .6, 1, 1, -1.75)]]), [cone(.006, .022, 5), '#22201f', M(0, .068, -.086, 1, 1, 1, .5)],
+  ...tubYZ([[.05, .05], [.075, .056]], .024, .021, '#2f7d4a'), [cyl(.0235, .0245, .007, 9), '#ffffff', M(0, .064, .054, 1, 1, 1, .2)], [sph(.033, 10, 8), '#2f8a50', M(0, .095, .062, .92, .95, 1.08)], [sph(.02, 8, 5), '#e8b52a', M(0, .087, .097, .95, .34, 1.25, .12)], [sph(.014, 7, 5), '#e8b52a', M(0, .094, .089, .8, .5, 1)], ...oeil3(.0265, .102, .075, .0062)]);
 const z2KidGeo = merge([[sph(.035, 8, 6), '#ffe060', M(0, .02, 0, .9, .7, 1.2)], [sph(.022, 6, 5), '#ffe060', M(0, .055, .035)], [box(.018, .007, .022), PGO, M(0, .052, .06)], ...eyes2(.012, .062, .05, .004)]);
-const z2SwanGeo = merge([[sph(.08, 10, 8), '#ffffff', M(0, .04, 0, .9, .6, 1.4)], [cyl(.016, .02, .17, 6), '#ffffff', M(0, .14, .07, 1, 1, 1, .25)], [sph(.03, 8, 6), '#ffffff', M(0, .22, .1)],
-  [cone(.012, .05, 5), PGO, M(0, .215, .14, 1, 1, 1, Math.PI / 2)], [sph(.02, 6, 5), '#ffffff', M(0, .08, -.1, 1, 1.4, 1)], ...eyes2(.02, .23, .11, .005)]);
+const z2SwanGeo = merge([[sph(.08, 12, 9), '#ffffff', M(0, .042, -.004, .92, .62, 1.5)], [sph(.055, 9, 7), '#ffffff', M(0, .052, .062, .95, .85, .95)], [sph(.028, 8, 5), '#f4f7fa', M(0, .066, -.115, 1, .6, 1.6, .45)],
+  ...[1, -1].flatMap(k => [[sph(.062, 10, 7), '#ffffff', M(k * .05, .073, -.012, .4, .72, 1.45, .16, k * -.06, k * .12)], [sph(.045, 8, 6), '#eef3f8', M(k * .047, .086, -.05, .34, .62, 1.55, .3, k * -.12, k * .2)], [cone(.017, .07, 5), '#e2eaf2', M(k * .03, .098, -.108, .6, 1, 1, -1.3)]]),
+  ...tubYZ([[.06, .078], [.096, .104], [.135, .106], [.172, .088], [.208, .079], [.236, .088]], .024, .0155, '#ffffff', 0, 8), [sph(.0265, 10, 8), '#ffffff', M(0, .246, .104, .88, .88, 1.25, .1)], [sph(.0135, 7, 5), '#1c1a1c', M(0, .247, .131, .95, .8, 1)], [sph(.0065, 6, 5), '#1c1a1c', M(0, .258, .134)], [sph(.012, 8, 5), '#f08a24', M(0, .239, .152, .85, .5, 1.75, .18)], ...oeil3(.0195, .252, .117, .0048)]);
 const DLC = '#7d93a8';
 const z2DolphGeo = merge([[sph(.12, 12, 8), DLC, M(0, 0, 0, .8, .7, 2.4)], [sph(.1, 10, 8), '#dfe8ef', M(0, -.03, .03, .7, .5, 2)], [cone(.03, .1, 5), DLC, M(0, 0, .32, 1, 1, 1, Math.PI / 2)],
   [cone(.04, .11, 4), DLC, M(0, .1, -.02, .5, 1, 1, -.4)], [box(.2, .02, .07), DLC, M(0, 0, -.31)], [box(.12, .015, .05), DLC, M(.09, -.05, .06)], [box(.12, .015, .05), DLC, M(-.09, -.05, .06)], ...eyes2(.06, .02, .2, .01)]);
@@ -7244,15 +7250,16 @@ function z2EagleWing(mesh, i, side, a, fold, flex = 0) {
   mesh.setMatrixAt(i, _eB.multiplyMatrices(_zM, _eA));
 }
 const HRC = '#c4ccd6';
-const z2HeronGeo = merge([[sph(.07, 10, 8), HRC, M(0, .32, 0, .8, .75, 1.4)], [cyl(.014, .018, .2, 6), HRC, M(0, .42, .07, 1, 1, 1, .45)], [sph(.03, 8, 6), '#e8edf2', M(0, .52, .13)],
-  [cone(.011, .1, 5), '#f2c12e', M(0, .515, .21, 1, 1, 1, Math.PI / 2)], [box(.008, .008, .07), '#222222', M(0, .545, .09, 1, 1, 1, -.4)], ...eyes2(.018, .53, .145, .006),
-  [cyl(.006, .006, .27, 4), '#c9a23a', M(.022, .135, 0)], [cyl(.006, .006, .27, 4), '#c9a23a', M(-.022, .135, 0)], [box(.05, .01, .1), '#7d8894', M(0, .31, -.13, 1, 1, 1, .3)]]);
-const z2HeronW = side => merge([[box(.22, .01, .1), '#8b96a3', M(side * .11, 0, 0)], [box(.08, .01, .08), '#2f3640', M(side * .25, 0, -.01)]]);
+const z2HeronGeo = merge([[sph(.068, 11, 8), HRC, M(0, .325, -.012, .82, .8, 1.55, .12)], [sph(.05, 9, 7), '#dfe5ec', M(0, .325, .045, .78, .95, .9)], [box(.045, .01, .085), '#7d8894', M(0, .31, -.13, 1, 1, 1, .3)],
+  ...[1, -1].flatMap(k => [[sph(.056, 9, 6), '#9aa7b6', M(k * .042, .34, -.024, .36, .72, 1.6, .16)], [sph(.02, 7, 5), '#2c3440', M(k * .045, .35, .04, .5, 1, 1)], [cone(.012, .09, 5), '#4a5462', M(k * .028, .322, -.12, .6, 1, 1, -1.85)]]), ...[-.008, .004, .012].map((x, i) => [cone(.004, .06, 4), '#eef2f6', M(x, .29 - .006 * i, .072, 1, 1, .6, 2.85)]),
+  ...tubYZ([[.345, .068], [.378, .104], [.415, .102], [.45, .078], [.485, .082], [.512, .104]], .019, .0125, '#e6ebf1', 0, 7), [sph(.0265, 9, 7), '#f4f6f9', M(0, .522, .122, .82, .82, 1.35)], ...[1, -1].map(k => [sph(.014, 7, 5), '#20262e', M(k * .0125, .5335, .108, .55, .5, 2, -.12)]), ...[.006, -.006].map(x => [cone(.0038, .075, 4), '#20262e', M(x, .517, .066, 1, 1, 1, -2)]), [cone(.0095, .115, 6), '#f0b428', M(0, .517, .205, .8, 1, 1, Math.PI / 2 + .03)], ...oeil3(.0185, .527, .137, .0056, '#f2cf3a'),
+  ...[1, -1].flatMap(k => [[cyl(.0068, .0055, .15, 5), '#b98f34', M(k * .022, .225, .003)], [sph(.0085, 6, 5), '#a87e2a', M(k * .022, .15, .003)], [cyl(.005, .0055, .15, 5), '#b98f34', M(k * .022, .075, .003)], ...[-.45, 0, .45].map(a => [cyl(.0028, .002, .04, 4), '#a87e2a', M(k * .022 + Math.sin(a) * .016, .003, .003 + Math.cos(a) * .016, 1, 1, 1, Math.PI / 2, 0, -a)])])]);
+const z2HeronW = side => merge([[sph(.05, 9, 5), '#9aa7b6', M(side * .075, 0, .012, 1.75, .16, 1)], ...Array.from({ length: 9 }, (_, i) => [box(.026 + (i > 5 ? .004 : 0), .005, .1 + .006 * (i % 2) - (i > 6 ? .012 * (i - 6) : 0)), i > 3 ? '#2f3640' : '#8b96a3', M(side * (.02 + .029 * i), -.001 * i, -.03 + .003 * i, 1, 1, 1, 0, side * (i > 4 ? -.16 * (i - 4) : 0))])]);
 const SQC = '#c2612b';
 const z2SquirGeo = merge([[sph(.035, 8, 6), SQC, M(0, .05, 0, .9, 1.1, 1.2)], [sph(.024, 6, 5), '#f4e3c8', M(0, .045, .02, .8, 1, .8)], [sph(.028, 8, 6), SQC, M(0, .095, .04)],
   [cone(.01, .03, 4), SQC, M(.015, .125, .035)], [cone(.01, .03, 4), SQC, M(-.015, .125, .035)], ...eyes2(.014, .1, .062, .006), [sph(.045, 8, 6), '#d9783a', M(0, .1, -.06, .7, 1.6, .8)]]);
-const z2HogGeo = merge([[sph(.05, 8, 6), '#6b5040', M(0, .035, 0, 1, .75, 1.3)], ...[[0, .07, -.01], [.03, .06, -.03], [-.03, .06, -.03], [.035, .05, .02], [-.035, .05, .02], [0, .065, -.05], [.02, .07, .01], [-.02, .07, .01]].map(([x, y, z]) => [cone(.012, .04, 4), '#3f2c22', M(x, y, z, 1, 1, 1, -.5)]),
-  [cone(.025, .05, 6), '#d9b48f', M(0, .03, .075, 1, 1, 1, Math.PI / 2)], [sph(.009, 5, 4), '#111111', M(0, .03, .1)], ...eyes2(.016, .045, .07, .005), ...[[.026, .036], [-.026, .036], [.026, -.036], [-.026, -.036]].map(([x, z]) => [cyl(.008, .007, .03, 5), '#8a6a50', M(x, .012, z)])]);
+const z2HogGeo = (() => { const S = []; for (let i = 0; i < 54; i++) { const u = (i + .5) / 54, a = i * 2.39996, y = 1 - u * .98, r = Math.sqrt(1 - y * y), n = new V3(Math.cos(a) * r, y, Math.sin(a) * r); if (n.z > .62) continue; const d = n.clone().add(new V3(0, .12, -.5)).normalize(), m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d)); m.setPosition(n.x * .05 + d.x * .008, .036 + n.y * .038 + d.y * .008, n.z * .066 - .004 + d.z * .008); S.push([cone(.0062, .03, 4), i % 3 ? '#4a3527' : '#c9a983', m]); }
+  return merge([[sph(.05, 10, 7), '#5a4334', M(0, .036, -.004, 1, .74, 1.3)], [sph(.043, 9, 6), '#e0c09a', M(0, .023, .006, 1, .5, 1.3)], ...S, [sph(.031, 9, 7), '#e6c8a2', M(0, .033, .057, .92, .82, .95)], [cone(.017, .042, 7), '#d9b48f', M(0, .029, .092, 1, 1, .85, Math.PI / 2)], [sph(.0075, 6, 5), '#141110', M(0, .031, .114)], ...[1, -1].map(k => [sph(.0105, 6, 5), '#b98d6a', M(k * .025, .052, .05, .9, 1, .45)]), ...oeil3(.0195, .041, .075, .0052), ...[[.026, .036], [-.026, .036], [.026, -.036], [-.026, -.036]].map(([x, z]) => [cyl(.008, .009, .03, 6), '#b08a68', M(x, .012, z)])]); })();
 const z2BoneGeo = merge([[cyl(.009, .009, .14, 5), '#f2ede2', M(0, .01, 0, 1, 1, 1, Math.PI / 2)], [cyl(.008, .008, .1, 5), '#f2ede2', M(.03, .01, .02, 1, 1, 1, 1.2)], [sph(.02, 6, 5), '#f2ede2', M(-.05, .015, -.02)], [sph(.015, 6, 5), '#e6dfcf', M(.04, .012, -.03)]]);
 const z2Eagle = mkIM(z2EagleGeo, 2), z2EagleL = mkIM(z2EagleW(1), 2), z2EagleR = mkIM(z2EagleW(-1), 2), z2EagleH = mkIM(z2EagleHeadGeo, 2), z2CargoRM = mkIM(z2CargoR, 1), z2CargoFM = mkIM(z2CargoF, 1), z2Heron = mkIM(z2HeronGeo, 3), z2HeronL = mkIM(z2HeronW(1), 3), z2HeronR = mkIM(z2HeronW(-1), 3);
 const z2Squir = mkIM(z2SquirGeo, 6), z2Hog = mkIM(z2HogGeo, 4), z2Bone = mkIM(z2BoneGeo, 8);
@@ -7363,7 +7370,7 @@ function z2EagleSim(dt) {
 /* --- Héron, écureuils, hérissons --- */
 function z2Big(p, a) { return z2Near([...Z2.bears, ...Z2.wolves, ...CZ.walkers.filter(e => e.run > 0), ...Z2.foxes.filter(f => f.st !== 'sleep')], p, a); }
 function z2HeronSim(dt) {
-  for (const h of Z2.herons) {
+  for (const h of Z2.herons) { if (h.st === 'stand') h.moving = 0;
     if (h.st === 'fly') { h.k += dt / h.dur; h.p.copy(h.from).lerp(h.to, Math.min(1, h.k)).normalize(); z2Head(h, h.to, 1); if (h.k >= 1) { h.st = 'stand'; h.t = rnd(3, 6); } continue; }
     const th = z2Big(h.p, .1) || z2Near(CZ.walkers.filter(e => e.moving && e.kind !== 'peng'), h.p, .045); if (th) { const q = randAround(h.p, .3, q => okShallow(q) && q.dot(th.p) < Math.cos(.12), 30); if (q) { h.st = 'fly'; h.from = h.p.clone(); h.to = q; h.k = 0; h.dur = Math.acos(clamp(h.p.dot(q), -1, 1)) / .05 + 1; czSfx('heron', h.p); czEvent('heronfly', h.p); z2See('heronfly', h.p); continue; } }
     if (isNight(h.p)) { h.st = 'stand'; h.sleep = 1; continue; } h.sleep = 0;
@@ -7378,7 +7385,7 @@ function z2SquirSim(dt) {
     const th = z2Near([...Z2.foxes.filter(f => f.st !== 'sleep'), ...Z2.wolves, ...Z2.bears.filter(b => b.st !== 'sleep'), ...(AL.L ? [AL.L] : [])], s.p, .05);
     if (th && (s.st === 'ground' || s.st === 'down')) { s.st = 'run'; s.flee = 1; }
     switch (s.st) {
-      case 'top': s.k = 1; s.p.copy(t.p); if (s.chat > 0) s.chat -= dt; if ((s.t -= dt) <= 0 && !isNight(s.p) && !th) { s.st = 'down'; } else if (s.t <= 0) s.t = 4; break;
+      case 'top': s.k = 1; s.moving = 0; s.p.copy(t.p); if (s.chat > 0) s.chat -= dt; if ((s.t -= dt) <= 0 && !isNight(s.p) && !th) { s.st = 'down'; } else if (s.t <= 0) s.t = 4; break;
       case 'down': s.fresh = 0; s.k -= dt / 1.4; s.p.copy(t.p); if (s.k <= 0) { s.k = 0; s.st = 'ground'; s.t = rnd(6, 12); s.hopT = .3; } break;
       case 'up': s.k += dt / (s.flee ? .7 : 1.2); s.p.copy(t.p); if (s.k >= 1) { s.k = 1; s.st = 'top'; s.t = rnd(5, 12); if (s.flee) { s.chat = 3; s.flee = 0; czSfx('squeak', s.p); z2See('squirrel', s.p); czEvent('squirrel', s.p); } } break;
       case 'run': if (stepToward(s, s.tree.p, s.flee ? .03 : .014, dt, q => H(q) > LAND) || s.done) { s.done = false; s.st = 'up'; } break;
@@ -7392,7 +7399,7 @@ function z2HogSim(dt) {
   for (const g of Z2.hogs) { if (GN.on && gnHog(g, dt)) continue; const night = isNight(g.p);
     const th = z2Near([...Z2.foxes, ...Z2.wolves, ...(AL.L ? [AL.L] : []), ...(AL.B && AL.B.st !== 'in' ? [AL.B] : [])], g.p, .03); if (th && g.st !== 'sleep') { if (g.st !== 'curl') { g.st = 'curl'; czEvent('hog', g.p); z2See('hog', g.p); } g.t = 5; g.moving = 0; continue; }
     if (g.st === 'curl') { if ((g.t -= dt) <= 0) g.st = night ? 'walk' : 'sleep'; continue; }
-    if (!night) { if (g.p.dot(g.home) < Math.cos(.01)) stepToward(g, g.home, .005, dt, okDeer); else { g.st = 'sleep'; g.moving = 0; } continue; }
+    if (!night) { if (g.p.dot(g.home) < Math.cos(.01)) stepToward(g, g.home, .005, dt, okDeer); else { g.st = 'sleep'; g.moving = 0; } if (g.st === 'sleep') g.moving = 0; continue; }
     if (g.st === 'sleep') g.st = 'walk';
     g.antCd = (g.antCd ?? rnd(5, 20)) - dt; if (g.st === 'sniff') { g.moving = 0; if (g.ant && g.near) { z2Head(g, g.ant.p, 1); z8Eat(g.ant, g.p, dt, .8); } if ((g.t -= dt) <= 0) { g.st = 'walk'; if (g.near) { g.ant = null; g.near = 0; g.antCd = rnd(80, 130); } } continue; }
     if (!g.ant && g.antCd <= 0) { g.antCd = 6; const N = z8For(g.p, .3, true); if (N) { g.ant = N; g.antT = 0; N.busy = 60; g.tg = offsetDir(N.p, .026, rnd(0, TAU), new V3()); } }
@@ -7597,7 +7604,7 @@ function czObstacles() {
   if (JG.on && JG.c.dot(vc) > cv - .2) { for (const E of JG.E) O.push({ p: E.p, r: .0092 * E.s, k: 'c', o: E }); for (const f of JG.H) O.push({ p: f.p, r: .0045, k: 'c', o: f }); if (JG.A) O.push({ p: offsetDirVers(JG.A.p, JG.A.h, -.016), r: .034, k: 'c', o: JG.A }); if (JG.N) O.push({ p: JG.N.p, r: .011, k: 'c', o: JG.N }); if (JG.en) O.push({ p: JG.en.p, r: .0055, k: 'c', o: JG.en }); if (JG.br) O.push({ p: JG.br.p, r: .004, k: 'c', o: JG.br }); O.push({ p: JG.B, r: JGE - .004, k: 'n', o: JG }); }
   if (OZ.on && OZ.c.dot(vc) > cv - .2) { for (const E of OZ.E) O.push({ p: E.p, r: .006 * E.s, k: 'c', o: E }); for (const T of OZ.T) O.push({ p: T.p, r: .0075 * T.s, k: 'c', o: T }); for (const N of OZ.N) O.push({ p: N.p, r: .012 * N.s, k: 'c', o: N }); if (OZ.R) O.push({ p: OZ.R.p, r: .05 * OZ.R.s, k: 'c', o: OZ.R }); if (OZ.J) O.push({ p: OZ.J.nid, r: .019, k: 'c', o: OZ.J }); O.push({ p: OZ.B, r: OZE - .004, k: 'n', o: OZ }); }
   for (const n of Z8.nests) if (n.p.dot(vc) > cv) O.push({ p: n.p, r: .012, k: 'n', o: n });
-  COL.O = O;
+  COL.O = O; COL.v = (COL.v || 0) + 1;
 }
 function czSpread(dt) {
   const A = [], vc = CZ.vc, cv = Math.cos(1);
@@ -7608,7 +7615,7 @@ function czSpread(dt) {
   for (const e of CZ.walkers) if (e.kind !== 'peng') add(e, (SPR[e.kind] || .02) * Math.min(1, (e.sc || 1.45) / 1.45 + .2), e.ok || okRun);
   if (SV.on && SV.G) for (const e of SV.G.M) add(e, e.petit ? .02 : .036 * e.sc / 1.2, okEl);
   for (const g of RG) if (g.spread) g.spread(add);
-  if (JG.on) { for (const m of JG.C.M) if (m.eau < .1 && !['bain', 'plonge', 'cache'].includes(JG.C.st)) add(m, m.petit ? .008 : .0125, jgOk, 0, 'n'); if (['marche', 'guette', 'assis', 'face'].includes(JG.J.st)) add(JG.J, .02, jgOk, 0, 'n'); add(JG.X, .021, jgOk, 0, 'nc'); if (JG.G) add(JG.G, .007, jgOk, 0, 'nc'); if (JG.W && JG.W.M.eau < .1 && JG.W.st !== 'nage') add(JG.W.M, .021, jgOk, 0, 'n'); }
+  if (JG.on) { for (const m of JG.C.M) if (m.eau < .1 && !['bain', 'plonge', 'cache'].includes(JG.C.st)) add(m, m.petit ? .008 : .0125, jgOk, 0, 'n'); else if (m.eau >= .1 && JG.C.st === 'bain') add(m, m.petit ? .0062 : .0098, q => H(q) < LAND + .02, 0, 'trcn'); if (['marche', 'guette', 'assis', 'face'].includes(JG.J.st)) add(JG.J, .02, jgOk, 0, 'n'); add(JG.X, .021, jgOk, 0, 'nc'); if (JG.G) add(JG.G, .007, jgOk, 0, 'nc'); if (JG.W && JG.W.M.eau < .1 && JG.W.st !== 'nage') add(JG.W.M, .021, jgOk, 0, 'n'); }
   if (OZ.on) { for (const m of OZ.K.M) add(m, .0215, ozOk, 0, 'n'); add(OZ.M, .014, ozOk, 0, 'n'); if (OZ.W && OZ.W.st !== 'dort') add(OZ.W, .011, ozOk, 0, 'n'); if (OZ.H[0].st !== 'abri') add(OZ.H[0], .007, ozOk, 0, 'nc'); }
   if (KN.on) { for (const m of KN.G.M) if (KN.G.st !== 'duel') add(m, m.petit ? .013 : .021, okEl, 0, 'n'); if (KN.F && KN.F.st !== 'dort') add(KN.F, .009, okEl, 'pred', 'n'); if (KN.M && !['ruche', 'festin'].includes(KN.M.st)) add(KN.M.R, .013, okEl); }
   if (AL.on) { if (AL.L && AL.L.st !== 'bond') add(AL.L, .022, okRun, 'pred'); if (AL.B && AL.B.st !== 'in') add(AL.B, .018, okRun, 'pred'); }
@@ -7639,16 +7646,19 @@ function czSpread(dt) {
   if ((COL.oT -= dt) <= 0) { COL.oT = .5; czObstacles(); }
   const O = COL.O, ko = Math.min(1, dt * 8);
   for (const [x, rx, okx, , no] of A) { const ra = rx * .7;
-    for (const o of O) { if (no && no.includes(o.k)) continue; const m = o.r + ra, d = x.p.dot(o.p); if (d < 1 - m * m * .5 || d < Math.cos(m)) continue;
+    if (x.obv !== COL.v) { x.obv = COL.v; x.obl = O.filter(o => { const m = o.r + ra + .05; return x.p.dot(o.p) > 1 - m * m * .5; }); }
+    for (const o of x.obl) { if (no && no.includes(o.k)) continue; const m = o.r + ra, d = x.p.dot(o.p); if (d < 1 - m * m * .5 || d < Math.cos(m)) continue;
       const a = Math.acos(clamp(d, -1, 1)); _zt.copy(x.p).sub(o.p); if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || randTangent(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
       _zb.copy(x.p).addScaledVector(_zt, (m - a) * ko).normalize(); if (okx(_zb)) x.p.copy(_zb);
       /* une destination dans l'obstacle : on la tient pour atteinte */
       if (x.tg && x.tg.dot(o.p) > Math.cos(m)) x.done = true; } }
 }
+/* la cadence : sur un appareil lent, une région sur deux avance à chaque image, d'un pas deux fois plus grand */
+const CAD = { t: 0, n: 0, r: [], H: [], W: null, L: null };
 function czSim5(dt) {
-  for (const L of new Set(CZ.walkers.filter(e => e.kind === 'deer').map(e => e.hc))) { const m = CZ.walkers.filter(e => e.kind === 'deer' && e.hc === L).sort((a, b) => a.id - b.id); z3Herd(m, m[0], dt); }
-  for (const hd of Z2.herds) if (hd.lead) z3Herd([hd.lead, ...Z2.flock.filter(s => s.hd === hd && s !== hd.lead)], hd.lead, dt);
-  z3Boars(dt); z3Wps(dt); z3Otters(dt); z3Lizards(dt); z3Voles(dt); z3Ground(dt); wxSim(dt); fl3Sim(dt); z5Duel(dt); z5Sim(dt); z8Sim(dt); z9Sim(dt); zaSim(dt); vgSim(dt); zsSim(dt); pgSim(dt); rvSim(dt); ruSim(dt); cySim(dt); eaSim(dt); ceSim(dt); alSim(dt); rcSim(dt); ocSim(dt); svSim(dt); vjSim(dt); pmSim(dt); jdSim(dt); plSim(dt); pfSim(dt); gnSim(dt); epSim(dt); etSim(dt); otSim(dt); knSim(dt); ozSim(dt); jgSim(dt); for (const g of RG) g.sim(dt); rnSim(dt); czSpread(dt);
+  if ((CAD.t -= dt) <= 0 || CAD.W !== CZ.walkers) { CAD.t = .4; CAD.W = CZ.walkers; CAD.H = []; for (const L of new Set(CZ.walkers.filter(e => e.kind === 'deer').map(e => e.hc))) { const m = CZ.walkers.filter(e => e.kind === 'deer' && e.hc === L).sort((a, b) => a.id - b.id); CAD.H.push([m, m[0]]); } for (const hd of Z2.herds) if (hd.lead) CAD.H.push([[hd.lead, ...Z2.flock.filter(s => s.hd === hd && s !== hd.lead)], hd.lead]); }
+  for (const [m, a] of CAD.H) z3Herd(m, a, dt);
+  CAD.n++; CAD.L = CAD.L || [z3Boars, z3Wps, z3Otters, z3Lizards, z3Voles, z3Ground, wxSim, fl3Sim, z5Duel, z5Sim, z8Sim, z9Sim, zaSim, vgSim, zsSim, pgSim, rvSim, ruSim, cySim, eaSim, ceSim, alSim, rcSim, ocSim, svSim, vjSim, pmSim, jdSim, plSim, pfSim, gnSim, epSim, etSim, otSim, knSim, ozSim, jgSim, ...RG.map(g => g.sim)]; const lent = PERF.demi && dt < .034; for (let i = 0; i < CAD.L.length; i++) { const d = dt + (CAD.r[i] || 0); if (lent && (CAD.n + i & 1)) { CAD.r[i] = d; continue; } CAD.r[i] = 0; CAD.L[i](d); } rnSim(dt); czSpread(dt);
   /* corbeaux : bain dans les flaques */
   for (const k of crows) { const c = k.cz; if (!c || isNight(k.p) || !['forage', 'roost'].includes(c.job) || Math.random() > dt * .03) continue;
     const pd = z2Near(Z3.puds.filter(p => p.t < p.life * .6 && !z3Rain(p.p)), k.p, .35); if (pd) { c.job = 'bath'; c.on = 0; c.pd = pd; c.spot = offsetDir(pd.p, rnd(0, .004), rnd(0, TAU), new V3()); c.t = rnd(8, 14); } }
@@ -8520,10 +8530,10 @@ rigUp(z2Bear, 'BHHHHHHHLLLL', { cou: [.11, .085], n: [.33, .12], h: [.37, .18], 
 rigUp(z3Sow, 'BBBHHHHHHHHLLLLT', { cou: [.085, .075, .02], n: [.22, .12], h: [.2, .19], hip: .12, t: [.27, -.17], tl: .08, k: .3, l: .05 });
 rigUp(z3Piglet, 'BBBHHHHHHBBBBLLLLT', { cou: [.085, .075, .02], n: [.22, .12], h: [.2, .19], hip: .12, t: [.27, -.17], tl: .08, k: .3, l: .05 });
 rigUp(czCamelM, 'BBBBBNHNHHHHHHHHHHHHHHTT', { n: [.5, .2], h: [.55, .405], hip: .42, t: [.53, -.23], tl: .12, k: -.72, l: 0 });
-rigUp(z2Heron, 'BNHHHHHLLT', { n: [.35, .05], h: [.51, .11], hip: .28, t: [.32, -.08], tl: .1, k: .55, l: .06 });
-rigUp(z2Hog, 'BBBBBBBBBHHHHLLLL', { n: [.03, .045], h: [.03, .06], hip: .027, k: .3 }); rigUp(z2Frog, 'BHHHHLLLLB', { n: [.03, .01], h: [.04, .02], hip: .034, k: .2 });
-rigUp(z2Swan, 'BNHHTHH', { n: [.07, .06], h: [.21, .09], hip: .05, t: [.07, -.08], tl: .04, k: .55, l: .02 });
-rigUp(z2Duck, 'BHHHTHH', { n: [.05, .04], h: [.08, .05], hip: .05, t: [.05, -.06], tl: .03, k: .3, l: .02 });
+rigUp(z2Heron, 'BBT' + 'BBB'.repeat(2) + 'BBB' + 'NNNNN' + 'HHHHHH' + 'HHHHHH' + 'LLLLLL'.repeat(2), { n: [.35, .07], h: [.512, .108], hip: .28, t: [.32, -.08], tl: .1, k: .55, l: .06 });
+rigUp(z2Hog, 'B'.repeat(z2Hog.geometry.userData.n.length - 15) + 'HHHHH' + 'HHHHHH' + 'LLLL', { n: [.03, .045], h: [.03, .06], hip: .027, k: .3 }); rigUp(z2Frog, 'BBBBB' + 'BBB' + 'BBBBBB' + 'LLLLLLLLLL', { n: [.03, .01], h: [.04, .02], hip: .034, k: .2 });
+rigUp(z2Swan, 'BBT' + 'BBB'.repeat(2) + 'NNNNN' + 'HHHH' + 'HHHHHH', { n: [.07, .085], h: [.236, .09], hip: .05, t: [.07, -.08], tl: .04, k: .55, l: .02 });
+rigUp(z2Duck, 'BBTT' + 'BBB'.repeat(2) + 'T' + 'NN' + 'HHH' + 'HHHHHH', { n: [.05, .048], h: [.08, .055], hip: .05, t: [.05, -.06], tl: .03, k: .3, l: .02 });
 rigUp(z2Squir, 'BBHHHHHT', { n: [.07, .02], h: [.09, .03], hip: .05, t: [.05, -.04], tl: .06, k: .5 });
 rigUp(z3Otter, 'Q', { hip: .2 }); rigUp(z3Liz, 'Q', { hip: .1 });
 rigUp(z2Dolph, 'S', { hip: .3 }); rigUp(czWhaleM, 'S', { hip: 1 });
@@ -8703,7 +8713,7 @@ let fadeOn = 0; function cfFade() { if (fadeOn) return; fadeOn = 1; for (const m
 /* ce qui est de l'autre côté de la planète ne se dessine pas */
 const _hcm = new V3(); let hidC = -2; function cfHide() { if (!isCozy() || window.__camHook) { hidC = -2; return; } const d = cam.position.length(); if (d < R + .3) { hidC = -2; return; } _hcm.copy(cam.position).divideScalar(d); hidC = Math.cos(Math.min(3.1, Math.acos(Math.min(1, R / d)) + .58)); }
 const cfHid = p => hidC > -1 && p.dot(_hcm) < hidC;
-function cfQual(q, save) { CF7.q = q; PERF.max = q === 'eco' ? 1 : Math.min(devicePixelRatio, q === 'belle' ? 2 : MOBILE ? 1.5 : 2); PERF.pr = q === 'eco' ? Math.min(1, devicePixelRatio) : PERF.max; PERF.lowFx = q === 'eco' || q === 'auto' && MOBILE; renderer.setPixelRatio(PERF.pr); resize(); if (save) store.set('czQ', q); $('czpQV').textContent = { auto: 'auto', eco: 'économe', belle: 'belle' }[q]; }
+function cfQual(q, save) { CF7.q = q; PERF.max = q === 'eco' ? 1 : Math.min(devicePixelRatio, q === 'belle' ? 2 : MOBILE ? 1.5 : 2); PERF.pr = q === 'eco' ? Math.min(1, devicePixelRatio) : PERF.max; PERF.lowFx = q === 'eco' || q === 'auto' && MOBILE; PERF.demi = q === 'eco'; PERF.cap = q === 'eco' ? 31 : 0; renderer.setPixelRatio(PERF.pr); resize(); if (save) store.set('czQ', q); $('czpQV').textContent = { auto: 'auto', eco: 'économe', belle: 'belle' }[q]; }
 function cfTxt(k, save) { CF7.txt = k; document.documentElement.style.setProperty('--czt', k); $('czpTV').textContent = k > 1.2 ? 'grand' : k > 1.05 ? 'moyen' : 'normal'; if (save) store.set('czTxt', k); }
 function cfInit() { for (const [k, v, id] of [['czVm', 'vm', 'czpVm'], ['czVn', 'vn', 'czpVn']]) store.get(k).then(x => { if (typeof x === 'number') { CF7[v] = clamp(x, 0, 1.5); $(id).value = CF7[v] * 100; applySnd(); } }); store.get('czTxt').then(x => cfTxt(x || 1)); store.get('czQ').then(x => { if (x && isCozy()) cfQual(x); });
   $('czpVm').addEventListener('input', e => { CF7.vm = e.target.value / 100; store.set('czVm', CF7.vm); applySnd(); }); $('czpVn').addEventListener('input', e => { CF7.vn = e.target.value / 100; store.set('czVn', CF7.vn); applySnd(); });
@@ -10315,7 +10325,7 @@ function pmPaon(dt) { const N = ECO.year * 4 + ECO.si; let G = PM.G; if (!G) { i
 /* ---------- la nuit des crapauds : une seule fois, au printemps, vers la mare où ils sont nés ---------- */
 function pmCrapauds(dt) { let C = PM.C; const N = ECO.year; if (!C) { if (ECO.si !== 0 || PM.cn === N || (PM.ct = (PM.ct || 0) - dt) > 0) return; PM.ct = 3; const M = Z2.frogs.map(f => f.home).filter(h => pmEl(h) < -.08); if (!M.length) return; const m = M.sort((a, b) => b.dot(CZ.vc) - a.dot(CZ.vc))[0], T = [], ok = q => okFl(q) && q.dot(m) < Math.cos(.11); let c = null, bs = -9; for (let i = 0; i < 40; i++) { const q = randAround(m, .24, ok, 4); if (q) { const s = forestN(q) - Math.abs(angB(q, m) - .17) * 4; if (s > bs) { bs = s; c = q; } } } if (!c) return; PM.cn = N; for (let i = 0; i < PMC.crap; i++) { const p = spotFree(c, .05, okFl, T, .01) || c.clone(); T.push(p); } C = PM.C = { m: m.clone(), c, t: 0, K: T.map((p, i) => ({ p, h: randTangent(p), head: null, i, k: 0, w: rnd(0, 2), sa: 0, y: 0, st: 'va', z: rnd(.85, 1.2), pmy: .04 })) }; for (const k of C.K) k.head = k.h; pmDit('crapauds', c); }
   C.t += dt; const jour = pmEl(C.m) > .1; let ar = 0; for (const k of C.K) { k.moving = 0; k.k = clamp(k.k + (C.fin ? -1 : 1) * dt * .5, 0, 1); if (k.st === 'mare') { ar++; k.w -= dt; if (k.w <= 0) { k.w = rnd(3, 8); k.co = 1.2; if (Math.random() < .5) vxDit('frog', k.p, '', 1); } k.co = Math.max(0, (k.co || 0) - dt); continue; }
-    if (k.sa > 0) { k.sa -= dt; const o = offsetTo(C.m, _g7a.set(1, 0, 0).addScaledVector(C.m, -C.m.x).normalize(), k.i * 2.4, .004 + .004 * (k.i % 3), _g7b); stepToward(k, k.but || (k.but = o.clone()), .03, dt, q => H(q) > -.012); k.done = false; k.moving = 1; k.y = .035 * Math.sin(Math.PI * clamp(k.sa / .42, 0, 1)); const h = H(k.p); if (h < -.002 || k.p.dot(k.but) > Math.cos(.013)) { k.st = 'mare'; k.y = 0; k.w = rnd(1, 5); if (!C.vu) { C.vu = 1; pmDit('crapmare', k.p); } } } else { k.y = 0; if ((k.w -= dt) <= 0) { k.w = rnd(.5, 1.5); k.sa = .42; } } }
+    if (k.sa > 0) { k.sa -= dt; const o = offsetTo(C.m, _g7a.set(1, 0, 0).addScaledVector(C.m, -C.m.x).normalize(), k.i * 2.4, .006 + .0062 * (k.i % 4), _g7b); stepToward(k, k.but || (k.but = o.clone()), .03, dt, q => H(q) > -.012); k.done = false; k.moving = 1; k.y = .035 * Math.sin(Math.PI * clamp(k.sa / .42, 0, 1)); const h = H(k.p); if (h < -.002 || k.p.dot(k.but) > Math.cos(.013)) { k.st = 'mare'; k.y = 0; k.w = rnd(1, 5); if (!C.vu) { C.vu = 1; pmDit('crapmare', k.p); } } } else { k.y = 0; if ((k.w -= dt) <= 0) { k.w = rnd(.5, 1.5); k.sa = .42; } } }
   if (jour || C.t > 200) C.fin = (C.fin || 0) + dt; if (C.fin > 4) PM.C = null; }
 function pmRonds(dt) { for (const r of PM.R) { const w = ECO.si === 2 && ECO.f > .12 || ECO.si === 3 && ECO.f < .06 ? 1 : 0; r.k = clamp(r.k + (w ? 1 : -1) * dt / 26, 0, 1); if (r.k > .95 && !r.vu) { r.vu = 1; pmDit('rond', r.p); } if (r.k <= 0) r.vu = 0; if (r.k > .9 && pmEl(r.p) < -.15) z2See('champluit', r.p); } }
 function pmSim(dt) { if (!PM.on || MT.play) return; PM.c += dt; pmToiles(dt); pmEscargots(dt); pmChenilles(dt); pmLucanes(dt); pmLanternes(dt); pmNuit(dt); pmPaon(dt); pmCrapauds(dt); pmRonds(dt); }
@@ -11714,7 +11724,7 @@ function jgArbor(rdt, now, see) { const S = JG.S, Z = JG.Z, T = JG.T, R0 = JG.R;
   if (T) for (const o of T.B) if (see(o.p)) { const v = o.u < 1, l = o.la > 0 ? 1 - o.la / 1.8 : -1, dq = T.do * (v ? 0 : 1); czBasis(o.p, o.h, czGr(o.p) + o.y, 1.6, v ? -.12 : l >= 0 ? -.2 : 0, 0, 0); _jB.copy(_zM); svPose(jgToC, _jB); o.hd = gjVers(o.hd, dq > .5 ? .35 : l >= 0 ? (l < .25 ? .5 : -.95) : .05, 9); o.ny = gjVers(o.ny, dq > .5 ? 2.7 : v || l >= 0 ? 0 : 1.1 * Math.sin(czPal(now * .7 + o.ph) * 2.6), 5); svLoc(_jH, _jB, 0, .083, .022, o.hd, o.ny, 0); svPose(jgToT, _jH); if (l >= 0 && l < .8) { const f = Math.max(0, (l - .25) / .55); svLoc(_jC, _jB, 0, .083 + (l < .25 ? -.02 : .06 + .5 * f * (1 - f)), .1 - .04 * f, 0, 0, 0); svPose(jgFru, _jC, _jK.set('#ff5a4a')); } jgVole(_jB, .85 * Math.sin(now * 14 + o.ph), !v, '#1c1a20', 1.1); }
   if (R0) for (const o of R0.O) if (see(o.p)) { const v = o.u < 1, ar = R0.st === 'argile' && !v && !o.nx; czBasis(o.p, o.h, czGr(o.p) + o.y, 1.55, v ? -.1 : ar ? -.75 + .3 * Math.max(0, Math.sin(now * 5 + o.ph)) : .06 * Math.sin(now * 1.5 + o.ph), v ? .18 * Math.sin(now * 1.7 + o.ph) : 0, 0); _jB.copy(_zM); svPose(o.i % 2 ? jgArB : jgArR, _jB); jgVole(_jB, ar && Math.sin(now * .9 + o.ph) > .8 ? .4 + .5 * Math.sin(now * 18) : .95 * Math.sin(now * 12 + o.ph), !v && !(ar && Math.sin(now * .9 + o.ph) > .8), o.i % 2 ? '#2f8fe8' : '#2f6fe0', 1.12); } }
 function jgMenus(rdt, now, see) { for (const o of JG.K) if (see(o.p)) { const n = o.st === 'nuit' && o.u >= 1; czBasis(o.p, o.h, czGr(o.p) + o.y + (n ? .016 : .008 * Math.sin(now * 4 + o.ph)), 1.75, n ? -.5 : o.st === 'vol' ? .25 : -.12, 0, 0, n ? 1.15 : 1); _jB.copy(_zM); svPose(jgCoC, _jB); if (!n) for (const k of [1, -1]) { const f = Math.sin(now * 61 + k); svLoc(_jC, _jB, k * .007, .004, 0, .2, k > 0 ? 0 : Math.PI, .75 * f * (k > 0 ? 1 : 1)); svPose(jgCoA, _jC); } }
-  for (const d of JG.D) { d.vp.copy(d.p); if (!see(d.p)) continue; const f = Math.sin(Math.PI * d.u); czBasis(d.p, d.h, czGr(d.p) + .04 * f, d.sc, -.4 * f * (d.u < .5 ? 1 : -1), 0, 0, 1 + (d.u >= 1 ? .03 * Math.sin(now * 7 + d.i) : 0)); svPose(jgDeC, _zM, _jK.set(['#2f7bff', '#ffd42e', '#ff5230'][d.i])); if (d.te) svPose(jgTet, _zM); }
+  for (const d of JG.D) { knSuit(d, Math.min(1, rdt * 11)); d.vp.copy(d.p); if (!see(d.p)) continue; const f = Math.sin(Math.PI * d.u); czBasis(d.p, d.vh || d.h, czGr(d.p) + .04 * f, d.sc, -.4 * f * (d.u < .5 ? 1 : -1), 0, 0, 1 + (d.u >= 1 ? .03 * Math.sin(now * 7 + d.i) : 0)); svPose(jgDeC, _zM, _jK.set(['#2f7bff', '#ffd42e', '#ff5230'][d.i])); if (d.te) svPose(jgTet, _zM); }
   const I = JG.I; if (I && see(I.p)) { const v = I.u < 1, pi = !v ? .7 * Math.max(0, Math.sin(now * 3.4)) * (Math.sin(now * .7) > 0 ? 1 : 0) : 0; czBasis(I.p, I.h, czGr(I.p) + .046 + I.y, 1.35, v ? -.1 : pi, 0, 0); _jB.copy(_zM); svPose(jgJac, _jB); if (v || Math.sin(now * .45) > .9) { svLoc(_jH, _jB, 0, .018, 0, 0, 0, 0); jgVole(_jH, .4 + .7 * Math.sin(now * 15), false, '#e8e24a', .68); } }
   for (const v of JG.V) if (see(v.p)) { const f = Math.sin(now * 8.5 + v.ph) * .5 + .5; czBasis(v.p, v.h, czGr(v.p) + v.y + .09 * Math.sin(now * 1.9 + v.ph) + .03 * f, 1.7, -.15, .2 * Math.sin(now * 1.3 + v.ph), 0); _jB.copy(_zM); for (const [j, k] of [[0, 1], [1, -1]]) { svLoc(_jC, _jB, 0, 0, 0, 0, 0, k * (1.35 - 1.6 * f)); svPose(jgPaA[j], _jC, _jK.set(f > .35 ? '#2f8cff' : '#5a4636')); } }
   const N = JG.N; if (N && see(N.p)) { czBasis(N.p, N.h, czGr(N.p), 1.3); svPose(jgFmN, _zM); } if (N && N.E && N.k > .02 && otPres(N.p, .3) && camS.d < 17) { const a = _j1.copy(N.p), X = _j2.crossVectors(N.E.p, N.p).normalize(); for (const f of N.A) { const re = f.u > 1, u = re ? 2 - f.u : f.u, q = new V3().copy(N.p).lerp(offsetDirVers(N.E.p, N.p, .0085), u).normalize(); q.addScaledVector(X, (re ? .0011 : -.0011) + .0016 * Math.sin(u * 17) + .0003 * f.d + N.pa * .006 * Math.sin(now * 5 + f.ph * 3) * (1 - u)).normalize(); const h = _v5.copy(re ? N.p : N.E.p).sub(q); h.addScaledVector(q, -q.dot(h)).normalize(); czBasis(q, h, czGr(q) + .001, 1.75 * N.k, 0, 0, .25 * Math.sin(now * 9 + f.ph)); svPose(jgFmi, _zM); if (re) svPose(jgFmF, _zM); } }
@@ -12841,6 +12851,7 @@ function boucle() {
   const loop = now => {
     requestAnimationFrame(loop);
     if (window.__capOn || LOAD.on) { last = now; return; }
+    if (PERF.cap && isCozy() && now - last < PERF.cap) return; /* économe : trente images par seconde, le téléphone reste froid */
     perfTick(now - last); frame++;
     const rdt = Math.min(.05, (now - last) / 1000); last = now;
     frameStep(rdt);
