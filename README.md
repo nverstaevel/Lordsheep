@@ -61,6 +61,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La mémoire de la planète.** Une graine enregistrée redonne la même planète à chaque visite. Une quarantaine de bêtes portent un nom, un âge et un caractère ; elles ont des petits, vieillissent et s'endorment. Une absence d'un jour vaut une année (huit au plus), racontée dans le journal, où l'on touche un nom pour aller voir la bête. « Nouvelle planète » garde la précédente et permet d'y retourner.
 
+**La révision (v99).** Relecture complète du code et des comportements : catalogue photo des espèces, comptage de toutes les scènes, audit des mouvements, mesure des voix et des musiques, lumières à toute heure. Corrigés : des fleurs qui restaient invisibles, des demi-tours instantanés (dendrobates, périophthalmes, écureuils), des voix trop fortes ou inaudibles, les blancs brûlés sur la neige, une page de carnet en double et du code mort.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
