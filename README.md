@@ -131,6 +131,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **L'écume fine (v131).** Sur les plages très plates, l'écume garde une largeur constante et laisse derrière elle une dentelle, au lieu d'une grande nappe blanche.
 
+**Le thème de la planète (v132).** Toute la musique vient désormais d'un seul air de seize mesures, romantique et rêveur. Chaque milieu lui donne sa gamme, son rythme et son instrument ; les saisons le colorent (ornements au printemps, tierces l'été, violoncelle et accords plus sombres l'automne, célesta l'hiver) ; les événements le citent : berceuse pour une naissance, lent et mineur pour un adieu, pressé pour une chasse, chœur pour une aurore. D'un lieu à l'autre, l'air continue là où il en était.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
