@@ -191,6 +191,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les longues contemplations (v161).** Quand personne ne touche l'écran pendant 45 secondes, la planète passe à 30 images par seconde ; un doigt posé, et elle redevient vive (réglage « Au repos »). Pendant une pause ou un endormissement terminé, elle ne se dessine presque plus. Batterie basse : le repos vient plus vite. L'écran reste allumé pendant une balade, une visite ou un endormissement, si le navigateur le permet. Démarrage un peu plus court.
 
+**Le confort du pouce (v162).** Sur téléphone, le menu a son bouton en bas à droite, au-dessus de l'appareil photo et de la boussole. La pause s'ouvre depuis le bas et se range en trois onglets : Regarder, Souvenirs, Réglages. Le carnet montre d'abord les pages trouvées, avec une recherche et trois filtres ; son bouton Fermer reste toujours visible. Toutes les cibles font au moins 44 pixels.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
