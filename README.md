@@ -269,6 +269,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La haute montagne (v200).** L'été, l'alpage fleurit au-dessus des sapins (edelweiss, gentianes, rhododendrons) et des névés tiennent dans les creux jusqu'à l'automne. Une volée de chocards joue autour du sommet, un tichodrome grimpe la paroi en ouvrant ses ailes rouges, les bouquetins vont lécher le sel de la falaise. Au lever du soleil, une mer de nuages noie les vallées et laisse la montagne en île. L'hiver, une avalanche descend parfois au loin, là où il n'y a personne.
 
+**La mer profonde (v201).** Au-dessus de la grande fosse, zoomer encore ne mène plus sous le sable mais dans l'eau, sur quatre mille mètres : la lumière et ses sardines, le crépuscule des lanternes et des cténophores, puis le noir, où chacun porte sa lampe (grandgousier, baudroie, poisson-dragon, vampire, méduse couronnée qui appelle quand on touche l'eau). Un cachalot descend, trouve le calmar géant, remonte souffler. Tout en bas, un village vit sous une baleine tombée. La profondeur s'affiche en petit ; en balade, la vue descend toute seule.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
