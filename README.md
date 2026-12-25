@@ -251,6 +251,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Plus léger encore (v191).** Les troupes hors de vue de quatre modules de plus se reposent, et ce qui ne bouge pas ne remesure plus le sol à chaque image.
 
+**Tout près (v192).** Le bouquetin a enfin des oreilles, celles du blaireau bougent, et le nuage des sommets épouse la montagne au lieu d'y poser des assiettes.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
