@@ -205,6 +205,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les liens (v168).** Renards, loups et loups blancs vivent en couple d'une année à l'autre : ils se retrouvent, dorment l'un contre l'autre, et le survivant reste seul un temps. Chaque bête nommée a aussi un rival, toujours le même : on se regarde, on marche côte à côte, l'un baisse la tête, personne n'est blessé.
 
+**Les meneurs (v169).** Chaque troupeau a quelqu'un qui choisit le chemin, à sa manière : loin, tout près, vers la meilleure herbe. Les éléphants votent avant de partir, et la première se retourne pour compter les siens. Quand l'âge vient, la place se donne nez contre nez, chez les éléphants, les girafes, les capybaras, les loups blancs et les cerfs.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
