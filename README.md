@@ -183,6 +183,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le carnet illustré (v157).** Chaque rencontre est dessinée d'après nature au moment où elle a lieu, à l'encre et à l'aquarelle, à partir de ce que l'on voit vraiment à l'écran. Les dessins se glissent dans le carnet du naturaliste et se feuillettent page après page.
 
+**Les photos (v158).** L'appareil photo suspend le temps et ouvre un petit studio : le cadre (libre, carré, portrait, large, carte postale), la lumière (du moment, dorée, de lune, brume, souvenir, aquarelle), puis un tirage légendé. La carte postale est timbrée et tamponnée par la planète. Les douze dernières photos gardées restent accrochées dans « Mes cartes ».
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
