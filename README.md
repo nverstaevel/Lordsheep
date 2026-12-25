@@ -263,6 +263,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le voyage de l'eau (v197).** Quand la goutte que l'on suit s'enfonce, on descend avec elle : entre les cailloux et les racines, jusqu'à la nappe, puis de voisin en voisin jusqu'à la berge. Au pied d'un arbre, une racine la boit.
 
+**Le temps long (v198).** D'une année à l'autre, les racines descendent jusqu'à la nappe, les terriers gagnent une chambre tous les deux ans, la grotte s'agrandit et ses stalactites s'allongent. Quand on revient, un trait pâle montre où la terre s'arrêtait.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
