@@ -303,6 +303,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Un écran plus calme (v217).** Plus de bandeau : le lieu et l'heure sont posés sur le ciel, et tout s'efface après cinq secondes sans toucher.
 
+**Des haïku à leur place (v218).** Cent treize haïku nouveaux, choisis d'après la bête qu'on suit, le pays, l'heure et la saison.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
