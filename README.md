@@ -209,6 +209,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La mémoire des lieux (v170).** Les sentiers usés par les pas restent d'une visite à l'autre. Chaque troupeau a son arbre pour la pluie et le grand soleil, et la terre s'y creuse. Là où la meute a pris une bête, on s'arrête, on regarde et on fait le tour, plusieurs années de suite ; l'herbe y pousse plus haut.
 
+**Les langages (v171).** Une alerte passe d'une espèce à l'autre : le geai voit le renard, le mouton comprend, puis la biche, puis le lapin. Le cri n'est pas le même pour le ciel et pour le sol. Un geai menteur finit par ne plus être cru. Les loups blancs se répondent de loin, et chaque bête a sa voix.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
