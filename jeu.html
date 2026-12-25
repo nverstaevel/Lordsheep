@@ -13603,7 +13603,7 @@ function fuImage(ms, js) { fuCalc(js); if (!FU.on) return; if (document.hidden) 
   if (FU.t >= FUS) { const L = FU.L, m = L.map(x => x[0]).sort((a, b) => a - b), j = L.map(x => x[1]), I = renderer.info.render; FU.R.push({ v: P[0], ips: Math.round(1000 * m.length / m.reduce((a, b) => a + b, 0)), pire: Math.round(m[Math.floor(m.length * .95)]), calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1), app: I.calls, tri: Math.round(I.triangles / 1000), pr: PERF.pr }); fuSuit(); } }
 function fuPuce() { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 60); } catch (e) { return '?'; } }
 function fuAvis(R) { const n = R.slice(0, 3), bas = Math.min(...n.map(r => r.ips)), calc = Math.max(...n.map(r => r.calc)), gain = Math.max(R[3].ips - R[0].ips, R[4].ips - R[2].ips); if (bas >= 50) return 'Tout est fluide. Rien à changer.'; if (gain >= 6) return 'C’est la finesse de l’image qui pèse. Le réglage « Image : économe » aidera déjà.'; if (calc > 12) return 'C’est la vie des bêtes qui pèse : trop de calcul par image.'; return bas >= 28 ? 'C’est régulier, sans être parfait.' : 'Le téléphone peine un peu, sans coupable évident.'; }
-function fuTexte() { return ['Lordsheep v216', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
+function fuTexte() { return ['Lordsheep v217', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
 function fuFin() { const R = FU.R; fuRange(); $('fuA').textContent = fuAvis(R); $('fuL').innerHTML = R.map(r => `<tr><td>${r.v}</td><td>${r.ips}</td><td>${r.calc}</td></tr>`).join(''); $('fuC').textContent = 'Copier le relevé'; $('fuX').hidden = true; $('fuR').hidden = false; $('fuC').focus(); }
 function fuCopie() { const t = fuTexte(), ok = () => { $('fuC').textContent = 'Copié'; }, non = () => { const x = $('fuX'); x.hidden = false; x.value = t; x.focus(); x.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; try { navigator.clipboard.writeText(t).then(ok, non); } catch (e) { non(); } }
 { const b = document.createElement('div'); b.id = 'fuB'; b.hidden = true; b.innerHTML = '<div><b id="fuT"></b><span id="fuS"></span></div><i><u id="fuJ"></u></i><p>Mesure en cours, ne touchez à rien.</p><button id="fuN">Arrêter</button>'; document.body.appendChild(b);
@@ -16261,6 +16261,19 @@ function solSvg(s, k) { const c = SOLC[s], mer = /^f/.test(s) && s !== 'foret', 
   return `<svg width="46" height="46" viewBox="0 0 46 46" style="border-radius:50%;display:block"><path d="M0 0h46v46H0z" fill="${mer ? c[0] : '#d6ecf6'}"/>${herbe}${mer ? '' : `<path d="${der(12, 3)}" fill="${c[0]}"/>`}<path d="${der(mer ? 20 : 17, 3)}" fill="${c[1]}"/><path d="${der(34, 3)}" fill="${c[2]}"/>${m}</svg>`; }
 function solSync() { const el = $('ech'), b = el.querySelector('[data-e="t"]'); if (!el._on || b.hidden) return; const q = solQuoi(); if (!q) { b.style.opacity = .45; return; } b.style.opacity = ''; const cle = q.join(); if (cle !== ECH.sc) { ECH.sc = cle; ECH.sk = q; b.firstElementChild.innerHTML = solSvg(...q); } if (!UT.on) b.setAttribute('aria-label', 'Voir dessous : ' + (SOLT[q[1]] || SOLN[q[0]])); }
 document.head.insertAdjacentHTML('beforeend', '<style>#ech [data-e="t"] i{overflow:hidden}#ech [data-e="t"]{transition:opacity .6s}</style>');
+/* ================= v217 : un écran plus calme =================
+   Plus de bandeau : l'heure et le lieu sont posés sur le ciel, les boutons sont légers. Au bout de quelques secondes sans toucher, tout s'efface, et il ne reste que la planète. Un doigt posé, et tout revient. */
+document.head.insertAdjacentHTML('beforeend', `<style>
+body.cozy #czBar{background:none;border-color:transparent;box-shadow:none;pointer-events:none}body.cozy #czBar .czb,body.cozy #czPho,body.cozy #czTh{pointer-events:auto;background:#fffaf0d0;border:0;box-shadow:0 2px 0 #2a2a3540}
+body.cozy #czBar .czb[aria-pressed=true]{background:#ffe9a8;box-shadow:0 0 0 2px #2a2a35}
+body.cozy #czInfo{color:#fffdf5;font:italic 600 calc(17px * min(var(--czt,1),1.4))/1.25 Georgia,serif;text-shadow:0 1px 3px #000e,0 0 10px #000b}
+body.cozy #czCmp.nord{opacity:.55}@media (max-width:600px){body.cozy #czInfo{background:radial-gradient(closest-side,#0b1a2e70 30%,#0b1a2e00);margin:-6px 0;padding:6px 8px 6px 4px!important}}
+body.cozy.czquiet :is(#czBar,#czCmp,#czCmp.nord,#czPho,#czTh,#czFol,#czVieB,#hisB,#amB,#ech.on):not(:focus-within):not(:focus-visible){opacity:0;pointer-events:none}body.cozy.czquiet :is(#czBar,#ech.on):not(:focus-within) button{pointer-events:none}
+:is(#czFol,#czVieB,#hisB,#amB,#czPho,#czTh){transition:opacity .9s}
+@media (max-width:600px){body.cozy #czBar{left:0;right:0;width:auto;max-width:none;margin:0;padding:0 14px;flex-wrap:nowrap;justify-content:flex-end;gap:6px}body.cozy #czInfo{flex:1 1 0;width:auto;min-width:0;text-align:left;white-space:normal;text-wrap:balance;padding:0}}
+@media (prefers-reduced-motion:reduce){:is(#czFol,#czVieB,#hisB,#amB,#czPho,#czTh){transition:none}}</style>`);
+/* au clavier, l'écran se réveille aussi */
+for (const n of ['keydown', 'focusin']) addEventListener(n, () => { if (document.body.classList.contains('czquiet')) dispatchEvent(new Event('pointermove')); });
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */
@@ -17468,7 +17481,7 @@ $('czSpd').addEventListener('click', () => { const seq = [1, 2, 4, 0]; const cur
 $('czSnd').addEventListener('click', () => { audioInit(); sndMode = (sndMode + 1) % 3; applySnd(); czBarSync(); muPret(); });
 $('czMenu').addEventListener('click', () => PAGE === 'cozy' ? czPanel(true) : openMenu());
 canvas.addEventListener('pointerdown', czPoke); canvas.addEventListener('wheel', czPoke, { passive: true }); addEventListener('keydown', czPoke);
-{ let hideT = 0; const wake = () => { document.body.classList.remove('czquiet'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.add('czquiet'), 7000); }; addEventListener('pointermove', wake); addEventListener('pointerdown', wake); }
+{ let hideT = 0; const wake = () => { document.body.classList.remove('czquiet'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.add('czquiet'), 5500); }; addEventListener('pointermove', wake); addEventListener('pointerdown', wake); }
 
 /* ---------- Intro : la Grande Guerre de la Laine, filmée avec le moteur du jeu ---------- */
 const cv = new V3(), cu = new V3(), ca = new V3(), cb = new V3();
