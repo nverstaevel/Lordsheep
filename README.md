@@ -215,6 +215,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Moins de mots (v173).** La planète n'annonce plus ce qu'elle fait. Les pages du carnet s'écrivent sans bruit : un point ocre sur le menu suffit. Les poèmes prennent leur temps et ne se bousculent plus avec les messages, qui se posent sur l'image sans carton. Sur huit minutes, 18 textes au lieu de 125. Réglages, « Messages » : rares ou tous.
 
+**Les climats (v174).** La planète n'a plus un seul temps pour tout le monde. Il ne neige jamais sur la savane, le bush, la jungle, la mangrove ni le désert ; la neige s'arrête à leurs bords, par taches. La savane a sa saison sèche et sa première pluie, le bush ses orages sans eau et sa poussière rouge, la jungle sa pluie de quatre heures, le désert ses fleurs d'après l'averse, le rivage sa brume. De près, la ligne du haut dit où l'on est ; Menu, « Les climats », explique chacun.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
