@@ -223,6 +223,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les forêts qui marchent (v177).** Une forêt sème d'un côté et perd ses vieux arbres de l'autre. D'une année à l'autre, elle se déplace, et la planète s'en souvient.
 
+**Après la crue (v178).** Les crues emportent des troncs et les posent plus bas, où ils blanchissent. Dans les bras morts, des petits poissons attendent que l'eau revienne.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
