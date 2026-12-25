@@ -179,6 +179,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les histoires (v155).** En suivant un animal qui a un nom, on peut demander sa journée : la planète regarde ce qu'il fait, qui il croise, le temps qu'il fait, et l'écrit en quelques phrases, du matin au matin. Rien n'est inventé d'avance. Les douze dernières journées se relisent depuis le panneau.
 
+**Les rendez-vous (v156).** Quelques moments rares, une fois par saison, annoncés tout bas : la course des petites tortues vers la mer une nuit de printemps, le bal des éphémères un soir d'été, le grand V des grues à l'automne, les trois soleils au lever d'un matin d'hiver, et parfois la lune rousse. Un bouton y emmène, un almanach se souvient de ceux qu'on a vus.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
