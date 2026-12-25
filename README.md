@@ -155,6 +155,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les regards (v143).** Quelqu'un court, crie ou passe au-dessus : les têtes se tournent de proche en proche, chacune à son heure, puis chacun reprend ce qu'il faisait. Et qui marche regarde où il va avant d'y tourner.
 
+**Le toucher (v144).** On se touche sans se traverser : nez à nez pour se saluer, tête-bêche pour se gratter le dos, flanc contre flanc pour dormir, le côté contre un arbre qui tremble un peu. Chaque espèce connaît sa largeur et la portée de son museau. Moutons, cerfs, loups et renards. 3 pages, 3 haïkus.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
