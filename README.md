@@ -173,6 +173,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les îles (v152).** Trois petites terres au large, chacune avec ses plantes et ses habitants : l'île aux palmes et ses fous à pieds bleus qui dansent puis plongent en flèche ; l'île rose, ses coussins d'armérie et ses otaries ; l'île au baobab et ses makis qui saluent le soleil les bras ouverts et passent en file, la queue levée. Un fou rend parfois visite aux voisins. Le relief d'avant ne change pas. 14 pages, 8 haïkus, 6 voix.
 
+**Les profondeurs (v153).** Des algues géantes montent du fond et se couchent sur l'eau, la lumière descend entre elles, chaque demoiselle orange y tourne autour de son algue. Deux grottes ouvertes des deux côtés abritent un nuage de poissons de verre et une rascasse volante qui déplie ses voiles. Un banc de fusiliers voyage d'un fond à l'autre par le plus court chemin, en traversant les grottes. 5 espèces, 7 scènes, 7 haïkus.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
