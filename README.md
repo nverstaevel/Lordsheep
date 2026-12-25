@@ -273,6 +273,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La musique des lieux (v202).** Un seul air, celui de la ballade, et d'autres mains selon l'endroit : concertina sur le rivage, cornemuse irlandaise en montagne, ocarina et kalimba au chaud, boîte à musique sous les racines, tambour d'acier dans la grotte, verre dans la glace, violoncelle sous le volcan, choeur dans les grands fonds. Sous la terre et sous l'eau, le son s'étouffe ou résonne, et s'assombrit avec la profondeur. La flûte et le violon gardent la prairie, la forêt et les saisons. Volumes équilibrés par mesure, non jugés à l'oreille.
 
+**À votre oreille (v203).** Chaque instrument de la ballade s'écoute d'un toucher ; celui qu'on écarte laisse l'air à un autre, partout sur la planète.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
