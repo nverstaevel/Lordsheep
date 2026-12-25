@@ -265,6 +265,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le temps long (v198).** D'une année à l'autre, les racines descendent jusqu'à la nappe, les terriers gagnent une chambre tous les deux ans, la grotte s'agrandit et ses stalactites s'allongent. Quand on revient, un trait pâle montre où la terre s'arrêtait.
 
+**Le marais et la tourbière (v199).** Un creux de la plaine garde son eau : coussins de sphaigne, mares noires, linaigrettes, droséras qui se referment sur une mouche, sarracénies. Des grues cendrées y marchent, y dansent au printemps, y dorment debout, partent aux premiers froids et reviennent. Brume à l'aube, feux follets par les nuits douces. Dessous, la tourbe garde tout : un chêne de cinq mille ans, les bois d'un grand cerf, des pollens. La lisière se fond dans le pré. L'empreinte des couleurs du sol change donc ; celles du relief et des arbres, non.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
