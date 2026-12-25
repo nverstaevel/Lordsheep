@@ -1,0 +1,5 @@
+/* ================= v282 : la ballade selon la saison =================
+   L'air reste le même, et on le reconnaît. L'été avait déjà sa seconde voix, l'hiver son celesta. Au printemps, une flûte répond d'une petite note ; à l'automne, le violoncelle marche dessous.
+   Et la saison se sent aussi dans le pas : un rien plus vif au printemps, plus lent l'hiver. */
+const SAI = { p: [1.025, 1, .985, .96], st: {} };
+function saVoix(A, x, l, B, t, s, par, si, v, du) { if (sndMode) return; if (si === 0 && par > 1 && l > 2) { SAI.st.p = (SAI.st.p || 0) + 1; muN('whistle', B + vaHaut(x, A.m) + (B < 67 ? 12 : 0), t + du * .5, .028 * v, Math.min(.5, du * .3), .4); } else if (si === 2 && par > 0 && l > 1 && s % 6 === 0) { let y = x - 12; while (!A.K.some(z => (((y - z) % 12) + 12) % 12 === 0)) y--; SAI.st.a = (SAI.st.a || 0) + 1; muN('cello', B + y, t + .01, .06 * v, du, -.3); } }

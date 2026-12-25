@@ -1,0 +1,199 @@
+/* ---------- Prières ---------- */
+const sated = c => { let n = 0, k = 0; for (const s of sheep) if (s.col === cols.indexOf(c)) { n++; if (s.hunger < .5) k++; } return n ? k / n : 1; };
+const wolfNear = c => wolves.some(w => !w.gone && w.p.dot(c.p) > Math.cos(.6));
+const PRAYERS = {
+  faim: { w: 2, ok: c => sated(c) < .5, make: c => ({ txt: 'Nos ventres crient famine !', hint: "Bénissez ceux qui broutent le jour, et ceux qui font les foins pour le râtelier du soir.", dur: 75 }), prog: c => [Math.round(sated(c) * c.pop), Math.ceil(c.pop * .75)], unit: ' rassasiés' },
+  res: { w: 2, ok: c => true, make: c => { const r = c.tech.has('pierre') && c.res.pierre < c.res.bois / 3 ? 'pierre' : 'bois', n = 8 + 4 * c.era; return { r, n, base: c.dep[r], txt: `Il nous faut ${n} ${r} !`, hint: `Bénissez les porteurs de ${r} sur le chemin de la bergerie.`, dur: 100 }; }, prog: (c, p) => [c.dep[p.r] - p.base, p.n], unit: '' },
+  loup: { w: 4, ok: wolfNear, make: c => ({ base: c.repel + c.wk, txt: 'Chasse ce loup qui rôde !', hint: 'Punissez le loup (foudre), ou bénissez ceux qui le chargent.', dur: 60 }), prog: (c, p) => [c.repel + c.wk - p.base, 1], unit: '' },
+  garde: { w: 1.5, ok: c => c.tech.has('vigilance'), make: c => ({ txt: 'Que deux d’entre nous montent la garde !', hint: 'Bénissez ceux qui montent la garde autour du village.', dur: 90 }), prog: (c, p) => { const n = sheep.filter(s => s.col === cols.indexOf(c) && s.act === 11).length; p.best = Math.max(p.best || 0, n); return [p.best, 2]; }, unit: '' },
+  chantier: { w: 1.5, ok: c => !!c.site, make: c => ({ t: c.site.t, base: c.bld[c.site.t], txt: `Que s’achève notre chantier : ${BLD[c.site.t].n.toLowerCase()} !`, hint: 'Bénissez les bâtisseurs au travail.', dur: 120 }), prog: (c, p) => [c.bld[p.t] - p.base, 1], unit: '' },
+  agneaux: { w: 1, ok: c => c.pop >= 2 && c.pop < capOf(c) - 2, make: c => ({ base: c.births, txt: 'Bénis-nous de deux agneaux !', hint: 'Rassasiés et rentrés la nuit, ils font des petits.', dur: 150 }), prog: (c, p) => [c.births - p.base, 2], unit: '' },
+  feu: { w: 6, ok: c => !!fireNear(c.p, .4), make: c => ({ txt: 'Au feu ! Au feu !', hint: 'Bénissez les flammes pour les éteindre, ou priez pour la pluie.', dur: 45 }), prog: c => [fireNear(c.p, .4) ? 0 : 1, 1], unit: '' },
+  nage: { w: 1.5, ok: c => c.water, make: c => ({ base: c.swims, txt: 'Apprends-nous à nager !', hint: "Au Ralenti, bénissez les nageurs… avant qu'ils coulent.", dur: 120 }), prog: (c, p) => [c.swims - p.base, 2], unit: '' }
+};
+function newPrayer(c) {
+  const ks = Object.keys(PRAYERS).filter(k => k !== c.lastK && PRAYERS[k].ok(c)); if (!ks.length) { c.prayT = 10; return; }
+  let r = Math.random() * ks.reduce((a, k) => a + PRAYERS[k].w, 0), k = ks[0]; for (const x of ks) if ((r -= PRAYERS[x].w) <= 0) { k = x; break; }
+  const pr = Object.assign({ k, v: 0, n: 1 }, PRAYERS[k].make(c)); pr.left = pr.dur; c.prayer = pr; [pr.v, pr.n] = PRAYERS[k].prog(c, pr); pr.lv = pr.v;
+  log(`${c.name} prie : « ${pr.txt} »`, c); announce(`${c.name} prie : ${pr.txt}`); ono('Ô GRAND BÉLIER !', c.p, '#ffffff', 1);
+}
+function prayTick(c, dt) {
+  if (!c.pop) { c.prayer = null; return; }
+  const pr = c.prayer;
+  if (!pr) { if ((c.prayT -= dt * (c.alertT > 0 ? 2 : 1)) <= 0) newPrayer(c); return; }
+  const was = pr.left; pr.left -= dt; [pr.v, pr.n] = PRAYERS[pr.k].prog(c, pr);
+  if (pr.v > pr.lv && pr.v < pr.n) ono(`${pr.v}/${pr.n} !`, c.p, '#ffffff', .8);
+  pr.lv = Math.max(pr.lv, pr.v);
+  if (was > 15 && pr.left <= 15 && pr.v < pr.n) ono('VITE !', c.p, '#ff8a6a', 1.1);
+  if (pr.v >= pr.n) {
+    const rew = Math.round((18 + 14 * clamp(1 - c.pop / 12, 0, 1)) * TUNE.reward); stats.prayOk++;
+    gainFaith(rew); c.piety = Math.min(1, c.piety + .15); c.prayer = null; c.prayT = rnd(25, 45); c.lastK = pr.k;
+    log(`Prière exaucée à ${c.name} ! +${rew} foi`, c); announce(`Prière exaucée à ${c.name}, plus ${rew} foi.`); ono('GLOIRE !', c.p, '#ffd23f', 1.5); fxBeam(c.p);
+  } else if (pr.left <= 0) {
+    stats.prayKo++; natAdd('col', .08); c.wrath = (c.wrath || 0) + .3; c.piety -= .2; c.prayer = null; c.prayT = rnd(25, 45); c.lastK = pr.k; ono('BOUH…', c.p, '#c3c8d2', 1.3);
+    if (c.piety <= 0) {
+      c.piety = .3; const m = sheep.filter(s => s.col === cols.indexOf(c) && s !== prophet);
+      if (m.length > 2) { const x = pick(m); x.alive = false; if (selected === x) selected = null; log(`${x.name} renie le Grand Bélier et quitte ${c.name}`, c); }
+    } else log(`${c.name} doute de vous…`, c);
+    announce(`Prière non exaucée à ${c.name}.`);
+  }
+}
+const riteTxt = i => `${cap(ctxTxt(i / NA | 0))}, ${ACTS[i % NA]}`;
+function riteTick(c, mem, dt) {
+  for (let i = 0; i < c.div.length; i++) { c.div[i] *= .995; c.nat[i] *= .995; c.divN[i] *= .995; c.natN[i] *= .995; }
+  if (!c.rites.size) return;
+  c.piety = Math.min(1, c.piety + .002 * c.rites.size);
+  if ((c.riteT -= dt) > 0) return;
+  c.riteT = rnd(40, 60);
+  const i = pick([...c.rites.keys()]), tp = c.totem || c.p;
+  const who = mem.filter(s => s.grow > .5 && !s.wet && s.p.dot(c.p) > Math.cos(protR(c) + .05) && ![4, 6].includes(s.act) && !(stateOf(s) & 2));
+  if (who.length < 2) return;
+  for (const s of who) { s.ritual = 7; remember(s, i / NA | 0, i % NA, .9, { who: 'le rite', rite: 1 }); }
+  c.piety = Math.min(1, c.piety + .04);
+  ono('TAM-TAM !', tp, '#ffb13b', 1.1); log(`Rite à ${c.name} : « ${riteTxt(i)} » (${plural(who.length, 'danseur')})`, c);
+}
+function discover(c, t) {
+  c.tech.add(t.id); log(`${c.name} découvre : ${t.n} !`, c); announce(`${c.name} découvre : ${t.n}`); ono('EURÊKA !', c.p, '#8fd3ff', 1.3); fxPuff(c.p, '#ffd25a');
+  if (t.id === 'agri') { ensureField(c); if (c.field) log(`${c.name} trace son premier champ sur la terre fertile`, c); }
+  buildHome(c);
+}
+function stockTick(c, ci, mem) {
+  for (const r of RES) { const k = capR(c, r); if (c.res[r] > k) { c.res[r] -= Math.max(.2, (c.res[r] - k) * .08); if (!c.spillT || T - c.spillT > 40) { c.spillT = T; log(`${c.name} n'a plus de place pour ${r === 'foin' ? 'le foin' : r === 'laine' ? 'la laine' : 'le ' + r} : il se perd`, c); onoLite('PLUS DE PLACE !', c.p, '#e0a050', 8); } } }
+  if (!c.bld.grenier && c.res.foin > 6) c.res.foin -= .006;
+  c.cold = false;
+  if (ECO.si === 3 && isNight(c.p) && c.pop) {
+    const burn = .012 * c.pop;
+    if (c.res.bois >= burn) { c.res.bois -= burn; if (Math.random() < .06) onoLite('CRÉPITE…', c.p, '#ffb13b', 12); }
+    else { c.cold = true; for (const s of mem) s.hunger += .006; if (!c.coldT || T - c.coldT > 45) { c.coldT = T; log(`On gèle à ${c.name} : plus de bois pour le feu !`, c); ono('BRRR !', c.p, '#b9e4ff', 1.2); } }
+  }
+  if (c.bld.autel && c.res.laine >= 1 && (c.autelT = (c.autelT || 0) + 1) >= 12) { c.autelT = 0; c.res.laine -= 1; gainFaith(2); c.piety = Math.min(1, c.piety + .01); onoLite('OFFRANDE !', c.p, '#ffd23f', 6); }
+  if (c.bld.puits && ECO.dry > .2) for (const g of grass) if (g.p.dot(c.p) > Math.cos(.28)) g.wet = Math.max(g.wet || 0, 3);
+  if (c.bld.puits && c.field) c.field.wet = Math.max(c.field.wet || 0, 2);
+  if (c.bld.jardin) for (const g of grass) if (g.p.dot(c.p) > Math.cos(.22)) g.bloom = Math.max(g.bloom || 0, 3);
+}
+function wayTick(c, ci, dt) {
+  for (const k of WAYK) {
+    const n = wayTier(c, k); if (n >= 4 || c.way[k] < WAY_AT[n]) continue;
+    const t = TECHS.find(x => x.way === k && !c.tech.has(x.id)); if (!t || (t.doct && c.doct)) continue;
+    c.tech.add(t.id); if (t.doct) c.doct = k; const W = WAYS[k];
+    log(t.doct ? `${c.name} embrasse la ${W.v} : ${t.n} !` : `${c.name} évolue sur la ${W.v} : ${t.n}`, c); announce(`${c.name} : ${t.n}`);
+    ono(t.doct ? 'DOCTRINE !' : 'ÉVOLUTION !', c.p, W.c, t.doct ? 1.7 : 1.25); fxBeam(c.p, W.c); buildHome(c);
+  }
+  if (c.tech.has('transhumance')) for (const g of grass) if (g.amount < 1 && g.p.dot(c.p) > Math.cos(.3)) g.amount = Math.min(1, g.amount + dt * .012);
+  if (c.tech.has('paix')) for (const w of wolves) if (!w.gone && !w.flee && w.p.dot(c.p) > Math.cos(.45) && ![2, 4, 5].includes(w.job) && w.hunger < .7 && dogs.length < MAXD) { w.tame = (w.tame || 0) + dt * .015; if (w.tame >= 1) makeDogFrom(w); }
+  if (c.tech.has('regne')) {
+    for (const w of wolves) if (!w.gone && !w.flee && w.p.dot(c.p) > Math.cos(protR(c) + .35)) { scare(w, c.p, -.4); onoLite('DÉGAGE !', w.p, '#ff8a6a', 3); }
+    let d0 = null; for (const d of dens) if (!d0 || d.p.dot(c.p) > d0.p.dot(c.p)) d0 = d; if (d0) d0.kills = Math.max(0, d0.kills - dt * .01);
+  }
+}
+function colonyTick(c, ci, dt) {
+  c.alertT -= dt;
+  const mem = sheep.filter(s => s.col === ci); c.pop = mem.length;
+  if (!c.pop && dt) { c.emptyT = (c.emptyT || 0) + dt; if (c.emptyT === dt) log(`${c.name} est déserte…`, c); if (c.emptyT > 60) { c.emptyT = 0; for (let i = 0; i < 3; i++) makeSheep(ci, randAround(c.p, HOMER, isLand, 20) || c.p, c.q, 30); log(`Des moutons errants s'installent à ${c.name}`, c); } } else c.emptyT = 0;
+  if (c.site && dt) { const st = c.site; if (st.prog > (st.last || 0)) { st.last = st.prog; st.idle = 0; } else if ((st.idle = (st.idle || 0) + dt) > 90) { st.idle = 0; st.p = randAround(c.p, .07, isLand, 30) || c.p.clone(); buildHome(c); } }
+  plan(c); if (dt) { prayTick(c, dt); riteTick(c, mem, dt); }
+  for (const d of decoys) {
+    if (d.t <= 0 || d.p.dot(c.p) < Math.cos(protR(c) + .3)) continue;
+    c.alertT = Math.max(c.alertT, 4);
+    const g = mem.filter(s => s.act === 11 && s.grow > .8 && s.p.dot(d.p) > Math.cos(.15));
+    if (g.length) { popDecoy(d); ono('OUSTE !', d.p, '#ffe14a'); for (const s of g) signal(s, .6); }
+  }
+  if (dt) { wayTick(c, ci, dt); stockTick(c, ci, mem); if (c.tech.has('agri') && !c.field) { ensureField(c); if (c.field) buildHome(c); } }
+  for (const t of TECHS) if (t.disc && !c.tech.has(t.id) && (t.id !== 'pierre' || c.tech.has('charpente'))) { const [v, n] = t.prog(c); if (v >= n) discover(c, t); }
+  if (c.era < 4 && ERAS[c.era].g.every(g => { const [v, n] = goalVal(c, g); return v >= n; })) {
+    c.era++; announce(`${c.name} entre dans l'ère ${eraName(c)}`); log(c.era === 4 ? `${c.name} devient : ${eraName(c)} !` : `${c.name} entre dans l'ère : ${eraName(c)}`, c); fxBeam(c.p); ono('HOURRA !', c.p, '#ffd23f', 1.7); buildHome(c);
+  }
+  for (const w of wolves) {
+    if (w.gone || w.flee || w.p.dot(c.p) < Math.cos(protR(c) + .3)) continue;
+    if (c.bld.tour) c.alertT = 8;
+    if (w.p.dot(c.p) < Math.cos(protR(c) + .12)) continue;
+    const guards = mem.filter(s => s.act === 11 && s.grow > .8 && s.p.dot(w.p) > Math.cos(.15)).length;
+    const pack = wolves.filter(o => !o.gone && o.p.dot(w.p) > Math.cos(.1)).length;
+    const def = (guards + (c.bld.tour ? 2 : 0)) * (c.tech.has('phalange') ? 2 : 1);
+    if (def > 0) { c.alertT = 8; if (def >= pack) { ono('OUSTE !', w.p, '#ffe14a'); scare(w, c.p, -.5); c.repel++; wayXP(c, 'agr', .2); for (const s of mem) if (s.act === 11 && s.p.dot(w.p) > Math.cos(.2)) signal(s, .6); if (T - (c.lastScare || -99) > 10) { c.lastScare = T; log(`${guards ? 'Les gardiens' : 'La tour'} de ${c.name} chasse${guards ? 'nt' : ''} ${w.name}`, c); } } }
+  }
+}
+function breed() {
+  cols.forEach((c, ci) => {
+    if (c.pop >= capOf(c) || sheep.length >= MAXS || !isNight(c.p)) return;
+    const ready = sheep.filter(s => s.col === ci && s.cd <= 0 && s.age > 25 && s.hunger < .7 && !s.wet && !(s.frus > 0) && s.p.dot(c.p) > Math.cos(protR(c)));
+    if (ready.length < 2 || Math.random() > .4) return;
+    { const cp = ready.find(s => s.love && s.love.col === ci && ready.includes(s.love)); if (cp && Math.random() < .7) { birth(cp, cp.love, c); return; } }
+    const a = ready.splice(Math.floor(Math.random() * ready.length), 1)[0]; birth(a, pick(ready), c);
+  });
+}
+function denTick(d) {
+  const st = DEN_AT.reduce((k, v, i) => d.kills >= v ? i : k, 0);
+  if (st !== d.stage) { if (st > d.stage) log(`La tanière ${d.name} devient : ${DEN_ST[st].toLowerCase()}${st ? ` (${WTECH[st - 1].n.toLowerCase()})` : ''}`, { ui: '#8a8f98' }); d.stage = st; buildDen(d); }
+  if (T > d.spawnT) {
+    d.spawnT = T + Math.max(14, 30 - d.stage * 5);
+    const n = wolves.filter(w => w.den === dens.indexOf(d)).length;
+    const cp = wolves.find(w => !w.gone && w.love && !(w.frus > 0) && w.den === dens.indexOf(d) && w.love.den === w.den && w.p.dot(d.p) > Math.cos(.25));
+    if (wolves.length < MAXW && n < DEN_MAX[d.stage] && (n === 0 || d.food >= 1 + n || (cp && d.food >= (1 + n) * .9))) { if (n) d.food = Math.max(0, d.food - (cp ? (1 + n) * .9 : 1 + n)); if (cp && n) log(`${cp.name} et ${cp.love.name} ont un louveteau`, { ui: '#8a8f98' }); const w = makeWolf(d, d.p); let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; log(`${w.name} sort de la tanière ${d.name}`, { ui: '#8a8f98' }); ono('AOUUUH !', d.p, '#d7dbe3', 1.2); }
+  }
+}
+function rivalTick(dt) {
+  if (!TUNE.rival || mode === 'tuto' || mode === 'cine' || (!wolves.length && !dogs.length) || (mode === 'sandbox' && T < 180)) return;
+  rival.foi = Math.min(100, rival.foi + dt * (.4 + .15 * dens.reduce((k, d) => k + d.stage, 0)) * TUNE.rival);
+  if (dogs.length && dens.length && rival.foi >= 25 && (rival.dcd = (rival.dcd ?? 20) - dt) <= 0) {
+    const d = dogs.find(d => !d.gone && isNight(d.p));
+    if (d) { rival.dcd = rnd(28, 45) / TUNE.rival; rival.foi -= 25; d.loyal -= .45; d.glow = -1; fxBeam(d.p, '#ff3b2f'); ono('VIENS, MON FILS…', d.p, '#ff5a3c', 1.1); log(`Le Grand Loup appelle ${d.name} (fidélité ${Math.max(0, Math.round(d.loyal * 100))} %) : bénissez-le !`, cols[d.col]); announce(`Le Grand Loup appelle ${d.name}`); if (d.loyal <= 0) dogRevert(d); return; }
+  }
+  if ((rival.cd -= dt) > 0 || rival.foi < 20) return;
+  const w = wolves.find(w => !w.gone && !w.flee && w.act >= 1 && w.act <= 4 && findPrey(w, .5)); if (!w) return;
+  rival.foi -= 20; rival.cd = rnd(25, 45) / TUNE.rival; let n = 0;
+  for (const o of wolves) if (!o.gone && o.p.dot(w.p) > Math.cos(.28)) { signal(o, 1.5); n++; }
+  fxBeam(w.p, '#ff3b2f'); ono('HOUUU !', w.p, '#ff5a3c', 1.3); log(`Le Grand Loup bénit ${plural(n, 'chasseur')}`, { ui: '#b0303a' });
+}
+function avgQ(list, len) { const q = new Float32Array(len); for (const e of list) for (let i = 0; i < len; i++) q[i] += e.Q[i] / list.length; return q; }
+function traditions() {
+  cols.forEach((c, ci) => {
+    const mem = sheep.filter(s => s.col === ci), q = avgQ(mem, 8 * NA); c.q = q;
+    for (let i = 0; i < q.length; i++) {
+      if (mem.length >= 3 && q[i] > .55 && !c.tr.has(i)) { c.tr.add(i); log(`Nouvelle tradition à ${c.name} : « ${cap(ctxTxt(i / NA | 0))}, ${ACTS[i % NA]} »`, c); }
+      else if (c.tr.has(i) && (q[i] < .35 || mem.length < 2)) c.tr.delete(i);
+      if (mem.length >= 3 && q[i] > .6 && !c.rites.has(i) && c.rites.size < 3 && c.div[i] > TUNE.rite && c.div[i] > 2 * c.nat[i]) {
+        c.rites.set(i, { since: T }); c.riteT = 12; buildHome(c);
+        log(`Superstition à ${c.name} : « ${riteTxt(i)} » porte bonheur. Un rite est né !`, c); announce(`Superstition à ${c.name} : ${riteTxt(i)}. Un rite est né.`); ono('UN RITE EST NÉ !', c.p, '#ffd23f', 1.3);
+      } else if (c.rites.has(i) && (q[i] < .2 || mem.length < 2)) {
+        c.rites.delete(i); c.piety = Math.max(0, c.piety - .1); buildHome(c);
+        log(`${c.name} abandonne le rite « ${riteTxt(i)} » : crise de foi`, c); announce(`${c.name} abandonne un rite.`); ono('SACRILÈGE !', c.p, '#c3c8d2', 1.1);
+      }
+      if (mem.length >= 3 && q[i] < -.6 && !c.taboos.has(i) && c.taboos.size < 3 && c.divN[i] > TUNE.rite && c.divN[i] > 2 * c.natN[i]) {
+        c.taboos.add(i); log(`Tabou à ${c.name} : « ${riteTxt(i)} » est désormais interdit !`, c); announce(`Tabou à ${c.name} : ${riteTxt(i)}.`); ono('TABOU !', c.p, '#ff8a6a', 1.3);
+      } else if (c.taboos.has(i) && q[i] > -.25) { c.taboos.delete(i); log(`${c.name} oublie le tabou « ${riteTxt(i)} »`, c); }
+    }
+  });
+  const wq = wolves.length ? avgQ(wolves, 8 * WNA) : null; wolfQ = wq;
+}
+let skyCls = ''; const deaths = {};
+
+function sim(dt) {
+  T += dt; CLK += dt * czDayK * jrLent(); { const rg = dt * (.3 + cols.reduce((k, c) => k + c.pop * .03 * (.4 + c.piety), 0)); stats.gain += Math.max(0, Math.min(rg, 100 - mana)); mana = Math.min(100, mana + rg); }
+  for (const b of baits) b.t -= dt;
+  for (const d of decoys) { d.t -= dt; d.moving = 0; let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; if (c && d.p.dot(c.p) < Math.cos(protR(c) + .05)) stepToward(d, toward(c.p, d.p, protR(c) + .04), .018, dt, isLand); }
+  if (baits.some(b => b.t <= 0 || b.bites <= 0)) baits = baits.filter(b => { if (b.t > 0 && b.bites > 0) return true; scene.remove(b.m); fxPuff(b.p, '#ffd25a'); return false; });
+  if (decoys.some(d => d.t <= 0)) decoys = decoys.filter(d => { if (d.t > 0) return true; scene.remove(d.m); return false; });
+  if (prophet && (preachT -= dt) <= 0) { preachT = 12; preach(prophet); }
+  if (rabbits.length < 4 && ECO.grow >= .9 && (rabbitImmT -= dt) <= 0) { rabbitImmT = 120; seedRabbits(1); }
+  const ang = (cine ? cine.sunT : clk()) / DAY * TAU; sunDir.set(Math.cos(ang), .35, Math.sin(ang)).normalize();
+  for (const s of sheep) if (s.alive) { updSheep(s, dt); for (let i = 0; i < s.Q.length; i++) s.Q[i] *= 1 - .004 * dt; const rs = cols[s.col] && cols[s.col].rites; if (rs && rs.size) for (const i of rs.keys()) s.Q[i] /= 1 - .004 * dt; }
+  for (const w of wolves) if (!w.gone) { updWolf(w, dt); for (let i = 0; i < w.Q.length; i++) w.Q[i] *= 1 - .003 * dt; }
+  for (const d of dogs) if (!d.gone) updDog(d, dt); if (dogs.some(d => d.gone)) dogs = dogs.filter(d => !d.gone);
+  if (mode === 'sandbox' && started && !PIG.arrived && T > 45 && cols.length) spawnPigs();
+  if (PIG.backT > 0 && (PIG.backT -= dt) <= 0) spawnPigs();
+  for (const pg of pigs) if (pg.alive) updPig(pg, dt);
+  sheep = sheep.filter(s => s.alive); wolves = wolves.filter(w => !w.gone);
+  ecoTick(dt); grassTick(dt); weatherTick(dt);
+  for (const r of rabbits) if (r.alive) updRabbit(r, dt); if (rabbits.some(r => !r.alive)) rabbits = rabbits.filter(r => r.alive); faunaTick(dt);
+  for (const c of cols) { const f = c.field; if (!f) continue; if (f.tend > 0) f.tend = Math.max(0, f.tend - dt / 25);
+    if (f.wet > 0) f.wet -= dt;
+    if (f.sown && f.g < 1) { f.g = Math.min(1, f.g + dt / 75 * (1 + Math.min(f.tend || 0, 1.6)) * Math.min(1.3, ECO.grow + .15) * (f.wet > 0 ? 1.6 : 1) * (c.tech.has('irrig') ? 1.4 : 1) * (desertAt(f.p) ? .1 : 1)); if (f.g >= 1) { f.stock = f.full = Math.round((10 + 4 * c.era) * (c.bld.moulin ? 1.5 : 1)); ono('C’EST MÛR !', f.p, '#ffd23f', .8); } } }
+  treeTick(dt); catFrame(dt);
+  cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && isNight(s.p)) c.res.laine += dt * .012 * (hasT(s, 'laineux') ? 2 : 1); });
+  if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) spawnGrass(p, .3); } }
+  if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); faunaTick1(); loveTick1(); dayTick(); achTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
+  if ((slow -= dt) <= 0) { slow = 2; traditions(); }
+  if (mode === 'cozy') czSim(dt);
+}
+

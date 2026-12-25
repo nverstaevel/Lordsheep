@@ -1,0 +1,98 @@
+/* ================= Les bancs de poissons : les trois zones de Couzin (2002) =================
+   Chaque sardine nage à vitesse presque constante et ne voit que ses voisines : trop près (rR) elle s'écarte, à mi-distance (rA) elle prend
+   leur cap, plus loin (rT) elle s'en rapproche. Avec une grande zone d'alignement, le banc file droit ; avec une petite, il s'enroule en tourbillon.
+   Un prédateur : on fuit de côté et vers l'arrière, ce qui ouvre le banc comme une fontaine ; l'alarme saute de voisine en voisine. */
+const BANC = { n: MOBILE ? 36 : 70, max: 3, rR: .019, rA: .06, rAm: .03, rT: .18, sep: 2.2, ali: 1, coh: .8, tan: .7, R: .042, v: .015, turn: 2.6, noise: 3, fuite: .07, alarme: .034 };
+var Z9 = { S: [], taps: [], T: 0 };
+/* les poissons sont dessinés à travers l'eau : on les rapproche un peu de l'œil dans le tampon de profondeur, sans les bouger à l'image */
+const z9Mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .9, depthWrite: true });
+z9Mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  { vec4 q9 = projectionMatrix * vec4(mvPosition.xyz * (1.0 - .42 / max(1.0, length(mvPosition.xyz))), 1.0); gl_Position.z = q9.z / q9.w * gl_Position.w; }'); };
+z9Mat.customProgramCacheKey = () => 'banc';
+const z9Fish = mkIM(merge([[sph(.05, 8, 6), '#ffffff', M(0, 0, 0, .34, .5, 1.3)], [sph(.047, 8, 5), '#5f86a8', M(0, .008, -.002, .33, .46, 1.24)], [cone(.034, .05, 4), '#8fb0c8', M(0, 0, -.082, .35, 1, 1, Math.PI / 2)], [sph(.008, 5, 4), '#10202c', M(.013, .008, .045)], [sph(.008, 5, 4), '#10202c', M(-.013, .008, .045)]]), BANC.n * BANC.max, z9Mat); z9Fish.renderOrder = 3; Z2M.push(z9Fish);
+const okBanc = q => H(q) < -.016 && !polar(q) && !iced(q);
+function z9New(p) { basis(p); const S = { p: p.clone(), u: _b1.clone(), v: _b2.clone(), home: p.clone(), F: [], mode: 'banc', mt: rnd(15, 30), spin: Math.random() < .5 ? 1 : -1, grow: 0, al: 0, pol: 0, rot: 0, rotT: 0, cd: rnd(20, 40), wob: rnd(0, 9) }, a = rnd(0, TAU); for (let i = 0; i < BANC.n; i++) S.F.push(z9Fishy(a)); return S; }
+const z9Fishy = a => { const r = .06 * Math.sqrt(Math.random()), b = rnd(0, TAU); return { x: r * Math.cos(b), y: r * Math.sin(b), a: a + rnd(-.4, .4), w: 0, al: 0, z: rnd(.03, .24), ph: rnd(0, 9), wt: rnd(0, .3), wd: 0, sp: 1, fl: 0 }; };
+function z9Start() {
+  Z9.S = []; Z9.taps = []; const far = q => Z9.S.every(s => s.p.dot(q) < Math.cos(.5)), room = q => { for (let i = 0; i < 6; i++) { if (!okBanc(offsetDir(q, .07, i, _v5))) return false; } return true; }, pod = Z2.dolph[0], her = Z2.herons[0];
+  const add = p => { if (p) Z9.S.push(z9New(p)); };
+  if (pod) add(find2(q => okBanc(q) && room(q), 400, pod.p, .4)); /* un banc au large, près des dauphins */
+  add(find2(q => okBanc(q) && far(q) && room(q) && H(q) > -.045, 1500, her ? her.p : undefined, her ? .35 : undefined) || find2(q => okBanc(q) && far(q) && room(q), 3000)); /* un près de la côte */
+  while (Z9.S.length < BANC.max) { const p = find2(q => okBanc(q) && far(q) && room(q), 3000); if (!p) break; add(p); }
+}
+const z9At = (S, x, y, out) => out.copy(S.p).addScaledVector(S.u, x).addScaledVector(S.v, y).normalize();
+/* les menaces autour d'un banc, à plat : [x, y, rayon, cap ou null, qui] */
+function z9Threats(S) {
+  const L = [], add = (p, r, h, who) => { const d = p.dot(S.p); if (d < Math.cos(.3)) return; const x = p.dot(S.u) / d, y = p.dot(S.v) / d; L.push([x, y, r, h ? Math.atan2(h.dot(S.v), h.dot(S.u)) : null, who]); };
+  for (const pod of Z2.dolph) for (const d of pod.m) if (!(d.t < 0 && -d.t / d.dur > .25 && -d.t / d.dur < .75)) add(d.p, pod.hunt ? .062 : .022, pod.h, pod.hunt ? 'd' : 'p');
+  for (const w of CZ.whales) if (w.st !== 'swim') add(w.p, .095, w.h, 'w'); for (const o of Z3.otters) if (o.st !== 'float' && o.st !== 'bank' && o.st !== 'slide') add(o.p, .028, o.h, 'o');
+  for (const h of Z2.herons) if (h.st !== 'fly') add(h.p, h.st === 'strike' ? .06 : .026, null, 'h'); const E = Z2.eagle; if (E && E.st === 'fish' && E.alt < 1) add(E.p, .07, null, 'e');
+  for (const t of Z9.taps) add(t.p, .1, null, 't'); for (const f of CZ.flocks) if (f.k.n === 'mouettes') for (const b of f.birds) if (b.dk > .3 && b.dk < .7 && b.dp) add(b.dp, .05, null, 'g');
+  if (OC.on) ocMen(add);
+  return L;
+}
+function z9Sim(dt) {
+  for (const t of Z9.taps) t.t -= dt; Z9.taps = Z9.taps.filter(t => t.t > 0); z9Pod(dt); z9Gulls(dt); z9Heron(dt);
+  for (const S of Z9.S) { const F = S.F, n = F.length; if (!n) continue; if (S.p.dot(CZ.vc) < Math.cos(.95)) { if (n < BANC.n && (S.grow += dt) > vjPousse()) { S.grow = 0; F.push(Object.assign(z9Fishy(F[0].a), { x: F[0].x, y: F[0].y })); } continue; } const night = isNight(S.p), T9 = z9Threats(S);
+    /* humeur du banc : filer, tourner ; la peur le met en boule */
+    if ((S.mt -= dt) <= 0) { S.mode = S.mode === 'banc' && !night ? 'tour' : 'banc'; S.mt = S.mode === 'tour' ? rnd(18, 30) : rnd(20, 38); if (S.mode === 'tour') S.spin = Math.random() < .5 ? 1 : -1; }
+    S.fear = Math.max(0, (S.fear || 0) - dt); const mill = S.fear > 0 || S.mode === 'tour', rA = mill ? BANC.rAm : BANC.rA, Rm = BANC.R * Math.sqrt(n / 70) * (S.fear > 0 ? .8 : 1);
+    if (n < BANC.n && (S.grow += dt) > vjPousse()) { S.grow = 0; F.push(Object.assign(z9Fishy(F[0].a), { x: F[0].x, y: F[0].y })); }
+    /* retour vers les eaux connues, avec un long balancement */
+    let hx = 0, hy = 0; if (S.p.dot(S.home) < Math.cos(.28)) { hx = S.home.dot(S.u); hy = S.home.dot(S.v); const l = Math.hypot(hx, hy) || 1; hx *= .45 / l; hy *= .45 / l; }
+    let nal = 0, vx = 0, vy = 0, L = 0; const slow = night ? .6 : 1;
+    for (const f of F) { f.ca = Math.cos(f.a); f.sa = Math.sin(f.a); } const rT2 = BANC.rT * BANC.rT;
+    for (const f of F) { const ca = f.ca, sa = f.sa; let sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0, na = 0, nc = 0, scare = null;
+      for (const o of F) { if (o === f) continue; const dx = o.x - f.x, dy = o.y - f.y, d2 = dx * dx + dy * dy; if (d2 > rT2) continue; const d = Math.sqrt(d2) + 1e-6; if (o.al > 0 && o.at > .06 && o.gen < 4 && d < BANC.alarme && (!scare || o.gen < scare.gen)) scare = o;
+        if (d < BANC.rR) { const k = (1 - d / BANC.rR) / d; sx -= dx * k; sy -= dy * k; } else if ((dx * ca + dy * sa) / d < -.5) continue; else if (d < rA) { ax += o.ca; ay += o.sa; na++; } else { cx += dx / d; cy += dy / d; nc++; } }
+      let X = sx * BANC.sep + ca * .3 + hx, Y = sy * BANC.sep + sa * .3 + hy; const kA = night ? .5 : 1; if (na) { X += ax / na * BANC.ali * kA; Y += ay / na * BANC.ali * kA; } if (nc) { X += cx / nc * BANC.coh; Y += cy / nc * BANC.coh; }
+      if (mill && !night) { const d = Math.hypot(f.x, f.y) + 1e-6, k = Math.max(0, d / Rm - 1) * 1.5; X += (-f.y / d * S.spin - f.x / d * k) * BANC.tan; Y += (f.x / d * S.spin - f.y / d * k) * BANC.tan; }
+      /* la menace */
+      let hit = null, hd = 9; for (const t of T9) { const d = Math.hypot(t[0] - f.x, t[1] - f.y); if (d < t[2] && d < hd) { hd = d; hit = t; } }
+      if (f.al > 0) { f.al -= dt; f.at += dt; if (f.al <= 0) f.calm = 3; } else f.calm = Math.max(0, (f.calm || 0) - dt);
+      if (hit) { if (!(f.al > 0)) f.at = 0; f.al = .7; f.gen = 0; const d = hd + 1e-6, k = 5.5 * (1.3 - hd / hit[2]); X += (f.x - hit[0]) / d * k; Y += (f.y - hit[1]) / d * k; if (hit[3] !== null) { X -= Math.cos(hit[3]) * k * .55; Y -= Math.sin(hit[3]) * k * .55; } S.last = hit[4]; }
+      else if (scare && !(f.al > 0) && !(f.calm > 0) && Math.random() < dt * 9) { f.al = .45; f.at = 0; f.gen = scare.gen + 1; }
+      if (f.al > 0) nal++;
+      /* la côte : regarder devant, tourner du côté le plus profond */
+      if ((f.wt -= dt) <= 0) { f.wt = rnd(.2, .35); const look = o => { z9At(S, f.x + Math.cos(f.a + o) * .028, f.y + Math.sin(f.a + o) * .028, _v5); return polar(_v5) || iced(_v5) ? 1 : H(_v5); }, h0 = look(0); f.wd = h0 > -.018 ? (look(.9) < look(-.9) ? 1 : -1) : 0; }
+      let e = Math.atan2(Y, X) - f.a; e = Math.atan2(Math.sin(e), Math.cos(e)); const fast = f.al > 0, lim = fast ? 8 : BANC.turn; let w = clamp(e * (fast ? 9 : 5), -lim, lim) + rnd(-.5, .5) * BANC.noise; if (f.wd) w = f.wd * 5; f.nw = w; f.sp += ((fast ? BANC.fuite / BANC.v : 1) - f.sp) * Math.min(1, dt * (fast ? 14 : 2)); }
+    let mx = 0, my = 0; for (const f of F) { f.w += (f.nw - f.w) * Math.min(1, dt * 12); f.a += f.nw * dt; const v = BANC.v * f.sp * slow * dt, x = f.x + Math.cos(f.a) * v, y = f.y + Math.sin(f.a) * v; z9At(S, x, y, _v5); if (H(_v5) < -.01 || H(z9At(S, f.x, f.y, _v5b)) > -.01) { f.x = x; f.y = y; } else f.a += dt * 8; mx += f.x; my += f.y; }
+    mx /= n; my /= n; for (const f of F) { f.x -= mx; f.y -= my; const d = Math.hypot(f.x, f.y) + 1e-6; vx += Math.cos(f.a); vy += Math.sin(f.a); L += (f.x * Math.sin(f.a) - f.y * Math.cos(f.a)) / d; if (d > .3) { f.x *= .3 / d; f.y *= .3 / d; } }
+    z9At(S, mx, my, S.p); S.u.addScaledVector(S.p, -S.u.dot(S.p)).normalize(); S.v.crossVectors(S.p, S.u).normalize();
+    S.pol = Math.hypot(vx, vy) / n; S.rot = L / n; S.al = nal / n;
+    const vis = S.p.dot(CZ.vc) > Math.cos(.25);
+    if (S.al > (S.last === 'g' || S.last === 'p' ? .7 : .3) && !(S.fear > 0)) { S.fear = rnd(7, 11); S.spin = L >= 0 ? 1 : -1; czEvent(S.last === 'h' || S.last === 't' ? 'schoolsplit' : 'schoolfear', S.p); z2See('split', S.p); }
+    if (Math.abs(S.rot) > .75) { if ((S.rotT += dt) > 3) { S.rotT = -60; czEvent('mill', S.p); z2See('mill', S.p); } } else if (S.rotT > 0) S.rotT = 0;
+    if (vis) czSee('sardine');
+    if (nal > 6 && Math.random() < dt * 5) { const f = pick(F); z9At(S, f.x, f.y, _v5); spawnPart(2, _v5.clone().multiplyScalar(R + .012), _v5, 0, 0, .8, .08, '#fff'); if (Math.random() < .35 && CZ.fish.length < MAXFI - 2) CZ.fish.push({ p: _v5.clone(), h: S.u.clone().multiplyScalar(Math.cos(f.a)).addScaledVector(S.v, Math.sin(f.a)).normalize(), t: 0, dur: rnd(.6, .8), hi: rnd(.15, .3), c: '#d6e4ee' }); } }
+}
+/* un prédateur attrape une sardine à portée */
+function z9Eat(p, r) { for (const S of Z9.S) { const d = p.dot(S.p); if (d < Math.cos(.3) || S.F.length < BANC.n * .6) continue; const x = p.dot(S.u) / d, y = p.dot(S.v) / d, i = S.F.findIndex(f => (f.x - x) ** 2 + (f.y - y) ** 2 < r * r); if (i >= 0) { S.F.splice(i, 1); return true; } } return false; }
+const z9Near = (p, r) => z2Near(Z9.S, p, r);
+const z9Away = (p, q) => _v5b.copy(p).multiplyScalar(2).sub(q).normalize();
+/* les dauphins : foncer dans le banc, le traverser en sautant, revenir */
+function z9Pod(dt) { for (const pod of Z2.dolph) { pod.cd = (pod.cd ?? rnd(12, 30)) - dt;
+  if (!pod.hunt) { const N = z9Near(pod.p, .2); if (N && pod.cd > 0) { z2Head(pod, z9Away(pod.p, N.p), Math.min(1, dt * .8)); } /* rassasiés, ils passent au large */ if (pod.cd > 0 || isNight(pod.p)) continue; pod.cd = 6; const S = z9Near(pod.p, .5); if (!S) continue; pod.hunt = S; pod.pass = 0; pod.ht = 0; pod.out = 0; czEvent('dolphhunt', S.p); }
+  const S = pod.hunt, d = angB(pod.p, S.p); pod.ht += dt; if (pod.out > 0) { pod.out -= dt; } else { z2Head(pod, S.p, Math.min(1, dt * 2.2)); const q = _v5b.copy(pod.p).addScaledVector(pod.h, .05).normalize(); if (H(q) < -.014) czMove(pod, .022, dt);
+    if (d < .03) { pod.pass++; pod.out = rnd(3, 4.5); for (const m of pod.m) { if (z9Eat(m.p, .035)) burst(0, m.p, ['#d6e4ee', '#ffffff'], 4, .3, 1, .5, .035, 3); if (m.t > .6) m.t = rnd(.05, .5); } if (pod.pass === 1) z2See('dolphhunt', S.p); } }
+  if (pod.pass >= 3 || pod.ht > 40) { pod.hunt = null; pod.cd = rnd(80, 130); } } }
+/* les mouettes : tourner au-dessus du banc, puis plonger une à une */
+function z9Gulls(dt) { for (const f of CZ.flocks) { if (f.k.n !== 'mouettes') continue; f.dcd = (f.dcd ?? rnd(5, 15)) - dt;
+  for (const b of f.birds) if (b.dk !== undefined) { const k0 = b.dk; b.dk += dt / 1.5; if (k0 < .5 && b.dk >= .5) { const p = b.dp; spawnPart(2, p.clone().multiplyScalar(R + .012), p, 0, 0, 1.2, .14, '#fff'); burst(0, p, ['#ffffff', '#cfe8ff'], 5, .3, 1.2, .5, .04, 3); czSfx('plip', p); b.fish = z9Eat(p, .04) ? 6 : 0; if (b.fish) { czEvent('gulldive', p); z2See('gulldive', p); } } if (b.dk >= 1) b.dk = undefined; } else if (b.fish > 0) b.fish -= dt;
+  if (f.st !== 'fly' || isNight(f.p) || f.dcd > 0) continue; const S = f.sch && Z9.S.includes(f.sch) ? f.sch : (f.sch = z9Near(f.p, .8)); if (!S) { f.dcd = 8; continue; }
+  const d = angB(f.p, S.p); if (d > .06) z2Head(f, S.p, Math.min(1, dt * 1.6)); else czTurn(f, dt * 1.1); f.dt9 = (f.dt9 || 0) + dt;
+  if (d < .1 && Math.random() < dt * (S.al > .2 ? .8 : .22)) { const b = f.birds.find(b => b.dk === undefined && !(b.fish > 0)), t = S.F[Math.floor(Math.random() * S.F.length)]; if (b && t) { b.dk = 0; b.dp = z9At(S, t.x, t.y, new V3()); } }
+  if (f.dt9 > 24) { f.dt9 = 0; f.dcd = rnd(45, 90); f.sch = null; } } }
+/* le héron : il ne frappe pour de bon que si une sardine passe à portée */
+function z9Heron(dt) { for (const h of Z2.herons) { if (h.st !== 'stand' || isNight(h.p)) continue; const S = z9Near(h.p, .2); if (!S) continue; const d = h.p.dot(S.p), x = h.p.dot(S.u) / d, y = h.p.dot(S.v) / d; if ((h.zc = (h.zc || 0) - dt) > 0) continue; const f = S.F.find(f => (f.x - x) ** 2 + (f.y - y) ** 2 < .036 * .036); if (f) { h.zc = 9; z2Head(h, z9At(S, f.x, f.y, _v5), 1); h.st = 'strike'; h.k = 0; h.hit = 0; h.sard = 1; } } }
+const z9C = [new THREE.Color('#9fc4dc'), new THREE.Color('#ffffff'), new THREE.Color('#2b4a86'), new THREE.Color('#58e6ff')];
+function z9Frame(rdt, now) { let i = 0; const cv = Math.cos(.62), h = _v5b;
+  for (const S of Z9.S) { if (S.p.dot(CZ.vc) < cv) continue; const nk = nightK(S.p), k = Math.min(1, rdt * 12);
+    for (const f of S.F) { if (i >= z9Fish.instanceMatrix.count) break; const q = z9At(S, f.x, f.y, _v5); if (!f.vp) { f.vp = q.clone(); f.va = f.a; } else { f.vp.lerp(q, k).normalize(); f.va += Math.atan2(Math.sin(f.a - f.va), Math.cos(f.a - f.va)) * k; }
+      h.set(0, 0, 0).addScaledVector(S.u, Math.cos(f.va)).addScaledVector(S.v, Math.sin(f.va)); const roll = clamp(f.w * .16, -1, 1), beat = Math.sin(now * (9 + f.sp * 5) + f.ph);
+      const r9 = R - f.z * (S.fear > 0 ? 1.2 : 1) - .01; czBasis(f.vp, h, r9, 1.35 * (DV.k > .5 ? clamp((_oa.copy(f.vp).multiplyScalar(r9).distanceTo(cam.position) - .16) / .3, .001, 1) : 1), 0, roll, beat * .16); z9Fish.setMatrixAt(i, _zM);
+      /* l'éclair d'argent quand une sardine vire ; la nuit, le plancton s'allume sur son passage */
+      const fl = clamp(Math.abs(f.w) * .22 - .12 + (f.al > 0 ? .35 : 0), 0, 1); f.fl += (fl - f.fl) * Math.min(1, rdt * 9); _zc.copy(z9C[0]).lerp(z9C[1], f.fl).multiplyScalar((1 - f.z * 1.1) * (1 + f.fl * .35)); if (nk > 0) { _zc.lerp(z9C[2], nk * .75); _zc.lerp(z9C[3], nk * clamp(f.fl * 1.1 + .12, 0, .9)); }
+      z9Fish.setColorAt(i++, _zc); } }
+  z9Fish.count = i; z9Fish.instanceMatrix.needsUpdate = z9Fish.instanceColor.needsUpdate = true;
+}
+

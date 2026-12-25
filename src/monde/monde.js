@@ -1,0 +1,157 @@
+/* ---------- Monde ---------- */
+const NTG = { c: null };
+function spawnGrass(p, amount) { if (NTG.c && NTG.c.dot(p) > .9982 || IL.on && IL.c.dot(p) > .98) return null; if (grass.length >= MAXG || desertAt(p) || polar(p) || cols.some(c => c.field && c.field.p.dot(p) > Math.cos(.09))) return null; const g = { p: p.clone(), amount, tufts: [], h: [], hp: 1, wet: 0, nw: ruWet(p, .07) || !!randAround(p, .14, q => H(q) < 0, 16) }; for (let i = 0; i < 5; i++) g.tufts.push(offsetDir(p, rnd(0, .02), rnd(0, TAU), new V3())); g.h = g.tufts.map(t => Math.max(H(t), 0)); grass.push(g); return g; }
+const okGrass = q => { const h = H(q); return !ruWet(q, .012) && h > .012 && h < .11 && !polar(q) && !desertAt(q); };
+/* le jour, « rentrer » = flâner autour de la bergerie, dehors (on sort par la porte, on ne traverse pas les murs) */
+const BARN_R = .1;
+function dayLoiter(s, c, dt, sp) {
+  const dc = Math.acos(clamp(s.p.dot(c.p), -1, 1));
+  if (!s.tg || s.tg.dot(c.p) > Math.cos(BARN_R)) s.tg = randAround(c.p, .15, q => isLand(q) && q.dot(c.p) < Math.cos(BARN_R + .008), 20) || (c.door && c.door.clone()) || c.p.clone();
+  if (c.door && dc < BARN_R) { stepToward(s, c.door, sp * .6, dt, () => true); s.done = false; return; }
+  if (stepToward(s, s.tg, sp * .5, dt, q => isLand(q) && q.dot(c.p) < Math.cos(BARN_R - .004))) s.tg = null;
+}
+const okTree = q => { const h = H(q); return !ruWet(q, .013) && h > .03 && h < .12 && forestN(q) > .08 && !polar(q) && !desertAt(q) && !(MT.on && mtNo(q)); };
+const okRock = q => { const h = H(q); return !ruWet(q, .017) && h > .09 && h < .18; };
+function addRes(list, max, p, amt) { if (list.length >= max) return; list.push({ p, amt, h: Math.max(H(p), 0), s: rnd(.8, 1.25), r: rnd(0, TAU), vig: 3, wet: 0 }); }
+const coloniesGroup = new THREE.Group(); scene.add(coloniesGroup);
+const BG = { floor: cyl(.95, .98, .05, 28), post: cyl(.045, .055, 1.02, 7), back: new THREE.CylinderGeometry(.9, .9, .42, 22, 1, true, Math.PI - 1.35, 2.7), beam: cyl(.03, .03, 1.75, 6),
+  roof: cone(1.18, .62, 24), trough: box(.62, .13, .2), hay: sph(.2, 12, 8), slat: cyl(.012, .012, .34, 5), soil: box(1.15, .05, .85), furrow: box(1.1, .035, .05), fpost: cyl(.025, .025, .22, 5) };
+function barn(c) {
+  const g = new THREE.Group(); place(g, c.p); g.rotateY(c.rot);
+  g.add(part(BG.floor, '#e6c66a', 0, .0, 0));
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .52; g.add(ink(part(BG.post, '#8b5a2b', Math.sin(a) * .88, .51, Math.cos(a) * .88), 1.15)); }
+  const w = new THREE.Mesh(BG.back, toon({ color: '#f3e2bd', side: THREE.DoubleSide })); w.position.y = .21; g.add(w);
+  g.add(ink(part(BG.trough, '#8b5a2b', 0, .07, -.62), 1.08));
+  for (let i = 0; i < 5; i++) g.add(part(BG.slat, '#a8743f', -.24 + i * .12, .3, -.72));
+  const hay = ink(part(BG.hay, '#f0d26a', 0, .15, -.62), 1.08); g.add(hay); c.hayM = hay;
+  const rm = toon({ color: '#e3b04e', transparent: true }); const roof = new THREE.Mesh(BG.roof, rm); roof.position.y = 1.33;
+  const ri = new THREE.Mesh(BG.roof, inkMat); ri.scale.setScalar(1.04); roof.add(ri); g.add(roof); c.roofM = roof; c.roofI = ri;
+  const top = new THREE.Group(); top.position.y = 1.62; top.add(ink(part(G.knob, '#b98428', 0, .04, 0), 1.2)); top.add(part(G.pole, '#6b3f1f', 0, .3, 0)); top.add(ink(part(G.flag, c.ui, 0, .48, .085), 1.15)); top.scale.setScalar(1.6); top.position.y = .3; roof.add(top);
+  g.updateMatrixWorld(true); c.manger = new V3(0, 0, -.6).applyMatrix4(g.matrixWorld).normalize(); c.door = new V3(0, 0, 1.35).applyMatrix4(g.matrixWorld).normalize(); c.inner = new V3(0, 0, .45).applyMatrix4(g.matrixWorld).normalize();
+  return g;
+}
+function ensureField(c) {
+  if (c.field || !c.tech.has('agri')) return;
+  let best = null; for (const so of soils) if (soilFert(so) > 0 && so.p.dot(c.p) > Math.cos(.45) && so.p.dot(c.p) < Math.cos(.12) && (!best || so.p.dot(c.p) > best.p.dot(c.p))) best = so;
+  if (!best) return;
+  const q = best.p.clone(); c.field = { p: q, g: 0, sown: false, stock: 0, tend: 0 }; soils = soils.filter(o => o !== best);
+  trees = trees.filter(t => t.p.dot(q) < Math.cos(.1)); rocks = rocks.filter(t => t.p.dot(q) < Math.cos(.1)); grass = grass.filter(t => t.p.dot(q) < Math.cos(.09));
+  fxPuff(q, '#c9a46b'); ono('UN CHAMP !', q, '#f0d26a', 1.1);
+}
+function fieldMesh(c) {
+  const f = c.field, g = new THREE.Group(); place(g, f.p); g.rotateY(c.rot);
+  g.add(part(BG.soil, '#8a6a3c', 0, .0, 0)); for (let i = 0; i < 5; i++) g.add(part(BG.furrow, '#6e5230', 0, .03, -.34 + i * .17));
+  for (const [x, z] of [[-.6, -.45], [.6, -.45], [-.6, .45], [.6, .45], [0, -.45], [0, .45]]) g.add(ink(part(BG.fpost, '#a8743f', x, .1, z), 1.2));
+  g.scale.setScalar(1.5); g.updateMatrixWorld(true); f.pts = [];
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) f.pts.push(new V3(-.5 + i * .111 + (j % 2) * .04, 0, -.34 + j * .17).applyMatrix4(g.matrixWorld).normalize());
+  return g;
+}
+const BM = { leg: cyl(.025, .03, .3, 6), body: box(.36, .26, .3), roofC: cone(.3, .22, 4), long: box(.52, .22, .3), flat: box(.58, .04, .36), ring: cyl(.13, .14, .13, 12), post2: cyl(.018, .018, .3, 5), roofS: cone(.16, .1, 6),
+  tow: cyl(.13, .17, .46, 10), blade: box(.04, .42, .012), hub: sph(.04, 8, 6), stone: box(.3, .16, .2), orb: sph(.06, 10, 8), sand: cyl(.34, .34, .02, 20), stake: cyl(.016, .02, .14, 5), flower: sph(.03, 6, 5), log: cyl(.04, .04, .3, 6) };
+const mills = [];
+function bldMesh(t, c) {
+  const g = new THREE.Group();
+  if (t === 'grenier') { for (const [x, z] of [[-.14, -.11], [.14, -.11], [-.14, .11], [.14, .11]]) g.add(ink(part(BM.leg, '#6b4a2b', x, .15, z), 1.2)); g.add(ink(part(BM.body, '#b07a42', 0, .43, 0), 1.06)); const r = ink(part(BM.roofC, '#e3b04e', 0, .67, 0), 1.06); r.rotation.y = Math.PI / 4; r.scale.set(1.25, 1, 1.05); g.add(r); g.add(part(BG.hay, '#f0d26a', 0, .38, .17)); }
+  else if (t === 'entrepot') { g.add(ink(part(BM.long, '#c9a46b', 0, .11, 0), 1.06)); g.add(ink(part(BM.flat, '#7a5230', 0, .24, 0), 1.06)); for (let i = 0; i < 3; i++) { const l = ink(part(BM.log, '#8a5a32', -.12 + i * .12, .05, .22), 1.15); l.rotation.z = Math.PI / 2; g.add(l); } g.add(ink(part(BM.hub, '#9a9a9a', .2, .05, -.2), 1.1)); }
+  else if (t === 'puits') { g.add(ink(part(BM.ring, '#a8a39a', 0, .065, 0), 1.08)); const w = part(cyl(.11, .11, .01, 12), '#4c86d8', 0, .125, 0); g.add(w); for (const x of [-.11, .11]) g.add(ink(part(BM.post2, '#6b4a2b', x, .2, 0), 1.2)); g.add(ink(part(BM.roofS, '#c0392b', 0, .4, 0), 1.08)); }
+  else if (t === 'moulin') { g.add(ink(part(BM.tow, '#f3e2bd', 0, .23, 0), 1.05)); g.add(ink(part(cone(.2, .2, 10), '#c0392b', 0, .56, 0), 1.06)); const b = new THREE.Group(); b.position.set(0, .42, .19); for (let i = 0; i < 4; i++) { const x = ink(part(BM.blade, '#ffffff', 0, .21, 0), 1.15); const piv = new THREE.Group(); piv.rotation.z = i * Math.PI / 2; piv.add(x); b.add(piv); } b.add(ink(part(BM.hub, '#6b4a2b', 0, 0, 0), 1.1)); g.add(b); mills.push(b); }
+  else if (t === 'autel') { g.add(ink(part(BM.stone, '#d8d2c8', 0, .08, 0), 1.08)); g.add(ink(part(box(.36, .04, .24), '#b8b1a6', 0, .18, 0), 1.06)); g.add(part(BM.orb, '#ffd23f', 0, .26, 0)); g.add(part(cone(.05, .12, 6), '#ff9a3c', .1, .26, 0)); }
+  else if (t === 'arene') { g.add(part(BM.sand, '#e8d5a0', 0, .01, 0)); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; g.add(ink(part(BM.stake, '#8b5a2b', Math.cos(a) * .32, .07, Math.sin(a) * .32), 1.2)); } g.add(ink(part(G.flag, '#e0452f', .05, .32, 0), 1.2)); g.add(part(G.pole, '#6b3f1f', 0, .2, 0)); }
+  else if (t === 'jardin') { g.add(part(cyl(.3, .3, .02, 18), '#5fbf4a', 0, .01, 0)); for (let i = 0; i < 16; i++) { const a = rnd(0, TAU), r = rnd(.03, .27); g.add(part(BM.flower, ['#ff8fc0', '#ffe14a', '#ffffff', '#c89bff'][i % 4], Math.cos(a) * r, .04, Math.sin(a) * r)); } for (const x of [-.3, .3]) g.add(ink(part(BM.stake, '#a8743f', x, .06, 0), 1.2)); }
+  g.scale.setScalar(1.5); return g;
+}
+function buildHome(c) {
+  if (c.g) coloniesGroup.remove(c.g);
+  const g = new THREE.Group();
+  g.add(barn(c)); ensureField(c); if (c.field) g.add(fieldMesh(c));
+  const ring = (r, n, mk, lift) => { for (let i = 0; i < n; i++) { const bb = i / n * TAU, q = offsetDir(c.p, r, bb, new V3()); if (H(q) < LAND) continue; const m = mk(); placeT(m, q, tangentAt(c.p, bb, new V3()), lift); g.add(m); } };
+  ring(PR_BASE, 26, () => { const m = stakeMesh(); m.scale.set(.6, .55, .6); return m; }, .08);
+  if (c.bld.muraille) ring(PR_MUR, 44, () => ink(part(G.seg, '#c4bba9'), 1.06), .17);
+  else if (c.bld.palissade) ring(PR_PAL, 60, () => { const m = stakeMesh(); m.scale.set(1.3, 1.25, 1.3); return m; }, .19);
+  for (const x of c.blds) { const m = x.t === 'maison' ? hut(1.6) : x.t === 'tour' ? tower(c.ui) : x.t === 'marche' ? market(c.ui) : bldMesh(x.t, c); place(m, x.p); m.rotateY(x.p.x * 40); g.add(m); }
+  if (c.rites.size) {
+    c.totem = c.totem || randAround(c.p, .065, q => isLand(q) && q.dot(c.p) < Math.cos(.045), 40) || offsetDir(c.p, .055, 1, new V3());
+    const t = new THREE.Group(); t.add(ink(part(G.totemPole, '#8b5a2b', 0, .22, 0), 1.15));
+    [[.1, '#aaa398'], [.19, '#938c82'], [.27, '#aaa398']].slice(0, 1 + c.rites.size).forEach(([y, col], k) => t.add(ink(part(G.totemStone, col, 0, y + .06, 0), 1.1)));
+    t.add(ink(part(G.flag, c.ui, .05, .4, 0), 1.2)); t.add(ink(part(G.knob, '#ffd23f', 0, .46, 0), 1.2));
+    place(t, c.totem); t.scale.setScalar(1.5); g.add(t);
+  }
+  WAYK.forEach((k, j) => { const n = wayTier(c, k); if (!n) return; const f = new THREE.Group(); f.add(ink(part(G.totemPole, '#6b4a2b', 0, .22, 0), 1.15)); f.add(ink(part(G.flag, WAYS[k].c, .05, .4, 0), 1.2)); if (c.doct === k) f.add(ink(part(G.knob, '#ffd23f', 0, .46, 0), 1.2));
+    const q = offsetDir(c.p, .058, 2.3 + j * .42, new V3()); place(f, q); f.scale.setScalar(c.doct === k ? 2.6 : 1 + .25 * n); g.add(f); });
+  if (c.site) { const m = new THREE.LineSegments(G.scaffold, new THREE.LineBasicMaterial({ color: '#6b3f1f' })); place(m, c.site.p); m.scale.set(1.6, .1, 1.6); c.siteMesh = m; g.add(m); } else c.siteMesh = null;
+  coloniesGroup.add(g); c.g = g;
+}
+function buildDen(d) {
+  if (d.g) coloniesGroup.remove(d.g);
+  const g = new THREE.Group(), base = new THREE.Group(); place(base, d.p); g.add(base);
+  const m = ink(part(G.mound, '#8a6a4c', 0, .02, 0), 1.06); m.scale.set(1.7, .85, 1.5); base.add(m);
+  const hole = part(G.mound, INK, 0, .1, .5); hole.scale.set(.42, .38, .12); base.add(hole);
+  for (let i = 0; i < 5; i++) { const b = ink(part(G.bone, '#f4ecd8', Math.cos(i * 1.3) * .75, .03, Math.sin(i * 1.3) * .75 + .2), 1.2); b.rotation.y = i; base.add(b); }
+  const tents = [0, 2, 4, 6][d.stage];
+  for (let i = 0; i < tents; i++) { const q = offsetDir(d.p, .08 + (i % 2) * .03, i * 2.1, new V3()); if (!isLand(q)) continue; const t = ink(part(G.tent, i % 2 ? '#7a5a3a' : '#5e4630'), 1.07); place(t, q, .21); g.add(t); }
+  if (d.stage >= 3) { const t = ink(part(G.totem, '#5a3c28'), 1.15); place(t, offsetDir(d.p, .05, 0, new V3()), .4); g.add(t); const s = ink(part(G.skull, '#f4ecd8'), 1.15); place(s, offsetDir(d.p, .05, 0, new V3()), .84); g.add(s); }
+  coloniesGroup.add(g); d.g = g;
+}
+const mkCol = (i, p) => ({ ...COLDEF[i], p, rot: rnd(0, TAU), era: 0, pop: 0, res: { bois: 0, pierre: 0, laine: 0, foin: 16 }, bld: { maison: 0, palissade: 0, tour: 0, marche: 0, muraille: 0, grenier: 0, entrepot: 0, puits: 0, moulin: 0, autel: 0, arene: 0, jardin: 0 }, blds: [],
+  way: { agr: 0, pac: 0, coo: 0 }, doct: null, tech: new Set(['bois']), prac: new Array(NA).fill(0), trades: 0, repel: 0, palHp: 0, site: null, tr: new Set(), q: new Float32Array(8 * NA), need: new Float32Array(NA), alertT: 0,
+  piety: .6, prayer: null, prayT: 20 + i * 14, lastK: null, dep: { bois: 0, pierre: 0, foin: 0 }, field: null, fedT: -99, births: 0, swims: 0, wk: 0, water: !!randAround(p, .4, q => H(q) < -.01, 60),
+  div: new Float32Array(8 * NA), nat: new Float32Array(8 * NA), divN: new Float32Array(8 * NA), natN: new Float32Array(8 * NA), rites: new Map(), taboos: new Set(), riteT: 40, totem: null });
+const mkDen = (i, p) => ({ name: DENDEF[i], p, pk: {}, know: new Set(), food: 2, kills: 0, stage: 0, q: new Float32Array(8 * WNA), spawnT: 35 + i * 15 });
+function newWorld(o = {}) {
+  const NC = o.cols ?? 3, ND = o.dens ?? 2, NS = o.sheep ?? 6;
+  const spots = [];
+  for (let i = 0; i < 4000 && spots.length < NC; i++) {
+    const p = randDir(), h = H(p); if (h < .02 || h > .07 || polar(p)) continue;
+    let ok = true; for (let k = 0; k < 8; k++) if (!isLand(offsetDir(p, .2, k / 8 * TAU, _q))) ok = false;
+    for (const s of spots) if (s.dot(p) > Math.cos(1.1)) ok = false;
+    if (ok) spots.push(p);
+  }
+  while (spots.length < NC) spots.push(randDir());
+  cols = spots.map((p, i) => mkCol(i, p));
+  const dsp = [];
+  for (let i = 0; i < 6000 && dsp.length < ND; i++) { const p = randDir(), h = H(p); if (h < .03 || h > .1 || polar(p)) continue; if (cols.some(c => c.p.dot(p) > Math.cos(.85))) continue; if (dsp.some(d => d.dot(p) > Math.cos(1))) continue; dsp.push(p); }
+  while (dsp.length < ND) dsp.push(randDir());
+  dens = dsp.map((p, i) => mkDen(i, p)); dens.forEach(buildDen);
+  if (o.desert !== false) setDesert(pickDesert());
+  for (let i = 0; i < 9000 && trees.length < 130; i++) { const p = randDir(); if (okTree(p)) addRes(trees, MAXT, p, 3); }
+  for (let i = 0; i < 6000 && rocks.length < 50; i++) { const p = randDir(); if (okRock(p)) addRes(rocks, MAXR, p, 3); }
+  cols.forEach((c, ci) => {
+    for (let i = 0; i < 6; i++) { const q = randAround(c.p, .5, q => { const h = H(q); return h > .02 && h < .12 && !polar(q) && q.dot(c.p) < Math.cos(.2); }, 30); if (q) addRes(trees, MAXT, q, 3); }
+    for (let i = 0; i < 6; i++) { const q = randAround(c.p, .45, q => isLand(q) && q.dot(c.p) < Math.cos(.22), 60); if (q) addRes(rocks, MAXR, q, 3); }
+    buildHome(c);
+    for (let i = 0; i < 7; i++) { const q = randAround(c.p, .35, okGrass, 30); if (q) spawnGrass(q, 1); }
+    for (let i = 0; i < NS; i++) makeSheep(ci, randAround(c.p, HOMER, isLand, 20) || c.p, null, rnd(26, 80));
+  });
+  for (let i = 0; i < 400 && grass.length < 50; i++) { const p = randDir(); if (okGrass(p)) spawnGrass(p, rnd(.4, 1)); }
+  seedRabbits(); if (o.fauna !== false) seedFauna(); ecoState(); ECO.last = ECO.si; ECO.frozen = ECO.freeze > .6; buildIce();
+}
+const iceMat = toon({ color: '#e2f3ff', transparent: true, opacity: 0, depthWrite: false }); let iceMesh = null, capMesh = null; const capMat = toon({ color: '#eef8ff', emissive: '#4d5d72' });
+function buildIce() {
+  if (iceMesh) { scene.remove(iceMesh); iceMesh.geometry.dispose(); iceMesh = null; }
+  const pos = [];
+  if (capMesh) { scene.remove(capMesh); capMesh.geometry.dispose(); capMesh = null; }
+  const cpos = [];
+  for (let f = 0; f < NV; f += 3) { let pl = false, lo = false; for (let k = 0; k < 3; k++) { if (Math.abs(dirs[(f + k) * 3 + 1]) > POLE - .02) pl = true; if (hv[f + k] <= .006) lo = true; } if (!pl || !lo) continue;
+    for (let k = 0; k < 3; k++) { const i = (f + k) * 3, r = R + .021; cpos.push(dirs[i] * r, dirs[i + 1] * r, dirs[i + 2] * r); } }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(cpos, 3)); g.computeVertexNormals(); capMesh = new THREE.Mesh(g, capMat); scene.add(capMesh); }
+  for (let f = 0; f < NV; f += 3) { let ok = true, w = false, pl = true; for (let k = 0; k < 3; k++) { const h = hv[f + k]; if (h < -.035 || h > .006) ok = false; if (h < 0) w = true; if (Math.abs(dirs[(f + k) * 3 + 1]) <= POLE - .004) pl = false; } if (!ok || !w || pl) continue;
+    for (let k = 0; k < 3; k++) { const i = (f + k) * 3, r = R + .02; pos.push(dirs[i] * r, dirs[i + 1] * r, dirs[i + 2] * r); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  iceMesh = new THREE.Mesh(g, iceMat); iceMesh.visible = false; scene.add(iceMesh);
+}
+function terraform(p, a) {
+  if (bumps.length >= 400) { log('Le monde refuse d’être davantage modelé.'); return false; }
+  const b = { x: p.x, y: p.y, z: p.z, c: Math.cos(.12), a }; bumps.push(b);
+  for (let i = 0; i < NV; i++) hv[i] += bumpAt(b, dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]);
+  refresh(); afterTerrain(p); if (bmap.on) mapShape();
+  return true;
+}
+function afterTerrain(p) {
+  for (const c of cols) if (c.p.dot(p) > Math.cos(.4)) buildHome(c);
+  for (const d of dens) if (d.p.dot(p) > Math.cos(.3)) buildDen(d);
+  for (const g of grass) if (g.p.dot(p) > Math.cos(.3)) { g.h = g.tufts.map(t => Math.max(H(t), 0)); if (H(g.p) < LAND) g.dead = true; g.nw = !!randAround(g.p, .14, q => H(q) < 0, 16); }
+  buildIce(); if (BIO.des && p.dot(BIO.des.p) > Math.cos(BIO.des.r + .15)) buildDesert();
+  for (const list of [trees, rocks]) for (const x of list) if (x.p.dot(p) > Math.cos(.15)) { x.h = Math.max(H(x.p), 0); if (H(x.p) < LAND) x.dead = true; }
+  grass = grass.filter(g => !g.dead); trees = trees.filter(x => !x.dead); rocks = rocks.filter(x => !x.dead);
+}
+

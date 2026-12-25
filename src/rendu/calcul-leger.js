@@ -1,0 +1,20 @@
+/* ================= v160 : le calcul léger =================
+   Three.js r128 redéclare chaque tableau de chaque troupe à chaque image. Un filtre devant la carte graphique ne laisse passer que ce qui change vraiment. */
+const GLF = { on: 0, vide: null };
+function glFiltre() { const g = renderer.getContext(); if (GLF.on || typeof WebGL2RenderingContext === 'undefined' || !(g instanceof WebGL2RenderingContext)) return; const AB = g.ARRAY_BUFFER, EB = g.ELEMENT_ARRAY_BUFFER, O = {}; for (const k of ['bindBuffer', 'vertexAttribPointer', 'vertexAttribIPointer', 'bindVertexArray', 'bufferData', 'bufferSubData', 'deleteBuffer', 'deleteVertexArray']) O[k] = g[k].bind(g);
+  let W = new WeakMap(), nul = { A: [], el: undefined }, V = nul, veut = null, vrai = null; const pose = () => { if (veut !== vrai) O.bindBuffer(AB, vrai = veut); };
+  g.bindBuffer = (t, b) => { if (t === AB) veut = b; else if (t === EB) { if (V.el !== b) { V.el = b; O.bindBuffer(t, b); } } else O.bindBuffer(t, b); };
+  g.bindVertexArray = v => { if (v) { V = W.get(v); if (!V) W.set(v, V = { A: [], el: undefined }); } else V = nul; O.bindVertexArray(v); };
+  g.vertexAttribPointer = (i, n, t, z, s, o) => { const a = V.A[i]; if (a && a.b === veut && a.n === n && a.t === t && a.z === z && a.s === s && a.o === o) return; if (a) { a.b = veut; a.n = n; a.t = t; a.z = z; a.s = s; a.o = o; } else V.A[i] = { b: veut, n, t, z, s, o }; pose(); O.vertexAttribPointer(i, n, t, z, s, o); };
+  g.vertexAttribIPointer = (i, ...r) => { V.A[i] = null; pose(); O.vertexAttribIPointer(i, ...r); };
+  g.bufferData = (t, ...r) => { if (t === AB) pose(); O.bufferData(t, ...r); }; g.bufferSubData = (t, ...r) => { if (t === AB) pose(); O.bufferSubData(t, ...r); };
+  g.deleteBuffer = b => { if (veut === b) veut = null; if (vrai === b) vrai = null; if (V.el === b) V.el = undefined; for (let i = 0; i < V.A.length; i++) if (V.A[i] && V.A[i].b === b) V.A[i] = null; O.deleteBuffer(b); };
+  g.deleteVertexArray = v => { if (v && W.get(v) === V) V = nul; O.deleteVertexArray(v); };
+  O.bindBuffer(AB, null); O.bindVertexArray(null); renderer.resetState && renderer.resetState();
+  GLF.vide = () => { W = new WeakMap(); V = nul = { A: [], el: undefined }; veut = null; vrai = undefined; }; canvas.addEventListener('webglcontextrestored', GLF.vide, true); GLF.on = 1; }
+glFiltre();
+/* une troupe entièrement hors de l'image ne se repose que tous les quatre pas : elle garde sa pose, et rattrape le temps passé */
+const SOM = { on: 1, n: 0, tour: 0, M: new Map(), dort: 0, ok: new Set(['LTO', 'DP', 'NT', 'RO', 'SM', 'MO', 'VT', 'RIV', 'FOM', 'ISL', 'GSG']) };
+function som(f, rdt, now) { let m = SOM.M.get(f); if (!m) SOM.M.set(f, m = { i: SOM.M.size, r: 0, L: new Set(), t: 0 }); m.t++; m.r += rdt;
+  let calme = 0; if (SOM.on && m.t > 3 && VUE.tour === SOM.tour + 1 && m.L.size) { let vu = 0; for (const o of m.L) if (o.count && o._cache !== VUE.tour) { vu = 1; break; } if (!vu) { calme = 1; if (SOM.n + m.i & 3) { SOM.dort++; return; } } }
+  const r = Math.min(.2, m.r); m.r = 0; if (calme && (m.q = (m.q || 0) + 1) % 10 === 0 || m.t <= 3 || (SOM.n + m.i * 7) % 120 < 1) { const G = GPU.L, V = SOM.v || (SOM.v = []); for (let i = 0; i < G.length; i++) { const o = G[i][0]; V[i * 2] = o.count; V[i * 2 + 1] = o.instanceMatrix.version; } f(r, now); for (let i = 0; i < G.length; i++) { const o = G[i][0]; if (o.count !== V[i * 2] || o.instanceMatrix.version !== V[i * 2 + 1]) m.L.add(o); } } else f(r, now); }

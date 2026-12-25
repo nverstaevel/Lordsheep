@@ -1,0 +1,72 @@
+/* ================= v63 : un squelette pour les bêtes =================
+   Chaque morceau de modèle porte une lettre : B corps, L patte, N cou, H tête, T queue, W aileron, S échine qui ondule (de haut en bas), Q (de côté).
+   Le nuanceur plie les articulations ; la foulée avance avec la distance vraiment parcourue, donc les pattes ne glissent plus. */
+const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute vec4 aE; uniform vec4 uJn; uniform vec4 uJb; uniform float uLv;
+  vec2 rgR(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+  void rigP(inout vec3 p, inout vec3 n) { float k = aRig.x;
+    if (abs(aE.w) > .5) { float og = aE.w > 0. ? iC.x : iC.y, sd = sign(aE.w); vec3 o = p - aE.xyz; if (abs(aE.w) < 1.5) { o.yz = rgR(o.yz, -og); n.yz = rgR(n.yz, -og); o.xy = rgR(o.xy, -sd * max(0., og) * .45); } else { o.xy = rgR(o.xy, -sd * og); n.xy = rgR(n.xy, -sd * og); o.xz = rgR(o.xz, sd * max(0., og) * .5); } p = aE.xyz + o; }
+    else if (k < .5) { p.x *= 1. + iC.z; p.y += iC.w * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
+    if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, iB.z), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * iA.y * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
+      a += .6 * max(0., -iB.y); vec2 q = rgR(vec2(l, p.z - aRig.w), a); p.y = uJb.x + q.x; p.z = aRig.w + q.y; n.yz = rgR(n.yz, a); }
+    else if (k > 1.5 && k < 3.5) { float w = aRig.y;
+      if (k > 2.5) { float hp = iA.z > 0. ? -iA.z * uJb.w : iA.z * .25; vec2 q = rgR(p.yz - uJn.zw, hp); p.yz = uJn.zw + q; n.yz = rgR(n.yz, hp); q = rgR(vec2(p.x, p.z - uJn.w), -iB.x * .7); p.x = q.x; p.z = uJn.w + q.y; n.xz = rgR(n.xz, -iB.x * .7); }
+      float a = iA.z * w, y = -iB.x * .4 * w; vec2 q = rgR(p.yz - uJn.xy, a), d = rgR(normalize(uJn.zw - uJn.xy + vec2(1e-4)), a); q += d * max(0., iA.z) * aRig.w * w; p.yz = uJn.xy + q; n.yz = rgR(n.yz, a);
+      q = rgR(vec2(p.x, p.z - uJn.y), y); p.x = q.x; p.z = uJn.y + q.y; n.xz = rgR(n.xz, y); }
+    else if (k > 3.5 && k < 4.5) { float w = aRig.y; vec2 q = rgR(p.yz - uJb.yz, iB.w * w); p.yz = uJb.yz + q; n.yz = rgR(n.yz, iB.w * w); q = rgR(vec2(p.x, p.z - uJb.z), iA.w * w); p.x = q.x; p.z = uJb.z + q.y; n.xz = rgR(n.xz, iA.w * w); }
+    else if (k > 4.5 && k < 5.5) { float a = iA.w * aRig.z; vec2 v0 = vec2(aRig.y, aRig.w), q = rgR(p.xy - v0, a); p.xy = v0 + q; n.xy = rgR(n.xy, a); }
+    else if (k > 5.5) { float w = clamp(.35 - p.z / uJb.x, 0., 1.5), o = iA.y * w * w * sin(iA.x + p.z / uJb.x * 1.6); if (k < 6.5) p.y += o; else p.x += o; } }`;
+/* couché, la nuit : les yeux se ferment */
+const RIGDO = 'step(.8, iB.y) * smoothstep(-.02, -.12, dot(normalize(instanceMatrix[3].xyz), uSun))';
+const RIGK = { B: 0, L: 1, N: 2, H: 3, T: 4, W: 5, S: 6, Q: 7, O: 3, P: 3 };
+/* J : cou [y, z], tête [y, z], hanche y, queue [y, z], pli de la nuque (0..1), allonge du cou */
+function rigGeo(g0, tags, J, iA, iB, iC) {
+  const N = g0.attributes.position.count, P = g0.attributes.position, cnt = g0.userData.n, a = new Float32Array(N * 4), aE = new Float32Array(N * 4), oP = {}, nk = J.n || [0, 0], hd = J.h || nk, tl = J.t || [0, 0], dy = hd[0] - nk[0], dz = hd[1] - nk[1], L2 = Math.max(1e-6, dy * dy + dz * dz);
+  if (tags.length === 1) tags = tags.repeat(cnt.length); if (tags.length !== cnt.length) throw new Error('rigUp ' + tags + ' ' + cnt.length);
+  { let u = 0; cnt.forEach((c, j) => { const k = tags[j]; if (k === 'O' || k === 'P') { let x = 0; for (let i = u; i < u + c; i++) x += P.getX(i) / c; const o = oP[x > 0 ? 1 : -1] || (oP[x > 0 ? 1 : -1] = [9, 9, 0, 0, 0]); for (let i = u; i < u + c; i++) { o[0] = Math.min(o[0], Math.abs(P.getX(i))); o[1] = Math.min(o[1], P.getY(i)); o[2] += P.getX(i); o[3] += P.getZ(i); o[4]++; o[5] = (o[5] || 0) + P.getY(i); } } u += c; });
+    u = 0; cnt.forEach((c, j) => { const k = tags[j]; if (k === 'O' || k === 'P') { let x = 0; for (let i = u; i < u + c; i++) x += P.getX(i) / c; const s = x > 0 ? 1 : -1, o = oP[s]; for (let i = u; i < u + c; i++) { aE[i * 4] = k === 'P' ? s * o[0] : o[2] / o[4]; aE[i * 4 + 1] = k === 'P' ? o[5] / o[4] : o[1]; aE[i * 4 + 2] = o[3] / o[4]; aE[i * 4 + 3] = k === 'P' ? 2 * s : s; } } u += c; }); }
+  let v = 0; cnt.forEach((c, j) => { const k = tags[j]; let mx = 0, my = 0, mz = 0, far = 0; for (let i = v; i < v + c; i++) { mx += P.getX(i) / c; my = Math.max(my, P.getY(i)); mz += P.getZ(i) / c; }
+    for (let i = v; i < v + c; i++) { const y = P.getY(i), z = P.getZ(i); a[i * 4] = RIGK[k];
+      if (k === 'L') { a[i * 4 + 1] = (mx > 0) === (mz > 0) ? 0 : Math.PI; a[i * 4 + 2] = (mz > 0 ? 0 : 2.5) + (mx > 0 ? .55 : 0); a[i * 4 + 3] = mz; }
+      else if (k === 'N') { a[i * 4 + 1] = clamp(((y - nk[0]) * dy + (z - nk[1]) * dz) / L2, 0, 1); a[i * 4 + 3] = J.l || 0; }
+      else if (k === 'H' || k === 'O' || k === 'P') { a[i * 4 + 1] = 1; a[i * 4 + 3] = J.l || 0; }
+      else if (k === 'T') a[i * 4 + 1] = clamp(Math.hypot(y - tl[0], z - tl[1]) / (J.tl || .12), 0, 1);
+      else if (k === 'W') { const sd = mx > 0 ? 1 : -1; a[i * 4 + 1] = sd * (J.w ? J.w[0] : Math.abs(mx)); a[i * 4 + 2] = sd; a[i * 4 + 3] = J.w ? J.w[1] : my; } } v += c; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', P); g.setAttribute('normal', g0.attributes.normal); g.setAttribute('color', g0.attributes.color); g.setAttribute('aRig', new THREE.BufferAttribute(a, 4)); g.userData.n = cnt;
+  g.setAttribute('aE', new THREE.BufferAttribute(aE, 4)); g.setAttribute('iA', iA); g.setAttribute('iB', iB); g.setAttribute('iC', iC); return g;
+}
+/* le cou : un tube souple entre le poitrail et la nuque, qui s'étire avec la tête. J.cou = [rayon au corps, rayon à la tête] */
+function rigCou(g0, J) { const A = J.n, B = J.h, dy = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dy, dz), av = J.cou[2] || .03, c = new THREE.CylinderGeometry(J.cou[1], J.cou[0], L + av, 9, 6, true), g = new THREE.BufferGeometry(); g.setIndex(c.index); g.setAttribute('position', c.attributes.position); g.setAttribute('normal', c.attributes.normal);
+  const k = (L - av) / 2 / L, m = new THREE.Matrix4().compose(new V3(0, A[0] + dy * k, A[1] + dz * k), new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), new V3(0, dy / L, dz / L)), new V3(1, 1, 1)), x = merge([...g0.userData.parts, [g, g0.userData.parts[0][1], m]]); for (const q of ['position', 'normal', 'color']) g0.setAttribute(q, x.attributes[q]); g0.userData.n = x.userData.n; g0.userData.parts = x.userData.parts; g0.boundingBox = g0.boundingSphere = null; }
+function rigUp(mesh, tags, J) {
+  if (J.cou) { rigCou(mesh.geometry, J); tags += 'N'; }
+  const g0 = mesh.geometry, n = mesh.instanceMatrix.count, nk = J.n || [0, 0], hd = J.h || nk, tl = J.t || [0, 0]; if (tags.length === 1) tags = tags.repeat(g0.userData.n.length);
+  const iA = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), iB = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); iA.setUsage(THREE.DynamicDrawUsage); iB.setUsage(THREE.DynamicDrawUsage); const iC = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); iC.setUsage(THREE.DynamicDrawUsage); mesh.rigC = iC; const g = rigGeo(g0, tags, J, iA, iB, iC); mesh.rigT = { g0, tags, J };
+  const U = { uJn: { value: new THREE.Vector4(nk[0], nk[1], hd[0], hd[1]) }, uJb: { value: new THREE.Vector4(J.hip || .2, tl[0], tl[1], J.k ?? .45) }, uLv: { value: J.lv || 0 } };
+  const mat = toon({ vertexColors: true }); mat.onBeforeCompile = sh => { sh.vieFait = 1; nightPatch(sh); Object.assign(sh.uniforms, U); vieSh(sh, RIGDO); sh.vertexShader = sh.vertexShader.replace(VIEGL.replace('VDORT', RIGDO), '\n@VIE@').replace('#include <common>', '#include <common>\nuniform vec3 uSun;\n' + RIGGL).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 p0 = position; rigP(p0, objectNormal); }').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 n0 = normal; rigP(transformed, n0); }').replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIEGL.replace('VDORT', RIGDO) + '{ vec3 n0').replace('@VIE@', ''); }; mat.customProgramCacheKey = () => 'nightrig';
+  mesh.geometry = g; mesh.material = mat; mesh.rig = [iA, iB, iC];
+  for (const [m, h] of hulls) if (m === mesh) { const th = h.material.userData.th || .012, hm = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide }); hm.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.uniforms.uSun = NIGHT_U; sh.uniforms.uVie = SOUF; hkSh(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uSun;\n' + VIEU + RIGGL).replace(HULLK, HULLK + VIEGL.replace('VDORT', RIGDO) + '\n{ vec3 n0 = normal; rigP(transformed, n0); transformed += normalize(n0) * hk * ' + th.toFixed(4) + '; }'); }; hm.customProgramCacheKey = () => 'hullrig' + th; h.geometry = g; h.material = hm; }
+  return mesh;
+}
+function rgSet(m, i, ph, amp, hd, tail, yaw = 0, fold = 0, gal = 0, tp = 0) { const [A, B] = m.rig; A.setXYZW(i, ph, amp, hd, tail); B.setXYZW(i, yaw, fold, gal, tp); A.needsUpdate = B.needsUpdate = true; }
+/* la foulée : phase et ampleur tirées du déplacement réel ; q = { h: tête, y: regard, f: pattes repliées, g: galop, t: queue, tp: queue levée } ; leg = longueur de patte à l'écran */
+const _tq = new V3(); var _roul = 0; const GESTE = { et: 0, eb: 0 };
+function rgStep(e, rdt, leg, q, tau = 6) {
+  const r = e.rg || (e.rg = { ph: rnd(0, 6), a: 0, h: 0, y: 0, f: 0, g: 0, tp: 0, q: e.vp.clone() }); let d = r.q.distanceTo(e.vp) * R; r.q.copy(e.vp); if (d > .4) d = 0; const sp = rdt > 0 ? d / rdt : 0; r.sp0 = sp; if (r.rn) q = rnQ(r.rn, q, e); else if (e.cra) { q = caPose(q, e.cra.q); if (e.cra.rl) _roul += e.cra.rl; } else if (e.cax) { const u = e.cax.q; if (u.rl) _roul += u.rl; q = Object.assign({}, q, { h: u.hd || 0, y: u.ny || 0, g: u.g || 0, f: u.co && e.i === undefined ? 1 : 0 }); } else if (e.me) q = crMarche(e, r, caQ(e, r, q)); if (e.nvE) q = nvPose(e, q);
+  const vg = e.vag || 0; if (vg > .1 && !((q.f || 0) > .5) && !e.cax && !e.cra && (q.h || 0) < .8) q = Object.assign({}, q, { h: (q.h || 0) + .22 * vg });
+  if (!paused) gfPas(e, r, rdt, leg, q, sp); const want = sp < .006 ? (r.sus > 0 ? .3 : 0) : clamp(.2 + sp / leg * .16, .22, .8) * (1 - .3 * vg) * (r.dm_P ? r.dm_P.a : 1); r.a += (want - r.a) * Math.min(1, rdt * 7); r.ph = (r.ph + d * TAU / (4 * leg * Math.sin(Math.max(.2, r.a)))) % (TAU * 8);
+  if (sp > .42 && e.head) rgaPut(e.vp, sp > .8 ? .8 : .5, e);
+  let qh = q.h || 0, qy = null; if (e.head && camS.d < 21 && !r.rn && !e.cra && !e.cax) { if (r.a < .3 && !(q.f > .5 && isNight(e.vp)) && qh > -.3 && Math.abs(q.y || 0) < .6) { qy = rgaVoit(e, r, e.vp, e.head); if (qy !== null && qh > .3 && r.ra.f.w > .45) qh = -.08; if (qy !== null && r.ra && r.ra.f.ht) qh = r.ra.f.ht; } if (r.a > .15 && sp > .02) { const tv = rgaTour(r, e.vp, e.head, rdt); if (qy === null && Math.abs(tv) > .03) qy = (q.y || 0) + tv; } else if (r.hh) r.hh.copy(e.head); }
+  const k = Math.min(1, rdt * tau); r.h += (qh - r.h) * k; r.y += ((qy ?? rgRegard(e, r, q)) - r.y) * (qy === null ? k : Math.min(1, rdt * 4.5)); r.f += ((q.f || 0) - r.f) * Math.min(1, rdt * 2.2 * (1 - .55 * vg)); if (q.as || r.as) { r.as = (r.as || 0) + ((q.as || 0) - (r.as || 0)) * Math.min(1, rdt * (q.g || !q.as && q.h > 1 ? 16 : 3.2)); if (r.as < .004) r.as = 0; } r.g += ((q.g || 0) - r.g) * k; r.tp += ((q.tp || 0) - r.tp) * k;
+  if (MT.on) { let g = 0; if (H(e.vp) > LAND) { const h0 = H(_tq.copy(e.vp).addScaledVector(e.head, -.016).normalize()), h1 = H(_tq.copy(e.vp).addScaledVector(e.head, .016).normalize()); g = clamp(-Math.atan((h1 - h0) / .032), -.6, .6); } r.sl = (r.sl || 0) + (g - (r.sl || 0)) * Math.min(1, rdt * 6); _tilt = Math.abs(r.sl) > .01 ? r.sl : 0;
+    /* au lever on s'étire, l'avant bas et l'arrière haut ; mouillé, on attend d'être au sec pour s'ébrouer */
+    if (!paused) { const ai = !e.wings; if (r.f > .85) r.rep = (r.rep || 0) + rdt; else if (r.f < .5 && (r.rep || 0) > 6) { r.rep = 0; if (r.a < .3 && e.kind !== 'peng') { r.et = 1.9; GESTE.et++; } }
+      if ((r.wk = (r.wk || 0) - rdt) <= 0) { r.wk = .5; const eau = H(e.vp) < LAND || z3Rain(e.vp) && ECO.si < 3; r.we = clamp((r.we || 0) + (eau ? .12 : -.012), 0, 1); r.sec = eau ? 0 : (r.sec || 0) + .5; if (ai && r.we > .5 && r.sec > 1 && r.a < .12 && r.f < .3) { r.eb = 1.3; r.we = 0; GESTE.eb++; } }
+      if (r.et > 0) { r.et -= rdt; if (r.a > .3) r.et = 0; _tilt += r.gq_b ? gqEtire(r, clamp(r.et / 1.9, 0, 1)) : .34 * Math.sin(Math.PI * clamp(r.et / 1.9, 0, 1)); r.h -= .5 * rdt; }
+      if (r.eb > 0) { r.eb -= rdt; const k = Math.sin(Math.PI * clamp(r.eb / 1.3, 0, 1)); _roul = .24 * k * Math.sin(r.eb * 42); r.y = .5 * k * Math.sin(r.eb * 42 + 1); if (e.vp.dot(CZ.vc) > .9 && Math.random() < rdt * 26) burst(0, e.vp, ['#dff4ff', '#a9d8f5'], 1, 1.1, 1.3, .5, .025, 3); } } }
+  if (e.cax && e.cax.q.pi) _tilt += e.cax.q.pi;
+  if (!paused) { gsCorps(e, r, rdt, leg, q); dmPas(e, r, rdt, leg); }
+  gtPas(e, r, rdt); if (!paused) gxCorps(e, r, rdt, leg);
+  if (r.rn) rnVif(r.rn, r, rdt); if (camS.d < 19 && e.head && !r.rn && REG.B.length < 160 && e.vp.dot(CZ.vc) > .92) REG.B.push(e, r);
+  if (!paused) hmPas(e, r, rdt, qy, q);
+  return r;
+}

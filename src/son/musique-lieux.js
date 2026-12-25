@@ -1,0 +1,29 @@
+/* ================= v202 : la musique des lieux =================
+   Un seul air, celui de la ballade, et partout d'autres mains pour le jouer. La cornemuse douce sur les cimes, l'accordéon sur le rivage, la boîte à musique au fond du terrier.
+   Sous la terre et sous l'eau, le son lui-même change : il s'étouffe, il résonne, il descend avec nous. */
+Object.assign(MUI, {
+  concertina: { d: 3, s: [1, .7, .62, .4, .34, .2, .16, .1, .06], br: .006, a: .06, vib: 6.1, vd: .0022 },
+  uilleann: { d: 3.2, s: [.8, 1, .75, .62, .4, .3, .2, .13, .08], br: .008, a: .05, vib: 5, vd: .0035 },
+  hang: { d: 3.4, f(P, f) { P(f, .8, 1.5); P(f * 2.003, .34, .9); P(f * 2.997, .16, .5); P(f * 5.1, .03, .08); }, a: .004 } });
+Object.assign(MUL, { concertina: .16, uilleann: .14 }); Object.assign(MUCO, { concertina: [[700, .5, 260], [1700, .4, 500]], uilleann: [[900, .6, 260], [1900, .4, 420]] }); Object.assign(MUV, { concertina: .1, uilleann: .1, hang: .12 });
+/* les lieux qui n'avaient pas encore leurs musiciens */
+{ const L = (n, r, m, s, pad, mg, me, st, ba, x) => ({ n, r, m, s, b: 12, p: [0, 5, 3, 4, 0, 2, 3, 4], pad, ac: [mg, [], 0, .1], me: [me, 1, .1], ba, gb: ba, st, mg, hi: false, bo: 0, ...x }); Object.assign(MA, {
+  cimes: L('Les cimes', 50, 'maj', .3, [.022, 900], 'harpe', 'uilleann', 'c', .06, { air: 2 }),
+  tourbe: L('La tourbière', 45, 'min', .3, [.024, 620], 'harpe', 'ocarina', 'n', .055),
+  racines: L('Sous les racines', 48, 'maj', .3, [.02, 520], 'guitare', 'boite', 'b', .06),
+  grotte: L('La grotte', 45, 'min', .305, [.02, 760], 'harpe', 'hang', 'c', .06),
+  braises: L('Sous le volcan', 41, 'min', .29, [.03, 420], 'oud', 'cello', 'v', .09),
+  gel: L('Dans la glace', 52, 'maj', .305, [.018, 1300], 'harpe', 'verre', 'c', .045),
+  sable: L('Sous le sable de la mer', 47, 'maj', .3, [.028, 480], 'harpe', 'vibra', 'b', .07, { air: 2, houle: 1 }) }); }
+Object.assign(vaEcho, { cimes: 1, grotte: 1.4, gel: .8 });
+/* les deux voix qui portent l'air, lieu par lieu ; ailleurs, la flûte et le violon */
+const MLI = { ctx: null, z: 0, vu: {}, n: 0, lp: 20000, ec: 0 }, mlDuo = { mer: ['concertina', 'violon'], route: ['concertina', 'whistle'], mont: ['uilleann', 'cor'], cimes: ['uilleann', 'whistle'], tourbe: ['violon', 'ney'], racines: ['boite', 'whistle'], grotte: ['hang', 'choeur'], braises: ['cello', 'violon'], gel: ['verre', 'celesta'], sable: ['vibra', 'choeur'], fond: ['vibra', 'cello'], abysses: ['choeur', 'cello'], jungle: ['flute', 'kalimba'], mangrove: ['ocarina', 'concertina'], savane: ['kalimba', 'flute'], bush: ['ocarina', 'violon'], billabong: ['ocarina', 'cello'], desert: ['ney', 'oud'], glace: ['verre', 'violon'], toundra: ['ney', 'violon'], nuit: ['harpe', 'violon'], nuithiv: ['boite', 'choeur'] };
+const mlSous = { grotte: 'grotte', glacier: 'gel', banquise: 'gel', lacgel: 'gel', volcan: 'braises', geyser: 'braises', fsable: 'sable', froche: 'sable', fcorail: 'sable', fabysse: 'abysses', tourbe: 'tourbe' }, mlBas = k => k in mlSV;
+const mlSV = { grotte: 1, gel: 1, braises: 1, sable: 1, racines: 1, abysses: 1, fond: 1 };
+function muLieu() { if (!LOAD.on && UT.on && UT.K) return UT.K.fosse ? UT.Y > 3.4 ? 'abysses' : 'fond' : mlSous[UT.K.k] || 'racines'; const w = muLieu1(); if (LOAD.on || !CZ.C.tod || ['fond', 'abysses', 'orage', 'aurore', 'glace'].includes(w) || camS.d > 22) return w; if (TBR.on && TBR.c.dot(CZ.vc) > .975) return 'tourbe'; if (HTM.on && HTM.m.top.dot(CZ.vc) > .985 && camS.d < 16.5 && !CZ.C.nuit) return 'cimes'; return w; }
+/* passer une porte change l'air tout de suite ; se promener, à la fin de la phrase */
+const mlVite = (w, c) => mlBas(w) !== mlBas(c);
+/* le son traverse la terre, l'eau, la pierre */
+function mlNoeud() { const c = AU.ctx; if (MLI.ctx !== c) { const f = c.createBiquadFilter(), d = c.createDelay(1), g = c.createGain(), e = c.createGain(), l = c.createBiquadFilter(); f.type = l.type = 'lowpass'; f.frequency.value = 20000; f.Q.value = .4; l.frequency.value = 1900; d.delayTime.value = .43; g.gain.value = 0; e.gain.value = .42; f.connect(AU.czM); f.connect(g); g.connect(d); d.connect(l); l.connect(e); e.connect(d); l.connect(AU.czM); Object.assign(MLI, { ctx: c, f, g }); } return MLI.f; }
+function mlPas(now) { if (now < MLI.z || MLI.ctx !== AU.ctx) return; MLI.z = now + .25; const k = UT.on && UT.K ? UT.K.fosse ? 'fosse' : mlSous[UT.K.k] || 'racines' : DV.on ? 'eau' : MU.cur === 'cimes' || MU.cur === 'mont' ? 'air' : ''; MLI.lp = k === 'fosse' ? lerp(5200, 1500, clamp(UT.y / 7, 0, 1)) : ({ racines: 3400, sable: 2800, braises: 2600, grotte: 6500, gel: 9000, tourbe: 3200, abysses: 1900, eau: 5200 })[k] || 20000; MLI.ec = ({ grotte: .55, gel: .3, air: .14, fosse: .26, eau: .16, abysses: .24, braises: .12 })[k] || 0; MLI.f.frequency.setTargetAtTime(MLI.lp, now, .5); MLI.g.gain.setTargetAtTime(MLI.ec, now, .6);
+  if (MU.cur && !MLI.vu[MU.cur]) { MLI.vu[MU.cur] = 1; if (++MLI.n === 6) z2See('airlieux', CZ.vc); } }

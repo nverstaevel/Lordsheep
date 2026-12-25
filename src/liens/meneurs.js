@@ -1,0 +1,36 @@
+/* ================= v169 : les meneurs =================
+   Qui marche devant ? Dans chaque troupeau, quelqu'un choisit le chemin, à sa manière : loin, tout près, ou vers la meilleure herbe. Avant de partir, les éléphants donnent leur avis ; en route, la première se retourne et compte.
+   Et la place se transmet : nez contre nez quand l'âge vient, ou d'un long regard quand deux y prétendent. */
+const MNR = { on: 1, t: 0, st: {}, K: ['eleph', 'girafe', 'capybara', 'boeufmusque', 'loupblanc'], an: {} };
+const mnVu = (s, e) => { MNR.st[s] = (MNR.st[s] || 0) + 1; cxVu(s, e); };
+/* la manière : elle vient du caractère */
+const mnStyle = e => { const n = caNom(e); return ['curieux', 'joueur', 'distrait', 'matinal'].includes(n) ? 'loin' : ['gourmand', 'patient', 'tendre'].includes(n) ? 'herbe' : ['prudent', 'calme', 'frileux', 'reveur'].includes(n) ? 'pres' : n ? 'droit' : ''; };
+const MNT = { loin: 'aime les longs chemins', herbe: 'connaît les bonnes herbes', pres: 'ne va jamais bien loin', droit: 'ne change jamais d’avis' };
+const mnG = k => k === 'eleph' ? SV.G : k === 'girafe' ? KN.G : k === 'capybara' ? JG.C : k === 'boeufmusque' ? TU.M : TU.W, mnM = k => { const G = mnG(k); return G ? k === 'boeufmusque' || k === 'loupblanc' ? G.L : G.M : null; };
+/* la biche la plus sage mène la harde ; elle le reste jusqu'à ce qu'elle passe sa place */
+function mnBiche(G) { if (G.mn && G.M.includes(G.mn) && !G.mn.adieu && !G.mn.stag) return G.mn; const L = G.M.filter(e => !e.stag && !e.fa && !e.adieu).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.ag - a.ag); return G.mn = L[0] || null; }
+const mnChef = (e, G) => e.hd ? e.hd.lead === e : e.kind === 'deer' && MNR.on ? mnBiche(G) === e : false;
+/* elle donne le départ plus souvent que les autres */
+const mnElan = (e, G) => !MNR.on ? 1 : mnChef(e, G) ? 2.2 : .75;
+const mnVert = q => { let s = 0; for (const g of grass) if (g.p.dot(q) > .997) s += g.amount; return s; };
+function mnBut(e, G, f0) { const f = () => lmBut(f0), a = f(); if (!MNR.on || !a || !mnChef(e, G)) return a; const s = mnStyle(e), b = s && s !== 'droit' ? f() : null; if (!b) return a; const n = s === 'herbe' ? mnVert(a) - mnVert(b) : (angB(a, e.p) - angB(b, e.p)) * (s === 'loin' ? 1 : -1); return n >= 0 ? a : b; }
+/* pour les éléphants : la distance des promenades */
+const mnLoin = e => ({ loin: 1.3, herbe: 1, pres: .62, droit: 1 }[mnStyle(e)] || 1);
+/* ----- le vote : chacun se tourne vers le chemin qu'il propose, puis tous vers le même ----- */
+function mnVote(G, dt) { const v = G.mnV; if (!v) return false; if (!MNR.on || G.R || G.al > 0) { G.mnV = null; return false; } const M = G.M.filter(e => !e.petit), M0 = G.M[0]; v.t += dt; G.t += dt; M.forEach((e, i) => { e.moving = 0; const t0 = .6 + i * 1.1, q = i && v.t < t0 + 1.6 && i % 2 ? v.a : G.tg; if (v.t > t0 * .5) z2Head(e, q, Math.min(1, dt * 1.6)); if (v.t > t0 && !(v.n > i)) { v.n = i + 1; e.bar = 1.5; if (!i || i === M.length - 1) czSfx('grunt', e.p); } }); if (!v.dit && v.t > 1.5) { v.dit = 1; mnVu('mnvote', M0); } if (v.t > M.length * 1.1 + 2.2) { G.mnV = null; M0.bar = 1.6; return false; } return true; }
+/* en route, elle se retourne et les compte */
+function mnCompte(G, dt) { const M0 = G.M[0]; if (!MNR.on || G.R) return false; G.mnC = (G.mnC || 0) - dt; if (G.mnA > 0) { G.mnA -= dt; G.t += dt; M0.moving = 0; let l = null, d = 0; for (const e of G.M) { const a = angB(e.p, M0.p); if (a > d) { d = a; l = e; } } if (l) z2Head(M0, l.p, Math.min(1, dt * 1.5)); if (d < .2) G.mnA = Math.min(G.mnA, .6); return true; } if (G.mnC <= 0) { G.mnC = 3; const d = Math.max(...G.M.map(e => angB(e.p, M0.p))); if (d > .3 && d < .9) { G.mnA = 6; G.mnC = 24; mnVu('mncompte', M0); } } return false; }
+/* ----- la relève ----- */
+function mnDire(k, a, b, dur) { const s = mnStyle(b); mnVu('mnreleve', b); if (b.me) { ME.m.CH = ME.m.CH || {}; ME.m.CH[k] = b.me.id; ME.sale = 1; meDit('👣', `${b.me.n} mène maintenant.${s ? ` ${b.me.s === 'f' ? 'Elle' : 'Il'} ${MNT[s]}.` : ''}`, b.me); } burst(0, b.p, ['#ffe9a0', '#fff6dc'], 9, .4, 1, 1.4, .02, -.1); }
+function mnEchange(k, a, b) { const M = mnM(k), i = M.indexOf(a), j = M.indexOf(b); if (i !== 0 || j < 1) return; M[0] = b; M[j] = a; const x = a.i; a.i = b.i; b.i = x; a.but = k === 'eleph' ? null : a.but; b.but = k === 'eleph' ? null : b.but; a.sage = 1; a.vrg = undefined; mnDire(k, a, b); }
+function mnReleves() {
+  for (const k of MNR.K) { const M = mnM(k), a = M && M[0]; if (!a || !a.me || !(a.vag > .5) || a.p.dot(CZ.vc) < .3 || a.cax) continue; const G = mnG(k); if (k === 'eleph' && (!['broute', 'poudre'].includes(G.st) || G.nais || G.fin > 0 || G.R)) continue; const b = M.filter(e => e !== a && !e.petit && e.me && !(e.vag > .3) && angB(e.p, a.p) < .22).sort((x, y) => meAge(y.me) - meAge(x.me))[0]; if (!b || !cxLib(k, a, 3) || !cxLib(k, b, 3)) continue; const c = cxLance(k, a, 'ami', { o: b, d: 14 }); if (!c) continue; c.v = (CXK[k].non || []).includes('museau') ? 'cote' : 'museau'; c.passe = () => mnEchange(k, a, b); return 1; }
+  for (const G of new Set(CZ.walkers.filter(e => e.kind === 'deer' && e.hc.G).map(e => e.hc.G))) { if (!G.M || G.M.length < 3) continue; const a = mnBiche(G); if (!a || !(a.vag > .55) || a.p.dot(CZ.vc) < .3) continue; const b = G.M.filter(e => e !== a && !e.stag && !e.fa && !e.adieu && !(e.vag > .3)).sort((x, y) => y.ag - x.ag)[0]; if (b && vgPasse('deer', a, b, () => { G.mn = b; a.sage = 1; mnDire('deer', a, b); })) return 1; }
+  return 0; }
+/* un long regard quand la place est vide : le premier qui baisse la tête suivra */
+function mnVacant(k, L) { if (L.length < 2) return 0; const [a, b] = L; return lzLance(k, a, b); }
+/* la planète se souvient de qui menait */
+function mnSouviens() { const C = ME.m && ME.m.CH; if (!C) return; for (const k of MNR.K) { const M = mnM(k); if (C[k] === undefined || !M || !M[0]) continue; const j = M.findIndex(e => e.me && e.me.id === C[k] && !e.petit); if (j > 0 && !M[0].cax && !M[j].cax && !M.some(e => e.p.dot(CZ.vc) > .8)) { const a = M[0], b = M[j], x = a.i; M[0] = b; M[j] = a; a.i = b.i; b.i = x; } if (j < 0) delete C[k]; } }
+const mnMene = e => { if (!e || !e.me) return false; for (const k of MNR.K) { const M = mnM(k); if (M && M[0] === e) return true; } if (e.hd && e.hd.lead === e) return true; if (Z2.wolves[0] === e) return true; return !!(e.kind === 'deer' && e.hc.G && e.hc.G.mn === e); };
+function mnFiche(i) { let e = null; for (const o of ME.P.values()) if (o.me === i) e = o; if (!mnMene(e)) return ''; const s = mnStyle(e); return ` Mène les siens${s ? ` et ${MNT[s]}` : ''}.`; }
+RG.push({ k: 'MNR', reset() { MNR.st = {}; MNR.t = 8; MNR.lu = 0; }, sim(dt) { if (!MNR.on || !ME.on || MT.play || (MNR.t -= dt) > 0) return; MNR.t = 5; mnSouviens(); if (mnReleves()) MNR.t = 40; }, frame() {}, relit(L) { const G = SV.G; if (G) for (const o of L) if (G.M.includes(o.o)) { if (G.mnV) o.t = o.o === G.M[0] ? 'Elle propose un chemin' : 'Chacun donne son avis avant de partir'; else if (G.mnA > 0 && o.o === G.M[0]) o.t = 'Elle s’est retournée. Elle les compte'; } } });

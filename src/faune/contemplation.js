@@ -1,0 +1,211 @@
+/* ================= Contemplation : un troupeau sauvage et une meute de loups ================= */
+const z2Sheep = mkIM(sheepGeo, 44), z2Wolf = mkIM(wolfGeo, 6);
+for (const [m, n] of [[z2Sheep, 44], [z2Wolf, 6]]) { const h = new THREE.InstancedMesh(m.geometry, hullMat(.02), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
+Z2M.push(z2Sheep, z2Wolf);
+const okGraze = q => { const h = H(q); return h > LAND + .004 && h < .12 && !(MT.on && mtNo(q)) && !polar(q) && !desertAt(q); };
+const okRun = q => H(q) > LAND && !polar(q) && !(MT.on && mtNo(q));
+const SHC = ['#ffffff', '#ffffff', '#ffffff', '#f3ece0', '#d6c3a8', '#9b8b7a'];
+function z2SheepAt(hd, p, lamb, mom) { const s = { p: p.clone(), head: randTangent(p), hd, lamb: lamb ? 1 : 0, mom, sc: lamb ? .5 : rnd(.92, 1.08), st: 'graze', t: rnd(0, 6), ph: rnd(0, 9), stam: 3, col: mom ? mom.col : pick(SHC), hop: 0 }; Z2.flock.push(s); return s; }
+function z2HerdSheep() {
+  const far = q => Z2.herds.every(h => h.c.dot(q) < Math.cos(.6)) && (!Z2.pack || Z2.pack.home.dot(q) < Math.cos(.35));
+  const c = (!Z2.herds.length && ruPre(q => okGraze(q) && far(q) && nearestIn(grass, q, .14, g => g.amount > .2))) || find2(q => okGraze(q) && far(q) && nearestIn(grass, q, .12, g => g.amount > .2), 5000) || find2(q => okGraze(q) && far(q)); if (!c) return;
+  const hd = { c, lead: null }; Z2.herds.push(hd);
+  const taken = []; for (let i = 0; i < 7; i++) { const q = spotFree(c, .1, okGraze, taken, .055) || c.clone(); taken.push(q); z2SheepAt(hd, q, false, null); }
+  const ad = Z2.flock.filter(s => s.hd === hd); for (const s of ad.slice(5)) { s.lamb = 1; s.mom = pick(ad.slice(0, 5)); s.col = s.mom.col; s.sc = rnd(.55, .7); }
+}
+function z2MakePack() {
+  const loin = q => Z2.herds.every(h => h.c.dot(q) < Math.cos(.4)), c = find2(q => okDeer(q) && forestN(q) > .06 && loin(q) && Z2.herds.some(h => h.c.dot(q) > Math.cos(.8)), 5000) || find2(q => okDeer(q) && forestN(q) > .06 && loin(q), 5000) || find2(okDeer); if (!c) return;
+  Z2.pack = { home: c, st: 'rest', t: 0, full: 30, cd: 10, howlT: rnd(15, 30), prey: null, tg: null, at: null };
+  const taken = []; for (let i = 0; i < 3; i++) Z2.wolves.push({ p: (() => { const q = spotFree(c, .07, okDeer, taken, .055) || c.clone(); taken.push(q); return q; })(), head: randTangent(c), id: i, ph: rnd(0, 9), sc: i ? rnd(.95, 1) : 1.08 });
+}
+function czStart3() { z2HerdSheep(); z2HerdSheep(); z2MakePack(); Z2.immT = 120; czStart4(); }
+const z2Hunting = () => Z2.pack && (Z2.pack.st === 'hunt' || Z2.pack.st === 'roam');
+function z2Threat(p, r) { if (!z2Hunting()) return null; let best = null, bd = Math.cos(r); for (const w of Z2.wolves) { const d = w.p.dot(p); if (d > bd) { bd = d; best = w; } } return best; }
+function z2Away(e, th, a) { _zt.copy(e.p).sub(th.p).addScaledVector(e.p, -e.p.dot(_zt)); if (_zt.lengthSq() < 1e-12) _zt.copy(e.head); _zt.normalize(); return e.p.clone().multiplyScalar(Math.cos(a)).addScaledVector(_zt, Math.sin(a)).normalize(); }
+/* ---- Troupeaux sans meneur fixe ----
+   Trois modèles se combinent :
+   - Couzin (2002) : trois zones autour de chaque bête. Trop près (rR) on s'écarte, à mi-distance (rA) on s'aligne, plus loin (rT) on se rapproche ;
+   - Ginelli (2015, moutons de Camargue) : on alterne brouter et marcher, et chacun imite ses voisins (imGo, imStop) ;
+   - Couzin (2005) : quelques bêtes « informées » connaissent un bon pré (goal). Elles entraînent les autres sans que personne ne les désigne. */
+const HERD = {
+  sheep: { rR: .08, rA: .14, rT: .45, sep: 1.8, ali: .9, coh: .55, goal: .7, v: .0075, go: 1 / 50, stop: 1 / 8, imGo: 1.6, imStop: .5, room: .045 },
+  deer: { rR: .09, rA: .17, rT: .5, sep: 1.8, ali: 1, coh: .5, goal: .7, v: .009, go: 1 / 40, stop: 1 / 9, imGo: 1.4, imStop: .5, room: .06 },
+  fuite: { rR: .07, rA: .16, rT: .4, sep: 1.1, ali: 1, coh: .45, goal: .8, away: 1.9 } };
+/* l'alarme : qui voit le loup détale, qui voit un voisin détaler détale aussi (gen = nombre de relais) */
+const ALARM = { see: .1, delay: .22, rate: 7, gen: 6, calm: 5 };
+const _h1 = new V3(), _h2 = new V3();
+function z7Group(G, M) { G.M = M; G.m = (G.m || new V3()).set(0, 0, 0); for (const e of M) G.m.add(e.p); if (G.m.lengthSq() > 1e-9) G.m.normalize(); }
+/* la direction voulue : somme pondérée des règles, lissée pour que les bêtes ne tremblent pas */
+function z7Steer(e, G, W, dt, goal, th) { W = crW(e, W, th);
+  const p = e.p, D = _h1.set(0, 0, 0); let al = 0; const A = _h2.set(0, 0, 0); let cx = 0, cy = 0, cz = 0, m = 0;
+  for (const o of G.M) { if (o === e || o.dead) continue; const d = o.p.dot(p), a = Math.acos(clamp(d, -1, 1)); if (a > W.rT) continue; const k = 1 / Math.max(a, 1e-4);
+    if (a < W.rR) D.addScaledVector(p, k * W.sep * (1 - a / W.rR)).addScaledVector(o.p, -k * W.sep * (1 - a / W.rR));
+    else if (a < W.rA) { if (o.moving) { A.add(o.head); al++; } } else { cx += (o.p.x - p.x) * k; cy += (o.p.y - p.y) * k; cz += (o.p.z - p.z) * k; m++; } }
+  if (al) D.addScaledVector(A, W.ali / al); if (m) { const k = W.coh / m; D.x += cx * k; D.y += cy * k; D.z += cz * k; }
+  if (goal) { const a = Math.acos(clamp(goal.dot(p), -1, 1)); D.addScaledVector(_zt.copy(goal).sub(p), W.goal / Math.max(a, 1e-3)); }
+  if (th) { const a = Math.acos(clamp(th.p.dot(p), -1, 1)); D.addScaledVector(_zt.copy(p).sub(th.p), W.away / Math.max(a, 1e-3)); }
+  if (!th) { vidEcarte(e, D); senTire(e, D); } D.addScaledVector(e.head, .35); D.addScaledVector(p, -D.dot(p)); if (D.lengthSq() < 1e-6) D.copy(e.head); D.normalize();
+  if (!e.dv) e.dv = D.clone(); else e.dv.lerp(D, Math.min(1, dt * (th ? 6 : 2.2))); e.dv.addScaledVector(p, -e.dv.dot(p)); if (e.dv.lengthSq() < 1e-6) e.dv.copy(D); e.dv.normalize(); return e.dv;
+}
+function z7Go(e, dir, spd, dt, ok) { return stepToward(e, e.p.clone().multiplyScalar(Math.cos(.03)).addScaledVector(dir, Math.sin(.03)).normalize(), spd, dt, ok); }
+/* une bête au pré : brouter, ou marcher avec les autres */
+function z7Graze(e, G, W, dt, ok, findGoal) {
+  const n = G.M.length, far = e.p.dot(G.m) < Math.cos(Math.min(1.4, W.room * Math.sqrt(n) * crRoom(e))); let go = 0, still = 0;
+  for (const o of G.M) if (o !== e && o.p.dot(e.p) > Math.cos(W.rA * 1.5)) { if (o.st === 'walk') go++; else still++; }
+  if (e.st !== 'walk') { e.moving = 0; if (e.st !== 'graze' && e.st !== 'idle') { e.st = 'graze'; e.t = rnd(1, 4); } e.t = (e.t || 0) - dt; if (e.t > 0) return;
+    if (Math.random() < dt * .05) e.st = e.st === 'idle' ? 'graze' : 'idle';
+    if (Math.random() > dt * (W.go * mnElan(e, G) * rvEnvie(e) * (1 + W.imGo * go * go) + (far ? .35 : 0))) return;
+    e.st = 'walk'; e.wt = 0; e.done = false; e.stall = e.blocked = 0; e.goal = null;
+    if (!go && !far) { e.goal = mnBut(e, G, () => VG.on && Math.random() < .75 ? vgPlace(VG.pre, e.p, .07, .4, findGoal, 12) : findGoal()); if (e.goal) { G.lead = e; G.moves = (G.moves || 0) + 1; } } return; }
+  e.wt = (e.wt || 0) + dt; const at = e.goal && e.p.dot(e.goal) > Math.cos(.02);
+  if (at || e.done || e.wt > 40 || (!e.goal && !far && Math.random() < dt * W.stop * (1 + W.imStop * still) * (go ? .6 : 2))) { e.st = 'graze'; e.t = rnd(3, 8); e.goal = null; e.done = false; e.moving = 0; return; }
+  /* « Qui a décidé ? » : une seule bête est partie, et presque tout le monde marche */
+  if (e.goal && go >= Math.max(3, n * .6) && !G.told) { G.told = 1; czEvent('herdgo', e.p); z2See('herdgo', e.p); } if (!go) G.told = 0;
+  z7Go(e, z7Steer(e, G, W, dt, e.goal || (far ? G.m : null)), vidPas(e, G, W.v * (far && !e.goal ? 1.35 : 1)), dt, ok);
+}
+/* fuir : loin du loup, mais avec les autres */
+function z7Flee(e, G, dt, ok, spd) { let th = null; if (Z2.pack) { let bd = Math.cos(.3); for (const w of Z2.wolves) { const d = w.p.dot(e.p); if (d > bd) { bd = d; th = w; } } } e.goal = null; z7Go(e, z7Steer(e, G, HERD.fuite, dt, th ? null : e.tg, th), spd, dt, ok); }
+function z7Alarm(dt) {
+  const A = [...Z2.flock, ...CZ.walkers.filter(e => e.kind === 'deer')], stalk = Z2.pack && Z2.pack.st === 'hunt' && Z2.pack.ph === 'stalk'; let wave = 0, at = null;
+  for (const e of A) { if (e.al > 0) { e.al -= dt; e.alT += dt; if (e.al <= 0) e.calm = ALARM.calm; } else e.calm = Math.max(0, (e.calm || 0) - dt);
+    e.th = z2Threat(e.p, stalk ? ALARM.see * .7 : ALARM.see); if (e.th) { if (!(e.al > 0)) { e.alT = 0; e.gen = 0; } e.al = Math.max(e.al || 0, 1.8); } }
+  for (const e of A) { if (!(e.al > 0) || e.alT < ALARM.delay || e.gen >= ALARM.gen) continue;
+    for (const o of A) if (!(o.al > 0) && !(o.calm > 0) && !o.duel && o.p.dot(e.p) > Math.cos(.13) && Math.random() < dt * ALARM.rate) { o.al = rnd(1.4, 2.4); o.alT = 0; o.gen = e.gen + 1; } }
+  for (const e of A) if (e.al > 0 && e.gen >= 2) { wave++; at = e; }
+  if (wave >= 3 && !(Z5.waveT > 0)) { Z5.waveT = 40; czEvent('alarm', at.p); z2See('alarm', at.p); czSfx('alarm', at.p); } Z5.waveT = Math.max(0, (Z5.waveT || 0) - dt);
+}
+/* ---- La chasse, d'après Muro (2011) : deux règles suffisent pour encercler ----
+   1. s'approcher de la proie jusqu'à une distance sûre (ds) ; 2. arrivé là, s'écarter des autres loups. Aucun ne commande. */
+/* un loup séparé de la meute par l'eau finit par la traverser à la nage */
+const okSwim = q => !polar(q), z7Ok = w => H(w.p) <= LAND || w.lost > 4 ? okSwim : okRun;
+function z7Lost(w, tp, dt) { const d = angB(w.p, tp); w.lost = d > .12 && d > (w.ld ?? 9) - .002 * dt ? (w.lost || 0) + dt : d < .1 ? 0 : Math.max(0, (w.lost || 0) - dt * .2); w.ld = d; if (H(w.p) < 0 && w.moving && Math.random() < dt * 3) spawnPart(2, w.p.clone().multiplyScalar(R + .01), w.p, 0, 0, .8, .1, '#fff'); }
+const PACK = { ds: .135, sep: 1.5, stalk: .02, creep: .012, wait: 45, strike: [8, 11] };
+function z7Hunt(P, W, dt) {
+  const pr = P.prey, X = pr.p, tan = (q, v) => v.copy(q).addScaledVector(X, -X.dot(q)).normalize();
+  if (P.ph === 'stalk') { const ang = []; let near = 0; const U = tan(W[0].p, _h1).clone(), V = new V3().crossVectors(X, U);
+    for (const w of W) { z7Lost(w, X, dt); const p = w.p, d = angB(p, X); const D = new V3().copy(X).sub(p).multiplyScalar(clamp((d - PACK.ds) / .05, -1.2, 1) / Math.max(d, 1e-3));
+      if (d < PACK.ds * 1.8) for (const o of W) if (o !== w) { const a = Math.max(.02, angB(o.p, p)); _zb.copy(X).addScaledVector(p, -p.dot(X)).normalize(); _zt.copy(p).sub(o.p); _zt.addScaledVector(_zb, -_zt.dot(_zb)); D.addScaledVector(_zt, PACK.sep * .09 / (a * a)); }
+      for (const o of Z2.flock) if (o !== pr) { const a = angB(o.p, p); if (a < .11) D.addScaledVector(_zt.copy(p).sub(o.p), 1.3 * (1 - a / .11) / Math.max(a, .01)); } /* contourner les autres, sans les frôler */
+      D.addScaledVector(p, -D.dot(p)); const L = D.length(); if (d < PACK.ds * 1.35) near++; tan(p, _zt); ang.push(Math.atan2(_zt.dot(V), _zt.dot(U)));
+      if (L > .15) { D.multiplyScalar(1 / L); if (!w.dv) w.dv = D.clone(); else w.dv.lerp(D, Math.min(1, dt * 3)).addScaledVector(p, -w.dv.dot(p)).normalize(); z7Go(w, w.dv, d > PACK.ds * 2 ? PACK.stalk : PACK.creep, dt, z7Ok(w)); } else { w.moving = 0; z2Head(w, X, Math.min(1, dt * 3)); } }
+    ang.sort((a, b) => a - b); let gap = TAU - ang[ang.length - 1] + ang[0]; for (let i = 1; i < ang.length; i++) gap = Math.max(gap, ang[i] - ang[i - 1]); P.gap = gap;
+    const ring = near === W.length && gap < Math.max(2.8, TAU / W.length * 1.3); P.wt = (P.wt || 0) + dt;
+    if (ring && !P.ring) { P.ring = 1; czEvent('circle', X); z2See('circle', X); }
+    P.hold = ring ? (P.hold || 0) + dt : 0;
+    if (P.hold > 2 || pr.al > 0 || (P.wt > PACK.wait && near)) { P.ph = 'strike'; P.t = rnd(...PACK.strike); czEvent('hunt', X); }
+    else if (P.wt > PACK.wait * 1.3) { P.st = 'roam'; P.cd = rnd(15, 30); P.prey = null; P.tg = null; } return false; }
+  /* l'assaut : l'un poursuit, les autres coupent la route */
+  for (const w of W) { const d = angB(w.p, X), back = _zt.copy(w.p).sub(X).dot(pr.head) < 0; let tg = X;
+    if (d > .05 && w.id) { tg = X.clone().addScaledVector(pr.head, Math.min(.05, d * .5)); const s = new V3().crossVectors(X, pr.head); tg.addScaledVector(s, (_zt.copy(w.p).sub(X).dot(s) > 0 ? 1 : -1) * (back ? .02 : 0)).normalize(); }
+    stepToward(w, tg, w.id ? .032 : .033, dt, okRun); if (angB(w.p, X) < .017) return true; }
+  return false;
+}
+/* un arbre déjà pris par une chouette, l'aigle ou un autre corbeau n'est pas libre */
+const z7Big = t => Z2.owls.some(o => o.tree === t) || !!(Z2.eagle && Z2.eagle.tree === t && ['perch', 'roost', 'eat', 'toRoost', 'carry', 'toPerch'].includes(Z2.eagle.st));
+const z7Tree = k => t => t.amt >= 1 && !z7Big(t) && !crows.some(c => c !== k && c.cz && c.cz.tree === t && ['goTree', 'roost', 'wait'].includes(c.cz.job));
+function z2SimSheep(dt) {
+  z7Alarm(dt);
+  for (const hd of Z2.herds) { const M = Z2.flock.filter(s => s.hd === hd), L = hd.lead; z7Group(hd, M);
+    if (!L || L.lamb || !M.includes(L)) hd.lead = M.find(s => !s.lamb) || null; if (hd.lead && hd.lead !== hd.l0) { if (hd.l0) hd.lead.th3 = hd.l0.th3; hd.l0 = hd.lead; } }
+  for (const s of Z2.flock) {
+    if (CE.on && ceTient(s, dt)) continue; s.hop = Math.max(0, s.hop - dt); if (!s.lamb && caTient('sheep', s, dt)) continue; if (s.lamb) { s.sc = Math.min(1, s.sc + dt / 500); if (s.sc >= .95) { s.lamb = 0; s.mom = null; } }
+    if (s.al > 0) { if (s.alT < ALARM.delay) { s.moving = 0; s.st = 'idle'; continue; } s.st = 'flee'; s.stam -= dt; s.rt = s.tg = null; z7Flee(s, s.hd, dt, okRun, s.stam > 0 ? .036 : .02); continue; }
+    s.stam = Math.min(3, s.stam + dt * .4); if (s.st === 'flee') { s.st = 'idle'; s.t = rnd(2, 4); s.tg = null; s.z3 = null; }
+    if (s.z3 && z3Walker(s, dt, .008)) continue;
+    const hd = s.hd;
+    const bz = wxIn(s.p, 'blizzard'); if (nvDort(s) || bz) { /* la nuit, on dort serrés les uns contre les autres ; dans le blizzard aussi, le dos au vent */ if (bz && s.st === 'rest') { wxVel(s.p, _wv2).normalize(); s.head.lerp(_wv2, Math.min(1, dt)).addScaledVector(s.p, -s.p.dot(s.head)).normalize(); }
+      s.ht = (s.ht || 0) + dt; if (s.st !== 'rest' && s.ht < 30 && s.p.dot(hd.m) < Math.cos(.045 * Math.sqrt(hd.M.length))) { s.st = 'walk'; z7Go(s, z7Steer(s, hd, HERD.sheep, dt, hd.m), .009, dt, okRun); }
+      else { s.st = 'rest'; s.moving = 0; s.goal = null; } continue; }
+    s.ht = 0;
+    if (s.st === 'rest') { s.st = 'idle'; s.t = rnd(1, 4); }
+    if (s.lamb && s.mom && Z2.flock.includes(s.mom)) { /* l'agneau ne quitte pas sa mère */
+      if (z5Lamb(s, dt)) continue;
+      if (s.p.dot(s.mom.p) < Math.cos(.05)) { s.st = 'walk'; stepToward(s, s.mom.p, .011, dt, okRun); }
+      else { s.moving = 0; s.st = s.mom.st === 'graze' ? 'graze' : 'idle'; if (Math.random() < dt * .1) s.hop = 1.3; } continue; }
+    if (s.st === 'graze') { const g = nearestIn(grass, s.p, .02, g => g.amount > .03); if (g) g.amount = Math.max(0, g.amount - dt * .0015); }
+    z7Graze(s, hd, HERD.sheep, dt, okRun, () => { const g = nearestIn(grass, randAround(hd.c, .12, okGraze, 6) || hd.c, .14, g => g.amount > .15 && okGraze(g.p)); return g && g.p.dot(s.p) < Math.cos(.05) ? g.p.clone() : randAround(hd.c, .13, okGraze, 15); });
+  }
+  /* naissances au printemps */
+  if (ECO.si === 0 && Math.random() < dt / 22) { const hd = pick(Z2.herds); if (hd) { const mine = Z2.flock.filter(s => s.hd === hd), ad = mine.filter(s => !s.lamb), m = mine.length < 11 && ad.length >= 2 && pick(ad);
+    if (m && !isNight(m.p) && Z2.flock.length < 44) { const l = z2SheepAt(hd, spotFree(m.p, .04, okGraze, Z2.flock.map(x => x.p), .035) || m.p, true, m); l.hop = 1.5; czEvent('lamb', m.p); } } }
+}
+function z2Kill(x) { if (x.alive !== undefined) x.alive = false; x.dead = true; const i = Z2.flock.indexOf(x); if (i >= 0) Z2.flock.splice(i, 1); }
+function z2SimWolves(dt) {
+  const P = Z2.pack, W = Z2.wolves; if (!P || !W.length) return; const A = W[0];
+  const dark = isNight(A.p) || A.p.dot(sunDir) < .12; P.full = Math.max(0, P.full - dt); P.cd = Math.max(0, P.cd - dt);
+  if (P.st === 'feast') { for (const w of W) { const sp = w.eatP || (w.eatP = offsetDir(P.at, .03, w.id * 2.1, new V3())); if (w.p.dot(sp) > Math.cos(.01)) { w.moving = 0; _zt.copy(P.at).addScaledVector(w.p, -w.p.dot(P.at)); if (_zt.lengthSq() > 1e-12) w.head.copy(_zt.normalize()); } else stepToward(w, sp, .02, dt, okRun); }
+    if ((P.t -= dt) <= 0) { Z2.carcass.push({ p: P.at.clone(), t: 160 }); P.st = dark ? 'roam' : 'rest'; if (angB(A.p, P.home) > .6) { const q = randAround(A.p, .55, q => okDeer(q) && Z2.herds.every(h => h.c.dot(q) < Math.cos(.38)), 60); if (q) { P.home = q; for (const w of W) w.rs = null; } } P.full = rnd(130, 210); P.tg = null; for (const w of W) w.eatP = null; } return; }
+  if (P.st === 'howl') { for (const w of W) { w.moving = 0; pfHurle(w, dt); } if ((P.t -= dt) <= 0) P.st = 'roam'; return; }
+  if (P.st === 'drink') { const D = P.drink; for (const w of W) { const sp = w.dP || (w.dP = offsetDir(D.p, .03 * Math.min(1, w.id), w.id * 2.1, new V3())); if (w.p.dot(sp) > Math.cos(.01)) { w.moving = 0; z2Head(w, D.w, 1); if (Math.random() < dt * .5) spawnPart(2, D.w.clone().multiplyScalar(ruR(D.w)), D.w, 0, 0, 1.1, .1, '#fff'); } else stepToward(w, sp, .012, dt, z3OkWalk); }
+    if ((P.t -= dt) <= 0) { P.st = 'roam'; P.drink = null; for (const w of W) w.dP = null; } return; }
+  if (P.st === 'hunt') { const pr = P.prey; if (P.ph !== 'stalk') P.t -= dt;
+    if (!pr || pr.dead || pr.alive === false || P.t <= 0) { P.st = 'roam'; P.cd = rnd(25, 45); P.prey = null; P.tg = null; return; }
+    if (z7Hunt(P, W, dt)) { P.at = pr.p.clone(); lmDanger(P.at); z2Kill(pr); P.st = 'feast'; P.t = rnd(20, 30); P.prey = null; czEvent('feast', P.at); } return; }
+  if (!dark) { P.st = 'rest'; for (const w of W.slice()) { if ((w.gr_g || w.gr_l) && grTient(w, dt)) continue; if (w.pup && pfLouve(w, W, dt)) continue; if (!w.pup && caTient('wolf', w, dt)) continue; const spot = w.rs || (w.rs = offsetDir(P.home, .035, w.id * 2.1 + .5, new V3())); z7Lost(w, spot, dt); if (w.p.dot(spot) > Math.cos(.012)) w.moving = 0; else stepToward(w, spot, .012, dt, z7Ok(w)); } return; }
+  if (P.st === 'rest') { P.st = 'roam'; P.tg = null; for (const w of W) w.pj = null; }
+  /* la meute rôde, en file derrière le chef */
+  if (!P.tg && !P.drinkTo && (P.thirst = (P.thirst || 0) + 1) > 2 && Math.random() < .3) { const sp = z3Shore(A.p, .3); if (sp) { P.drinkTo = sp; P.tg = sp.p; P.thirst = 0; } }
+  if (!P.tg) { const hs = Z2.herds.filter(h => h.lead && Z2.flock.includes(h.lead)).sort((a, b) => angB(a.lead.p, A.p) - angB(b.lead.p, A.p)), h = Math.random() < (P.full <= 0 ? .85 : .4) && (Math.random() < .75 ? hs[0] : pick(hs)); P.tg = h && randAround(h.lead.p, .14, okRun, 20) || randAround(P.home, .4, okDeer, 20) || P.home.clone(); }
+  if (stepToward(A, P.tg, .017, dt, P.drinkTo ? z3OkWalk : okRun) || A.done) { A.done = false; P.tg = null; if (P.drinkTo) { P.st = 'drink'; P.drink = P.drinkTo; P.drinkTo = null; P.t = rnd(8, 12); czEvent('wolfdrink', A.p); z2See('drink', A.p); return; } }
+  for (const w of W) if (w.id) { const lead = W[w.id - 1]; z7Lost(w, lead.p, dt); if (w.p.dot(lead.p) < Math.cos(.06)) stepToward(w, lead.p, w.p.dot(lead.p) < Math.cos(.15) ? .025 : .019, dt, z7Ok(w)); else w.moving = 0; }
+  if ((P.howlT -= dt) <= 0 && isNight(A.p)) { P.howlT = rnd(60, 110); P.st = 'howl'; P.t = 5.5; czEvent('howl', A.p); z2Howl(A.p); return; }
+  if (P.full <= 0 && P.cd <= 0 && W.every(w => w.p.dot(A.p) > Math.cos(.3)) && Math.random() < dt * .3) {
+    let best = null, bd;
+    /* la proie : proche, et à l'écart des siens (au milieu du troupeau, on est à l'abri) */
+    bd = 9; const score = (e, G) => { const a = angB(A.p, e.p); if (a > .42 || e.al > 0) return; const x = a - Math.min(.12, G && G.m ? angB(e.p, G.m) : 0) * 1.5 - (e.lamb ? .03 : 0); if (x < bd) { bd = x; best = e; } };
+    if (Z2.flock.length > 8) for (const s of Z2.flock) score(s, s.hd); const de = CZ.walkers.filter(e => e.kind === 'deer'); if (de.length > 4) for (const e of de) score(e, e.hc.G);
+    if (best) { P.st = 'hunt'; P.prey = best; P.ph = 'stalk'; P.t = 1; P.wt = P.hold = P.ring = 0; } else P.cd = 6;
+  }
+}
+function czSim3(dt) {
+  z2SimSheep(dt); z2SimWolves(dt);
+  /* les cerfs détalent devant la meute, jusqu'à l'épuisement */
+  for (const e of CZ.walkers) if (e.kind === 'deer') { if (e.al > 0 && e.alT > ALARM.delay) { e.fst = (e.fst || 0) + dt; if (e.fst < 6) { e.z3 = null; e.run = Math.max(e.run || 0, .4); e.tg = null; } } else e.fst = Math.max(0, (e.fst || 0) - dt * .4); }
+  if (CZ.walkers.some(e => e.dead)) CZ.walkers = CZ.walkers.filter(e => !e.dead);
+  /* la vie revient toujours : un troupeau, une harde descendent des collines */
+  if ((Z2.immT -= dt) <= 0) { Z2.immT = 120;
+    if (Z2.flock.length < 5) { Z2.herds = Z2.herds.filter(h => Z2.flock.some(s => s.hd === h)); z2HerdSheep(); czEvent('newherd'); }
+    if (CZ.walkers.filter(e => e.kind === 'deer').length < 3) czHerd('deer', okDeer, 4); }
+  czSim4(dt);
+}
+function z2Howl(p) {
+  if (!isCozy() || !AU || !AU.czF || sndMode === 2 || AU.ctx.state !== 'running') return;
+  const v = .02 * (.35 + .65 * Math.max(0, p.dot(_zt.copy(cam.position).normalize()))), t = AU.ctx.currentTime + .05;
+  [0, 1.2, 2.1].forEach((d, k) => { const f = [330, 290, 370][k]; tone('sine', f, f * 1.6, t + d, 1.4, v, AU.czF, { a: .35, glide: 1.1, vib: 5, vd: 6 }); tone('sine', f * 1.6, f * 1.15, t + d + 1.35, 1.7, v * .9, AU.czF, { a: .1, glide: 1.5, vib: 5, vd: 6 }); });
+}
+var zSpr = null;
+function z2Zzz(rdt, vc) {
+  if (!zSpr) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.font = 'italic bold 50px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#1b1410'; g.strokeText('z', 32, 32); g.fillStyle = '#ffffff'; g.fillText('z', 32, 32);
+    const tx = new THREE.CanvasTexture(c); zSpr = Array.from({ length: 14 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; scene.add(sp); return sp; }); }
+  if ((Z2.zT2 = (Z2.zT2 ?? 1) - rdt) <= 0) { Z2.zT2 = rnd(.45, 1); const S = [];
+    for (const f of Z2.foxes) if (f.st === 'sleep') S.push([f.vp || f.p, .22]); if (GN.k > .9 && GN.o) S.push([GN.o.p, .05]);
+    for (const b of Z2.bears) if (b.st === 'sleep' && !b.tan) S.push([b.vp || b.p, .42]);
+    for (const x of Z2.flock) if (x.st === 'rest' && Math.random() < .35) S.push([x.vp || x.p, .32]);
+    if (Z2.pack && Z2.pack.st === 'rest') for (const w of Z2.wolves) S.push([w.vp || w.p, .28]);
+    for (const e of CZ.walkers) if (e.st === 'rest') S.push([e.vp || e.p, .45]);
+    for (const o of Z2.owls) if (o.st === 'perch' && o.tree && !isNight(o.p)) S.push([o.p, treeTop(o.tree) + .42]);
+    const near = S.filter(x => x[0].dot(vc) > Math.cos(.3)), sp = near.length && zSpr.find(z => !z.visible);
+    if (sp) { const [p, h] = pick(near); sp.visible = true; Z2.zz.push({ p: p.clone(), r: czGr(p) + h, t: 0, life: 2.8, ph: rnd(0, 9), sp, w: randTangent(p).multiplyScalar(.008) }); } }
+  for (const z of Z2.zz) { z.t += rdt; const k = z.t / z.life; if (k >= 1) { z.sp.visible = false; z.dead = true; continue; } z.p.addScaledVector(z.w, rdt).normalize(); basis(z.p);
+    z.sp.position.copy(z.p).multiplyScalar(z.r + k * .5).addScaledVector(_b1, Math.sin(k * 5 + z.ph) * .06); const sc = .17 + k * .2; z.sp.scale.set(sc, sc, 1); z.sp.material.opacity = Math.min(1, k * 4, (1 - k) * 2.5) * .9; }
+  Z2.zz = Z2.zz.filter(z => !z.dead);
+}
+function czFrame3(rdt, now) {
+  z2Zzz(rdt, CZ.vc);
+  const va = vanim; let i = 0;
+  for (const s of Z2.flock) { if (i >= 44) break; if (!s.vp) s.vp = s.p.clone(); else gsVp(s.vp, s.p, Math.min(1, rdt * 6));
+    const fl = s.st === 'flee', rest = s.st === 'rest', gz = s.st === 'graze' && !s.moving, chew = Math.sin(now * 6 + s.ph), S = TAILLE.sheep * s.sc; let lift = 0, pitch = 0, roll = 0, sy = 1, yaw = 0;
+    const r = rgStep(s, rdt, .17 * S, { g: fl ? 1 : 0, f: rest ? 1 : 0, h: gz ? 1.5 + .06 * chew : rest ? (isNight(s.p) ? .75 : .1 + .03 * chew) : fl ? -.15 : .05, y: gz ? .35 * Math.sin(now * .8 + s.ph) : fl ? 0 : s.moving ? .1 : rgLook(now, s.ph, .8) });
+    lift = (fl ? Math.abs(Math.sin(r.ph * .5)) * .07 : Math.abs(Math.sin(r.ph)) * .035 * r.a) - r.f * .125 * S; roll = Math.sin(r.ph) * .06 * r.a; pitch = (gz ? .1 : 0) + (fl ? .1 * Math.sin(r.ph + 1) : 0); if (rest) sy = 1 + .022 * Math.sin(now * 1.6 + s.ph);
+    r.haut = s.hop > 0; if (s.hop > 0) { const k = Math.abs(Math.sin(s.hop * 7.5)); lift += k * .16; pitch -= k * .3; }
+    czBasis(s.vp, czTour(s.vp, s.head), czGr(s.vp) + lift, S, pitch, roll, yaw, sy); if (hzOut(s.vp)) continue; rgPut(z2Sheep, i, r); z2Sheep.setMatrixAt(i, _zM); z2Sheep.setColorAt(i, _zc.set(s.col)); i++; }
+  z2Sheep.count = i; i = 0;
+  const st = Z2.pack ? (Z2.pack.st === 'hunt' && Z2.pack.ph === 'stalk' ? 'stalk' : Z2.pack.st) : 'rest';
+  for (const w of Z2.wolves) { if (!w.vp) w.vp = w.p.clone(); else gsVp(w.vp, w.p, Math.min(1, rdt * 6)); const S = TAILLE.wolf * w.sc, hunt = st === 'hunt' && w.moving, slk = st === 'stalk', rest = st === 'rest' && !w.moving && !w.pj, eat = (st === 'feast' || st === 'drink') && !w.moving, howl = st === 'howl' && !w.moving && !(w.pup && !(w.hu > 0)), sa = pfSaut(w); if (howl) gjFace(w.p, w.head);
+    const r = rgStep(w, rdt, .2 * S, { as: howl ? 1 : 0, g: hunt ? 1 : 0, f: rest ? 1 : slk || w.pj === 'guette' ? .3 : 0, h: rest && w.agT > 0 ? -.05 : w.pj === 'guette' ? .5 : rest ? .75 : eat ? 1.45 + .12 * Math.sin(now * 5 + w.ph) : howl ? -1.05 + .06 * Math.sin(now * 2 + w.id) : slk ? .55 : hunt ? .25 : .2, y: rest ? (w.agT > 0 ? 1.3 : .9) * Math.sin(w.id * 2 + 1) : eat ? .25 * Math.sin(now * 2.3 + w.ph) : howl || hunt || slk || w.moving ? 0 : rgLook(now, w.ph, .7), tp: hunt ? .3 : slk ? -.5 : rest ? -.6 : w.id ? -.35 : .5 });
+    const lift = (hunt ? Math.abs(Math.sin(r.ph * .5)) * .07 : Math.abs(Math.sin(r.ph)) * .03 * r.a) - r.f * .155 * S + sa * .13 + (w.pup && w.hu > 0 ? .012 * Math.abs(Math.sin(now * 11)) : 0);
+    czBasis(w.vp, czTour(w.vp, w.head), czGr(w.vp) + lift, S, hunt ? .1 * Math.sin(r.ph + 1) : eat ? .1 : w.pj === 'saut' ? (w.sa - .5) * 1.5 : 0, Math.sin(r.ph) * .04 * r.a, 0, rest ? 1 + .025 * Math.sin(now * 1.3 + w.ph) : 1); if (hzOut(w.vp)) continue; rgPut(z2Wolf, i, r, w.agT > 0 ? 1.1 * Math.sin(now * 13) : w.pj === 'guette' ? .9 * Math.sin(now * 17) : rest ? 1.3 : eat ? .5 * Math.sin(now * 7 + w.ph) : .25 * Math.sin(now * 2 + w.ph)); z2Wolf.setMatrixAt(i++, _zM); gnCape(w, .425, 1.05); }
+  z2Wolf.count = i;
+  czFrame4(rdt, now);
+}
+
