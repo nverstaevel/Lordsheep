@@ -255,6 +255,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les gestes (v193).** La bulle de suivi ne gêne plus le doigt, les boutons autour deviennent de petits ronds, et un panneau invisible qui avalait les touches a disparu.
 
+**Le calme (v194).** Moins de messages et plus de haïkus, qu'on retrouve ensuite ; le carnet du naturaliste s'ouvre par chapitres.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
