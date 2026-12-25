@@ -169,6 +169,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les ciels (v150).** Chaque jour a le sien : cirrus peignés par le vent, ciel moutonné, et l'été une tour de nuages qui monte tout l'après-midi, s'étale en enclume, puis clignote la nuit sans un bruit. Des nuages en pile d'assiettes au-dessus des sommets, les jours de vent. Après la pluie, la terre fume, les arbres s'égouttent, la lumière est plus vive. 6 pages, 6 haïkus.
 
+**La neige (v151).** Elle s'accumule derrière les troncs, coiffe les pierres, garde les pas jusqu'à la prochaine averse blanche et la place tiède des bêtes endormies. Au redoux, les pentes au soleil verdissent d'abord, les branches lâchent leur paquet, les glaçons s'égouttent, une boule de neige dévale parfois la montagne. Une nouvelle espèce : le bruant des neiges, dont la bande avance en roulant comme une vague. 8 pages, 7 haïkus.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
