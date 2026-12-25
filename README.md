@@ -231,6 +231,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les équilibres (v181).** Beaucoup de lapins attirent des renards ; trop de renards, et les lapins se font rares. Alors les fleurs reviennent.
 
+**La matière des sols (v182).** L'herbe a ses touffes, le sable ses rides, la terre ses cailloux, la roche ses fissures, la neige ses vagues : le sol est dessiné au trait, comme les bêtes et les arbres, de près comme de loin.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
