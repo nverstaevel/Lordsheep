@@ -195,6 +195,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La météo (v163).** La pluie tombe de son nuage, penchée par le vent, fait des ronds sur l'eau et des couronnes au sol ; de loin on voit son rideau. Six temps nouveaux : averse, giboulée (la grêle rebondit), déluge, bruine, grands flocons sans vent, trombe marine. L'orage a sa tour et son enclume, l'éclair se ramifie et reprend, le nuage s'allume de l'intérieur. Le sable arrive en mur, le blizzard soulève sa poudrerie. Le ciel et le sol s'assombrissent sous la pluie.
 
+**Les corps expressifs (v164).** Chaque oreille bouge seule (mouton, loup, cerf, renard, ours, laie, dromadaire, lynx, écureuil, hérisson, lapin) : dressée vers ce qui bouge, couchée dans la course, en veille pendant le sommeil, agitée par les mouches l'été. Les flancs battent après l'effort, la queue chasse les mouches et se lève dans la fuite.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
