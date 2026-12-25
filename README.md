@@ -159,6 +159,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Des caractères pour tous (v145).** Éléphants, girafes, kangourous, capybaras, bœufs musqués, loups blancs et ours ont maintenant leurs envies : regarder au loin, faire un tour pour rire, se frotter à un arbre, saluer un ami du bout du museau (ou de la trompe), se coucher flanc contre flanc. Une seule couche pour toutes ces espèces ; elle lâche prise dès que le troupeau file. 3 pages, 3 haïkus.
 
+**Les petits (v146).** L'agneau, le faon, l'éléphanteau, le girafon et les autres viennent près d'un grand, le regardent, puis essaient : trop haut, de travers, à contretemps. Chaque essai apprend un peu, et ceux qui portent un nom gardent leurs progrès en mémoire. Parfois les pattes s'emmêlent. 3 pages, 3 haïkus.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
