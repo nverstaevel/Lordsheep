@@ -34,6 +34,10 @@ Téléchargez le dépôt et ouvrez `index.html` dans un navigateur récent. Il f
 
 Ce qui est prévu et ce qui est en cours est dans les [issues](https://github.com/nverstaevel/Lordsheep/issues), regroupé par [jalons](https://github.com/nverstaevel/Lordsheep/milestones). Une remarque ou un bug ? [Ouvrez une issue](https://github.com/nverstaevel/Lordsheep/issues/new).
 
+## Le code
+
+Il est dans [`src/`](src/LISEZMOI.md), rangé par domaine : monde, faune, flore, ciel, son… Les pages HTML sont assemblées à partir de là.
+
 ## Licence
 
 [GNU AGPL v3](LICENSE)
