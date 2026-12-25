@@ -311,6 +311,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les gestes (v221).** On se tourne vers où l'on va au lieu de glisser de côté, les tout petits virent en courbe, une patte reste en suspens quand quelque chose bouge. L'aigle plane pour de bon : il penche dans le virage et ne suit plus les bosses du sol, comme tout ce qui vole. L'allègement de la v220, qui saccadait les vols vus de loin, est retiré.
 
+**Les regards (v222).** Les têtes suivent l'oiseau qui passe, les petits cherchent leur mère des yeux, et l'on regarde ce que l'autre regarde. Un loup au loin se sait avant de se voir.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
