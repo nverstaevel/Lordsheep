@@ -167,6 +167,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le sol (v149).** Les feuilles s'amassent au pied des arbres à l'automne ; la pluie, les vers et les champignons les défont, et l'arbre s'en nourrit au printemps. Les bêtes les bousculent en passant, merles, hérissons et sangliers y fouillent, cèpes et girolles y poussent après la pluie. Une nouvelle venue : la salamandre, les nuits mouillées. 6 pages, 5 haïkus.
 
+**Les ciels (v150).** Chaque jour a le sien : cirrus peignés par le vent, ciel moutonné, et l'été une tour de nuages qui monte tout l'après-midi, s'étale en enclume, puis clignote la nuit sans un bruit. Des nuages en pile d'assiettes au-dessus des sommets, les jours de vent. Après la pluie, la terre fume, les arbres s'égouttent, la lumière est plus vive. 6 pages, 6 haïkus.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
