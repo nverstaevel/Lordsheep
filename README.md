@@ -349,6 +349,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La musique du lieu (v240).** La ballade suit ce que l'on regarde : orchestre de loin, un seul instrument de près, berceuse pour une bête endormie, pas plus vif quand elle court, et l'instrument de l'animal que l'on suit.
 
+**La vue dégagée (v241).** La caméra contourne aussi les grosses bêtes qui passent devant ; trois grandes plantes oubliées deviennent transparentes comme les arbres.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
