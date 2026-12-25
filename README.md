@@ -171,6 +171,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La neige (v151).** Elle s'accumule derrière les troncs, coiffe les pierres, garde les pas jusqu'à la prochaine averse blanche et la place tiède des bêtes endormies. Au redoux, les pentes au soleil verdissent d'abord, les branches lâchent leur paquet, les glaçons s'égouttent, une boule de neige dévale parfois la montagne. Une nouvelle espèce : le bruant des neiges, dont la bande avance en roulant comme une vague. 8 pages, 7 haïkus.
 
+**Les îles (v152).** Trois petites terres au large, chacune avec ses plantes et ses habitants : l'île aux palmes et ses fous à pieds bleus qui dansent puis plongent en flèche ; l'île rose, ses coussins d'armérie et ses otaries ; l'île au baobab et ses makis qui saluent le soleil les bras ouverts et passent en file, la queue levée. Un fou rend parfois visite aux voisins. Le relief d'avant ne change pas. 14 pages, 8 haïkus, 6 voix.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
