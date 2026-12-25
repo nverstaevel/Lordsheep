@@ -267,6 +267,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Le marais et la tourbière (v199).** Un creux de la plaine garde son eau : coussins de sphaigne, mares noires, linaigrettes, droséras qui se referment sur une mouche, sarracénies. Des grues cendrées y marchent, y dansent au printemps, y dorment debout, partent aux premiers froids et reviennent. Brume à l'aube, feux follets par les nuits douces. Dessous, la tourbe garde tout : un chêne de cinq mille ans, les bois d'un grand cerf, des pollens. La lisière se fond dans le pré. L'empreinte des couleurs du sol change donc ; celles du relief et des arbres, non.
 
+**La haute montagne (v200).** L'été, l'alpage fleurit au-dessus des sapins (edelweiss, gentianes, rhododendrons) et des névés tiennent dans les creux jusqu'à l'automne. Une volée de chocards joue autour du sommet, un tichodrome grimpe la paroi en ouvrant ses ailes rouges, les bouquetins vont lécher le sel de la falaise. Au lever du soleil, une mer de nuages noie les vallées et laisse la montagne en île. L'hiver, une avalanche descend parfois au loin, là où il n'y a personne.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
