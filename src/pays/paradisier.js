@@ -1,9 +1,119 @@
 /* ================= v274 : le paradisier =================
    À l'aube, il balaie sa scène, feuille après feuille. Elle arrive, se pose sur une branche. Alors il ouvre sa cape : il n'y a plus d'oiseau, seulement un ovale noir avec un sourire bleu, qui saute autour d'elle. */
-const PRD = { S: null, i: 0, st: {} }, pdM = { o: z3IM(merge([[sph(.04, 10, 7), '#17161d', M9(0, .055, 0, .9, .95, 1.3)], [sph(.026, 8, 6), '#1e1c26', M9(0, .1, .042)], [cone(.006, .026, 5), '#0c0c10', M9(0, .1, .074, 1, 1, 1, Math.PI / 2)], [sph(.018, 7, 5), '#28d0c8', M9(0, .078, .046, 1.3, .6, .5)], [sph(.004, 4, 3), '#f6e27a', M9(.02, .108, .056)], [sph(.004, 4, 3), '#f6e27a', M9(-.02, .108, .056)], [box(.02, .006, .05), '#17161d', M9(0, .05, -.065)], [cyl(.003, .003, .03, 4), '#50484a', M9(.013, .012, 0)], [cyl(.003, .003, .03, 4), '#50484a', M9(-.013, .012, 0)]]), 1, .003), f: z3IM(merge([[sph(.034, 9, 7), '#8a5f3e', M9(0, .05, 0, .9, .95, 1.25)], [sph(.03, 8, 6), '#d9c2a0', M9(0, .043, .008, .85, .8, 1.1)], [sph(.022, 8, 6), '#6a4a34', M9(0, .09, .034)], [cone(.005, .022, 5), '#2a2018', M9(0, .089, .06, 1, 1, 1, Math.PI / 2)], [sph(.004, 4, 3), '#fff', M9(.016, .096, .046)], [sph(.004, 4, 3), '#fff', M9(-.016, .096, .046)], [box(.018, .005, .045), '#6a4a34', M9(0, .045, -.055)]]), 1, .003), c: z3IM(merge([[sph(.1, 22, 12), '#0d0c12', M9(0, .1, .02, 1.25, .95, .16)], ...Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4; return [sph(.014, 7, 5), i % 2 ? '#3ce6ea' : '#1fb4e8', M9(.074 * u, .062 + .036 * u * u, .036, 1, .75, .4)]; }), [sph(.013, 8, 6), '#6ff4f0', M9(.03, .142, .036, 1, 1, .4)], [sph(.013, 8, 6), '#6ff4f0', M9(-.03, .142, .036, 1, 1, .4)]]), 1, .004), s: z3IM(merge([[cyl(.13, .14, .012, 16), '#9a7850', M9(0, .004, 0)], mgSeg(ntV(-.15, .0, -.12), ntV(.13, .1, -.15), .013, .009, '#6a5038'), mgSeg(ntV(.02, .06, -.138), ntV(.05, .16, -.15), .006, .003, '#6a5038')]), 1, .004), l: z3IM(merge([[sph(.018, 6, 3), '#b98a4a', M9(0, .004, 0, 1.2, .14, .7)]]), 9, 0) };
-function pdSim(dt) { if (MT.play || !isCozy() || !JG.on || !JG.c) return; if (!PRD.S) { if (PRD.i++ > 60) return; const p = randAround(JG.c, .1, q => plSol(q) && plNu(q, .02) && angB(q, JG.c) > .035, 30); if (p) PRD.S = { p, h: randTangent(p), st: 'rien', t: 0, k: 0, a: 0, L: Array.from({ length: 9 }, (_, i) => ({ a: i * 2.4, r: .3 + .7 * ((i * 5) % 9) / 9, v: 1 })) }; return; } const S = PRD.S, e = S.p.dot(sunDir), aube = e > -.08 && e < .55 && jrMonte({ p: S.p }) > 0 && !z3Rain(S.p); S.t += dt; const W = s => { S.st = s; S.t = 0; }; if (S.st === 'rien') { if (aube) { W('balaie'); S.L.forEach(l => l.v = 1); S.i = 0; } } else if (!aube && S.st !== 'part') W('part'); else if (S.st === 'balaie') { const l = S.L[S.i]; if (!l) W('appelle'); else if (S.t > 1.7) { l.v = 0; S.i++; S.t = 0; } } else if (S.st === 'appelle') { if (S.t > 4) { W('danse'); czSfx('flap', S.p); } } else if (S.st === 'danse') { if (S.t > 3) plDit('paradisier', S.p, 220); if (S.t > 22) W('salue'); } else if (S.st === 'salue') { if (S.t > 5) W('appelle'); } else if (S.st === 'part' && S.t > 3) W('rien'); S.a += (S.st === 'danse' ? 1 : 0) * dt * .55; }
-function pdFrame(rdt, now) { for (const k in pdM) pdM[k].count = 0; const S = PRD.S; if (!S || MT.play || camS.d > 20 || S.p.dot(CZ.vc) < .95) return; const X = 1.5, g = czGr(S.p), loc = (x, z, out) => { _pl3.crossVectors(S.p, S.h).normalize(); return out.copy(S.p).addScaledVector(_pl3, x * X / R).addScaledVector(S.h, z * X / R).normalize(); }; czBasis(S.p, S.h, g, X); svPose(pdM.s, _zM); if (S.st !== 'rien') for (const l of S.L) if (l.v) { loc(Math.cos(l.a) * l.r * .11, Math.sin(l.a) * l.r * .11, _pl1); czBasis(_pl1, S.h, g + .016, X); svPose(pdM.l, _zM); } if (S.st === 'rien') return;
-  const fe = S.st === 'danse' || S.st === 'salue'; if (fe || S.st === 'part' && S.t < 1.5) { const v = S.st === 'part' ? S.t / 1.5 : S.st === 'danse' ? Math.max(0, 1 - S.t / 1.4) : 0; loc(.03 + v * .5, -.148, _pl1); czBasis(_pl1, S.h, g + (.075 + .5 * v) * X, X, 0, .1 * Math.sin(now * 1.2)); svPose(pdM.f, _zM); }
-  S.k += ((S.st === 'danse' && S.t > 1.6 ? 1 : 0) - S.k) * Math.min(1, rdt * 3.4); let x = 0, z = .02, y = 0, hx = 0, hz = -1, pi = 0; if (S.st === 'balaie') { const l = S.L[S.i]; if (l) { const u = smS(0, 1, Math.min(1, S.t / 1)); const q = S.L[S.i - 1], ax = q ? Math.cos(q.a) * q.r * .1 : 0, az = q ? Math.sin(q.a) * q.r * .1 : 0, bx = Math.cos(l.a) * l.r * .1, bz = Math.sin(l.a) * l.r * .1; x = lerp(ax, bx, u); z = lerp(az, bz, u); hx = bx - ax; hz = bz - az; y = .02 * Math.abs(Math.sin(u * 9.4)); pi = S.t > 1 ? .7 * Math.sin((S.t - 1) / .7 * Math.PI) : 0; } } else if (S.st === 'danse') { const a = Math.sin(S.a * 2.1) * 1.15; x = .075 * Math.sin(a); z = -.02 + .05 * Math.cos(a); hx = .03 - x; hz = -.148 - z; y = .028 * Math.abs(Math.sin(now * 6.5)) * S.k; } else if (S.st === 'appelle') { pi = -.35 * Math.abs(Math.sin(S.t * 2.4)); } else if (S.st === 'part') { y = S.t * .35; x = S.t * .12; } loc(x, z, _pl1); _pl3.crossVectors(S.p, S.h).normalize(); _pl2.set(0, 0, 0).addScaledVector(_pl3, hx).addScaledVector(S.h, hz); if (_pl2.lengthSq() < 1e-6) _pl2.copy(S.h); _pl2.addScaledVector(_pl1, -_pl2.dot(_pl1)).normalize(); czBasis(_pl1, _pl2, g + (.012 + y) * X, X, pi, .08 * S.k * Math.sin(now * 6.5)); const M = _fdA.copy(_zM); if (S.k < .92) svPose(pdM.o, M); if (S.k > .06) { _fdB.copy(M).scale(_pl2.set(.35 + .65 * S.k, .5 + .5 * S.k, 1)); svPose(pdM.c, _fdB); }
-  for (const k in pdM) if (pdM[k].count) pdM[k].instanceMatrix.needsUpdate = true; }
-RG.push({ k: 'PRD', reset() { PRD.S = null; PRD.i = 0; }, sim: pdSim, frame: pdFrame, look(L) { const S = PRD.S; if (S && S.p.dot(CZ.vc) > .97) L.push({ k: S.st === 'rien' ? 'lieu' : 'paradisier', p: S.p, o: S, t: { rien: 'Un petit rond de terre, très propre. Revenez à l’aube', balaie: 'Le paradisier balaie sa scène', appelle: 'Le paradisier appelle', danse: 'Le paradisier danse. On ne voit plus qu’un sourire', salue: 'Elle réfléchit', part: 'Le spectacle est fini' }[S.st] }); }, poi(L) { const S = PRD.S; if (S) L.push({ k: 'bete', p: S.p, d: 12.6, w: S.st === 'danse' ? 8 : S.st === 'rien' ? .6 : 4 }); } });
+const MODELES_PARADISIER = {
+  male: z3IM(merge([[sph(.04, 10, 7), '#17161d', M9(0, .055, 0, .9, .95, 1.3)], [sph(.026, 8, 6), '#1e1c26', M9(0, .1, .042)], [cone(.006, .026, 5), '#0c0c10', M9(0, .1, .074, 1, 1, 1, Math.PI / 2)], [sph(.018, 7, 5), '#28d0c8', M9(0, .078, .046, 1.3, .6, .5)], [sph(.004, 4, 3), '#f6e27a', M9(.02, .108, .056)], [sph(.004, 4, 3), '#f6e27a', M9(-.02, .108, .056)], [box(.02, .006, .05), '#17161d', M9(0, .05, -.065)], [cyl(.003, .003, .03, 4), '#50484a', M9(.013, .012, 0)], [cyl(.003, .003, .03, 4), '#50484a', M9(-.013, .012, 0)]]), 1, .003),
+  femelle: z3IM(merge([[sph(.034, 9, 7), '#8a5f3e', M9(0, .05, 0, .9, .95, 1.25)], [sph(.03, 8, 6), '#d9c2a0', M9(0, .043, .008, .85, .8, 1.1)], [sph(.022, 8, 6), '#6a4a34', M9(0, .09, .034)], [cone(.005, .022, 5), '#2a2018', M9(0, .089, .06, 1, 1, 1, Math.PI / 2)], [sph(.004, 4, 3), '#fff', M9(.016, .096, .046)], [sph(.004, 4, 3), '#fff', M9(-.016, .096, .046)], [box(.018, .005, .045), '#6a4a34', M9(0, .045, -.055)]]), 1, .003),
+  cape: z3IM(merge([[sph(.1, 22, 12), '#0d0c12', M9(0, .1, .02, 1.25, .95, .16)], ...Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4; return [sph(.014, 7, 5), i % 2 ? '#3ce6ea' : '#1fb4e8', M9(.074 * u, .062 + .036 * u * u, .036, 1, .75, .4)]; }), [sph(.013, 8, 6), '#6ff4f0', M9(.03, .142, .036, 1, 1, .4)], [sph(.013, 8, 6), '#6ff4f0', M9(-.03, .142, .036, 1, 1, .4)]]), 1, .004),
+  scene: z3IM(merge([[cyl(.13, .14, .012, 16), '#9a7850', M9(0, .004, 0)], mgSeg(ntV(-.15, .0, -.12), ntV(.13, .1, -.15), .013, .009, '#6a5038'), mgSeg(ntV(.02, .06, -.138), ntV(.05, .16, -.15), .006, .003, '#6a5038')]), 1, .004),
+  feuille: z3IM(merge([[sph(.018, 6, 3), '#b98a4a', M9(0, .004, 0, 1.2, .14, .7)]]), 9, 0) };
+
+class Paradisier extends OiseauDeScene {
+  static FEUILLES = 9;
+  static BALAYER_UNE_FEUILLE = 1.7;
+  static APPELER = 4;
+  static DANSER = 22;
+  static SALUER = 5;
+  static PARTIR = 3;
+  /** Où elle se pose pour le regarder, dans le repère de la scène. */
+  static BRANCHE = { x: .03, z: -.148, y: .075 };
+
+  constructor() { super('PRD', { modeles: MODELES_PARADISIER, repos: 'rien', essais: 60 }); }
+
+  recommencer() { super.recommencer(); this.pas = 0; this.balayees = 0; this.feuilles = Array.from({ length: Paradisier.FEUILLES }, (_, i) => ({ angle: i * 2.4, rayon: .3 + .7 * ((i * 5) % 9) / 9, la: true })); }
+
+  get paysPret() { return JG.on && JG.c; }
+  get interet() { return this.etat.est('danse') ? 8 : this.etat.est('rien') ? .6 : 4; }
+
+  chercherScene() { return randAround(JG.c, .1, q => plSol(q) && plNu(q, .02) && angB(q, JG.c) > .035, 30); }
+  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, -.08, .55) && !z3Rain(lieu); }
+
+  jouer(dt) {
+    const { etat } = this, { lieu } = this.scene;
+    if (etat.est('part')) { if (etat.duree > Paradisier.PARTIR) etat.passer('rien'); }
+    else if (!this.estSonHeure()) { if (!etat.est('rien')) etat.passer('part'); }
+    else if (etat.est('rien')) { this.balayees = 0; for (const f of this.feuilles) f.la = true; etat.passer('balaie'); }
+    else if (etat.est('balaie')) this.balayer();
+    else if (etat.est('appelle')) { if (etat.duree > Paradisier.APPELER) { etat.passer('danse'); czSfx('flap', lieu); } }
+    else if (etat.est('danse')) { if (etat.duree > 3) plDit('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
+    else if (etat.duree > Paradisier.SALUER) etat.passer('appelle');
+    if (etat.est('danse')) this.pas += dt * .55;
+  }
+
+  balayer() {
+    const feuille = this.feuilles[this.balayees];
+    if (!feuille) this.etat.passer('appelle');
+    else if (this.etat.duree > Paradisier.BALAYER_UNE_FEUILLE) { feuille.la = false; this.balayees++; this.etat.duree = 0; }
+  }
+
+  /** Un point de la scène : x vers le côté, z vers l'avant. */
+  point(x, z, sortie) {
+    const { lieu, cap } = this.scene, X = OiseauDeScene.ECHELLE;
+    _pl3.crossVectors(lieu, cap).normalize();
+    return sortie.copy(lieu).addScaledVector(_pl3, x * X / R).addScaledVector(cap, z * X / R).normalize();
+  }
+
+  poser(dtReel, maintenant) {
+    const { scene, etat, modeles } = this, X = OiseauDeScene.ECHELLE, sol = czGr(scene.lieu);
+    czBasis(scene.lieu, scene.cap, sol, X); svPose(modeles.scene, _zM);
+    if (etat.est('rien')) return;
+    this.poserFeuilles(sol);
+    this.poserFemelle(sol, maintenant);
+    this.ouvrirVers(etat.est('danse') && etat.duree > 1.6 ? 1 : 0, 3.4, dtReel);
+    this.poserMale(sol, maintenant);
+  }
+
+  poserFeuilles(sol) {
+    for (const f of this.feuilles) if (f.la) {
+      this.point(Math.cos(f.angle) * f.rayon * .11, Math.sin(f.angle) * f.rayon * .11, _pl1);
+      czBasis(_pl1, this.scene.cap, sol + .016, OiseauDeScene.ECHELLE); svPose(this.modeles.feuille, _zM);
+    }
+  }
+
+  poserFemelle(sol, maintenant) {
+    const { etat } = this, B = Paradisier.BRANCHE, sEnVa = etat.est('part') && etat.duree < 1.5;
+    if (!etat.est('danse', 'salue') && !sEnVa) return;
+    const vol = sEnVa ? etat.duree / 1.5 : etat.est('danse') ? Math.max(0, 1 - etat.duree / 1.4) : 0;
+    this.point(B.x + vol * .5, B.z, _pl1);
+    czBasis(_pl1, this.scene.cap, sol + (B.y + .5 * vol) * OiseauDeScene.ECHELLE, OiseauDeScene.ECHELLE, 0, .1 * Math.sin(maintenant * 1.2)); svPose(this.modeles.femelle, _zM);
+  }
+
+  /** Où il est sur sa scène, vers où il se tourne, et comment il se penche. */
+  allure(maintenant) {
+    const { etat } = this;
+    if (etat.est('balaie')) return this.allureBalayeur();
+    if (etat.est('danse')) {
+      const a = Math.sin(this.pas * 2.1) * 1.15, x = .075 * Math.sin(a), z = -.02 + .05 * Math.cos(a), B = Paradisier.BRANCHE;
+      return { x, z, capX: B.x - x, capZ: B.z - z, haut: .028 * Math.abs(Math.sin(maintenant * 6.5)) * this.ouverture, penche: 0 };
+    }
+    const debout = { x: 0, z: .02, capX: 0, capZ: -1, haut: 0, penche: 0 };
+    if (etat.est('appelle')) debout.penche = -.35 * Math.abs(Math.sin(etat.duree * 2.4));
+    if (etat.est('part')) { debout.haut = etat.duree * .35; debout.x = etat.duree * .12; }
+    return debout;
+  }
+
+  allureBalayeur() {
+    const t = this.etat.duree, f = this.feuilles[this.balayees], avant = this.feuilles[this.balayees - 1], u = smS(0, 1, Math.min(1, t));
+    if (!f) return { x: 0, z: .02, capX: 0, capZ: -1, haut: 0, penche: 0 };
+    const ax = avant ? Math.cos(avant.angle) * avant.rayon * .1 : 0, az = avant ? Math.sin(avant.angle) * avant.rayon * .1 : 0, bx = Math.cos(f.angle) * f.rayon * .1, bz = Math.sin(f.angle) * f.rayon * .1;
+    return { x: lerp(ax, bx, u), z: lerp(az, bz, u), capX: bx - ax, capZ: bz - az, haut: .02 * Math.abs(Math.sin(u * 9.4)), penche: t > 1 ? .7 * Math.sin((t - 1) / .7 * Math.PI) : 0 };
+  }
+
+  poserMale(sol, maintenant) {
+    const { scene, modeles, ouverture } = this, A = this.allure(maintenant), X = OiseauDeScene.ECHELLE, lieu = this.point(A.x, A.z, _pl1);
+    _pl3.crossVectors(scene.lieu, scene.cap).normalize();
+    const cap = _pl2.set(0, 0, 0).addScaledVector(_pl3, A.capX).addScaledVector(scene.cap, A.capZ);
+    if (cap.lengthSq() < 1e-6) cap.copy(scene.cap);
+    cap.addScaledVector(lieu, -cap.dot(lieu)).normalize();
+    czBasis(lieu, cap, sol + (.012 + A.haut) * X, X, A.penche, .08 * ouverture * Math.sin(maintenant * 6.5));
+    const corps = _fdA.copy(_zM);
+    if (ouverture < .92) svPose(modeles.male, corps);
+    if (ouverture > .06) svPose(modeles.cape, _fdB.copy(corps).scale(_pl2.set(.35 + .65 * ouverture, .5 + .5 * ouverture, 1)));
+  }
+
+  raconter(liste) {
+    if (!this.scene || !Regard.voit(this.scene.lieu, .97)) return;
+    const t = { rien: 'Un petit rond de terre, très propre. Revenez à l’aube', balaie: 'Le paradisier balaie sa scène', appelle: 'Le paradisier appelle', danse: 'Le paradisier danse. On ne voit plus qu’un sourire', salue: 'Elle réfléchit', part: 'Le spectacle est fini' }[this.etat.nom];
+    liste.push({ k: this.etat.est('rien') ? 'lieu' : 'paradisier', p: this.scene.lieu, o: this.scene, t });
+  }
+}
+const PRD = new Paradisier().brancher();

@@ -1,15 +1,84 @@
 /* ================= v276 : l'oiseau-lyre =================
    Au matin, dans le bush, il gratte son petit tertre, puis il rabat sa queue par-dessus sa tête comme un voile d'argent. Il n'a pas de chanson à lui : il redit celles des autres, l'une après l'autre. */
-const LYR = { S: null, i: 0, t: 0 }, lyPl = (s, y0, z) => Array.from({ length: 7 }, (_, i) => { const u = i / 6, x = s * (.02 + .055 * Math.sin(u * 2.7) + .012 * u), x2 = s * (.02 + .055 * Math.sin((i + 1) / 6 * 2.7) + .012 * (i + 1) / 6); return i < 6 ? mgSeg(ntV(x, y0 + u * .12, z + u * .1), ntV(x2, y0 + (i + 1) / 6 * .12, z + (i + 1) / 6 * .1), .0062, .0056, i % 2 ? '#c98a52' : '#e2b27a') : [sph(.0095, 7, 5), '#3a2a26', M9(x, y0 + .12, z + .1)]; }).filter(Boolean);
-const lyM = { o: z3IM(merge([[sph(.04, 10, 7), '#7a5a44', M9(0, .066, 0, .85, .92, 1.3)], [sph(.03, 8, 6), '#9a8474', M9(0, .056, .014, .85, .8, 1.1)], [cyl(.012, .018, .045, 7), '#80604a', M9(0, .1, .044, 1, 1, 1, .5)], [sph(.021, 8, 6), '#6c4e3c', M9(0, .124, .06)], [cone(.005, .026, 5), '#2a2220', M9(0, .122, .088, 1, 1, 1, Math.PI / 2)], [sph(.0042, 5, 4), '#17151a', M9(.017, .129, .067)], [sph(.0042, 5, 4), '#17151a', M9(-.017, .129, .067)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(.016, .017, 0)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(-.016, .017, 0)]]), 1, .003),
-  q: z3IM(merge([[box(.034, .008, .15), '#6a4c3a', M9(0, .07, -.11, 1, 1, 1, .1)], [box(.05, .005, .1), '#8a6a54', M9(0, .062, -.14, 1, 1, 1, .1)]]), 1, .003),
-  l: z3IM(merge([...lyPl(1, .075, -.045), ...lyPl(-1, .075, -.045), ...Array.from({ length: 11 }, (_, i) => { const a = (i - 5) * .15; return mgSeg(ntV(Math.sin(a) * .02, .075, -.045), ntV(Math.sin(a) * .13, .075 + .125 * Math.cos(a), -.045 + .12 * Math.cos(a)), .0032, .0016, i % 2 ? '#f4f1ec' : '#dcd8d6'); })]), 1, .0022),
-  s: z3IM(merge([[sph(.13, 12, 5), '#8a5638', M9(0, .002, 0, 1, .16, 1)], [sph(.02, 6, 4), '#6f4229', M9(.08, .014, .05, 1.2, .5, 1)], [sph(.016, 6, 4), '#6f4229', M9(-.07, .013, -.06, 1.3, .5, 1)]]), 1, .003) };
-const lyDe = { merle: 'le merle', coucou: 'le coucou', woodpecker: 'le pic', kookaburra: 'le kookaburra', perroquet: 'le perroquet', perdrix: 'la perdrix', geai: 'le geai', crecerelle: 'le faucon', owl: 'la chouette', frog: 'la grenouille', duck: 'le canard', macaque: 'un singe, venu d’on ne sait où', sheep: 'un mouton, presque parfait' };
-function lySim(dt) { if (MT.play || !isCozy() || !OZ.on || !OZ.c) return; if (!LYR.S) { if (LYR.i++ > 40) return; const p = randAround(OZ.c, .15, q => ozOk(q) && plNu(q, .017) && angB(q, OZ.c) > .03 && !(OZ.R && angB(OZ.R.p, q) < .07), 60); if (p) LYR.S = { p, h: randTangent(p), st: 'dort', t: 0, k: 0, n: 0, v: '', a: 0 }; return; } const S = LYR.S, e = S.p.dot(sunDir), W = s => { S.st = s; S.t = 0; }; S.t += dt; const ma = e > .04 && e < .8 && jrMonte({ p: S.p }) > 0 && !z3Rain(S.p) && !(WX.ev && WX.ev.k === 'sable');
-  if (S.st === 'dort') { if (ma) W('gratte'); } else if (!ma) W('dort'); else if (S.st === 'gratte') { if (S.t > 7) { W('chante'); S.n = 0; S.c = 1.6; } } else if (S.st === 'chante') { if ((S.c -= dt) <= 0) { S.c = rnd(2.3, 3.6); const L = Object.keys(lyDe).filter(k => VX[k] && k !== S.v); S.v = S.n === 0 && lyDe[MU.dit] && VX[MU.dit] ? MU.dit : pick(L); S.n++; S.b = 1; if (S.p.dot(CZ.vc) > .96) vxDit(S.v, S.p, '', .75); if (S.n === 3) plDit('oiseaulyre', S.p, 240); } if (S.t > 34) W('gratte'); } }
-function lyFrame(rdt, now) { for (const k in lyM) lyM[k].count = 0; const S = LYR.S; if (!S || MT.play || camS.d > 20 || S.p.dot(CZ.vc) < .95) return; const X = 1.5, g = czGr(S.p); czBasis(S.p, S.h, g, X); svPose(lyM.s, _zM); S.k += ((S.st === 'chante' ? 1 : 0) - S.k) * Math.min(1, rdt * 1.6); S.b = Math.max(0, (S.b || 0) - rdt * 1.5); const ch = S.st === 'chante', gr = S.st === 'gratte'; S.a += rdt * (ch ? .35 * Math.sin(now * .5) : gr ? .9 : 0); _pl1.copy(S.h).applyAxisAngle(S.p, S.a);
-  if (S.st === 'dort') { czBasis(S.p, _pl1, g - .012, X, .1); } else czBasis(S.p, _pl1, g + (.018 + (ch ? .006 * Math.abs(Math.sin(now * 5)) * S.b : 0)) * X, X, gr ? .22 * Math.max(0, Math.sin(now * 7)) : -.14 * S.b, 0, gr ? .12 * Math.sin(now * 7) : 0); const M = _fdA.copy(_zM); svPose(lyM.o, M); if (S.k < .5) svPose(lyM.q, M); if (S.k > .03) { const u = S.k, f = u * u * (3 - 2 * u), fr = 1 + .035 * Math.sin(now * 21) * S.b; svPose(lyM.l, _fdB.copy(M).multiply(_lyA.makeTranslation(0, .075, -.045)).multiply(_lyB.makeRotationX(-1.25 * (1 - f))).scale(_pl2.set((.3 + .7 * f) * fr, .7 + .3 * f, .7 + .3 * f)).multiply(_lyA.makeTranslation(0, -.075, .045))); }
-  for (const k in lyM) if (lyM[k].count) lyM[k].instanceMatrix.needsUpdate = true; }
+const plumeDeLyre = (s, y0, z) => Array.from({ length: 7 }, (_, i) => { const u = i / 6, x = s * (.02 + .055 * Math.sin(u * 2.7) + .012 * u), x2 = s * (.02 + .055 * Math.sin((i + 1) / 6 * 2.7) + .012 * (i + 1) / 6); return i < 6 ? mgSeg(ntV(x, y0 + u * .12, z + u * .1), ntV(x2, y0 + (i + 1) / 6 * .12, z + (i + 1) / 6 * .1), .0062, .0056, i % 2 ? '#c98a52' : '#e2b27a') : [sph(.0095, 7, 5), '#3a2a26', M9(x, y0 + .12, z + .1)]; }).filter(Boolean);
+const MODELES_OISEAU_LYRE = {
+  corps: z3IM(merge([[sph(.04, 10, 7), '#7a5a44', M9(0, .066, 0, .85, .92, 1.3)], [sph(.03, 8, 6), '#9a8474', M9(0, .056, .014, .85, .8, 1.1)], [cyl(.012, .018, .045, 7), '#80604a', M9(0, .1, .044, 1, 1, 1, .5)], [sph(.021, 8, 6), '#6c4e3c', M9(0, .124, .06)], [cone(.005, .026, 5), '#2a2220', M9(0, .122, .088, 1, 1, 1, Math.PI / 2)], [sph(.0042, 5, 4), '#17151a', M9(.017, .129, .067)], [sph(.0042, 5, 4), '#17151a', M9(-.017, .129, .067)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(.016, .017, 0)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(-.016, .017, 0)]]), 1, .003),
+  queue: z3IM(merge([[box(.034, .008, .15), '#6a4c3a', M9(0, .07, -.11, 1, 1, 1, .1)], [box(.05, .005, .1), '#8a6a54', M9(0, .062, -.14, 1, 1, 1, .1)]]), 1, .003),
+  voile: z3IM(merge([...plumeDeLyre(1, .075, -.045), ...plumeDeLyre(-1, .075, -.045), ...Array.from({ length: 11 }, (_, i) => { const a = (i - 5) * .15; return mgSeg(ntV(Math.sin(a) * .02, .075, -.045), ntV(Math.sin(a) * .13, .075 + .125 * Math.cos(a), -.045 + .12 * Math.cos(a)), .0032, .0016, i % 2 ? '#f4f1ec' : '#dcd8d6'); })]), 1, .0022),
+  tertre: z3IM(merge([[sph(.13, 12, 5), '#8a5638', M9(0, .002, 0, 1, .16, 1)], [sph(.02, 6, 4), '#6f4229', M9(.08, .014, .05, 1.2, .5, 1)], [sph(.016, 6, 4), '#6f4229', M9(-.07, .013, -.06, 1.3, .5, 1)]]), 1, .003) };
+/** Les voix qu'il sait redire, et comment on le raconte. */
+const VOIX_IMITEES = { merle: 'le merle', coucou: 'le coucou', woodpecker: 'le pic', kookaburra: 'le kookaburra', perroquet: 'le perroquet', perdrix: 'la perdrix', geai: 'le geai', crecerelle: 'le faucon', owl: 'la chouette', frog: 'la grenouille', duck: 'le canard', macaque: 'un singe, venu d’on ne sait où', sheep: 'un mouton, presque parfait' };
+
+class OiseauLyre extends OiseauDeScene {
+  static GRATTER = 7;
+  static CHANTER = 34;
+  static ATTACHE = [0, .075, -.045];
+
+  constructor() { super('LYR', { modeles: MODELES_OISEAU_LYRE, repos: 'dort', essais: 40 }); }
+
+  recommencer() { super.recommencer(); this.voix = ''; this.chants = 0; this.souffle = 0; this.rotation = 0; }
+
+  get paysPret() { return OZ.on && OZ.c; }
+  get interet() { return this.etat.est('chante') ? 8 : this.etat.est('dort') ? .5 : 4; }
+
+  chercherScene() {
+    const loinDuRocher = q => !(OZ.R && angB(OZ.R.p, q) < .07);
+    return randAround(OZ.c, .15, q => ozOk(q) && plNu(q, .017) && angB(q, OZ.c) > .03 && loinDuRocher(q), 60);
+  }
+
+  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, .04, .8) && !z3Rain(lieu) && !(WX.ev && WX.ev.k === 'sable'); }
+
+  jouer(dt) {
+    const { etat } = this;
+    if (!this.estSonHeure()) { if (!etat.est('dort')) etat.passer('dort'); return; }
+    if (etat.est('dort')) etat.passer('gratte');
+    else if (etat.est('gratte')) { if (etat.duree > OiseauLyre.GRATTER) this.commencerAChanter(); }
+    else if (etat.duree > OiseauLyre.CHANTER) etat.passer('gratte');
+    else if ((this.prochainChant -= dt) <= 0) this.imiter();
+  }
+
+  commencerAChanter() { this.etat.passer('chante'); this.chants = 0; this.prochainChant = 1.6; }
+
+  /** Il commence par la dernière voix entendue, s'il la connaît. */
+  imiter() {
+    const { lieu } = this.scene, entendue = MU.dit, connues = Object.keys(VOIX_IMITEES).filter(v => VX[v] && v !== this.voix);
+    this.prochainChant = rnd(2.3, 3.6);
+    this.voix = this.chants === 0 && VOIX_IMITEES[entendue] && VX[entendue] ? entendue : pick(connues);
+    this.chants++;
+    this.souffle = 1;
+    if (Regard.voit(lieu, .96)) vxDit(this.voix, lieu, '', .75);
+    if (this.chants === 3) plDit('oiseaulyre', lieu, 240);
+  }
+
+  poser(dtReel, maintenant) {
+    const { scene, etat, modeles } = this, X = OiseauDeScene.ECHELLE, sol = czGr(scene.lieu), chante = etat.est('chante'), gratte = etat.est('gratte');
+    czBasis(scene.lieu, scene.cap, sol, X); svPose(modeles.tertre, _zM);
+    this.ouvrirVers(chante ? 1 : 0, 1.6, dtReel);
+    this.souffle = Math.max(0, this.souffle - dtReel * 1.5);
+    this.rotation += dtReel * (chante ? .35 * Math.sin(maintenant * .5) : gratte ? .9 : 0);
+    const cap = _pl1.copy(scene.cap).applyAxisAngle(scene.lieu, this.rotation);
+    if (etat.est('dort')) czBasis(scene.lieu, cap, sol - .012, X, .1);
+    else {
+      const sautille = chante ? .006 * Math.abs(Math.sin(maintenant * 5)) * this.souffle : 0, penche = gratte ? .22 * Math.max(0, Math.sin(maintenant * 7)) : -.14 * this.souffle, balance = gratte ? .12 * Math.sin(maintenant * 7) : 0;
+      czBasis(scene.lieu, cap, sol + (.018 + sautille) * X, X, penche, 0, balance);
+    }
+    const corps = _fdA.copy(_zM);
+    svPose(modeles.corps, corps);
+    if (this.ouverture < .5) svPose(modeles.queue, corps);
+    if (this.ouverture > .03) svPose(modeles.voile, this.voileOuvert(corps, maintenant));
+  }
+
+  /** Le voile pivote autour de l'attache de la queue et frémit quand il chante. */
+  voileOuvert(corps, maintenant) {
+    const u = this.ouverture, o = u * u * (3 - 2 * u), fremit = 1 + .035 * Math.sin(maintenant * 21) * this.souffle, [x, y, z] = OiseauLyre.ATTACHE;
+    return _fdB.copy(corps).multiply(_lyA.makeTranslation(x, y, z)).multiply(_lyB.makeRotationX(-1.25 * (1 - o))).scale(_pl2.set((.3 + .7 * o) * fremit, .7 + .3 * o, .7 + .3 * o)).multiply(_lyA.makeTranslation(-x, -y, -z));
+  }
+
+  raconter(liste) {
+    if (!this.scene || !Regard.voit(this.scene.lieu, .97)) return;
+    const t = { dort: 'L’oiseau-lyre se repose. Revenez au matin', gratte: 'L’oiseau-lyre prépare son tertre', chante: this.voix ? 'L’oiseau-lyre imite ' + VOIX_IMITEES[this.voix] : 'L’oiseau-lyre ouvre sa queue' }[this.etat.nom];
+    liste.push({ k: 'oiseaulyre', p: this.scene.lieu, o: this.scene, t });
+  }
+}
 const _lyA = new THREE.Matrix4(), _lyB = new THREE.Matrix4();
-RG.push({ k: 'LYR', reset() { LYR.S = null; LYR.i = 0; }, sim: lySim, frame: lyFrame, look(L) { const S = LYR.S; if (S && S.p.dot(CZ.vc) > .97) L.push({ k: 'oiseaulyre', p: S.p, o: S, t: S.st === 'chante' ? S.v ? 'L’oiseau-lyre imite ' + lyDe[S.v] : 'L’oiseau-lyre ouvre sa queue' : S.st === 'gratte' ? 'L’oiseau-lyre prépare son tertre' : 'L’oiseau-lyre se repose. Revenez au matin' }); }, poi(L) { const S = LYR.S; if (S) L.push({ k: 'bete', p: S.p, d: 12.6, w: S.st === 'chante' ? 8 : S.st === 'dort' ? .5 : 4 }); } });
+const LYR = new OiseauLyre().brancher();

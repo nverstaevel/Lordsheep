@@ -11987,6 +11987,112 @@ function jgLook(L) { if (!JG.on || MT.play) return; const at = (k, o, t, p) => t
 function jgPOI(L) { if (!JG.on || MT.play) return; const a = (k, p, d, w) => L.push({ k, p, d, w }), J = JG.J, G = JG.C, S = JG.S; a('capybara', G.M[0].p, 13.4, { bain: 13, sieste: 14, guet: 24, plonge: 24, festin: 16 }[G.st] || 8); a('jaguar', J.p, 13.4, { guette: 20, charge: 26, peche: 20, face: 24, arbre: 9 }[J.st] || 11); a('caiman', JG.U.p, 13, JG.Y > .8 ? 18 : 6); a('paresseux', JG.Z.E.p, 13.7, ['descend', 'sol'].includes(JG.Z.st) ? 18 : 6); a('sapajou', S.st === 'casse' ? S.M[1].p : S.E.p, S.st === 'casse' ? 12.9 : 13.9, S.st === 'casse' ? 22 : 7); if (JG.G) a('agouti', JG.G.p, 12.8, ['ouvre', 'creuse'].includes(JG.G.st) ? 16 : 6); a('toucan', JG.T.E.p, 13.9, 6); a('aras', JG.R.O[0].p, 13.6, JG.R.st === 'argile' ? 20 : 6); if (JG.K[0] && JG.K[0].st !== 'nuit') a('colibri', JG.K[0].p, 12.6, 8); if (JG.W && JG.W.st !== 'dort') a('tapir', JG.W.M.p, 13.2, 14); a('tamanoir', JG.X.p, 13.3, { leche: 14, debout: 24 }[JG.X.st] || 7); a('dendrobate', JG.D[0].p, 12.4, JG.D[0].te ? 9 : 4); if (JG.N && JG.N.E) a('coupefeuille', JG.N.p, 12.6, 7); a('jacana', JG.I.p, 12.9, 6); }
 function jgVies(a) { if (!JG.on) return; a('capybara', JG.C.M[0].p, 8, JG.C.M[0]); if (!['arbre', 'saute', 'grimpe'].includes(JG.J.st)) a('jaguar', JG.J.p, 9, JG.J); a('tamanoir', JG.X.p, 7, JG.X); if (JG.G) a('agouti', JG.G.p, 7, JG.G); if (JG.W && JG.W.st !== 'dort') a('tapir', JG.W.M.p, 8, JG.W.M); a('dendrobate', JG.D[0].p, 5, JG.D[0]); if (JG.K[0]) a('colibri', JG.K[0].p, 5, JG.K[0]); }
 const RG = []; /* les régions qui se branchent toutes seules : reset, sim, frame, touch, look, poi, vies, obs, spread */
+/**
+ * Une part du monde qui vit sa vie : elle recommence avec chaque planète, avance dans le temps,
+ * se dessine et se raconte. On hérite, on redéfinit ce dont on a besoin, on branche.
+ * Seules les méthodes redéfinies sont appelées : ne rien faire ne coûte rien.
+ */
+class Systeme {
+  constructor(nom) { this.nom = nom; }
+
+  recommencer() {}
+  vivre(dt) {}
+  dessiner(dtReel, maintenant) {}
+  /** Ajoute ce que l'on peut toucher : { k, p, o, t }. */
+  raconter(liste) {}
+  /** Ajoute les lieux où la promenade peut mener : { k, p, d, w }. */
+  signaler(liste) {}
+  /** Un doigt s'est posé là. */
+  toucher(lieu) {}
+
+  static CROCHETS = { look: 'raconter', poi: 'signaler', touch: 'toucher' };
+
+  brancher() {
+    const crochets = { k: this.nom, reset: () => this.recommencer(), sim: dt => this.vivre(dt), frame: (dt, t) => this.dessiner(dt, t) };
+    for (const [ancien, methode] of Object.entries(Systeme.CROCHETS)) if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = x => this[methode](x);
+    RG.push(crochets);
+    return this;
+  }
+}
+/** Ce qu'un être est en train de faire, et depuis combien de temps. */
+class Etat {
+  constructor(nom) { this.passer(nom); }
+  passer(nom) { this.nom = nom; this.duree = 0; }
+  vieillir(dt) { this.duree += dt; }
+  est(...noms) { return noms.includes(this.nom); }
+}
+/** L'heure et la saison, dites avec les mots du monde plutôt qu'avec des calculs d'angle. */
+class Horloge {
+  static DUREE_JOUR = 90;
+  static DUREE_SAISON = 72;
+  static SAISONS = ['printemps', 'été', 'automne', 'hiver'];
+
+  static get saison() { return Horloge.SAISONS[ECO.si]; }
+  static get annee() { return ECO.year; }
+
+  /** Hauteur du soleil au-dessus d'un lieu : 1 au zénith, 0 à l'horizon, négative la nuit. */
+  static soleil(lieu) { return lieu.dot(sunDir); }
+  static estMatin(lieu) { return jrMonte({ p: lieu }) > 0; }
+  /** Le soleil monte, et sa hauteur est entre ces deux bornes. */
+  static matinEntre(lieu, basse, haute) { const h = Horloge.soleil(lieu); return h > basse && h < haute && Horloge.estMatin(lieu); }
+}
+/** Ce que voit la personne qui contemple : où elle regarde, et de quelle distance. */
+class Regard {
+  static get centre() { return CZ.vc; }
+  static get distance() { return camS.d; }
+  /** Le lieu est-il sous les yeux ? `marge` est le cosinus de l'écart accepté. */
+  static voit(lieu, marge = .95) { return lieu.dot(CZ.vc) > marge; }
+  static estPres(lieu) { return Regard.distance <= 20 && Regard.voit(lieu); }
+}
+/**
+ * Un oiseau qui a sa scène : un petit coin choisi une fois pour toutes, où il vient à son heure.
+ * Le paradisier et l'oiseau-lyre en sont.
+ */
+class OiseauDeScene extends Systeme {
+  static ECHELLE = 1.5;
+
+  /** @param modeles les maillages, par nom ; chacun est dessiné au plus quelques fois par image */
+  constructor(nom, { modeles, repos, essais }) {
+    super(nom);
+    Object.assign(this, { modeles, repos, essais });
+    this.recommencer();
+  }
+
+  recommencer() { this.scene = null; this.recherches = 0; this.etat = new Etat(this.repos); this.ouverture = 0; }
+
+  /* À dire par chaque oiseau */
+  get paysPret() { return false; }
+  chercherScene() { return null; }
+  estSonHeure() { return false; }
+  jouer(dt) {}
+  poser(dtReel, maintenant) {}
+
+  vivre(dt) {
+    if (MT.play || !isCozy() || !this.paysPret) return;
+    if (!this.scene) return this.sInstaller();
+    this.etat.vieillir(dt);
+    this.jouer(dt);
+  }
+
+  sInstaller() {
+    if (this.recherches++ > this.essais) return;
+    const lieu = this.chercherScene();
+    if (lieu) this.scene = { lieu, cap: randTangent(lieu) };
+  }
+
+  dessiner(dtReel, maintenant) {
+    const M = Object.values(this.modeles);
+    for (const m of M) m.count = 0;
+    if (!this.scene || MT.play || !Regard.estPres(this.scene.lieu)) return;
+    this.poser(dtReel, maintenant);
+    for (const m of M) if (m.count) m.instanceMatrix.needsUpdate = true;
+  }
+
+  /** La parure s'ouvre et se ferme doucement, jamais d'un coup. */
+  ouvrirVers(cible, vitesse, dtReel) { this.ouverture += (cible - this.ouverture) * Math.min(1, dtReel * vitesse); }
+
+  signaler(liste) { if (this.scene) liste.push({ k: 'bete', p: this.scene.lieu, d: 12.6, w: this.interet }); }
+}
 /* ================= v93 : la mangrove =================
    Une vasière en pente, et la marée qui la couvre et la découvre. Tout le monde vit à son heure : crabes violonistes et ibis à marée basse, lamantins, poissons-archers et petits requins à marée haute, périophthalmes toujours au bord. */
 const MGN = MOBILE ? { cr: 8, pe: 4, ib: 4, lu: 26 } : { cr: 14, pe: 6, ib: 6, lu: 46 }, MGR = .135, MGV = () => ({ on: 0, st: {}, c: null, e: null, f: null, T: 0, E: [], C: [], P: [], I: null, L: null, A: null, S: [], R: null, G: [], Y: [], F: null, gt: 14, vt: 0, du: null, dt: 20 }), MG = MGV();
@@ -13659,7 +13765,7 @@ function fuImage(ms, js) { fuCalc(js); if (!FU.on) return; if (document.hidden) 
   if (FU.t >= FUS) { const L = FU.L, m = L.map(x => x[0]).sort((a, b) => a - b), j = L.map(x => x[1]), I = renderer.info.render; FU.R.push({ v: P[0], ips: Math.round(1000 * m.length / m.reduce((a, b) => a + b, 0)), pire: Math.round(m[Math.floor(m.length * .95)]), calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1), app: I.calls, tri: Math.round(I.triangles / 1000), pr: PERF.pr }); fuSuit(); } }
 function fuPuce() { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 60); } catch (e) { return '?'; } }
 function fuAvis(R) { const n = R.slice(0, 3), bas = Math.min(...n.map(r => r.ips)), calc = Math.max(...n.map(r => r.calc)), gain = Math.max(R[3].ips - R[0].ips, R[4].ips - R[2].ips); if (bas >= 50) return 'Tout est fluide. Rien à changer.'; if (gain >= 6) return 'C’est la finesse de l’image qui pèse. Le réglage « Image : économe » aidera déjà.'; if (calc > 12) return 'C’est la vie des bêtes qui pèse : trop de calcul par image.'; return bas >= 28 ? 'C’est régulier, sans être parfait.' : 'Le téléphone peine un peu, sans coupable évident.'; }
-function fuTexte() { return ['Lordsheep v289', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), phnLigne(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
+function fuTexte() { return ['Lordsheep v291', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), phnLigne(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
 function fuFin() { const R = FU.R; fuRange(); $('fuA').textContent = fuAvis(R); $('fuL').innerHTML = R.map(r => `<tr><td>${r.v}</td><td>${r.ips}</td><td>${r.calc}</td></tr>`).join(''); $('fuC').textContent = 'Copier le relevé'; $('fuX').hidden = true; $('fuR').hidden = false; $('fuC').focus(); }
 function fuCopie() { const t = fuTexte(), ok = () => { $('fuC').textContent = 'Copié'; }, non = () => { const x = $('fuX'); x.hidden = false; x.value = t; x.focus(); x.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; try { navigator.clipboard.writeText(t).then(ok, non); } catch (e) { non(); } }
 { const b = document.createElement('div'); b.id = 'fuB'; b.hidden = true; b.innerHTML = '<div><b id="fuT"></b><span id="fuS"></span></div><i><u id="fuJ"></u></i><p>Mesure en cours, ne touchez à rien.</p><button id="fuN">Arrêter</button>'; document.body.appendChild(b);
@@ -17188,13 +17294,123 @@ function dfFrame(rdt, now) { dfM.count = 0; if (DFL.k < .02 || !DFL.L || MT.play
 RG.push({ k: 'DFL', reset() { DFL.L = null; DFL.k = 0; DFL.fin = -1; DFL.an = -1; }, sim: dfSim, frame: dfFrame, poi(L) { if (DFL.k > .4 && BIO.des) L.push({ k: 'desert', p: BIO.des.p, d: 13.6, w: 9 }); } });
 /* ================= v274 : le paradisier =================
    À l'aube, il balaie sa scène, feuille après feuille. Elle arrive, se pose sur une branche. Alors il ouvre sa cape : il n'y a plus d'oiseau, seulement un ovale noir avec un sourire bleu, qui saute autour d'elle. */
-const PRD = { S: null, i: 0, st: {} }, pdM = { o: z3IM(merge([[sph(.04, 10, 7), '#17161d', M9(0, .055, 0, .9, .95, 1.3)], [sph(.026, 8, 6), '#1e1c26', M9(0, .1, .042)], [cone(.006, .026, 5), '#0c0c10', M9(0, .1, .074, 1, 1, 1, Math.PI / 2)], [sph(.018, 7, 5), '#28d0c8', M9(0, .078, .046, 1.3, .6, .5)], [sph(.004, 4, 3), '#f6e27a', M9(.02, .108, .056)], [sph(.004, 4, 3), '#f6e27a', M9(-.02, .108, .056)], [box(.02, .006, .05), '#17161d', M9(0, .05, -.065)], [cyl(.003, .003, .03, 4), '#50484a', M9(.013, .012, 0)], [cyl(.003, .003, .03, 4), '#50484a', M9(-.013, .012, 0)]]), 1, .003), f: z3IM(merge([[sph(.034, 9, 7), '#8a5f3e', M9(0, .05, 0, .9, .95, 1.25)], [sph(.03, 8, 6), '#d9c2a0', M9(0, .043, .008, .85, .8, 1.1)], [sph(.022, 8, 6), '#6a4a34', M9(0, .09, .034)], [cone(.005, .022, 5), '#2a2018', M9(0, .089, .06, 1, 1, 1, Math.PI / 2)], [sph(.004, 4, 3), '#fff', M9(.016, .096, .046)], [sph(.004, 4, 3), '#fff', M9(-.016, .096, .046)], [box(.018, .005, .045), '#6a4a34', M9(0, .045, -.055)]]), 1, .003), c: z3IM(merge([[sph(.1, 22, 12), '#0d0c12', M9(0, .1, .02, 1.25, .95, .16)], ...Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4; return [sph(.014, 7, 5), i % 2 ? '#3ce6ea' : '#1fb4e8', M9(.074 * u, .062 + .036 * u * u, .036, 1, .75, .4)]; }), [sph(.013, 8, 6), '#6ff4f0', M9(.03, .142, .036, 1, 1, .4)], [sph(.013, 8, 6), '#6ff4f0', M9(-.03, .142, .036, 1, 1, .4)]]), 1, .004), s: z3IM(merge([[cyl(.13, .14, .012, 16), '#9a7850', M9(0, .004, 0)], mgSeg(ntV(-.15, .0, -.12), ntV(.13, .1, -.15), .013, .009, '#6a5038'), mgSeg(ntV(.02, .06, -.138), ntV(.05, .16, -.15), .006, .003, '#6a5038')]), 1, .004), l: z3IM(merge([[sph(.018, 6, 3), '#b98a4a', M9(0, .004, 0, 1.2, .14, .7)]]), 9, 0) };
-function pdSim(dt) { if (MT.play || !isCozy() || !JG.on || !JG.c) return; if (!PRD.S) { if (PRD.i++ > 60) return; const p = randAround(JG.c, .1, q => plSol(q) && plNu(q, .02) && angB(q, JG.c) > .035, 30); if (p) PRD.S = { p, h: randTangent(p), st: 'rien', t: 0, k: 0, a: 0, L: Array.from({ length: 9 }, (_, i) => ({ a: i * 2.4, r: .3 + .7 * ((i * 5) % 9) / 9, v: 1 })) }; return; } const S = PRD.S, e = S.p.dot(sunDir), aube = e > -.08 && e < .55 && jrMonte({ p: S.p }) > 0 && !z3Rain(S.p); S.t += dt; const W = s => { S.st = s; S.t = 0; }; if (S.st === 'rien') { if (aube) { W('balaie'); S.L.forEach(l => l.v = 1); S.i = 0; } } else if (!aube && S.st !== 'part') W('part'); else if (S.st === 'balaie') { const l = S.L[S.i]; if (!l) W('appelle'); else if (S.t > 1.7) { l.v = 0; S.i++; S.t = 0; } } else if (S.st === 'appelle') { if (S.t > 4) { W('danse'); czSfx('flap', S.p); } } else if (S.st === 'danse') { if (S.t > 3) plDit('paradisier', S.p, 220); if (S.t > 22) W('salue'); } else if (S.st === 'salue') { if (S.t > 5) W('appelle'); } else if (S.st === 'part' && S.t > 3) W('rien'); S.a += (S.st === 'danse' ? 1 : 0) * dt * .55; }
-function pdFrame(rdt, now) { for (const k in pdM) pdM[k].count = 0; const S = PRD.S; if (!S || MT.play || camS.d > 20 || S.p.dot(CZ.vc) < .95) return; const X = 1.5, g = czGr(S.p), loc = (x, z, out) => { _pl3.crossVectors(S.p, S.h).normalize(); return out.copy(S.p).addScaledVector(_pl3, x * X / R).addScaledVector(S.h, z * X / R).normalize(); }; czBasis(S.p, S.h, g, X); svPose(pdM.s, _zM); if (S.st !== 'rien') for (const l of S.L) if (l.v) { loc(Math.cos(l.a) * l.r * .11, Math.sin(l.a) * l.r * .11, _pl1); czBasis(_pl1, S.h, g + .016, X); svPose(pdM.l, _zM); } if (S.st === 'rien') return;
-  const fe = S.st === 'danse' || S.st === 'salue'; if (fe || S.st === 'part' && S.t < 1.5) { const v = S.st === 'part' ? S.t / 1.5 : S.st === 'danse' ? Math.max(0, 1 - S.t / 1.4) : 0; loc(.03 + v * .5, -.148, _pl1); czBasis(_pl1, S.h, g + (.075 + .5 * v) * X, X, 0, .1 * Math.sin(now * 1.2)); svPose(pdM.f, _zM); }
-  S.k += ((S.st === 'danse' && S.t > 1.6 ? 1 : 0) - S.k) * Math.min(1, rdt * 3.4); let x = 0, z = .02, y = 0, hx = 0, hz = -1, pi = 0; if (S.st === 'balaie') { const l = S.L[S.i]; if (l) { const u = smS(0, 1, Math.min(1, S.t / 1)); const q = S.L[S.i - 1], ax = q ? Math.cos(q.a) * q.r * .1 : 0, az = q ? Math.sin(q.a) * q.r * .1 : 0, bx = Math.cos(l.a) * l.r * .1, bz = Math.sin(l.a) * l.r * .1; x = lerp(ax, bx, u); z = lerp(az, bz, u); hx = bx - ax; hz = bz - az; y = .02 * Math.abs(Math.sin(u * 9.4)); pi = S.t > 1 ? .7 * Math.sin((S.t - 1) / .7 * Math.PI) : 0; } } else if (S.st === 'danse') { const a = Math.sin(S.a * 2.1) * 1.15; x = .075 * Math.sin(a); z = -.02 + .05 * Math.cos(a); hx = .03 - x; hz = -.148 - z; y = .028 * Math.abs(Math.sin(now * 6.5)) * S.k; } else if (S.st === 'appelle') { pi = -.35 * Math.abs(Math.sin(S.t * 2.4)); } else if (S.st === 'part') { y = S.t * .35; x = S.t * .12; } loc(x, z, _pl1); _pl3.crossVectors(S.p, S.h).normalize(); _pl2.set(0, 0, 0).addScaledVector(_pl3, hx).addScaledVector(S.h, hz); if (_pl2.lengthSq() < 1e-6) _pl2.copy(S.h); _pl2.addScaledVector(_pl1, -_pl2.dot(_pl1)).normalize(); czBasis(_pl1, _pl2, g + (.012 + y) * X, X, pi, .08 * S.k * Math.sin(now * 6.5)); const M = _fdA.copy(_zM); if (S.k < .92) svPose(pdM.o, M); if (S.k > .06) { _fdB.copy(M).scale(_pl2.set(.35 + .65 * S.k, .5 + .5 * S.k, 1)); svPose(pdM.c, _fdB); }
-  for (const k in pdM) if (pdM[k].count) pdM[k].instanceMatrix.needsUpdate = true; }
-RG.push({ k: 'PRD', reset() { PRD.S = null; PRD.i = 0; }, sim: pdSim, frame: pdFrame, look(L) { const S = PRD.S; if (S && S.p.dot(CZ.vc) > .97) L.push({ k: S.st === 'rien' ? 'lieu' : 'paradisier', p: S.p, o: S, t: { rien: 'Un petit rond de terre, très propre. Revenez à l’aube', balaie: 'Le paradisier balaie sa scène', appelle: 'Le paradisier appelle', danse: 'Le paradisier danse. On ne voit plus qu’un sourire', salue: 'Elle réfléchit', part: 'Le spectacle est fini' }[S.st] }); }, poi(L) { const S = PRD.S; if (S) L.push({ k: 'bete', p: S.p, d: 12.6, w: S.st === 'danse' ? 8 : S.st === 'rien' ? .6 : 4 }); } });
+const MODELES_PARADISIER = {
+  male: z3IM(merge([[sph(.04, 10, 7), '#17161d', M9(0, .055, 0, .9, .95, 1.3)], [sph(.026, 8, 6), '#1e1c26', M9(0, .1, .042)], [cone(.006, .026, 5), '#0c0c10', M9(0, .1, .074, 1, 1, 1, Math.PI / 2)], [sph(.018, 7, 5), '#28d0c8', M9(0, .078, .046, 1.3, .6, .5)], [sph(.004, 4, 3), '#f6e27a', M9(.02, .108, .056)], [sph(.004, 4, 3), '#f6e27a', M9(-.02, .108, .056)], [box(.02, .006, .05), '#17161d', M9(0, .05, -.065)], [cyl(.003, .003, .03, 4), '#50484a', M9(.013, .012, 0)], [cyl(.003, .003, .03, 4), '#50484a', M9(-.013, .012, 0)]]), 1, .003),
+  femelle: z3IM(merge([[sph(.034, 9, 7), '#8a5f3e', M9(0, .05, 0, .9, .95, 1.25)], [sph(.03, 8, 6), '#d9c2a0', M9(0, .043, .008, .85, .8, 1.1)], [sph(.022, 8, 6), '#6a4a34', M9(0, .09, .034)], [cone(.005, .022, 5), '#2a2018', M9(0, .089, .06, 1, 1, 1, Math.PI / 2)], [sph(.004, 4, 3), '#fff', M9(.016, .096, .046)], [sph(.004, 4, 3), '#fff', M9(-.016, .096, .046)], [box(.018, .005, .045), '#6a4a34', M9(0, .045, -.055)]]), 1, .003),
+  cape: z3IM(merge([[sph(.1, 22, 12), '#0d0c12', M9(0, .1, .02, 1.25, .95, .16)], ...Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4; return [sph(.014, 7, 5), i % 2 ? '#3ce6ea' : '#1fb4e8', M9(.074 * u, .062 + .036 * u * u, .036, 1, .75, .4)]; }), [sph(.013, 8, 6), '#6ff4f0', M9(.03, .142, .036, 1, 1, .4)], [sph(.013, 8, 6), '#6ff4f0', M9(-.03, .142, .036, 1, 1, .4)]]), 1, .004),
+  scene: z3IM(merge([[cyl(.13, .14, .012, 16), '#9a7850', M9(0, .004, 0)], mgSeg(ntV(-.15, .0, -.12), ntV(.13, .1, -.15), .013, .009, '#6a5038'), mgSeg(ntV(.02, .06, -.138), ntV(.05, .16, -.15), .006, .003, '#6a5038')]), 1, .004),
+  feuille: z3IM(merge([[sph(.018, 6, 3), '#b98a4a', M9(0, .004, 0, 1.2, .14, .7)]]), 9, 0) };
+
+class Paradisier extends OiseauDeScene {
+  static FEUILLES = 9;
+  static BALAYER_UNE_FEUILLE = 1.7;
+  static APPELER = 4;
+  static DANSER = 22;
+  static SALUER = 5;
+  static PARTIR = 3;
+  /** Où elle se pose pour le regarder, dans le repère de la scène. */
+  static BRANCHE = { x: .03, z: -.148, y: .075 };
+
+  constructor() { super('PRD', { modeles: MODELES_PARADISIER, repos: 'rien', essais: 60 }); }
+
+  recommencer() { super.recommencer(); this.pas = 0; this.balayees = 0; this.feuilles = Array.from({ length: Paradisier.FEUILLES }, (_, i) => ({ angle: i * 2.4, rayon: .3 + .7 * ((i * 5) % 9) / 9, la: true })); }
+
+  get paysPret() { return JG.on && JG.c; }
+  get interet() { return this.etat.est('danse') ? 8 : this.etat.est('rien') ? .6 : 4; }
+
+  chercherScene() { return randAround(JG.c, .1, q => plSol(q) && plNu(q, .02) && angB(q, JG.c) > .035, 30); }
+  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, -.08, .55) && !z3Rain(lieu); }
+
+  jouer(dt) {
+    const { etat } = this, { lieu } = this.scene;
+    if (etat.est('part')) { if (etat.duree > Paradisier.PARTIR) etat.passer('rien'); }
+    else if (!this.estSonHeure()) { if (!etat.est('rien')) etat.passer('part'); }
+    else if (etat.est('rien')) { this.balayees = 0; for (const f of this.feuilles) f.la = true; etat.passer('balaie'); }
+    else if (etat.est('balaie')) this.balayer();
+    else if (etat.est('appelle')) { if (etat.duree > Paradisier.APPELER) { etat.passer('danse'); czSfx('flap', lieu); } }
+    else if (etat.est('danse')) { if (etat.duree > 3) plDit('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
+    else if (etat.duree > Paradisier.SALUER) etat.passer('appelle');
+    if (etat.est('danse')) this.pas += dt * .55;
+  }
+
+  balayer() {
+    const feuille = this.feuilles[this.balayees];
+    if (!feuille) this.etat.passer('appelle');
+    else if (this.etat.duree > Paradisier.BALAYER_UNE_FEUILLE) { feuille.la = false; this.balayees++; this.etat.duree = 0; }
+  }
+
+  /** Un point de la scène : x vers le côté, z vers l'avant. */
+  point(x, z, sortie) {
+    const { lieu, cap } = this.scene, X = OiseauDeScene.ECHELLE;
+    _pl3.crossVectors(lieu, cap).normalize();
+    return sortie.copy(lieu).addScaledVector(_pl3, x * X / R).addScaledVector(cap, z * X / R).normalize();
+  }
+
+  poser(dtReel, maintenant) {
+    const { scene, etat, modeles } = this, X = OiseauDeScene.ECHELLE, sol = czGr(scene.lieu);
+    czBasis(scene.lieu, scene.cap, sol, X); svPose(modeles.scene, _zM);
+    if (etat.est('rien')) return;
+    this.poserFeuilles(sol);
+    this.poserFemelle(sol, maintenant);
+    this.ouvrirVers(etat.est('danse') && etat.duree > 1.6 ? 1 : 0, 3.4, dtReel);
+    this.poserMale(sol, maintenant);
+  }
+
+  poserFeuilles(sol) {
+    for (const f of this.feuilles) if (f.la) {
+      this.point(Math.cos(f.angle) * f.rayon * .11, Math.sin(f.angle) * f.rayon * .11, _pl1);
+      czBasis(_pl1, this.scene.cap, sol + .016, OiseauDeScene.ECHELLE); svPose(this.modeles.feuille, _zM);
+    }
+  }
+
+  poserFemelle(sol, maintenant) {
+    const { etat } = this, B = Paradisier.BRANCHE, sEnVa = etat.est('part') && etat.duree < 1.5;
+    if (!etat.est('danse', 'salue') && !sEnVa) return;
+    const vol = sEnVa ? etat.duree / 1.5 : etat.est('danse') ? Math.max(0, 1 - etat.duree / 1.4) : 0;
+    this.point(B.x + vol * .5, B.z, _pl1);
+    czBasis(_pl1, this.scene.cap, sol + (B.y + .5 * vol) * OiseauDeScene.ECHELLE, OiseauDeScene.ECHELLE, 0, .1 * Math.sin(maintenant * 1.2)); svPose(this.modeles.femelle, _zM);
+  }
+
+  /** Où il est sur sa scène, vers où il se tourne, et comment il se penche. */
+  allure(maintenant) {
+    const { etat } = this;
+    if (etat.est('balaie')) return this.allureBalayeur();
+    if (etat.est('danse')) {
+      const a = Math.sin(this.pas * 2.1) * 1.15, x = .075 * Math.sin(a), z = -.02 + .05 * Math.cos(a), B = Paradisier.BRANCHE;
+      return { x, z, capX: B.x - x, capZ: B.z - z, haut: .028 * Math.abs(Math.sin(maintenant * 6.5)) * this.ouverture, penche: 0 };
+    }
+    const debout = { x: 0, z: .02, capX: 0, capZ: -1, haut: 0, penche: 0 };
+    if (etat.est('appelle')) debout.penche = -.35 * Math.abs(Math.sin(etat.duree * 2.4));
+    if (etat.est('part')) { debout.haut = etat.duree * .35; debout.x = etat.duree * .12; }
+    return debout;
+  }
+
+  allureBalayeur() {
+    const t = this.etat.duree, f = this.feuilles[this.balayees], avant = this.feuilles[this.balayees - 1], u = smS(0, 1, Math.min(1, t));
+    if (!f) return { x: 0, z: .02, capX: 0, capZ: -1, haut: 0, penche: 0 };
+    const ax = avant ? Math.cos(avant.angle) * avant.rayon * .1 : 0, az = avant ? Math.sin(avant.angle) * avant.rayon * .1 : 0, bx = Math.cos(f.angle) * f.rayon * .1, bz = Math.sin(f.angle) * f.rayon * .1;
+    return { x: lerp(ax, bx, u), z: lerp(az, bz, u), capX: bx - ax, capZ: bz - az, haut: .02 * Math.abs(Math.sin(u * 9.4)), penche: t > 1 ? .7 * Math.sin((t - 1) / .7 * Math.PI) : 0 };
+  }
+
+  poserMale(sol, maintenant) {
+    const { scene, modeles, ouverture } = this, A = this.allure(maintenant), X = OiseauDeScene.ECHELLE, lieu = this.point(A.x, A.z, _pl1);
+    _pl3.crossVectors(scene.lieu, scene.cap).normalize();
+    const cap = _pl2.set(0, 0, 0).addScaledVector(_pl3, A.capX).addScaledVector(scene.cap, A.capZ);
+    if (cap.lengthSq() < 1e-6) cap.copy(scene.cap);
+    cap.addScaledVector(lieu, -cap.dot(lieu)).normalize();
+    czBasis(lieu, cap, sol + (.012 + A.haut) * X, X, A.penche, .08 * ouverture * Math.sin(maintenant * 6.5));
+    const corps = _fdA.copy(_zM);
+    if (ouverture < .92) svPose(modeles.male, corps);
+    if (ouverture > .06) svPose(modeles.cape, _fdB.copy(corps).scale(_pl2.set(.35 + .65 * ouverture, .5 + .5 * ouverture, 1)));
+  }
+
+  raconter(liste) {
+    if (!this.scene || !Regard.voit(this.scene.lieu, .97)) return;
+    const t = { rien: 'Un petit rond de terre, très propre. Revenez à l’aube', balaie: 'Le paradisier balaie sa scène', appelle: 'Le paradisier appelle', danse: 'Le paradisier danse. On ne voit plus qu’un sourire', salue: 'Elle réfléchit', part: 'Le spectacle est fini' }[this.etat.nom];
+    liste.push({ k: this.etat.est('rien') ? 'lieu' : 'paradisier', p: this.scene.lieu, o: this.scene, t });
+  }
+}
+const PRD = new Paradisier().brancher();
 /* ================= v275 : une pluie plus légère =================
    Même pluie à l'œil, moins de travail : seuls les nuages qu'on peut voir font tomber leur pluie, et quand l'appareil peine, deux suffisent.
    Et plus personne ne se pose dans le cratère. */
@@ -17206,19 +17422,88 @@ function phnEntier() { let b = 99; for (let k = 0; k < 4; k++) { const t = perfo
 function phnMuet() { PHN.pl = storms.some(s => s.raining && s.p.dot(CZ.vc) > .8) || z3Rain(CZ.vc) ? 1 : 0; PHN.c2 = 0; if (!AU || AU.ctx.state !== 'running') return; const c = AU.ctx; c.suspend().then(() => setTimeout(() => { PHN.c2 = phnTest(); if (!document.hidden) c.resume(); }, 1200), () => {}); }
 /* ================= v276 : l'oiseau-lyre =================
    Au matin, dans le bush, il gratte son petit tertre, puis il rabat sa queue par-dessus sa tête comme un voile d'argent. Il n'a pas de chanson à lui : il redit celles des autres, l'une après l'autre. */
-const LYR = { S: null, i: 0, t: 0 }, lyPl = (s, y0, z) => Array.from({ length: 7 }, (_, i) => { const u = i / 6, x = s * (.02 + .055 * Math.sin(u * 2.7) + .012 * u), x2 = s * (.02 + .055 * Math.sin((i + 1) / 6 * 2.7) + .012 * (i + 1) / 6); return i < 6 ? mgSeg(ntV(x, y0 + u * .12, z + u * .1), ntV(x2, y0 + (i + 1) / 6 * .12, z + (i + 1) / 6 * .1), .0062, .0056, i % 2 ? '#c98a52' : '#e2b27a') : [sph(.0095, 7, 5), '#3a2a26', M9(x, y0 + .12, z + .1)]; }).filter(Boolean);
-const lyM = { o: z3IM(merge([[sph(.04, 10, 7), '#7a5a44', M9(0, .066, 0, .85, .92, 1.3)], [sph(.03, 8, 6), '#9a8474', M9(0, .056, .014, .85, .8, 1.1)], [cyl(.012, .018, .045, 7), '#80604a', M9(0, .1, .044, 1, 1, 1, .5)], [sph(.021, 8, 6), '#6c4e3c', M9(0, .124, .06)], [cone(.005, .026, 5), '#2a2220', M9(0, .122, .088, 1, 1, 1, Math.PI / 2)], [sph(.0042, 5, 4), '#17151a', M9(.017, .129, .067)], [sph(.0042, 5, 4), '#17151a', M9(-.017, .129, .067)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(.016, .017, 0)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(-.016, .017, 0)]]), 1, .003),
-  q: z3IM(merge([[box(.034, .008, .15), '#6a4c3a', M9(0, .07, -.11, 1, 1, 1, .1)], [box(.05, .005, .1), '#8a6a54', M9(0, .062, -.14, 1, 1, 1, .1)]]), 1, .003),
-  l: z3IM(merge([...lyPl(1, .075, -.045), ...lyPl(-1, .075, -.045), ...Array.from({ length: 11 }, (_, i) => { const a = (i - 5) * .15; return mgSeg(ntV(Math.sin(a) * .02, .075, -.045), ntV(Math.sin(a) * .13, .075 + .125 * Math.cos(a), -.045 + .12 * Math.cos(a)), .0032, .0016, i % 2 ? '#f4f1ec' : '#dcd8d6'); })]), 1, .0022),
-  s: z3IM(merge([[sph(.13, 12, 5), '#8a5638', M9(0, .002, 0, 1, .16, 1)], [sph(.02, 6, 4), '#6f4229', M9(.08, .014, .05, 1.2, .5, 1)], [sph(.016, 6, 4), '#6f4229', M9(-.07, .013, -.06, 1.3, .5, 1)]]), 1, .003) };
-const lyDe = { merle: 'le merle', coucou: 'le coucou', woodpecker: 'le pic', kookaburra: 'le kookaburra', perroquet: 'le perroquet', perdrix: 'la perdrix', geai: 'le geai', crecerelle: 'le faucon', owl: 'la chouette', frog: 'la grenouille', duck: 'le canard', macaque: 'un singe, venu d’on ne sait où', sheep: 'un mouton, presque parfait' };
-function lySim(dt) { if (MT.play || !isCozy() || !OZ.on || !OZ.c) return; if (!LYR.S) { if (LYR.i++ > 40) return; const p = randAround(OZ.c, .15, q => ozOk(q) && plNu(q, .017) && angB(q, OZ.c) > .03 && !(OZ.R && angB(OZ.R.p, q) < .07), 60); if (p) LYR.S = { p, h: randTangent(p), st: 'dort', t: 0, k: 0, n: 0, v: '', a: 0 }; return; } const S = LYR.S, e = S.p.dot(sunDir), W = s => { S.st = s; S.t = 0; }; S.t += dt; const ma = e > .04 && e < .8 && jrMonte({ p: S.p }) > 0 && !z3Rain(S.p) && !(WX.ev && WX.ev.k === 'sable');
-  if (S.st === 'dort') { if (ma) W('gratte'); } else if (!ma) W('dort'); else if (S.st === 'gratte') { if (S.t > 7) { W('chante'); S.n = 0; S.c = 1.6; } } else if (S.st === 'chante') { if ((S.c -= dt) <= 0) { S.c = rnd(2.3, 3.6); const L = Object.keys(lyDe).filter(k => VX[k] && k !== S.v); S.v = S.n === 0 && lyDe[MU.dit] && VX[MU.dit] ? MU.dit : pick(L); S.n++; S.b = 1; if (S.p.dot(CZ.vc) > .96) vxDit(S.v, S.p, '', .75); if (S.n === 3) plDit('oiseaulyre', S.p, 240); } if (S.t > 34) W('gratte'); } }
-function lyFrame(rdt, now) { for (const k in lyM) lyM[k].count = 0; const S = LYR.S; if (!S || MT.play || camS.d > 20 || S.p.dot(CZ.vc) < .95) return; const X = 1.5, g = czGr(S.p); czBasis(S.p, S.h, g, X); svPose(lyM.s, _zM); S.k += ((S.st === 'chante' ? 1 : 0) - S.k) * Math.min(1, rdt * 1.6); S.b = Math.max(0, (S.b || 0) - rdt * 1.5); const ch = S.st === 'chante', gr = S.st === 'gratte'; S.a += rdt * (ch ? .35 * Math.sin(now * .5) : gr ? .9 : 0); _pl1.copy(S.h).applyAxisAngle(S.p, S.a);
-  if (S.st === 'dort') { czBasis(S.p, _pl1, g - .012, X, .1); } else czBasis(S.p, _pl1, g + (.018 + (ch ? .006 * Math.abs(Math.sin(now * 5)) * S.b : 0)) * X, X, gr ? .22 * Math.max(0, Math.sin(now * 7)) : -.14 * S.b, 0, gr ? .12 * Math.sin(now * 7) : 0); const M = _fdA.copy(_zM); svPose(lyM.o, M); if (S.k < .5) svPose(lyM.q, M); if (S.k > .03) { const u = S.k, f = u * u * (3 - 2 * u), fr = 1 + .035 * Math.sin(now * 21) * S.b; svPose(lyM.l, _fdB.copy(M).multiply(_lyA.makeTranslation(0, .075, -.045)).multiply(_lyB.makeRotationX(-1.25 * (1 - f))).scale(_pl2.set((.3 + .7 * f) * fr, .7 + .3 * f, .7 + .3 * f)).multiply(_lyA.makeTranslation(0, -.075, .045))); }
-  for (const k in lyM) if (lyM[k].count) lyM[k].instanceMatrix.needsUpdate = true; }
+const plumeDeLyre = (s, y0, z) => Array.from({ length: 7 }, (_, i) => { const u = i / 6, x = s * (.02 + .055 * Math.sin(u * 2.7) + .012 * u), x2 = s * (.02 + .055 * Math.sin((i + 1) / 6 * 2.7) + .012 * (i + 1) / 6); return i < 6 ? mgSeg(ntV(x, y0 + u * .12, z + u * .1), ntV(x2, y0 + (i + 1) / 6 * .12, z + (i + 1) / 6 * .1), .0062, .0056, i % 2 ? '#c98a52' : '#e2b27a') : [sph(.0095, 7, 5), '#3a2a26', M9(x, y0 + .12, z + .1)]; }).filter(Boolean);
+const MODELES_OISEAU_LYRE = {
+  corps: z3IM(merge([[sph(.04, 10, 7), '#7a5a44', M9(0, .066, 0, .85, .92, 1.3)], [sph(.03, 8, 6), '#9a8474', M9(0, .056, .014, .85, .8, 1.1)], [cyl(.012, .018, .045, 7), '#80604a', M9(0, .1, .044, 1, 1, 1, .5)], [sph(.021, 8, 6), '#6c4e3c', M9(0, .124, .06)], [cone(.005, .026, 5), '#2a2220', M9(0, .122, .088, 1, 1, 1, Math.PI / 2)], [sph(.0042, 5, 4), '#17151a', M9(.017, .129, .067)], [sph(.0042, 5, 4), '#17151a', M9(-.017, .129, .067)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(.016, .017, 0)], [cyl(.0038, .0038, .042, 4), '#4c4440', M9(-.016, .017, 0)]]), 1, .003),
+  queue: z3IM(merge([[box(.034, .008, .15), '#6a4c3a', M9(0, .07, -.11, 1, 1, 1, .1)], [box(.05, .005, .1), '#8a6a54', M9(0, .062, -.14, 1, 1, 1, .1)]]), 1, .003),
+  voile: z3IM(merge([...plumeDeLyre(1, .075, -.045), ...plumeDeLyre(-1, .075, -.045), ...Array.from({ length: 11 }, (_, i) => { const a = (i - 5) * .15; return mgSeg(ntV(Math.sin(a) * .02, .075, -.045), ntV(Math.sin(a) * .13, .075 + .125 * Math.cos(a), -.045 + .12 * Math.cos(a)), .0032, .0016, i % 2 ? '#f4f1ec' : '#dcd8d6'); })]), 1, .0022),
+  tertre: z3IM(merge([[sph(.13, 12, 5), '#8a5638', M9(0, .002, 0, 1, .16, 1)], [sph(.02, 6, 4), '#6f4229', M9(.08, .014, .05, 1.2, .5, 1)], [sph(.016, 6, 4), '#6f4229', M9(-.07, .013, -.06, 1.3, .5, 1)]]), 1, .003) };
+/** Les voix qu'il sait redire, et comment on le raconte. */
+const VOIX_IMITEES = { merle: 'le merle', coucou: 'le coucou', woodpecker: 'le pic', kookaburra: 'le kookaburra', perroquet: 'le perroquet', perdrix: 'la perdrix', geai: 'le geai', crecerelle: 'le faucon', owl: 'la chouette', frog: 'la grenouille', duck: 'le canard', macaque: 'un singe, venu d’on ne sait où', sheep: 'un mouton, presque parfait' };
+
+class OiseauLyre extends OiseauDeScene {
+  static GRATTER = 7;
+  static CHANTER = 34;
+  static ATTACHE = [0, .075, -.045];
+
+  constructor() { super('LYR', { modeles: MODELES_OISEAU_LYRE, repos: 'dort', essais: 40 }); }
+
+  recommencer() { super.recommencer(); this.voix = ''; this.chants = 0; this.souffle = 0; this.rotation = 0; }
+
+  get paysPret() { return OZ.on && OZ.c; }
+  get interet() { return this.etat.est('chante') ? 8 : this.etat.est('dort') ? .5 : 4; }
+
+  chercherScene() {
+    const loinDuRocher = q => !(OZ.R && angB(OZ.R.p, q) < .07);
+    return randAround(OZ.c, .15, q => ozOk(q) && plNu(q, .017) && angB(q, OZ.c) > .03 && loinDuRocher(q), 60);
+  }
+
+  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, .04, .8) && !z3Rain(lieu) && !(WX.ev && WX.ev.k === 'sable'); }
+
+  jouer(dt) {
+    const { etat } = this;
+    if (!this.estSonHeure()) { if (!etat.est('dort')) etat.passer('dort'); return; }
+    if (etat.est('dort')) etat.passer('gratte');
+    else if (etat.est('gratte')) { if (etat.duree > OiseauLyre.GRATTER) this.commencerAChanter(); }
+    else if (etat.duree > OiseauLyre.CHANTER) etat.passer('gratte');
+    else if ((this.prochainChant -= dt) <= 0) this.imiter();
+  }
+
+  commencerAChanter() { this.etat.passer('chante'); this.chants = 0; this.prochainChant = 1.6; }
+
+  /** Il commence par la dernière voix entendue, s'il la connaît. */
+  imiter() {
+    const { lieu } = this.scene, entendue = MU.dit, connues = Object.keys(VOIX_IMITEES).filter(v => VX[v] && v !== this.voix);
+    this.prochainChant = rnd(2.3, 3.6);
+    this.voix = this.chants === 0 && VOIX_IMITEES[entendue] && VX[entendue] ? entendue : pick(connues);
+    this.chants++;
+    this.souffle = 1;
+    if (Regard.voit(lieu, .96)) vxDit(this.voix, lieu, '', .75);
+    if (this.chants === 3) plDit('oiseaulyre', lieu, 240);
+  }
+
+  poser(dtReel, maintenant) {
+    const { scene, etat, modeles } = this, X = OiseauDeScene.ECHELLE, sol = czGr(scene.lieu), chante = etat.est('chante'), gratte = etat.est('gratte');
+    czBasis(scene.lieu, scene.cap, sol, X); svPose(modeles.tertre, _zM);
+    this.ouvrirVers(chante ? 1 : 0, 1.6, dtReel);
+    this.souffle = Math.max(0, this.souffle - dtReel * 1.5);
+    this.rotation += dtReel * (chante ? .35 * Math.sin(maintenant * .5) : gratte ? .9 : 0);
+    const cap = _pl1.copy(scene.cap).applyAxisAngle(scene.lieu, this.rotation);
+    if (etat.est('dort')) czBasis(scene.lieu, cap, sol - .012, X, .1);
+    else {
+      const sautille = chante ? .006 * Math.abs(Math.sin(maintenant * 5)) * this.souffle : 0, penche = gratte ? .22 * Math.max(0, Math.sin(maintenant * 7)) : -.14 * this.souffle, balance = gratte ? .12 * Math.sin(maintenant * 7) : 0;
+      czBasis(scene.lieu, cap, sol + (.018 + sautille) * X, X, penche, 0, balance);
+    }
+    const corps = _fdA.copy(_zM);
+    svPose(modeles.corps, corps);
+    if (this.ouverture < .5) svPose(modeles.queue, corps);
+    if (this.ouverture > .03) svPose(modeles.voile, this.voileOuvert(corps, maintenant));
+  }
+
+  /** Le voile pivote autour de l'attache de la queue et frémit quand il chante. */
+  voileOuvert(corps, maintenant) {
+    const u = this.ouverture, o = u * u * (3 - 2 * u), fremit = 1 + .035 * Math.sin(maintenant * 21) * this.souffle, [x, y, z] = OiseauLyre.ATTACHE;
+    return _fdB.copy(corps).multiply(_lyA.makeTranslation(x, y, z)).multiply(_lyB.makeRotationX(-1.25 * (1 - o))).scale(_pl2.set((.3 + .7 * o) * fremit, .7 + .3 * o, .7 + .3 * o)).multiply(_lyA.makeTranslation(-x, -y, -z));
+  }
+
+  raconter(liste) {
+    if (!this.scene || !Regard.voit(this.scene.lieu, .97)) return;
+    const t = { dort: 'L’oiseau-lyre se repose. Revenez au matin', gratte: 'L’oiseau-lyre prépare son tertre', chante: this.voix ? 'L’oiseau-lyre imite ' + VOIX_IMITEES[this.voix] : 'L’oiseau-lyre ouvre sa queue' }[this.etat.nom];
+    liste.push({ k: 'oiseaulyre', p: this.scene.lieu, o: this.scene, t });
+  }
+}
 const _lyA = new THREE.Matrix4(), _lyB = new THREE.Matrix4();
-RG.push({ k: 'LYR', reset() { LYR.S = null; LYR.i = 0; }, sim: lySim, frame: lyFrame, look(L) { const S = LYR.S; if (S && S.p.dot(CZ.vc) > .97) L.push({ k: 'oiseaulyre', p: S.p, o: S, t: S.st === 'chante' ? S.v ? 'L’oiseau-lyre imite ' + lyDe[S.v] : 'L’oiseau-lyre ouvre sa queue' : S.st === 'gratte' ? 'L’oiseau-lyre prépare son tertre' : 'L’oiseau-lyre se repose. Revenez au matin' }); }, poi(L) { const S = LYR.S; if (S) L.push({ k: 'bete', p: S.p, d: 12.6, w: S.st === 'chante' ? 8 : S.st === 'dort' ? .5 : 4 }); } });
+const LYR = new OiseauLyre().brancher();
 /* ================= v277 : la glissade du matin =================
    Là-haut, quand la neige est encore dure, un petit bouquetin s'assoit et se laisse glisser jusqu'en bas. Puis il remonte. Un autre a vu. Bientôt ils sont deux. */
 const GLS = { t: 8, st: {} }, _gl1 = new V3(), _gl2 = new V3();
@@ -18845,7 +19130,7 @@ function boucle() {
   requestAnimationFrame(loop);
 }
 muBoot();
-window.__lordsheep = { CZ, Z2, Z3, get Z8() { return Z8; }, get Z9() { return Z9; }, get ZA() { return ZA; }, get VG() { return VG; }, get ZS() { return ZS; }, get ZM() { return ZM; }, get RV() { return RV; }, get MT() { return MT; }, get RU() { return RU; }, get CY() { return CY; }, get EA() { return EA; }, get CE() { return CE; }, get AL() { return AL; }, get MU() { return MU; }, get FS() { return FS; }, get JD() { return JD; }, get PL() { return PL; }, get PF() { return PF; }, get GN() { return GN; }, get EP() { return EP; }, get ET() { return ET; }, get OT() { return OT; }, get UA() { return UA; }, get RN() { return RN; }, get KN() { return KN; }, get OZ() { return OZ; }, get JG() { return JG; }, get RG() { return RG; }, get MG() { return MG; }, get czLookAll() { return czLookAll; }, get PRM() { return PRM; }, get prLieux() { return prLieux; }, get uaChoix() { return uaChoix; }, get uaDepart() { return uaDepart; }, get uaStop() { return uaStop; }, get foHaiku() { return foHaiku; }, get phSaisit() { return phSaisit; }, get PH() { return PH; }, get czPoem() { return czPoem; }, get HKU() { return HKU; }, get RPD() { return RPD; }, get muVoix() { return muVoix; }, get rpApres() { return rpApres; }, get SAI() { return SAI; }, get thChante() { return thChante; }, get SIL() { return SIL; }, get siSim() { return siSim; }, get AIR() { return AIR; }, get CLU() { return CLU; }, get moonBall() { return moonBall; }, get iced() { return iced; }, get amPleine() { return amPleine; }, get aubType() { return aubType; }, get CLSP() { return CLSP; }, get CLS() { return CLS; }, get GLS() { return GLS; }, get glSim() { return glSim; }, get glPente() { return glPente; }, get glNeige() { return glNeige; }, get LYR() { return LYR; }, get lySim() { return lySim; }, get PLG() { return PLG; }, get ilChaud() { return ilChaud; }, get PRD() { return PRD; }, get pdSim() { return pdSim; }, get DFL() { return DFL; }, get PHE() { return PHE; }, get ATR() { return ATR; }, get atSim() { return atSim; }, get JEU() { return JEU; }, get jeuSim() { return jeuSim; }, get NVL() { return NVL; }, get NAL() { return NAL; }, get naSim() { return naSim; }, get TRS() { return TRS; }, get trsCoin() { return trsCoin; }, get RVL() { return RVL; }, get rvlSim() { return rvlSim; }, get caLance() { return caLance; }, get caLibre() { return caLibre; }, get caFin() { return caFin; }, get CAK() { return CAK; }, get tl3() { return tl3; }, get randTangent() { return randTangent; }, get AMI() { return AMI; }, get amiPaire() { return amiPaire; }, get SEN() { return SEN; }, get BRS() { return BRS; }, get brsM() { return brsM; }, get NCH() { return NCH; }, get CIN() { return CIN; }, get DLT() { return DLT; }, get BDN() { return BDN; }, get bdSim() { return bdSim; }, get TSO() { return TSO; }, get SMA() { return SMA; }, get PLB() { return PLB; }, get plPlante() { return plPlante; }, get plbSim() { return plbSim; }, get GXT() { return GXT; }, get LNT() { return LNT; }, get lnLaisse() { return lnLaisse; }, get lnM() { return lnM; }, get lnO() { return lnO; }, get trunkS() { return trunkS; }, get DBT() { return DBT; }, get GXC() { return GXC; }, get LVF() { return LVF; }, get SWN() { return SWN; }, get pgBut() { return pgBut; }, get MUW() { return MUW; }, get CHV() { return CHV; }, get GTP() { return GTP; }, get VGE() { return VGE; }, get LMU() { return LMU; }, get lmVoix() { return lmVoix; }, get lmRegarde() { return lmRegarde; }, get NVT() { return NVT; }, get nvDort() { return nvDort; }, get FDS() { return FDS; }, get fdPlante() { return fdPlante; }, get MRE() { return MRE; }, get mrPoste() { return mrPoste; }, get LTO() { return LTO; }, get VID() { return VID; }, get vidPlace() { return vidPlace; }, get vidPas() { return vidPas; }, get TRI() { return TRI; }, get triPose() { return triPose; }, get triTour() { return triTour; }, get CRV() { return CRV; }, get crW() { return crW; }, get crPas() { return crPas; }, get crMarche() { return crMarche; }, get crHtml() { return crHtml; }, get CAN() { return CAN; }, get caNom() { return caNom; }, get JRN() { return JRN; }, get jrVa() { return jrVa; }, get jrHtml() { return jrHtml; }, get jrEnt() { return jrEnt; }, get vcmGene() { return vcmGene; }, get vcmArbres() { return vcmArbres; }, get tgFixe() { return tgFixe; }, get VOS() { return VOS; }, get volBat() { return volBat; }, get BQU() { return BQU; }, get albVue() { return albVue; }, get albElague() { return albElague; }, get albS() { return albS; }, get AN4() { return AN4; }, get a4Quoi() { return a4Quoi; }, get A4T() { return A4T; }, get CIC() { return CIC; }, get ciMarque() { return ciMarque; }, get cicAn() { return cicAn; }, get BRV() { return BRV; }, get brAge() { return brAge; }, get brEau() { return brEau; }, get brPre() { return brPre; }, get DES() { return DES; }, get LEC() { return LEC; }, get REG() { return REG; }, get GFN() { return GFN; }, get FLU() { return FLU; }, get SGC() { return SGC; }, get sgCiel() { return sgCiel; }, get sgcO() { return sgcO; }, get HKU() { return HKU; }, get hkIci() { return hkIci; }, get hkPlace() { return hkPlace; }, get SOLC() { return SOLC; }, get SOLH() { return SOLH; }, get SOLT() { return SOLT; }, get SOLM() { return SOLM; }, get solSvg() { return solSvg; }, get solQuoi() { return solQuoi; }, get solSync() { return solSync; }, get ECH() { return ECH; }, get BLE() { return BLE; }, get bleVa() { return bleVa; }, get bleFin() { return bleFin; }, get SOU() { return SOU; }, get souAge() { return souAge; }, get VOU() { return VOU; }, get vouIn() { return vouIn; }, get vouOut() { return vouOut; }, get ETO() { return ETO; }, get etoC() { return etoC; }, get etoF() { return etoF; }, get etoAn() { return etoAn; }, get GRE() { return GRE; }, get greLance() { return greLance; }, get greL() { return greL; }, get greOk() { return greOk; }, get PIS() { return PIS; }, get pisG() { return pisG; }, get PRI() { return PRI; }, get priOk() { return priOk; }, get FIL() { return FIL; }, get filHeritier() { return filHeritier; }, get VCM() { return VCM; }, get TRV() { return TRV; }, get MQ() { return MQ; }, get mqOk() { return mqOk; }, get MLI() { return MLI; }, get muLieu() { return muLieu; }, get FOZ() { return FOZ; }, get HTM() { return HTM; }, get haPart() { return haPart; }, get TBR() { return TBR; }, get tbFrame() { return tbFrame; }, get LTP() { return LTP; }, get ltAge() { return ltAge; }, get VE() { return VE; }, get veEntre() { return veEntre; }, get UTM() { return UTM; }, get utVoisin() { return utVoisin; }, get MAI() { return MAI; }, get maLes() { return maLes; }, get maPres() { return maPres; }, get SSX() { return SSX; }, get ssLieu() { return ssLieu; }, get ssOuvre() { return ssOuvre; }, get SSG() { return SSG; }, get SSF() { return SSF; }, get ssGenre() { return ssGenre; }, get ssPays() { return ssPays; }, get utPlan() { return utPlan; }, get utFond() { return utFond; }, get utEtat() { return utEtat; }, get FLM() { return FLM; }, get flVa() { return flVa; }, get flStop() { return flStop; }, get NLC() { return NLC; }, get CLS() { return CLS; }, get clsType() { return clsType; }, get PLN() { return PLN; }, get plSon() { return plSon; }, get PSG() { return PSG; }, get psSon() { return psSon; }, get BAL() { return BAL; }, get vaAir() { return vaAir; }, get thMes() { return thMes; }, get thA() { return thA; }, get thHabit() { return thHabit; }, get vaSilence() { return vaSilence; }, get MU() { return MU; }, get MA() { return MA; }, get SOT() { return SOT; }, get EQL() { return EQL; }, get GTT() { return GTT; }, get LRG() { return LRG; }, get RVX() { return RVX; }, get FRT() { return FRT; }, get LAC() { return LAC; }, get ECH() { return ECH; }, get CLX() { return CLX; }, get CLM() { return CLM; }, get LNG() { return LNG; }, get LGS() { return LGS; }, get LMR() { return LMR; }, get MNR() { return MNR; }, get LZN() { return LZN; }, get GRD() { return GRD; }, get DMO() { return DMO; }, get HMO() { return HMO; }, get MTO() { return MTO; }, get mtoForce() { return mtoForce; }, get REP() { return REP; }, get SOM() { return SOM; }, get GLF() { return GLF; }, get PHS() { return PHS; }, get DSN() { return DSN; }, get ALM() { return ALM; }, get HIS() { return HIS; }, get PMD() { return PMD; }, get PRO() { return PRO; }, get ISL() { return ISL; }, get NEI() { return NEI; }, get NUE() { return NUE; }, get SOL() { return SOL; }, get RIV() { return RIV; }, get VAG() { return VAG; }, get PTI() { return PTI; }, get CXA() { return CXA; }, get CXK() { return CXK; }, get TOU() { return TOU; }, get THX() { return THX; }, get CCT() { return CCT; }, get FOM() { return FOM; }, get LTO() { return LTO; }, get CAR() { return CAR; }, get RDV() { return RDV; }, get CIE() { return CIE; }, get UT() { return UT; }, get VT() { return VT; }, get PSG() { return PSG; }, get TLG() { return TLG; }, get LKD() { return LKD; }, get RGD() { return RGD; }, get MO() { return MO; }, get SM() { return SM; }, get KL() { return KL; }, get RO() { return RO; }, get LI() { return LI; }, get PH() { return PH; }, get DO() { return DO; }, get GU() { return GU; }, get VI() { return VI; }, get IL() { return IL; }, get VL() { return VL; }, get BW() { return BW; }, get FE() { return FE; }, get HB() { return HB; }, get NT() { return NT; }, get ME() { return ME; }, get DP() { return DP; }, get TU() { return TU; }, get LN() { return LN; }, get LU() { return LU; }, PLT, get HD() { return HD; }, get PM() { return PM; }, get RS() { return RS; }, get VJ() { return VJ; }, get SV() { return SV; }, get OC() { return OC; }, get RC() { return RC; }, BEAV, ruD: p => ruD(p), ruWet: (p, m) => ruWet(p, m), mtSlope: q => mtSlope(q), mtNo: q => mtNo(q), get CF7() { return CF7; }, camS, get ZG() { return ZG; }, zgTick: dt => zgTick(dt), vgG, vgAt, vgFall: () => vgFall(), grassL: () => grass, zaEssaim: h => zaEssaim(h), touch: p => czTouch(p, false, 0, 0), get Z5() { return Z5; }, treeTop, get WX() { return WX; }, czCtx, auInfo: () => AU && ({ st: AU.ctx.state, cz: !!AU.czM, step: AU.czStep, g: AU.czM && AU.czM.gain.value, snd: sndMode }), camInfo: () => `${camS.th.toFixed(2)},${camS.ph.toFixed(2)},${camS.d.toFixed(1)}`, sunD: () => sunDir.clone(), aurInfo: () => ({ vis: czAur.visible, op: czAur.material.opacity, k: czAurK(), c0: Array.from(czAur.geometry.attributes.color.array.slice(0, 6)), p0: Array.from(czAur.geometry.attributes.position.array.slice(0, 6)) }), find: f => { for (let i = 0; i < 8000; i++) { const q = randDir(); if (f(q)) return q; } return null; }, get dayLand() { return () => this.find(q => H(q) > .02 && H(q) < .1 && q.dot(sunDir) > .5 && !polar(q) && !desertAt(q)); }, get daySea() { return () => this.find(q => H(q) < -.02 && q.dot(sunDir) > .5 && !polar(q)); }, get nightLand() { return () => this.find(q => H(q) > .02 && H(q) < .1 && q.dot(sunDir) < -.4 && !polar(q)); }, get dayForest() { return () => this.find(q => q.dot(sunDir) > .4 && nearestIn(trees, q, .06, t => t.amt >= 1)); }, aimAt: (p, d) => { aim(p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.tp = null; camS.d = d; }, get ECO() { return ECO; }, get storms() { return storms; }, setT: v => { T = v; CLK = v; }, applyR: (id, p, r) => { mana = 100; gestR = r; try { apply(id, p); } finally { gestR = null; } }, snapP, aimPreview, H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return LOAD.on ? 'genese' : mode; }, LOAD, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; CLK = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
+window.__lordsheep = { CZ, Z2, Z3, get Z8() { return Z8; }, get Z9() { return Z9; }, get ZA() { return ZA; }, get VG() { return VG; }, get ZS() { return ZS; }, get ZM() { return ZM; }, get RV() { return RV; }, get MT() { return MT; }, get RU() { return RU; }, get CY() { return CY; }, get EA() { return EA; }, get CE() { return CE; }, get AL() { return AL; }, get MU() { return MU; }, get FS() { return FS; }, get JD() { return JD; }, get PL() { return PL; }, get PF() { return PF; }, get GN() { return GN; }, get EP() { return EP; }, get ET() { return ET; }, get OT() { return OT; }, get UA() { return UA; }, get RN() { return RN; }, get KN() { return KN; }, get OZ() { return OZ; }, get JG() { return JG; }, get RG() { return RG; }, get MG() { return MG; }, get czLookAll() { return czLookAll; }, get PRM() { return PRM; }, get prLieux() { return prLieux; }, get uaChoix() { return uaChoix; }, get uaDepart() { return uaDepart; }, get uaStop() { return uaStop; }, get foHaiku() { return foHaiku; }, get phSaisit() { return phSaisit; }, get PH() { return PH; }, get czPoem() { return czPoem; }, get HKU() { return HKU; }, get RPD() { return RPD; }, get muVoix() { return muVoix; }, get rpApres() { return rpApres; }, get SAI() { return SAI; }, get thChante() { return thChante; }, get SIL() { return SIL; }, get siSim() { return siSim; }, get AIR() { return AIR; }, get CLU() { return CLU; }, get moonBall() { return moonBall; }, get iced() { return iced; }, get amPleine() { return amPleine; }, get aubType() { return aubType; }, get CLSP() { return CLSP; }, get CLS() { return CLS; }, get GLS() { return GLS; }, get glSim() { return glSim; }, get glPente() { return glPente; }, get glNeige() { return glNeige; }, get LYR() { return LYR; }, get PLG() { return PLG; }, get ilChaud() { return ilChaud; }, get PRD() { return PRD; }, get DFL() { return DFL; }, get PHE() { return PHE; }, get ATR() { return ATR; }, get atSim() { return atSim; }, get JEU() { return JEU; }, get jeuSim() { return jeuSim; }, get NVL() { return NVL; }, get NAL() { return NAL; }, get naSim() { return naSim; }, get TRS() { return TRS; }, get trsCoin() { return trsCoin; }, get RVL() { return RVL; }, get rvlSim() { return rvlSim; }, get caLance() { return caLance; }, get caLibre() { return caLibre; }, get caFin() { return caFin; }, get CAK() { return CAK; }, get tl3() { return tl3; }, get randTangent() { return randTangent; }, get AMI() { return AMI; }, get amiPaire() { return amiPaire; }, get SEN() { return SEN; }, get BRS() { return BRS; }, get brsM() { return brsM; }, get NCH() { return NCH; }, get CIN() { return CIN; }, get DLT() { return DLT; }, get BDN() { return BDN; }, get bdSim() { return bdSim; }, get TSO() { return TSO; }, get SMA() { return SMA; }, get PLB() { return PLB; }, get plPlante() { return plPlante; }, get plbSim() { return plbSim; }, get GXT() { return GXT; }, get LNT() { return LNT; }, get lnLaisse() { return lnLaisse; }, get lnM() { return lnM; }, get lnO() { return lnO; }, get trunkS() { return trunkS; }, get DBT() { return DBT; }, get GXC() { return GXC; }, get LVF() { return LVF; }, get SWN() { return SWN; }, get pgBut() { return pgBut; }, get MUW() { return MUW; }, get CHV() { return CHV; }, get GTP() { return GTP; }, get VGE() { return VGE; }, get LMU() { return LMU; }, get lmVoix() { return lmVoix; }, get lmRegarde() { return lmRegarde; }, get NVT() { return NVT; }, get nvDort() { return nvDort; }, get FDS() { return FDS; }, get fdPlante() { return fdPlante; }, get MRE() { return MRE; }, get mrPoste() { return mrPoste; }, get LTO() { return LTO; }, get VID() { return VID; }, get vidPlace() { return vidPlace; }, get vidPas() { return vidPas; }, get TRI() { return TRI; }, get triPose() { return triPose; }, get triTour() { return triTour; }, get CRV() { return CRV; }, get crW() { return crW; }, get crPas() { return crPas; }, get crMarche() { return crMarche; }, get crHtml() { return crHtml; }, get CAN() { return CAN; }, get caNom() { return caNom; }, get JRN() { return JRN; }, get jrVa() { return jrVa; }, get jrHtml() { return jrHtml; }, get jrEnt() { return jrEnt; }, get vcmGene() { return vcmGene; }, get vcmArbres() { return vcmArbres; }, get tgFixe() { return tgFixe; }, get VOS() { return VOS; }, get volBat() { return volBat; }, get BQU() { return BQU; }, get albVue() { return albVue; }, get albElague() { return albElague; }, get albS() { return albS; }, get AN4() { return AN4; }, get a4Quoi() { return a4Quoi; }, get A4T() { return A4T; }, get CIC() { return CIC; }, get ciMarque() { return ciMarque; }, get cicAn() { return cicAn; }, get BRV() { return BRV; }, get brAge() { return brAge; }, get brEau() { return brEau; }, get brPre() { return brPre; }, get DES() { return DES; }, get LEC() { return LEC; }, get REG() { return REG; }, get GFN() { return GFN; }, get FLU() { return FLU; }, get SGC() { return SGC; }, get sgCiel() { return sgCiel; }, get sgcO() { return sgcO; }, get HKU() { return HKU; }, get hkIci() { return hkIci; }, get hkPlace() { return hkPlace; }, get SOLC() { return SOLC; }, get SOLH() { return SOLH; }, get SOLT() { return SOLT; }, get SOLM() { return SOLM; }, get solSvg() { return solSvg; }, get solQuoi() { return solQuoi; }, get solSync() { return solSync; }, get ECH() { return ECH; }, get BLE() { return BLE; }, get bleVa() { return bleVa; }, get bleFin() { return bleFin; }, get SOU() { return SOU; }, get souAge() { return souAge; }, get VOU() { return VOU; }, get vouIn() { return vouIn; }, get vouOut() { return vouOut; }, get ETO() { return ETO; }, get etoC() { return etoC; }, get etoF() { return etoF; }, get etoAn() { return etoAn; }, get GRE() { return GRE; }, get greLance() { return greLance; }, get greL() { return greL; }, get greOk() { return greOk; }, get PIS() { return PIS; }, get pisG() { return pisG; }, get PRI() { return PRI; }, get priOk() { return priOk; }, get FIL() { return FIL; }, get filHeritier() { return filHeritier; }, get VCM() { return VCM; }, get TRV() { return TRV; }, get MQ() { return MQ; }, get mqOk() { return mqOk; }, get MLI() { return MLI; }, get muLieu() { return muLieu; }, get FOZ() { return FOZ; }, get HTM() { return HTM; }, get haPart() { return haPart; }, get TBR() { return TBR; }, get tbFrame() { return tbFrame; }, get LTP() { return LTP; }, get ltAge() { return ltAge; }, get VE() { return VE; }, get veEntre() { return veEntre; }, get UTM() { return UTM; }, get utVoisin() { return utVoisin; }, get MAI() { return MAI; }, get maLes() { return maLes; }, get maPres() { return maPres; }, get SSX() { return SSX; }, get ssLieu() { return ssLieu; }, get ssOuvre() { return ssOuvre; }, get SSG() { return SSG; }, get SSF() { return SSF; }, get ssGenre() { return ssGenre; }, get ssPays() { return ssPays; }, get utPlan() { return utPlan; }, get utFond() { return utFond; }, get utEtat() { return utEtat; }, get FLM() { return FLM; }, get flVa() { return flVa; }, get flStop() { return flStop; }, get NLC() { return NLC; }, get CLS() { return CLS; }, get clsType() { return clsType; }, get PLN() { return PLN; }, get plSon() { return plSon; }, get PSG() { return PSG; }, get psSon() { return psSon; }, get BAL() { return BAL; }, get vaAir() { return vaAir; }, get thMes() { return thMes; }, get thA() { return thA; }, get thHabit() { return thHabit; }, get vaSilence() { return vaSilence; }, get MU() { return MU; }, get MA() { return MA; }, get SOT() { return SOT; }, get EQL() { return EQL; }, get GTT() { return GTT; }, get LRG() { return LRG; }, get RVX() { return RVX; }, get FRT() { return FRT; }, get LAC() { return LAC; }, get ECH() { return ECH; }, get CLX() { return CLX; }, get CLM() { return CLM; }, get LNG() { return LNG; }, get LGS() { return LGS; }, get LMR() { return LMR; }, get MNR() { return MNR; }, get LZN() { return LZN; }, get GRD() { return GRD; }, get DMO() { return DMO; }, get HMO() { return HMO; }, get MTO() { return MTO; }, get mtoForce() { return mtoForce; }, get REP() { return REP; }, get SOM() { return SOM; }, get GLF() { return GLF; }, get PHS() { return PHS; }, get DSN() { return DSN; }, get ALM() { return ALM; }, get HIS() { return HIS; }, get PMD() { return PMD; }, get PRO() { return PRO; }, get ISL() { return ISL; }, get NEI() { return NEI; }, get NUE() { return NUE; }, get SOL() { return SOL; }, get RIV() { return RIV; }, get VAG() { return VAG; }, get PTI() { return PTI; }, get CXA() { return CXA; }, get CXK() { return CXK; }, get TOU() { return TOU; }, get THX() { return THX; }, get CCT() { return CCT; }, get FOM() { return FOM; }, get LTO() { return LTO; }, get CAR() { return CAR; }, get RDV() { return RDV; }, get CIE() { return CIE; }, get UT() { return UT; }, get VT() { return VT; }, get PSG() { return PSG; }, get TLG() { return TLG; }, get LKD() { return LKD; }, get RGD() { return RGD; }, get MO() { return MO; }, get SM() { return SM; }, get KL() { return KL; }, get RO() { return RO; }, get LI() { return LI; }, get PH() { return PH; }, get DO() { return DO; }, get GU() { return GU; }, get VI() { return VI; }, get IL() { return IL; }, get VL() { return VL; }, get BW() { return BW; }, get FE() { return FE; }, get HB() { return HB; }, get NT() { return NT; }, get ME() { return ME; }, get DP() { return DP; }, get TU() { return TU; }, get LN() { return LN; }, get LU() { return LU; }, PLT, get HD() { return HD; }, get PM() { return PM; }, get RS() { return RS; }, get VJ() { return VJ; }, get SV() { return SV; }, get OC() { return OC; }, get RC() { return RC; }, BEAV, ruD: p => ruD(p), ruWet: (p, m) => ruWet(p, m), mtSlope: q => mtSlope(q), mtNo: q => mtNo(q), get CF7() { return CF7; }, camS, get ZG() { return ZG; }, zgTick: dt => zgTick(dt), vgG, vgAt, vgFall: () => vgFall(), grassL: () => grass, zaEssaim: h => zaEssaim(h), touch: p => czTouch(p, false, 0, 0), get Z5() { return Z5; }, treeTop, get WX() { return WX; }, czCtx, auInfo: () => AU && ({ st: AU.ctx.state, cz: !!AU.czM, step: AU.czStep, g: AU.czM && AU.czM.gain.value, snd: sndMode }), camInfo: () => `${camS.th.toFixed(2)},${camS.ph.toFixed(2)},${camS.d.toFixed(1)}`, sunD: () => sunDir.clone(), aurInfo: () => ({ vis: czAur.visible, op: czAur.material.opacity, k: czAurK(), c0: Array.from(czAur.geometry.attributes.color.array.slice(0, 6)), p0: Array.from(czAur.geometry.attributes.position.array.slice(0, 6)) }), find: f => { for (let i = 0; i < 8000; i++) { const q = randDir(); if (f(q)) return q; } return null; }, get dayLand() { return () => this.find(q => H(q) > .02 && H(q) < .1 && q.dot(sunDir) > .5 && !polar(q) && !desertAt(q)); }, get daySea() { return () => this.find(q => H(q) < -.02 && q.dot(sunDir) > .5 && !polar(q)); }, get nightLand() { return () => this.find(q => H(q) > .02 && H(q) < .1 && q.dot(sunDir) < -.4 && !polar(q)); }, get dayForest() { return () => this.find(q => q.dot(sunDir) > .4 && nearestIn(trees, q, .06, t => t.amt >= 1)); }, aimAt: (p, d) => { aim(p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.tp = null; camS.d = d; }, get ECO() { return ECO; }, get storms() { return storms; }, setT: v => { T = v; CLK = v; }, applyR: (id, p, r) => { mana = 100; gestR = r; try { apply(id, p); } finally { gestR = null; } }, snapP, aimPreview, H, isNight, ach, achGot: () => achGot, achLook, ACH, setSlow, pairUp, log: (t, c, a) => log(t, c, a), birth: (a, b, c, k) => birth(a, b, c, k), TRAITS, makeWolf, sel: e => { selected = e; uiTick(); }, get dens() { return dens; }, get stats2() { return stats; }, snap: () => snap(), crowMesh, beavMesh, get crows() { return crows; }, get beavers() { return beavers; }, BEAV, BIO, polar, desertAt, iced, damBreak, makeCrow, faunaBless, get zones2() { return zones; }, playChapter, STORY, get cine() { return cine; }, endCine, applyReal: (id, p) => apply(id, p), get pigs() { return pigs; }, PIG, spawnPigs, pigTrade, get mode() { return LOAD.on ? 'genese' : mode; }, LOAD, NAT, CAT, natAdd, catastrophe: k => catastrophe(k), envAim, get zones() { return zones; }, get flood() { return flood; }, get storms2() { return storms; }, get trees() { return trees; }, get grass() { return grass; }, get soils() { return soils; }, get rocks() { return rocks; }, get cols() { return cols; }, get dens() { return dens; }, get sheep() { return sheep; }, get wolves() { return wolves; }, sim: dt => sim(dt), deaths, apply: (id, p) => { mana = 100; apply(id, p); }, get baits() { return baits; }, get decoys() { return decoys; }, get prophet() { return prophet; }, get scen() { return scen; }, get tutoS() { return tutoS; }, get T() { return T; }, get mana() { return mana; }, stats, rival, startMode: m => startMode(m), PERF, mapHeat: () => mapHeat(), get dogs() { return dogs; }, tameable: w => tameable(w), toggleMap: (o, r) => toggleMap(o, r), bmap, tutoGo: i => tutoGo(i), saveGame: () => saveGame(), aim: p => aim(p), camS, get sunDir() { return sunDir; }, get parts() { return parts; }, get rabbits() { return rabbits; }, setT: t => { T = t; CLK = t; }, get cine() { return cine; }, cineNext: () => cineNext(), startCine: () => startCine(), endCine: () => endCine(), cam, wolfMesh, get storms() { return storms; }, ECO, eco: () => `herbe ${grass.length} morte ${stats.grassDead || 0} · arbres ${trees.filter(t => t.amt >= 1).length}/${trees.length} morts ${stats.treesDead || 0} · roches ${rocks.filter(r => r.amt >= 1).length}/${rocks.length} · lapins ${rabbits.length} mangés ${stats.rabbitsEaten || 0} · nuages ${storms.filter(s => s.raining).length}/${storms.length} gel ${ECO.frozen}` };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>

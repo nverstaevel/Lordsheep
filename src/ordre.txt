@@ -79,6 +79,12 @@ faune/petits-riens.js
 pays/savane.js
 pays/bush-australien.js
 pays/jungle.js
+noyau/registre.js
+noyau/systeme.js
+noyau/etat.js
+monde/horloge.js
+noyau/regard.js
+noyau/oiseau-de-scene.js
 pays/mangrove.js
 faune/fils-monde.js
 pays/toundra.js
