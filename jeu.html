@@ -13655,7 +13655,7 @@ function fuImage(ms, js) { fuCalc(js); if (!FU.on) return; if (document.hidden) 
   if (FU.t >= FUS) { const L = FU.L, m = L.map(x => x[0]).sort((a, b) => a - b), j = L.map(x => x[1]), I = renderer.info.render; FU.R.push({ v: P[0], ips: Math.round(1000 * m.length / m.reduce((a, b) => a + b, 0)), pire: Math.round(m[Math.floor(m.length * .95)]), calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1), app: I.calls, tri: Math.round(I.triangles / 1000), pr: PERF.pr }); fuSuit(); } }
 function fuPuce() { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 60); } catch (e) { return '?'; } }
 function fuAvis(R) { const n = R.slice(0, 3), bas = Math.min(...n.map(r => r.ips)), calc = Math.max(...n.map(r => r.calc)), gain = Math.max(R[3].ips - R[0].ips, R[4].ips - R[2].ips); if (bas >= 50) return 'Tout est fluide. Rien à changer.'; if (gain >= 6) return 'C’est la finesse de l’image qui pèse. Le réglage « Image : économe » aidera déjà.'; if (calc > 12) return 'C’est la vie des bêtes qui pèse : trop de calcul par image.'; return bas >= 28 ? 'C’est régulier, sans être parfait.' : 'Le téléphone peine un peu, sans coupable évident.'; }
-function fuTexte() { return ['Lordsheep v283', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), phnLigne(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
+function fuTexte() { return ['Lordsheep v284', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), phnLigne(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
 function fuFin() { const R = FU.R; fuRange(); $('fuA').textContent = fuAvis(R); $('fuL').innerHTML = R.map(r => `<tr><td>${r.v}</td><td>${r.ips}</td><td>${r.calc}</td></tr>`).join(''); $('fuC').textContent = 'Copier le relevé'; $('fuX').hidden = true; $('fuR').hidden = false; $('fuC').focus(); }
 function fuCopie() { const t = fuTexte(), ok = () => { $('fuC').textContent = 'Copié'; }, non = () => { const x = $('fuX'); x.hidden = false; x.value = t; x.focus(); x.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; try { navigator.clipboard.writeText(t).then(ok, non); } catch (e) { non(); } }
 { const b = document.createElement('div'); b.id = 'fuB'; b.hidden = true; b.innerHTML = '<div><b id="fuT"></b><span id="fuS"></span></div><i><u id="fuJ"></u></i><p>Mesure en cours, ne touchez à rien.</p><button id="fuN">Arrêter</button>'; document.body.appendChild(b);
@@ -15787,7 +15787,7 @@ function chaRend() { chaIni(); const vu = b => CZ.book[b[0]], q = chaNu(CHA.q.tr
   else if (CHA.k === 'haiku') { dit = CHA.H.length ? 'Les derniers, le plus récent en haut.' : 'Aucun pour l’instant. Ils viennent tout seuls.'; h = CHA.H.map(t => `<div class="hk">${t.replace(/\n/g, '<br>')}</div>`).join(''); }
   else if (CHA.k === 'fin') { const L = CHA.A.filter(vu).sort((a, b) => CZ.book[b[0]] - CZ.book[a[0]]).slice(0, 18); dit = L.length ? '' : 'Tout reste à voir.'; h = L.map(chaCarte).join(''); }
   else { const T = CHA.C.get(CHA.k) || [], L = T.filter(vu), R = T.filter(b => !vu(b)); h = L.map(chaCarte).join(''); if (R.length) h += `<p class="pi">${L.length ? 'Encore à découvrir ici, par exemple :' : 'Rien ici pour l’instant. Pour commencer :'}<br>${chaPistes(R, 4).map(b => '· ' + b[4]).join('<br>')}</p>`; }
-  const nom = CHA.L.find(c => c[0] === CHA.k), T = CHA.C.get(CHA.k); el.innerHTML = h; $('thV').innerHTML = `${q ? '' : `<b>${nom[2]}</b>${T ? ` ${T.filter(vu).length} sur ${T.length}` : ''} `}${dit}`; $('czbV').hidden = !!q || CHA.k !== 'fin'; }
+  const nom = CHA.L.find(c => c[0] === CHA.k), T = CHA.C.get(CHA.k); el.innerHTML = h; $('thV').innerHTML = `${q ? '' : `<b>${nom[2]}</b>${T && T.filter(vu).length ? `, ${T.filter(vu).length} rencontre${T.filter(vu).length > 1 ? 's' : ''}` : ''} `}${dit}`; $('czbV').hidden = !!q || CHA.k !== 'fin'; }
 function thCarnet() { chaIni(); if (!$('chC')) { const d = document.createElement('div'); d.id = 'thF'; d.innerHTML = '<input id="thQ" type="search" placeholder="Chercher : renard, neige, nuit…" aria-label="Chercher dans le carnet" autocomplete="off">'; const c = document.createElement('div'); c.id = 'chC'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Chapitres'); const p = document.createElement('p'); p.id = 'thV'; p.setAttribute('aria-live', 'polite'); $('czbV').before(d, c); $('czbL').before(p); $('czbL').after($('czbV')); $('thQ').addEventListener('input', () => { CHA.q = $('thQ').value; chaRend(); }); c.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CHA.k = b.dataset.k; CHA.q = $('thQ').value = ''; chaRend(); }); }
   $('chC').innerHTML = CHA.L.map(([k, e, n]) => { const T = CHA.C.get(k), v = T ? T.filter(b => CZ.book[b[0]]).length : k === 'haiku' ? CHA.H.length : 0; return `<button data-k="${k}" aria-pressed="false" title="${n}" aria-label="${n}${T || k === 'haiku' ? `, ${v}` : ''}">${e}</button>`; }).join(''); chaRend(); }
 /* un haïku entendu se retrouve */
@@ -17257,6 +17257,10 @@ const RPD = { q: [], c: {}, st: {} }, RPK = new Set(['merle', 'coucou', 'owl', '
 function rpApres(k, p, v) { if (RPD.z || !(v > .2) || !RPK.has(k) || !p || !CZ.vc || DV.on || UT.on || RPD.q.length) return; const t = AU.ctx.currentTime; if ((RPD.c[k] || 0) > t || Math.random() > .45) return; RPD.c[k] = t + rnd(14, 26); let q = null, bd = 0; for (const o of MU.V) if (o[0] === k && o[1] !== p) { const d = angB(o[1], p); if (d > .04 && d > bd) { bd = d; q = o[1]; } } if (!q) q = offsetDir(CZ.vc, rnd(.2, .32), rnd(0, TAU), new V3()); const L = [[k, q, t + rnd(1.3, 2.2), .42]]; if (Math.random() < .4) L.push([k, p, L[0][2] + rnd(1.5, 2.4), v * .7]); RPD.q = L; }
 function rpJoue(now) { const Q = RPD.q[0]; if (!Q || Q[2] > now) return; RPD.q.shift(); if (SIL.t > 0 || SIL.r > 0) { RPD.q = []; return; } RPD.z = 1; try { vxDit(Q[0], Q[1], '', Math.max(.22, Q[3] * clamp(1.3 - angB(Q[1], CZ.vc) * 2, .3, 1))); } finally { RPD.z = 0; } MU.vg = Math.max(MU.vg, 1); RPD.st[Q[0]] = (RPD.st[Q[0]] || 0) + 1; }
 RG.push({ k: 'RPD', reset() { RPD.q = []; RPD.c = {}; RPD.st = {}; }, sim() {}, frame() {} });
+/* ================= v284 : un carnet, pas un score =================
+   On y lit ce qu'on a rencontré. Il ne compte plus ce qui manque. */
+const cnRenc = () => { const n = BOOK.filter(b => CZ.book[b[0]]).length; return n ? `${n} rencontre${n > 1 ? 's' : ''}` : ''; };
+document.head.insertAdjacentHTML('beforeend', '<style>#czbN:empty{display:none}#czbL .hk{font:italic calc(17px*var(--czt,1))/1.55 Georgia,serif;text-align:center;padding:14px 8px;border-bottom:1px solid rgba(60,60,80,.12)}#czbL .hk:last-child{border:0}</style>');
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */
@@ -18456,14 +18460,14 @@ function czNotes(rdt) {
   if (!CZ.noteQ.length || !started) return; el.textContent = CZ.noteQ.shift(); el.classList.add('on'); CZ.noteT = Math.max(4.5, el.textContent.length / 13);
 }
 function czBookOpen(on) {
-  $('czBook').hidden = !on; if (!on) { $('czpBook').focus(); return; } clmLu(); $('czpN').textContent = `${BOOK.filter(b => CZ.book[b[0]]).length} / ${BOOK.length}`;
-  const n = BOOK.filter(b => CZ.book[b[0]]).length; $('czbN').textContent = `${n} page${n > 1 ? 's' : ''} sur ${BOOK.length}`;
+  $('czBook').hidden = !on; if (!on) { $('czpBook').focus(); return; } clmLu(); $('czpN').textContent = cnRenc();
+  const n = BOOK.filter(b => CZ.book[b[0]]).length; $('czbN').textContent = n ? '' : 'Regardez la planète. Ce que vous verrez viendra se ranger ici.';
   $('czbV').innerHTML = vgChart(); vgHover();
   thCarnet(); $('czbX').focus();
 }
 let czMenuSpd = 1;
 function czPanel(on) {
-  if (on) { if (!$('czPanel').hidden) return; thRange(); czMenuSpd = paused ? 0 : speed; setSpeed(0); $('czpN').textContent = CLM.nv ? `${CLM.nv} nouvelle${CLM.nv > 1 ? 's' : ''}` : `${BOOK.filter(b => CZ.book[b[0]]).length} / ${BOOK.length}`; $('czpSc').textContent = UASC[ECO.si]; $('czPanel').hidden = false; $('czpRes').focus(); }
+  if (on) { if (!$('czPanel').hidden) return; thRange(); czMenuSpd = paused ? 0 : speed; setSpeed(0); $('czpN').textContent = CLM.nv ? `${CLM.nv} nouvelle${CLM.nv > 1 ? 's' : ''}` : cnRenc(); $('czpSc').textContent = UASC[ECO.si]; $('czPanel').hidden = false; $('czpRes').focus(); }
   else { $('czPanel').hidden = true; $('czBook').hidden = $('czJou').hidden = $('czVie').hidden = true; setSpeed(czMenuSpd); }
   czBarSync();
 }
