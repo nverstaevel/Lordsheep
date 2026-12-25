@@ -6279,15 +6279,17 @@ const POEMS = [
 const SEASON_POEM = ['Le printemps arrive sur la pointe des pieds.', 'Voici l’été, long et doré.', 'L’automne entre sans frapper.', 'L’hiver s’installe, en chaussons de neige.'];
 function czEvent(k, p) { if (!isCozy()) return; rgdNote(k, p); meEvt(k); vlEvt(k, p); Z2.evN[k] = (Z2.evN[k] || 0) + 1; if (p && p.dot(CZ.vc) < Math.cos(.6)) return; if (p) rgaPut(p, .6, p, 1.8); CZ.evQ.push(k); thEvt(k); }
 function czPoem(txt) { const el = $('poem'); el.classList.remove('on'); setTimeout(() => { el.textContent = txt; el.classList.add('on'); }, 600); chaDit(txt); CZ.poemGap = 0; CZ.lastPoems.unshift(txt); CZ.lastPoems.length = Math.min(CZ.lastPoems.length, 40); }
+/* v215 : un évènement ne prend la place d'un haïku que s'il en a un à dire */
+function hkA(k) { return POEMS.some(p => p[0] === k && p[1].includes('\n') && !CZ.lastPoems.includes(p[1])); }
 function czUi(rdt) {
   if ((CZ.t1 -= rdt) <= 0) { CZ.t1 = 1; const C = CZ.C.tod ? CZ.C : czCtx(); const txt = clLigne({ aube: 'l’aube', jour: 'le jour', 'crépuscule': 'le crépuscule', nuit: 'la nuit' }[C.tod]) || `${SEAS[ECO.si]} · ${{ aube: 'l’aube', jour: 'le jour', 'crépuscule': 'le crépuscule', nuit: 'la nuit' }[C.tod]} · année ${ME.on ? ME.m.an : ECO.year}`; if (C.tod !== MU.tod) { if (MU.tod && (C.aube || C.nuit)) muSigne(C.aube ? 'jour' : 'nuit'); MU.tod = C.tod; } if (txt !== CZ.info) { CZ.info = txt; $('czInfo').textContent = txt; }
     czBarSync(); if (CZ.lastSi !== ECO.si) { if (CZ.lastSi != null) { CZ.evQ.unshift('season'); muSigne('saison'); } CZ.lastSi = ECO.si; } }
   CZ.poemGap += rdt; const el = $('poem');
-  if (el.classList.contains('on') && CZ.poemGap > 11) el.classList.remove('on');
+  if (el.classList.contains('on') && CZ.poemGap > (el.textContent.includes('\n') ? 16 : 11)) el.classList.remove('on');
   if (!CZ.poems) { CZ.evQ.length = 0; return; }
-  if (CLM.peu) { if ($('czNote').classList.contains('on')) return; if (CZ.poemGap < CLM.gap && CZ.evQ.length > 1) CZ.evQ = CZ.evQ.includes('season') ? ['season'] : CZ.evQ.slice(-1); }
+  if (CLM.peu) { if ($('czNote').classList.contains('on')) { CZ.poemT = Math.max(3, CZ.poemT - rdt); return; } if (CZ.evQ.length) CZ.evQ = CZ.evQ.includes('season') ? ['season'] : CZ.evQ.filter(hkA).slice(-1); }
   if (CZ.evQ.length && CZ.poemGap > (CLM.peu && CZ.evQ[0] !== 'season' ? CLM.gap : 14)) { const k = CZ.evQ.shift(); if (k === 'season') return czPoem(SEASON_POEM[ECO.si]); const L = POEMS.filter(p => p[0] === k && !CZ.lastPoems.includes(p[1])); CZ.evQ.length = 0; if (L.length) { const h = L.filter(p => p[1].includes('\n')); return czPoem(pick(h.length ? h : L)[1]); } }
-  if ((CZ.poemT -= rdt) <= 0) { CZ.poemT = CLM.peu ? rnd(95, 150) : rnd(30, 48); if (CLM.peu && CZ.poemGap < 40) return; const C = CZ.C; const L = POEMS.filter(p => (p[0] === '*' || C[p[0]]) && !CZ.lastPoems.includes(p[1])); const W = L.map(p => (p[0] === '*' ? .4 : ['spring', 'summer', 'autumn', 'winter', 'jour', 'nuit'].includes(p[0]) ? 1 : 2.2) * (p[1].includes('\n') ? 1 : .2));
+  if ((CZ.poemT -= rdt) <= 0) { CZ.poemT = CLM.peu ? rnd(48, 72) : rnd(30, 48); if (CLM.peu && CZ.poemGap < 34) { CZ.poemT = 36 - CZ.poemGap; return; } const C = CZ.C; const L = POEMS.filter(p => (p[0] === '*' || C[p[0]]) && !CZ.lastPoems.includes(p[1])); const W = L.map(p => (p[0] === '*' ? .4 : ['spring', 'summer', 'autumn', 'winter', 'jour', 'nuit'].includes(p[0]) ? 1 : 2.2) * (p[1].includes('\n') ? 1 : .2));
     let x = Math.random() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= W[i]; if (x <= 0) return czPoem(L[i][1]); } }
 }
 /* --- Toucher : effleurer le monde --- */
@@ -13601,7 +13603,7 @@ function fuImage(ms, js) { fuCalc(js); if (!FU.on) return; if (document.hidden) 
   if (FU.t >= FUS) { const L = FU.L, m = L.map(x => x[0]).sort((a, b) => a - b), j = L.map(x => x[1]), I = renderer.info.render; FU.R.push({ v: P[0], ips: Math.round(1000 * m.length / m.reduce((a, b) => a + b, 0)), pire: Math.round(m[Math.floor(m.length * .95)]), calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1), app: I.calls, tri: Math.round(I.triangles / 1000), pr: PERF.pr }); fuSuit(); } }
 function fuPuce() { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 60); } catch (e) { return '?'; } }
 function fuAvis(R) { const n = R.slice(0, 3), bas = Math.min(...n.map(r => r.ips)), calc = Math.max(...n.map(r => r.calc)), gain = Math.max(R[3].ips - R[0].ips, R[4].ips - R[2].ips); if (bas >= 50) return 'Tout est fluide. Rien à changer.'; if (gain >= 6) return 'C’est la finesse de l’image qui pèse. Le réglage « Image : économe » aidera déjà.'; if (calc > 12) return 'C’est la vie des bêtes qui pèse : trop de calcul par image.'; return bas >= 28 ? 'C’est régulier, sans être parfait.' : 'Le téléphone peine un peu, sans coupable évident.'; }
-function fuTexte() { return ['Lordsheep v214', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
+function fuTexte() { return ['Lordsheep v215', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
 function fuFin() { const R = FU.R; fuRange(); $('fuA').textContent = fuAvis(R); $('fuL').innerHTML = R.map(r => `<tr><td>${r.v}</td><td>${r.ips}</td><td>${r.calc}</td></tr>`).join(''); $('fuC').textContent = 'Copier le relevé'; $('fuX').hidden = true; $('fuR').hidden = false; $('fuC').focus(); }
 function fuCopie() { const t = fuTexte(), ok = () => { $('fuC').textContent = 'Copié'; }, non = () => { const x = $('fuX'); x.hidden = false; x.value = t; x.focus(); x.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; try { navigator.clipboard.writeText(t).then(ok, non); } catch (e) { non(); } }
 { const b = document.createElement('div'); b.id = 'fuB'; b.hidden = true; b.innerHTML = '<div><b id="fuT"></b><span id="fuS"></span></div><i><u id="fuJ"></u></i><p>Mesure en cours, ne touchez à rien.</p><button id="fuN">Arrêter</button>'; document.body.appendChild(b);
@@ -15113,7 +15115,7 @@ function lnAccorde() { for (const e of CZ.walkers) { const i = e.me; if (e.kind 
 /* ================= v173 : moins de mots =================
    La planète n'annonce plus ce qu'elle fait. Une page du carnet s'écrit sans bruit : une petite marque sur le bouton de pause, rien d'autre.
    De loin en loin, un poème ; jamais deux textes à la fois. Ce qu'on demande soi-même répond toujours. */
-const CLM = { peu: 1, t: 60, nv: 0, tu: 0, dit: 0, gap: 75 };
+const CLM = { peu: 1, t: 60, nv: 0, tu: 0, dit: 0, gap: 38 };
 /* ce qui se dit tout seul passe par push : le plus souvent, on garde le silence (tout est au journal) */
 function clmPush(...L) { for (const t of L) { if (!CLM.peu) { Array.prototype.push.call(this, t); continue; } if (CLM.t > 0 || this.length || CZ.poemGap < 16 || HIS.on || UT.on || !chaNeuf(t)) { CLM.tu++; continue; } CLM.t = 240; CLM.dit++; Array.prototype.push.call(this, String(t).replace(/^[^\p{L}\p{N}«]+/u, '')); } return this.length; }
 /* une nouvelle page : on ne coupe pas le regard */
