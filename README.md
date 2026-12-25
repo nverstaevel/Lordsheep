@@ -235,6 +235,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **La ballade du monde (v183).** Le même air, porté autrement : gigue au printemps, notes tenues l'automne, presque rien l'hiver ; la montagne répond. Quand il est fini, il se tait vraiment.
 
+**Près et loin (v184).** La montagne renvoie les cris, la neige crisse sous les pas, les branches s'égouttent après l'averse, le vent siffle sur les sommets.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
