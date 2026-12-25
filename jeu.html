@@ -13619,7 +13619,7 @@ function fuImage(ms, js) { fuCalc(js); if (!FU.on) return; if (document.hidden) 
   if (FU.t >= FUS) { const L = FU.L, m = L.map(x => x[0]).sort((a, b) => a - b), j = L.map(x => x[1]), I = renderer.info.render; FU.R.push({ v: P[0], ips: Math.round(1000 * m.length / m.reduce((a, b) => a + b, 0)), pire: Math.round(m[Math.floor(m.length * .95)]), calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1), app: I.calls, tri: Math.round(I.triangles / 1000), pr: PERF.pr }); fuSuit(); } }
 function fuPuce() { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 60); } catch (e) { return '?'; } }
 function fuAvis(R) { const n = R.slice(0, 3), bas = Math.min(...n.map(r => r.ips)), calc = Math.max(...n.map(r => r.calc)), gain = Math.max(R[3].ips - R[0].ips, R[4].ips - R[2].ips); if (bas >= 50) return 'Tout est fluide. Rien à changer.'; if (gain >= 6) return 'C’est la finesse de l’image qui pèse. Le réglage « Image : économe » aidera déjà.'; if (calc > 12) return 'C’est la vie des bêtes qui pèse : trop de calcul par image.'; return bas >= 28 ? 'C’est régulier, sans être parfait.' : 'Le téléphone peine un peu, sans coupable évident.'; }
-function fuTexte() { return ['Lordsheep v244', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
+function fuTexte() { return ['Lordsheep v245', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), ...FU.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
 function fuFin() { const R = FU.R; fuRange(); $('fuA').textContent = fuAvis(R); $('fuL').innerHTML = R.map(r => `<tr><td>${r.v}</td><td>${r.ips}</td><td>${r.calc}</td></tr>`).join(''); $('fuC').textContent = 'Copier le relevé'; $('fuX').hidden = true; $('fuR').hidden = false; $('fuC').focus(); }
 function fuCopie() { const t = fuTexte(), ok = () => { $('fuC').textContent = 'Copié'; }, non = () => { const x = $('fuX'); x.hidden = false; x.value = t; x.focus(); x.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} }; try { navigator.clipboard.writeText(t).then(ok, non); } catch (e) { non(); } }
 { const b = document.createElement('div'); b.id = 'fuB'; b.hidden = true; b.innerHTML = '<div><b id="fuT"></b><span id="fuS"></span></div><i><u id="fuJ"></u></i><p>Mesure en cours, ne touchez à rien.</p><button id="fuN">Arrêter</button>'; document.body.appendChild(b);
@@ -16883,6 +16883,11 @@ function chPas(dt) { if (!CHV.on || MT.play || !isCozy() || (CHV.t -= dt) > 0) r
   if ((CHV.d = (CHV.d || 0) + 1) % 3) return; const c = CZ.vc; for (const [L, w] of [[trees, .0042], [rocks, .0085]]) for (const t of L) { if (t.dead || t.amt < 1 || t.p.dot(c) < .93) continue; for (const [e, r, k] of A) { if (k === 'rabbit' || e.cra || e.cax || e.z3) continue; const m = w + r * .42, d = e.p.distanceTo(t.p); if (d < m) chPousse(e, t.p, m - d, 1); } } }
 const _cvB = new V3();
 RG.push({ k: 'CHV', reset() {}, sim: chPas, frame() {} });
+/* ================= v245 : s'ouvrir plus vite =================
+   Les matières étaient préparées une à une, en attendant chacune. On les demande maintenant toutes d'abord ; la carte graphique y travaille en même temps, et l'image ne vient qu'ensuite. */
+function* luDemande(M) { const tr = scene.traverse, X = renderer.getContext().getExtension('KHR_parallel_shader_compile'), L = []; const vus = new Set(); for (const o of M) { const m = Array.isArray(o.material) ? o.material[0] : o.material, k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : ''); if (vus.has(k)) continue; vus.add(k); L.push(o); }
+  for (let i = 0; i < L.length; i += 40) { const P = L.slice(i, i + 40); scene.traverse = f => P.forEach(f); try { renderer.compile(scene, cam); } finally { scene.traverse = tr; } yield i / L.length * .3; }
+  if (!X) return; const gl = renderer.getContext(), t0 = performance.now(), P = renderer.info.programs; while (performance.now() - t0 < 14000) { let n = 0; for (const p of P) if (gl.getProgramParameter(p.program, X.COMPLETION_STATUS_KHR)) n++; if (n >= P.length) break; yield .3 + .4 * n / P.length; } }
 /* ================= v91 : l'ambiance lumineuse =================
    Le ciel suit le soleil, minute par minute ; l'heure dorée dessine un liseré ; les nuages promènent leur ombre ;
    la mer scintille ; la lune a ses phases et éclaire ; les lucioles posent une vraie lueur sur l'herbe. */
@@ -18072,9 +18077,10 @@ function* czGenese0() {
 /* chaque matière est préparée ici, plutôt qu'à la première apparition d'une bête, où l'image aurait hoqueté */
 function* czLumiere() {
   const all = [], M = []; scene.traverse(o => { if (o === scene) return; all.push([o, o.visible, o.frustumCulled]); if (o.material) M.push(o); });
+  yield* luDemande(M);
   const montre = v => { for (const [o] of all) o.visible = !o.material || v; }, pas = 24; let e = null;
   renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true);
-  try { for (let i = 0; i < M.length; i += pas) { montre(false); for (const o of M.slice(i, i + pas)) { o.visible = true; o.frustumCulled = false; let q = o.parent; while (q && q !== scene) { q.visible = true; q = q.parent; } } renderer.render(scene, cam); for (const [o, v, f] of all) { o.visible = v; o.frustumCulled = f; } yield i / M.length; } }
+  try { for (let i = 0; i < M.length; i += pas) { montre(false); for (const o of M.slice(i, i + pas)) { o.visible = true; o.frustumCulled = false; let q = o.parent; while (q && q !== scene) { q.visible = true; q = q.parent; } } renderer.render(scene, cam); for (const [o, v, f] of all) { o.visible = v; o.frustumCulled = f; } yield .7 + .3 * i / M.length; } }
   finally { renderer.setScissorTest(false); for (const [o, v, f] of all) { o.visible = v; o.frustumCulled = f; } }
 }
 const souffle = () => new Promise(r => { let f = 0; const g = () => { if (!f) { f = 1; r(); } }; requestAnimationFrame(() => setTimeout(g)); setTimeout(g, 160); });
