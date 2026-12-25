@@ -217,6 +217,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les climats (v174).** La planète n'a plus un seul temps pour tout le monde. Il ne neige jamais sur la savane, le bush, la jungle, la mangrove ni le désert ; la neige s'arrête à leurs bords, par taches. La savane a sa saison sèche et sa première pluie, le bush ses orages sans eau et sa poussière rouge, la jungle sa pluie de quatre heures, le désert ses fleurs d'après l'averse, le rivage sa brume. De près, la ligne du haut dit où l'on est ; Menu, « Les climats », explique chacun.
 
+**Descendre (v175).** Une petite échelle au bord de l'image : la planète, l'herbe, la terre (ou la mer). Elle montre où l'on est et ce qu'il y a juste dessous ; on touche, on y va. Au doigt, on zoome dans l'herbe : le sol se soulève un peu, s'ouvre si l'on insiste, se referme si l'on s'arrête. S'il y a de la roche ou de la glace, la terre s'ouvre juste à côté.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
