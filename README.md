@@ -207,6 +207,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Les meneurs (v169).** Chaque troupeau a quelqu'un qui choisit le chemin, à sa manière : loin, tout près, vers la meilleure herbe. Les éléphants votent avant de partir, et la première se retourne pour compter les siens. Quand l'âge vient, la place se donne nez contre nez, chez les éléphants, les girafes, les capybaras, les loups blancs et les cerfs.
 
+**La mémoire des lieux (v170).** Les sentiers usés par les pas restent d'une visite à l'autre. Chaque troupeau a son arbre pour la pluie et le grand soleil, et la terre s'y creuse. Là où la meute a pris une bête, on s'arrête, on regarde et on fait le tour, plusieurs années de suite ; l'herbe y pousse plus haut.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
