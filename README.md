@@ -203,6 +203,8 @@ Une petite planète qui vit sa vie, sans but ni score : on regarde, on touche, o
 
 **Grandir (v167).** Les petits d'une même portée jouent à se battre : le salut coudes au sol, la poursuite, le corps à corps où l'un roule sur le dos, puis on échange. Quand un renardeau, un ourson ou un louveteau est grand, il touche une dernière fois le museau de sa mère, s'en va, s'arrête et se retourne. Le journal s'en souvient.
 
+**Les liens (v168).** Renards, loups et loups blancs vivent en couple d'une année à l'autre : ils se retrouvent, dorment l'un contre l'autre, et le survivant reste seul un temps. Chaque bête nommée a aussi un rival, toujours le même : on se regarde, on marche côte à côte, l'un baisse la tête, personne n'est blessé.
+
 **Musique et voix.** Quatorze ambiances calculées en direct (prairie, forêt, rivage, savane, désert, montagne, banquise, sous la mer, nuit, aurore, tempête…) suivent le lieu, l'heure et le temps ; chacune a ses instruments, son mode et un thème qui revient en variant. On peut aussi en fixer une dans le menu. Chaque espèce a sa voix, placée à gauche ou à droite selon l'endroit où se trouve la bête : on l'entend en s'approchant, ou en la touchant. Trois réglages séparés : musique, nature, animaux. Le son démarre au premier geste, même pendant le chargement (les navigateurs l'interdisent avant). Plein écran : bouton ⛶ ou touche F.
 
 
