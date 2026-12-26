@@ -373,7 +373,7 @@ class VueContemplation {
       const night = Horloge.faitNuit(e.p);
       if (e.kind === 'peng') continue; /* la colonie a sa propre vie : pgSim */
       if (cercleDeVie.on && e.tenirSaPlace(dt)) continue;
-      if (e.kind === 'deer' && !e.fa && !e.def && caracteres.tenir('deer', e, dt)) continue;
+      if (e.kind === 'deer' && (!e.fa || e.cra) && !e.def && caracteres.tenir('deer', e, dt)) continue;
       if (e.def && e.defendreSonFaon(dt)) continue;
       if (e.kind === 'deer' && e.apprendreAMarcher(dt)) continue;
       if (e.kind === 'deer' && !(e.run > 0) && nuitVivante.dort(e)) {

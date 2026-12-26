@@ -5,7 +5,8 @@ class Membres {
   static ENVIES = {
     cherche: () => retrouvailles,
     averse: () => intemperies,
-    bain: () => boireEtSeBaigner
+    bain: () => boireEtSeBaigner,
+    egare: () => petitPerdu
   };
 
   static duMarcheur(k, e, dt, q, K, ok, tourner) {

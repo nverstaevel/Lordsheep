@@ -93,7 +93,7 @@ class Troupeaux {
     for (const s of betes.flock) {
       if (cercleDeVie.on && s.tenirSaPlace(dt)) continue;
       s.hop = Math.max(0, s.hop - dt);
-      if (!s.lamb && caracteres.tenir('sheep', s, dt)) continue;
+      if ((!s.lamb || s.cra) && caracteres.tenir('sheep', s, dt)) continue;
       if (s.lamb) {
         s.sc = Math.min(1, s.sc + dt / 500);
         if (s.sc >= 0.95) {
