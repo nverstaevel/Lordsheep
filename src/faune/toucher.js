@@ -2,22 +2,75 @@
    Se toucher sans se traverser. Chaque espèce connaît sa demi-largeur et la portée de son museau ; on s'approche, puis on se glisse jusqu'au contact, et l'on y reste.
    Nez à nez pour se saluer, tête-bêche pour se toiletter, épaule contre épaule pour dormir, le flanc contre un arbre quand ça gratte. */
 class ToucherLesBetes {
-  w = { sheep: .0213, deer: .0091, fox: .0071, wolf: .0102 };
-  n = { sheep: .0362, deer: .029, fox: .029, wolf: .043 };
+  w = { sheep: 0.0213, deer: 0.0091, fox: 0.0071, wolf: 0.0102 };
+  n = { sheep: 0.0362, deer: 0.029, fox: 0.029, wolf: 0.043 };
   st = {};
 
-  aleatoire(k, e) { return this.w[k] * (e.sc || 1); }
+  aleatoire(k, e) {
+    return this.w[k] * (e.sc || 1);
+  }
 
-  bruit(k, e) { return this.n[k] * (e.sc || 1); }
+  bruit(k, e) {
+    return this.n[k] * (e.sc || 1);
+  }
 
-  noterVu(s, e) { this.st[s] = (this.st[s] || 0) + 1; if (e.p.dot(contemplation.vc) < .95 || caracteres.vus[s] > caracteres.t - 90) return; caracteres.vus[s] = caracteres.t; contemplation.evenement(s, e.p); Carnet.remarquer(s, e.p); }
+  noterVu(s, e) {
+    this.st[s] = (this.st[s] || 0) + 1;
+    if (e.p.dot(contemplation.vc) < 0.95 || caracteres.vus[s] > caracteres.t - 90) return;
+    caracteres.vus[s] = caracteres.t;
+    contemplation.evenement(s, e.p);
+    Carnet.remarquer(s, e.p);
+  }
 }
 const toucherLesBetes = new ToucherLesBetes();
- 
+
 /* où se mettre, selon le geste : à côté, ou en face */
-function toOu(k, e, o, v, out) { if (v === 'museau') return out.copy(o.p).addScaledVector(o.head, (toucherLesBetes.bruit(k, e) + toucherLesBetes.bruit(k, o)) * .96).normalize(); _caC.crossVectors(o.p, o.head).normalize(); if (_caC.dot(e.p) < 0) _caC.negate(); return out.copy(o.p).addScaledVector(_caC, (toucherLesBetes.aleatoire(k, e) + toucherLesBetes.aleatoire(k, o)) * .97).normalize(); }
- 
- 
- 
-function toFrotte(k, e, c, dt, t, q, va, tourne) { const T = c.o2; if (!T || T.dead) { caFin(e); return false; } const K = MOUVEMENTS[k], r = (.07 * Dessin.hauteurDuTronc(T)) / R + toucherLesBetes.aleatoire(k, e) * 1.02; _caA.copy(e.p).addScaledVector(T.p, -e.p.dot(T.p)).normalize(); _caC.copy(T.p).addScaledVector(_caA, r).normalize(); const but = c.p2 || (c.p2 = _caC.clone()); if (!c.ph) c.p2.copy(_caC); if (!va(but, .012, K.v)) return true; if (!e.cra) return false; e.st = k === 'fox' ? 'sit' : 'idle'; if (k === 'fox') e.t = 1;
-  if (!c.dx) c.dx = new V3().crossVectors(c.p2, _caA).normalize().multiplyScalar(c.s); _caB.copy(e.p).addScaledVector(c.dx, .1).normalize(); tourne(_caB); const u = Math.sin(t * 5.2) * (Math.sin(t * .9) > -.35 ? 1 : 0); _caC.copy(c.p2).addScaledVector(c.dx, .0055 * u).normalize(); if (t > .5) e.seBlottir(_caC.clone(), dt * 3, () => true); const cote = Math.sign(_caB.crossVectors(e.p, e.head).dot(_caA)) || 1; c.rl = -cote * (.1 + .05 * u) * Math.min(1, t); q.h = -.15 + .22 * u; q.y = cote * -.3; if (Math.abs(u) > .9) { T.shk = Math.max(T.shk || 0, .22); if (Math.random() < dt * 5) lancerGerbe(0, e.p, [ecosysteme.si === 2 ? '#e09a3a' : '#a9855a', '#d8c7a8'], 1, .5, .7, .9, .016, 1.6); } return true; }
+function toOu(k, e, o, v, out) {
+  if (v === 'museau')
+    return out
+      .copy(o.p)
+      .addScaledVector(o.head, (toucherLesBetes.bruit(k, e) + toucherLesBetes.bruit(k, o)) * 0.96)
+      .normalize();
+  _caC.crossVectors(o.p, o.head).normalize();
+  if (_caC.dot(e.p) < 0) _caC.negate();
+  return out
+    .copy(o.p)
+    .addScaledVector(_caC, (toucherLesBetes.aleatoire(k, e) + toucherLesBetes.aleatoire(k, o)) * 0.97)
+    .normalize();
+}
+
+function toFrotte(k, e, c, dt, t, q, va, tourne) {
+  const T = c.o2;
+  if (!T || T.dead) {
+    caFin(e);
+    return false;
+  }
+  const K = MOUVEMENTS[k],
+    r = (0.07 * Dessin.hauteurDuTronc(T)) / R + toucherLesBetes.aleatoire(k, e) * 1.02;
+  _caA.copy(e.p).addScaledVector(T.p, -e.p.dot(T.p)).normalize();
+  _caC.copy(T.p).addScaledVector(_caA, r).normalize();
+  const but = c.p2 || (c.p2 = _caC.clone());
+  if (!c.ph) c.p2.copy(_caC);
+  if (!va(but, 0.012, K.v)) return true;
+  if (!e.cra) return false;
+  e.st = k === 'fox' ? 'sit' : 'idle';
+  if (k === 'fox') e.t = 1;
+  if (!c.dx) c.dx = new V3().crossVectors(c.p2, _caA).normalize().multiplyScalar(c.s);
+  _caB.copy(e.p).addScaledVector(c.dx, 0.1).normalize();
+  tourne(_caB);
+  const u = Math.sin(t * 5.2) * (Math.sin(t * 0.9) > -0.35 ? 1 : 0);
+  _caC
+    .copy(c.p2)
+    .addScaledVector(c.dx, 0.0055 * u)
+    .normalize();
+  if (t > 0.5) e.seBlottir(_caC.clone(), dt * 3, () => true);
+  const cote = Math.sign(_caB.crossVectors(e.p, e.head).dot(_caA)) || 1;
+  c.rl = -cote * (0.1 + 0.05 * u) * Math.min(1, t);
+  q.h = -0.15 + 0.22 * u;
+  q.y = cote * -0.3;
+  if (Math.abs(u) > 0.9) {
+    T.shk = Math.max(T.shk || 0, 0.22);
+    if (Math.random() < dt * 5) lancerGerbe(0, e.p, [ecosysteme.si === 2 ? '#e09a3a' : '#a9855a', '#d8c7a8'], 1, 0.5, 0.7, 0.9, 0.016, 1.6);
+  }
+  return true;
+}

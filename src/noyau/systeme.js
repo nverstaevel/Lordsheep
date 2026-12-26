@@ -4,7 +4,9 @@
  * Seules les méthodes redéfinies sont appelées : ne rien faire ne coûte rien.
  */
 class Systeme {
-  constructor(nom) { this.nom = nom; }
+  constructor(nom) {
+    this.nom = nom;
+  }
 
   recommencer() {}
   vivre(dt) {}
@@ -26,11 +28,21 @@ class Systeme {
   /** Le cœur du pays, s'il y en a un. */
   centreDuPays() {}
 
-  static CROCHETS = { look: 'raconter', poi: 'signaler', touch: 'toucher', obs: 'encombrer', spread: 'espacer', vies: 'compterVies', relit: 'relire', lieu: 'centreDuPays' };
+  static CROCHETS = {
+    look: 'raconter',
+    poi: 'signaler',
+    touch: 'toucher',
+    obs: 'encombrer',
+    spread: 'espacer',
+    vies: 'compterVies',
+    relit: 'relire',
+    lieu: 'centreDuPays'
+  };
 
   brancher() {
     const crochets = { k: this.nom, reset: () => this.recommencer(), sim: dt => this.vivre(dt), frame: (dt, t) => this.dessiner(dt, t) };
-    for (const [ancien, methode] of Object.entries(Systeme.CROCHETS)) if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
+    for (const [ancien, methode] of Object.entries(Systeme.CROCHETS))
+      if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
     REGISTRE.push(crochets);
     return this;
   }

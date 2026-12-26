@@ -6,14 +6,63 @@ class Arrivee {
   d0 = 34;
   D = 9;
 
-  partir() { const e = $('ouN'); if (matchMedia('(prefers-reduced-motion:reduce)').matches || anneeEntiere.on || relief.play) return; const a = innerWidth / innerHeight, w = Math.tan(camera.fov * Math.PI / 360) * Math.min(1, a) * .8; this.on = 1; this.t = 0; this.d0 = clamp(R * 1.18 / Math.sin(Math.atan(w)), 36, 78); this.d1 = positionDeVue.d; positionDeVue.d = this.d0; contemplation.idle = 0; confortDeVue.zd = null; Regard.appliquerLesAngles(); this.q = faceAuCiel.clone(); camRot(-.27, 0); document.body.classList.add('ouv'); e.textContent = memoireDePlanete.m && memoireDePlanete.m.nom || 'Contemplation'; e.className = 'on'; }
+  partir() {
+    const e = $('ouN');
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || anneeEntiere.on || relief.play) return;
+    const a = innerWidth / innerHeight,
+      w = Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, a) * 0.8;
+    this.on = 1;
+    this.t = 0;
+    this.d0 = clamp((R * 1.18) / Math.sin(Math.atan(w)), 36, 78);
+    this.d1 = positionDeVue.d;
+    positionDeVue.d = this.d0;
+    contemplation.idle = 0;
+    confortDeVue.zd = null;
+    Regard.appliquerLesAngles();
+    this.q = faceAuCiel.clone();
+    camRot(-0.27, 0);
+    document.body.classList.add('ouv');
+    e.textContent = (memoireDePlanete.m && memoireDePlanete.m.nom) || 'Contemplation';
+    e.className = 'on';
+  }
 
-  finir() { if (!this.on) return; this.on = 0; document.body.classList.remove('ouv'); $('ouN').className = ''; contemplation.camT = 5; }
+  finir() {
+    if (!this.on) return;
+    this.on = 0;
+    document.body.classList.remove('ouv');
+    $('ouN').className = '';
+    contemplation.camT = 5;
+  }
 
-  cadrer(rdt) { if (!this.on) return; if (!enContemplation() || !commence || anneeEntiere.on || relief.play || confortDeVue.fol || plongee.on || vieNocturne.on) return this.finir(); if (chargement.on || enPause) return; contemplation.idle = 0; const t = this.t += Math.min(.05, rdt), x = clamp((t - 1.6) / (this.D - 1.6), 0, 1), k = x * x * x * (x * (x * 6 - 15) + 10); positionDeVue.d = this.d0 + (this.d1 - this.d0) * k; camRot((1 - k) * rdt * .052, 0); if (t > 5.2) $('ouN').className = ''; if (x >= 1) { this.finir(); contemplation.idle = 99; } }
+  cadrer(rdt) {
+    if (!this.on) return;
+    if (!enContemplation() || !commence || anneeEntiere.on || relief.play || confortDeVue.fol || plongee.on || vieNocturne.on)
+      return this.finir();
+    if (chargement.on || enPause) return;
+    contemplation.idle = 0;
+    const t = (this.t += Math.min(0.05, rdt)),
+      x = clamp((t - 1.6) / (this.D - 1.6), 0, 1),
+      k = x * x * x * (x * (x * 6 - 15) + 10);
+    positionDeVue.d = this.d0 + (this.d1 - this.d0) * k;
+    camRot((1 - k) * rdt * 0.052, 0);
+    if (t > 5.2) $('ouN').className = '';
+    if (x >= 1) {
+      this.finir();
+      contemplation.idle = 99;
+    }
+  }
 }
 const arrivee = new Arrivee();
- 
- 
- 
-for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, () => { if (arrivee.on && arrivee.t > .3) { arrivee.on && (contemplation.camT = 4); if (positionDeVue.d > arrivee.d1 + 1) confortDeVue.zd = arrivee.d1; arrivee.finir(); } }, { passive: true, capture: true });
+
+for (const k of ['pointerdown', 'wheel', 'keydown'])
+  addEventListener(
+    k,
+    () => {
+      if (arrivee.on && arrivee.t > 0.3) {
+        arrivee.on && (contemplation.camT = 4);
+        if (positionDeVue.d > arrivee.d1 + 1) confortDeVue.zd = arrivee.d1;
+        arrivee.finir();
+      }
+    },
+    { passive: true, capture: true }
+  );

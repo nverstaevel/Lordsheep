@@ -12,12 +12,23 @@ class OiseauDeScene extends Systeme {
     this.recommencer();
   }
 
-  recommencer() { this.scene = null; this.recherches = 0; this.etat = new Etat(this.repos); this.ouverture = 0; }
+  recommencer() {
+    this.scene = null;
+    this.recherches = 0;
+    this.etat = new Etat(this.repos);
+    this.ouverture = 0;
+  }
 
   /* À dire par chaque oiseau */
-  get paysPret() { return false; }
-  chercherScene() { return null; }
-  estSonHeure() { return false; }
+  get paysPret() {
+    return false;
+  }
+  chercherScene() {
+    return null;
+  }
+  estSonHeure() {
+    return false;
+  }
   jouer(dt) {}
   poser(dtReel, maintenant) {}
 
@@ -43,7 +54,11 @@ class OiseauDeScene extends Systeme {
   }
 
   /** La parure s'ouvre et se ferme doucement, jamais d'un coup. */
-  ouvrirVers(cible, vitesse, dtReel) { this.ouverture += (cible - this.ouverture) * Math.min(1, dtReel * vitesse); }
+  ouvrirVers(cible, vitesse, dtReel) {
+    this.ouverture += (cible - this.ouverture) * Math.min(1, dtReel * vitesse);
+  }
 
-  signaler(liste) { if (this.scene) liste.push({ k: 'bete', p: this.scene.lieu, d: 12.6, w: this.interet }); }
+  signaler(liste) {
+    if (this.scene) liste.push({ k: 'bete', p: this.scene.lieu, d: 12.6, w: this.interet });
+  }
 }
