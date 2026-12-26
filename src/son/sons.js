@@ -31,6 +31,11 @@ class Sons {
       tone('sine', 1500, 420, t, 0.22, 0.02, F, { a: 0.003, glide: 0.18 });
       tone('sine', 95, 48, t + 0.06, 1.3, 0.06, F, { a: 0.02, glide: 1 });
       hiss(t + 0.7, 1.2, 0.04, 'bandpass', 900, F, { a: 0.15, q: 0.7, f1: 400 });
+    } else if (k === 'brin') {
+      /* l'herbe qu'on coupe : deux petits froissements */
+      const f = rnd(2400, 3600);
+      hiss(t, 0.06, 0.012, 'bandpass', f, F, { a: 0.012, q: 1.4 });
+      hiss(t + 0.09, 0.05, 0.007, 'bandpass', f * 0.8, F, { a: 0.01, q: 1.6 });
     } else if (k === 'goutte') {
       const f = pick([880, 1047, 1175, 1319, 1568]) * rnd(0.98, 1.02);
       tone('sine', f, f * 1.25, t, 0.09, rnd(0.006, 0.014), F, { a: 0.002, glide: 0.05 });
