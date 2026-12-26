@@ -1556,6 +1556,227 @@ class Animal {
   static estMort(x) {
     return !x || x.alive === false || x.gone;
   }
+
+  seCoucher() {
+    const k = cercleDeVie.especeDe(this),
+      L = cercleDeVie.groupeDe(this).filter(x => x !== this);
+    lancerGerbe(0, this.p, ['#e0a03a', '#c8642a', '#9ac05a', '#ffd98a'], 16, 0.8, 1.5, 2.6, 0.055, -0.15);
+    cercleDeVie.st.mort++;
+    cercleDeVie.fa.mort = (cercleDeVie.fa.mort || 0) + 1;
+    this.mort = 1;
+    const c = { p: this.p.clone(), t: 165, who: k, h: this.head.clone(), z: this.sc };
+    betes.carcass.push(c);
+    this.car = c;
+    contemplation.evenement('adieu', this.p);
+    Carnet.remarquer('adieu', this.p);
+    const o = this.von;
+    setTimeout(() => {
+      o.on = 0;
+    }, 7000);
+    if (this.kind) this.dead = true;
+    else this.succomber();
+    if (k === 'stag') {
+      const n = L.filter(x => x.sc > 1.1 && !x.stag).sort((a, b) => (b.male ? 1 : 0) - (a.male ? 1 : 0) || b.ag - a.ag)[0];
+      if (n) {
+        n.stag = true;
+        n.youngT = 0;
+        contemplation.evenement('releve', n.p);
+        Carnet.remarquer('releve', n.p);
+        mnVacant(
+          'deer',
+          L.filter(x => !x.fa && x.me && !x.cra && caLibre('deer', x))
+            .sort((a, b) => b.ag - a.ag)
+            .slice(0, 2)
+        );
+      }
+    } else if (k === 'sheep' && this.hd.lead === this) {
+      const n = L.find(x => !x.lamb);
+      if (n) {
+        this.hd.lead = n;
+        contemplation.evenement('releve', n.p);
+        Carnet.remarquer('releve', n.p);
+      }
+    }
+  }
+
+  ecouterLaQuestion(c, q, face) {
+    const t = c.t;
+    if (t < 0.5) {
+      q.h = -0.2;
+      return false;
+    }
+    if (!c.haut) face(c.lieu);
+    q.h = c.haut ? -0.75 + 0.05 * Math.sin(t * 2) : -0.4;
+    q.y = c.haut ? 0.5 * Math.sin(t * 1.5) : 0.12 * Math.sin(t * 2.2);
+    if (this.rg) this.rg.a = Math.max(this.rg.a, 0.5);
+    return t > 4.2;
+  }
+
+  mesurerLaBranche(c, dt, q, tourne) {
+    const t = c.t;
+    tourne(c.lieu);
+    c.db = t > 0.6 && t < c.d - 1.4 && Math.sin(t * 0.8 + 0.4) > -0.55 ? 1 : 0;
+    q.h = c.db ? -0.32 + 0.1 * Math.sin(t * 8) : -0.1;
+    q.y = c.db ? 0.18 * Math.sin(t * 2.1) : 0;
+    if (c.db && Math.random() < dt * 5) {
+      _gx1.copy(this.p).addScaledVector(this.head, 0.02).normalize();
+      lancerParticule(
+        0,
+        _gx2.copy(_gx1).multiplyScalar(Planete.rayonDuSol(_gx1) + 0.85),
+        _gx1,
+        rnd(-0.1, 0.1),
+        -0.05,
+        2.2,
+        0.035,
+        ecosysteme.si === 2 ? pick(['#e0a040', '#c8602c']) : pick(['#7fc24a', '#a4d86a']),
+        0.25
+      );
+    }
+    if (t > 3) regarderEnsemble.noterVu('dbbranche', this.p);
+  }
+
+  croiserLesBois(j, dt) {
+    const D = j.D,
+      me = this === D.a ? 0 : 1,
+      o = me ? D.a : D.b;
+    if (D.st === 'go') {
+      this.st = 'walk';
+      if (Animal.marcherVers(this, D.sp[me], 0.009, dt, Planete.convientALaMarche) || this.done || (D.go += dt) > 50) {
+        this.done = false;
+        this.rdy = 1;
+        this.p.copy(D.sp[me]);
+      }
+      if (this.rdy) {
+        this.moving = 0;
+        Animal.orienter(this, o.p, Math.min(1, dt * 3));
+      }
+      return true;
+    }
+    this.st = 'duel';
+    this.moving = 0;
+    this.rdy = 0;
+    if (D.st === 'face') {
+      this.lw += (0.12 - this.lw) * Math.min(1, dt * 2);
+      Animal.orienter(this, D.m, Math.min(1, dt * 4));
+      return true;
+    }
+    const gap = D.gap || 0.03;
+    this.p.copy(Sphere.decaler(D.m, Math.max(0.004, gap + (me ? -1 : 1) * (D.sh || 0)), D.ang + me * Math.PI, _v5b));
+    Animal.orienter(this, D.m, 1);
+    this.lw += (0.42 - this.lw) * Math.min(1, dt * 5);
+    return true;
+  }
+
+  quitterSaMere(dt) {
+    const g = this.gr_g,
+      m = g.m;
+    g.t += dt;
+    g.tot += dt;
+    if (m.dead || (g.k === 'fox' && !betes.foxes.includes(m)) || g.tot > 120) {
+      grFinDepart(this);
+      return false;
+    }
+    if (grPart(this)) {
+      grLache(this);
+      return false;
+    }
+    const V = s => {
+        g.ph = s;
+        g.t = 0;
+      },
+      marche = (q, v) => {
+        this.st = 'walk';
+        const r = Animal.marcherVers(this, q, v, dt, grOk);
+        const f = r || this.done;
+        this.done = false;
+        return f;
+      },
+      pas = g.k === 'bear' ? 0.012 : 0.016;
+    if (g.ph === 'museau') {
+      if (Sphere.distance(this.p, m.p) > (g.k === 'bear' ? 0.06 : 0.034) && g.t < 14 && !g.pr) {
+        marche(m.p, pas);
+        return true;
+      }
+      if (!g.pr) {
+        g.pr = 1;
+        g.t = 0;
+      }
+      this.moving = 0;
+      this.st = g.k === 'fox' ? 'sit' : 'walk';
+      if (this.t !== undefined) this.t = 2;
+      pfTour(this, m.p, dt, 3);
+      regards.poserEn(this.p, 1, this, 2);
+      grPose(this, g.k, { h: 0.1 + 0.08 * Math.sin(g.t * 2.2), y: 0.15 * Math.sin(g.t * 1.4) });
+      if (g.t > 4) {
+        grLache(this);
+        g.q = null;
+        for (let i = 0; i < 40 && !g.q; i++) {
+          const q = Sphere.autourDe(this.p, 0.5, grOk, 6);
+          if (q && Sphere.distance(q, m.p) > 0.3) {
+            let ok = 1;
+            for (let j = 1; j < 9 && ok; j++)
+              if (
+                !grOk(
+                  _gr2
+                    .copy(this.p)
+                    .lerp(q, j / 9)
+                    .normalize()
+                )
+              )
+                ok = 0;
+            if (ok || i > 30) g.q = q;
+          }
+        }
+        if (!g.q) {
+          grFinDepart(this);
+          return false;
+        }
+        V('part');
+      }
+      return true;
+    }
+    if (g.ph === 'part') {
+      const f = marche(g.q, pas * 0.8);
+      if (Sphere.distance(this.p, m.p) > 0.15 || f || g.t > 16) {
+        V('regarde');
+        grandir.noter('departregard', this.p);
+      }
+      return true;
+    }
+    if (g.ph === 'regarde') {
+      this.moving = 0;
+      this.st = g.k === 'fox' ? 'sit' : 'walk';
+      if (this.t !== undefined) this.t = 2;
+      pfTour(this, m.p, dt, 2.4);
+      regards.poserEn(this.p, 1, this, 2);
+      grPose(this, g.k, { h: -0.2, y: 0.08 * Math.sin(g.t) });
+      if (g.t > 4.2) {
+        grLache(this);
+        V('loin');
+      }
+      return true;
+    }
+    let f = marche(g.q, pas);
+    if (f && Sphere.distance(this.p, m.p) < 0.28 && (g.nq = (g.nq || 0) + 1) < 8) {
+      const q = Sphere.autourDe(this.p, 0.3, q => grOk(q) && Sphere.distance(q, m.p) > Sphere.distance(this.p, m.p) + 0.06, 30);
+      if (q) {
+        g.q = q;
+        f = false;
+      }
+    }
+    if (f || g.t > 45 || this.p.dot(contemplation.vc) < 0.7) {
+      if (this.p.dot(contemplation.vc) < 0.8 || f) {
+        grandir.noter('departloin', this.p);
+        grFinDepart(this);
+        return false;
+      }
+      if (g.t > 45) {
+        grFinDepart(this);
+        return false;
+      }
+    }
+    return true;
+  }
 }
 class Aigle extends Animal {
   /* un grand cercle : la tangente, et un peu de rappel vers le bon rayon */
@@ -2844,38 +3065,6 @@ class Marcheur extends Animal {
     return [k, sw];
   }
 
-  croiserLesBois(j, dt) {
-    const D = j.D,
-      me = this === D.a ? 0 : 1,
-      o = me ? D.a : D.b;
-    if (D.st === 'go') {
-      this.st = 'walk';
-      if (Animal.marcherVers(this, D.sp[me], 0.009, dt, Planete.convientALaMarche) || this.done || (D.go += dt) > 50) {
-        this.done = false;
-        this.rdy = 1;
-        this.p.copy(D.sp[me]);
-      }
-      if (this.rdy) {
-        this.moving = 0;
-        Animal.orienter(this, o.p, Math.min(1, dt * 3));
-      }
-      return true;
-    }
-    this.st = 'duel';
-    this.moving = 0;
-    this.rdy = 0;
-    if (D.st === 'face') {
-      this.lw += (0.12 - this.lw) * Math.min(1, dt * 2);
-      Animal.orienter(this, D.m, Math.min(1, dt * 4));
-      return true;
-    }
-    const gap = D.gap || 0.03;
-    this.p.copy(Sphere.decaler(D.m, Math.max(0.004, gap + (me ? -1 : 1) * (D.sh || 0)), D.ang + me * Math.PI, _v5b));
-    Animal.orienter(this, D.m, 1);
-    this.lw += (0.42 - this.lw) * Math.min(1, dt * 5);
-    return true;
-  }
-
   /* la biche fait face */
   defendreSonFaon(dt) {
     const L = alliances.L,
@@ -3084,42 +3273,6 @@ class Marcheur extends Animal {
     }
     return true;
   }
-
-  ecouterLaQuestion(c, q, face) {
-    const t = c.t;
-    if (t < 0.5) {
-      q.h = -0.2;
-      return false;
-    }
-    if (!c.haut) face(c.lieu);
-    q.h = c.haut ? -0.75 + 0.05 * Math.sin(t * 2) : -0.4;
-    q.y = c.haut ? 0.5 * Math.sin(t * 1.5) : 0.12 * Math.sin(t * 2.2);
-    if (this.rg) this.rg.a = Math.max(this.rg.a, 0.5);
-    return t > 4.2;
-  }
-
-  mesurerLaBranche(c, dt, q, tourne) {
-    const t = c.t;
-    tourne(c.lieu);
-    c.db = t > 0.6 && t < c.d - 1.4 && Math.sin(t * 0.8 + 0.4) > -0.55 ? 1 : 0;
-    q.h = c.db ? -0.32 + 0.1 * Math.sin(t * 8) : -0.1;
-    q.y = c.db ? 0.18 * Math.sin(t * 2.1) : 0;
-    if (c.db && Math.random() < dt * 5) {
-      _gx1.copy(this.p).addScaledVector(this.head, 0.02).normalize();
-      lancerParticule(
-        0,
-        _gx2.copy(_gx1).multiplyScalar(Planete.rayonDuSol(_gx1) + 0.85),
-        _gx1,
-        rnd(-0.1, 0.1),
-        -0.05,
-        2.2,
-        0.035,
-        ecosysteme.si === 2 ? pick(['#e0a040', '#c8602c']) : pick(['#7fc24a', '#a4d86a']),
-        0.25
-      );
-    }
-    if (t > 3) regarderEnsemble.noterVu('dbbranche', this.p);
-  }
 }
 class Merle extends Animal {
   garderSonNid() {
@@ -3127,49 +3280,7 @@ class Merle extends Animal {
     return n && !n.tr.dead && n.tr.amt >= 1 && Math.random() < (n.st === 'petits' ? 0.85 : 0.5) ? n.tr : null;
   }
 }
-class MoutonSauvage extends Animal {
-  seCoucher() {
-    const k = cercleDeVie.especeDe(this),
-      L = cercleDeVie.groupeDe(this).filter(x => x !== this);
-    lancerGerbe(0, this.p, ['#e0a03a', '#c8642a', '#9ac05a', '#ffd98a'], 16, 0.8, 1.5, 2.6, 0.055, -0.15);
-    cercleDeVie.st.mort++;
-    cercleDeVie.fa.mort = (cercleDeVie.fa.mort || 0) + 1;
-    this.mort = 1;
-    const c = { p: this.p.clone(), t: 165, who: k, h: this.head.clone(), z: this.sc };
-    betes.carcass.push(c);
-    this.car = c;
-    contemplation.evenement('adieu', this.p);
-    Carnet.remarquer('adieu', this.p);
-    const o = this.von;
-    setTimeout(() => {
-      o.on = 0;
-    }, 7000);
-    if (this.kind) this.dead = true;
-    else this.succomber();
-    if (k === 'stag') {
-      const n = L.filter(x => x.sc > 1.1 && !x.stag).sort((a, b) => (b.male ? 1 : 0) - (a.male ? 1 : 0) || b.ag - a.ag)[0];
-      if (n) {
-        n.stag = true;
-        n.youngT = 0;
-        contemplation.evenement('releve', n.p);
-        Carnet.remarquer('releve', n.p);
-        mnVacant(
-          'deer',
-          L.filter(x => !x.fa && x.me && !x.cra && caLibre('deer', x))
-            .sort((a, b) => b.ag - a.ag)
-            .slice(0, 2)
-        );
-      }
-    } else if (k === 'sheep' && this.hd.lead === this) {
-      const n = L.find(x => !x.lamb);
-      if (n) {
-        this.hd.lead = n;
-        contemplation.evenement('releve', n.p);
-        Carnet.remarquer('releve', n.p);
-      }
-    }
-  }
-}
+class MoutonSauvage extends Animal {}
 class Mulot extends Animal {
   /* le cap des plus petits, c'est leur chemin */
   changerDeCap(dt) {
@@ -3538,117 +3649,6 @@ class Ours extends Animal {
     if (this.t <= -4 && Math.random() < dt * 0.4) {
       this.faireUneCulbute();
       this.t = 3;
-    }
-    return true;
-  }
-
-  quitterSaMere(dt) {
-    const g = this.gr_g,
-      m = g.m;
-    g.t += dt;
-    g.tot += dt;
-    if (m.dead || (g.k === 'fox' && !betes.foxes.includes(m)) || g.tot > 120) {
-      grFinDepart(this);
-      return false;
-    }
-    if (grPart(this)) {
-      grLache(this);
-      return false;
-    }
-    const V = s => {
-        g.ph = s;
-        g.t = 0;
-      },
-      marche = (q, v) => {
-        this.st = 'walk';
-        const r = Animal.marcherVers(this, q, v, dt, grOk);
-        const f = r || this.done;
-        this.done = false;
-        return f;
-      },
-      pas = g.k === 'bear' ? 0.012 : 0.016;
-    if (g.ph === 'museau') {
-      if (Sphere.distance(this.p, m.p) > (g.k === 'bear' ? 0.06 : 0.034) && g.t < 14 && !g.pr) {
-        marche(m.p, pas);
-        return true;
-      }
-      if (!g.pr) {
-        g.pr = 1;
-        g.t = 0;
-      }
-      this.moving = 0;
-      this.st = g.k === 'fox' ? 'sit' : 'walk';
-      if (this.t !== undefined) this.t = 2;
-      pfTour(this, m.p, dt, 3);
-      regards.poserEn(this.p, 1, this, 2);
-      grPose(this, g.k, { h: 0.1 + 0.08 * Math.sin(g.t * 2.2), y: 0.15 * Math.sin(g.t * 1.4) });
-      if (g.t > 4) {
-        grLache(this);
-        g.q = null;
-        for (let i = 0; i < 40 && !g.q; i++) {
-          const q = Sphere.autourDe(this.p, 0.5, grOk, 6);
-          if (q && Sphere.distance(q, m.p) > 0.3) {
-            let ok = 1;
-            for (let j = 1; j < 9 && ok; j++)
-              if (
-                !grOk(
-                  _gr2
-                    .copy(this.p)
-                    .lerp(q, j / 9)
-                    .normalize()
-                )
-              )
-                ok = 0;
-            if (ok || i > 30) g.q = q;
-          }
-        }
-        if (!g.q) {
-          grFinDepart(this);
-          return false;
-        }
-        V('part');
-      }
-      return true;
-    }
-    if (g.ph === 'part') {
-      const f = marche(g.q, pas * 0.8);
-      if (Sphere.distance(this.p, m.p) > 0.15 || f || g.t > 16) {
-        V('regarde');
-        grandir.noter('departregard', this.p);
-      }
-      return true;
-    }
-    if (g.ph === 'regarde') {
-      this.moving = 0;
-      this.st = g.k === 'fox' ? 'sit' : 'walk';
-      if (this.t !== undefined) this.t = 2;
-      pfTour(this, m.p, dt, 2.4);
-      regards.poserEn(this.p, 1, this, 2);
-      grPose(this, g.k, { h: -0.2, y: 0.08 * Math.sin(g.t) });
-      if (g.t > 4.2) {
-        grLache(this);
-        V('loin');
-      }
-      return true;
-    }
-    let f = marche(g.q, pas);
-    if (f && Sphere.distance(this.p, m.p) < 0.28 && (g.nq = (g.nq || 0) + 1) < 8) {
-      const q = Sphere.autourDe(this.p, 0.3, q => grOk(q) && Sphere.distance(q, m.p) > Sphere.distance(this.p, m.p) + 0.06, 30);
-      if (q) {
-        g.q = q;
-        f = false;
-      }
-    }
-    if (f || g.t > 45 || this.p.dot(contemplation.vc) < 0.7) {
-      if (this.p.dot(contemplation.vc) < 0.8 || f) {
-        grandir.noter('departloin', this.p);
-        grFinDepart(this);
-        return false;
-      }
-      if (g.t > 45) {
-        grFinDepart(this);
-        return false;
-      }
     }
     return true;
   }
@@ -51252,7 +51252,10 @@ const rcKC = [
   rcKH = [0.2, 0.12, 0.13, 0.2, 0.14],
   rcKR = [0.1, 0.11, 0.15, 0.06, 0.07];
 
-const rcAnM = teintesDuRecif.balancer(Forme.enNombreAvecContour(recif.modeleAnemone(), vieDuRecif.nombre(3) + vieDuRecif.nombre(4), 0.005), 1.5);
+const rcAnM = teintesDuRecif.balancer(
+  Forme.enNombreAvecContour(recif.modeleAnemone(), vieDuRecif.nombre(3) + vieDuRecif.nombre(4), 0.005),
+  1.5
+);
 /* --- les poissons --- */
 const rcClM = recif.formeDePoisson(
   0.075,
@@ -96422,7 +96425,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v300',
+      'Lordsheep v301',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),

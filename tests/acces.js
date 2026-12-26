@@ -6,7 +6,8 @@
  *
  *   node tests/acces.js index.html page-de-test.html
  */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'),
+  path = require('path');
 const lire = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 
 function pageDeTest(html) {

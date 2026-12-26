@@ -1,6 +1,17 @@
 {
   "name": "contemplation-tests",
   "private": true,
-  "scripts": { "test": "node lancer.js" },
-  "devDependencies": { "playwright": "*", "prettier": "^3.0.0", "three": "0.128.0" }
+  "scripts": {
+    "test": "node lancer.js",
+    "methodes": "node methodes.js"
+  },
+  "devDependencies": {
+    "playwright": "*",
+    "prettier": "^3.0.0",
+    "three": "0.128.0",
+    "acorn": "^8.0.0",
+    "acorn-walk": "^8.0.0",
+    "eslint-scope": "^8.0.0",
+    "magic-string": "^0.30.0"
+  }
 }

@@ -329,7 +329,10 @@ const rcKC = [
   rcKH = [0.2, 0.12, 0.13, 0.2, 0.14],
   rcKR = [0.1, 0.11, 0.15, 0.06, 0.07];
 
-const rcAnM = teintesDuRecif.balancer(Forme.enNombreAvecContour(recif.modeleAnemone(), vieDuRecif.nombre(3) + vieDuRecif.nombre(4), 0.005), 1.5);
+const rcAnM = teintesDuRecif.balancer(
+  Forme.enNombreAvecContour(recif.modeleAnemone(), vieDuRecif.nombre(3) + vieDuRecif.nombre(4), 0.005),
+  1.5
+);
 /* --- les poissons --- */
 const rcClM = recif.formeDePoisson(
   0.075,

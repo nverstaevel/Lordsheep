@@ -34,38 +34,6 @@ class Marcheur extends Animal {
     return [k, sw];
   }
 
-  croiserLesBois(j, dt) {
-    const D = j.D,
-      me = this === D.a ? 0 : 1,
-      o = me ? D.a : D.b;
-    if (D.st === 'go') {
-      this.st = 'walk';
-      if (Animal.marcherVers(this, D.sp[me], 0.009, dt, Planete.convientALaMarche) || this.done || (D.go += dt) > 50) {
-        this.done = false;
-        this.rdy = 1;
-        this.p.copy(D.sp[me]);
-      }
-      if (this.rdy) {
-        this.moving = 0;
-        Animal.orienter(this, o.p, Math.min(1, dt * 3));
-      }
-      return true;
-    }
-    this.st = 'duel';
-    this.moving = 0;
-    this.rdy = 0;
-    if (D.st === 'face') {
-      this.lw += (0.12 - this.lw) * Math.min(1, dt * 2);
-      Animal.orienter(this, D.m, Math.min(1, dt * 4));
-      return true;
-    }
-    const gap = D.gap || 0.03;
-    this.p.copy(Sphere.decaler(D.m, Math.max(0.004, gap + (me ? -1 : 1) * (D.sh || 0)), D.ang + me * Math.PI, _v5b));
-    Animal.orienter(this, D.m, 1);
-    this.lw += (0.42 - this.lw) * Math.min(1, dt * 5);
-    return true;
-  }
-
   /* la biche fait face */
   defendreSonFaon(dt) {
     const L = alliances.L,
@@ -273,41 +241,5 @@ class Marcheur extends Animal {
       grandeNuitDHiver.noter('serres', G.gc);
     }
     return true;
-  }
-
-  ecouterLaQuestion(c, q, face) {
-    const t = c.t;
-    if (t < 0.5) {
-      q.h = -0.2;
-      return false;
-    }
-    if (!c.haut) face(c.lieu);
-    q.h = c.haut ? -0.75 + 0.05 * Math.sin(t * 2) : -0.4;
-    q.y = c.haut ? 0.5 * Math.sin(t * 1.5) : 0.12 * Math.sin(t * 2.2);
-    if (this.rg) this.rg.a = Math.max(this.rg.a, 0.5);
-    return t > 4.2;
-  }
-
-  mesurerLaBranche(c, dt, q, tourne) {
-    const t = c.t;
-    tourne(c.lieu);
-    c.db = t > 0.6 && t < c.d - 1.4 && Math.sin(t * 0.8 + 0.4) > -0.55 ? 1 : 0;
-    q.h = c.db ? -0.32 + 0.1 * Math.sin(t * 8) : -0.1;
-    q.y = c.db ? 0.18 * Math.sin(t * 2.1) : 0;
-    if (c.db && Math.random() < dt * 5) {
-      _gx1.copy(this.p).addScaledVector(this.head, 0.02).normalize();
-      lancerParticule(
-        0,
-        _gx2.copy(_gx1).multiplyScalar(Planete.rayonDuSol(_gx1) + 0.85),
-        _gx1,
-        rnd(-0.1, 0.1),
-        -0.05,
-        2.2,
-        0.035,
-        ecosysteme.si === 2 ? pick(['#e0a040', '#c8602c']) : pick(['#7fc24a', '#a4d86a']),
-        0.25
-      );
-    }
-    if (t > 3) regarderEnsemble.noterVu('dbbranche', this.p);
   }
 }
