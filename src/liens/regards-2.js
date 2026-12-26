@@ -29,6 +29,7 @@ class RegardsEchanges extends Systeme {
       e = L[i],
       r = L[i + 1],
       c = Math.random();
+    if (!e.vp) return;
     /* l'inquiétude d'abord */
     for (const w of betes.wolves)
       if (!w.dead && w.moving && w.p.dot(contemplation.vc) > 0.92 && !(w.regT > souffleVivant.value)) {

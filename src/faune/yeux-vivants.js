@@ -38,8 +38,10 @@ class YeuxVivants {
       let bd = Math.cos(0.12),
         b = null;
       for (let i = 0; i < L.length; i += 2) {
+        /* une bête déplacée d'un coup n'a pas encore retrouvé sa place à l'image */
+        if (L[i] === e || !L[i].vp || !e.vp) continue;
         const d = L[i].vp.dot(e.vp);
-        if (L[i] !== e && d > bd) {
+        if (d > bd) {
           bd = d;
           b = L[i];
         }
