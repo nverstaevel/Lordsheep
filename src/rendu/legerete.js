@@ -101,7 +101,8 @@ class VuesAllegees {
       cX = C.x,
       cY = C.y,
       cZ = C.z,
-      pmin = detailSelonDistance.off ? 0 : 0.62;
+      /* de très loin, un détail de trois points ne se voit plus : on ne l'envoie pas */
+      pmin = detailSelonDistance.off ? 0 : 0.62 + 1.7 * Sphere.adoucir(17, 25, D);
     for (let q = 0; q < 5; q++) {
       const p = PL[q];
       _pF[q * 4] = p.normal.x;

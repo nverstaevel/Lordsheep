@@ -2,6 +2,15 @@
 let skyCls = '';
 
 function sim(dt) {
+  echos.ouvrir();
+  try {
+    vivreUnPas(dt);
+  } finally {
+    echos.fermer();
+  }
+}
+
+function vivreUnPas(dt) {
   T += dt;
   heureDuMonde += dt * czDayK * journeeEntiere.ralentir();
 

@@ -1,6 +1,7 @@
 /** Faire entendre un bruit ou une voix, là où ils naissent. */
 class Sons {
   static bruit(k, p) {
+    if (echos.retenir(Sons.bruit, k, p)) return;
     if (!sortieAudio || sndMode === 2 || sortieAudio.ctx.state !== 'running') return;
     if (p && p.dot(_zt.copy(camera.position).normalize()) < 0.55) return;
     const t = sortieAudio.ctx.currentTime + 0.02,
@@ -322,6 +323,7 @@ class Sons {
   }
 
   static voix(k, p, t, v) {
+    if (echos.retenir(Sons.voix, k, p, t, v)) return 0;
     if (leSilence.t > 0 && v < 1.1 && k !== 'eagle' && k !== 'wolf') return 0;
     if (p) regards.poserEn(p, 0.38 + 0.25 * Math.min(1, v || 0), p, 1.3);
     const X = VX[k];

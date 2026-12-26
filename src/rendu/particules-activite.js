@@ -30,6 +30,7 @@ const parts = [],
   _pn = new V3(),
   _pq = new THREE.Quaternion();
 function lancerParticule(kind, p, n, vx, vy, life, size, color, grav = 2.2) {
+  if (echos.retenir(lancerParticule, kind, p, n, vx, vy, life, size, color, grav)) return;
   const cap = kind ? 36 : performances.lowFx ? 110 : PMAX;
   let k = 0;
   for (const q of parts) if (q.kind === kind) k++;
@@ -58,6 +59,7 @@ function lancerParticule(kind, p, n, vx, vy, life, size, color, grav = 2.2) {
 const surf = (p, lift = 0) => new V3().copy(p).multiplyScalar(R * (1 + Math.max(Planete.altitude(p), 0)) + lift);
 
 function lancerGerbe(kind, p, cols, n, vx, vy, life, size, grav) {
+  if (echos.retenir(lancerGerbe, kind, p, cols, n, vx, vy, life, size, grav)) return;
   const w = surf(p, 0.12);
   for (let i = 0; i < n; i++) lancerParticule(kind, w, p, vx, vy, life, size * rnd(0.7, 1.2), cols[i % cols.length], grav);
 }

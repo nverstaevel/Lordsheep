@@ -151,6 +151,7 @@ pays/jungle-modeles.js
 pays/jungle.js
 pays/jungle-gestes.js
 noyau/registre.js
+noyau/echos.js
 noyau/systeme.js
 noyau/etat.js
 noyau/oiseau-de-scene.js

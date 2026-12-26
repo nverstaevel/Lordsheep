@@ -256,10 +256,10 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
     gl_FragColor.rgb = mix(gl_FragColor.rgb, base * vec3(1.2, 1.03, 0.55), gr * (uSeas.z * (1. - clw) + max(cls, 0.)) * 0.6);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, base * vec3(1.35, 0.9, 0.45), gr * uSeas.y * (1. - clw) * 0.65);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, base * vec3(.74, 1.06, .72), gr * max(-cls, 0.) * .55);
-    float wr = texture2D(uWear, vec2(atan(dW.z, dW.x) / 6.2831853 + .5, asin(dW.y) / 3.1415927 + .5)).r; wr += .035 * sin(vWP.x * 31.0 + vWP.y * 17.0) * sin(vWP.z * 29.0 - vWP.y * 23.0) * step(.05, wr);
+    vec2 uC = vec2(atan(dW.z, dW.x) / 6.2831853 + .5, asin(dW.y) / 3.1415927 + .5); float wr = texture2D(uWear, uC).r; wr += .035 * sin(vWP.x * 31.0 + vWP.y * 17.0) * sin(vWP.z * 29.0 - vWP.y * 23.0) * step(.05, wr);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.76, 0.6, 0.39) * shade, (smoothstep(.2, .25, wr) * .4 + smoothstep(.42, .47, wr) * .45) * land);
-    vec3 tc = texture2D(uTrc, vec2(atan(dW.z, dW.x) / 6.2831853 + .5, asin(dW.y) / 3.1415927 + .5)).rgb;
-    if (tc.r + tc.g + tc.b > .03) { float n = sn3(vWP * 6.) * .6 + sn3(vWP * 17.) * .4; vec3 c = gl_FragColor.rgb;
+    vec3 tc = texture2D(uTrc, uC).rgb;
+    if (tc.r + tc.g + tc.b > .03) { float n = sn3(vWP * 8.); vec3 c = gl_FragColor.rgb;
       c *= mix(vec3(1.), vec3(.78, 1.08, .70), gr * smoothstep(.1, .6, tc.b + (n - .5) * .25));
       c = mix(c, vec3(.40, .29, .19) * shade, smoothstep(.12, .5, tc.r + (n - .5) * .45) * .72);
       float bo = smoothstep(.12, .42, tc.g + (n - .5) * .3); if (bo > .01) { vec3 bc = vec3(.68, .58, .46) * shade; if (distance(cameraPosition, vWP) < 7.) { vec2 q = sFen(vWP * 11.); bc *= (.93 + .14 * q.y) * (1. - .5 * (1. - smoothstep(.05, .11, q.x)) * smoothstep(.2, .55, tc.g)); } c = mix(c, bc, bo * .85); }
