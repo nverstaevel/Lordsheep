@@ -226,6 +226,7 @@ class TexturesSol {
     lumiereAurore.nuancer(sh, 0);
     sh.uniforms.uTr = TRU;
     sh.uniforms.uSeas = SEAS_U;
+    sh.uniforms.uNei = NEIU;
     sh.uniforms.uWear = { value: vgTex };
     sh.uniforms.uTrc = { value: trTex };
     sh.uniforms.uFeu = SBU;
@@ -240,7 +241,7 @@ class TexturesSol {
       .replace(
         'uniform vec3 uSun;',
         `uniform vec3 uSun;
-uniform vec4 uSeas; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
+uniform vec4 uSeas; uniform vec4 uNei; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
 vec4 soT(vec3 p, vec3 w) { vec4 c = vec4(0.); if (w.x > .004) c += texture2D(uSoT, p.zy) * w.x; if (w.y > .004) c += texture2D(uSoT, p.xz) * w.y; if (w.z > .004) c += texture2D(uSoT, p.xy) * w.z; return c; }
 float sh3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float sn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
@@ -274,8 +275,18 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
     /* v325 : l'ombre des feuillages, décalée par le soleil, et ses trous de lumière */
     float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = texture2D(uTrc, vec2(atan(sp.z, sp.x) / 6.2831853 + .5, asin(sp.y) / 3.1415927 + .5)).a * smoothstep(.02, .16, sbN) * land;
       if (cv > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.5, .66, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(30., 14., distance(cameraPosition, vWP)); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.62, .71, .8), vec3(1.2, 1.12, .9), tr), cv); } }
-    float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re, .05, 1.28); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
+    float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re + uNei.z * (.55 * smoothstep(.25, .75, texture2D(uTrc, uC).a) + .12 * (sn3(vWP * 17.) - .5)), .05, 1.7); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
+    if (sn > .02 && dot(uNei.xyz, vec3(1.)) > .02) { float dn = distance(cameraPosition, vWP); vec3 vd = normalize(cameraPosition - vWP), hv = normalize(uSun + vd);
+      /* la croûte : une laque, avec ses plaques et le soleil dedans */
+      float pl = smoothstep(.35, .6, sn3(vWP * 1.7)); float sp = pow(max(dot(hv, normalize(dW + .06 * (sn3(vWP * 5.) - .5))), 0.), 60.) * step(0., dot(uSun, dW));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.86, .94, 1.05), clamp(sn, 0., 1.) * uNei.y * pl * .8); gl_FragColor.rgb += clamp(sn, 0., 1.) * uNei.y * (sp * .7 + .05 * pl);
+      /* la fonte : gros sel, taches grises et mouillées */
+      gl_FragColor.rgb *= 1. - clamp(sn, 0., 1.) * uNei.z * (.05 + .14 * smoothstep(.45, .7, sn3(vWP * 6.)) * smoothstep(14., 5., dn));
+      /* la poudreuse : elle scintille */
+      if (uNei.x > .05 && dn < 9.) { vec3 e = floor(vWP * 48.); float g = sh3(e); gl_FragColor.rgb += clamp(sn, 0., 1.) * uNei.x * .5 * step(.985, g) * step(.4, fract(g * 91. + dot(vd, vec3(7., 11., 5.)))) * step(length(fract(vWP * 48.) - .5), .4) * step(0., dot(uSun, dW)); } }
+    /* le givre du matin : il blanchit l'herbe tant que le soleil ne l'a pas touchée, et tient plus longtemps à l'ombre */
+    if (uNei.w > .01) { float sg = dot(dW, uSun), om = smoothstep(.2, .7, texture2D(uTrc, uC).a); float gv = uNei.w * (1. - clw) * land * gr * smoothstep(-.42, -.12, sg) * (1. - smoothstep(.07 + .13 * om, .17 + .16 * om, sg + .05 * (sn3(vWP * 2.4) - .5))) * smoothstep(.12, .5, sn3(vWP * 3.1) * .55 + sn3(vWP * 23.) * .5); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(gl_FragColor.rgb * 1.25, vec3(.88, .95, 1.03) * max(shade, .8), .86), clamp(gv, 0., 1.) * (1. - clamp(sn, 0., 1.))); }
     if (hh > -.012) { /* la matière : près de nous un dessin fin, plus loin le même en plus grand */
       vec3 sw = pow(abs(dW), vec3(9.)); sw /= sw.x + sw.y + sw.z; float dc = distance(cameraPosition, vWP), z1 = smoothstep(4.2, 7.5, dc), z2 = smoothstep(11., 19., dc);
       vec4 so = z1 < 1. ? soT(vWP * .44, sw) : vec4(0.); if (z1 > 0. && z2 < 1.) so = mix(so, soT(vWP * .21 + .37, sw), z1); if (z2 > 0.) so = mix(so, soT(vWP * .1 + .71, sw), z2); so = clamp((so * 2. - 1.) * 1.7, -1., 1.);
@@ -326,6 +337,8 @@ const lumiereAurore = new LumiereAurore();
 const TRU = { value: new THREE.Vector4(0, 0, 0, 0) };
 const AUGL = `uniform vec2 uAu; vec2 auB(vec3 d) { float t = uAu.y, a = atan(d.z, d.x), x = acos(clamp(d.y, -1., 1.)) - .92 - .07 * sin(a * 3. + t * .25) - .03 * sin(a * 8. - t * .6); return vec2(exp(-x * x * 26.) * (.4 + .6 * pow(.5 + .5 * sin(a * 5. + t * .5), 2.)), x); }`;
 
+/* les neiges et le givre : poudre, croûte, fonte, givre (monde/trois-neiges.js, monde/givre-et-glace.js) */
+const NEIU = { value: new THREE.Vector4(0, 0, 0, 0) };
 const SEAS_U = { value: new THREE.Vector4(0, 0, 0, 0) };
 const vgTex = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.LuminanceFormat);
 vgTex.wrapS = THREE.RepeatWrapping;

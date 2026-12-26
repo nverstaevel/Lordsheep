@@ -915,7 +915,7 @@ class VueContemplation {
       czRain.matrixAutoUpdate = false;
       czRain.matrixWorldNeedsUpdate = true;
       czRain.visible = k > 0;
-      czRain.children.forEach(m => (m.material.opacity = 0.55 * clamp(k, 0, 1)));
+      czRain.children.forEach(m => (m.material.opacity = (rb.blanc ? 0.5 * rb.blanc : 0.72) * clamp(k, 0, 1)));
     } else czRain.visible = false;
     /* aurore australe */
     {

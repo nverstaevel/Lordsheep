@@ -4737,6 +4737,7 @@ class TexturesSol {
     lumiereAurore.nuancer(sh, 0);
     sh.uniforms.uTr = TRU;
     sh.uniforms.uSeas = SEAS_U;
+    sh.uniforms.uNei = NEIU;
     sh.uniforms.uWear = { value: vgTex };
     sh.uniforms.uTrc = { value: trTex };
     sh.uniforms.uFeu = SBU;
@@ -4751,7 +4752,7 @@ class TexturesSol {
       .replace(
         'uniform vec3 uSun;',
         `uniform vec3 uSun;
-uniform vec4 uSeas; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
+uniform vec4 uSeas; uniform vec4 uNei; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
 vec4 soT(vec3 p, vec3 w) { vec4 c = vec4(0.); if (w.x > .004) c += texture2D(uSoT, p.zy) * w.x; if (w.y > .004) c += texture2D(uSoT, p.xz) * w.y; if (w.z > .004) c += texture2D(uSoT, p.xy) * w.z; return c; }
 float sh3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float sn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
@@ -4785,8 +4786,18 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
     /* v325 : l'ombre des feuillages, décalée par le soleil, et ses trous de lumière */
     float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = texture2D(uTrc, vec2(atan(sp.z, sp.x) / 6.2831853 + .5, asin(sp.y) / 3.1415927 + .5)).a * smoothstep(.02, .16, sbN) * land;
       if (cv > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.5, .66, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(30., 14., distance(cameraPosition, vWP)); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.62, .71, .8), vec3(1.2, 1.12, .9), tr), cv); } }
-    float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re, .05, 1.28); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
+    float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re + uNei.z * (.55 * smoothstep(.25, .75, texture2D(uTrc, uC).a) + .12 * (sn3(vWP * 17.) - .5)), .05, 1.7); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
+    if (sn > .02 && dot(uNei.xyz, vec3(1.)) > .02) { float dn = distance(cameraPosition, vWP); vec3 vd = normalize(cameraPosition - vWP), hv = normalize(uSun + vd);
+      /* la croûte : une laque, avec ses plaques et le soleil dedans */
+      float pl = smoothstep(.35, .6, sn3(vWP * 1.7)); float sp = pow(max(dot(hv, normalize(dW + .06 * (sn3(vWP * 5.) - .5))), 0.), 60.) * step(0., dot(uSun, dW));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.86, .94, 1.05), clamp(sn, 0., 1.) * uNei.y * pl * .8); gl_FragColor.rgb += clamp(sn, 0., 1.) * uNei.y * (sp * .7 + .05 * pl);
+      /* la fonte : gros sel, taches grises et mouillées */
+      gl_FragColor.rgb *= 1. - clamp(sn, 0., 1.) * uNei.z * (.05 + .14 * smoothstep(.45, .7, sn3(vWP * 6.)) * smoothstep(14., 5., dn));
+      /* la poudreuse : elle scintille */
+      if (uNei.x > .05 && dn < 9.) { vec3 e = floor(vWP * 48.); float g = sh3(e); gl_FragColor.rgb += clamp(sn, 0., 1.) * uNei.x * .5 * step(.985, g) * step(.4, fract(g * 91. + dot(vd, vec3(7., 11., 5.)))) * step(length(fract(vWP * 48.) - .5), .4) * step(0., dot(uSun, dW)); } }
+    /* le givre du matin : il blanchit l'herbe tant que le soleil ne l'a pas touchée, et tient plus longtemps à l'ombre */
+    if (uNei.w > .01) { float sg = dot(dW, uSun), om = smoothstep(.2, .7, texture2D(uTrc, uC).a); float gv = uNei.w * (1. - clw) * land * gr * smoothstep(-.42, -.12, sg) * (1. - smoothstep(.07 + .13 * om, .17 + .16 * om, sg + .05 * (sn3(vWP * 2.4) - .5))) * smoothstep(.12, .5, sn3(vWP * 3.1) * .55 + sn3(vWP * 23.) * .5); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(gl_FragColor.rgb * 1.25, vec3(.88, .95, 1.03) * max(shade, .8), .86), clamp(gv, 0., 1.) * (1. - clamp(sn, 0., 1.))); }
     if (hh > -.012) { /* la matière : près de nous un dessin fin, plus loin le même en plus grand */
       vec3 sw = pow(abs(dW), vec3(9.)); sw /= sw.x + sw.y + sw.z; float dc = distance(cameraPosition, vWP), z1 = smoothstep(4.2, 7.5, dc), z2 = smoothstep(11., 19., dc);
       vec4 so = z1 < 1. ? soT(vWP * .44, sw) : vec4(0.); if (z1 > 0. && z2 < 1.) so = mix(so, soT(vWP * .21 + .37, sw), z1); if (z2 > 0.) so = mix(so, soT(vWP * .1 + .71, sw), z2); so = clamp((so * 2. - 1.) * 1.7, -1., 1.);
@@ -4837,6 +4848,8 @@ const lumiereAurore = new LumiereAurore();
 const TRU = { value: new THREE.Vector4(0, 0, 0, 0) };
 const AUGL = `uniform vec2 uAu; vec2 auB(vec3 d) { float t = uAu.y, a = atan(d.z, d.x), x = acos(clamp(d.y, -1., 1.)) - .92 - .07 * sin(a * 3. + t * .25) - .03 * sin(a * 8. - t * .6); return vec2(exp(-x * x * 26.) * (.4 + .6 * pow(.5 + .5 * sin(a * 5. + t * .5), 2.)), x); }`;
 
+/* les neiges et le givre : poudre, croûte, fonte, givre (monde/trois-neiges.js, monde/givre-et-glace.js) */
+const NEIU = { value: new THREE.Vector4(0, 0, 0, 0) };
 const SEAS_U = { value: new THREE.Vector4(0, 0, 0, 0) };
 const vgTex = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.LuminanceFormat);
 vgTex.wrapS = THREE.RepeatWrapping;
@@ -8677,7 +8690,7 @@ class VueContemplation {
       czRain.matrixAutoUpdate = false;
       czRain.matrixWorldNeedsUpdate = true;
       czRain.visible = k > 0;
-      czRain.children.forEach(m => (m.material.opacity = 0.55 * clamp(k, 0, 1)));
+      czRain.children.forEach(m => (m.material.opacity = (rb.blanc ? 0.5 * rb.blanc : 0.72) * clamp(k, 0, 1)));
     } else czRain.visible = false;
     /* aurore australe */
     {
@@ -83784,7 +83797,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v360',
+      'Lordsheep v366',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -83960,12 +83973,20 @@ class NuagesDUnTrait {
     this.contour = faire(new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide }));
   }
 
+  /* des bourgeons s'ajoutent : il faut de la place pour eux (ciel/vie-des-nuages.js) */
+  agrandir() {
+    for (const o of [this.corps, this.contour]) {
+      o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(this.B.length * 16), 16);
+      o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    }
+  }
+
   /* une boule derrière la planète ou hors du cadre ne se dessine pas */
   assembler() {
     let n = 0;
     for (const c of clouds) c.piv.updateMatrixWorld();
     for (const [c, b] of this.B) {
-      if (!c.piv.visible || !c.piv.children[0].visible) continue;
+      if (!c.piv.visible || !c.piv.children[0].visible || !b.visible) continue;
       this.sph.center.setFromMatrixPosition(b.matrixWorld);
       this.sph.radius = 0.8;
       if (!vuesAllegees.off && !relief.play && (!vuesAllegees.fr.intersectsSphere(this.sph) || derriereLaPlanete(this.sph.center, 0.8)))
@@ -130914,6 +130935,1116 @@ mdsG.visible = false;
 scene.add(mdsG);
 const mdsTous = [mdsK, mdsL, mdsP, mdsS, mdsN, mdsC];
 monteeDuSoir.brancher();
+/* ================= v361 : les nuages naissent et se défont =================
+   Un nuage n'est plus une chose qui tourne. Une petite boule paraît au-dessus d'une terre chauffée, d'autres bourgeonnent sur ses épaules, la base reste plate comme posée sur une vitre ;
+   puis il vieillit, s'étire dans le vent, s'effiloche, et le ciel reprend sa place. Un autre naît ailleurs. */
+const VDN = { b: 7, vie: 210 };
+class VieDesNuages extends Systeme {
+  st = { nes: 0, defaits: 0 };
+  L = [];
+  pret = 0;
+
+  constructor() {
+    super('VDN');
+  }
+
+  recommencer() {
+    this.st = { nes: 0, defaits: 0 };
+    this.L.forEach((n, i) => (n.t = VDN.vie * (0.18 + ((i * 0.618) % 1) * 0.6)));
+  }
+
+  static hasard(a, b) {
+    const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  /* chaque nuage reçoit ses bourgeons : les cinq boules d'origine et d'autres, sur ses épaules */
+  naitre() {
+    this.pret = 1;
+    clouds.forEach((c, i) => {
+      const g = c.piv.children[0],
+        n = { c, g, i, t: VDN.vie * (0.18 + ((i * 0.618) % 1) * 0.6), gen: 0, B: [], w: g.position.clone() };
+      for (let k = 0; k < VDN.b; k++) {
+        const b = new THREE.Object3D();
+        g.add(b);
+        nuagesDUnTrait.B.push([c, b]);
+      }
+      n.B = g.children.slice();
+      this.dessinerForme(n);
+      this.L.push(n);
+    });
+    nuagesDUnTrait.agrandir();
+  }
+
+  /* une forme nouvelle à chaque naissance : une assise large, puis des têtes plus petites et plus hautes */
+  dessinerForme(n) {
+    const h = k => VieDesNuages.hasard(n.i * 17 + n.gen * 5.3 + 1, k),
+      L = 0.95 + 0.4 * h(0);
+    n.P = n.B.map((b, k) => {
+      const bas = k < 6,
+        u = bas ? (k - 2.5) / 2.5 : (h(k) - 0.5) * 1.15,
+        r = bas ? 0.25 + 0.13 * (1 - u * u) + 0.09 * h(k + 20) : 0.21 + 0.19 * h(k + 20) * (1.2 - Math.abs(u));
+      return {
+        x: u * L,
+        y: bas ? 0.02 + 0.05 * h(k + 40) : 0.2 + 0.36 * h(k + 40) * (1 - 0.6 * Math.abs(u)),
+        z: (h(k + 60) - 0.5) * (bas ? 0.62 : 0.4),
+        r,
+        d: bas ? 0.05 + 0.16 * Math.abs(u) : 0.2 + 0.22 * h(k + 80),
+        f: 0.62 + 0.36 * h(k + 100),
+        ph: h(k + 120) * 6.3
+      };
+    });
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    if (!this.pret) this.naitre();
+    for (const n of this.L) {
+      n.t += dt * (n.t > VDN.vie * 0.6 && orages.s > 0.9 ? 1.6 : 1);
+      if (n.t > VDN.vie) {
+        n.t = 0;
+        n.gen++;
+        this.st.defaits++;
+        this.st.nes++;
+        this.dessinerForme(n);
+        this.replacer(n);
+      }
+    }
+  }
+
+  /* un nuage naît là où l'air monte : une terre au soleil, une montagne ; parfois juste le large */
+  replacer(n) {
+    let best = null,
+      bs = -9;
+    for (let k = 0; k < 14; k++) {
+      const y = 1.7 * VieDesNuages.hasard(n.i + n.gen * 3.1, k) - 0.85,
+        a = TAU * VieDesNuages.hasard(n.i * 7 + n.gen, k + 50),
+        r = Math.sqrt(1 - y * y),
+        p = _vn1.set(Math.cos(a) * r, y, Math.sin(a) * r),
+        h = Planete.altitude(p),
+        s =
+          (h > 0 ? 0.5 + Math.min(0.6, h * 4) : 0) +
+          0.6 * clamp(p.dot(directionDuSoleil), -0.2, 0.8) -
+          (Planete.estDesert(p) ? 0.5 : 0) -
+          this.L.filter(o => o !== n && _vn2.copy(o.g.getWorldPosition(_vn2)).normalize().dot(p) > 0.8).length * 0.5 +
+          0.3 * VieDesNuages.hasard(k, n.gen);
+      if (s > bs) {
+        bs = s;
+        best = p.clone();
+      }
+    }
+    n.c.piv.quaternion.identity();
+    n.g.position.copy(best).multiplyScalar(R * (1.34 + 0.11 * VieDesNuages.hasard(n.i, n.gen)));
+    n.g.quaternion.setFromUnitVectors(UP, best);
+  }
+
+  dessiner(rdt, now) {
+    if (!this.pret || relief.play) return;
+    for (const n of this.L) {
+      const u = n.t / VDN.vie,
+        vieux = Sphere.adoucir(0.68, 1, u);
+      n.B.forEach((b, k) => {
+        const p = n.P[k],
+          ne = Sphere.adoucir(p.d * 0.5, p.d * 0.5 + 0.13, u),
+          /* les têtes partent d'abord, puis les bords ; le cœur en dernier */
+          va =
+            1 -
+            Sphere.adoucir(
+              0.62 + 0.24 * p.f * (1 - Math.min(1, Math.abs(p.x))),
+              0.8 + 0.2 * p.f * (1 - 0.5 * Math.min(1, Math.abs(p.x))),
+              u
+            ),
+          s = ne * va * (1 + 0.035 * Math.sin(now * 0.35 + p.ph)),
+          e = 1 + 0.75 * vieux;
+        b.visible = s > 0.03;
+        b.position.set(
+          p.x * e + 0.12 * vieux * Math.sin(p.ph),
+          p.y * (0.55 + 0.45 * ne) * (1 - 0.5 * vieux) + 0.05 * (1 - ne),
+          p.z * (1 + 0.4 * vieux)
+        );
+        b.scale.set(p.r * 1.22 * s * e, p.r * (p.y < 0.1 ? 0.56 : 0.8) * s * (1 - 0.35 * vieux), p.r * s);
+      });
+    }
+  }
+}
+const vieDesNuages = new VieDesNuages();
+const _vn1 = new V3(),
+  _vn2 = new V3();
+vieDesNuages.brancher();
+/* ================= v362 : la brume des vallées =================
+   Une vraie nappe : elle remplit le creux jusqu'à une hauteur, comme de l'eau, et les collines, les arbres, le dos des bêtes en dépassent.
+   Elle monte avant l'aube, coule lentement vers le bas ; quand le soleil la touche elle se troue, se soulève en lambeaux, et la vallée reparaît. */
+const NDB = SUR_TELEPHONE ? { v: 2, n: 17 } : { v: 3, n: 25 };
+class NappeDeBrume extends Systeme {
+  st = { matins: 0 };
+  S = [];
+
+  constructor() {
+    super('NDB');
+  }
+
+  recommencer() {
+    this.S = [];
+    this.st.matins = 0;
+    ndbM.visible = false;
+  }
+
+  /* le creux : son niveau, et le terrain sous chaque point de la nappe */
+  poser(V) {
+    const N = NDB.n,
+      c = V.p,
+      H = new Float32Array(N * N),
+      P = [],
+      ra = 0.115;
+    Sphere.repere(c);
+    const u = _b1.clone(),
+      v = _b2.clone();
+    let bas = 9;
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = (i / (N - 1)) * 2 - 1,
+          y = (j / (N - 1)) * 2 - 1,
+          p = c
+            .clone()
+            .addScaledVector(u, x * ra)
+            .addScaledVector(v, y * ra)
+            .normalize(),
+          h = Planete.rayonDuSol(p) - R;
+        P.push(p);
+        H[j * N + i] = h;
+        if (x * x + y * y < 0.3) bas = Math.min(bas, h);
+      }
+    return { V, P, H, bas, k: 0, ph: V.ph };
+  }
+
+  vivre(dt) {
+    if (relief.play || !cielDesClimats.on) return;
+    if ((this.ct = (this.ct || 0) - dt) > 0) return;
+    this.ct = 1;
+    const vc = contemplation.vc,
+      L = cielDesClimats.V.filter(V => V.k > 0.05 && V.p.dot(vc) > 0.93).sort((a, b) => b.p.dot(vc) - a.p.dot(vc));
+    this.S = this.S.filter(s => s.k > 0.01 || L.includes(s.V));
+    for (const V of L) {
+      if (this.S.length >= NDB.v) break;
+      if (!this.S.some(s => s.V === V)) this.S.push(this.poser(V));
+    }
+  }
+
+  dessiner(rdt, now) {
+    let n = 0;
+    const N = NDB.n,
+      A = ndbA.array,
+      K = ndbK.array,
+      vu = !relief.play && positionDeVue.d < 19 && plongee.k < 0.3 && vieNocturne.k < 0.5;
+    if (vu)
+      for (const s of this.S) {
+        const so = s.V.p.dot(directionDuSoleil),
+          k = s.V.k * clamp((19 - positionDeVue.d) / 2, 0, 1);
+        if (s.k < 0.1 && s.V.k > 0.1) this.st.matins++;
+        s.k += (k - s.k) * Math.min(1, rdt * 0.7);
+        if (s.k < 0.02) continue;
+        /* le soleil la troue et la soulève */
+        const troue = Sphere.adoucir(0.1, 0.34, so),
+          niv = s.bas + 0.05 + 0.1 * s.k + 0.09 * troue,
+          lum = clamp(0.8 + (so + 0.02) * 4, 0.36, 1.12),
+          ro = clamp(1 - Math.abs(so - 0.06) / 0.2, 0, 1);
+        for (let e = 0; e < 2; e++) {
+          const y = niv - 0.035 * e;
+          for (let j = 0; j < N; j++)
+            for (let i = 0; i < N; i++, n++) {
+              const o = j * N + i,
+                p = s.P[o],
+                x = (i / (N - 1)) * 2 - 1,
+                z = (j / (N - 1)) * 2 - 1,
+                q = Math.sqrt(x * x + z * z),
+                w =
+                  0.5 +
+                  0.28 * Math.sin(x * 5.1 + now * 0.11 + s.ph + 1.3 * Math.sin(z * 3.3 - now * 0.07)) +
+                  0.24 * Math.sin(z * 7.3 - now * 0.09 + 1.7 * Math.sin(x * 4.1 + e * 2 + now * 0.05)),
+                r = R + Math.max(y + 0.012 * Math.sin(x * 6 + z * 5 + now * 0.25 + e), s.H[o] - 0.06),
+                a =
+                  s.k *
+                  Sphere.adoucir(1, 0.62, q) *
+                  Sphere.adoucir(-0.004, 0.055, y - s.H[o]) *
+                  Sphere.adoucir(troue * 1.05 - 0.25, troue * 1.05 + 0.2, w);
+              A[n * 3] = p.x * r;
+              A[n * 3 + 1] = p.y * r;
+              A[n * 3 + 2] = p.z * r;
+              K[n * 4] = (0.9 + 0.1 * ro) * lum;
+              K[n * 4 + 1] = (0.94 - 0.03 * ro) * lum;
+              K[n * 4 + 2] = (1 - 0.08 * ro) * lum;
+              K[n * 4 + 3] = 0.62 * a;
+            }
+        }
+      }
+    ndbM.visible = n > 0;
+    if (!n) return;
+    ndbM.geometry.setDrawRange(0, (n / (N * N)) * (N - 1) * (N - 1) * 6);
+    ndbA.needsUpdate = ndbK.needsUpdate = true;
+  }
+}
+const nappeDeBrume = new NappeDeBrume();
+const ndbA = new THREE.BufferAttribute(new Float32Array(NDB.v * 2 * NDB.n * NDB.n * 3), 3),
+  ndbK = new THREE.BufferAttribute(new Float32Array(NDB.v * 2 * NDB.n * NDB.n * 4), 4),
+  ndbM = new THREE.Mesh(
+    new THREE.BufferGeometry(),
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+  );
+{
+  const N = NDB.n,
+    I = [];
+  for (let s = 0; s < NDB.v * 2; s++)
+    for (let j = 0; j < N - 1; j++)
+      for (let i = 0; i < N - 1; i++) {
+        const a = s * N * N + j * N + i;
+        I.push(a, a + 1, a + N, a + 1, a + N + 1, a + N);
+      }
+  ndbM.geometry.setIndex(I);
+  ndbM.geometry.setAttribute('position', ndbA).setAttribute('color', ndbK);
+}
+ndbM.frustumCulled = false;
+ndbM.renderOrder = 4;
+ndbM.visible = false;
+scene.add(ndbM);
+nappeDeBrume.brancher();
+/* ================= v363 : trois neiges =================
+   La poudreuse : elle vient de tomber, elle scintille, et le vent la fait courir au ras du sol. La croûte : un jour de soleil, une nuit de gel, et le champ devient une laque où glisse la lumière.
+   La fonte : elle commence en rond au pied des arbres, la neige grisaille, devient gros sel, et l'eau perle partout. */
+const TNG = SUR_TELEPHONE ? 60 : 130;
+class TroisNeiges extends Systeme {
+  st = { croutes: 0, fontes: 0 };
+  poudre = 0.4;
+  croute = 0;
+  fonte = 0;
+  humide = 0;
+
+  constructor() {
+    super('TNG');
+  }
+
+  recommencer() {
+    Object.assign(this, { st: { croutes: 0, fontes: 0 }, poudre: 0.4, croute: 0, fonte: 0, humide: 0 });
+    tngG.count = 0;
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    const vc = contemplation.vc,
+      so = vc.dot(directionDuSoleil),
+      sn = ecosysteme.snow,
+      tombe = ecosysteme.si === 3 && Planete.pleut(vc);
+    if (sn < 0.03) {
+      this.poudre = this.croute = this.humide = 0;
+      this.fonte = Math.max(0, this.fonte - dt * 0.1);
+    } else {
+      this.poudre = clamp(this.poudre + (tombe ? dt * 0.12 : -dt * 0.012 * (1 + 2 * Math.max(0, so))), 0, 1);
+      if (tombe) {
+        this.croute = Math.max(0, this.croute - dt * 0.12);
+        this.humide = 0;
+      }
+      if (so > 0.35) this.humide = Math.min(1, this.humide + dt * 0.05 * so);
+      /* la nuit reprend l'eau du jour : la surface se vitrifie */
+      if (so < 0 && this.humide > 0.15) {
+        const c = this.croute;
+        this.croute = Math.min(1, this.croute + dt * 0.09);
+        this.humide = Math.max(0, this.humide - dt * 0.03);
+        if (c < 0.6 && this.croute >= 0.6) this.st.croutes++;
+      }
+      const f = ecosysteme.si === 0 ? 1 : 0;
+      if (this.fonte < 0.5 && f && this.fonte + dt * 0.12 >= 0.5) this.st.fontes++;
+      this.fonte = clamp(this.fonte + (f ? dt * 0.12 : -dt * 0.1), 0, 1);
+      if (f) this.croute = Math.max(0, this.croute - dt * 0.05);
+    }
+    NEIU.value.set(this.poudre, this.croute * (1 - this.fonte), this.fonte, NEIU.value.w);
+  }
+
+  /* la poudrerie : des serpents de neige qui filent au ras du sol, dans le vent */
+  dessiner(rdt, now) {
+    tngG.count = 0;
+    const k = clamp((leVent - 0.85) * 1.6, 0, 1) * this.poudre * Math.min(1, ecosysteme.snow * 1.5) * (1 - this.fonte),
+      vc = contemplation.vc;
+    if (relief.play || k < 0.05 || positionDeVue.d > 16.5 || clA(vc) === 'mer') return;
+    const w = _tn1.copy(orages.ax).cross(vc).normalize();
+    if (w.lengthSq() < 0.5) return;
+    const l = _tn2.crossVectors(vc, w).normalize();
+    for (let i = 0; i < TNG; i++) {
+      const s = i % 9,
+        a = ((i * 0.618) % 1) * 1.6,
+        u = (now * (0.26 + 0.05 * (s % 3)) * (0.7 + 0.5 * leVent) + s * 0.37 + a * 0.18) % 1.6,
+        x = (u - 0.8) * 0.17,
+        z = ((s - 4) / 4) * 0.075 + 0.008 * Math.sin(u * 7 + s * 2 + now * 0.6) + 0.0035 * Math.sin(i * 7.1);
+      _tn3.copy(vc).addScaledVector(w, x).addScaledVector(l, z).normalize();
+      if (Planete.altitude(_tn3) < NIVEAU_DES_TERRES || clW1({ p: _tn3 }) > 0.5) continue;
+      const e = Math.sin((Math.PI * u) / 1.6);
+      Dessin.repereEn(
+        _tn3,
+        w,
+        Planete.rayonDuSol(_tn3) + 0.01 + 0.03 * Math.abs(Math.sin(u * 9 + i)) * ((i * 0.37) % 1),
+        k * e * (0.6 + 0.7 * ((i * 0.37) % 1))
+      );
+      Dessin.ajouter(tngG, _zM);
+    }
+    if (tngG.count) tngG.instanceMatrix.needsUpdate = true;
+  }
+}
+const troisNeiges = new TroisNeiges();
+const _tn1 = new V3(),
+  _tn2 = new V3(),
+  _tn3 = new V3();
+const tngG = Forme.enNombre(
+  Forme.assembler([
+    [Forme.sphere(0.5, 6, 4), '#ffffff', Forme.placeSimple(0, 0, 0, 0.012, 0.006, 0.12)],
+    [Forme.sphere(0.5, 5, 4), '#ffffff', Forme.placeSimple(0.01, 0.004, -0.03, 0.007, 0.004, 0.06)]
+  ]),
+  TNG,
+  Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })
+);
+Z2M.push(tngG);
+troisNeiges.brancher();
+/* ================= v364 : le givre, et la glace qui commence par le bord =================
+   Les nuits claires d'automne et de fin d'hiver blanchissent l'herbe ; le soleil efface tout ligne par ligne et l'ombre des arbres garde la sienne un peu plus longtemps.
+   Le lac, lui, gèle par la rive : une dentelle mince, des aiguilles qui s'avancent, puis des plaques. Au dégel, c'est par là aussi que l'eau revient. */
+const GIG = SUR_TELEPHONE ? { l: 2, n: 72, f: 40 } : { l: 3, n: 110, f: 90 };
+class GivreEtGlace extends Systeme {
+  st = { givres: 0, bords: 0 };
+  givre = 0;
+  L = [];
+  ct = 0;
+
+  constructor() {
+    super('GIG');
+  }
+
+  recommencer() {
+    this.st = { givres: 0, bords: 0 };
+    this.givre = this.ct = 0;
+    this.L = [];
+    NEIU.value.w = 0;
+    gigM.visible = false;
+    gigF.count = 0;
+  }
+
+  /* le froid de la saison : rien en été, un peu dès le milieu de l'automne, encore aux premiers jours du printemps */
+  static froid() {
+    const s = ecosysteme.si + ecosysteme.f;
+    return s < 0.55 ? 1 - Sphere.adoucir(0.25, 0.55, s) : Sphere.adoucir(2.25, 2.7, s);
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    const vc = contemplation.vc,
+      f = GivreEtGlace.froid(),
+      g = f * (1 - 0.7 * clamp(orages.s - 0.5, 0, 1)) * (Planete.pleut(vc) ? 0 : 1);
+    if (this.givre < 0.5 && g > 0.5 && this.givre + dt * 0.05 >= 0.5) this.st.givres++;
+    this.givre += clamp(g - this.givre, -dt * 0.05, dt * 0.05);
+    NEIU.value.w = this.givre;
+    if ((this.ct -= dt) > 0) return;
+    this.ct = 1;
+    this.L = ruisseaux.on
+      ? ruisseaux.L.filter(l => l.c.dot(vc) > 0.93 && climats.aleatoire(l.c) < 0.5)
+          .sort((a, b) => b.c.dot(vc) - a.c.dot(vc))
+          .slice(0, GIG.l)
+      : [];
+    for (const l of this.L) {
+      const e = l.c.dot(directionDuSoleil),
+        b = f * (0.62 + 0.38 * Sphere.adoucir(0.3, -0.2, e));
+      if ((l.gib || 0) < 0.3 && b > 0.3) this.st.bords++;
+      l.gib = (l.gib || 0) + clamp(b - (l.gib || 0), -0.03, 0.03);
+    }
+  }
+
+  /* le point du lac à la distance d (1 = la rive) dans la direction a */
+  static rive(l, a, d, out) {
+    const k =
+      (d * l.r * lcK(l)) / ((1 + 0.09 * Math.sin(a * 3 + l.ph)) * Math.hypot(Math.cos(a) * (1 - l.el), Math.sin(a) * (1 + l.el * 0.6)));
+    _gi1.crossVectors(l.c, l.ax);
+    return out
+      .copy(l.c)
+      .addScaledVector(l.ax, Math.cos(a) * k)
+      .addScaledVector(_gi1, Math.sin(a) * k)
+      .normalize();
+  }
+
+  /* la glace bouge à peine : deux fois par seconde suffisent */
+  dessiner(rdt) {
+    if (relief.play || positionDeVue.d > 18 || !this.L.length) {
+      gigF.count = 0;
+      gigM.visible = false;
+      this.ft = 0;
+      return;
+    }
+    if ((this.ft = (this.ft || 0) - rdt) > 0) return;
+    this.ft = 0.5;
+    let n = 0;
+    gigF.count = 0;
+    gigM.visible = false;
+    const A = gigA.array,
+      K = gigK.array;
+    for (const l of this.L) {
+      const g = l.gib || 0,
+        e = l.c.dot(directionDuSoleil),
+        lum = clamp(0.75 + e * 2.2, 0.32, 1.06),
+        /* quand tout le lac est pris, la dentelle se confond avec la glace */
+        k = Math.min(1, g * 2.2) * (1 - 0.75 * ruisseaux.ice);
+      if (g < 0.04 || k < 0.03) continue;
+      const w = 0.07 + 0.34 * g;
+      /* là où l'eau s'en va (le seuil d'une cascade), pas de glace dans le vide */
+      if (!l.gih)
+        l.gih = Array.from({ length: GIG.n }, (_, i) =>
+          Planete.altitude(GivreEtGlace.rive(l, (i / GIG.n) * TAU, 1.04, _gi2)) > l.lv - 0.002 ? 1 : 0
+        );
+      for (let i = 0; i <= GIG.n; i++) {
+        const a = (i / GIG.n) * TAU,
+          ai = i % GIG.n,
+          tenu = l.gih[ai] * l.gih[(ai + 1) % GIG.n] * l.gih[(ai + GIG.n - 1) % GIG.n],
+          h = Math.abs(Math.sin(ai * 12.9 + l.ph * 7) * 43758.5) % 1,
+          /* des aiguilles, et entre elles des baies d'eau noire */
+          p = w * (0.35 + 0.65 * h * (ai % 2 ? 1 : 0.45) + 0.25 * Math.sin(a * 5 + l.ph));
+        for (const [j, d, c, al] of [
+          [0, 1.05, 1, 0.92],
+          [1, 1 - p * 0.45, 0.93, 0.8],
+          [2, 1 - Math.max(0.02, p), 1.08, 0.5]
+        ]) {
+          GivreEtGlace.rive(l, a, d, _gi2);
+          const r = R * (1 + l.lv) + 0.012 - 0.002 * j,
+            o = n * 3 + j;
+          A[o * 3] = _gi2.x * r;
+          A[o * 3 + 1] = _gi2.y * r;
+          A[o * 3 + 2] = _gi2.z * r;
+          K[o * 4] = 0.86 * c * lum;
+          K[o * 4 + 1] = 0.95 * c * lum;
+          K[o * 4 + 2] = Math.min(1.1, 1.03 * c * lum + 0.04);
+          K[o * 4 + 3] = al * k * tenu;
+        }
+        n++;
+      }
+      /* les fleurs de givre, sur la rive et sur la jeune glace */
+      if (positionDeVue.d < 15.5 && this.givre > 0.25)
+        for (let i = 0; i < GIG.f / this.L.length; i++) {
+          const a = i * 2.39996 + l.ph,
+            h = (i * 0.618) % 1;
+          GivreEtGlace.rive(l, a, i % 3 ? 1.06 + 0.22 * h : 1 - 0.18 * h * g, _gi2);
+          _gi3.crossVectors(_gi2, l.ax).normalize();
+          Dessin.repereEn(
+            _gi2,
+            _gi3,
+            i % 3 ? Planete.rayonDuSol(_gi2) : R * (1 + l.lv) + 0.012,
+            this.givre * (0.6 + 0.8 * h) * (1 - Sphere.adoucir(0.12, 0.4, e)),
+            0,
+            0,
+            a * 3
+          );
+          Dessin.ajouter(gigF, _zM);
+        }
+    }
+    if (gigF.count) gigF.instanceMatrix.needsUpdate = true;
+    if (!n) return;
+    gigM.visible = true;
+    gigM.geometry.setDrawRange(0, (n / (GIG.n + 1)) * GIG.n * 12);
+    gigA.needsUpdate = gigK.needsUpdate = true;
+  }
+}
+const givreEtGlace = new GivreEtGlace();
+const _gi1 = new V3(),
+  _gi2 = new V3(),
+  _gi3 = new V3();
+const gigA = new THREE.BufferAttribute(new Float32Array(GIG.l * (GIG.n + 1) * 9), 3),
+  gigK = new THREE.BufferAttribute(new Float32Array(GIG.l * (GIG.n + 1) * 12), 4),
+  gigM = new THREE.Mesh(
+    new THREE.BufferGeometry(),
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+  );
+{
+  const I = [];
+  for (let l = 0; l < GIG.l; l++)
+    for (let i = 0; i < GIG.n; i++)
+      for (let j = 0; j < 2; j++) {
+        const a = (l * (GIG.n + 1) + i) * 3 + j;
+        I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
+      }
+  gigM.geometry.setIndex(I);
+  gigM.geometry.setAttribute('position', gigA).setAttribute('color', gigK);
+}
+gigM.frustumCulled = false;
+gigM.renderOrder = 3;
+gigM.visible = false;
+scene.add(gigM);
+/* une fleur de givre : des plumes de cristal en étoile */
+const gigF = Forme.enNombre(
+  (() => {
+    const L = [];
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * TAU,
+        i = 0.5 + 0.25 * (k % 2),
+        x = Math.sin(a) * i,
+        z = Math.cos(a) * i;
+      L.push(Forme.branche(Forme.point(0, 0, 0), Forme.point(x * 0.036, 0.03, z * 0.036), 0.0022, 0.0004, '#eef8ff'));
+      for (const s of [1, -1])
+        L.push(
+          Forme.branche(
+            Forme.point(x * 0.018, 0.015, z * 0.018),
+            Forme.point(x * 0.028 + s * z * 0.012, 0.026, z * 0.028 - s * x * 0.012),
+            0.0014,
+            0.0003,
+            '#ffffff'
+          )
+        );
+    }
+    return Forme.assembler(L);
+  })(),
+  GIG.f + 4,
+  Forme.matiereBD({ vertexColors: true })
+);
+Z2M.push(gigF);
+givreEtGlace.brancher();
+/* ================= v365 : la soif, et la première pluie =================
+   Dans la savane et le bush, la terre compte les jours secs : elle pâlit, puis se fend. Un soir, de grosses gouttes tombent, chacune soulève sa petite couronne de poussière et laisse un rond sombre.
+   Alors tout ce qui attendait dessous se lève : les termites ailés montent en fumée, la grenouille fouisseuse sort de son année de sommeil, et une herbe si fine qu'on dirait un duvet verdit la plaine. */
+const RPL = SUR_TELEPHONE ? { g: 26, h: 90, t: 26 } : { g: 46, h: 200, t: 54 };
+class RetourDeLaPluie extends Systeme {
+  st = { retours: 0, soifs: 0 };
+  soif = { savane: 0, bush: 0 };
+  R = null;
+  ct = 0;
+
+  constructor() {
+    super('RPL');
+  }
+
+  recommencer() {
+    this.st = { retours: 0, soifs: 0 };
+    this.soif = { savane: 0, bush: 0 };
+    this.R = null;
+    this.ct = 0;
+    for (const m of rplAll) m.count = 0;
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    if (this.R) this.vivreRetour(dt);
+    if ((this.ct -= dt) > 0) return;
+    const d = 2 - this.ct,
+      vc = contemplation.vc,
+      k = clA(vc);
+    this.ct = 2;
+    for (const z in this.soif) {
+      const s = clSec(z),
+        s0 = this.soif[z];
+      this.soif[z] = clamp(s0 + (s > 0.15 ? (d / 70) * s : -d / 200), 0, 1);
+      if (s0 < 0.5 && this.soif[z] >= 0.5) this.st.soifs++;
+    }
+    if (!(k in this.soif)) return;
+    const soif = this.soif[k],
+      sec = !Planete.pleut(vc);
+    /* la terre se fend, plaque après plaque, d'abord dans les creux */
+    if (sec && soif > 0.35 && positionDeVue.d < 20) {
+      let q = null;
+      for (let i = 0; i < 5; i++) {
+        const p = Sphere.autourDe(vc, 0.16, q => this.convient(q), 4);
+        if (p && (!q || Planete.altitude(p) < Planete.altitude(q))) q = p;
+      }
+      if (q) tracesDesSaisons.marquer(q, rnd(0.012, 0.028), TRA.boue, 0.75 * soif);
+    }
+    if (!sec && soif > 0.4 && !this.R) this.ouvrir(vc, k);
+  }
+
+  convient(q) {
+    return clA(q) in this.soif && Planete.altitude(q) > NIVEAU_DES_TERRES + 0.003 && !(relief.on && Planete.estTropRaide(q));
+  }
+
+  ouvrir(vc, k) {
+    const L = [],
+      semer = (n, r) => {
+        const O = [];
+        for (let i = 0; i < n; i++) {
+          const q = Sphere.autourDe(vc, r, q => this.convient(q), 5);
+          if (q) O.push(q);
+        }
+        return O;
+      };
+    this.soif[k] = 0;
+    this.st.retours++;
+    const T = semer(3, 0.05);
+    for (const n of T)
+      for (let i = 0; i < RPL.t / 3; i++)
+        L.push({ n, t: -rnd(26, 70), a: rnd(0, TAU), r: rnd(0.004, 0.02), v: rnd(0.05, 0.085), ph: rnd(0, 9), l: rnd(11, 18) });
+    this.R = {
+      k,
+      t: 0,
+      p: vc.clone(),
+      G: semer(RPL.g, 0.075).map(p => ({ p, t: -rnd(0, 9), s: rnd(0.7, 1.3), l: rnd(2.4, 6) })),
+      H: semer(RPL.h, 0.095).map(p => ({ p, h: Sphere.capAuHasard(p), t: rnd(16, 45), s: rnd(0.7, 1.35), c: Math.random() })),
+      T: L,
+      F: semer(3, 0.04).map(p => ({ p, h: Sphere.capAuHasard(p), t: -rnd(20, 34), hop: 0, cd: rnd(6, 14), ph: rnd(0, 9) }))
+    };
+  }
+
+  vivreRetour(dt) {
+    const R = this.R;
+    R.t += dt;
+    for (const g of R.G) {
+      g.t += dt;
+      /* tant que la terre a soif, les gouttes la marquent ; ensuite tout est sombre */
+      if (g.t > g.l && R.t < 24) {
+        g.t = 0;
+        const q = Sphere.autourDe(R.p, 0.075, q => this.convient(q), 3);
+        if (q) g.p = q;
+      }
+    }
+    for (const o of R.T) o.t += dt;
+    for (const f of R.F) {
+      f.t += dt;
+      if (f.t < 5 || f.t > 100) continue;
+      if (f.hop > 0) {
+        f.hop = Math.max(0, f.hop - dt * 2.6);
+        const q = _rp1
+          .copy(f.p)
+          .addScaledVector(f.h, dt * 0.012)
+          .normalize();
+        if (this.convient(q)) f.p.copy(q);
+        else f.h.negate();
+        f.h.addScaledVector(f.p, -f.h.dot(f.p)).normalize();
+      } else if ((f.cd -= dt) <= 0) {
+        f.cd = rnd(4, 13);
+        f.hop = 1;
+        f.h.applyAxisAngle(f.p, rnd(-0.9, 0.9)).normalize();
+        if (Math.random() < 0.5) Sons.bruit('frog', f.p);
+      }
+    }
+    if (R.t > 190 || R.p.dot(contemplation.vc) < 0.9) this.R = null;
+  }
+
+  dessiner(rdt, now) {
+    for (const m of rplAll) m.count = 0;
+    const R = this.R;
+    if (!R || relief.play || positionDeVue.d > 17) return;
+    const age = clamp((190 - R.t) / 30, 0, 1);
+    for (const g of R.G) {
+      if (g.t < 0 || g.t > g.l) continue;
+      const u = clamp(g.t / 0.55, 0, 1),
+        h = Dessin.tourDeFace(g.p, UP);
+      if (u < 1) {
+        Dessin.repereEn(g.p, h, Planete.rayonDuSol(g.p) + 0.002 + 0.02 * Math.sin(Math.PI * u) * g.s, g.s * (0.35 + 0.9 * u));
+        _zM.scale(_zS.set(1, Math.max(0.05, 1 - u), 1));
+        Dessin.ajouter(rplC, _zM);
+      }
+      Dessin.repereEn(g.p, h, Planete.rayonDuSol(g.p) + 0.007, g.s * Math.min(1, g.t * 5) * clamp((g.l - g.t) * 2, 0, 1));
+      Dessin.ajouter(rplR, _zM);
+    }
+    for (const o of R.H) {
+      const k = Sphere.adoucir(o.t, o.t + 40, R.t) * age;
+      if (k < 0.03) continue;
+      Dessin.repereEn(o.p, o.h, Planete.rayonDuSol(o.p) - 0.002, o.s, 0.1 * leVent * Math.sin(now * 1.7 + o.c * 40), 0, 0, k);
+      Dessin.ajouter(rplH, _zM, _rpC.set('#7fcf4a').lerp(_rpD.set('#b9e36a'), o.c));
+    }
+    /* les termites : une fumée qui monte en tournant, puis se disperse */
+    for (const o of R.T) {
+      if (o.t < 0 || o.t > o.l) continue;
+      const u = o.t / o.l,
+        a = o.a + now * 1.3 + 3 * u;
+      Sphere.decaler(o.n, o.r * (0.3 + 2 * u) + 0.002 * Math.sin(now * 3 + o.ph), a, _rp1);
+      _rp2.crossVectors(_rp1, o.n).normalize();
+      if (_rp2.lengthSq() < 0.5) continue;
+      Dessin.repereEn(
+        _rp1,
+        _rp2,
+        Planete.rayonDuSol(o.n) + 0.01 + o.v * o.t + 0.012 * Math.sin(now * 5 + o.ph),
+        Math.min(1, o.t * 2, (o.l - o.t) * 0.8) * 1.9,
+        -0.5
+      );
+      _rpM.copy(_zM);
+      Dessin.ajouter(rplT, _rpM);
+      for (const s of [1, -1]) {
+        Dessin.attacher(_rpN, _rpM, 0, 0.003, 0, 0, s > 0 ? 0 : Math.PI, 0.5 + 0.7 * Math.sin(now * 38 + o.ph));
+        Dessin.ajouter(rplA, _rpN);
+      }
+    }
+    for (const f of R.F) {
+      if (f.t < 0 || f.t > 112) continue;
+      const s = Sphere.adoucir(0, 5, f.t) * (1 - Sphere.adoucir(102, 111, f.t)),
+        chant = f.hop <= 0 && Math.sin(now * 0.5 + f.ph) > 0.2 ? Math.max(0, Math.sin(now * 6 + f.ph)) : 0;
+      Dessin.repereEn(
+        f.p,
+        f.h,
+        Planete.rayonDuSol(f.p) - 0.036 * (1 - s) + 0.035 * Math.sin(Math.PI * f.hop),
+        1.15,
+        -0.25 * Math.sin(Math.PI * f.hop * 2) - (s < 1 ? 0.5 * (1 - s) : 0),
+        s < 1 ? 0.12 * Math.sin(now * 9) : 0
+      );
+      _rpM.copy(_zM);
+      Dessin.ajouter(rplG, _rpM);
+      if (chant > 0.05) {
+        Dessin.attacher(_rpN, _rpM, 0, 0.011, 0.02, 0, 0, 0);
+        _rpN.scale(_zS.setScalar(0.4 + 0.8 * chant));
+        Dessin.ajouter(rplS, _rpN);
+      }
+    }
+    for (const m of rplAll) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  }
+
+  raconter(L) {
+    const R = this.R;
+    if (!R || positionDeVue.d > 15) return;
+    const f = R.F.find(f => f.t > 6 && f.t < 100);
+    if (f) L.push({ k: 'lieu', p: f.p, o: f, t: 'La grenouille dormait sous la terre. La pluie a frappé à sa porte' });
+    const o = R.T.find(o => o.t > 1 && o.t < 5);
+    if (o) L.push({ k: 'lieu', p: o.n, o, t: 'Les termites ailés attendaient ce jour. Ils partent tous ensemble' });
+  }
+}
+const retourDeLaPluie = new RetourDeLaPluie();
+const _rp1 = new V3(),
+  _rp2 = new V3(),
+  _rpM = new THREE.Matrix4(),
+  _rpN = new THREE.Matrix4(),
+  _rpC = new THREE.Color(),
+  _rpD = new THREE.Color();
+/* la couronne de poussière */
+const rplC = Forme.enNombre(
+    (() => {
+      const L = [];
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * TAU;
+        L.push([
+          Forme.sphere(0.006, 5, 4),
+          i % 2 ? '#e3c79a' : '#d3b183',
+          Forme.placeSimple(Math.sin(a) * 0.022, 0.006, Math.cos(a) * 0.022)
+        ]);
+      }
+      return Forme.assembler(L);
+    })(),
+    RPL.g,
+    Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false })
+  ),
+  /* le rond sombre d'une goutte */
+  rplR = Forme.enNombre(
+    (() => {
+      const g = new THREE.CircleGeometry(0.024, 11);
+      g.rotateX(-Math.PI / 2);
+      return g;
+    })(),
+    RPL.g,
+    new THREE.MeshBasicMaterial({
+      color: '#4a2f1c',
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
+    })
+  ),
+  /* le duvet d'herbe : cinq brins */
+  rplH = Forme.enNombre(
+    (() => {
+      const P = [],
+        K = [];
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4,
+          x = 0.017 * Math.sin(a) * (0.3 + i * 0.09),
+          z = 0.017 * Math.cos(a) * (0.3 + i * 0.09),
+          h = 0.034 + 0.014 * (i % 3);
+        P.push(x - 0.003, 0, z, x + 0.003, 0, z, x * 1.6, h, z * 1.6);
+        for (const v of [0.62, 0.62, 1.05]) K.push(v, v, v);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+      g.computeVertexNormals();
+      return g;
+    })(),
+    RPL.h,
+    Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide })
+  ),
+  rplT = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.5, 6, 5), '#6b3f1f', Forme.placeSimple(0, 0, -0.003, 0.0045, 0.0045, 0.013)],
+      [Forme.sphere(0.5, 6, 5), '#3f2412', Forme.placeSimple(0, 0.0005, 0.005, 0.004, 0.004, 0.005)]
+    ]),
+    RPL.t + 6,
+    Forme.matiereBD({ vertexColors: true })
+  ),
+  rplA = Forme.enNombre(
+    (() => {
+      const g = new THREE.CircleGeometry(0.5, 7);
+      g.rotateX(-Math.PI / 2);
+      g.scale(0.018, 1, 0.007);
+      g.translate(0.009, 0, -0.002);
+      return g;
+    })(),
+    (RPL.t + 6) * 2,
+    new THREE.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide })
+  ),
+  /* la grenouille fouisseuse : une boule de caramel sur quatre pattes courtes */
+  rplG = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.5, 12, 9), '#b98a4e', Forme.place(0, 0.017, -0.002, 0.044, 0.032, 0.046, 0, 0, 0)],
+      [Forme.sphere(0.5, 10, 8), '#e9d7a8', Forme.place(0, 0.011, 0.002, 0.038, 0.02, 0.04, 0, 0, 0)],
+      [Forme.sphere(0.5, 9, 7), '#c79a5c', Forme.place(0, 0.022, 0.019, 0.032, 0.02, 0.022, 0, 0, 0)],
+      [Forme.sphere(0.5, 7, 5), '#8d6433', Forme.place(0.008, 0.03, -0.006, 0.012, 0.007, 0.014, 0, 0, 0.3)],
+      [Forme.sphere(0.5, 7, 5), '#8d6433', Forme.place(-0.009, 0.031, 0.002, 0.01, 0.006, 0.012, 0, 0, -0.3)],
+      ...[1, -1].flatMap(s => [
+        [Forme.sphere(0.5, 7, 6), '#d9ae6b', Forme.place(s * 0.011, 0.032, 0.018, 0.011, 0.011, 0.011, 0, 0, 0)],
+        [Forme.sphere(0.5, 6, 5), '#141414', Forme.place(s * 0.013, 0.033, 0.0215, 0.006, 0.007, 0.006, 0, 0, 0)],
+        [Forme.sphere(0.5, 8, 6), '#a87a42', Forme.place(s * 0.021, 0.01, -0.011, 0.014, 0.014, 0.026, 0, s * 0.5, 0)],
+        [Forme.sphere(0.5, 6, 5), '#a87a42', Forme.place(s * 0.024, 0.003, 0.002, 0.012, 0.005, 0.016, 0, s * 0.4, 0)],
+        [Forme.sphere(0.5, 6, 5), '#c79a5c', Forme.place(s * 0.017, 0.007, 0.017, 0.008, 0.015, 0.009, 0, 0, s * 0.35)],
+        [Forme.sphere(0.5, 6, 5), '#c79a5c', Forme.place(s * 0.02, 0.0025, 0.021, 0.012, 0.004, 0.012, 0, 0, 0)]
+      ])
+    ]),
+    4,
+    0.0026
+  ),
+  rplS = Forme.enNombre(Forme.sphere(0.012, 9, 7), 4, Forme.matiereBD({ color: '#f3e6c2', transparent: true, opacity: 0.85 })),
+  rplAll = [rplC, rplR, rplH, rplT, rplA, rplG, rplS];
+Z2M.push(rplC, rplR, rplH, rplT, rplA, rplS);
+rplR.renderOrder = 1;
+retourDeLaPluie.brancher();
+/* ================= v366 : les ciels rares =================
+   L'arc-en-ciel a maintenant sa physique : un second arc plus pâle aux couleurs renversées, entre les deux une bande plus sombre, et sous le premier un ciel plus clair, avec parfois de fins liserés mauves et verts.
+   La nuit, la pleine lune fait le sien, presque blanc. Au matin, le soleil bas dans la brume dessine un arc sans couleurs. Autour de la lune, un anneau quand l'air est plein de glace ; et l'hiver, près des pôles, des nuages de nacre. */
+class CielsRares extends Systeme {
+  st = { nacres: 0, anneaux: 0, blancs: 0 };
+  arc = null;
+  an = 0;
+  na = 0;
+  ct = 0;
+
+  constructor() {
+    super('CRA');
+  }
+
+  recommencer() {
+    this.N = null;
+    this.st = { nacres: 0, anneaux: 0, blancs: 0 };
+    this.arc = null;
+    this.an = this.na = this.ct = 0;
+    czRain.userData.blanc = 0;
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    const vc = contemplation.vc;
+    if (contemplation.rb && contemplation.rb.blanc && contemplation.rb.t > contemplation.rb.life - 1) this.arc = null;
+    if ((this.ct -= dt) > 0) return;
+    this.ct = 3;
+    if (contemplation.rb || this.arc > heureDuMonde) return;
+    const so = vc.dot(directionDuSoleil),
+      v = cielDesClimats.on && so > 0.1 && so < 0.34 ? cielDesClimats.V.find(V => V.k > 0.3 && V.p.dot(vc) > 0.985) : null,
+      a = !v && so < -0.25 && Horloge.lune() > 0.72 ? averses.find(s => s.raining && s.p.dot(vc) > Math.cos(0.4)) : null,
+      o = v || a;
+    if (!o || Math.random() > 0.25) return;
+    this.arc = heureDuMonde + 160;
+    this.st.blancs++;
+    contemplation.rb = { p: Sphere.decaler(o.p, 0.1, rnd(0, TAU), new V3()), t: 0, life: 26, blanc: v ? 1 : 0.8 };
+  }
+
+  dessiner(rdt, now) {
+    const rb = contemplation.rb;
+    czRain.children.forEach((m, i) => (m.visible = !!rb && !!rb.blanc === (i === 1)));
+    this.anneau(rdt);
+    this.nacre(rdt, now);
+  }
+
+  /* l'anneau de la lune : l'air est froid et haut, les étoiles tiennent dedans */
+  anneau(rdt) {
+    const vc = contemplation.vc,
+      j = Math.floor(heureDuMonde / 90),
+      t =
+        !relief.play &&
+        lune.visible &&
+        vieNocturne.k > 0.5 &&
+        Horloge.lune() > 0.45 &&
+        !Planete.pleut(vc) &&
+        (ecosysteme.si > 1 || j % 3 === 0) &&
+        (j * 7) % 5 < 3
+          ? 1
+          : 0;
+    this.an += clamp(t - this.an, -rdt * 0.15, rdt * 0.08);
+    craA.visible = this.an > 0.02;
+    if (!craA.visible) return;
+    if (this.an > 0.6 && this.aj !== j) {
+      this.aj = j;
+      this.st.anneaux++;
+    }
+    craA.position.copy(lune.position);
+    craA.scale.setScalar(lune.position.distanceTo(camera.position) * 0.62);
+    craA.material.opacity = 0.42 * this.an * (0.5 + 0.5 * Horloge.lune());
+  }
+
+  /* les nuages de nacre : quelques voiles très hauts, quand le soleil est juste passé sous l'horizon */
+  nacre(rdt, now) {
+    const vc = contemplation.vc,
+      so = vc.dot(directionDuSoleil),
+      t =
+        !relief.play &&
+        Math.abs(vc.y) > 0.62 &&
+        (ecosysteme.si === 3 || ecosysteme.snow > 0.6 || Planete.estPolaire(vc)) &&
+        positionDeVue.d > 11.5
+          ? Sphere.adoucir(-0.3, -0.14, so) * Sphere.adoucir(0.12, 0, so) * (1 - 0.8 * Math.min(1, orages.s))
+          : 0;
+    this.na += (t - this.na) * Math.min(1, rdt * 0.35);
+    craN.visible = this.na > 0.02;
+    if (!craN.visible) {
+      this.N = null;
+      return;
+    }
+    if (this.na > 0.6 && !this.nv) {
+      this.nv = 1;
+      this.st.nacres++;
+    } else if (this.na < 0.1) this.nv = 0;
+    /* ils naissent là où l'on regarde, puis ne bougent plus : c'est nous qui tournons */
+    if (!this.N) {
+      camera.getWorldDirection(_cr1);
+      _cr1.addScaledVector(vc, -_cr1.dot(vc)).normalize();
+      this.N = { p: Sphere.decalerVers(vc, _cr1, 0.62), h: _cr1.clone() };
+    }
+    const o0 = this.N.p,
+      ha = _cr1.copy(this.N.h).addScaledVector(o0, -this.N.h.dot(o0)).normalize(),
+      co = _cr2.crossVectors(o0, ha).normalize();
+    craN.material.opacity = 0.62 * this.na;
+    const A = craP.array,
+      K = craK.array,
+      N = CRA.n,
+      M = CRA.m;
+    let o = 0;
+    for (let v = 0; v < CRA.v; v++)
+      for (let i = 0; i <= N; i++)
+        for (let j = 0; j <= M; j++, o++) {
+          const u = i / N,
+            w = j / M,
+            x = ((v % 2 ? 1 : -1) * 0.13 * v + (u - 0.5) * (0.95 + 0.15 * v)) * 0.95,
+            y = -0.16 + 0.1 * v + 0.15 * (w - 0.5) * Math.sin(Math.PI * u) + 0.035 * Math.sin(u * 9 + v * 2 + now * 0.06),
+            h = R * (1.2 + 0.035 * v + 0.15 * w + 0.008 * Math.sin(u * 14 + w * 5 + now * 0.1)),
+            /* l'irisation : la couleur suit l'épaisseur du voile, comme une bulle */
+            f = 2.6 * w + 1.3 * Math.sin(u * 5 + v) + 0.7 * Math.sin(u * 13 + w * 4) + now * 0.05;
+          _cr3.copy(o0).addScaledVector(co, x).addScaledVector(ha, y).normalize().multiplyScalar(h);
+          A[o * 3] = _cr3.x;
+          A[o * 3 + 1] = _cr3.y;
+          A[o * 3 + 2] = _cr3.z;
+          K[o * 4] = 0.68 + 0.32 * Math.cos(f);
+          K[o * 4 + 1] = 0.68 + 0.32 * Math.cos(f + 2.1);
+          K[o * 4 + 2] = 0.74 + 0.26 * Math.cos(f + 4.2);
+          K[o * 4 + 3] = Math.sin(Math.PI * u) * Math.sin(Math.PI * w) * (0.55 + 0.45 * Math.sin(u * 31 + w * 9 + v));
+        }
+    craP.needsUpdate = craK.needsUpdate = true;
+  }
+}
+const cielsRares = new CielsRares();
+const _cr1 = new V3(),
+  _cr2 = new V3(),
+  _cr3 = new V3();
+const CRA = { v: SUR_TELEPHONE ? 3 : 5, n: 26, m: 6 };
+/* l'arc : un seul ruban, peint selon le rayon. Angles vrais : 42° pour le premier, 51° pour le second */
+{
+  const N = 72,
+    P = [],
+    K = [],
+    B = [],
+    I = [],
+    S = 64,
+    r0 = 1.75,
+    r1 = 3.32,
+    pic = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI;
+    for (let j = 0; j <= S; j++) {
+      const r = r0 + (r1 - r0) * (j / S),
+        /* 0 = violet, 1 = rouge */
+        p = (r - 2.24) / 0.36,
+        q = 1 - (r - 2.92) / 0.34,
+        arc = x => (x < -0.12 || x > 1.12 ? 0 : Sphere.adoucir(-0.12, 0.12, x) * Sphere.adoucir(1.12, 0.9, x)),
+        sur = r < 2.24 ? 0.5 * Math.max(0, Math.sin((2.24 - r) * 46)) * Sphere.adoucir(1.98, 2.2, r) : 0,
+        e = x => [
+          pic(x, 1, 0.34) + 0.45 * pic(x, 0, 0.16) + 0.5 * pic(x, 0.7, 0.16),
+          pic(x, 0.52, 0.24) + 0.22 * pic(x, 0.8, 0.12),
+          pic(x, 0.16, 0.26) + 0.25 * pic(x, 0, 0.2)
+        ],
+        k1 = arc(p) * 0.92,
+        k2 = arc(q) * 0.42,
+        dans = r < 2.3 ? 0.13 * Sphere.adoucir(r0, 2.2, r) : 0,
+        sombre = 0.16 * Sphere.adoucir(2.58, 2.66, r) * Sphere.adoucir(2.96, 2.86, r),
+        c = k1 > k2 ? e(p) : e(q),
+        T = k1 + k2 + dans + sombre + sur * 0.3 + 1e-6,
+        m = [0, 1, 2].map(
+          z =>
+            (c[z] * (k1 + k2) +
+              dans +
+              sur * 0.3 * [0.95, z === 1 && Math.sin(r * 23) > 0 ? 1 : 0.55, 0.9][z] +
+              sombre * [0.24, 0.3, 0.42][z]) /
+            T
+        );
+      P.push(Math.cos(a) * r, Math.sin(a) * r, 0);
+      const pied = Sphere.adoucir(0, 0.12, Math.sin(a));
+      K.push(Math.min(1, m[0]), Math.min(1, m[1]), Math.min(1, m[2]), Math.min(1, T) * pied);
+      B.push(1, 1, 1, pic(r, 2.42, 0.13) * 0.75 * pied);
+      if (i < N && j < S) {
+        const o = i * (S + 1) + j;
+        I.push(o, o + 1, o + S + 1, o + 1, o + S + 2, o + S + 1);
+      }
+    }
+  }
+  czRain.clear();
+  for (const C of [K, B]) {
+    const g = new THREE.BufferGeometry();
+    g.setIndex(I);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
+    czRain.add(
+      new THREE.Mesh(
+        g,
+        new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
+      )
+    );
+  }
+}
+const craA = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const x = c.getContext('2d'),
+        g = x.createRadialGradient(128, 128, 90, 128, 128, 126);
+      g.addColorStop(0, 'rgba(210,225,255,0)');
+      g.addColorStop(0.28, 'rgba(255,226,205,.75)');
+      g.addColorStop(0.45, 'rgba(235,240,255,.7)');
+      g.addColorStop(1, 'rgba(170,200,255,0)');
+      x.fillStyle = g;
+      x.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    })(),
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+    ...LUEUR
+  })
+);
+craA.visible = false;
+scene.add(craA);
+const craP = new THREE.BufferAttribute(new Float32Array(CRA.v * (CRA.n + 1) * (CRA.m + 1) * 3), 3),
+  craK = new THREE.BufferAttribute(new Float32Array(CRA.v * (CRA.n + 1) * (CRA.m + 1) * 4), 4),
+  craN = new THREE.Mesh(
+    new THREE.BufferGeometry(),
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, ...LUEUR })
+  );
+{
+  const I = [];
+  for (let v = 0; v < CRA.v; v++)
+    for (let i = 0; i < CRA.n; i++)
+      for (let j = 0; j < CRA.m; j++) {
+        const o = (v * (CRA.n + 1) + i) * (CRA.m + 1) + j;
+        I.push(o, o + 1, o + CRA.m + 1, o + 1, o + CRA.m + 2, o + CRA.m + 1);
+      }
+  craN.geometry.setIndex(I);
+  craN.geometry.setAttribute('position', craP).setAttribute('color', craK);
+}
+craN.frustumCulled = false;
+craN.visible = false;
+scene.add(craN);
+cielsRares.brancher();
 /* ================= Les grillons : le chœur s'accorde (Walker, Greenfield) =================
    Chacun a son tempo. Quand il entend un voisin, il retarde ou avance un peu son prochain chant. De proche en proche, le pré entier chante d'une seule voix.
    Plus la nuit est tiède, plus ils chantent vite (loi de Dolbear). Un pas, un doigt posé : ils se taisent, et le silence fait un rond. */

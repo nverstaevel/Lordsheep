@@ -23,12 +23,20 @@ class NuagesDUnTrait {
     this.contour = faire(new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide }));
   }
 
+  /* des bourgeons s'ajoutent : il faut de la place pour eux (ciel/vie-des-nuages.js) */
+  agrandir() {
+    for (const o of [this.corps, this.contour]) {
+      o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(this.B.length * 16), 16);
+      o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    }
+  }
+
   /* une boule derrière la planète ou hors du cadre ne se dessine pas */
   assembler() {
     let n = 0;
     for (const c of clouds) c.piv.updateMatrixWorld();
     for (const [c, b] of this.B) {
-      if (!c.piv.visible || !c.piv.children[0].visible) continue;
+      if (!c.piv.visible || !c.piv.children[0].visible || !b.visible) continue;
       this.sph.center.setFromMatrixPosition(b.matrixWorld);
       this.sph.radius = 0.8;
       if (!vuesAllegees.off && !relief.play && (!vuesAllegees.fr.intersectsSphere(this.sph) || derriereLaPlanete(this.sph.center, 0.8)))

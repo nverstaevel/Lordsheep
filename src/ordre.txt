@@ -414,6 +414,12 @@ mer/nurseries.js
 mer/recif-de-nuit.js
 mer/suite-de-la-baleine.js
 mer/montee-du-soir.js
+ciel/vie-des-nuages.js
+monde/nappe-de-brume.js
+monde/trois-neiges.js
+monde/givre-et-glace.js
+monde/retour-de-la-pluie.js
+ciel/ciels-rares.js
 faune/grillons.js
 faune/aigle-image.js
 faune/mulots.js
