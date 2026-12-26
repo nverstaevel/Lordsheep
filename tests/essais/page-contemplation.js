@@ -12,7 +12,7 @@ const [file] = process.argv.slice(2);
   const poems = new Set(), cams = [];
   for (let i = 0; i < 6; i++) {
     const r = await p.evaluate(() => { const L = window.__lordsheep; for (let k = 0; k < 50 * 20; k++) L.sim(1/20); for (let k = 0; k < 60; k++) window.__frame(1/30);
-      const C = L.CZ; return { T: Math.round(L.T), sheep: L.sheep.length, dead: Object.values(L.stats2.deaths || {}).length, n: [C.flocks.length, C.whales.length, C.walkers.length, C.bf.length, C.ff.length, C.drift.length, C.mist.length, C.fish.length, L.Z2.bees.length, L.Z2.foxes.map(f => f.st).join(','), L.Z2.bears.map(b => b.st).join(','), L.rabbits.length, Object.keys(C.book).length].join('/'), poem: document.getElementById('poem').textContent, info: document.getElementById('czInfo').textContent, cam: L.camInfo(), storms: L.storms.length, cats: document.querySelectorAll('#fx > *').length }; });
+      const C = L.CZ; return { T: Math.round(L.T), n: [C.flocks.length, C.whales.length, C.walkers.length, C.bf.length, C.ff.length, C.drift.length, C.mist.length, C.fish.length, L.Z2.bees.length, L.Z2.foxes.map(f => f.st).join(','), L.Z2.bears.map(b => b.st).join(','), L.rabbits.length, Object.keys(C.book).length].join('/'), poem: document.getElementById('poem').textContent, info: document.getElementById('czInfo').textContent, cam: L.camInfo(), storms: L.storms.length, cats: document.querySelectorAll('#fx > *').length }; });
     poems.add(r.poem); cams.push(r.cam);
     if (i % 5 === 4) console.log(JSON.stringify(r));
   }

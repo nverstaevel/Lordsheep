@@ -36,7 +36,7 @@ Ce qui est prévu et ce qui est en cours est dans les [issues](https://github.co
 
 ## Le code
 
-Il est dans [`src/`](src/LISEZMOI.md), rangé par domaine : monde, faune, flore, ciel, son… Les pages HTML sont assemblées à partir de là.
+Il est dans [`src/`](src/LISEZMOI.md), rangé par domaine : monde, faune, flore, ciel, son… La page est assemblée à partir de là.
 
 ## Licence
 
