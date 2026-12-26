@@ -5399,10 +5399,9 @@ function place(o, p, lift = 0) {
   o.quaternion.setFromUnitVectors(UP, p);
 }
 
-const clouds = [];
+const clouds = [],
+  nuageDeBase = { geometry: Forme.sphere(1, 16, 12), matiere: Forme.matiereBD({ color: '#ffffff' }) };
 {
-  const cg = Forme.sphere(1, 16, 12),
-    cm = Forme.matiereBD({ color: '#ffffff' });
   for (let i = 0; i < 9; i++) {
     const piv = new THREE.Object3D(),
       g = new THREE.Group(),
@@ -5410,7 +5409,7 @@ const clouds = [];
     g.position.copy(d).multiplyScalar(R * rnd(1.34, 1.45));
     g.quaternion.setFromUnitVectors(UP, d);
     for (let k = 0; k < 5; k++) {
-      const s = Forme.contour(new THREE.Mesh(cg, cm), 1.1);
+      const s = new THREE.Object3D();
       const r = rnd(0.32, 0.55);
       s.scale.set(r * 1.25, r * 0.75, r);
       s.position.set(rnd(-0.75, 0.75), rnd(-0.05, 0.15), rnd(-0.35, 0.35));
@@ -5631,6 +5630,7 @@ function makeStorm(p, o = {}) {
   const g = new THREE.Group(),
     body = new THREE.Group();
   g.add(body);
+  g.userData.orage = 1;
   for (const [x, y, z, r] of [
     [0, 0, 0, 0.75],
     [0.6, 0.1, 0.1, 0.55],
@@ -5855,7 +5855,7 @@ class Castors {
         }
         if (b.p.dot(b.tree.p) > Math.cos(0.02) || Animal.marcherVers(b, b.tree.p, 0.045 * boost, dt, beavOk)) {
           b.st = 2;
-          b.t = 8 / boost / fauneSauvage.beav;
+          b.t = 8 / boost;
         } else if (b.done) {
           b.done = false;
           b.st = 0;
@@ -5897,7 +5897,7 @@ class Castors {
           b.t = S.done ? rnd(50, 90) : rnd(1, 3);
           b.pat = 1.2;
           if (!S.done) {
-            S.prog = Math.min(1, S.prog + 0.09 * boost * fauneSauvage.beav);
+            S.prog = Math.min(1, S.prog + 0.09 * boost);
             lancerGerbe(0, S.site, ['#8b5a2b', '#a06a35'], 6, 0.6, 0.8, 0.8, 0.05, 2);
 
             if (S.prog >= 1) this.termine();
@@ -6996,6 +6996,7 @@ function draw(rdt) {
   grandSoin.cacher();
   try {
     vuesAllegees.auparavant();
+    nuagesDUnTrait.assembler();
     vibrations.auparavant();
     if (leCiel && leCiel.u >= 0) leCiel.lune();
     if (!(sousLaTerre && sousLaTerre.k >= 1)) fluidite.rendre();
@@ -78485,8 +78486,9 @@ class VuesAllegees {
           _pF[16] * x + _pF[17] * y + _pF[18] * z + _pF[19] < -r
         )
           continue;
-        const px = (pk * r) / (Math.sqrt((x - cX) * (x - cX) + (y - cY) * (y - cY) + (z - cZ) * (z - cZ)) + 0.01);
-        if (px < pmin) continue;
+        const ech = pk / (Math.sqrt((x - cX) * (x - cX) + (y - cY) * (y - cY) + (z - cZ) * (z - cZ)) + 0.01),
+          px = ech * r;
+        if (px < pmin || (ech < ECHELLE_DE_LOIN && px - ech * 0.06 < pmin)) continue;
         if (hz) {
           const L = Math.sqrt(x * x + y * y + z * z),
             h = L + r;
@@ -78495,7 +78497,10 @@ class VuesAllegees {
             if (lim < Math.PI && (x * dx + y * dy + z * dz) / L < Math.cos(lim)) continue;
           }
         }
-        if (px > g.pm) g.pm = px;
+        if (px > g.pm) {
+          g.pm = px;
+          g.ech = ech;
+        }
         V[v++] = i;
       }
       if (v) detailSelonDistance.mettre(g);
@@ -78617,6 +78622,8 @@ const _vuS = new THREE.Sphere(),
   _vuI = new THREE.Matrix4();
 
 const _pF = new Float64Array(20);
+/* en points d'écran par unité du monde : au-dessous, on regarde la planète entière et le trait noir fait moins d'un demi-point */
+const ECHELLE_DE_LOIN = 58;
 
 /* le sol et l'eau, par morceaux : la face cachée de la planète ne se dessine pas */
 function vueSol(geo) {
@@ -83293,7 +83300,7 @@ class Fluidite {
     _fuC.length = 0;
     for (let i = 0; i < A.length; i++) {
       const c = A[i];
-      if (!c.visible || (c.isInstancedMesh && !c.count)) continue;
+      if (!c.visible || (c.isInstancedMesh && !c.count) || neMontreRien(c)) continue;
       _fuC.push(c);
     }
     scene.children = _fuC;
@@ -83366,7 +83373,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v303',
+      'Lordsheep v304',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -83490,6 +83497,72 @@ function fuCopie() {
     $('fuR').hidden = true;
   });
 }
+/* ================= v304 : la planète, plus légère =================
+   Les boules de tous les nuages se dessinent ensemble, en deux traits : les corps, puis les contours. Et ce qui ne montre rien n'est plus envoyé à la carte graphique : un semis sans points, un halo éteint, un orage de l'autre côté du monde. */
+class NuagesDUnTrait {
+  B = [];
+  corps = null;
+  contour = null;
+  sph = new THREE.Sphere();
+  m = new THREE.Matrix4();
+  k = new THREE.Matrix4().makeScale(1.1, 1.1, 1.1);
+
+  naitre() {
+    for (const c of clouds) for (const b of c.piv.children[0].children) this.B.push([c, b]);
+    const { geometry, matiere } = nuageDeBase,
+      faire = mat => {
+        const o = new THREE.InstancedMesh(geometry, mat, this.B.length);
+        o.frustumCulled = false;
+        o.count = 0;
+        o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(o);
+        return o;
+      };
+    this.corps = faire(matiere);
+    this.contour = faire(new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide }));
+  }
+
+  /* une boule derrière la planète ou hors du cadre ne se dessine pas */
+  assembler() {
+    let n = 0;
+    for (const c of clouds) c.piv.updateMatrixWorld();
+    for (const [c, b] of this.B) {
+      if (!c.piv.visible || !c.piv.children[0].visible) continue;
+      this.sph.center.setFromMatrixPosition(b.matrixWorld);
+      this.sph.radius = 0.8;
+      if (!vuesAllegees.off && !relief.play && (!vuesAllegees.fr.intersectsSphere(this.sph) || derriereLaPlanete(this.sph.center, 0.8)))
+        continue;
+      this.corps.setMatrixAt(n, b.matrixWorld);
+      this.contour.setMatrixAt(n++, this.m.multiplyMatrices(b.matrixWorld, this.k));
+    }
+    for (const o of [this.corps, this.contour]) {
+      o.count = n;
+      o.instanceMatrix.updateRange.count = n * 16;
+      o.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
+
+/* une boule de rayon r, au point p, entièrement cachée par la courbure du monde */
+function derriereLaPlanete(p, r) {
+  const D = camera.position.length(),
+    L = p.length(),
+    ro = vuesAllegees.ro;
+  if (D <= ro + 0.1 || L <= 1 || L + r <= ro) return false;
+  const lim = Math.acos(ro / D) + Math.acos(ro / (L + r)) + r / L;
+  return lim < Math.PI && p.dot(camera.position) / (L * D) < Math.cos(lim);
+}
+
+/* rien à montrer : ni point, ni lueur */
+function neMontreRien(o) {
+  if (o.children.length) return !!o.userData.orage && !relief.play && derriereLaPlanete(o.position, 2.4);
+  const m = o.material;
+  if (!m) return false;
+  if (o.isPoints) return o.geometry.drawRange.count === 0;
+  return m.transparent === true && m.opacity === 0 && !m.depthWrite && !m.isShaderMaterial;
+}
+const nuagesDUnTrait = new NuagesDUnTrait();
+nuagesDUnTrait.naitre();
 /* ================= v127 : les caractères =================
    Le journal disait déjà que Flocon est curieuse et Brume rêveur. Maintenant cela se voit : chacun a ses envies, son regard, son ami et son coin préféré. */
 class Caracteres extends Systeme {
@@ -87046,14 +87119,15 @@ class DetailSelonDistance {
         ? 2
         : px <= (g.lo ? 34 : 30)
           ? 1
-          : px <= (g.lo ? 100 : 92) && positionDeVue.d > 24 && g.t * g.k.count > 2e4
+          : px <= (g.lo ? 100 : 92) && positionDeVue.d > 21 && g.t * g.k.count > 2e4
             ? 0.5
             : 0;
     g.lo = lo;
     if (!lo) return;
-    if (px < 6.5)
+    const minuscule = g.ech < ECHELLE_DE_LOIN && px - g.ech * 0.06 < 11;
+    if (px < 6.5 || minuscule)
       for (const m of g.M)
-        if (m.count && m.visible && m.material.side === THREE.BackSide) {
+        if (m.count && m.visible && m.material.side === THREE.BackSide && (px < 6.5 || m.material.userData.th * g.ech < 0.75)) {
           this.hd.push(m);
           m.visible = false;
         }

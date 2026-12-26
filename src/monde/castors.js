@@ -131,7 +131,7 @@ class Castors {
         }
         if (b.p.dot(b.tree.p) > Math.cos(0.02) || Animal.marcherVers(b, b.tree.p, 0.045 * boost, dt, beavOk)) {
           b.st = 2;
-          b.t = 8 / boost / fauneSauvage.beav;
+          b.t = 8 / boost;
         } else if (b.done) {
           b.done = false;
           b.st = 0;
@@ -173,7 +173,7 @@ class Castors {
           b.t = S.done ? rnd(50, 90) : rnd(1, 3);
           b.pat = 1.2;
           if (!S.done) {
-            S.prog = Math.min(1, S.prog + 0.09 * boost * fauneSauvage.beav);
+            S.prog = Math.min(1, S.prog + 0.09 * boost);
             lancerGerbe(0, S.site, ['#8b5a2b', '#a06a35'], 6, 0.6, 0.8, 0.8, 0.05, 2);
 
             if (S.prog >= 1) this.termine();

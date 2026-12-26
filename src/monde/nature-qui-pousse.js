@@ -137,6 +137,7 @@ function makeStorm(p, o = {}) {
   const g = new THREE.Group(),
     body = new THREE.Group();
   g.add(body);
+  g.userData.orage = 1;
   for (const [x, y, z, r] of [
     [0, 0, 0, 0.75],
     [0.6, 0.1, 0.1, 0.55],

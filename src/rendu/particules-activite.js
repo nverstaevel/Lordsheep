@@ -394,6 +394,7 @@ function draw(rdt) {
   grandSoin.cacher();
   try {
     vuesAllegees.auparavant();
+    nuagesDUnTrait.assembler();
     vibrations.auparavant();
     if (leCiel && leCiel.u >= 0) leCiel.lune();
     if (!(sousLaTerre && sousLaTerre.k >= 1)) fluidite.rendre();

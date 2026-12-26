@@ -65,14 +65,15 @@ class DetailSelonDistance {
         ? 2
         : px <= (g.lo ? 34 : 30)
           ? 1
-          : px <= (g.lo ? 100 : 92) && positionDeVue.d > 24 && g.t * g.k.count > 2e4
+          : px <= (g.lo ? 100 : 92) && positionDeVue.d > 21 && g.t * g.k.count > 2e4
             ? 0.5
             : 0;
     g.lo = lo;
     if (!lo) return;
-    if (px < 6.5)
+    const minuscule = g.ech < ECHELLE_DE_LOIN && px - g.ech * 0.06 < 11;
+    if (px < 6.5 || minuscule)
       for (const m of g.M)
-        if (m.count && m.visible && m.material.side === THREE.BackSide) {
+        if (m.count && m.visible && m.material.side === THREE.BackSide && (px < 6.5 || m.material.userData.th * g.ech < 0.75)) {
           this.hd.push(m);
           m.visible = false;
         }

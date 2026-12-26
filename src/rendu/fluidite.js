@@ -17,7 +17,7 @@ class Fluidite {
     _fuC.length = 0;
     for (let i = 0; i < A.length; i++) {
       const c = A[i];
-      if (!c.visible || (c.isInstancedMesh && !c.count)) continue;
+      if (!c.visible || (c.isInstancedMesh && !c.count) || neMontreRien(c)) continue;
       _fuC.push(c);
     }
     scene.children = _fuC;
@@ -90,7 +90,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v303',
+      'Lordsheep v304',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),

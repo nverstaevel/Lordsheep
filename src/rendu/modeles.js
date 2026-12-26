@@ -331,10 +331,9 @@ function place(o, p, lift = 0) {
   o.quaternion.setFromUnitVectors(UP, p);
 }
 
-const clouds = [];
+const clouds = [],
+  nuageDeBase = { geometry: Forme.sphere(1, 16, 12), matiere: Forme.matiereBD({ color: '#ffffff' }) };
 {
-  const cg = Forme.sphere(1, 16, 12),
-    cm = Forme.matiereBD({ color: '#ffffff' });
   for (let i = 0; i < 9; i++) {
     const piv = new THREE.Object3D(),
       g = new THREE.Group(),
@@ -342,7 +341,7 @@ const clouds = [];
     g.position.copy(d).multiplyScalar(R * rnd(1.34, 1.45));
     g.quaternion.setFromUnitVectors(UP, d);
     for (let k = 0; k < 5; k++) {
-      const s = Forme.contour(new THREE.Mesh(cg, cm), 1.1);
+      const s = new THREE.Object3D();
       const r = rnd(0.32, 0.55);
       s.scale.set(r * 1.25, r * 0.75, r);
       s.position.set(rnd(-0.75, 0.75), rnd(-0.05, 0.15), rnd(-0.35, 0.35));

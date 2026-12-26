@@ -156,8 +156,9 @@ class VuesAllegees {
           _pF[16] * x + _pF[17] * y + _pF[18] * z + _pF[19] < -r
         )
           continue;
-        const px = (pk * r) / (Math.sqrt((x - cX) * (x - cX) + (y - cY) * (y - cY) + (z - cZ) * (z - cZ)) + 0.01);
-        if (px < pmin) continue;
+        const ech = pk / (Math.sqrt((x - cX) * (x - cX) + (y - cY) * (y - cY) + (z - cZ) * (z - cZ)) + 0.01),
+          px = ech * r;
+        if (px < pmin || (ech < ECHELLE_DE_LOIN && px - ech * 0.06 < pmin)) continue;
         if (hz) {
           const L = Math.sqrt(x * x + y * y + z * z),
             h = L + r;
@@ -166,7 +167,10 @@ class VuesAllegees {
             if (lim < Math.PI && (x * dx + y * dy + z * dz) / L < Math.cos(lim)) continue;
           }
         }
-        if (px > g.pm) g.pm = px;
+        if (px > g.pm) {
+          g.pm = px;
+          g.ech = ech;
+        }
         V[v++] = i;
       }
       if (v) detailSelonDistance.mettre(g);
@@ -288,6 +292,8 @@ const _vuS = new THREE.Sphere(),
   _vuI = new THREE.Matrix4();
 
 const _pF = new Float64Array(20);
+/* en points d'écran par unité du monde : au-dessous, on regarde la planète entière et le trait noir fait moins d'un demi-point */
+const ECHELLE_DE_LOIN = 58;
 
 /* le sol et l'eau, par morceaux : la face cachée de la planète ne se dessine pas */
 function vueSol(geo) {
