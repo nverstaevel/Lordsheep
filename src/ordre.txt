@@ -327,6 +327,8 @@ liens/reconnait-loin.js
 liens/territoires.js
 faune/vieux-jours.js
 monde/mer-va.js
+mer/laisse-de-mer.js
+mer/vague-qui-deferle.js
 sol/fonds-ressemblent.js
 faune/nuit-vivante.js
 son/musique-regarde.js
@@ -408,6 +410,10 @@ faune/spirale-manchots.js
 rendu/zoome-passe-sous-eau.js
 mer/colonne-d-eau.js
 mer/courants.js
+mer/nurseries.js
+mer/recif-de-nuit.js
+mer/suite-de-la-baleine.js
+mer/montee-du-soir.js
 faune/grillons.js
 faune/aigle-image.js
 faune/mulots.js

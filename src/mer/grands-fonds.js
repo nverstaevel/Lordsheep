@@ -544,6 +544,28 @@ class GrandsFonds extends Systeme {
     return this.c.clone();
   }
 
+  /* ceux que la chute fait venir : myxines, crabes, vers rouges, et plus tard les anémones */
+  inviter(F) {
+    F.M = Array.from({ length: DPN.my }, (_, i) => ({ a: (i * TAU) / DPN.my + rnd(-0.2, 0.2), d: 0.05, k: 0, ph: rnd(0, 9) }));
+    F.C = Array.from({ length: DPN.cr }, (_, i) => ({ a: i * 2.4, d: 0.1, dv: rnd(0.02, 0.034), k: 0, ph: rnd(0, 9) }));
+    F.V = Array.from({ length: DPN.ve }, (_, i) => ({
+      z: rnd(-0.45, 0.5),
+      x: rnd(-0.06, 0.06),
+      y: rnd(0.035, 0.075),
+      k: 0,
+      d: rnd(0, 20),
+      s: rnd(0.9, 1.5)
+    }));
+    F.J = Array.from({ length: DPN.ja }, (_, i) => ({
+      a: rnd(0, TAU),
+      d: rnd(0.016, 0.055),
+      k: 0,
+      w: rnd(0, 40),
+      s: rnd(0.9, 1.9),
+      c: pick(['#ff8a9a', '#ffd07a', '#b48aff', '#8ad8ff', '#ffffff', '#ff9a5a'])
+    }));
+  }
+
   /* la baleine qui devient un jardin */
   vivreChute(dt) {
     const F = this.F;
@@ -567,24 +589,7 @@ class GrandsFonds extends Systeme {
         for (let i = 0; i < 12; i++)
           ocean.bulles(F.p, s + 0.03, rnd(0.04, 0.08), '#8a8478', rnd(3, 5), 0.02, Sphere.capAuHasard(F.p), 0.006);
         this.noter('baleinepose', F.p);
-        F.M = Array.from({ length: DPN.my }, (_, i) => ({ a: (i * TAU) / DPN.my + rnd(-0.2, 0.2), d: 0.05, k: 0, ph: rnd(0, 9) }));
-        F.C = Array.from({ length: DPN.cr }, (_, i) => ({ a: i * 2.4, d: 0.1, dv: rnd(0.02, 0.034), k: 0, ph: rnd(0, 9) }));
-        F.V = Array.from({ length: DPN.ve }, (_, i) => ({
-          z: rnd(-0.45, 0.5),
-          x: rnd(-0.06, 0.06),
-          y: rnd(0.035, 0.075),
-          k: 0,
-          d: rnd(0, 20),
-          s: rnd(0.9, 1.5)
-        }));
-        F.J = Array.from({ length: DPN.ja }, (_, i) => ({
-          a: rnd(0, TAU),
-          d: rnd(0.016, 0.055),
-          k: 0,
-          w: rnd(0, 40),
-          s: rnd(0.9, 1.9),
-          c: pick(['#ff8a9a', '#ffd07a', '#b48aff', '#8ad8ff', '#ffffff', '#ff9a5a'])
-        }));
+        this.inviter(F);
       }
       return;
     }
@@ -604,7 +609,7 @@ class GrandsFonds extends Systeme {
       }
     } else if (F.st === 'os' && F.t <= 0) {
       F.st = 'jardin';
-      F.t = 230;
+      F.t = 700;
       this.noter('baleinejardin', F.p);
     } else if (F.st === 'jardin' && F.t <= 0) {
       F.os -= dt * 0.05;
@@ -627,7 +632,7 @@ class GrandsFonds extends Systeme {
     const off = F.st === 'jardin' && F.t <= 0;
     for (const v of F.V)
       if (!fe && (v.d -= dt) < 0)
-        v.k = clamp(v.k + (off ? -0.1 : F.st === 'os' || F.t > 150 ? 0.15 : -0.02) * dt, F.st === 'jardin' && !off ? 0.25 : 0, 1);
+        v.k = clamp(v.k + (off ? -0.1 : F.st === 'os' || F.t > 560 ? 0.15 : -0.02) * dt, F.st === 'jardin' && !off ? 0.25 : 0, 1);
     for (const j of F.J) if (F.st === 'jardin' && (j.w -= dt) < 0) j.k = clamp(j.k + (off ? -0.1 : 0.06) * dt, 0, 1);
   }
 }

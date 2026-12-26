@@ -189,12 +189,6 @@ class Marees extends Systeme {
         Dessin.ajouter(mrCai, _zM);
       }
     }
-    if (positionDeVue.d < 19)
-      for (const l of this.L) {
-        if (l.p.dot(contemplation.vc) < cv || Planete.estGelee(l.p) || Planete.estEnneige(l.p)) continue;
-        Dessin.repereEn(l.p, l.h, Planete.rayonDuSol(l.p) + 0.001, l.s * 1.25);
-        Dessin.ajouter(mrLai, _zM);
-      }
     for (const b of this.B) {
       if (!b.vp) b.vp = b.p.clone();
       Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 12));
@@ -416,24 +410,33 @@ const mrCai = Forme.enNombreAvecContour(
   MRN.m * 2,
   0.003
 );
-/* la laisse de mer : algues, bois, coquilles, au plus haut de la dernière marée */
+/* la laisse de mer : ses algues (posées par mer/laisse-de-mer.js, au plus haut de la dernière marée) */
 const mrLai = Forme.enNombreAvecContour(
   Forme.assembler([
-    ...Array.from({ length: 7 }, (_, i) =>
-      Forme.branche(
-        Forme.point(-0.055 + 0.016 * i, 0.004, 0.012 * Math.sin(i * 2.1)),
-        Forme.point(-0.036 + 0.016 * i, 0.006, 0.014 * Math.sin(i * 2.1 + 1.7)),
-        0.0052,
-        0.0032,
-        ['#5b5a24', '#74682c', '#474a20'][i % 3]
-      )
-    ),
-    Forme.branche(Forme.point(-0.03, 0.008, -0.016), Forme.point(0.05, 0.011, -0.004), 0.0056, 0.0036, '#b49a78'),
-    [Forme.sphere(0.0085, 7, 4), '#fff0e2', Forme.place(0.024, 0.005, 0.02, 1, 0.45, 0.85)],
+    /* des lanières plates, emmêlées, avec leurs petites vessies d'air */
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = i * 2.4,
+        x = -0.042 + 0.0105 * i,
+        z = 0.011 * Math.sin(i * 2.1);
+      return [
+        [
+          Forme.sphere(0.5, 7, 4),
+          ['#6d6a2a', '#857634', '#565a26'][i % 3],
+          Forme.placeSimple(x, 0.004 + 0.0014 * (i % 3), z, 0.036, 0.0045, 0.009, a)
+        ],
+        [
+          Forme.sphere(0.5, 6, 4),
+          ['#7c7430', '#94823c', '#636829'][i % 3],
+          Forme.placeSimple(x + 0.019 * Math.cos(a + 0.5), 0.0045, z - 0.019 * Math.sin(a + 0.5), 0.024, 0.004, 0.0065, a + 0.9)
+        ],
+        [Forme.sphere(0.0034, 6, 4), '#a8a04a', Forme.place(x + 0.008 * Math.cos(a), 0.0075, z - 0.008 * Math.sin(a))]
+      ];
+    }).flat(),
+    [Forme.sphere(0.0085, 7, 4), '#fff0e2', Forme.place(0.024, 0.005, 0.022, 1, 0.45, 0.85)],
     [Forme.sphere(0.0065, 6, 4), '#f3c9b4', Forme.place(-0.036, 0.004, 0.024, 1, 0.45, 0.85)]
   ]),
   MRN.l,
-  0.0016
+  0.0013
 );
 /* l'huîtrier-pie */
 const mrCo = Forme.enNombreAvecContour(
@@ -471,7 +474,7 @@ const mrAi = Forme.enNombreAvecContour(
     MRN.h * 2,
     0.0018
   ),
-  mrAll = [mrVase, mrEau, mrCai, mrLai, mrCo, mrTe, mrAi];
+  mrAll = [mrVase, mrEau, mrCai, mrCo, mrTe, mrAi];
 const mrH = p => R * Planete.altitude(p);
 
 /* le meilleur endroit pour manger : là où ça vient de se découvrir, près de nous */

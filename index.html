@@ -67236,6 +67236,28 @@ class GrandsFonds extends Systeme {
     return this.c.clone();
   }
 
+  /* ceux que la chute fait venir : myxines, crabes, vers rouges, et plus tard les anémones */
+  inviter(F) {
+    F.M = Array.from({ length: DPN.my }, (_, i) => ({ a: (i * TAU) / DPN.my + rnd(-0.2, 0.2), d: 0.05, k: 0, ph: rnd(0, 9) }));
+    F.C = Array.from({ length: DPN.cr }, (_, i) => ({ a: i * 2.4, d: 0.1, dv: rnd(0.02, 0.034), k: 0, ph: rnd(0, 9) }));
+    F.V = Array.from({ length: DPN.ve }, (_, i) => ({
+      z: rnd(-0.45, 0.5),
+      x: rnd(-0.06, 0.06),
+      y: rnd(0.035, 0.075),
+      k: 0,
+      d: rnd(0, 20),
+      s: rnd(0.9, 1.5)
+    }));
+    F.J = Array.from({ length: DPN.ja }, (_, i) => ({
+      a: rnd(0, TAU),
+      d: rnd(0.016, 0.055),
+      k: 0,
+      w: rnd(0, 40),
+      s: rnd(0.9, 1.9),
+      c: pick(['#ff8a9a', '#ffd07a', '#b48aff', '#8ad8ff', '#ffffff', '#ff9a5a'])
+    }));
+  }
+
   /* la baleine qui devient un jardin */
   vivreChute(dt) {
     const F = this.F;
@@ -67259,24 +67281,7 @@ class GrandsFonds extends Systeme {
         for (let i = 0; i < 12; i++)
           ocean.bulles(F.p, s + 0.03, rnd(0.04, 0.08), '#8a8478', rnd(3, 5), 0.02, Sphere.capAuHasard(F.p), 0.006);
         this.noter('baleinepose', F.p);
-        F.M = Array.from({ length: DPN.my }, (_, i) => ({ a: (i * TAU) / DPN.my + rnd(-0.2, 0.2), d: 0.05, k: 0, ph: rnd(0, 9) }));
-        F.C = Array.from({ length: DPN.cr }, (_, i) => ({ a: i * 2.4, d: 0.1, dv: rnd(0.02, 0.034), k: 0, ph: rnd(0, 9) }));
-        F.V = Array.from({ length: DPN.ve }, (_, i) => ({
-          z: rnd(-0.45, 0.5),
-          x: rnd(-0.06, 0.06),
-          y: rnd(0.035, 0.075),
-          k: 0,
-          d: rnd(0, 20),
-          s: rnd(0.9, 1.5)
-        }));
-        F.J = Array.from({ length: DPN.ja }, (_, i) => ({
-          a: rnd(0, TAU),
-          d: rnd(0.016, 0.055),
-          k: 0,
-          w: rnd(0, 40),
-          s: rnd(0.9, 1.9),
-          c: pick(['#ff8a9a', '#ffd07a', '#b48aff', '#8ad8ff', '#ffffff', '#ff9a5a'])
-        }));
+        this.inviter(F);
       }
       return;
     }
@@ -67296,7 +67301,7 @@ class GrandsFonds extends Systeme {
       }
     } else if (F.st === 'os' && F.t <= 0) {
       F.st = 'jardin';
-      F.t = 230;
+      F.t = 700;
       this.noter('baleinejardin', F.p);
     } else if (F.st === 'jardin' && F.t <= 0) {
       F.os -= dt * 0.05;
@@ -67319,7 +67324,7 @@ class GrandsFonds extends Systeme {
     const off = F.st === 'jardin' && F.t <= 0;
     for (const v of F.V)
       if (!fe && (v.d -= dt) < 0)
-        v.k = clamp(v.k + (off ? -0.1 : F.st === 'os' || F.t > 150 ? 0.15 : -0.02) * dt, F.st === 'jardin' && !off ? 0.25 : 0, 1);
+        v.k = clamp(v.k + (off ? -0.1 : F.st === 'os' || F.t > 560 ? 0.15 : -0.02) * dt, F.st === 'jardin' && !off ? 0.25 : 0, 1);
     for (const j of F.J) if (F.st === 'jardin' && (j.w -= dt) < 0) j.k = clamp(j.k + (off ? -0.1 : 0.06) * dt, 0, 1);
   }
 }
@@ -83779,7 +83784,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v354',
+      'Lordsheep v360',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -117013,12 +117018,6 @@ class Marees extends Systeme {
         Dessin.ajouter(mrCai, _zM);
       }
     }
-    if (positionDeVue.d < 19)
-      for (const l of this.L) {
-        if (l.p.dot(contemplation.vc) < cv || Planete.estGelee(l.p) || Planete.estEnneige(l.p)) continue;
-        Dessin.repereEn(l.p, l.h, Planete.rayonDuSol(l.p) + 0.001, l.s * 1.25);
-        Dessin.ajouter(mrLai, _zM);
-      }
     for (const b of this.B) {
       if (!b.vp) b.vp = b.p.clone();
       Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 12));
@@ -117240,24 +117239,33 @@ const mrCai = Forme.enNombreAvecContour(
   MRN.m * 2,
   0.003
 );
-/* la laisse de mer : algues, bois, coquilles, au plus haut de la dernière marée */
+/* la laisse de mer : ses algues (posées par mer/laisse-de-mer.js, au plus haut de la dernière marée) */
 const mrLai = Forme.enNombreAvecContour(
   Forme.assembler([
-    ...Array.from({ length: 7 }, (_, i) =>
-      Forme.branche(
-        Forme.point(-0.055 + 0.016 * i, 0.004, 0.012 * Math.sin(i * 2.1)),
-        Forme.point(-0.036 + 0.016 * i, 0.006, 0.014 * Math.sin(i * 2.1 + 1.7)),
-        0.0052,
-        0.0032,
-        ['#5b5a24', '#74682c', '#474a20'][i % 3]
-      )
-    ),
-    Forme.branche(Forme.point(-0.03, 0.008, -0.016), Forme.point(0.05, 0.011, -0.004), 0.0056, 0.0036, '#b49a78'),
-    [Forme.sphere(0.0085, 7, 4), '#fff0e2', Forme.place(0.024, 0.005, 0.02, 1, 0.45, 0.85)],
+    /* des lanières plates, emmêlées, avec leurs petites vessies d'air */
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = i * 2.4,
+        x = -0.042 + 0.0105 * i,
+        z = 0.011 * Math.sin(i * 2.1);
+      return [
+        [
+          Forme.sphere(0.5, 7, 4),
+          ['#6d6a2a', '#857634', '#565a26'][i % 3],
+          Forme.placeSimple(x, 0.004 + 0.0014 * (i % 3), z, 0.036, 0.0045, 0.009, a)
+        ],
+        [
+          Forme.sphere(0.5, 6, 4),
+          ['#7c7430', '#94823c', '#636829'][i % 3],
+          Forme.placeSimple(x + 0.019 * Math.cos(a + 0.5), 0.0045, z - 0.019 * Math.sin(a + 0.5), 0.024, 0.004, 0.0065, a + 0.9)
+        ],
+        [Forme.sphere(0.0034, 6, 4), '#a8a04a', Forme.place(x + 0.008 * Math.cos(a), 0.0075, z - 0.008 * Math.sin(a))]
+      ];
+    }).flat(),
+    [Forme.sphere(0.0085, 7, 4), '#fff0e2', Forme.place(0.024, 0.005, 0.022, 1, 0.45, 0.85)],
     [Forme.sphere(0.0065, 6, 4), '#f3c9b4', Forme.place(-0.036, 0.004, 0.024, 1, 0.45, 0.85)]
   ]),
   MRN.l,
-  0.0016
+  0.0013
 );
 /* l'huîtrier-pie */
 const mrCo = Forme.enNombreAvecContour(
@@ -117295,7 +117303,7 @@ const mrAi = Forme.enNombreAvecContour(
     MRN.h * 2,
     0.0018
   ),
-  mrAll = [mrVase, mrEau, mrCai, mrLai, mrCo, mrTe, mrAi];
+  mrAll = [mrVase, mrEau, mrCai, mrCo, mrTe, mrAi];
 const mrH = p => R * Planete.altitude(p);
 
 /* le meilleur endroit pour manger : là où ça vient de se découvrir, près de nous */
@@ -117313,6 +117321,738 @@ const mrPas = (m, n) => {
 };
 
 marees.brancher();
+/* ================= v355 : la laisse de mer =================
+   À chaque pleine mer, la vague dépose sa ligne tout en haut de la plage : des algues, du bois blanchi, un os de seiche, une bourse de raie, une méduse.
+   La marée suivante remporte ce qu'elle atteint ; ce qui est plus haut sèche et brunit. La nuit, les puces de mer sautent ; le jour, les tournepierres retournent tout. */
+const LDM = SUR_TELEPHONE ? { n: 26, p: 26, o: 3 } : { n: 44, p: 46, o: 4 };
+class Tournepierre {
+  constructor(i, p) {
+    Object.assign(this, { i, p: p.clone(), h: Sphere.capAuHasard(p), y: 1.4, w: i, st: 'vole', t: 0, bec: 0, but: null });
+  }
+}
+class LaisseDeMer extends Systeme {
+  st = {};
+  maree = 1;
+  haut = 0.012;
+  max = -9;
+  O = [];
+  t = 0;
+  saut = 0;
+  static TRESORS = ['bois', 'os', 'bourse', 'meduse', 'coquille', 'plume'];
+
+  constructor() {
+    super('LDM');
+  }
+
+  recommencer() {
+    Object.assign(this, { st: { marees: 0, retournes: 0, visites: 0 }, maree: 1, haut: 0.012, max: -9, O: [], t: 0, saut: 0, lieu: null });
+    for (const m of ldmTous) m.count = 0;
+  }
+
+  /* ce que la mer a laissé ici, à cette marée-là */
+  tirage(l, i) {
+    const h = k => (((Math.sin((l.p.x * 91.7 + l.p.y * 47.3 + l.p.z * 13.1 + i * 7.77 + k * 3.3) * 43.7) * 9973.13) % 1) + 1) % 1;
+    return { a: h(1), b: h(2), c: h(3), d: h(4) };
+  }
+
+  /* remonter la pente jusqu'à la hauteur voulue */
+  poser(l, y) {
+    const g = _ld1.crossVectors(l.p, l.h),
+      q = l.p.clone();
+    for (let k = 0; k < 14; k++) {
+      const x = mrH(q);
+      if (Math.abs(x - y) < 0.002) break;
+      q.addScaledVector(g, clamp((y - x) * 0.12, -0.006, 0.006)).normalize();
+    }
+    return q;
+  }
+
+  deposer(l) {
+    const r = this.tirage(l, this.maree),
+      fort = this.fort || 0,
+      y = this.haut + 0.005 + 0.006 * r.d,
+      neuf = {
+        q: this.poser(l, y),
+        y,
+        t: this.t,
+        a: r.a * TAU,
+        s: 0.75 + 0.5 * r.b + 0.35 * fort,
+        algue: r.c < 0.72 + 0.2 * fort,
+        x: r.d < 0.34 + 0.25 * fort ? LaisseDeMer.TRESORS[(r.a * 6) | 0] : null,
+        ret: 0,
+        k: 0
+      };
+    neuf.y = mrH(neuf.q);
+    /* une marée plus haute remporte l'ancienne ligne ; une plus basse la laisse sécher */
+    l.D = (l.D || []).filter(d => d.y > y + 0.005).slice(-1);
+    l.D.push(neuf);
+    l.lm = this.maree;
+  }
+
+  vivre(dt) {
+    if (relief.play || !littoral.pret || marees.i < 4200) return;
+    this.t += dt;
+    const n = littoral.n;
+    if (n > this.max) {
+      this.max = n;
+      this.monte = 1;
+    } else if (this.monte && n < this.max - 0.006) {
+      this.monte = 0;
+      this.haut = this.max;
+      this.fort = clamp((vagues.c.value - 0.25) * 1.6, 0, 1);
+      this.maree++;
+      this.st.marees++;
+    } else if (!this.monte && n > (this.bas ?? n) + 0.004) this.max = n;
+    this.bas = this.monte ? n : Math.min(this.bas ?? n, n);
+    this.saut = Math.max(0, this.saut - dt);
+    if ((this.ct = (this.ct || 0) - dt) < 0) {
+      this.ct = 1.1;
+      this.visibles = [];
+      if (positionDeVue.d < 19)
+        for (const l of marees.L) {
+          if (l.p.dot(contemplation.vc) < 0.94) continue;
+          if (l.lm !== this.maree && !Planete.estGelee(l.p)) this.deposer(l);
+          this.visibles.push(l);
+        }
+      const L = this.visibles.filter(l => l.D && l.D.length);
+      this.lieu = L.length
+        ? Sphere.plusProche(
+            L.map(l => ({ p: l.D[l.D.length - 1].q, d: l.D[l.D.length - 1] })),
+            contemplation.vc,
+            0.12,
+            () => true
+          )
+        : null;
+    }
+    this.vivreOiseaux(dt);
+  }
+
+  vivreOiseaux(dt) {
+    const l = this.lieu,
+      jour = l && l.p.dot(directionDuSoleil) > 0.05;
+    if (!this.O.length) {
+      if (jour && positionDeVue.d < 17 && littoral.n < this.haut - 0.012 && (this.att = (this.att || 0) + dt) > 9) {
+        this.att = 0;
+        const de = Sphere.decaler(l.p, 0.3, rnd(0, TAU), new V3());
+        this.O = Array.from({ length: LDM.o }, (_, i) => new Tournepierre(i, Sphere.decaler(de, 0.01 * i, i * 2.1, new V3())));
+        this.st.visites++;
+      }
+      return;
+    }
+    const pose = this.visibles && this.visibles.flatMap(v => v.D || []);
+    if (!l || !jour || positionDeVue.d > 20) for (const o of this.O) if (o.st !== 'part') this.envoler(o);
+    for (const o of this.O) {
+      o.t += dt;
+      if (o.st === 'part') {
+        o.y += dt * 0.45;
+        o.p.addScaledVector(o.h, dt * 0.07).normalize();
+        o.h.addScaledVector(o.p, -o.h.dot(o.p)).normalize();
+        continue;
+      }
+      if (!o.but || (o.fini && o.t > 0)) {
+        o.fini = 0;
+        const L = pose.filter(d => d !== o.but && Sphere.distance(d.q, o.p) < 0.4 && !this.O.some(z => z !== o && z.but === d));
+        L.sort((a, b) => Sphere.distance(a.q, o.p) - Sphere.distance(b.q, o.p));
+        o.but = L[Math.min(L.length - 1, (Math.random() * 2) | 0)] || l.d;
+      }
+      const c = _ld1.copy(o.but.q).addScaledVector(o.p, -o.but.q.dot(o.p)),
+        d = c.length();
+      if (d > 0.0001)
+        o.h
+          .lerp(c.normalize(), Math.min(1, dt * 6))
+          .addScaledVector(o.p, -o.h.dot(o.p))
+          .normalize();
+      if (o.st === 'vole') {
+        o.p.addScaledVector(o.h, Math.min(d, dt * 0.09)).normalize();
+        o.y += (Math.min(1.4, d * 5) - o.y) * Math.min(1, dt * 2);
+        if (d < 0.006 && o.y < 0.05) {
+          o.st = 'marche';
+          o.y = 0;
+        }
+      } else if (d > 0.0062) {
+        o.p.addScaledVector(o.h, dt * 0.011).normalize();
+        o.w += dt * 19;
+        o.bec = 0;
+        o.t = 0;
+      } else {
+        /* un coup de bec dessous, et hop : retourné */
+        const u = o.t;
+        o.bec = u < 0.5 ? u * 2 : u < 0.8 ? 1 - (u - 0.5) * 4 : u < 3 ? 0.55 + 0.45 * Math.sin(u * 13) : 0;
+        if (u > 0.55 && !o.but.lev) {
+          o.but.lev = 1;
+          this.retourner(o.but);
+        }
+        if (u > 3.4) {
+          o.but.lev = 0;
+          o.fini = 1;
+          o.t = 0.01;
+        }
+      }
+    }
+    if (this.O.every(o => o.st === 'part' && o.y > 1.8)) this.O = [];
+  }
+
+  envoler(o) {
+    o.st = 'part';
+    o.t = 0;
+    o.h.copy(Sphere.capAuHasard(o.p));
+  }
+
+  retourner(d) {
+    d.tour = 1;
+    this.saut = 3.5;
+    this.sautLa = d;
+    this.st.retournes++;
+  }
+
+  toucher(p) {
+    if (positionDeVue.d > 17) return;
+    let b = null,
+      bd = 0.014;
+    for (const l of this.visibles || [])
+      for (const d of l.D || []) {
+        const x = Sphere.distance(d.q, p);
+        if (x < bd) {
+          bd = x;
+          b = d;
+        }
+      }
+    if (b) this.retourner(b);
+    for (const o of this.O) if (o.st === 'marche' && Sphere.distance(o.p, p) < 0.03) this.envoler(o);
+  }
+
+  dessiner(rdt, now) {
+    for (const m of ldmTous) m.count = 0;
+    mrLai.count = 0;
+    if (relief.play || positionDeVue.d > 19 || !this.visibles || vieNocturne.k > 0.5) return;
+    const n = littoral.n;
+    for (const l of this.visibles) {
+      if (Planete.estEnneige(l.p)) continue;
+      for (const d of l.D || []) {
+        const la = n < d.y - 0.001 ? 1 : 0;
+        d.k += (la - d.k) * Math.min(1, rdt * 1.5);
+        if (d.k < 0.03) continue;
+        if (d.tour) {
+          d.ret += rdt * 3.2;
+          if (d.ret >= Math.PI) {
+            d.ret = 0;
+            d.tour = 0;
+            d.a += 1.3;
+          }
+        }
+        const sec = clamp((this.t - d.t) / 90, 0, 1),
+          y = Planete.rayonDuSol(d.q) + 0.001 + 0.03 * Math.sin(d.ret);
+        if (d.algue) {
+          Dessin.repereEn(d.q, l.h, y, d.s * 1.25 * d.k, 0, 1.1 * Math.sin(d.ret), 0.5 * Math.sin(d.a));
+          Dessin.ajouter(mrLai, _zM, _ldK.set('#e6f0b4').lerp(_ldC.set('#b08a68'), sec));
+        }
+        if (d.x) {
+          const m = ldmM[d.x],
+            q = d.algue ? Sphere.decaler(d.q, 0.0034, d.a, _ld2) : d.q,
+            f = d.x === 'meduse' ? 1 - 0.75 * sec : 1;
+          Dessin.repereEn(
+            q,
+            l.h,
+            Planete.rayonDuSol(q) + 0.001 + 0.03 * Math.sin(d.ret),
+            1.25 * d.s * d.k,
+            0,
+            d.algue ? 0 : 2 * Math.sin(d.ret),
+            d.a + (d.x === 'plume' ? 0.3 * Math.sin(now * 2 + d.a) : 0),
+            f
+          );
+          Dessin.ajouter(m, _zM);
+        }
+      }
+    }
+    /* les puces de mer : la nuit, ou quand on soulève l'algue */
+    const la = this.saut > 0 && this.sautLa ? this.sautLa : this.lieu && this.lieu.p.dot(directionDuSoleil) < -0.03 ? this.lieu.d : null;
+    if (la && positionDeVue.d < 15.5 && la.k > 0.5) {
+      const vif = this.saut > 0 ? 1 : 0.55;
+      for (let i = 0; i < LDM.p; i++) {
+        const T0 = 0.5 + 0.35 * ((i * 0.618) % 1),
+          u = now / T0 / (2 - vif) + i * 0.37,
+          s = Math.floor(u),
+          f = u - s,
+          va = Math.sin((s * 12.9 + i * 78.2) * 3.7) > 1 - 1.7 * vif,
+          x0 = Math.sin(s * 1.7 + i * 5.1),
+          x1 = Math.sin((s + 1) * 1.7 + i * 5.1),
+          z0 = Math.sin(s * 2.3 + i * 3.3),
+          z1 = Math.sin((s + 1) * 2.3 + i * 3.3);
+        Sphere.repere(la.q);
+        _ld2
+          .copy(la.q)
+          .addScaledVector(_b1, 0.0085 * lerp(x0, x1, f))
+          .addScaledVector(_b2, 0.0085 * lerp(z0, z1, f))
+          .normalize();
+        Dessin.repereEn(
+          _ld2,
+          ldmCap(_ld2),
+          Planete.rayonDuSol(_ld2) + 0.004 + (va ? 0.05 * (0.4 + 0.6 * ((i * 0.37) % 1)) * 4 * f * (1 - f) : 0),
+          1,
+          va ? 3 * (f - 0.5) : 0,
+          0,
+          i
+        );
+        Dessin.ajouter(ldmPuce, _zM);
+      }
+    }
+    for (const o of this.O) {
+      const v = o.st !== 'marche';
+      Dessin.repereEn(
+        o.p,
+        o.h,
+        Planete.rayonDuSol(o.p) + o.y + (v ? 0 : 0.003 * Math.abs(Math.sin(o.w))),
+        1.5,
+        v ? -0.05 : 0.12 + 0.75 * o.bec,
+        v ? 0 : 0.06 * Math.sin(o.w)
+      );
+      _ldA.copy(_zM);
+      Dessin.ajouter(ldmOis, _ldA);
+      const a = v ? 0.2 + 0.85 * Math.sin(now * 19 + o.i) : -0.15;
+      for (const k of [1, -1]) {
+        Dessin.attacher(_ldB, _ldA, k * 0.014, 0.05, 0.002, 0, (k > 0 ? 0 : Math.PI) + (v ? 0 : k * 1.45), a);
+        Dessin.ajouter(ldmAile, _ldB);
+      }
+    }
+    for (const m of [...ldmTous, mrLai])
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  raconter(L) {
+    if (positionDeVue.d > 17) return;
+    const o = this.O.find(o => o.st === 'marche');
+    if (o) L.push({ k: 'lieu', p: o.p, o, t: 'Un tournepierre. Il soulève tout, il n’oublie rien' });
+    const NOMS = {
+        bois: 'Un bois flotté, blanchi par le voyage',
+        os: 'Un os de seiche, léger comme rien',
+        bourse: 'Une bourse de raie. La petite est déjà partie',
+        meduse: 'Une méduse que la mer a oubliée',
+        coquille: 'Un grand coquillage vide',
+        plume: 'Une plume de goéland'
+      },
+      l = this.lieu;
+    if (l && l.d.k > 0.6 && Sphere.distance(l.p, contemplation.vc) < 0.05)
+      L.push({ k: 'lieu', p: l.p, o: l.d, t: l.d.x ? NOMS[l.d.x] : 'La ligne de la dernière marée' });
+  }
+}
+const laisseDeMer = new LaisseDeMer();
+const _ld1 = new V3(),
+  _ld2 = new V3(),
+  _ld3 = new V3(),
+  _ldK = new THREE.Color(),
+  _ldC = new THREE.Color(),
+  _ldA = new THREE.Matrix4(),
+  _ldB = new THREE.Matrix4(),
+  ldmCap = p => _ld3.copy(nordDeLaVue).addScaledVector(p, -nordDeLaVue.dot(p)).normalize();
+const ldmM = {
+  bois: Forme.enNombreAvecContour(
+    Forme.assembler([
+      Forme.branche(Forme.point(-0.07, 0.008, 0), Forme.point(0.01, 0.012, 0.008), 0.0095, 0.0085, '#cdbb9f'),
+      Forme.branche(Forme.point(0.01, 0.012, 0.008), Forme.point(0.075, 0.009, -0.006), 0.0085, 0.0045, '#d8c8ae'),
+      Forme.branche(Forme.point(0.012, 0.012, 0.008), Forme.point(0.035, 0.034, 0.026), 0.0055, 0.0022, '#c2ae90'),
+      Forme.branche(Forme.point(-0.035, 0.01, 0.003), Forme.point(-0.05, 0.022, -0.024), 0.0045, 0.0018, '#c2ae90')
+    ]),
+    LDM.n,
+    0.0022
+  ),
+  os: Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.03, 10, 6), '#fbf7ee', Forme.place(0, 0.005, 0, 1, 0.24, 0.42)],
+      [Forme.sphere(0.022, 8, 5), '#e6ddcb', Forme.place(0.003, 0.0085, 0, 1, 0.2, 0.36)]
+    ]),
+    LDM.n,
+    0.0018
+  ),
+  bourse: Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.02, 9, 6), '#3a2c24', Forme.place(0, 0.006, 0, 1, 0.38, 0.72)],
+      ...[
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1]
+      ].map(([a, b]) =>
+        Forme.branche(Forme.point(a * 0.012, 0.005, b * 0.009), Forme.point(a * 0.033, 0.009, b * 0.013), 0.0032, 0.0008, '#4a382c')
+      )
+    ]),
+    LDM.n,
+    0.0016
+  ),
+  meduse: Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.036, 12, 7), '#d9ecf4', Forme.place(0, 0.002, 0, 1, 0.36, 1)],
+      ...[0, 1, 2, 3].map(i => [
+        new THREE.TorusGeometry(0.0085, 0.0022, 5, 10),
+        '#b48ad0',
+        Forme.place(0.0115 * Math.cos(i * 1.571), 0.0125, 0.0115 * Math.sin(i * 1.571), 1, 1, 1, Math.PI / 2)
+      ])
+    ]),
+    LDM.n,
+    0.0016
+  ),
+  coquille: Forme.enNombreAvecContour(
+    Forme.assembler(
+      Array.from({ length: 6 }, (_, i) => [
+        Forme.sphere(0.0165 * 0.76 ** i, 8, 6),
+        i % 2 ? '#f0cdb4' : '#fff1e2',
+        Forme.place(-0.004 + 0.0125 * i * 0.92 ** i, 0.0105 * 0.8 ** i, 0.003 * Math.sin(i * 1.6), 0.85, 1, 1)
+      ])
+    ),
+    LDM.n,
+    0.0018
+  ),
+  plume: Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.03, 8, 5), '#ffffff', Forme.place(0.006, 0.006, 0, 1, 0.07, 0.24, 0, 0, 0.12)],
+      [Forme.sphere(0.012, 7, 4), '#8c96a4', Forme.place(0.026, 0.0088, 0, 1, 0.12, 0.42)],
+      Forme.branche(Forme.point(-0.036, 0.002, 0), Forme.point(0.02, 0.009, 0), 0.0012, 0.0008, '#e8dcc4')
+    ]),
+    LDM.n,
+    0.0013
+  )
+};
+const ldmPuce = Forme.enNombre(
+  Forme.assembler([[Forme.sphere(0.0036, 6, 4), '#c89a72', Forme.place(0, 0, 0, 0.6, 0.8, 1.2)]]),
+  LDM.p,
+  Forme.matiereBD({ vertexColors: true })
+);
+Z2M.push(ldmPuce);
+const ldmOis = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.022, 11, 8), '#a8582c', Forme.place(0, 0.043, -0.003, 0.84, 0.82, 1.4)],
+      [Forme.sphere(0.0195, 10, 7), '#ffffff', Forme.place(0, 0.036, 0.001, 0.84, 0.74, 1.26)],
+      [Forme.sphere(0.0125, 8, 6), '#26222a', Forme.place(0, 0.045, 0.022, 1.08, 0.9, 0.7)],
+      [Forme.sphere(0.0125, 9, 7), '#fbf6ee', Forme.place(0, 0.061, 0.026)],
+      [Forme.sphere(0.0085, 7, 5), '#26222a', Forme.place(0, 0.066, 0.02, 1, 0.5, 1)],
+      [Forme.cone(0.0105, 0.026, 5), '#26222a', Forme.place(0, 0.046, -0.037, 1, 1, 0.4, -1.75)],
+      Forme.branche(Forme.point(0, 0.06, 0.036), Forme.point(0, 0.0605, 0.056), 0.0032, 0.0012, '#2c2830'),
+      ...Forme.yeux(0.0098, 0.063, 0.032, 0.003),
+      ...[1, -1].map(k => Forme.branche(Forme.point(k * 0.007, 0.026, 0), Forme.point(k * 0.007, 0.001, 0.002), 0.0022, 0.0018, '#ff8a3a'))
+    ]),
+    LDM.o,
+    0.0022
+  ),
+  ldmAile = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.boite(0.05, 0.0036, 0.024), '#8c4a28', Forme.place(0.026, 0, 0)],
+      [Forme.boite(0.036, 0.0042, 0.006), '#ffffff', Forme.place(0.024, 0, -0.008)]
+    ]),
+    LDM.o * 2,
+    0.0016
+  );
+const ldmTous = [...Object.values(ldmM), ldmPuce, ldmOis, ldmAile];
+laisseDeMer.brancher();
+/* ================= v356 : une vague plus belle =================
+   Tout près d'une plage, la houle devient une vraie vague : elle se lève en touchant le fond, se creuse, sa lèvre laisse passer la lumière, bascule d'un bout à l'autre ;
+   puis l'écume roule, monte sur le sable en une nappe mince, s'arrête, hésite, et redescend. */
+const VQD = SUR_TELEPHONE ? { s: 2, na: 17, nr: 14, g: 24 } : { s: 3, na: 25, nr: 16, g: 44 };
+class VagueQuiDeferle extends Systeme {
+  st = { vagues: 0 };
+  S = [];
+  k = 0;
+  static T = 8.5;
+  /* la coupe d'une vague, du large vers la plage : [avance, hauteur], pour une vague de hauteur 1 */
+  static HOULE = [
+    [-4, 0],
+    [-2.6, 0.12],
+    [-1.4, 0.5],
+    [-0.5, 0.92],
+    [0, 1],
+    [0.5, 0.86],
+    [1.1, 0.42],
+    [1.7, 0.1],
+    [2.2, 0]
+  ];
+  static LEVRE = [
+    [-3, 0],
+    [-1.8, 0.2],
+    [-0.9, 0.62],
+    [-0.2, 1],
+    [0.55, 0.98],
+    [1.05, 0.66],
+    [0.5, 0.6],
+    [0.12, 0.26],
+    [0.4, 0]
+  ];
+  static ROULEAU = [
+    [-3.4, 0],
+    [-2.2, 0.14],
+    [-1.2, 0.34],
+    [-0.4, 0.52],
+    [0.2, 0.58],
+    [0.75, 0.5],
+    [1.1, 0.3],
+    [1.25, 0.12],
+    [1.35, 0]
+  ];
+
+  constructor() {
+    super('VQD');
+  }
+
+  recommencer() {
+    this.S = [];
+    this.k = 0;
+    this.st.vagues = 0;
+    vqdM.visible = false;
+    vqdG.count = 0;
+  }
+
+  /* lire une coupe à la position v (0 au large, 1 à la plage) */
+  static coupe(P, v, i) {
+    const x = v * (P.length - 1),
+      j = Math.min(P.length - 2, x | 0);
+    return lerp(P[j][i], P[j + 1][i], x - j);
+  }
+
+  /* un bout de rivage : des tranches perpendiculaires à l'eau, avec la pente du sable déjà mesurée */
+  tracer(m) {
+    const g = _vq1.copy(m.g).normalize().clone(),
+      va = p => {
+        for (let k = 0; k < 10; k++) {
+          const x = mrH(p);
+          if (Math.abs(x) < 0.0015) break;
+          p.addScaledVector(g, clamp(-x * 0.12, -0.008, 0.008)).normalize();
+        }
+        return p;
+      },
+      c = va(m.p.clone()),
+      l = new V3().crossVectors(g, c).normalize(),
+      C = [];
+    if (Math.abs(mrH(c)) > 0.006) return null;
+    for (let i = 0; i < VQD.na; i++) {
+      const p = va(
+        c
+          .clone()
+          .addScaledVector(l, (i - (VQD.na - 1) / 2) * (0.62 / VQD.na) * 0.1)
+          .normalize()
+      );
+      if (Math.abs(mrH(p)) > 0.008) return null;
+      C.push({ p, h: null, sol: new Float32Array(20) });
+    }
+    /* la direction du large se lisse d'une tranche à l'autre */
+    for (let i = 0; i < C.length; i++) {
+      const a = C[Math.max(0, i - 2)].p,
+        b = C[Math.min(C.length - 1, i + 2)].p,
+        p = C[i].p;
+      const h = new V3().subVectors(b, a).cross(p).normalize();
+      if (h.dot(g) > 0) h.negate();
+      C[i].h = h;
+      for (let j = 0; j < 20; j++)
+        C[i].sol[j] = mrH(
+          _vq2
+            .copy(p)
+            .addScaledVector(h, (-0.16 + 0.03 * j) / R)
+            .normalize()
+        );
+      if (C[i].sol[19] > -0.02 || C[i].sol[1] < 0.004) return null;
+    }
+    return { c, C, ph: (Math.abs(Math.sin(c.x * 71 + c.z * 37)) * 7) % 1, k: 0, n: [-1, -1] };
+  }
+
+  sol(c, s) {
+    const x = clamp((s + 0.16) / 0.03, 0, 18.999),
+      j = x | 0;
+    return lerp(c.sol[j], c.sol[j + 1], x - j);
+  }
+
+  /* là où le sable sort de l'eau, à cette heure de la marée */
+  bord(c, n) {
+    for (let j = 0; j < 19; j++)
+      if (c.sol[j] >= n && c.sol[j + 1] < n) return -0.16 + 0.03 * (j + (c.sol[j] - n) / Math.max(1e-5, c.sol[j] - c.sol[j + 1]));
+    return null;
+  }
+
+  choisir() {
+    const vc = contemplation.vc,
+      L = marees.C.filter(m => m.p.dot(vc) > 0.985 && !Planete.estGelee(m.p)).sort((a, b) => b.p.dot(vc) - a.p.dot(vc));
+    let n = 0;
+    for (const m of L) {
+      if (this.S.length >= VQD.s || n >= 2) break;
+      if (m.vq === 0 || this.S.some(s => Sphere.distance(s.c, m.p) < 0.066)) continue;
+      n++;
+      const s = this.tracer(m);
+      if (!s || this.S.some(o => Sphere.distance(o.c, s.c) < 0.063)) {
+        if (!s) m.vq = 0;
+        continue;
+      }
+      this.S.push(s);
+    }
+  }
+
+  vivre(dt) {
+    if (relief.play || !littoral.pret || marees.i < 4200) return;
+    if ((this.ct = (this.ct || 0) - dt) > 0) return;
+    this.ct = 0.5;
+    for (const s of this.S) s.loin = s.c.dot(contemplation.vc) < 0.982;
+    this.S = this.S.filter(s => !(s.loin && s.k < 0.02));
+    if (positionDeVue.d < 15.2) this.choisir();
+  }
+
+  dessiner(rdt, now) {
+    vqdG.count = 0;
+    const vu = !relief.play && positionDeVue.d < 15.6 && this.S.length && plongee.k < 0.4 && vieNocturne.k < 0.5;
+    vqdM.visible = !!vu;
+    if (!vu) return;
+    const n = littoral.n,
+      z = clamp((15.4 - positionDeVue.d) / 1.2, 0, 1),
+      force = clamp(0.5 + vagues.c.value * 0.8, 0.5, 1.25),
+      P = vqdPos.array,
+      N = vqdNor.array,
+      K = vqdCol.array;
+    let v = 0;
+    for (let q = 0; q < VQD.s; q++) {
+      const S = this.S[q];
+      if (S) S.k += ((S.loin ? 0 : z) - S.k) * Math.min(1, rdt * 1.5);
+      for (let w = 0; w < 2; w++) {
+        const u0 = S ? now / VagueQuiDeferle.T + w * 0.5 + S.ph : 0;
+        if (S && Math.floor(u0) !== S.n[w]) {
+          S.n[w] = Math.floor(u0);
+          this.st.vagues++;
+        }
+        for (let i = 0; i < VQD.na; i++) {
+          const c = S && S.C[i],
+            b = c ? this.bord(c, n) : null;
+          if (b === null) {
+            for (let j = 0; j < VQD.nr; j++, v++) {
+              K[v * 4 + 3] = 0;
+              P[v * 3] = P[v * 3 + 1] = P[v * 3 + 2] = 0;
+            }
+            continue;
+          }
+          v = this.tranche(S, c, i, b, n, force, u0, now, rdt, v);
+        }
+      }
+    }
+    vqdPos.needsUpdate = vqdNor.needsUpdate = vqdCol.needsUpdate = true;
+    if (vqdG.count) vqdG.instanceMatrix.needsUpdate = true;
+  }
+
+  /* une tranche de vague : où elle en est, sa forme, sa couleur */
+  tranche(S, c, i, b, n, force, u0, now, rdt, v) {
+    const e = i / (VQD.na - 1),
+      bout = Sphere.adoucir(0, 0.22, Math.min(e, 1 - e)),
+      dec = 0.05 * Math.sin(e * 5 + S.n[0] * 1.7 + S.ph * 9) + 0.05 * (S.ph > 0.5 ? e : 1 - e),
+      u = Math.max(0, Math.min(0.999, u0 - Math.floor(u0) - dec + 0.03)),
+      A = Sphere.adoucir(0, 0.3, u),
+      creux = Sphere.adoucir(0.3, 0.42, u),
+      casse = Sphere.adoucir(0.42, 0.52, u),
+      nappe = Sphere.adoucir(0.56, 0.68, u),
+      retour = Sphere.adoucir(0.76, 0.98, u),
+      fin = 1 - Sphere.adoucir(0.9, 0.995, u),
+      H = 0.06 * force * (0.25 + 0.75 * A) * (1 - 0.35 * casse) * (0.35 + 0.65 * bout),
+      monte = 0.085 * force * (0.8 + 0.25 * Math.sin(e * 11 + S.n[0] * 2.3 + S.ph * 20)) * (0.4 + 0.6 * bout),
+      s = b + lerp(0.36, 0.075, Math.pow(Math.min(1, u / 0.42), 0.85)) - 0.075 * Sphere.adoucir(0.42, 0.6, u),
+      front = b - monte * Sphere.adoucir(0.58, 0.76, u) * (1 - 0.9 * retour * retour),
+      P = vqdPos.array,
+      N = vqdNor.array,
+      K = vqdCol.array,
+      k = S.k * bout * Sphere.adoucir(0, 0.1, u) * fin,
+      up = c.p,
+      h = c.h;
+    let px = 0,
+      py = 0;
+    for (let j = 0; j < VQD.nr; j++, v++) {
+      const f = j / (VQD.nr - 1);
+      let x = lerp(
+          VagueQuiDeferle.coupe(VagueQuiDeferle.HOULE, f, 0),
+          VagueQuiDeferle.coupe(VagueQuiDeferle.LEVRE, f, 0),
+          creux * (1 - casse)
+        ),
+        y = lerp(
+          VagueQuiDeferle.coupe(VagueQuiDeferle.HOULE, f, 1),
+          VagueQuiDeferle.coupe(VagueQuiDeferle.LEVRE, f, 1),
+          creux * (1 - casse)
+        );
+      x = lerp(x, VagueQuiDeferle.coupe(VagueQuiDeferle.ROULEAU, f, 0), casse) * H;
+      y = lerp(y, VagueQuiDeferle.coupe(VagueQuiDeferle.ROULEAU, f, 1), casse) * H * k;
+      /* la nappe : elle s'étire de l'eau jusqu'à son bord d'écume */
+      const xs = lerp(s - x, lerp(b + 0.05, front, f), nappe),
+        ep = 0.0075 * (1 - 0.6 * retour) * Math.min(1, (1 - f) * 7) * k,
+        r = Math.max(n + 0.006, this.sol(c, xs) + 0.0035) + lerp(y, ep, nappe),
+        X = up.x * R + h.x * xs,
+        Y = up.y * R + h.y * xs,
+        Z = up.z * R + h.z * xs,
+        L = (R + r) / Math.sqrt(X * X + Y * Y + Z * Z),
+        o = v * 3,
+        dx = j ? xs - px : -0.01,
+        dy = j ? r - py : 0,
+        d = Math.hypot(dx, dy) || 1;
+      px = xs;
+      py = r;
+      P[o] = X * L;
+      P[o + 1] = Y * L;
+      P[o + 2] = Z * L;
+      /* la normale de la coupe : vers le haut, ou vers la plage sous la lèvre */
+      const nu = -dx / d,
+        nh = dy / d;
+      N[o] = up.x * nu + h.x * nh;
+      N[o + 1] = up.y * nu + h.y * nh;
+      N[o + 2] = up.z * nu + h.z * nh;
+      const br = 0.5 + 0.5 * Math.sin(e * 47 + j * 2.1 + S.n[0] * 3 + now * 1.3) * Math.sin(e * 23 - j * 1.3 - now * 0.9),
+        crete = Sphere.adoucir(0.3, 0.5, f) * (1 - Sphere.adoucir(0.62, 0.8, f)),
+        ecV = Math.max(
+          creux * creux * Sphere.adoucir(0.4 + 0.08 * br, 0.56, f) * (1 - Sphere.adoucir(0.68, 0.8, f)),
+          casse * Sphere.adoucir(0.12, 0.45, f + 0.25 * br)
+        ),
+        ecN = Math.max(Sphere.adoucir(0.84, 0.95, f), 0.75 * Sphere.adoucir(0.55, 0.85, br + 0.35 * f) * (1 - 0.7 * retour)),
+        ec = lerp(ecV, ecN, nappe),
+        cl = crete * A * (1 - nappe),
+        q = v * 4;
+      K[q] = lerp(lerp(0.2, 0.6, cl), 0.97, ec);
+      K[q + 1] = lerp(lerp(0.66, 0.95, cl), 0.99, ec);
+      K[q + 2] = lerp(lerp(0.86, 0.88, cl), 1, ec);
+      K[q + 3] = k * Math.min(1, f * 5) * lerp(lerp(0.6 + 0.3 * cl, 0.32, nappe), 0.95, ec);
+    }
+    /* les gouttes que la lèvre arrache */
+    if (creux > 0.6 && casse < 0.95 && k > 0.4 && vqdG.count < VQD.g && i % 2 === 0) {
+      const g = (now * 2.3 + i * 0.37) % 1,
+        xs = s - H * (0.6 + 0.7 * g);
+      _vq1
+        .copy(up)
+        .addScaledVector(h, (xs + 0.012 * Math.sin(i * 9.1)) / R)
+        .normalize();
+      Dessin.repereEn(_vq1, h, R + n + H * (1.02 + 0.9 * g * (1 - g) * 2 - 0.5 * g * g), (0.5 + 0.5 * ((i * 0.618) % 1)) * (1 - 0.6 * g));
+      Dessin.ajouter(vqdG, _zM);
+    }
+    return v;
+  }
+}
+const vagueQuiDeferle = new VagueQuiDeferle();
+const _vq1 = new V3(),
+  _vq2 = new V3(),
+  vqdNb = VQD.s * 2 * VQD.na * VQD.nr,
+  vqdPos = new THREE.BufferAttribute(new Float32Array(vqdNb * 3), 3),
+  vqdNor = new THREE.BufferAttribute(new Float32Array(vqdNb * 3), 3),
+  vqdCol = new THREE.BufferAttribute(new Float32Array(vqdNb * 4), 4),
+  vqdGeo = new THREE.BufferGeometry();
+{
+  const I = [];
+  for (let w = 0; w < VQD.s * 2; w++)
+    for (let i = 0; i < VQD.na - 1; i++)
+      for (let j = 0; j < VQD.nr - 1; j++) {
+        const a = (w * VQD.na + i) * VQD.nr + j,
+          b = a + VQD.nr;
+        I.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+  vqdGeo.setIndex(I);
+  vqdGeo.setAttribute('position', vqdPos).setAttribute('normal', vqdNor).setAttribute('color', vqdCol);
+}
+const vqdM = new THREE.Mesh(vqdGeo, Forme.matiereBD({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+vqdM.frustumCulled = false;
+vqdM.visible = false;
+vqdM.renderOrder = 3;
+scene.add(vqdM);
+const vqdG = Forme.enNombre(
+  Forme.assembler([[Forme.sphere(0.0065, 6, 5), '#f6fdff', Forme.place(0, 0, 0)]]),
+  VQD.g,
+  Forme.matiereBD({ vertexColors: true })
+);
+Z2M.push(vqdG);
+vagueQuiDeferle.brancher();
 /* ================= v238 : des fonds qui ne se ressemblent pas =================
    Chaque mer a son paysage. Ici un canyon et ses éventails ; là un grand arbre venu d'une rivière, couché au fond depuis cent ans, et tout un village dedans ;
    ailleurs des cheminées qui fument et des vers à plumes rouges ; un jardin d'éponges de verre ; une plaine où des concombres marchent sans se presser. */
@@ -128692,6 +129432,1488 @@ const crMe = Forme.enNombreAvecContour(
 const crAll = [crMe, crBo, crGr, crPl, crEc];
 for (const m of crAll) m.count = 0;
 courants.brancher();
+/* ================= v357 : les herbiers et leurs nurseries =================
+   L'herbe de la mer est une crèche. Au printemps, des alevins minuscules y arrivent ; ils grandissent entre les brins et s'en vont au large à l'automne, presque adultes.
+   Quand un chasseur passe, toute la bande plonge dans l'herbe et ne bouge plus. Les syngnathes se tiennent debout, comme des brins ; la seiche change de robe pour chaque fond. */
+const NUR = SUR_TELEPHONE ? { b: 46, a: 16, s: 5, c: 1 } : { b: 95, a: 30, s: 7, c: 2 };
+class Nurseries extends Systeme {
+  st = { cachettes: 0, chasses: 0, robes: 0 };
+  L = null;
+  S = null;
+
+  constructor() {
+    super('NUR');
+  }
+
+  recommencer() {
+    Object.assign(this, { L: null, S: null, st: { cachettes: 0, chasses: 0, robes: 0 } });
+    for (const m of nurTous) m.count = 0;
+  }
+
+  /* les plus belles prairies : là où l'herbe est la plus serrée */
+  chercher() {
+    const F = ocean.fl.filter(f => f.k === 1 && Planete.altitude(f.p) < -0.024),
+      C = [];
+    for (let i = 0; i < 70 && F.length; i++) {
+      const f = F[(i * 137) % F.length];
+      let n = 0;
+      for (const g of F) if (g.p.dot(f.p) > 0.9988) n++;
+      C.push({ p: f.p, n });
+    }
+    C.sort((a, b) => b.n - a.n);
+    this.L = [];
+    for (const c of C)
+      if (c.n > 2 && this.L.length < 6 && this.L.every(o => Sphere.distance(o.p, c.p) > 0.3)) this.L.push({ p: c.p.clone() });
+  }
+
+  /* la taille des petits suit l'année : minuscules au printemps, presque grands à l'automne, partis l'hiver */
+  static taille() {
+    const a = ecosysteme.si + ecosysteme.f;
+    return { t: a < 3 ? lerp(0.42, 1.15, a / 3) : 0.42, n: a < 2.7 ? Sphere.adoucir(0.1, 0.5, a) : Math.max(0.12, 1 - (a - 2.7) * 4) };
+  }
+
+  /* un point de la prairie, en unités autour du centre */
+  lieu(S, x, z, out) {
+    return out
+      .copy(S.p)
+      .addScaledVector(S.u, x / R)
+      .addScaledVector(S.v, z / R)
+      .normalize();
+  }
+
+  peupler(S) {
+    if (S.B) return;
+    Sphere.repere(S.p);
+    S.u = _b1.clone();
+    S.v = _b2.clone();
+    S.B = [];
+    for (let i = 0; i < NUR.b * 2 && S.B.length < NUR.b; i++) {
+      const a = i * 2.39996,
+        d = 0.5 * Math.sqrt((i + 0.5) / NUR.b),
+        x = d * Math.cos(a) * 1.25,
+        z = d * Math.sin(a),
+        p = this.lieu(S, x, z, new V3());
+      if (Planete.altitude(p) > -0.021) continue;
+      S.B.push({
+        p,
+        x,
+        z,
+        a,
+        s: (1.15 + 0.6 * ((i * 0.618) % 1)) * (1 - 0.45 * (d / 0.7)),
+        c: pick(['#5fae4e', '#79c05a', '#4d9a55', '#8fb84c'])
+      });
+    }
+    S.A = Array.from({ length: NUR.a }, (_, i) => ({
+      x: rnd(-0.3, 0.3),
+      z: rnd(-0.3, 0.3),
+      y: 0.12,
+      vx: 0,
+      vz: 0,
+      a: rnd(0, TAU),
+      w: rnd(0, 9),
+      ph: i * 2.4,
+      g: i % 3
+    }));
+    S.P = Array.from({ length: NUR.s }, (_, i) => ({
+      b: S.B[(i * 7 + 3) % Math.max(1, S.B.length)],
+      ph: i * 1.9,
+      y: 0.07 + 0.03 * (i % 3)
+    }));
+    S.C = Array.from({ length: NUR.c }, (_, i) => ({
+      x: rnd(-0.4, 0.4),
+      z: rnd(-0.4, 0.4),
+      y: 0.05,
+      a: rnd(0, TAU),
+      st: 'pose',
+      t: rnd(3, 8),
+      w: 0,
+      cam: 1,
+      co: new THREE.Color('#d8c088'),
+      z0: i ? 0.8 : 1,
+      bras: 0
+    }));
+    S.H = { t: rnd(12, 24), on: 0 };
+  }
+
+  vivre(dt) {
+    if (relief.play || !ocean.on || !ocean.fl.length || !memoireDePlanete.on) return;
+    if (!this.L) return this.chercher();
+    if ((this.ct = (this.ct || 0) - dt) < 0) {
+      this.ct = 0.7;
+      const s = Sphere.plusProche(this.L, contemplation.vc, 0.2, () => true);
+      this.S = s && (plongee.k > 0.2 || positionDeVue.d < 15) ? s : null;
+      if (this.S) this.peupler(this.S);
+    }
+    const S = this.S;
+    if (!S || !S.B.length) return;
+    this.vivreChasseur(S, dt);
+    this.vivreAlevins(S, dt);
+    for (const c of S.C) this.vivreSeiche(S, c, dt);
+  }
+
+  /* un bar qui longe la prairie : il traverse, et tout le monde le sait */
+  vivreChasseur(S, dt) {
+    const H = S.H;
+    H.t -= dt;
+    if (!H.on) {
+      if (H.t <= 0) {
+        const a = rnd(0, TAU);
+        Object.assign(H, { on: 1, x: 1.6 * Math.cos(a), z: 1.6 * Math.sin(a), a: a + Math.PI + rnd(-0.25, 0.25), w: 0, u: 0 });
+        this.st.chasses++;
+      }
+      return;
+    }
+    H.u += dt;
+    const v = 0.17 + 0.09 * Math.sin(H.u * 0.7);
+    H.a += 0.16 * Math.sin(H.u * 0.5) * dt;
+    H.x += Math.cos(H.a) * v * dt;
+    H.z += Math.sin(H.a) * v * dt;
+    H.w += dt * (5 + v * 30);
+    if (Math.hypot(H.x, H.z) > 1.75 && H.u > 5) {
+      H.on = 0;
+      H.t = rnd(26, 50);
+    }
+  }
+
+  vivreAlevins(S, dt) {
+    const H = S.H,
+      men = (H.on && Math.hypot(H.x, H.z) < 0.85) || S.peur > 0;
+    S.peur = Math.max(0, (S.peur || 0) - dt);
+    if (men && !S.cache) this.st.cachettes++;
+    S.cache = men;
+    const nuit = S.p.dot(directionDuSoleil) < -0.05,
+      cx = 0.2 * Math.sin(T * 0.11),
+      cz = 0.16 * Math.sin(T * 0.083 + 1);
+    for (const f of S.A) {
+      const bas = men || nuit;
+      let ax = 0,
+        az = 0;
+      if (bas) {
+        const b = S.B[((f.ph * 5) % S.B.length) | 0];
+        ax = (b.x + 0.02 * Math.cos(f.ph) - f.x) * (men ? 5 : 0.8);
+        az = (b.z + 0.02 * Math.sin(f.ph) - f.z) * (men ? 5 : 0.8);
+      } else {
+        /* voisins : ni trop près ni trop loin, et le même cap */
+        let n = 0,
+          mx = 0,
+          mz = 0;
+        for (let j = 0; j < 6; j++) {
+          const o = S.A[(Math.random() * S.A.length) | 0],
+            dx = o.x - f.x,
+            dz = o.z - f.z,
+            d = Math.hypot(dx, dz) + 1e-4;
+          if (o === f || d > 0.3) continue;
+          n++;
+          mx += o.vx;
+          mz += o.vz;
+          const k = d < 0.06 ? -(0.06 - d) * 9 : 0.25;
+          ax += (dx / d) * k;
+          az += (dz / d) * k;
+        }
+        if (n) {
+          ax += (mx / n - f.vx) * 1.4;
+          az += (mz / n - f.vz) * 1.4;
+        }
+        ax += (cx - f.x) * 0.55 + 0.12 * Math.cos(T * 0.6 + f.ph);
+        az += (cz - f.z) * 0.55 + 0.12 * Math.sin(T * 0.5 + f.ph);
+      }
+      f.vx += ax * dt;
+      f.vz += az * dt;
+      const v = Math.hypot(f.vx, f.vz),
+        mv = men ? 0.42 : nuit ? 0.03 : 0.09,
+        fr = bas && v < 0.5 ? 1 - Math.min(0.9, dt * (men ? 2.4 : 3)) : 1;
+      f.vx *= fr * Math.min(1, mv / (v || 1));
+      f.vz *= fr * Math.min(1, mv / (v || 1));
+      f.x += f.vx * dt;
+      f.z += f.vz * dt;
+      if (v > 0.008) f.a += recif.angle(Math.atan2(f.vz, f.vx) - f.a) * Math.min(1, dt * 6);
+      const y = bas ? 0.045 + 0.02 * (f.g % 2) : 0.17 + 0.035 * f.g + 0.02 * Math.sin(T * 0.8 + f.ph);
+      f.y += (y - f.y) * Math.min(1, dt * (men ? 6 : 1));
+      f.w += dt * (4 + v * 90);
+    }
+  }
+
+  /* la seiche : immobile et invisible, puis une robe zébrée, puis deux longs bras qui partent d'un coup */
+  vivreSeiche(S, c, dt) {
+    c.t -= dt;
+    c.w += dt;
+    c.bras = Math.max(0, c.bras - dt * 2.2);
+    if (S.cache && c.st !== 'pose') {
+      c.st = 'pose';
+      c.t = rnd(5, 9);
+    }
+    if (c.st === 'pose') {
+      c.y += (0.028 - c.y) * Math.min(1, dt * 1.6);
+      if (c.t <= 0) {
+        const r = Math.random();
+        c.st = r < 0.55 ? 'nage' : 'chasse';
+        c.t = rnd(6, 12);
+        c.bx = rnd(-0.5, 0.5);
+        c.bz = rnd(-0.45, 0.45);
+        c.f = null;
+        this.st.robes++;
+      }
+    } else {
+      if (c.st === 'chasse') {
+        c.f = c.f || pick(S.A);
+        c.bx = c.f.x;
+        c.bz = c.f.z;
+      }
+      const dx = c.bx - c.x,
+        dz = c.bz - c.z,
+        d = Math.hypot(dx, dz),
+        g = c.st === 'chasse' ? 0.13 : 0.03;
+      c.a += recif.angle(Math.atan2(dz, dx) - c.a) * Math.min(1, dt * 1.8);
+      const v = clamp((d - g) * 0.7, -0.02, c.st === 'chasse' ? 0.055 : 0.07);
+      c.x += Math.cos(c.a) * v * dt;
+      c.z += Math.sin(c.a) * v * dt;
+      c.y += ((c.st === 'chasse' ? c.f.y - 0.02 : 0.1) - c.y) * Math.min(1, dt * 0.9);
+      if (c.st === 'chasse' && d < 0.16 && c.bras <= 0 && c.t < 8) {
+        c.bras = 1;
+        /* souvent, elle rate : la petite est déjà ailleurs */
+        c.f.vx = Math.cos(c.f.ph) * 0.4;
+        c.f.vz = Math.sin(c.f.ph) * 0.4;
+        c.st = 'nage';
+        c.t = 5;
+      } else if (c.t <= 0 || (c.st === 'nage' && d < 0.05)) {
+        c.st = 'pose';
+        c.t = rnd(6, 14);
+      }
+    }
+    let her = 0;
+    for (const b of S.B) if (Math.abs(b.x - c.x) < 0.07 && Math.abs(b.z - c.z) < 0.07) her++;
+    _nurK.set(c.st === 'chasse' ? '#b06a4c' : her > 1 ? '#7d9a4a' : '#dcc592');
+    if (c.st === 'chasse' && c.t < 9) _nurK.lerp(_nurC.set('#fff2dc'), 0.35 + 0.35 * Math.sin(T * 9 + c.x * 40));
+    if (S.cache && c.st === 'pose') _nurK.lerp(_nurC.set('#6b7d44'), 0.3);
+    c.co.lerp(_nurK, Math.min(1, dt * (c.st === 'chasse' ? 6 : 1.4)));
+  }
+
+  toucher(p) {
+    const S = this.S;
+    if (S && plongee.k > 0.5 && Sphere.distance(p, S.p) < 0.09) S.peur = 3.5;
+  }
+
+  dessiner(rdt, now) {
+    for (const m of nurTous) m.count = 0;
+    const S = this.S;
+    if (relief.play || !S || !S.B || S.p.dot(contemplation.vc) < 0.975) return;
+    const pl = plongee.k > 0.6,
+      z = plongee.k > 0.2 ? 1 : clamp((15 - positionDeVue.d) / 1.2, 0, 1),
+      pres = (p, r, q) => (pl ? clamp((_nur2.copy(p).multiplyScalar(r).distanceTo(camera.position) - q) / 0.16, 0.001, 1) : 1) * z,
+      cap = a => _nur3.set(0, 0, 0).addScaledVector(S.u, Math.cos(a)).addScaledVector(S.v, Math.sin(a));
+    for (const b of S.B) {
+      const r = ocean.sol(b.p);
+      Dessin.repereEn(b.p, cap(b.a), r - 0.006, b.s * pres(b.p, r + 0.1, 0.14));
+      Dessin.ajouter(nurH, _zM, _nurK.set(b.c));
+    }
+    const { t, n } = Nurseries.taille(),
+      N = Math.round(S.A.length * n);
+    for (let i = 0; i < N; i++) {
+      const f = S.A[i];
+      this.lieu(S, f.x, f.z, _nur1);
+      const r = Math.min(ocean.sol(_nur1) + f.y, R - 0.05),
+        j = nurA.count;
+      Dessin.repereEn(_nur1, cap(f.a), r, t * pres(_nur1, r, 0.08), clamp((S.cache ? 0.4 : 0) * (f.y > 0.08 ? 1 : 0), 0, 1));
+      nurA.setMatrixAt(j, _zM);
+      nurA.setColorAt(j, _nurK.set(f.g === 1 ? '#ffe6a0' : f.g ? '#d8f0ff' : '#ffffff'));
+      rgSet(nurA, j, -f.w, 0.004 + 0.02 * Math.min(1, Math.hypot(f.vx, f.vz) * 6), 0, 0);
+      nurA.count++;
+    }
+    for (const s of S.P) {
+      if (!s.b) continue;
+      const a = 0.16 * Math.sin(now * 0.9 + s.b.p.x * 20) + 0.05 * Math.sin(now * 2.1 + s.ph);
+      this.lieu(S, s.b.x + 0.018 * Math.cos(s.ph) + 0.01 * Math.sin(now * 0.3 + s.ph), s.b.z + 0.018 * Math.sin(s.ph), _nur1);
+      const r = ocean.sol(_nur1) + s.y;
+      Dessin.repereEn(_nur1, cap(s.ph), r, 1.15 * pres(_nur1, r, 0.08), -0.12 + a, 0.6 * a);
+      Dessin.ajouter(nurS, _zM);
+    }
+    for (const c of S.C) {
+      this.lieu(S, c.x, c.z, _nur1);
+      const r = Math.min(ocean.sol(_nur1) + c.y + 0.004 * Math.sin(now * 1.4 + c.a), R - 0.06),
+        s = 1.15 * c.z0 * pres(_nur1, r, 0.12);
+      Dessin.repereEn(_nur1, cap(c.a), r, s, c.st === 'chasse' ? -0.08 : 0, 0.04 * Math.sin(now * 1.1));
+      _nurA.copy(_zM);
+      Dessin.ajouter(nurC, _nurA, c.co);
+      for (const k of [1, -1]) {
+        /* la nageoire court tout autour du manteau, comme un ruban */
+        for (let i = 0; i < 6; i++) {
+          Dessin.attacher(
+            _nurB,
+            _nurA,
+            k * (0.03 - 0.0012 * Math.abs(i - 2.5) ** 2),
+            0.002,
+            -0.052 + 0.0165 * i,
+            0,
+            0,
+            k * 0.55 * Math.sin(now * 5 - i * 1.1)
+          );
+          Dessin.ajouter(nurN, _nurB, _nurK.copy(c.co).lerp(_nurC.set('#ffffff'), 0.3));
+        }
+      }
+      if (c.bras > 0.02)
+        for (const k of [1, -1]) {
+          Dessin.attacher(_nurB, _nurA, k * 0.007, -0.004, 0.05, 0, 0, 0);
+          _nurB.scale(_nur3.set(1, 1, Math.sin(Math.PI * Math.min(1, c.bras * 1.1)) + 0.02));
+          Dessin.ajouter(nurB, _nurB);
+        }
+    }
+    const H = S.H;
+    if (H.on) {
+      this.lieu(S, H.x, H.z, _nur1);
+      const r = Math.min(ocean.sol(_nur1) + 0.21, R - 0.08),
+        i = nurM.count++;
+      Dessin.repereEn(
+        _nur1,
+        cap(H.a),
+        r,
+        1.05 * pres(_nur1, r, 0.2) * Math.min(1, H.u, Math.max(0.01, (1.8 - Math.hypot(H.x, H.z)) * 4)),
+        0.06,
+        0
+      );
+      nurM.setMatrixAt(i, _zM);
+      rgSet(nurM, i, -H.w, 0.03, 0, 0);
+    }
+    for (const m of nurTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  raconter(L) {
+    const S = this.S;
+    if (!S || !S.A || plongee.k < 0.5) return;
+    const at = (x, z) => this.lieu(S, x, z, new V3()),
+      n = Nurseries.taille().n;
+    if (n > 0.3)
+      L.push({
+        k: 'lieu',
+        p: at(S.A[0].x, S.A[0].z),
+        o: S.A[0],
+        t: S.cache ? 'Plus rien ne bouge. Ils sont tous dans l’herbe' : 'Des petits de l’année. L’herbe les garde jusqu’à l’automne'
+      });
+    for (const c of S.C)
+      L.push({
+        k: 'lieu',
+        p: at(c.x, c.z),
+        o: c,
+        t:
+          c.st === 'pose'
+            ? 'Une seiche. Elle porte la couleur du fond'
+            : c.st === 'chasse'
+              ? 'La seiche s’est habillée pour la chasse'
+              : 'Une seiche, portée par son ruban'
+      });
+    if (S.P[0] && S.P[0].b) L.push({ k: 'lieu', p: S.P[0].b.p, o: S.P[0], t: 'Un syngnathe se prend pour un brin d’herbe' });
+  }
+
+  signaler(L) {
+    if (this.L && plongee.k > 0.5) for (const s of this.L) L.push({ k: 'hippocampe', p: s.p, d: 12.5, w: 6, dv: 1 });
+  }
+}
+const nurseries = new Nurseries();
+const _nur1 = new V3(),
+  _nur2 = new V3(),
+  _nur3 = new V3(),
+  _nurK = new THREE.Color(),
+  _nurC = new THREE.Color(),
+  _nurA = new THREE.Matrix4(),
+  _nurB = new THREE.Matrix4();
+/* l'herbe de la prairie : plus haute, plus serrée que celle du large */
+const nurH = teintesDuRecif.balancer(
+    Forme.enNombreAvecContour(
+      Forme.assembler(
+        Array.from({ length: 9 }, (_, i) => {
+          const a = i * 2.4,
+            o = 0.006 + 0.0045 * i;
+          return ocean.finir(
+            Math.cos(a) * o,
+            -0.01,
+            Math.sin(a) * o,
+            Math.cos(a) * 0.17,
+            1,
+            Math.sin(a) * 0.17,
+            0.1 + (i % 4) * 0.024,
+            0.0052,
+            i % 3 ? '#ffffff' : '#dfe6da',
+            'x',
+            0.45
+          );
+        })
+      ),
+      NUR.b,
+      0
+    ),
+    1.6
+  ),
+  nurA = recif.formeDePoisson(
+    0.052,
+    0.021,
+    0.0105,
+    '#cfd6cf',
+    '#eef2ea',
+    [recif.bancEn(0.052, 0.021, 0.0105, 0.004, '#6f8a6a', 0.09)],
+    0.0018,
+    NUR.a,
+    'Q'
+  ),
+  nurM = recif.formeDePoisson(
+    0.27,
+    0.078,
+    0.045,
+    '#a9b7c0',
+    '#6d7f8c',
+    [[Forme.sphere(0.5, 10, 6), '#eef4f4', Forme.placeSimple(0, -0.018, 0.01, 0.036, 0.05, 0.22)]],
+    0.006,
+    1,
+    'Q'
+  ),
+  nurS = Forme.enNombreAvecContour(
+    Forme.assembler([
+      Forme.branche(Forme.point(0, -0.075, 0), Forme.point(0.002, -0.01, 0), 0.0012, 0.0034, '#7f9a48'),
+      Forme.branche(Forme.point(0.002, -0.01, 0), Forme.point(0, 0.042, 0), 0.0036, 0.003, '#8fae52'),
+      Forme.branche(Forme.point(0, 0.042, 0), Forme.point(0, 0.052, 0.003), 0.0036, 0.0028, '#9dbb5c'),
+      Forme.branche(Forme.point(0, 0.052, 0.003), Forme.point(0, 0.07, 0.006), 0.0018, 0.0014, '#a9c468'),
+      ...[0, 1, 2, 3, 4].map(i => [
+        new THREE.TorusGeometry(0.0034, 0.0007, 4, 8),
+        '#5f7a38',
+        Forme.place(0.001, -0.03 + 0.016 * i, 0, 1, 1, 1, Math.PI / 2)
+      ]),
+      ...Forme.yeux(0.0026, 0.05, 0.0045, 0.0013)
+    ]),
+    NUR.s,
+    0.0012
+  );
+const nurC = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.5, 12, 8), '#ffffff', Forme.placeSimple(0, 0.006, -0.015, 0.058, 0.036, 0.115)],
+      [Forme.sphere(0.5, 10, 7), '#f0e6d8', Forme.placeSimple(0, 0.004, 0.044, 0.042, 0.032, 0.044)],
+      ...[-3, -2, -1, 0, 1, 2, 3].map(i => [
+        Forme.sphere(0.5, 8, 4),
+        '#c9b49a',
+        Forme.placeSimple(0, 0.0205 - 0.0009 * i * i, -0.018 + 0.013 * i, 0.034, 0.008, 0.0045)
+      ]),
+      ...[-1.5, -0.5, 0.5, 1.5].flatMap(i => [
+        Forme.branche(Forme.point(i * 0.007, 0.002, 0.058), Forme.point(i * 0.0085, -0.004, 0.084), 0.0042, 0.003, '#f4eadc'),
+        Forme.branche(Forme.point(i * 0.0085, -0.004, 0.084), Forme.point(i * 0.0065, -0.016, 0.098), 0.003, 0.0012, '#f4eadc')
+      ]),
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0078, 9, 7), '#fff6da', Forme.place(k * 0.0195, 0.009, 0.05, 0.6, 1, 1)],
+        [Forme.sphere(0.0055, 8, 6), '#1c1a22', Forme.place(k * 0.0225, 0.008, 0.051, 0.5, 0.42, 1.1)]
+      ])
+    ]),
+    NUR.c,
+    0.0024
+  ),
+  nurN = Forme.enNombre(
+    Forme.assembler([[Forme.sphere(0.5, 6, 4), '#ffffff', Forme.placeSimple(0, 0, 0, 0.026, 0.0024, 0.022)]]),
+    NUR.c * 12
+  ),
+  nurB = Forme.enNombre(
+    Forme.assembler([
+      [Forme.cylindre(0.0016, 0.0016, 0.1, 5), '#fff0e0', Forme.placeSimple(0, 0, 0.05, 1, 1, 1, Math.PI / 2)],
+      [Forme.sphere(0.0046, 6, 5), '#ffd8c0', Forme.place(0, 0, 0.1, 0.8, 0.8, 1.6)]
+    ]),
+    NUR.c * 2
+  );
+Z2M.push(nurN, nurB);
+const nurTous = [nurH, nurA, nurM, nurS, nurC, nurN, nurB];
+nurseries.brancher();
+/* ================= v358 : le récif change de quart =================
+   Le soir, les poissons du jour rentrent dans le corail et ceux de la nuit en sortent. Les polypes s'ouvrent, la pierre devient une prairie.
+   Une deuxième station de nettoyage allume ses antennes blanches : les crevettes y travaillent quand le labre dort. */
+const RDN = SUR_TELEPHONE ? { p: 170, s: 6, c: 3 } : { p: 400, s: 10, c: 4 };
+class RecifDeNuit extends Systeme {
+  st = { quarts: 0, soins: 0 };
+  k = 0;
+
+  constructor() {
+    super('RDN');
+  }
+
+  recommencer() {
+    this.st = { quarts: 0, soins: 0 };
+    this.k = 0;
+    for (const m of rdnTous) m.count = 0;
+  }
+
+  peupler(S) {
+    const N = (S.nuit = { F: [], C: [], P: [], Q: null, k: 0 });
+    N.F = Array.from({ length: RDN.s }, (_, i) =>
+      recif.poissons(S, 'soldat', S.dh.x + 0.05 * Math.cos(i * 2.4), S.dh.y + 0.05 * Math.sin(i * 2.4), {
+        r: S.dh.r + 0.06,
+        z: 0.85 + 0.3 * ((i * 0.618) % 1),
+        i
+      })
+    );
+    const q = recif.placer(S, 0.35, 0.95, 0.1, 80) || [S.st.x + 0.35, S.st.y, recif.sol(S, S.st.x + 0.35, S.st.y)];
+    N.o = { x: q[0], y: q[1], r: q[2] };
+    N.C = Array.from({ length: RDN.c }, (_, i) => ({ i, a: i * 2.1, x: 0, y: 0, r: 0, w: i }));
+  }
+
+  /* les polypes : de petites fleurs posées sur la peau même du corail, tournées comme elle */
+  semerPolypes(S) {
+    const P = [],
+      L = S.C.filter(c => c.bl <= 0.5),
+      par = Math.ceil(RDN.p / Math.max(1, L.length));
+    for (const c of L) {
+      const G = rcK[c.k].geometry.attributes,
+        z = c.z * c.s,
+        ca = Math.cos(c.a),
+        sa = Math.sin(c.a);
+      let n = 0;
+      for (let i = 0; i < par * 9 && n < par && P.length < RDN.p; i++) {
+        const v = Math.floor(((i * 0.618034 + c.ph * 0.137) % 1) * G.position.count),
+          ny = G.normal.getY(v),
+          ly = G.position.getY(v);
+        if (ny < 0.25 || ly < rcKH[c.k] * 0.35) continue;
+        n++;
+        const lx = G.position.getX(v) * z,
+          lz = G.position.getZ(v) * z;
+        P.push({
+          x: c.x + lz * ca - lx * sa,
+          y: c.y + lz * sa + lx * ca,
+          r: c.r + ly * z,
+          a: c.a,
+          t: Math.atan2(G.normal.getZ(v), ny),
+          l: -Math.asin(clamp(G.normal.getX(v), -1, 1)),
+          s: 0.75 + 0.5 * ((i * 0.37) % 1),
+          d: ((i * 0.618 + c.ph) % 1) * 0.4,
+          c: ['#ffd98a', '#9af0c8', '#ffb0a0', '#c8b4ff'][(c.k + (n % 2)) % 4]
+        });
+      }
+    }
+    S.nuit.P = P;
+  }
+
+  vivre(dt) {
+    if (relief.play || !recif.on) return;
+    this.S = null;
+    for (const S of recif.S) {
+      if (S.p.dot(contemplation.vc) < 0.985 || (plongee.k < 0.2 && positionDeVue.d > 15.5)) continue;
+      if (!S.nuit) this.peupler(S);
+      this.S = S;
+      const N = S.nuit,
+        nd = S.p.dot(directionDuSoleil),
+        k = Sphere.adoucir(0.02, -0.14, nd);
+      if (N.k < 0.5 && k >= 0.5) {
+        this.st.quarts++;
+        this.semerPolypes(S);
+      }
+      N.k = k;
+      if (k > 0.05 && !N.P.length) this.semerPolypes(S);
+      this.vivreSoldats(S, N, dt);
+      this.vivreCrevettes(S, N, dt);
+    }
+  }
+
+  vivreSoldats(S, N, dt) {
+    const dehors = N.k > 0.35;
+    if (dehors && (N.t = (N.t ?? 6) - dt) <= 0 && !N.Q) {
+      N.Q = pick(N.F);
+      N.t = 14;
+      N.Q.at = 0;
+    }
+    for (const f of N.F) {
+      if (f === N.Q) {
+        /* il se pose devant les crevettes, ouvre la bouche, et ne bouge plus */
+        const d = recif.nager(f, N.o.x + 0.05, N.o.y, N.o.r + 0.1, 0.16, dt, { ras: 1 });
+        if (d < 0.05) f.at += dt;
+        if (f.at > 9 || !dehors) {
+          N.Q = null;
+          this.st.soins++;
+        }
+        continue;
+      }
+      if (!dehors) {
+        recif.nager(f, S.dh.x + 0.06 * Math.cos(f.i * 2.4), S.dh.y + 0.06 * Math.sin(f.i * 2.4), S.dh.r + 0.05, 0.14, dt, { ras: 1 });
+        continue;
+      }
+      if ((f.t -= dt) <= 0) {
+        f.t = rnd(4, 9);
+        const a = rnd(0, TAU),
+          d = rnd(0.2, 0.95);
+        f.bx = d * Math.cos(a);
+        f.by = d * Math.sin(a);
+        f.br = rnd(0.12, 0.34);
+      }
+      recif.nager(f, f.bx || 0, f.by || 0, recif.sol(S, f.bx || 0, f.by || 0) + (f.br || 0.2), 0.11, dt, { tn: 4 });
+    }
+  }
+
+  vivreCrevettes(S, N, dt) {
+    const q = N.Q && N.Q.at > 0 ? N.Q : null;
+    for (const c of N.C) {
+      c.w += dt * (q ? 6 : 1.5);
+      c.a += dt * (q ? 0.7 : 0.15) * (c.i % 2 ? 1 : -1);
+      const e = q ? 0.022 : 0.05 + 0.008 * c.i,
+        x = (q ? q.x + 0.035 * Math.sin(c.a * 2 + c.i) * Math.cos(q.a) : N.o.x) + e * Math.cos(c.a),
+        y = (q ? q.y + 0.035 * Math.sin(c.a * 2 + c.i) * Math.sin(q.a) : N.o.y) + e * Math.sin(c.a),
+        r = q ? q.r + 0.021 : N.o.r + 0.02;
+      const k = Math.min(1, dt * 1.8);
+      if (!c.r) Object.assign(c, { x, y, r });
+      c.x += (x - c.x) * k;
+      c.y += (y - c.y) * k;
+      c.r += (r - c.r) * k;
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of rdnTous) m.count = 0;
+    if (relief.play || !recif.on || !this.S || !this.S.nuit) return;
+    const S = this.S,
+      N = S.nuit,
+      pl = plongee.k > 0.6,
+      z = plongee.k > 0.2 ? 1 : clamp((15.5 - positionDeVue.d) / 1.2, 0, 1),
+      met = (m, x, y, r, a, sc, p = 0, ro = 0, sy = 1, c) => {
+        recif.vitesse(S, x, y, _rdn1);
+        const s = sc * z * (pl ? clamp((_rdn2.copy(_rdn1).multiplyScalar(r).distanceTo(camera.position) - 0.1) / 0.18, 0.001, 1) : 1);
+        _rdn2.set(0, 0, 0).addScaledVector(S.u, Math.cos(a)).addScaledVector(S.v, Math.sin(a));
+        Dessin.repereEn(_rdn1, _rdn2, r, s, p, ro, 0, sy);
+        return Dessin.ajouter(m, _zM, c);
+      };
+    if (N.k > 0.03)
+      for (const p of N.P) {
+        const o = clamp((N.k - p.d) / 0.5, 0, 1);
+        if (o < 0.05) continue;
+        met(
+          rdnP,
+          p.x,
+          p.y,
+          p.r,
+          p.a,
+          p.s * (0.5 + 0.5 * o),
+          p.t + 0.08 * Math.sin(now * 0.9 + p.x * 14),
+          p.l + 0.06 * Math.sin(now * 1.3 + p.y * 14),
+          0.3 + 0.7 * o,
+          _rdnK.set(p.c)
+        );
+      }
+    if (N.k > 0.03 || positionDeVue.d < 13)
+      for (const f of N.F) {
+        const i = met(
+          rdnS,
+          f.x,
+          f.y,
+          f.r + 0.005 * Math.sin(now * 1.4 + f.ph),
+          f.a,
+          f.z * (0.55 + 0.45 * Math.min(1, N.k * 2)),
+          (f.pit || 0) + (f === N.Q && f.at > 0 ? -0.25 : 0),
+          0
+        );
+        if (i >= 0) rgSet(rdnS, i, -f.w, 0.004 + f.sp * 0.08, 0, 0);
+      }
+    for (const c of N.C) {
+      met(
+        rdnC,
+        c.x,
+        c.y,
+        c.r + 0.004 * Math.abs(Math.sin(c.w)),
+        c.a + Math.PI / 2,
+        1.05,
+        0.08 * Math.sin(c.w),
+        0.12 * Math.sin(now * 2 + c.i)
+      );
+      _rdnA.copy(_zM);
+      for (const k of [1, -1]) {
+        Dessin.attacher(
+          _rdnB,
+          _rdnA,
+          k * 0.003,
+          0.014,
+          0.019,
+          -0.5 + 0.25 * Math.sin(now * 2.2 + c.i + k),
+          k * (0.5 + 0.2 * Math.sin(now * 1.7 + c.i)),
+          0
+        );
+        Dessin.ajouter(rdnA, _rdnB);
+      }
+    }
+    for (const m of rdnTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  raconter(L) {
+    const S = this.S;
+    if (!S || !S.nuit || plongee.k < 0.5) return;
+    const N = S.nuit,
+      at = o => recif.vitesse(S, o.x, o.y, new V3());
+    L.push({
+      k: 'lieu',
+      p: at(N.o),
+      o: N,
+      t:
+        N.Q && N.Q.at > 0
+          ? 'Il attend, la bouche ouverte. Les crevettes entrent et sortent'
+          : 'Des crevettes nettoyeuses. Elles agitent leurs antennes, on vient'
+    });
+    if (N.k > 0.4) {
+      if (N.F[0]) L.push({ k: 'lieu', p: at(N.F[0]), o: N.F[0], t: 'Un poisson-soldat. Tout en yeux : la nuit est à lui' });
+      if (N.P[0]) L.push({ k: 'lieu', p: at(N.P[0]), o: N.P[0], t: 'Le corail fleurit. Il ne mange que la nuit' });
+    }
+  }
+}
+const recifDeNuit = new RecifDeNuit();
+const _rdn1 = new V3(),
+  _rdn2 = new V3(),
+  _rdnK = new THREE.Color(),
+  _rdnA = new THREE.Matrix4(),
+  _rdnB = new THREE.Matrix4();
+/* un brin à trois faces : assez pour un tentacule, et le récif entier peut fleurir */
+const rdnBrin = (a, b, r0, r1, c) => {
+  const [g, k, m] = Forme.branche(a, b, r0, r1, c);
+  return [new THREE.CylinderGeometry(r1, r0, g.parameters.height, 3, 1, true), k, m];
+};
+const rdnP = Forme.enNombre(
+    Forme.assembler([
+      rdnBrin(Forme.point(0, -0.006, 0), Forme.point(0, 0.017, 0), 0.0072, 0.0058, '#e6dcd0'),
+      [Forme.sphere(0.0058, 5, 3), '#8a6a6a', Forme.place(0, 0.0175, 0, 1, 0.5, 1)],
+      ...Array.from({ length: 8 }, (_, i) => {
+        const a = (i * TAU) / 8;
+        return rdnBrin(
+          Forme.point(0.005 * Math.cos(a), 0.017, 0.005 * Math.sin(a)),
+          Forme.point(0.0225 * Math.cos(a), 0.031, 0.0225 * Math.sin(a)),
+          0.0029,
+          0.0011,
+          '#ffffff'
+        );
+      })
+    ]),
+    RDN.p
+  ),
+  rdnS = recif.formeDePoisson(
+    0.085,
+    0.04,
+    0.02,
+    '#d8402e',
+    '#f07a5a',
+    [
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0072, 9, 7), '#fff4e4', Forme.place(k * 0.0072, 0.005, 0.027, 0.5, 1, 1)],
+        [Forme.sphere(0.0056, 8, 6), '#141218', Forme.place(k * 0.0092, 0.005, 0.0275, 0.4, 1, 1)]
+      ]),
+      recif.bancEn(0.085, 0.04, 0.02, 0.012, '#fff0e6', 0.07)
+    ],
+    0.0026,
+    RDN.s,
+    'QQQQQ'
+  ),
+  rdnC = Forme.enNombreAvecContour(
+    Forme.assembler([
+      ...Array.from({ length: 5 }, (_, i) => [
+        Forme.sphere(0.0066 - 0.0007 * i, 8, 6),
+        '#f0c884',
+        Forme.place(0, 0.012 - 0.0011 * i * i * 0.5, 0.011 - 0.0072 * i, 0.8, 0.95, 1)
+      ]),
+      ...Array.from({ length: 4 }, (_, i) => [
+        Forme.sphere(0.005 - 0.0006 * i, 6, 4),
+        '#d8322c',
+        Forme.place(0, 0.0155 - 0.0011 * i * i * 0.5, 0.009 - 0.0072 * i, 0.95, 0.75, 1.1)
+      ]),
+      ...Array.from({ length: 4 }, (_, i) => [
+        Forme.sphere(0.0018, 5, 4),
+        '#ffffff',
+        Forme.place(0, 0.0192 - 0.0011 * i * i * 0.5, 0.009 - 0.0072 * i, 0.8, 0.5, 2.2)
+      ]),
+      Forme.branche(Forme.point(0, 0.006, -0.019), Forme.point(0, 0.003, -0.03), 0.0034, 0.0052, '#d8322c'),
+      ...[1, -1].flatMap(k =>
+        [0, 1, 2].map(i =>
+          Forme.branche(
+            Forme.point(k * 0.004, 0.009, 0.01 - 0.006 * i),
+            Forme.point(k * 0.0105, 0.0005, 0.013 - 0.008 * i),
+            0.0009,
+            0.0006,
+            '#ffe8c8'
+          )
+        )
+      ),
+      ...Forme.yeux(0.0044, 0.0145, 0.0155, 0.0018)
+    ]),
+    RDN.c,
+    0.0013
+  ),
+  rdnA = Forme.enNombre(
+    Forme.assembler([
+      Forme.branche(Forme.point(0, 0, 0), Forme.point(0, 0.012, 0.024), 0.0009, 0.0007, '#ffffff'),
+      Forme.branche(Forme.point(0, 0.012, 0.024), Forme.point(0, 0.013, 0.05), 0.0007, 0.0004, '#ffffff')
+    ]),
+    RDN.c * 2
+  );
+Z2M.push(rdnP, rdnA);
+const rdnTous = [rdnP, rdnS, rdnC, rdnA];
+recifDeNuit.brancher();
+/* ================= v359 : une baleine tombe, un village naît =================
+   La chute ne s'efface plus : la planète se souvient de l'endroit et du temps passé. Un requin dormeur vient du noir, mord, secoue, repart ;
+   puis un voile blanc de bactéries couvre les os, une pieuvre s'installe dans le crâne pour couver, et ses petites montent une nuit vers la surface. */
+const SDB = SUR_TELEPHONE ? { v: 10, o: 7 } : { v: 18, o: 14 };
+class SuiteDeLaBaleine extends Systeme {
+  st = { bouchees: 0, eclos: 0, retrouvee: 0 };
+
+  constructor() {
+    super('SDB');
+  }
+
+  recommencer() {
+    Object.assign(this, { st: { bouchees: 0, eclos: 0, retrouvee: 0 }, D: null, V: null, P: null, su: 0, lu: 0 });
+    for (const m of sdbTous) m.count = 0;
+  }
+
+  /* retrouver la baleine là où on l'avait laissée, avec le temps qui a passé */
+  relire() {
+    const s = memoireDePlanete.m.CHB,
+      F = grandsFonds.F;
+    if (!s || F.st !== 'attend') return;
+    const p = new V3(s.p[0], s.p[1], s.p[2]).normalize();
+    if (!dpEau(p)) return;
+    Object.assign(F, { p, h: Sphere.capAuHasard(p), r: dpSol(p), st: s.st, t: s.t, k: s.st === 'festin' ? 1 : 0, os: 1, d1: 1 });
+    grandsFonds.inviter(F);
+    if (F.st === 'jardin') for (const j of F.J) j.k = 1;
+    this.st.retrouvee = 1;
+  }
+
+  vivre(dt) {
+    if (relief.play || !grandsFonds.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
+    if (!this.lu) {
+      this.lu = 1;
+      this.relire();
+    }
+    const F = grandsFonds.F;
+    if ((this.su -= dt) <= 0) {
+      this.su = 12;
+      const g = F.st === 'attend' || F.st === 'coule' ? null : { p: F.p.toArray().map(x => +x.toFixed(5)), st: F.st, t: Math.round(F.t) };
+      if (JSON.stringify(g) !== JSON.stringify(memoireDePlanete.m.CHB || null)) {
+        memoireDePlanete.m.CHB = g;
+        memoireDePlanete.sale = 1;
+      }
+    }
+    if (F.st === 'attend' || F.st === 'coule') {
+      this.D = this.V = this.P = null;
+      return;
+    }
+    if (!this.V) this.installer(F);
+    this.vivreDormeur(F, this.D, dt);
+    /* le voile blanc gagne les os, puis se retire quand le jardin prend */
+    const but = F.st === 'os' ? 1 : F.st === 'jardin' ? (F.t > 420 ? 0.85 : 0.35) : 0;
+    for (const v of this.V) v.k += (but * v.m - v.k) * Math.min(1, dt * 0.05);
+    this.vivrePieuvre(F, this.P, dt);
+  }
+
+  installer(F) {
+    this.V = Array.from({ length: SDB.v }, (_, i) => {
+      const a = i * 2.4,
+        d = Math.sqrt((i + 0.5) / SDB.v);
+      return {
+        x: 0.13 * d * Math.cos(a),
+        z: 0.42 * d * Math.sin(a),
+        a,
+        m: 0.6 + 0.4 * ((i * 0.618) % 1),
+        k: F.st === 'jardin' ? 0.5 : 0,
+        s: 0.75 + 0.6 * ((i * 0.37) % 1),
+        c: i % 4 === 1
+      };
+    });
+    this.D = { st: 'loin', t: rnd(8, 16), x: 0, z: 0, a: 0, w: 0, k: 0, y: 0.1, mord: 0 };
+    this.P = { k: 0, o: 0, t: 0, st: 'absente', j: [] };
+  }
+
+  /* le requin dormeur : lent comme un tronc qui dérive, et soudain il mord */
+  vivreDormeur(F, D, dt) {
+    D.t -= dt;
+    D.w += dt * (1.6 + (D.v || 0) * 30);
+    if (D.st === 'loin') {
+      if (D.t <= 0 && F.st === 'festin' && F.t > 14) {
+        const a = rnd(0, TAU);
+        Object.assign(D, {
+          st: 'vient',
+          x: 1.7 * Math.cos(a),
+          z: 1.7 * Math.sin(a),
+          a: a + Math.PI,
+          t: 60,
+          n: 2 + ((Math.random() * 3) | 0)
+        });
+      }
+      return;
+    }
+    const part = D.st === 'part',
+      bx = part ? 3 * Math.cos(D.va) : 0.16 * (D.x > 0 ? 1 : -1),
+      bz = part ? 3 * Math.sin(D.va) : 0.12,
+      dx = bx - D.x,
+      dz = bz - D.z,
+      d = Math.hypot(dx, dz);
+    if (D.st === 'mord') {
+      D.mord = Math.max(0, D.mord - dt * 0.45);
+      D.v = 0;
+      if (D.mord <= 0) {
+        this.st.bouchees++;
+        D.n--;
+        for (let i = 0; i < 6; i++)
+          ocean.bulles(F.p, F.r + rnd(0.06, 0.14), rnd(0.012, 0.03), '#b9aea2', rnd(2, 4), 0.01, Sphere.capAuHasard(F.p), 0.005);
+        if (D.n <= 0 || F.st !== 'festin') {
+          D.st = 'part';
+          D.va = D.a + rnd(1.6, 2.4);
+          D.t = 40;
+        } else D.mord = 1;
+      }
+      return;
+    }
+    D.a += clamp(recif.angle(Math.atan2(dz, dx) - D.a), -0.35 * dt, 0.35 * dt);
+    D.v = 0.075 * Math.min(1, d * 2 + 0.15);
+    D.x += Math.cos(D.a) * D.v * dt;
+    D.z += Math.sin(D.a) * D.v * dt;
+    if (D.st === 'vient' && d < 0.3) {
+      D.st = 'mord';
+      D.mord = 1;
+    }
+    if (part && (Math.hypot(D.x, D.z) > 1.8 || D.t < 0)) {
+      D.st = 'loin';
+      D.t = rnd(14, 26);
+    }
+  }
+
+  /* la pieuvre du crâne : elle s'installe, couve, souffle de l'eau fraîche sur ses œufs ; puis un soir ils partent tous */
+  vivrePieuvre(F, P, dt) {
+    P.t += dt;
+    const la = F.st === 'os' ? F.t < 45 : F.st === 'jardin' && F.t > 260;
+    P.k = clamp(P.k + (la ? 0.12 : -0.08) * dt, 0, 1);
+    if (la && P.k > 0.9) P.o = Math.min(1, P.o + dt * 0.012);
+    if (P.o >= 1 && !P.fait) {
+      P.fait = 1;
+      this.st.eclos++;
+      P.j = Array.from({ length: SDB.o }, (_, i) => ({ x: 0, z: 0.34, y: 0.09, t: -i * 0.7, a: i * 2.4 }));
+    }
+    for (const j of P.j) {
+      j.t += dt;
+      if (j.t < 0) continue;
+      j.y += dt * 0.022 * (0.7 + 0.5 * Math.max(0, Math.sin(j.t * 3 + j.a)));
+      j.x += dt * 0.006 * Math.cos(j.a + j.t * 0.2);
+      j.z += dt * 0.006 * Math.sin(j.a + j.t * 0.2);
+    }
+    if (P.fait) {
+      P.o = Math.max(0, P.o - dt * 0.06) || 0;
+      P.j = P.j.filter(j => F.r + j.y < R - 0.12 && j.t < 70);
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of sdbTous) m.count = 0;
+    const F = grandsFonds.on && grandsFonds.F;
+    if (relief.play || !F || !this.V || !F.p || F.st === 'attend' || F.st === 'coule') return;
+    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && positionDeVue.d > 16)) return;
+    const pl = plongee.k > 0.6,
+      u = _sd1.crossVectors(F.p, F.h).normalize(),
+      ici = (x, z) =>
+        _sd2
+          .copy(F.p)
+          .addScaledVector(u, x / R)
+          .addScaledVector(F.h, z / R)
+          .normalize(),
+      cap = a => _sd3.set(0, 0, 0).addScaledVector(u, Math.cos(a)).addScaledVector(F.h, Math.sin(a)),
+      pres = (r, q) => (pl ? clamp((_sd4.copy(_sd2).multiplyScalar(r).distanceTo(camera.position) - q) / 0.2, 0.001, 1) : 1);
+    for (const v of this.V) {
+      if (v.k < 0.04) continue;
+      ici(v.x, v.z);
+      Dessin.repereEn(_sd2, cap(v.a), dpSol(_sd2) + 0.002, v.s * (0.3 + 0.7 * v.k), 0, 0, 0, 0.6 + 0.1 * Math.sin(now * 0.4 + v.a));
+      Dessin.ajouter(sdbV, _zM, _sdK.set(v.c ? '#ffd9a0' : '#ffffff'));
+    }
+    const D = this.D;
+    if (D.st !== 'loin') {
+      ici(D.x, D.z);
+      const m = D.st === 'mord' ? D.mord : 0,
+        r = Math.max(dpSol(_sd2) + 0.1, F.r + 0.1) + 0.01 * Math.sin(now * 0.5),
+        i = sdbD.count++;
+      Dessin.repereEn(
+        _sd2,
+        cap(D.a + (m ? 0.16 * Math.sin(now * 13) * Math.sin(Math.PI * m) : 0)),
+        r,
+        1.25 * pres(r, 0.35) * clamp((1.85 - Math.hypot(D.x, D.z)) * 5, 0.01, 1),
+        m ? 0.22 : 0.02,
+        0.05 * Math.sin(now * 0.6)
+      );
+      sdbD.setMatrixAt(i, _zM);
+      rgSet(sdbD, i, -D.w, 0.02 + (m ? 0.05 * Math.sin(Math.PI * m) : 0.02), 0, 0);
+    }
+    const P = this.P;
+    if (P.k > 0.03) {
+      ici(0.012, 0.31);
+      const re = 1 + 0.06 * Math.sin(now * 1.1);
+      Dessin.repereEn(_sd2, cap(Math.PI / 2 + 0.25), F.r + 0.082, 0.95 * P.k * re, 0.1, 0, 0, 1 / re);
+      _sdA.copy(_zM);
+      Dessin.ajouter(sdbP, _sdA);
+      for (let i = 0; i < 6; i++) {
+        /* les bras enveloppent la couvée, et l'un d'eux la caresse */
+        const a = -1.5 + i * 0.6;
+        Dessin.attacher(
+          _sdB,
+          _sdA,
+          0.018 * Math.sin(a),
+          0.004,
+          0.02 * Math.cos(a),
+          0.25 + 0.16 * Math.sin(now * (i === 2 ? 1.6 : 0.5) + i),
+          a,
+          0
+        );
+        Dessin.ajouter(sdbB, _sdB);
+      }
+      if (P.o > 0.03) {
+        Dessin.attacher(_sdB, _sdA, 0, 0.006, 0.036, 0.1 * Math.sin(now * 1.1), 0, 0);
+        _sdB.scale(_sd3.setScalar(0.45 + 0.55 * P.o));
+        Dessin.ajouter(sdbO, _sdB);
+      }
+    }
+    for (const j of P.j) {
+      if (j.t < 0) continue;
+      ici(j.x, j.z);
+      const c = Math.max(0, Math.sin(j.t * 3 + j.a));
+      Dessin.repereEn(_sd2, cap(j.a), F.r + j.y, 0.9 * Math.min(1, j.t), 0, 0, 0, 0.8 + 0.4 * c);
+      Dessin.ajouter(sdbJ, _zM);
+    }
+    for (const m of sdbTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  raconter(L) {
+    const F = grandsFonds.F;
+    if (!this.V || !F.p || plongee.k < 0.5) return;
+    if (this.D.st !== 'loin')
+      L.push({
+        k: 'lieu',
+        p: Sphere.decaler(F.p, 0.012, 1, new V3()),
+        o: this.D,
+        t: 'Un requin dormeur. Il a quatre cents ans et tout son temps'
+      });
+    if (this.P.k > 0.6)
+      L.push({
+        k: 'lieu',
+        p: F.p.clone().addScaledVector(F.h, 0.031).normalize(),
+        o: this.P,
+        t: this.P.j.length
+          ? 'Les petites pieuvres montent vers la lumière'
+          : 'Une pieuvre couve dans le crâne. Elle souffle doucement sur ses œufs'
+      });
+    if (this.V[0].k > 0.4)
+      L.push({ k: 'lieu', p: F.p, o: this.V, t: 'Un voile blanc sur les os : la vie la plus petite, la plus patiente' });
+  }
+}
+const suiteDeLaBaleine = new SuiteDeLaBaleine();
+const _sd1 = new V3(),
+  _sd2 = new V3(),
+  _sd3 = new V3(),
+  _sd4 = new V3(),
+  _sdK = new THREE.Color(),
+  _sdA = new THREE.Matrix4(),
+  _sdB = new THREE.Matrix4();
+const sdbV = Forme.enNombre(
+    Forme.assembler(
+      Array.from({ length: 9 }, (_, i) => {
+        const a = i * 2.4,
+          d = 0.046 * Math.sqrt(i / 9);
+        return [
+          Forme.sphere(0.02, 7, 4),
+          i % 3 ? '#f4f6f2' : '#dfe8e4',
+          Forme.place(d * Math.cos(a), 0.001, d * Math.sin(a), 1, 0.2, 0.8, 0, a)
+        ];
+      })
+    ),
+    SDB.v
+  ),
+  sdbD = recif.formeDePoisson(
+    0.62,
+    0.15,
+    0.13,
+    '#77706c',
+    '#5e5854',
+    [[Forme.sphere(0.5, 9, 6), '#8a837e', Forme.placeSimple(0, -0.006, 0.26, 0.11, 0.105, 0.2)]],
+    0.008,
+    1
+  ),
+  sdbP = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.03, 12, 9), '#b58ac0', Forme.place(0, 0.03, -0.012, 0.92, 1.05, 1.1)],
+      [Forme.sphere(0.019, 10, 7), '#c79ad0', Forme.place(0, 0.013, 0.013, 1.1, 0.8, 1)],
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0062, 8, 6), '#fff2dc', Forme.place(k * 0.0145, 0.021, 0.019)],
+        [Forme.sphere(0.0036, 7, 5), '#1b1822', Forme.place(k * 0.0178, 0.021, 0.0222, 1, 0.5, 1)]
+      ])
+    ]),
+    1,
+    0.0024
+  ),
+  sdbB = Forme.enNombreAvecContour(
+    Forme.assembler([
+      Forme.branche(Forme.point(0, 0.004, 0), Forme.point(0.003, -0.006, 0.026), 0.0062, 0.0046, '#b58ac0'),
+      Forme.branche(Forme.point(0.003, -0.006, 0.026), Forme.point(-0.002, -0.008, 0.046), 0.0046, 0.0028, '#c79ad0'),
+      Forme.branche(Forme.point(-0.002, -0.008, 0.046), Forme.point(-0.013, -0.002, 0.056), 0.0028, 0.001, '#d6aede')
+    ]),
+    6,
+    0.0018
+  ),
+  sdbO = Forme.enNombre(
+    Forme.assembler(
+      Array.from({ length: 18 }, (_, i) => [
+        Forme.sphere(0.0042, 6, 5),
+        i % 2 ? '#fff2e0' : '#ffe0c8',
+        Forme.place(
+          0.013 * Math.sin(i * 2.4) * Math.sqrt(i / 18),
+          0.004 * Math.cos(i * 1.7),
+          0.013 * Math.cos(i * 2.4) * Math.sqrt(i / 18),
+          0.8,
+          1.5,
+          0.8
+        )
+      ])
+    ),
+    1
+  ),
+  sdbJ = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0075, 8, 6), '#f0c8e4', Forme.place(0, 0.004, 0, 0.9, 1.15, 0.9)],
+      ...[0, 1, 2, 3, 4].map(i =>
+        Forme.branche(
+          Forme.point(0.003 * Math.cos(i * 1.26), 0, 0.003 * Math.sin(i * 1.26)),
+          Forme.point(0.0065 * Math.cos(i * 1.26), -0.012, 0.0065 * Math.sin(i * 1.26)),
+          0.0018,
+          0.0006,
+          '#e0aed4'
+        )
+      )
+    ]),
+    SDB.o
+  );
+Z2M.push(sdbV, sdbO, sdbJ);
+const sdbTous = [sdbV, sdbD, sdbP, sdbB, sdbO, sdbJ];
+suiteDeLaBaleine.brancher();
+/* ================= v360 : la montée du soir =================
+   Chaque soir, la plus grande migration du monde : tout ce qui vit dans le noir monte manger sous la surface. Des nuages de krill, des poissons-lanternes et leurs points bleus,
+   des chaînes de salpes qui s'enroulent, des calmars qui passent en flèche. À l'aube, tout redescend. Et depuis la rive, on voit la mer respirer de lumière. */
+const MDS = SUR_TELEPHONE ? { k: 48, l: 12, s: 9, c: 3, g: 40 } : { k: 105, l: 22, s: 12, c: 4, g: 80 };
+class MonteeDuSoir extends Systeme {
+  st = { montees: 0, fleches: 0 };
+  c = null;
+  k = 0;
+
+  constructor() {
+    super('MDS');
+  }
+
+  recommencer() {
+    Object.assign(this, { st: { montees: 0, fleches: 0 }, c: null, k: 0, n: 0 });
+    for (const m of mdsTous) m.count = 0;
+    mdsG.visible = false;
+  }
+
+  /* la troupe vit autour d'un point ; si l'on s'en va, on en retrouve une autre plus loin */
+  ancrer() {
+    const vc = contemplation.vc;
+    if (Planete.altitude(vc) > -0.034 || Planete.estPolaire(vc)) return;
+    this.c = vc.clone();
+    Sphere.repere(this.c);
+    this.u = _b1.clone();
+    this.v = _b2.clone();
+    this.N = [0, 1, 2].map(i => ({ x: rnd(-0.5, 0.5), z: rnd(-0.5, 0.5), y: 0, vx: 0, vz: 0, ph: i * 2.1, peur: 0 }));
+    this.K = Array.from({ length: MDS.k }, (_, i) => {
+      const q = Math.cbrt(((i * 0.618) % 1) * 0.95 + 0.05),
+        a = i * 2.4,
+        b = Math.acos(1 - 2 * ((i * 0.7549) % 1));
+      return {
+        n: i % 3,
+        x: 0.16 * q * Math.sin(b) * Math.cos(a),
+        y: 0.08 * q * Math.cos(b),
+        z: 0.16 * q * Math.sin(b) * Math.sin(a),
+        a,
+        ph: i * 1.7
+      };
+    });
+    this.L = Array.from({ length: MDS.l }, (_, i) => ({
+      x: rnd(-0.6, 0.6),
+      z: rnd(-0.6, 0.6),
+      y: rnd(-0.05, 0.05),
+      a: rnd(0, TAU),
+      w: i,
+      n: i % 3,
+      ph: i * 2.4,
+      sp: 0
+    }));
+    this.C = Array.from({ length: MDS.c }, (_, i) => ({ x: 9, z: 9, y: 0, a: 0, i, u: 1 }));
+    this.t = rnd(5, 10);
+  }
+
+  hauteur(p, f) {
+    const s = ocean.sol(p);
+    return clamp(s + (R - 0.1 - s) * f, s + 0.05, R - 0.055);
+  }
+
+  vivre(dt) {
+    if (relief.play || !ocean.on) return;
+    const vc = contemplation.vc,
+      nuit = Sphere.adoucir(0.12, -0.14, vc.dot(directionDuSoleil));
+    if (this.n < 0.5 && nuit >= 0.5) this.st.montees++;
+    this.n = nuit;
+    const vu = plongee.k > 0.2 || (positionDeVue.d < 16 && nuit > 0.1);
+    if (!this.c || Sphere.distance(this.c, vc) > 0.14) {
+      this.k = Math.max(0, this.k - dt * 1.4);
+      if (this.k <= 0) {
+        this.c = null;
+        if (vu) this.ancrer();
+      }
+    } else this.k = clamp(this.k + (vu ? dt : -dt) * 0.8, 0, 1);
+    if (!this.c || this.k <= 0) return;
+    for (const n of this.N) {
+      n.peur = Math.max(0, n.peur - dt * 0.6);
+      n.vx += (0.05 * Math.cos(T * 0.13 + n.ph) - n.x * 0.05 - n.vx) * Math.min(1, dt);
+      n.vz += (0.05 * Math.sin(T * 0.11 + n.ph * 1.7) - n.z * 0.05 - n.vz) * Math.min(1, dt);
+      n.x += n.vx * dt;
+      n.z += n.vz * dt;
+      n.y = 0.05 * Math.sin(T * 0.2 + n.ph);
+    }
+    for (const f of this.L) {
+      const n = this.N[f.n],
+        a = f.ph + T * 0.32 * (f.n === 1 ? -1 : 1),
+        bx = n.x + (0.24 + 0.05 * Math.sin(f.ph)) * Math.cos(a),
+        bz = n.z + (0.24 + 0.05 * Math.sin(f.ph)) * Math.sin(a),
+        d = Math.hypot(bx - f.x, bz - f.z);
+      f.a += clamp(recif.angle(Math.atan2(bz - f.z, bx - f.x) - f.a), -2.6 * dt, 2.6 * dt);
+      f.sp += (Math.min(0.16, d * 1.6) - f.sp) * Math.min(1, dt * 3);
+      f.x += Math.cos(f.a) * f.sp * dt;
+      f.z += Math.sin(f.a) * f.sp * dt;
+      f.w += dt * (3 + f.sp * 60);
+      f.y += (n.y + 0.05 * Math.sin(T * 0.5 + f.ph) - f.y) * Math.min(1, dt);
+    }
+    this.vivreCalmars(dt);
+  }
+
+  /* les calmars : une escadrille en flèche, à reculons, à travers un nuage qui s'ouvre */
+  vivreCalmars(dt) {
+    if ((this.t -= dt) <= 0) {
+      this.t = rnd(15, 28);
+      const n = pick(this.N),
+        a = rnd(0, TAU);
+      this.F = { n, a, u: 0 };
+      this.st.fleches++;
+      for (const c of this.C)
+        Object.assign(c, {
+          u: 0,
+          x0: n.x - 1.5 * Math.cos(a) - 0.09 * (c.i % 2 ? 1 : -1) * ((c.i + 1) >> 1) * Math.sin(a),
+          z0: n.z - 1.5 * Math.sin(a) + 0.09 * (c.i % 2 ? 1 : -1) * ((c.i + 1) >> 1) * Math.cos(a),
+          y: n.y + 0.01 * c.i,
+          a
+        });
+    }
+    const F = this.F;
+    if (!F || F.u >= 1) return;
+    F.u = Math.min(1, F.u + dt / 7);
+    for (const c of this.C) {
+      /* ils avancent par jets : une poussée, un glissé */
+      const u = clamp(F.u - 0.015 * c.i, 0, 1),
+        s = 3 * (u + 0.022 * Math.sin(u * 44));
+      c.u = u;
+      c.x = c.x0 + Math.cos(c.a) * s;
+      c.z = c.z0 + Math.sin(c.a) * s;
+      c.j = 0.5 + 0.5 * Math.cos(u * 44);
+      if (Math.hypot(c.x - F.n.x, c.z - F.n.z) < 0.3) F.n.peur = 1;
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of mdsTous) m.count = 0;
+    mdsG.visible = false;
+    if (relief.play || !this.c || this.k < 0.02) return;
+    const pl = plongee.k > 0.5,
+      n = this.n,
+      f0 = lerp(0.16, 0.84, n),
+      ici = (x, z) =>
+        _md1
+          .copy(this.c)
+          .addScaledVector(this.u, x / R)
+          .addScaledVector(this.v, z / R)
+          .normalize(),
+      cap = a => _md2.set(0, 0, 0).addScaledVector(this.u, Math.cos(a)).addScaledVector(this.v, Math.sin(a)),
+      pres = (r, q) => clamp((_md3.copy(_md1).multiplyScalar(r).distanceTo(camera.position) - q) / 0.16, 0.001, 1) * this.k;
+    if (!pl) return this.lueurs(now, n, ici);
+    const Y = this.N.map(o => this.hauteur(ici(o.x, o.z), f0) + o.y);
+    for (const g of this.K) {
+      const o = this.N[g.n],
+        e = 1 + 1.5 * o.peur * o.peur,
+        t = now * 0.5 + g.ph,
+        saut = Math.max(0, Math.sin(now * 5 + g.ph)) ** 4;
+      ici(o.x + g.x * e + 0.012 * Math.sin(t), o.z + g.z * e + 0.012 * Math.cos(t * 1.1));
+      const r = Math.min(R - 0.045, Y[g.n] + g.y * e + 0.008 * Math.sin(t * 1.3) + 0.004 * saut);
+      Dessin.repereEn(_md1, cap(now * 0.06 + (g.a % 0.9) + g.n * 2), r, 1.05 * pres(r, 0.1), -0.45 + 0.3 * saut);
+      Dessin.ajouter(mdsK, _zM);
+    }
+    const al = 0.55 + 0.45 * n;
+    for (const f of this.L) {
+      ici(f.x, f.z);
+      const r = Math.min(R - 0.05, this.hauteur(_md1, f0) + f.y),
+        i = mdsL.count++;
+      Dessin.repereEn(_md1, cap(f.a), r, pres(r, 0.12), 0, 0);
+      mdsL.setMatrixAt(i, _zM);
+      rgSet(mdsL, i, -f.w, 0.006 + f.sp * 0.06, 0, 0);
+      /* leurs points de lumière battent doucement, chacun à son heure */
+      Dessin.ajouter(mdsP, _zM, _mdK.set('#7fe9ff').multiplyScalar(al * (0.65 + 0.35 * Math.sin(now * 2.2 + f.ph))));
+    }
+    /* les salpes : une chaîne de tonnelets de verre qui pulse d'un bout à l'autre */
+    {
+      const a0 = now * 0.05,
+        cx = 0.55 * Math.cos(a0),
+        cz = 0.55 * Math.sin(a0);
+      for (let i = 0; i < MDS.s; i++) {
+        const b = a0 * 3 + i * 0.36,
+          q = 0.1 + 0.011 * i;
+        ici(cx + q * Math.cos(b), cz + q * Math.sin(b));
+        const r = Math.min(R - 0.06, this.hauteur(_md1, f0) + 0.05 + 0.008 * i + 0.01 * Math.sin(now * 0.7 + i * 0.5)),
+          p = 1 + 0.12 * Math.sin(now * 3 - i * 0.7);
+        Dessin.repereEn(_md1, cap(b + Math.PI / 2), r, 1.1 * pres(r, 0.12), 0, 0, 0, p);
+        Dessin.ajouter(mdsS, _zM, _mdK.set('#e8f6ff').lerp(_mdC.set('#9ad8ff'), 0.5 + 0.5 * Math.sin(now * 3 - i * 0.7)));
+        Dessin.ajouter(mdsN, _zM);
+      }
+    }
+    if (this.F && this.F.u < 1)
+      for (const c of this.C) {
+        if (c.u <= 0 || c.u >= 1) continue;
+        ici(c.x, c.z);
+        const r = Math.min(R - 0.06, this.hauteur(_md1, f0) + c.y),
+          i = mdsC.count;
+        Dessin.repereEn(_md1, cap(c.a), r, pres(r, 0.18) * Math.min(1, c.u * 9, (1 - c.u) * 9), 0, 0, 0, 1 - 0.14 * c.j);
+        Dessin.ajouter(mdsC, _zM, _mdK.set('#f2d6cc').lerp(_mdC.set('#c4483c'), 0.5 + 0.5 * Math.sin(now * 8 + i)));
+      }
+    for (const m of mdsTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  /* depuis la surface : de grandes taches pâles qui s'ouvrent et se referment sous l'eau noire */
+  lueurs(now, n, ici) {
+    if (n < 0.15 || positionDeVue.d > 16) return;
+    mdsG.visible = true;
+    mdsG.material.opacity = 0.5 * n * this.k * clamp(16 - positionDeVue.d, 0, 1);
+    const a = mdsG.geometry.attributes.position;
+    for (let i = 0; i < MDS.g; i++) {
+      const o = this.N[i % 3],
+        g = this.K[i % this.K.length],
+        e = 1.6 + 1.6 * o.peur;
+      ici(o.x + g.x * e + 0.03 * Math.sin(now * 0.4 + i), o.z + g.z * e + 0.03 * Math.cos(now * 0.35 + i * 1.3)).multiplyScalar(R + 0.02);
+      a.setXYZ(i, _md1.x, _md1.y, _md1.z);
+    }
+    a.needsUpdate = true;
+  }
+
+  raconter(L) {
+    if (!this.c || this.k < 0.6 || plongee.k < 0.5) return;
+    const at = o =>
+      new V3()
+        .copy(this.c)
+        .addScaledVector(this.u, o.x / R)
+        .addScaledVector(this.v, o.z / R)
+        .normalize();
+    const haut = this.n > 0.5;
+    L.push({
+      k: 'lieu',
+      p: at(this.N[0]),
+      o: this.N[0],
+      t: haut ? 'Un nuage de krill. Il a monté tout le soir pour manger ici' : 'Le krill attend la nuit, tout en bas'
+    });
+    L.push({
+      k: 'lieu',
+      p: at(this.L[0]),
+      o: this.L[0],
+      t: haut ? 'Un poisson-lanterne. Chacun allume ses points à sa façon' : 'Un poisson-lanterne se cache du jour'
+    });
+  }
+}
+const monteeDuSoir = new MonteeDuSoir();
+const _md1 = new V3(),
+  _md2 = new V3(),
+  _md3 = new V3(),
+  _mdK = new THREE.Color(),
+  _mdC = new THREE.Color();
+const mdsK = Forme.enNombre(
+    Forme.assembler([
+      ...[0, 1, 2, 3].map(i => [
+        Forme.sphere(0.0042 - 0.0006 * i, 6, 4),
+        i ? '#ffb8a4' : '#ff9a88',
+        Forme.place(0, -0.0007 * i * i, 0.007 - 0.0055 * i, 0.8, 0.9, 1.1)
+      ]),
+      Forme.branche(Forme.point(0, 0.001, 0.01), Forme.point(0, 0.004, 0.021), 0.0008, 0.0003, '#ffd8c8'),
+      ...[1, -1].map(k => [Forme.sphere(0.0012, 5, 4), '#1c1824', Forme.place(k * 0.0028, 0.0015, 0.0095)]),
+      [Forme.sphere(0.0034, 5, 3), '#ff8a78', Forme.place(0, -0.0035, 0.002, 0.5, 0.8, 1.6)]
+    ]),
+    MDS.k
+  ),
+  mdsL = recif.formeDePoisson(0.06, 0.019, 0.011, '#33435f', '#4b6284', [], 0.0018, MDS.l),
+  mdsP = Forme.enNombre(
+    Forme.assembler([
+      ...[1, -1].flatMap(k =>
+        [0, 1, 2, 3, 4].map(i => [
+          Forme.sphere(0.0019, 5, 4),
+          '#ffffff',
+          Forme.place(k * 0.0052 * (1 - 0.1 * i), -0.0045 + 0.0004 * i, 0.016 - 0.008 * i)
+        ])
+      ),
+      [Forme.sphere(0.0025, 5, 4), '#ffffff', Forme.place(0, 0.001, 0.0295)]
+    ]),
+    MDS.l,
+    new THREE.MeshBasicMaterial({ vertexColors: true })
+  ),
+  mdsS = Forme.enNombre(
+    Forme.assembler([
+      [Forme.cylindre(0.0125, 0.0125, 0.034, 10, 1, true), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 1, 1, Math.PI / 2)],
+      [new THREE.TorusGeometry(0.0125, 0.0014, 5, 12), '#ffffff', Forme.place(0, 0, 0.012)],
+      [new THREE.TorusGeometry(0.0125, 0.0014, 5, 12), '#ffffff', Forme.place(0, 0, -0.012)]
+    ]),
+    MDS.s,
+    Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
+  ),
+  mdsN = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0046, 7, 5), '#ff9a5a', Forme.place(0, -0.006, 0)]]), MDS.s),
+  mdsC = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.5, 11, 8), '#ffffff', Forme.placeSimple(0, 0, 0.012, 0.03, 0.03, 0.1)],
+      [Forme.sphere(0.5, 6, 4), '#fff2ec', Forme.placeSimple(0, 0.002, 0.044, 0.075, 0.005, 0.034)],
+      [Forme.sphere(0.5, 9, 6), '#ffffff', Forme.placeSimple(0, 0, -0.044, 0.027, 0.025, 0.03)],
+      ...[0, 1, 2, 3, 4, 5].map(i => {
+        const a = i * 1.047;
+        return Forme.branche(
+          Forme.point(0.007 * Math.cos(a), 0.006 * Math.sin(a), -0.054),
+          Forme.point(0.009 * Math.cos(a), 0.007 * Math.sin(a), -0.1),
+          0.0034,
+          0.0008,
+          '#ffe4da'
+        );
+      }),
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0062, 8, 6), '#fff8e8', Forme.place(k * 0.0125, 0.001, -0.044, 0.55, 1, 1)],
+        [Forme.sphere(0.0038, 7, 5), '#16141c', Forme.place(k * 0.0152, 0.001, -0.044, 0.4, 1, 1)]
+      ])
+    ]),
+    MDS.c,
+    0.0024
+  );
+Z2M.push(mdsK, mdsP, mdsS, mdsN);
+const mdsG = new THREE.Points(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(MDS.g * 3), 3)),
+  new THREE.PointsMaterial({
+    size: 0.05,
+    color: '#6fe6d8',
+    transparent: true,
+    depthWrite: false,
+    opacity: 0,
+    blending: THREE.AdditiveBlending
+  })
+);
+mdsG.material.onBeforeCompile = coePl.material.onBeforeCompile;
+mdsG.material.customProgramCacheKey = () => 'mdsG';
+mdsG.frustumCulled = false;
+mdsG.visible = false;
+scene.add(mdsG);
+const mdsTous = [mdsK, mdsL, mdsP, mdsS, mdsN, mdsC];
+monteeDuSoir.brancher();
 /* ================= Les grillons : le chœur s'accorde (Walker, Greenfield) =================
    Chacun a son tempo. Quand il entend un voisin, il retarde ou avance un peu son prochain chant. De proche en proche, le pré entier chante d'une seule voix.
    Plus la nuit est tiède, plus ils chantent vite (loi de Dolbear). Un pas, un doigt posé : ils se taisent, et le silence fait un rond. */
