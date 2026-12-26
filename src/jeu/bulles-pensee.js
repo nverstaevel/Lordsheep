@@ -9,7 +9,7 @@ function thought(e) {
   }
   const chg = e.chg && T - e.chg.t < 3 ? e.chg : null;
   if (chg) return { txt: strip(chg.i / na | 0, chg.i % na, chg.d, e.wolf), cls: chg.d > 0 ? 'up' : 'dn', pri: 2 };
-  if (thMode === 0 || e === selected || e.prophet) {
+  if (thMode === 0 || e === choisi || e.prophet) {
     let bi = -1, bv = 0; for (let a = 0; a < na; a++) { const v = e.Q[e.st * na + a]; if (Math.abs(v) > Math.abs(bv)) { bv = v; bi = a; } }
     if (Math.abs(bv) > .15) return { txt: strip(e.st, bi, bv, e.wolf), cls: '', pri: 0 };
   }
@@ -17,20 +17,20 @@ function thought(e) {
 }
 let thFrame = 0;
 function drawThoughts() {
-  if (PERF.lowFx && (thFrame++ & 1)) return;
+  if (performances.lowFx && (thFrame++ & 1)) return;
   drawBadges();
   const W = innerWidth, Hh = innerHeight, list = [], boxes = []; let used = 0;
   if (thMode < 2 || slowmo) {
-    camN.copy(cam.position).normalize();
-    for (const e of [...sheep, ...wolves]) {
+    camN.copy(camera.position).normalize();
+    for (const e of [...moutons, ...loups]) {
       if (e.p.dot(camN) < .2) continue;
       let t = thought(e);
-      if (e === selected) { t = t || { txt: '<b>…</b>', cls: '' }; t = { ...t }; t.pri = 3; t.cls += ' sel'; }
+      if (e === choisi) { t = t || { txt: '<b>…</b>', cls: '' }; t = { ...t }; t.pri = 3; t.cls += ' sel'; }
       if (!t) continue;
       if (e.wolf) t.cls += ' w';
       if (e.prophet) { t = { ...t, pri: Math.max(t.pri, 2.5) }; t.cls += ' pro'; }
       const r = e.wolf ? R * (1 + Math.max(Planete.altitude(e.p), 0)) + .9 * CHS : (e.wet ? R - .2 : R * (1 + Planete.altitude(e.p))) + (e.cargo ? 1 : .8) * CHS * e.grow;
-      pv.copy(e.p).multiplyScalar(r).project(cam);
+      pv.copy(e.p).multiplyScalar(r).project(camera);
       if (pv.z > 1) continue;
       const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * Hh;
       if (x < 0 || x > W || y < 0 || y > Hh) continue;
@@ -38,7 +38,7 @@ function drawThoughts() {
     }
     list.sort((a, b) => b.pri - a.pri || a.z - b.z);
     for (const it of list) {
-      if (used >= (PERF.lowFx ? 18 : 40)) break;
+      if (used >= (performances.lowFx ? 18 : 40)) break;
       if (boxes.some(b => Math.abs(b.x - it.x) < 84 && Math.abs(b.y - it.y) < 32)) continue;
       boxes.push(it);
       let el = pool[used]; if (!el) { el = document.createElement('div'); thEl.appendChild(el); pool.push(el); }

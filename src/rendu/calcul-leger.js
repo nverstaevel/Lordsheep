@@ -16,9 +16,9 @@ class GardeFousGraphiques {
   O.bindBuffer(AB, null); O.bindVertexArray(null); renderer.resetState && renderer.resetState();
   this.vide = () => { W = new WeakMap(); V = nul = { A: [], el: undefined }; veut = null; vrai = undefined; }; canvas.addEventListener('webglcontextrestored', this.vide, true); this.on = 1; }
 }
-const GLF = new GardeFousGraphiques();
+const gardeFousGraphiques = new GardeFousGraphiques();
  
-GLF.filtrer();
+gardeFousGraphiques.filtrer();
 /* une troupe entièrement hors de l'image ne se repose que tous les quatre pas : elle garde sa pose, et rattrape le temps passé */
 class SommeilDuCalcul {
   on = 1;
@@ -29,8 +29,8 @@ class SommeilDuCalcul {
   ok = new Set(['LTO', 'DP', 'NT', 'RO', 'SM', 'MO', 'VT', 'RIV', 'FOM', 'ISL', 'GSG']);
 
   mesurerSysteme(f, rdt, now) { let m = this.M.get(f); if (!m) this.M.set(f, m = { i: this.M.size, r: 0, L: new Set(), t: 0 }); m.t++; m.r += rdt;
-  let calme = 0; if (this.on && m.t > 3 && VUE.tour === this.tour + 1 && m.L.size) { let vu = 0; for (const o of m.L) if (o.count && o._cache !== VUE.tour) { vu = 1; break; } if (!vu) { calme = 1; if (this.n + m.i & 3) { this.dort++; return; } } }
-  const r = Math.min(.2, m.r); m.r = 0; if (calme && (m.q = (m.q || 0) + 1) % 10 === 0 || m.t <= 3 || (this.n + m.i * 7) % 120 < 1) { const G = GPU.L, V = this.v || (this.v = []); for (let i = 0; i < G.length; i++) { const o = G[i][0]; V[i * 2] = o.count; V[i * 2 + 1] = o.instanceMatrix.version; } f(r, now); for (let i = 0; i < G.length; i++) { const o = G[i][0]; if (o.count !== V[i * 2] || o.instanceMatrix.version !== V[i * 2 + 1]) m.L.add(o); } } else f(r, now); }
+  let calme = 0; if (this.on && m.t > 3 && vuesAllegees.tour === this.tour + 1 && m.L.size) { let vu = 0; for (const o of m.L) if (o.count && o._cache !== vuesAllegees.tour) { vu = 1; break; } if (!vu) { calme = 1; if (this.n + m.i & 3) { this.dort++; return; } } }
+  const r = Math.min(.2, m.r); m.r = 0; if (calme && (m.q = (m.q || 0) + 1) % 10 === 0 || m.t <= 3 || (this.n + m.i * 7) % 120 < 1) { const G = carteGraphique.L, V = this.v || (this.v = []); for (let i = 0; i < G.length; i++) { const o = G[i][0]; V[i * 2] = o.count; V[i * 2 + 1] = o.instanceMatrix.version; } f(r, now); for (let i = 0; i < G.length; i++) { const o = G[i][0]; if (o.count !== V[i * 2] || o.instanceMatrix.version !== V[i * 2 + 1]) m.L.add(o); } } else f(r, now); }
 }
-const SOM = new SommeilDuCalcul();
+const sommeilDuCalcul = new SommeilDuCalcul();
  

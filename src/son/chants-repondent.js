@@ -9,12 +9,12 @@ class ChantsQuiSeRepondent extends Systeme {
 
   recommencer() { this.q = []; this.c = {}; this.st = {}; }
 
-  ensuite(k, p, v) { if (this.z || !(v > .2) || !RPK.has(k) || !p || !CZ.vc || DV.on || UT.on || this.q.length) return; const t = AU.ctx.currentTime; if ((this.c[k] || 0) > t || Math.random() > .45) return; this.c[k] = t + rnd(14, 26); let q = null, bd = 0; for (const o of MU.V) if (o[0] === k && o[1] !== p) { const d = Sphere.distance(o[1], p); if (d > .04 && d > bd) { bd = d; q = o[1]; } } if (!q) q = Sphere.decaler(CZ.vc, rnd(.2, .32), rnd(0, TAU), new V3()); const L = [[k, q, t + rnd(1.3, 2.2), .42]]; if (Math.random() < .4) L.push([k, p, L[0][2] + rnd(1.5, 2.4), v * .7]); this.q = L; }
+  ensuite(k, p, v) { if (this.z || !(v > .2) || !RPK.has(k) || !p || !contemplation.vc || plongee.on || sousLaTerre.on || this.q.length) return; const t = sortieAudio.ctx.currentTime; if ((this.c[k] || 0) > t || Math.random() > .45) return; this.c[k] = t + rnd(14, 26); let q = null, bd = 0; for (const o of musique.V) if (o[0] === k && o[1] !== p) { const d = Sphere.distance(o[1], p); if (d > .04 && d > bd) { bd = d; q = o[1]; } } if (!q) q = Sphere.decaler(contemplation.vc, rnd(.2, .32), rnd(0, TAU), new V3()); const L = [[k, q, t + rnd(1.3, 2.2), .42]]; if (Math.random() < .4) L.push([k, p, L[0][2] + rnd(1.5, 2.4), v * .7]); this.q = L; }
 
-  jouer(now) { const Q = this.q[0]; if (!Q || Q[2] > now) return; this.q.shift(); if (SIL.t > 0 || SIL.r > 0) { this.q = []; return; } this.z = 1; try { Sons.voix(Q[0], Q[1], '', Math.max(.22, Q[3] * clamp(1.3 - Sphere.distance(Q[1], CZ.vc) * 2, .3, 1))); } finally { this.z = 0; } MU.vg = Math.max(MU.vg, 1); this.st[Q[0]] = (this.st[Q[0]] || 0) + 1; }
+  jouer(now) { const Q = this.q[0]; if (!Q || Q[2] > now) return; this.q.shift(); if (leSilence.t > 0 || leSilence.r > 0) { this.q = []; return; } this.z = 1; try { Sons.voix(Q[0], Q[1], '', Math.max(.22, Q[3] * clamp(1.3 - Sphere.distance(Q[1], contemplation.vc) * 2, .3, 1))); } finally { this.z = 0; } musique.vg = Math.max(musique.vg, 1); this.st[Q[0]] = (this.st[Q[0]] || 0) + 1; }
 }
-const RPD = new ChantsQuiSeRepondent();
+const chantsQuiSeRepondent = new ChantsQuiSeRepondent();
 const RPK = new Set(['merle', 'coucou', 'owl', 'birds', 'frog', 'wolf', 'geai', 'marmotte', 'perdrix', 'duck', 'mouette', 'goeland', 'crow', 'sheep', 'deer', 'milan', 'fauvettelisiere', 'peng', 'macaque', 'ibex', 'woodpecker']);
  
  
-RPD.brancher();
+chantsQuiSeRepondent.brancher();

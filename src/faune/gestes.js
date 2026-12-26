@@ -6,7 +6,7 @@ class GestesDuQuotidien extends Systeme {
 
   constructor() { super('GSG'); }
 
-  vivre(dt) { this.t += dt; /* qui n'avance pas ne marche pas */ for (const L of [Z2.hogs, BW.H, KN.G ? KN.G.M : null, Z2.flock]) if (L) for (const o of L) { if (!o.gsP) { o.gsP = o.p.clone(); o.gsI = 0; } if (o.gsP.distanceToSquared(o.p) > 1e-11) { o.gsP.copy(o.p); o.gsI = 0; } else if ((o.gsI += dt) > .3 && o.moving) o.moving = 0; } }
+  vivre(dt) { this.t += dt; /* qui n'avance pas ne marche pas */ for (const L of [betes.hogs, bordDeMer.H, savane.G ? savane.G.M : null, betes.flock]) if (L) for (const o of L) { if (!o.gsP) { o.gsP = o.p.clone(); o.gsI = 0; } if (o.gsP.distanceToSquared(o.p) > 1e-11) { o.gsP.copy(o.p); o.gsI = 0; } else if ((o.gsI += dt) > .3 && o.moving) o.moving = 0; } }
 
   toucher() { return false; }
 
@@ -29,8 +29,8 @@ class GestesDuQuotidien extends Systeme {
   /* debout, immobile : le poids change de côté, sans hâte */
   if (r.a < .06 && r.f < .1 && !r.et && !(r.eb > 0)) { const x = now * .23 + (r.ps ?? (r.ps = Math.random() * 9)), n = Math.floor(x), k = x - n, a = Math.sin(n * 12.9) * .022, b = Math.sin((n + 1) * 12.9) * .022, m = clamp((k - .75) * 4, 0, 1); _roul += a + (b - a) * m * m * (3 - 2 * m); } }
 }
-var GSG = new GestesDuQuotidien();
+var gestesDuQuotidien = new GestesDuQuotidien();
 const _gsA = new V3(), _gsB = new V3();
  
  
-GSG.brancher();
+gestesDuQuotidien.brancher();

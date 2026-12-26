@@ -14,7 +14,7 @@ const TRAITS = {
 };
 const TRAITK = Object.keys(TRAITS), TGOOD = TRAITK.filter(k => TRAITS[k].good), TBAD = TRAITK.filter(k => !TRAITS[k].good);
 const hasT = (s, k) => !!(s.tr && s.tr.includes(k));
-const hungerK = s => !s.tr || !s.tr.length ? 1 : (hasT(s, 'sobre') ? .8 : 1) * (hasT(s, 'gourmand') ? 1.25 : 1) * (hasT(s, 'frileux') && ECO.si === 3 ? 1.5 : 1);
+const hungerK = s => !s.tr || !s.tr.length ? 1 : (hasT(s, 'sobre') ? .8 : 1) * (hasT(s, 'gourmand') ? 1.25 : 1) * (hasT(s, 'frileux') && ecosysteme.si === 3 ? 1.5 : 1);
 const trIcons = s => s.tr && s.tr.length ? s.tr.map(k => TRAITS[k].i).join('') : '';
 function setTraits(s, tr) { s.tr = tr.slice(0, 3); if (hasT(s, 'fragile')) s.life *= .8; if (hasT(s, 'costaud')) s.hp += 1; }
 function inherit(a, b, blessed) {
@@ -30,7 +30,7 @@ function makeSheep(col, p, Q, age = 0) {
     Q: new Float32Array(8 * NA), sk: new Float32Array(NA), mem: [], act: 0, st: 0, actT: 0, obsT: rnd(0, 1), memT: 3, glow: 0, alive: true, eaten: 0, carry: 0, cargo: null, work: 0, workT: 0 });
   if (Q) s.Q.set(Q.length === s.Q.length ? Q : s.Q); else for (let i = 0; i < s.Q.length; i++) s.Q[i] = rnd(-.1, .1);
   s.gen = 1; s.tr = []; if (Math.random() < .4) setTraits(s, [pick(Math.random() < .7 ? TGOOD : TBAD)]);
-  sheep.push(s); choose(s); return s;
+  moutons.push(s); choose(s); return s;
 }
 function hayPull(s, c, st) {
   let v = 0; if (st & 1 && c.res.foin >= 1) v += .6;
@@ -38,8 +38,8 @@ function hayPull(s, c, st) {
   return v;
 }
 function choose(s) {
-  const c = cols[s.col], st = stateOf(s);
-  const lure = nearBait(s.p) ? 1 : 0, a = softPick(s, st, a => avail(c, a) && !c.taboos.has(st * NA + a), a => inst(st, a) + c.need[a] + (a === 0 ? lure * .8 : 0) + (a === 3 ? hayPull(s, c, st) : 0) + (a === 10 && pigs.length && pigMarket(c) ? .8 : 0));
+  const c = colonies[s.col], st = stateOf(s);
+  const lure = nearBait(s.p) ? 1 : 0, a = softPick(s, st, a => avail(c, a) && !c.taboos.has(st * NA + a), a => inst(st, a) + c.need[a] + (a === 0 ? lure * .8 : 0) + (a === 3 ? hayPull(s, c, st) : 0) + (a === 10 && cochons.length && pigMarket(c) ? .8 : 0));
   Object.assign(s, { act: a, st, actT: DUR[a] * rnd(.8, 1.3), done: false, tg: null, patch: null, src: null, blocked: 0, eaten: 0, memT: 3, work: 0, trade: null, swimT: 0, swum: false });
   if (a !== 7 && a !== 8 && a !== 12) { s.carry = 0; s.cargo = null; }
   s.mg = null;
@@ -47,60 +47,60 @@ function choose(s) {
 }
 function observe(e, list) {
   const cand = []; for (const o of list) if (o !== e && !o.gone && o.alive !== false && e.p.dot(o.p) > COS_PER) cand.push(o);
-  if (prophet && prophet !== e && prophet.alive && !e.wolf && e.p.dot(prophet.p) > Math.cos(.45)) remember(e, prophet.st, prophet.act, 1.35, { who: prophet.name, pro: 1, ref: prophet });
-  for (let k = 0; k < 2 && cand.length; k++) { const o = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; if (o !== prophet) remember(e, o.st, o.act, .45, { who: o.name, ref: o }); }
+  if (prophete && prophete !== e && prophete.alive && !e.wolf && e.p.dot(prophete.p) > Math.cos(.45)) remember(e, prophete.st, prophete.act, 1.35, { who: prophete.name, pro: 1, ref: prophete });
+  for (let k = 0; k < 2 && cand.length; k++) { const o = cand.splice(Math.floor(Math.random() * cand.length), 1)[0]; if (o !== prophete) remember(e, o.st, o.act, .45, { who: o.name, ref: o }); }
 }
 function kill(s, cause) {
   if (!s.alive) return; s.alive = false; deaths[cause] = (deaths[cause] || 0) + 1;
-  if (s === prophet) { prophet = null; log(`Le prophète ${s.name} n'est plus…`, cols[s.col]); }
-  for (const o of sheep) if (o.alive && o.p.dot(s.p) > COS_PER) { remember(o, s.st, s.act, .9, { who: s.name, ev: cause }); signal(o, cause === 'vieillesse' ? -.25 : -1); }
-  log(`${s.name} meurt : ${CAUSE[cause]}`, cols[s.col]); if (cause === 'noyade') ono('GLOUB…', s.p, '#9adfff');
-  if (selected === s) { selected = null; follow = false; }
+  if (s === prophete) { prophete = null; ecrireAuJournal(`Le prophète ${s.name} n'est plus…`, colonies[s.col]); }
+  for (const o of moutons) if (o.alive && o.p.dot(s.p) > COS_PER) { remember(o, s.st, s.act, .9, { who: s.name, ev: cause }); signal(o, cause === 'vieillesse' ? -.25 : -1); }
+  ecrireAuJournal(`${s.name} meurt : ${CAUSE[cause]}`, colonies[s.col]); if (cause === 'noyade') onomatopee('GLOUB…', s.p, '#9adfff');
+  if (choisi === s) { choisi = null; follow = false; }
 }
 function birth(a, b, c, blessed) {
   const Q = new Float32Array(8 * NA); for (let i = 0; i < Q.length; i++) Q[i] = (a.Q[i] + b.Q[i]) / 2 + rnd(-.08, .08);
   for (const i of c.rites.keys()) Q[i] = Math.max(Q[i], .6);
   const l = makeSheep(a.col, Sphere.decaler(a.p, .01, rnd(0, TAU), new V3()), Q); l.grow = .4; l.hunger = .2; l.cd = 40;
   l.tr = []; l.hp = 2; l.life = rnd(360, 480); setTraits(l, inherit(a, b, blessed)); l.gen = Math.max(a.gen || 1, b.gen || 1) + 1; l.par = [a.name, b.name]; if (blessed) l.blessed = 1;
-  c.genMax = Math.max(c.genMax || 1, l.gen); stats.genMax = Math.max(stats.genMax || 1, l.gen); if (blessed) stats.blessBirth = (stats.blessBirth || 0) + 1;
-  if (l.tr.length) setTimeout(() => onoLite(trIcons(l), l.p, '#ffffff', 3), 500);
+  c.genMax = Math.max(c.genMax || 1, l.gen); compteurs.genMax = Math.max(compteurs.genMax || 1, l.gen); if (blessed) compteurs.blessBirth = (compteurs.blessBirth || 0) + 1;
+  if (l.tr.length) setTimeout(() => onomatopeeLegere(trIcons(l), l.p, '#ffffff', 3), 500);
   a.cd = b.cd = 45;
-  for (const o of sheep) if (o.alive && o !== l && o.col === a.col && o.p.dot(c.p) > Math.cos(HOMER * 1.6)) { remember(o, stateOf(o), 3, .8, { who: l.name, ev: 'naissance' }); signal(o, .5); }
-  c.births++; log(`Naissance de ${l.name}${l.tr.length ? ' (' + l.tr.map(k => TRAITS[k].n.toLowerCase()).join(', ') + ')' : ''}`, c); ono('BÊÊÊ !', l.p, '#ffb8cf', .9);
+  for (const o of moutons) if (o.alive && o !== l && o.col === a.col && o.p.dot(c.p) > Math.cos(HOMER * 1.6)) { remember(o, stateOf(o), 3, .8, { who: l.name, ev: 'naissance' }); signal(o, .5); }
+  c.births++; ecrireAuJournal(`Naissance de ${l.name}${l.tr.length ? ' (' + l.tr.map(k => TRAITS[k].n.toLowerCase()).join(', ') + ')' : ''}`, c); onomatopee('BÊÊÊ !', l.p, '#ffb8cf', .9);
 }
 function scare(w, from, r) {
   w.flee = 4; w.head.copy(w.p).sub(from); w.head.addScaledVector(w.p, -w.p.dot(w.head)); if (w.head.lengthSq() < 1e-9) w.head.copy(Sphere.capAuHasard(w.p)); w.head.normalize();
   signal(w, r);
-  for (const o of wolves) if (o !== w && !o.gone && o.p.dot(w.p) > Math.cos(.4)) { remember(o, w.st, w.act, .6, { who: w.name, ev: 'repoussé' }); signal(o, r * .6); }
+  for (const o of loups) if (o !== w && !o.gone && o.p.dot(w.p) > Math.cos(.4)) { remember(o, w.st, w.act, .6, { who: w.name, ev: 'repoussé' }); signal(o, r * .6); }
 }
 function resolveCharge(s, w) {
-  const c = cols[s.col];
+  const c = colonies[s.col];
   if (w.fake) {
-    const ch = sheep.filter(o => o.alive && o.act === 6 && o.p.dot(w.p) > Math.cos(.12));
-    if (ch.length >= 2) { stats.decoyPops++; popDecoy(w); ono('PAF !', w.p, '#ffb13b', 1.2); for (const o of ch) { signal(o, .5); o.done = true; } log(`${ch.length} moutons de ${c.name} crèvent le leurre`, c); }
+    const ch = moutons.filter(o => o.alive && o.act === 6 && o.p.dot(w.p) > Math.cos(.12));
+    if (ch.length >= 2) { compteurs.decoyPops++; popDecoy(w); onomatopee('PAF !', w.p, '#ffb13b', 1.2); for (const o of ch) { signal(o, .5); o.done = true; } ecrireAuJournal(`${ch.length} moutons de ${c.name} crèvent le leurre`, c); }
     else s.done = true;
     return;
   }
-  const d = dens[w.den];
-  const ch = sheep.filter(o => o.alive && o.act === 6 && o.p.dot(w.p) > Math.cos(.12));
-  const pack = wolves.filter(o => !o.gone && o.p.dot(w.p) > Math.cos(.1)).length;
+  const d = tanieres[w.den];
+  const ch = moutons.filter(o => o.alive && o.act === 6 && o.p.dot(w.p) > Math.cos(.12));
+  const pack = loups.filter(o => !o.gone && o.p.dot(w.p) > Math.cos(.1)).length;
   const need = Math.max(2, 3 + (denTech(d, 0) ? pack - 1 : 0) - (c.tech.has('cornes') ? 1 : 0));
   if (ch.length >= need) {
     w.hp -= c.tech.has('regne') ? 99 : c.tech.has('phalange') ? 2 : 1; scare(w, s.p, -.8); wayXP(c, 'agr', .4);
-    ono('PAF !', w.p, '#ffb13b', 1.2); for (const o of ch) { signal(o, .9); o.done = true; }
+    onomatopee('PAF !', w.p, '#ffb13b', 1.2); for (const o of ch) { signal(o, .9); o.done = true; }
     c.repel++;
-    if (w.hp <= 0) { ono('KAÏÏÏ !', w.p, '#ffffff', 1.3); killWolf(w, 'troupeau'); } else log(`${ch.length} moutons de ${c.name} repoussent ${w.name}`, c);
-  } else { ono('AÏE !', s.p, '#ff8a6a'); s.hp -= 1; signal(s, -.7); s.done = true; if (s.hp <= 0) { if (w.disg > 0) disgKill(w, s); kill(s, 'loup'); wolfFed(w); } }
+    if (w.hp <= 0) { onomatopee('KAÏÏÏ !', w.p, '#ffffff', 1.3); killWolf(w, 'troupeau'); } else ecrireAuJournal(`${ch.length} moutons de ${c.name} repoussent ${w.name}`, c);
+  } else { onomatopee('AÏE !', s.p, '#ff8a6a'); s.hp -= 1; signal(s, -.7); s.done = true; if (s.hp <= 0) { if (w.disg > 0) disgKill(w, s); kill(s, 'loup'); wolfFed(w); } }
 }
 
 function updSheep(s, dt) {
-  const c = cols[s.col];
+  const c = colonies[s.col];
   if (s.exile > 0) { s.exile -= dt; s.job = 4; if (s.exile <= 0 || Animal.marcherVers(s, s.exTg, .05, dt, Planete.estTerre)) { s.alive = false; fxPuff(s.p, '#c3c8d2'); } return; }
-  s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (mode === 'cozy' ? .6 : 1) * (1 + .15 * ECO.snow) * hungerK(s); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
+  s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (mode === 'cozy' ? .6 : 1) * (1 + .15 * ecosysteme.snow) * hungerK(s); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
   if (s.grow < 1) s.grow = Math.min(1, s.grow + dt / 40);
   const wet = (Planete.altitude(s.p) < 0 && !Planete.estGelee(s.p)) || inFlood(s.p); s.wet = wet;
   if (wet && s.act === 2 && !s.swum && (s.swimT += dt) > 4) { s.swum = true; c.swims++; wayXP(c, 'pac', .3); }
-  if (baits.length && T - (s.baitT || -99) > 6) { const b = nearBait(s.p, .06); if (b) { s.baitT = T; b.bites--; s.hunger = Math.max(0, s.hunger - .35); signal(s, .8, true); ono('MIAM !', b.p, '#ffd23f', .9); } }
+  if (baits.length && T - (s.baitT || -99) > 6) { const b = nearBait(s.p, .06); if (b) { s.baitT = T; b.bites--; s.hunger = Math.max(0, s.hunger - .35); signal(s, .8, true); onomatopee('MIAM !', b.p, '#ffd23f', .9); } }
   if (wet && s.act !== 10) { s.stam -= dt * (c.tech.has('nage') || (zones.length && zoneAt('calm', s.p)) ? 0 : Planete.altitude(s.p) < 0 ? 9 : 2.6) * (hasT(s, 'nageur') ? .35 : 1); if (s.stam <= 0) return kill(s, 'noyade'); } else s.stam = Math.min(100, s.stam + dt * 30);
   if (s.hunger > 1.3) { s.hp -= dt * .08; if (s.hp <= 0) return kill(s, 'famine'); } else if (s.hunger < .8) s.hp = Math.min((c.bld.arene ? 3 : 2) + (hasT(s, 'costaud') ? 1 : 0), s.hp + dt * .05);
   if (s.age > s.life) return kill(s, 'vieillesse');
@@ -112,7 +112,7 @@ function updSheep(s, dt) {
     return;
   }
   s.actT -= dt; s.obsT -= dt; s.memT -= dt;
-  if (s.obsT <= 0) { s.obsT = rnd(.8, 1.2); observe(s, sheep); const st = stateOf(s); if (st & 2 && !(s.st & 2) && ![3, 4, 6, 11].includes(s.act)) s.done = true; if (s.hunger > .9 && s.act >= 7 && s.act !== 10) s.done = true; }
+  if (s.obsT <= 0) { s.obsT = rnd(.8, 1.2); observe(s, moutons); const st = stateOf(s); if (st & 2 && !(s.st & 2) && ![3, 4, 6, 11].includes(s.act)) s.done = true; if (s.hunger > .9 && s.act >= 7 && s.act !== 10) s.done = true; }
   if (s.memT <= 0) { s.memT = 3; s.st = stateOf(s); remember(s, s.st, s.act, 1, { self: 1 }); }
   if (s.actT <= 0 || s.done) choose(s);
   const sp = .045 * (.6 + .4 * s.grow) * (hasT(s, 'vif') ? 1.15 : 1), any = () => true;
@@ -125,11 +125,11 @@ function updSheep(s, dt) {
   switch (s.act) {
     case 0: if (!s.tg) { const b = nearBait(s.p); s.tg = b ? Sphere.decaler(b.p, rnd(0, .02), rnd(0, TAU), new V3()) : Sphere.autourDe(s.p, .25, Planete.estTerre, 15); } if (!s.tg || Animal.marcherVers(s, s.tg, sp, dt, Planete.estTerre)) s.done = true; break;
     case 1: {
-      if (!s.patch || s.patch.amount < .05 || s.patch.dead) { const b = nearBait(s.p); s.patch = (b && Sphere.plusProche(grass, b.p, .12, g => g.amount > .15 && !g.dead)) || Sphere.plusProche(grass, s.p, .45, g => (g.wheat || g.bloom > 0) && g.amount > .15 && !g.dead) || Sphere.plusProche(grass, s.p, .9, g => g.amount > .15 && !g.dead); if (!s.patch) { s.done = true; break; } }
+      if (!s.patch || s.patch.amount < .05 || s.patch.dead) { const b = nearBait(s.p); s.patch = (b && Sphere.plusProche(herbes, b.p, .12, g => g.amount > .15 && !g.dead)) || Sphere.plusProche(herbes, s.p, .45, g => (g.wheat || g.bloom > 0) && g.amount > .15 && !g.dead) || Sphere.plusProche(herbes, s.p, .9, g => g.amount > .15 && !g.dead); if (!s.patch) { s.done = true; break; } }
       if (s.p.dot(s.patch.p) > COS_EAT) {
         const a = Math.min(s.patch.amount, .28 * dt); s.patch.amount -= a; s.hunger = Math.max(0, s.hunger - a * (c.tech.has('transhumance') ? 2.7 : 1.8) * (s.patch.bloom > 0 || s.patch.wheat ? 1.5 : 1)); s.eaten += a; s.actT = Math.max(s.actT, 1);
         s.job = 1; s.jobP = s.patch.p; if ((s.bite = (s.bite || 0) + dt) > .65) { s.bite = 0; s.patch.bite = 1; workHit(s, 'herbe'); }
-        if (s.hunger < .04 || s.patch.amount < .05) { if (s.eaten > .05) { signal(s, Math.min(.5, .2 + s.eaten)); wayXP(c, 'pac', .03); if (s.patch.wheat && !c.tech.has('agri')) { c.wheatEat = (c.wheatEat || 0) + 1; onoLite('MIAM, DU BLÉ !', s.p, '#f0d26a', 4); } } s.eaten = 0; s.done = true; }
+        if (s.hunger < .04 || s.patch.amount < .05) { if (s.eaten > .05) { signal(s, Math.min(.5, .2 + s.eaten)); wayXP(c, 'pac', .03); if (s.patch.wheat && !c.tech.has('agri')) { c.wheatEat = (c.wheatEat || 0) + 1; onomatopeeLegere('MIAM, DU BLÉ !', s.p, '#f0d26a', 4); } } s.eaten = 0; s.done = true; }
       } else Animal.marcherVers(s, s.patch.p, sp, dt, Planete.estTerre);
       break; }
     case 2: if (wet) s.job = 2;
@@ -146,7 +146,7 @@ function updSheep(s, dt) {
             if (s.hunger < .04 || c.res.foin < .05) { if (s.eaten > .05) signal(s, Math.min(.55, .2 + s.eaten * .6)); s.eaten = 0; s.mg = null; s.mgEat = 0; s.hunger = Math.min(s.hunger, .24); }
           } else Animal.marcherVers(s, s.mg, sp * .7, dt, Planete.estTerre);
         }
-        else if (s.hunger > .4 && c.res.foin < .05 && !s.cargo && (s.mg2 && s.mg2.amount > .05 && !s.mg2.dead || (s.mg2 = Sphere.plusProche(grass, c.p, protR(c) + .1, g => g.amount > .15 && !g.dead)))) {
+        else if (s.hunger > .4 && c.res.foin < .05 && !s.cargo && (s.mg2 && s.mg2.amount > .05 && !s.mg2.dead || (s.mg2 = Sphere.plusProche(herbes, c.p, protR(c) + .1, g => g.amount > .15 && !g.dead)))) {
           const g = s.mg2; if (s.p.dot(g.p) > COS_EAT) { s.job = 1; s.jobP = g.p; const a = Math.min(g.amount, .22 * dt); g.amount -= a; s.hunger = Math.max(0, s.hunger - a * 1.6); s.actT = Math.max(s.actT, 1); if ((s.bite = (s.bite || 0) + dt) > .7) { s.bite = 0; g.bite = 1; workHit(s, 'herbe'); } if (s.hunger < .1) s.mg2 = null; } else Animal.marcherVers(s, g.p, sp * .7, dt, Planete.estTerre);
         }
         else if (Horloge.faitNuit(s.p) && !s.cargo) { s.job = 3; s.actT = Math.max(s.actT, .5); barnSettle(s, c, dt, sp); } else dayLoiter(s, c, dt, sp); }
@@ -158,15 +158,15 @@ function updSheep(s, dt) {
       s._tg = null; Animal.marcherVers(s, s.tg, sp * 1.6, dt, Planete.estTerre); break; }
     case 5: { /* suivre un meneur qui fait autre chose : jamais un autre suiveur (sinon tout le troupeau s'attend et se fige, souvent dans la bergerie) */
       let o = s.lead && s.lead.alive && s.lead.act !== 5 && s.p.dot(s.lead.p) > Math.cos(.5) ? s.lead : null;
-      if (!o) { let bd = Math.cos(.45); for (const x of sheep) if (x !== s && x.alive && x.act !== 5 && !x.in) { const d = s.p.dot(x.p) + (x.col === s.col ? .002 : 0); if (d > bd) { bd = d; o = x; } } }
+      if (!o) { let bd = Math.cos(.45); for (const x of moutons) if (x !== s && x.alive && x.act !== 5 && !x.in) { const d = s.p.dot(x.p) + (x.col === s.col ? .002 : 0); if (d > bd) { bd = d; o = x; } } }
       s.lead = o; if (!o) { s.done = true; break; }
       if (s.p.dot(o.p) < Math.cos(.035)) { s.idleF = 0; Animal.marcherVers(s, o.p, sp * 1.1, dt, Planete.estTerre); }
       else if ((s.idleF = (s.idleF || 0) + dt) > 4) { s.idleF = 0; s.done = true; }
       break; }
-    case 6: { const w = nearestWolf(s.p, .6); if (!w) { const b = c.tech.has('cornes') && Sphere.plusProche(rabbits, s.p, .35, b => b.alive); if (!b) { s.done = true; break; } s.job = 6; if (s.p.dot(b.p) > Math.cos(.025)) { b.alive = false; ono('POC !', b.p, '#ffb13b', .9); burst(0, b.p, ['#d8cfc0', '#ffffff'], 6, .9, 1.2, .7, .05, 3); signal(s, .35); wayXP(c, 'agr', .3); s.done = true; } else Animal.marcherVers(s, b.p, sp * 1.4, dt, Planete.estTerre); break; } s.job = 6;
+    case 6: { const w = nearestWolf(s.p, .6); if (!w) { const b = c.tech.has('cornes') && Sphere.plusProche(lapins, s.p, .35, b => b.alive); if (!b) { s.done = true; break; } s.job = 6; if (s.p.dot(b.p) > Math.cos(.025)) { b.alive = false; onomatopee('POC !', b.p, '#ffb13b', .9); lancerGerbe(0, b.p, ['#d8cfc0', '#ffffff'], 6, .9, 1.2, .7, .05, 3); signal(s, .35); wayXP(c, 'agr', .3); s.done = true; } else Animal.marcherVers(s, b.p, sp * 1.4, dt, Planete.estTerre); break; } s.job = 6;
       if (s.p.dot(w.p) > COS_HIT) resolveCharge(s, w); else Animal.marcherVers(s, w.p, sp * 1.4, dt, Planete.estTerre); break; }
     case 7: case 8: {
-      const key = s.act === 7 ? 'bois' : 'pierre', list = s.act === 7 ? trees : rocks;
+      const key = s.act === 7 ? 'bois' : 'pierre', list = s.act === 7 ? arbres : rochers;
       s.actT = Math.max(s.actT, 2);
       if (s.carry) {
         if (s.p.dot(c.p) > COS_HOME) { const joy = clamp(1 - c.res[key] / 60, .05, 1) * .4 + (c.need[s.act] > .3 ? .2 : 0); c.res[key] += s.carry; c.dep[key] += s.carry; s.carry = 0; s.cargo = null; c.prac[s.act]++; wayXP(c, 'coo', .15); skillUp(s, s.act); signal(s, joy); s.done = true; }
@@ -179,7 +179,7 @@ function updSheep(s, dt) {
         s.work += dt * (1 + s.sk[s.act] * .4) * (c.rites.has(s.st * NA + s.act) ? 1.3 : 1);
         if (Math.floor(s.work * 1.5) !== Math.floor(w0 * 1.5)) workHit(s, key);
         if (s.work >= 4) { s.work = 0; s.src.amt -= 1; s.carry = (c.tech.has('metiers') && s.sk[s.act] >= 2 ? 3 : 2) + (c.tech.has('entraide') ? 1 : 0); s.cargo = key;
-          if (s.src.amt < 1) { if (key === 'bois') { s.src.fall = 1; s.src.vig -= 1; ono('CRAC… BOUM !', s.src.p, '#e2b07a', .8); if (s.src.vig <= 0) { stats.treesDead = (stats.treesDead || 0) + 1; onoLite('SOUCHE MORTE…', s.src.p, '#a08850', 6); } } else { burst(0, s.src.p, ['#bdb6aa', '#8f887e'], 8, 1.3, 1.4, 1, .07, 3); ono('CRAC !', s.src.p, '#d8d2c8', .8); } } }
+          if (s.src.amt < 1) { if (key === 'bois') { s.src.fall = 1; s.src.vig -= 1; onomatopee('CRAC… BOUM !', s.src.p, '#e2b07a', .8); if (s.src.vig <= 0) { compteurs.treesDead = (compteurs.treesDead || 0) + 1; onomatopeeLegere('SOUCHE MORTE…', s.src.p, '#a08850', 6); } } else { lancerGerbe(0, s.src.p, ['#bdb6aa', '#8f887e'], 8, 1.3, 1.4, 1, .07, 3); onomatopee('CRAC !', s.src.p, '#d8d2c8', .8); } } }
       } else Animal.marcherVers(s, s.src.p, sp, dt, Planete.estTerre);
       break; }
     case 9: { const site = c.site; if (!site) { s.done = true; break; }
@@ -191,22 +191,22 @@ function updSheep(s, dt) {
       } else Animal.marcherVers(s, site.p, sp, dt, Planete.estTerre);
       break; }
     case 10: {
-      if (!s.trade && pigs.length) { const pm = pigMarket(c), r = pm && pigWantFrom(c, pm); if (r) { c.res[r] -= 3; s.trade = { pig: pm, res: r }; s.carry = 3; s.cargo = r; } }
+      if (!s.trade && cochons.length) { const pm = pigMarket(c), r = pm && pigWantFrom(c, pm); if (r) { c.res[r] -= 3; s.trade = { pig: pm, res: r }; s.carry = 3; s.cargo = r; } }
       if (s.trade && s.trade.pig) { const pg = s.trade.pig; s.job = 10; s.actT = Math.max(s.actT, 2);
         if (!pg.alive || pg.market !== c) { c.res[s.trade.res] += 3; s.carry = 0; s.cargo = null; s.trade = null; s.done = true; break; }
         if (s.p.dot(pg.p) > Math.cos(.025)) { pigTrade(c, pg, s.trade.res, true); s.carry = 0; s.cargo = null; s.trade = null; signal(s, .8); skillUp(s, 10); c.prac[10]++; wayXP(c, 'coo', .4); s.done = true; }
         else Animal.marcherVers(s, pg.p, sp * 1.1, dt, any);
         break; }
-      if (!s.trade) { const pt = partner(c), r = surplus(c); if (!pt || !r) { s.done = true; break; } c.res[r] -= 4; s.trade = { to: cols.indexOf(pt), res: r, back: false, got: null }; s.carry = 4; s.cargo = r; }
-      const tr = s.trade, dest = tr.back ? c : cols[tr.to]; s.actT = Math.max(s.actT, 2); s.job = 10;
+      if (!s.trade) { const pt = partner(c), r = surplus(c); if (!pt || !r) { s.done = true; break; } c.res[r] -= 4; s.trade = { to: colonies.indexOf(pt), res: r, back: false, got: null }; s.carry = 4; s.cargo = r; }
+      const tr = s.trade, dest = tr.back ? c : colonies[tr.to]; s.actT = Math.max(s.actT, 2); s.job = 10;
       if (s.p.dot(dest.p) > COS_HOME) {
         if (!tr.back) {
-          const o = cols[tr.to]; o.res[tr.res] += 4; const g = surplus(o, tr.res);
+          const o = colonies[tr.to]; o.res[tr.res] += 4; const g = surplus(o, tr.res);
           if (g) { o.res[g] -= 4; tr.got = g; s.cargo = g; s.carry = 4; o.trades++; } else { s.carry = 0; s.cargo = null; }
           tr.back = true; signal(s, .4);
         } else {
-          if (tr.got) { c.res[tr.got] += c.tech.has('cite') ? 8 : 4; c.trades++; log(`Échange : ${c.name} donne du ${tr.res}, reçoit ${tr.got === 'laine' ? 'de la' : 'du'} ${tr.got}`, c); signal(s, .8); ono('TOPE LÀ !', s.p, '#ffd23f'); }
-          else log(`${s.name} offre du ${tr.res} à ${cols[tr.to].name}, sans retour`, c);
+          if (tr.got) { c.res[tr.got] += c.tech.has('cite') ? 8 : 4; c.trades++; ecrireAuJournal(`Échange : ${c.name} donne du ${tr.res}, reçoit ${tr.got === 'laine' ? 'de la' : 'du'} ${tr.got}`, c); signal(s, .8); onomatopee('TOPE LÀ !', s.p, '#ffd23f'); }
+          else ecrireAuJournal(`${s.name} offre du ${tr.res} à ${colonies[tr.to].name}, sans retour`, c);
           s.carry = 0; s.cargo = null; s.trade = null; skillUp(s, 10); c.prac[10]++; wayXP(c, 'coo', .3); s.done = true;
         }
       } else Animal.marcherVers(s, dest.p, sp * 1.1, dt, any);
@@ -225,10 +225,10 @@ function updSheep(s, dt) {
         const w0 = s.work; s.jobP = s.tg; s.work += dt * (1 + s.sk[12] * .4) * (c.rites.has(s.st * NA + 12) ? 1.3 : 1); const hit = Math.floor(s.work * 1.5) !== Math.floor(w0 * 1.5);
         if (f.g >= 1 && f.stock > 0) {
           s.job = 12; if (hit) workHit(s, 'foin');
-          if (s.work >= 3) { s.work = 0; const n = Math.min(f.stock, (c.tech.has('metiers') && s.sk[12] >= 2 ? 5 : 4) + (c.tech.has('entraide') ? 1 : 0)); f.stock -= n; s.carry = n; s.cargo = 'foin'; s.tg = null; stats.fieldFoin = (stats.fieldFoin || 0) + n; if (f.stock <= 0) { f.sown = false; f.g = 0; f.stock = 0; } }
+          if (s.work >= 3) { s.work = 0; const n = Math.min(f.stock, (c.tech.has('metiers') && s.sk[12] >= 2 ? 5 : 4) + (c.tech.has('entraide') ? 1 : 0)); f.stock -= n; s.carry = n; s.cargo = 'foin'; s.tg = null; compteurs.fieldFoin = (compteurs.fieldFoin || 0) + n; if (f.stock <= 0) { f.sown = false; f.g = 0; f.stock = 0; } }
         } else if (!f.sown) {
           s.job = 13; if (hit) workHit(s, 'seme');
-          if (s.work >= 3) { s.work = 0; f.sown = true; f.g = .03; f.tend = 0; signal(s, .3); ono('SEMÉ !', f.p, '#c9a46b', .7); s.done = true; }
+          if (s.work >= 3) { s.work = 0; f.sown = true; f.g = .03; f.tend = 0; signal(s, .3); onomatopee('SEMÉ !', f.p, '#c9a46b', .7); s.done = true; }
         } else {
           s.job = 13; f.tend = (f.tend || 0) + dt * .3; if (hit) workHit(s, 'seme');
           if (s.work >= 4) { s.work = 0; signal(s, .15); s.tg = null; }

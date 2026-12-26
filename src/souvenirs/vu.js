@@ -1,9 +1,9 @@
 /** Ce que l'on a vu : en silence, sans message à l'écran. */
 class Carnet {
-  static remarquer(k, p) { RGD.noter(k, p); if (p && p.dot(CZ.vc) < Math.cos(.42)) return; Carnet.inscrire('s_' + k); if (p && !dsNon(k, p) && !DSN.D['s_' + k] && DSN.Q.length < 12 && !DSN.Q.some(q => q.k === 's_' + k)) DSN.Q.push({ k: 's_' + k, p, t: 2.6 }); muSourire(); }
+  static remarquer(k, p) { regardPose.noter(k, p); if (p && p.dot(contemplation.vc) < Math.cos(.42)) return; Carnet.inscrire('s_' + k); if (p && !dsNon(k, p) && !carnetDessine.D['s_' + k] && carnetDessine.Q.length < 12 && !carnetDessine.Q.some(q => q.k === 's_' + k)) carnetDessine.Q.push({ k: 's_' + k, p, t: 2.6 }); muSourire(); }
 
   static inscrire(k) {
-  if (!isCozy() || !BOOKK[k] || CZ.book[k]) return; CZ.book[k] = Date.now(); store.set('carnet', CZ.book); ME.page(BOOKK[k][2]);
-  CLM.page(BOOKK[k][2]);
+  if (!enContemplation() || !PAGES_DU_CARNET[k] || contemplation.book[k]) return; contemplation.book[k] = Date.now(); store.set('carnet', contemplation.book); memoireDePlanete.page(PAGES_DU_CARNET[k][2]);
+  calmeDesMots.page(PAGES_DU_CARNET[k][2]);
 }
 }

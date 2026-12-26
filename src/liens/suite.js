@@ -6,8 +6,8 @@ class Heritage extends Systeme {
 
   constructor() { super('NAL'); }
 
-  vivre(dt) { if (MT.play || !isCozy() || !CAR.on || !ME.on || (this.t -= dt) > 0) return; this.t = 4; for (const e of Z2.flock) if (e.lamb && e.me && !e.me.np) { e.me.np = tl3(e.p); ME.sale = 1; } for (const e of CZ.walkers) if (e.fa && e.me && !e.me.np) { e.me.np = tl3(e.p); ME.sale = 1; } if (ECO.si !== 0) return; for (const [k, L] of [['sheep', Z2.flock], ['deer', CZ.walkers]]) for (const e of L) { const i = e.me; if (!i || !i.np || e.lamb || e.fa || i.npa === ECO.year || e.cra || e.p.dot(CZ.vc) < .8 || !caLibre(k, e)) continue; const p = tlV(i.np), d = Sphere.distance(p, e.p); if (d < .03 || d > .34 || !CAK[k].ok(e)(p)) continue; if (caLance(k, e, 'natal', { p, d: 15 })) { i.npa = ECO.year; this.n++; return; } } }
+  vivre(dt) { if (relief.play || !enContemplation() || !caracteres.on || !memoireDePlanete.on || (this.t -= dt) > 0) return; this.t = 4; for (const e of betes.flock) if (e.lamb && e.me && !e.me.np) { e.me.np = tl3(e.p); memoireDePlanete.sale = 1; } for (const e of contemplation.walkers) if (e.fa && e.me && !e.me.np) { e.me.np = tl3(e.p); memoireDePlanete.sale = 1; } if (ecosysteme.si !== 0) return; for (const [k, L] of [['sheep', betes.flock], ['deer', contemplation.walkers]]) for (const e of L) { const i = e.me; if (!i || !i.np || e.lamb || e.fa || i.npa === ecosysteme.year || e.cra || e.p.dot(contemplation.vc) < .8 || !caLibre(k, e)) continue; const p = tlV(i.np), d = Sphere.distance(p, e.p); if (d < .03 || d > .34 || !MOUVEMENTS[k].ok(e)(p)) continue; if (caLance(k, e, 'natal', { p, d: 15 })) { i.npa = ecosysteme.year; this.n++; return; } } }
 }
-const NAL = new Heritage();
+const heritage = new Heritage();
  
-NAL.brancher();
+heritage.brancher();

@@ -6,10 +6,10 @@ class AirEntreTroupeaux extends Systeme {
 
   constructor() { super('TRV'); }
 
-  vivre(dt) { if (MT.play || camS.d > 24) return; this.k += dt; if (this.k < .1) return; dt = Math.min(.25, this.k); this.k = 0; const A = []; trvG.forEach((f, g) => { const L = f(); if (L) for (const x of L) if (x.p && !x.dead && x.p.dot(CZ.vc) > .86) A.push([x, g]); });
+  vivre(dt) { if (relief.play || positionDeVue.d > 24) return; this.k += dt; if (this.k < .1) return; dt = Math.min(.25, this.k); this.k = 0; const A = []; trvG.forEach((f, g) => { const L = f(); if (L) for (const x of L) if (x.p && !x.dead && x.p.dot(contemplation.vc) > .86) A.push([x, g]); });
   for (const [x, g] of A) { const w = x._tr || (x._tr = x.p.clone()), v = Sphere.distance(w, x.p) / dt; w.copy(x.p); if (v < .0012 || v > .06 || x.run > 0 || x.lamb || x.fa || x.petit || x.mom || x.pe) continue; let px = 0, py = 0, pz = 0; for (const [y, k] of A) { if (k === g) continue; const m = trvR[g] + trvR[k], d = Sphere.distance(x.p, y.p); if (d > m || d < 1e-5) continue; const q = (m - d) / m / d; px += (x.p.x - y.p.x) * q; py += (x.p.y - y.p.y) * q; pz += (x.p.z - y.p.z) * q; } if (!px && !py && !pz) continue; const r = px * x.p.x + py * x.p.y + pz * x.p.z; _tr1.set(px - r * x.p.x, py - r * x.p.y, pz - r * x.p.z); const l = _tr1.length(); if (l < 1e-6) continue; _tr2.copy(x.p).addScaledVector(_tr1, Math.min(v * .9, .009) * dt * Math.min(1, l) / l).normalize(); if ((x.ok || Planete.convientALaCourse)(_tr2) && !Planete.estMouille(_tr2, .004)) { x.p.copy(_tr2); w.copy(_tr2); this.n++; } } }
 }
-const TRV = new AirEntreTroupeaux();
-const _tr1 = new V3(), _tr2 = new V3(), trvG = [() => Z2.flock, () => CZ.walkers.filter(e => e.kind === 'deer'), () => CZ.walkers.filter(e => e.kind === 'camel'), () => Z3.boars, () => SV.on && SV.G && SV.G.M, () => KN.on && KN.G && KN.G.M, () => OZ.on && OZ.K && OZ.K.M, () => TU.on && TU.M && TU.M.L, () => RO.on && RO.C && RO.C.M, () => TBR.on && TBR.G.filter(g => g.y < .05 && g.st !== 'loin')], trvR = [.034, .04, .05, .034, .06, .055, .036, .04, .042, .03];
+const airEntreTroupeaux = new AirEntreTroupeaux();
+const _tr1 = new V3(), _tr2 = new V3(), trvG = [() => betes.flock, () => contemplation.walkers.filter(e => e.kind === 'deer'), () => contemplation.walkers.filter(e => e.kind === 'camel'), () => betesDesPays.boars, () => savaneEtLagune.on && savaneEtLagune.G && savaneEtLagune.G.M, () => savane.on && savane.G && savane.G.M, () => bushAustralien.on && bushAustralien.K && bushAustralien.K.M, () => toundra.on && toundra.M && toundra.M.L, () => cheminsDesBetes.on && cheminsDesBetes.C && cheminsDesBetes.C.M, () => tourbiere.on && tourbiere.G.filter(g => g.y < .05 && g.st !== 'loin')], trvR = [.034, .04, .05, .034, .06, .055, .036, .04, .042, .03];
  
-TRV.brancher();
+airEntreTroupeaux.brancher();

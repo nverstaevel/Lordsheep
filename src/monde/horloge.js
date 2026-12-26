@@ -4,18 +4,18 @@ class Horloge {
   static DUREE_SAISON = 72;
   static SAISONS = ['printemps', 'été', 'automne', 'hiver'];
 
-  static get saison() { return Horloge.SAISONS[ECO.si]; }
-  static get annee() { return ECO.year; }
+  static get saison() { return Horloge.SAISONS[ecosysteme.si]; }
+  static get annee() { return ecosysteme.year; }
 
   /** Hauteur du soleil au-dessus d'un lieu : 1 au zénith, 0 à l'horizon, négative la nuit. */
-  static soleil(lieu) { return lieu.dot(sunDir); }
+  static soleil(lieu) { return lieu.dot(directionDuSoleil); }
   static estMatin(lieu) { return Horloge.montee({ p: lieu }) > 0; }
   /** Le soleil monte, et sa hauteur est entre ces deux bornes. */
   static matinEntre(lieu, basse, haute) { const h = Horloge.soleil(lieu); return h > basse && h < haute && Horloge.estMatin(lieu); }
 
-  static faitNuit(p) { return p.dot(sunDir) < -0.05; }
+  static faitNuit(p) { return p.dot(directionDuSoleil) < -0.05; }
 
-  static partDeNuit(p) { return clamp((.05 - p.dot(sunDir)) / .18, 0, 1); }
+  static partDeNuit(p) { return clamp((.05 - p.dot(directionDuSoleil)) / .18, 0, 1); }
 
-  static montee(e) { const a = CLK / 90 * TAU; return Math.cos(a) * e.p.z - Math.sin(a) * e.p.x; }
+  static montee(e) { const a = heureDuMonde / 90 * TAU; return Math.cos(a) * e.p.z - Math.sin(a) * e.p.x; }
 }

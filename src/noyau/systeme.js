@@ -31,7 +31,7 @@ class Systeme {
   brancher() {
     const crochets = { k: this.nom, reset: () => this.recommencer(), sim: dt => this.vivre(dt), frame: (dt, t) => this.dessiner(dt, t) };
     for (const [ancien, methode] of Object.entries(Systeme.CROCHETS)) if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
-    RG.push(crochets);
+    REGISTRE.push(crochets);
     return this;
   }
 }

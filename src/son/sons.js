@@ -1,8 +1,8 @@
 /** Faire entendre un bruit ou une voix, là où ils naissent. */
 class Sons {
   static bruit(k, p) {
-  if (!isCozy() || !AU || sndMode === 2 || AU.ctx.state !== 'running') return; if (p && p.dot(_zt.copy(cam.position).normalize()) < .55) return;
-  const t = AU.ctx.currentTime + .02, F = muPan(p, DV.on && AU.muS || AU.czF || AU.amb); { const s = { rainbow: 'arc', shoot: 'etoile' }[k]; if (s) MU.signer(s); }
+  if (!enContemplation() || !sortieAudio || sndMode === 2 || sortieAudio.ctx.state !== 'running') return; if (p && p.dot(_zt.copy(camera.position).normalize()) < .55) return;
+  const t = sortieAudio.ctx.currentTime + .02, F = muPan(p, plongee.on && sortieAudio.muS || sortieAudio.czF || sortieAudio.amb); { const s = { rainbow: 'arc', shoot: 'etoile' }[k]; if (s) musique.signer(s); }
   if (k === 'volcan') { hiss(t, 6, .13, 'lowpass', 130, F, { a: 1.2, f1: 70, q: .8 }); tone('sine', 44, 33, t, 5, .09, F, { a: 1 }); for (let i = 0; i < 5; i++) hiss(t + rnd(.6, 5), .5, .035, 'bandpass', rnd(300, 700), F, { a: .05, q: .8 }); }
   if (k === 'page') { hiss(t, .22, .03, 'bandpass', 2600, F, { a: .06, q: .7, f1: 1400 }); hiss(t + .2, .06, .02, 'bandpass', 1500, F, { a: .004, q: 1.4 }); }
   if (k === 'pictoc') { for (let i = 0; i < 9; i++) hiss(t + i * .055, .03, .05, 'bandpass', 1300, F, { a: .001, q: 3 }); }
@@ -89,7 +89,7 @@ class Sons {
   else if (k === 'grele') for (let i = 0; i < 4; i++) hiss(t + i * .04 * rnd(.5, 1.4), .03, .02 * rnd(.4, 1), 'bandpass', rnd(2600, 5200), F, { a: .001, q: 2.2 });
   else if (k === 'thunder') { hiss(t, .18, .12, 'highpass', 1400, F, { a: .002 }); hiss(t + .05, 3.2, .16, 'lowpass', 260, F, { a: .08, f1: 55, q: .7 }); tone('sine', 55, 38, t, 2.4, .1, F, { a: .1 }); }
   else if (k === 'splash') { hiss(t, .5, .05, 'bandpass', 1800, F, { q: .7, a: .02 }); tone('sine', 400, 900, t, .1, .02, F, { glide: .08 }); }
-  else if (k === 'surf') { const v = .028 + WX.s * .012; hiss(t, 2.8, v, 'lowpass', 380, F, { a: 1.1, f1: 1300 }); hiss(t + 1.2, 2.4, v * .7, 'bandpass', 2400, F, { a: .5, f1: 700, q: .5 }); }
+  else if (k === 'surf') { const v = .028 + orages.s * .012; hiss(t, 2.8, v, 'lowpass', 380, F, { a: 1.1, f1: 1300 }); hiss(t + 1.2, 2.4, v * .7, 'bandpass', 2400, F, { a: .5, f1: 700, q: .5 }); }
   else if (k === 'clack') { tone('triangle', 820, 520, t, .05, .06, F); tone('triangle', 640, 400, t + .07, .05, .045, F); hiss(t, .08, .04, 'bandpass', 1500, F, { q: 3 }); }
   else if (k === 'roar') { tone('sawtooth', 150, 95, t, 1.6, .03, F, { a: .25, glide: 1.4, lp: 500, vib: 6, vd: 6 }); tone('sine', 300, 190, t, 1.6, .02, F, { a: .25, glide: 1.4 }); }
   else if (k === 'buzz') { tone('sawtooth', 210, 240, t, 2.2, .012, F, { a: .3, vib: 28, vd: 14, lp: 1100 }); tone('sawtooth', 260, 230, t + .3, 1.8, .009, F, { a: .3, vib: 31, vd: 12, lp: 1200 }); }
@@ -97,7 +97,7 @@ class Sons {
   else if (k === 'alarm') { bleat(t, .05, 1.25); bleat(t + .28, .04, 1.4); bleat(t + .5, .035, 1.1); }
 }
 
-  static voix(k, p, t, v) { if (SIL.t > 0 && v < 1.1 && k !== 'eagle' && k !== 'wolf') return 0; if (p) RGA.poserEn(p, .38 + .25 * Math.min(1, v || 0), p, 1.3); const X = VX[k]; if (!X || !AU || !AU.czF || sndMode === 2 || AU.ctx.state !== 'running') return 0; t = t || ''; vT = AU.ctx.currentTime + .03; vF = muPan(p, DV.on ? AU.muS : AIR.parent(p, AU.czF)); vG = v * MU.va * (VXG[k] || 1.5) * (VXN[k] || 1); muEfface(v * MU.va); vQ = (/agneau|faon|petit|chamelon|caneton|marcassin|louveteau|renardeau|éléphanteau|cabri|marmotton|baleineau|veau|jeune/i.test(t) && !/ses petits|leurs? petits/i.test(t) ? 1.45 : 1) * lgTon(p);
+  static voix(k, p, t, v) { if (leSilence.t > 0 && v < 1.1 && k !== 'eagle' && k !== 'wolf') return 0; if (p) regards.poserEn(p, .38 + .25 * Math.min(1, v || 0), p, 1.3); const X = VX[k]; if (!X || !sortieAudio || !sortieAudio.czF || sndMode === 2 || sortieAudio.ctx.state !== 'running') return 0; t = t || ''; vT = sortieAudio.ctx.currentTime + .03; vF = muPan(p, plongee.on ? sortieAudio.muS : airEntreNous.parent(p, sortieAudio.czF)); vG = v * musique.va * (VXG[k] || 1.5) * (VXN[k] || 1); muEfface(v * musique.va); vQ = (/agneau|faon|petit|chamelon|caneton|marcassin|louveteau|renardeau|éléphanteau|cabri|marmotton|baleineau|veau|jeune/i.test(t) && !/ses petits|leurs? petits/i.test(t) ? 1.45 : 1) * lgTon(p);
   if (/\bdor(t|ment|mant)|endormi|ronfle|sieste|sommeil/i.test(t) && !/i/.test(X[4] || '')) { const b = { bear: 1, eleph: 1, camel: 1, boar: 1, wolf: .7, deer: .6, sheep: .6, seal: .9 }[k] || .4; vh(1.3, .016 * (.5 + b), 'lowpass', 520, { a: .6 }); vh(1.2, .011 * (.5 + b), 'bandpass', 700, { a: .3, q: 1, f1: 380 }, 1.7); if (b > .8) vo('sawtooth', 58, 48, 1.1, .016, { lp: 260, a: .5, vib: 17, vd: 7 }); }
-  else X[3](t); RPD.ensuite(k, p, v); MU.dit = k; MU.jeu[k] = (MU.jeu[k] || 0) + 1; return 1; }
+  else X[3](t); chantsQuiSeRepondent.ensuite(k, p, v); musique.dit = k; musique.jeu[k] = (musique.jeu[k] || 0) + 1; return 1; }
 }

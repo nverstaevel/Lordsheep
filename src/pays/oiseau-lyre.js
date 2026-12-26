@@ -18,15 +18,15 @@ class OiseauLyre extends OiseauDeScene {
 
   recommencer() { super.recommencer(); this.voix = ''; this.chants = 0; this.souffle = 0; this.rotation = 0; }
 
-  get paysPret() { return OZ.on && OZ.c; }
+  get paysPret() { return bushAustralien.on && bushAustralien.c; }
   get interet() { return this.etat.est('chante') ? 8 : this.etat.est('dort') ? .5 : 4; }
 
   chercherScene() {
-    const loinDuRocher = q => !(OZ.R && Sphere.distance(OZ.R.p, q) < .07);
-    return Sphere.autourDe(OZ.c, .15, q => ozOk(q) && Planete.estDegage(q, .017) && Sphere.distance(q, OZ.c) > .03 && loinDuRocher(q), 60);
+    const loinDuRocher = q => !(bushAustralien.R && Sphere.distance(bushAustralien.R.p, q) < .07);
+    return Sphere.autourDe(bushAustralien.c, .15, q => ozOk(q) && Planete.estDegage(q, .017) && Sphere.distance(q, bushAustralien.c) > .03 && loinDuRocher(q), 60);
   }
 
-  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, .04, .8) && !Planete.pleut(lieu) && !(WX.ev && WX.ev.k === 'sable'); }
+  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, .04, .8) && !Planete.pleut(lieu) && !(orages.ev && orages.ev.k === 'sable'); }
 
   jouer(dt) {
     const { etat } = this;
@@ -41,13 +41,13 @@ class OiseauLyre extends OiseauDeScene {
 
   /** Il commence par la dernière voix entendue, s'il la connaît. */
   imiter() {
-    const { lieu } = this.scene, entendue = MU.dit, connues = Object.keys(VOIX_IMITEES).filter(v => VX[v] && v !== this.voix);
+    const { lieu } = this.scene, entendue = musique.dit, connues = Object.keys(VOIX_IMITEES).filter(v => VX[v] && v !== this.voix);
     this.prochainChant = rnd(2.3, 3.6);
     this.voix = this.chants === 0 && VOIX_IMITEES[entendue] && VX[entendue] ? entendue : pick(connues);
     this.chants++;
     this.souffle = 1;
     if (Regard.voit(lieu, .96)) Sons.voix(this.voix, lieu, '', .75);
-    if (this.chants === 3) PLB.noter('oiseaulyre', lieu, 240);
+    if (this.chants === 3) quatreBois.noter('oiseaulyre', lieu, 240);
   }
 
   poser(dtReel, maintenant) {

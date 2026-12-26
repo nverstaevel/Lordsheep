@@ -43,8 +43,8 @@ class Forme {
   static contour(m, k = 1.08) { const o = new THREE.Mesh(m.geometry, inkMat); o.scale.setScalar(k); m.add(o); return m; }
 
   static matiereDuContour(th, extra) {
-  const m = new THREE.MeshBasicMaterial(Object.assign({ color: INK, side: THREE.BackSide }, extra));
-  m.onBeforeCompile = sh => { hkSh(sh); sh.vertexShader = sh.vertexShader.replace(HULLK, HULLK + '\ntransformed += normalize(normal) * hk * ' + th.toFixed(4) + '; if (aO.y < -1.5 && aO.y > -5. && (aO.y < -3.4 || aO.y > -3.1)) transformed = vec3(0.);'); SOUF.nuancer(sh); };
+  const m = new THREE.MeshBasicMaterial(Object.assign({ color: ENCRE, side: THREE.BackSide }, extra));
+  m.onBeforeCompile = sh => { hkSh(sh); sh.vertexShader = sh.vertexShader.replace(HULLK, HULLK + '\ntransformed += normalize(normal) * hk * ' + th.toFixed(4) + '; if (aO.y < -1.5 && aO.y > -5. && (aO.y < -3.4 || aO.y > -3.1)) transformed = vec3(0.);'); souffleVivant.nuancer(sh); };
   m.customProgramCacheKey = () => 'hull' + th; m.userData.th = th; return m;
 }
 }

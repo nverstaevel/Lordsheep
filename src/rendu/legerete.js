@@ -14,8 +14,8 @@ class VuesAllegees {
   ids = new Map();
   S = [];
 
-  groupes() { this.src = GPU.L; this.G = []; const P = new Map(), geo = new Map();
-  for (const [m] of GPU.L) { const k = m.instanceMatrix; m.updateMatrix(); if (m.parent !== scene || !m.matrix.equals(_vuI) || m.material.isShaderMaterial) k._vuNon = 1; let g = P.get(k); if (!g) P.set(k, g = { k, M: [], A: [], gs: [] }); g.M.push(m); }
+  groupes() { this.src = carteGraphique.L; this.G = []; const P = new Map(), geo = new Map();
+  for (const [m] of carteGraphique.L) { const k = m.instanceMatrix; m.updateMatrix(); if (m.parent !== scene || !m.matrix.equals(_vuI) || m.material.isShaderMaterial) k._vuNon = 1; let g = P.get(k); if (!g) P.set(k, g = { k, M: [], A: [], gs: [] }); g.M.push(m); }
   for (const g of P.values()) if (!g.k._vuNon) { for (const m of g.M) { const o = geo.get(m.geometry); if (o && o !== g) g.dbl = o.dbl = 1; geo.set(m.geometry, g); } this.G.push(g); }
   /* une couleur ou une pose partagée entre deux troupes différentes : on n'y touche pas */
   const own = new Map(); for (const g of this.G) { this.attribut(g); for (const a of g.A) { const o = own.get(a); if (o && o !== g) g.non = o.non = 1; own.set(a, g); } } }
@@ -25,9 +25,9 @@ class VuesAllegees {
     if (m.instanceColor) S.add(m.instanceColor); for (const k in q.attributes) if (q.attributes[k].isInstancedBufferAttribute) S.add(q.attributes[k]); }
   g.A = [...S]; }
 
-  auparavant() { this.tour = (this.tour || 0) + 1; this.act.length = this.sw.length = 0; this.n = this.k = 0; LODI.b = LODI.n = 0; if (this.off || !isCozy() || MT.play) return; if (this.src !== GPU.L) this.groupes();
-  cam.updateMatrixWorld(); this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.pv); this.sols();
-  const C = cam.position, D = C.length(), hz = D > this.ro + .1, aD = hz ? Math.acos(this.ro / D) : 0, dx = C.x / D, dy = C.y / D, dz = C.z / D, PL = this.fr.planes, ro = this.ro, pk = innerHeight / 2 / Math.tan(cam.fov * Math.PI / 360) * Math.min(1.5, renderer.getPixelRatio()), cX = C.x, cY = C.y, cZ = C.z, pmin = LODI.off ? 0 : .62; for (let q = 0; q < 5; q++) { const p = PL[q]; _pF[q * 4] = p.normal.x; _pF[q * 4 + 1] = p.normal.y; _pF[q * 4 + 2] = p.normal.z; _pF[q * 4 + 3] = p.constant; } const loin = hz ? Math.cos(Math.min(Math.PI, aD + .72)) : -2;
+  auparavant() { this.tour = (this.tour || 0) + 1; this.act.length = this.sw.length = 0; this.n = this.k = 0; detailSelonDistance.b = detailSelonDistance.n = 0; if (this.off || !enContemplation() || relief.play) return; if (this.src !== carteGraphique.L) this.groupes();
+  camera.updateMatrixWorld(); this.pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.pv); this.sols();
+  const C = camera.position, D = C.length(), hz = D > this.ro + .1, aD = hz ? Math.acos(this.ro / D) : 0, dx = C.x / D, dy = C.y / D, dz = C.z / D, PL = this.fr.planes, ro = this.ro, pk = innerHeight / 2 / Math.tan(camera.fov * Math.PI / 360) * Math.min(1.5, renderer.getPixelRatio()), cX = C.x, cY = C.y, cZ = C.z, pmin = detailSelonDistance.off ? 0 : .62; for (let q = 0; q < 5; q++) { const p = PL[q]; _pF[q * 4] = p.normal.x; _pF[q * 4 + 1] = p.normal.y; _pF[q * 4 + 2] = p.normal.z; _pF[q * 4 + 3] = p.constant; } const loin = hz ? Math.cos(Math.min(Math.PI, aD + .72)) : -2;
   for (const g of this.G) { if (g.non) continue; const M = g.M; let n = 0, ok = 1; for (const m of M) { if (!m.count) continue; if (n && m.count !== n) ok = 0; n = m.count; } if (!n || !ok || g.t * n < 24) continue;
     for (let i = 0; i < M.length; i++) if (M[i].geometry !== g.gs[i]) { this.attribut(g); break; }
     const E = g.k.array, V = g.V && g.V.length >= n ? g.V : g.V = new Uint16Array(g.k.count); let v = 0; g.pm = 0;
@@ -35,21 +35,21 @@ class VuesAllegees {
       const r = g.r * Math.sqrt(s) + .06, x = E[o + 12], y = E[o + 13], z = E[o + 14]; if (r < .5) { const u = x * dx + y * dy + z * dz; if (u < 0 && loin > 0) { const w = x * x + y * y + z * z; if (w < 121 && w > 4) continue; } } if (_pF[0] * x + _pF[1] * y + _pF[2] * z + _pF[3] < -r || _pF[4] * x + _pF[5] * y + _pF[6] * z + _pF[7] < -r || _pF[8] * x + _pF[9] * y + _pF[10] * z + _pF[11] < -r || _pF[12] * x + _pF[13] * y + _pF[14] * z + _pF[15] < -r || _pF[16] * x + _pF[17] * y + _pF[18] * z + _pF[19] < -r) continue; const px = pk * r / (Math.sqrt((x - cX) * (x - cX) + (y - cY) * (y - cY) + (z - cZ) * (z - cZ)) + .01); if (px < pmin) continue;
       if (hz) { const L = Math.sqrt(x * x + y * y + z * z), h = L + r; if (h > ro && L > 1) { const lim = aD + Math.acos(ro / h) + r / L; if (lim < Math.PI && (x * dx + y * dy + z * dz) / L < Math.cos(lim)) continue; } }
       if (px > g.pm) g.pm = px; V[v++] = i; }
-    if (v) LODI.mettre(g); else for (const m of M) m._cache = this.tour; this.n += n; this.k += v; if (v === n) continue; let vu = 0; for (const a of g.A) if (a.count < n) vu = 1; if (vu) continue;
+    if (v) detailSelonDistance.mettre(g); else for (const m of M) m._cache = this.tour; this.n += n; this.k += v; if (v === n) continue; let vu = 0; for (const a of g.A) if (a.count < n) vu = 1; if (vu) continue;
     g.n = n; g.C = M.map(m => m.count); this.act.push(g); if (!g.S) g.S = new Map();
     for (const a of g.A) { const w = a.itemSize, F = a.array; let S = g.S.get(a); if (!S || S.length < n * w) g.S.set(a, S = new Float32Array(Math.min(a.count, n + 16) * w)); S.set(F.length === n * w ? F : F.subarray(0, n * w)); for (let j = 0; j < v; j++) { const i = V[j]; if (i !== j) for (let q = 0; q < w; q++) F[j * w + q] = F[i * w + q]; } if (v) { a.needsUpdate = true; a.updateRange.offset = 0; a.updateRange.count = v * w; } a._ver = a.version; a._haut = 0; }
     for (const m of M) if (m.count) m.count = v; } }
 
-  ensuite() { LODI.rendre(); for (const g of this.act) { for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize)); g.M.forEach((m, i) => { m.count = g.C[i]; }); } for (const [m, g] of this.sw) m.geometry = g; }
+  ensuite() { detailSelonDistance.rendre(); for (const g of this.act) { for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize)); g.M.forEach((m, i) => { m.count = g.C[i]; }); } for (const [m, g] of this.sw) m.geometry = g; }
 
   hauteur(S) { const A = S.geo.attributes.position.array; S.v = S.geo.attributes.position.version; for (const b of S.B) { let lo = 1e9, hi = 0; for (let i = 0; i < b.I.length; i++) { const o = b.I[i] * 3, l = A[o] * A[o] + A[o + 1] * A[o + 1] + A[o + 2] * A[o + 2]; if (l < lo) lo = l; if (l > hi) hi = l; } b.lo = Math.sqrt(lo); b.hi = Math.sqrt(hi) + .12; const m = (b.lo + b.hi) / 2; b.p = b.d.clone().multiplyScalar(m); b.r = m * b.a + (b.hi - b.lo) / 2 + .15; } if (S.geo === pgeo) this.ro = Math.min(R * .965, Math.min(...S.B.map(b => b.lo)) - .02); S.on.fill(0); }
 
   sols() { if (!this.S.length) { this.S = [vueSol(pgeo), vueSol(waterGeo)]; for (const S of this.S) scene.traverse(m => { if (m.isMesh && m.geometry === S.geo) S.M.push(m); }); }
-  const D = cam.position.length(), hz = D > this.ro + .1, aD = hz ? Math.acos(this.ro / D) : 0, vu = (b, k) => { _vuS.center.copy(b.p); _vuS.radius = b.r + k; if (!this.fr.intersectsSphere(_vuS)) return false; if (!hz) return true; const l = aD + Math.acos(Math.min(1, this.ro / b.hi)) + b.a + k * .1; return l >= Math.PI || b.d.dot(cam.position) / D > Math.cos(l); };
+  const D = camera.position.length(), hz = D > this.ro + .1, aD = hz ? Math.acos(this.ro / D) : 0, vu = (b, k) => { _vuS.center.copy(b.p); _vuS.radius = b.r + k; if (!this.fr.intersectsSphere(_vuS)) return false; if (!hz) return true; const l = aD + Math.acos(Math.min(1, this.ro / b.hi)) + b.a + k * .1; return l >= Math.PI || b.d.dot(camera.position) / D > Math.cos(l); };
   for (const S of this.S) { if (S.v !== S.geo.attributes.position.version) this.hauteur(S); let re = 0; for (let i = 0; i < S.B.length && !re; i++) if (!S.on[i] && vu(S.B[i], 0)) re = 1; if (re || S.t++ > 240) { S.t = 0; let n = 0; S.on.fill(0); for (let i = 0; i < S.B.length; i++) if (vu(S.B[i], .7)) { S.on[i] = 1; S.X.array.set(S.B[i].I, n); n += S.B[i].I.length; } S.X.needsUpdate = true; S.X.updateRange.count = n; S.g.setDrawRange(0, n); }
     S.g.boundingSphere = S.geo.boundingSphere || (S.bs || (S.bs = new THREE.Sphere(new V3(), R * 1.6))); for (const k in S.geo.attributes) if (S.g.attributes[k] !== S.geo.attributes[k]) S.g.setAttribute(k, S.geo.attributes[k]); for (const m of S.M) if (m.geometry === S.geo) { this.sw.push([m, S.geo]); m.geometry = S.g; } } }
 }
-const VUE = new VuesAllegees();
+const vuesAllegees = new VuesAllegees();
 const _vuS = new THREE.Sphere(), _vuI = new THREE.Matrix4();
  
  

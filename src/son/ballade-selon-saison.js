@@ -5,7 +5,7 @@ class BalladeDesSaisons {
   p = [1.025, 1, .985, .96];
   st = {};
 
-  voix(A, x, l, B, t, s, par, si, v, du) { if (sndMode) return; if (si === 0 && par > 1 && l > 2) { this.st.p = (this.st.p || 0) + 1; MU.nombre('whistle', B + vaHaut(x, A.m) + (B < 67 ? 12 : 0), t + du * .5, .028 * v, Math.min(.5, du * .3), .4); } else if (si === 2 && par > 0 && l > 1 && s % 6 === 0) { let y = x - 12; while (!A.K.some(z => (((y - z) % 12) + 12) % 12 === 0)) y--; this.st.a = (this.st.a || 0) + 1; MU.nombre('cello', B + y, t + .01, .06 * v, du, -.3); } }
+  voix(A, x, l, B, t, s, par, si, v, du) { if (sndMode) return; if (si === 0 && par > 1 && l > 2) { this.st.p = (this.st.p || 0) + 1; musique.nombre('whistle', B + vaHaut(x, A.m) + (B < 67 ? 12 : 0), t + du * .5, .028 * v, Math.min(.5, du * .3), .4); } else if (si === 2 && par > 0 && l > 1 && s % 6 === 0) { let y = x - 12; while (!A.K.some(z => (((y - z) % 12) + 12) % 12 === 0)) y--; this.st.a = (this.st.a || 0) + 1; musique.nombre('cello', B + y, t + .01, .06 * v, du, -.3); } }
 }
-const SAI = new BalladeDesSaisons();
+const balladeDesSaisons = new BalladeDesSaisons();
  

@@ -16,23 +16,23 @@ class Animal {
 
   avancerDansLeTroupeau(dir, spd, dt, ok) { return Animal.marcherVers(this, this.p.clone().multiplyScalar(Math.cos(.03)).addScaledVector(dir, Math.sin(.03)).normalize(), spd, dt, ok); }
 
-  succomber() { if (this.alive !== undefined) this.alive = false; this.dead = true; const i = Z2.flock.indexOf(this); if (i >= 0) Z2.flock.splice(i, 1); }
+  succomber() { if (this.alive !== undefined) this.alive = false; this.dead = true; const i = betes.flock.indexOf(this); if (i >= 0) betes.flock.splice(i, 1); }
 
-  perchoirSurLeDos() { for (let i = 0; i < 10; i++) { const q = Sphere.decaler(this.p, rnd(.055, .08) * Math.max(1, this.sc || 1), rnd(0, TAU), new V3()); if (Planete.altitude(q) > LAND && z2CrowFree(q)) return q; } return Sphere.decaler(this.p, .07, rnd(0, TAU), new V3()); }
+  perchoirSurLeDos() { for (let i = 0; i < 10; i++) { const q = Sphere.decaler(this.p, rnd(.055, .08) * Math.max(1, this.sc || 1), rnd(0, TAU), new V3()); if (Planete.altitude(q) > NIVEAU_DES_TERRES && z2CrowFree(q)) return q; } return Sphere.decaler(this.p, .07, rnd(0, TAU), new V3()); }
 
   vivreSaMarche(dt, spd) {
-  const j = this.z3; if (!j) return false; if (j.k === 'duel') return this.croiserLesBois(j, dt); if (j.k === 'mare') return ET.bete(this, j, dt);
-  if (!j.on) { this.st = 'walk'; if (Animal.marcherVers(this, j.p, spd, dt, Planete.convientALaMarche) || this.done || (j.go = (j.go || 0) + dt) > 60) { this.done = false; j.on = 1; j.t = j.k === 'drink' ? rnd(8, 13) : 0; if (j.lead) { Carnet.remarquer(j.k, this.p); CZ.evenement(j.k, this.p); } } return true; }
+  const j = this.z3; if (!j) return false; if (j.k === 'duel') return this.croiserLesBois(j, dt); if (j.k === 'mare') return grandEte.bete(this, j, dt);
+  if (!j.on) { this.st = 'walk'; if (Animal.marcherVers(this, j.p, spd, dt, Planete.convientALaMarche) || this.done || (j.go = (j.go || 0) + dt) > 60) { this.done = false; j.on = 1; j.t = j.k === 'drink' ? rnd(8, 13) : 0; if (j.lead) { Carnet.remarquer(j.k, this.p); contemplation.evenement(j.k, this.p); } } return true; }
   this.moving = 0;
-  if (j.k === 'drink') { this.st = 'graze'; Animal.orienter(this, j.w, 1); if (Math.random() < dt * .6) spawnPart(2, j.w.clone().multiplyScalar(EA.rayon(j.w)), j.w, 0, 0, 1.2, .1, '#fff'); if ((j.t -= dt) <= 0) { this.z3 = null; this.th3 = 0; this.st = this.kind ? 'walk' : 'idle'; this.t = 1; this.tg = null; } return true; }
+  if (j.k === 'drink') { this.st = 'graze'; Animal.orienter(this, j.w, 1); if (Math.random() < dt * .6) lancerParticule(2, j.w.clone().multiplyScalar(ruisseauxVivants.rayon(j.w)), j.w, 0, 0, 1.2, .1, '#fff'); if ((j.t -= dt) <= 0) { this.z3 = null; this.th3 = 0; this.st = this.kind ? 'walk' : 'idle'; this.t = 1; this.tg = null; } return true; }
   if (j.k === 'shelter') { this.st = 'stand'; if (!Planete.pleut(this.p) || Horloge.faitNuit(this.p)) { this.z3 = null; this.st = this.kind ? 'walk' : 'idle'; this.t = 1; this.tg = null; } return true; }
-  if (j.k === 'shade') { this.st = 'rest'; if (this.p.dot(sunDir) < (ECO.dry > .4 ? .6 : .72) || Planete.pleut(this.p)) { this.z3 = null; this.st = this.kind ? 'walk' : 'idle'; this.t = 1; this.tg = null; } return true; }
+  if (j.k === 'shade') { this.st = 'rest'; if (this.p.dot(directionDuSoleil) < (ecosysteme.dry > .4 ? .6 : .72) || Planete.pleut(this.p)) { this.z3 = null; this.st = this.kind ? 'walk' : 'idle'; this.t = 1; this.tg = null; } return true; }
   return false;
 }
 
   vieillirEtPartir() { return this.ag > this.life * .85; }
 
-  tenirSaPlace(dt) { if (this.adieu > 0) { this.adieu -= dt; this.moving = 0; this.st = 'rest'; this.run = 0; this.tg = null; if (Math.random() < dt * 1.6) burst(0, this.p, ['#e0a03a', '#c8642a', '#9ac05a'], 1, .5, .8, 2.2, .05, -.12); if (this.adieu <= 0) this.seCoucher(); return true; }
+  tenirSaPlace(dt) { if (this.adieu > 0) { this.adieu -= dt; this.moving = 0; this.st = 'rest'; this.run = 0; this.tg = null; if (Math.random() < dt * 1.6) lancerGerbe(0, this.p, ['#e0a03a', '#c8642a', '#9ac05a'], 1, .5, .8, 2.2, .05, -.12); if (this.adieu <= 0) this.seCoucher(); return true; }
   const v = this.veil; if (!v) return false; if (!v.on || this.al > 0 || this.run > 0 || Horloge.faitNuit(this.p) || (v.t += dt) > 60) { this.veil = null; return false; } if (v.ok || this.p.dot(v.sp) > Math.cos(.01) || this.done || v.t > 22) { v.ok = 1; this.done = false; this.moving = 0; this.st = 'idle'; _ka.copy(v.a.p).addScaledVector(this.p, -this.p.dot(v.a.p)); if (_ka.lengthSq() > 1e-12) this.head.lerp(_ka.normalize(), Math.min(1, dt * 2)).normalize(); } else { this.st = 'walk'; Animal.marcherVers(this, v.sp, .0085, dt, this.ok || Planete.convientALaCourse); } return true; }
 
   battreEnVol(dt) { if (this.st !== 'vole') return false; this.k = Math.min(1, this.k + dt / this.dur); _ia.copy(this.p); { const w = Sphere.distance(this.f, this.to), s = Math.sin(w); if (w > .02 && s > .02) this.p.copy(this.f).multiplyScalar(Math.sin((1 - this.k) * w) / s).addScaledVector(this.to, Math.sin(this.k * w) / s).normalize(); else this.p.copy(this.f).lerp(this.to, this.k).normalize(); } _ib.copy(this.p).sub(_ia); _ib.addScaledVector(this.p, -this.p.dot(_ib)); if (_ib.lengthSq() > 1e-14) this.h.lerp(_ib.normalize(), Math.min(1, dt * 9)).normalize(); this.y = Math.max(lerp(this.y0, this.y1, this.k) + .55 * Math.sin(Math.PI * this.k), Planete.rayonDuSol(this.p) + .02); if (this.k >= 1) { this.st = this.nx; this.y = this.y1; this.t = rnd(6, 15); } return true; }
@@ -66,7 +66,7 @@ class Animal {
   seBlottir(p, dt, ok) { const a = Sphere.distance(this.p, p); if (a < .0006) return 1; if (!ok(p)) return 1; _caB.copy(this.p).lerp(p, Math.min(1, Math.min(.011 * dt, a) / a)).normalize(); this.head.addScaledVector(_caB, -this.head.dot(_caB)).normalize(); this.p.copy(_caB); return a < .002; }
 
   /* le flanc contre un tronc */
-  sAppuyerALArbre() { return Sphere.plusProche(trees.filter(t => !t.dead && t.amt >= 1 && t.p.dot(this.p) > Math.cos(.17)), this.p, .17, () => true); }
+  sAppuyerALArbre() { return Sphere.plusProche(arbres.filter(t => !t.dead && t.amt >= 1 && t.p.dot(this.p) > Math.cos(.17)), this.p, .17, () => true); }
 
   marcherVers(c, q, v, dt) { const a = Sphere.distance(this.p, q); if (a < .0012) return true; const h = cxTete(this), D = new V3().copy(q).addScaledVector(this.p, -q.dot(this.p)).normalize(), S = new V3().crossVectors(this.p, D), P = new V3(); let ok = 0; for (const w of [0, .7 * c.s, -.7 * c.s, 1.4 * c.s, -1.4 * c.s]) { _cxB.copy(D).multiplyScalar(Math.cos(w)).addScaledVector(S, Math.sin(w)); P.copy(this.p).addScaledVector(_cxB, Math.min(.012, a)).normalize(); if (!cxPris(this, c, P)) { ok = 1; break; } } if (!ok) { c.mur = 1; return true; }
   D.copy(_cxB); const u = h.dot(D); cxTour(this, D, dt * 3.2); if (u < .2 && a > .004) return false; this.p.addScaledVector(D, Math.min(a, v * dt * Math.max(.35, u))).normalize(); h.addScaledVector(this.p, -h.dot(this.p)).normalize(); this.moving = 1; return a < .003; }
@@ -84,7 +84,7 @@ class Animal {
 
   sEndormir() { return this.adieu || this.veil || this.duel || this.broute; }
 
-  direSonAge(b) { VAG.noterVu('vgpasse', this); if (this.me && b.me) ME.noter('👑', `${this.me.n} a laissé sa place à ${b.me.n}. Personne n’a rien dit, tout le monde a compris`, this.me); burst(0, this.p, ['#ffe9a0', '#fff6dc'], 9, .4, 1, 1.4, .02, -.1); }
+  direSonAge(b) { ancienDuGroupe.noterVu('vgpasse', this); if (this.me && b.me) memoireDePlanete.noter('👑', `${this.me.n} a laissé sa place à ${b.me.n}. Personne n’a rien dit, tout le monde a compris`, this.me); lancerGerbe(0, this.p, ['#ffe9a0', '#fff6dc'], 9, .4, 1, 1.4, .02, -.1); }
 
   marcherSurLIle(tg, v, dt) { const d = Sphere.distance(this.p, tg); _is1.copy(tg).addScaledVector(this.p, -tg.dot(this.p)); if (_is1.lengthSq() > 1e-12) this.h.lerp(_is1.normalize(), Math.min(1, dt * 5)).addScaledVector(this.p, -this.h.dot(this.p)).normalize(); if (d < Math.max(.0008, v * dt)) return true; this.p.addScaledVector(_is1, v * dt).normalize(); this.v = 1; return false; }
 
@@ -93,9 +93,9 @@ class Animal {
   /* suivre comme un corps qui a un poids : on accélère, on ralentit, on ne saute pas */
   retenirSonElan(w, dt) { const p = this.p; if (!this.vp || this.vp.dot(p) < .9992) { this.vp = p.clone(); this.vl = new V3(); return this.vp; } if (!(dt > 0)) return this.vp; if (!this.vl) this.vl = new V3(); const n = Math.max(1, Math.ceil(dt * w / .5)), h = dt / n; for (let i = 0; i < n; i++) { _gn1.copy(p).sub(this.vp).multiplyScalar(w * w).addScaledVector(this.vl, -2 * w); this.vl.addScaledVector(_gn1, h); this.vp.addScaledVector(this.vl, h); } this.vp.normalize(); this.vl.addScaledVector(this.vp, -this.vl.dot(this.vp)); return this.vp; }
 
-  placeAutourDeLui() { const n = CAR.on && caNom(this); return n ? CRV[n][3] : 1; }
+  placeAutourDeLui() { const n = caracteres.on && caNom(this); return n ? CRV[n][3] : 1; }
 
-  ecarterLesAutres(o, m, k, eau) { _cvA.copy(this.p).sub(o); _cvA.addScaledVector(this.p, -this.p.dot(_cvA)); let l = _cvA.length(); if (l < 1e-5) { _cvA.copy(tgFixe(this.p)); l = 1; } _cvA.multiplyScalar(Math.min(m, .0011) * k / l).add(this.p).normalize(); if (Planete.altitude(_cvA) > LAND) this.p.copy(_cvA); }
+  ecarterLesAutres(o, m, k, eau) { _cvA.copy(this.p).sub(o); _cvA.addScaledVector(this.p, -this.p.dot(_cvA)); let l = _cvA.length(); if (l < 1e-5) { _cvA.copy(tgFixe(this.p)); l = 1; } _cvA.multiplyScalar(Math.min(m, .0011) * k / l).add(this.p).normalize(); if (Planete.altitude(_cvA) > NIVEAU_DES_TERRES) this.p.copy(_cvA); }
 
   /* le corps, vu de l'image : se dresser, bondir, glisser, culbuter */
   poserLeCorps(r, rdt, leg) { const w = this.cra && this.cra.k === 'debout' && this.cra.db ? 1 : 0; if (w || r.db > .01) { r.db = (r.db || 0) + (w - (r.db || 0)) * Math.min(1, rdt * 2.6); _tilt -= .92 * r.db; } if (gxPlus) gxPlus(this, r, rdt, leg); }
@@ -116,7 +116,7 @@ class Animal {
   if (e._tg === target && dist > e._d - spd * dt * .3) e.stall = (e.stall || 0) + dt; else e.stall = Math.max(0, (e.stall || 0) - dt * 2);
   e._tg = target; e._d = dist;
   if (e.stall > 2.5) { e.stall = 0; e.done = true; e.unreach = target; e.unreachT = T; e.tg = null; return false; }
-  _d.copy(target).addScaledVector(p, -dot); if (_d.lengthSq() < 1e-12) _d.copy(e.head); _d.normalize(); if (VG && VG.on && spd < .032 && dist > .024 && Math.abs(p.y) < .94) VIE.courber(p, _d);
+  _d.copy(target).addScaledVector(p, -dot); if (_d.lengthSq() < 1e-12) _d.copy(e.head); _d.normalize(); if (vieDesPlantes && vieDesPlantes.on && spd < .032 && dist > .024 && Math.abs(p.y) < .94) vegetationVivante.courber(p, _d);
   const s = Math.min(spd * dt, dist), free = !ok(p);
   /* on regarde un peu devant soi : l'eau ou la falaise se contourne avant d'y toucher, d'un seul côté, au lieu d'hésiter à chaque pas */
   if (e.rT > 0) e.rT -= dt; if (e.rM > 0 && (e.rM -= dt) <= 0) e.rS = 0;
@@ -134,7 +134,7 @@ class Animal {
 }
 
   /* avancer sans entrer dans l'eau ; vrai quand on y est */
-  static allerA(m, q, v, dt, tour = 3, ok = knOk) { const d = Sphere.distance(m.p, q); m.moving = 0; if (m.kq !== q) { m.kq = q; m.kd = d; m.kt = 0; } if ((m.kt += dt) > 2.5) { if (m.kd - d < v * .6 && d < .05) m.bl = 9; else if (m.kd - d < v * .4) m.bl = (m.bl || 0) + 1.5; m.kd = d; m.kt = 0; } if (d < .0015) return true; Animal.tournerVers(m, q, dt * tour); _k3.copy(q).sub(m.p).normalize(); v = GSG.avancer(m, _k3, d, v, dt); _k3.multiplyScalar(Math.min(d, v * dt)).add(m.p).normalize(); if (!ok(_k3)) { m.bl = (m.bl || 0) + dt; return false; } m.bl = Math.max(0, (m.bl || 0) - dt * .5); m.p.copy(_k3); m.moving = 1; return d < .003; }
+  static allerA(m, q, v, dt, tour = 3, ok = knOk) { const d = Sphere.distance(m.p, q); m.moving = 0; if (m.kq !== q) { m.kq = q; m.kd = d; m.kt = 0; } if ((m.kt += dt) > 2.5) { if (m.kd - d < v * .6 && d < .05) m.bl = 9; else if (m.kd - d < v * .4) m.bl = (m.bl || 0) + 1.5; m.kd = d; m.kt = 0; } if (d < .0015) return true; Animal.tournerVers(m, q, dt * tour); _k3.copy(q).sub(m.p).normalize(); v = gestesDuQuotidien.avancer(m, _k3, d, v, dt); _k3.multiplyScalar(Math.min(d, v * dt)).add(m.p).normalize(); if (!ok(_k3)) { m.bl = (m.bl || 0) + dt; return false; } m.bl = Math.max(0, (m.bl || 0) - dt * .5); m.p.copy(_k3); m.moving = 1; return d < .003; }
 
   static naitre(p, o, Espece = Animal) { const h = Sphere.capAuHasard(p); return new Espece({ p: p.clone(), vp: p.clone(), h, head: h, st: 'x', t: rnd(0, 3), ph: rnd(0, 9), moving: 0, pas: 0, ...o }); }
 

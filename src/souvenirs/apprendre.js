@@ -8,15 +8,15 @@ class LeconsDuMonde extends Systeme {
 
   recommencer() { this.L = []; this.st = {}; }
 
-  vivre(dt) { for (let i = this.L.length - 1; i >= 0; i--) { const l = this.L[i]; if ((l.t -= dt) > 0) continue; this.L.splice(i, 1); const { e, m, k } = l; if (e.dead || m.dead || m.cra || m.cax || m.run > 0 || Sphere.distance(e.p, m.p) > .14) continue; const s = CXK[k].es || k; let ok = 0; if (CAK[s]) { if (caLibre(s, m)) { caLance(s, m, 'ami', { o: e, d: 9 }); ok = !!m.cra; } } else if (CXK[s] && cxLib(s, m)) { cxLance(s, m, 'ami', { o: e, d: 9 }); ok = !!m.cax; } if (ok) { this.st.console = (this.st.console || 0) + 1; cxVu('leccalin', e); } } }
+  vivre(dt) { for (let i = this.L.length - 1; i >= 0; i--) { const l = this.L[i]; if ((l.t -= dt) > 0) continue; this.L.splice(i, 1); const { e, m, k } = l; if (e.dead || m.dead || m.cra || m.cax || m.run > 0 || Sphere.distance(e.p, m.p) > .14) continue; const s = MOUVEMENTS_DE_TOUS[k].es || k; let ok = 0; if (MOUVEMENTS[s]) { if (caLibre(s, m)) { caLance(s, m, 'ami', { o: e, d: 9 }); ok = !!m.cra; } } else if (MOUVEMENTS_DE_TOUS[s] && cxLib(s, m)) { cxLance(s, m, 'ami', { o: e, d: 9 }); ok = !!m.cax; } if (ok) { this.st.console = (this.st.console || 0) + 1; cxVu('leccalin', e); } } }
 
   essayer(k, e, m) { if (!m || !m.p) return; if (m.vp && m.rg) regMet(e.vp || e.p, .6, m, 4.4, { pour: m }); this.st.essai = (this.st.essai || 0) + 1; }
 
-  finir(k, e, m, ok) { if (ok) { let n = 0; const K = CXK[k]; for (const o of K.L()) if (o !== e && Sphere.distance(o.p, e.p) < .16 && (o.petit || K.j || o.mom || o.mere) && ptSait(o) < 1) { PTI.plus(o, .06); if (o.rg) regMet(e.vp || e.p, .5, o, 2.2, { pour: o }); n++; } if (n) { this.st.vu = (this.st.vu || 0) + 1; if (n > 1) cxVu('lecvu', e); } return; }
+  finir(k, e, m, ok) { if (ok) { let n = 0; const K = MOUVEMENTS_DE_TOUS[k]; for (const o of K.L()) if (o !== e && Sphere.distance(o.p, e.p) < .16 && (o.petit || K.j || o.mom || o.mere) && ptSait(o) < 1) { lesPetits.plus(o, .06); if (o.rg) regMet(e.vp || e.p, .5, o, 2.2, { pour: o }); n++; } if (n) { this.st.vu = (this.st.vu || 0) + 1; if (n > 1) cxVu('lecvu', e); } return; }
   if (Math.random() < .55) this.L.push({ k, e, m, t: 2.2 }); }
 }
-const LEC = new LeconsDuMonde();
+const leconsDuMonde = new LeconsDuMonde();
  
  
  
-LEC.brancher();
+leconsDuMonde.brancher();

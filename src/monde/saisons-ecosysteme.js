@@ -1,6 +1,6 @@
 /* ---------- Saisons et écosystème ---------- */
 const SEASON = 180, CZSEASON = 72 /* en Contemplation : une saison ≈ 3 min, une année ≈ 13 min (journée de 4 min) */, SEAS = ['Printemps', 'Été', 'Automne', 'Hiver'];
-const ECO = { si: 0, f: 0, year: 1, grow: 1.6, snow: 0, aut: 0, dry: 0, freeze: 0, spring: 1, last: -1, frozen: false };
+const ecosysteme = { si: 0, f: 0, year: 1, grow: 1.6, snow: 0, aut: 0, dry: 0, freeze: 0, spring: 1, last: -1, frozen: false };
 let zones = [], flood = null;
 const zoneAt = (k, q) => { for (const z of zones) if (z.k === k && z.p.dot(q) > z.cr) return z; return null; };
 const POLE = .88;
@@ -10,7 +10,7 @@ class Biomes {
 
   dessin(q) { return !!this.des && q.dot(this.des.p) > this.des.cr; }
 }
-const BIO = new Biomes();
+const biomes = new Biomes();
  
  
  

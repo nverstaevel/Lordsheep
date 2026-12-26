@@ -7,17 +7,17 @@ const protR = c => c.bld.muraille ? PR_MUR : c.bld.palissade ? PR_PAL : PR_BASE;
 const capOf = c => Math.min(COLCAP, 8 + 4 * c.bld.maison + 2 * nNodes(c) + (c.tech.has('cite') ? 6 : 0));
 const denTech = (d, i) => d.stage >= WTECH[i].st;
 function wolfCanEnter(w, q) {
-  for (const c of cols) if (q.dot(c.p) > Math.cos(protR(c))) {
+  for (const c of colonies) if (q.dot(c.p) > Math.cos(protR(c))) {
     if (c.bld.muraille || c.bld.palissade) return false;
-    if (!(denTech(dens[w.den], 2) && Horloge.faitNuit(q))) return false;
+    if (!(denTech(tanieres[w.den], 2) && Horloge.faitNuit(q))) return false;
   }
   return true;
 }
-function nearestWolf(p, maxA, cc) { let best = null, bd = Math.cos(maxA); for (const w of decoys.length ? [...wolves, ...decoys] : wolves) if (!w.flee && !w.gone && !(w.disg > 0 && !(cc && cc.tech.has('mefiance')))) { const d = p.dot(w.p); if (d > bd && (!w.hidden || d > Math.cos(.08))) { bd = d; best = w; } } return best; }
+function nearestWolf(p, maxA, cc) { let best = null, bd = Math.cos(maxA); for (const w of decoys.length ? [...loups, ...decoys] : loups) if (!w.flee && !w.gone && !(w.disg > 0 && !(cc && cc.tech.has('mefiance')))) { const d = p.dot(w.p); if (d > bd && (!w.hidden || d > Math.cos(.08))) { bd = d; best = w; } } return best; }
 function nearBait(p, a = .4) { let b = null, bd = Math.cos(a); for (const x of baits) if (x.bites > 0) { const d = p.dot(x.p); if (d > bd) { bd = d; b = x; } } return b; }
  
 function stateOf(s) {
-  const c = cols[s.col], alert = c.alertT > 0 && s.p.dot(c.p) > Math.cos(.45);
+  const c = colonies[s.col], alert = c.alertT > 0 && s.p.dot(c.p) > Math.cos(.45);
   return (s.hunger > .55 ? 1 : 0) | (nearestWolf(s.p, .35, c) || alert || (fires.length && fireNear(s.p, .09)) || floodNear(s.p) ? 2 : 0) | (Horloge.faitNuit(s.p) ? 4 : 0);
 }
 function ctxTxt(st) { const p = []; if (st & 4) p.push('la nuit'); if (st & 1) p.push("quand j'ai faim"); if (st & 2) p.push('face au loup'); return p.length ? p.join(', ') : 'en temps normal'; }
@@ -38,10 +38,10 @@ function winst(st, a) {
   if (st & 1 && !(st & 2)) { if (a === 0) v += .3; if (a === 3 || a === 4) v += .2; }
   return v;
 }
-const partner = c => { let best = null; for (const o of cols) if (o !== c && (!best || c.p.dot(o.p) > c.p.dot(best.p))) best = o; return best; };
+const partner = c => { let best = null; for (const o of colonies) if (o !== c && (!best || c.p.dot(o.p) > c.p.dot(best.p))) best = o; return best; };
 const surplus = (c, ex) => { let best = null; for (const r of RES) if (r !== ex && c.res[r] >= 6 && (!best || c.res[r] > c.res[best])) best = r; return best; };
 function avail(c, a) {
-  if (a === 10 && pigs.length) { const pm = pigMarket(c); if (pm && pigWantFrom(c, pm)) return true; }
+  if (a === 10 && cochons.length) { const pm = pigMarket(c); if (pm && pigWantFrom(c, pm)) return true; }
   const t = ACT_TECH[a]; if (t && !c.tech.has(t) && !(a === 10 && c.tech.has('commerce'))) return false;
   if (a === 9) return !!c.site;
   if (a === 10) return (c.bld.marche > 0 || c.tech.has('commerce')) && !!surplus(c);

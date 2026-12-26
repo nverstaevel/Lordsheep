@@ -6,10 +6,10 @@ class GrandSoin {
   i = 0;
   on = 0;
   faits = 0;
-  max = MOBILE ? 110000 : 200000;
+  max = SUR_TELEPHONE ? 110000 : 200000;
   off = 0;
   tri = 0;
-  tot = MOBILE ? 170000 : 330000;
+  tot = SUR_TELEPHONE ? 170000 : 330000;
 
   mettre(m, on) { const g = on ? m.userData.hi : m.userData.lo; if (m.geometry === g) return; m.geometry = g; for (const h of m.userData.ho) h.geometry = g; this.on += on ? 1 : -1; if (!on) { this.tri -= m.userData.cout || 0; m.userData.cout = 0; } }
 
@@ -28,19 +28,19 @@ class GrandSoin {
 
   rendre(m) { this.tri -= m.userData.cout || 0; m.userData.cout = 0; }
 
-  battre(rdt) { SOUF.value += rdt; if (this.off) return; if (!this.L || this.nh !== hulls.length) { this.nh = hulls.length; this.lister(); } const N = this.L.length, c = cam.position, n = Math.max(6, Math.ceil(N / 14)); let bati = 0; const seuil = PERF.lowFx ? .65 : 1;
+  battre(rdt) { souffleVivant.value += rdt; if (this.off) return; if (!this.L || this.nh !== hulls.length) { this.nh = hulls.length; this.lister(); } const N = this.L.length, c = camera.position, n = Math.max(6, Math.ceil(N / 14)); let bati = 0; const seuil = performances.lowFx ? .65 : 1;
   for (let j = 0; j < n; j++) { const m = this.L[this.i++ % N]; if (!m) return; if (m.userData.mene) continue; if (m.userData.lo.userData.finG) { if (!bati) bati = hdPlante(m, seuil); continue; } const E = m.instanceMatrix.array, k = m.count; let q = 1e9, s = 0; for (let i = 0; i < k; i++) { const o = i * 16, d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (d < q) { q = d; s = E[o] * E[o] + E[o + 1] * E[o + 1] + E[o + 2] * E[o + 2]; } }
     const D = Math.sqrt(q), sz = m.userData.r * Math.sqrt(s), lim = Math.min(4, 1.2 + sz * 6.5) * seuil * (m.geometry === m.userData.hi ? 1.2 : 1), pres = k > 0 && D < lim; if (!pres) { if (m.geometry !== m.userData.lo) this.mettre(m, 0); if (m.userData.J && m.userData.J.L.length) { m.userData.J.L.length = 0; this.rendre(m); } continue; }
-    if (!m.userData.hi) { if (bati) continue; bati = 1; m.userData.hi = hdPour(m); this.faits++; } if (m.userData.bete === undefined) m.userData.bete = m.userData.hi.userData.bete || k < 24 ? 1 : 0; if (m.userData.bete && k > HDK) { if (m.geometry !== m.userData.lo) this.mettre(m, 0); const t3 = m.userData.hi.attributes.position.count / 3, libre = this.tot * (PERF.lowFx ? .5 : 1) - this.tri + (m.userData.cout || 0), nb = clamp(Math.floor(Math.min(libre, this.max * .35) / t3), 0, HDK), v = nb || m.userData.J ? hdChoix(m, Math.min(4, 1.2 + sz * 6.5) ** 2 * seuil * seuil, nb) : 0; this.rendre(m); m.userData.cout = v * t3; this.tri += v * t3; continue; }
+    if (!m.userData.hi) { if (bati) continue; bati = 1; m.userData.hi = hdPour(m); this.faits++; } if (m.userData.bete === undefined) m.userData.bete = m.userData.hi.userData.bete || k < 24 ? 1 : 0; if (m.userData.bete && k > HDK) { if (m.geometry !== m.userData.lo) this.mettre(m, 0); const t3 = m.userData.hi.attributes.position.count / 3, libre = this.tot * (performances.lowFx ? .5 : 1) - this.tri + (m.userData.cout || 0), nb = clamp(Math.floor(Math.min(libre, this.max * .35) / t3), 0, HDK), v = nb || m.userData.J ? hdChoix(m, Math.min(4, 1.2 + sz * 6.5) ** 2 * seuil * seuil, nb) : 0; this.rendre(m); m.userData.cout = v * t3; this.tri += v * t3; continue; }
     if (m.userData.J && m.userData.J.L.length) { m.userData.J.L.length = 0; this.rendre(m); }
-    const cout = m.userData.hi.attributes.position.count / 3 * k, reste = this.tri - (m.userData.cout || 0) + cout, plein = this.tot * (PERF.lowFx ? .5 : 1);
+    const cout = m.userData.hi.attributes.position.count / 3 * k, reste = this.tri - (m.userData.cout || 0) + cout, plein = this.tot * (performances.lowFx ? .5 : 1);
     /* un budget : les bêtes d'abord, les plantes avec ce qui reste */
     const ok = cout < this.max * (m.userData.bete ? 1 : .35) && reste < plein * (m.userData.bete ? 1 : .5); this.mettre(m, ok ? 1 : 0); if (ok) { this.tri = reste; m.userData.cout = cout; } } }
 
   /* de près, au repos, on vous a vu : la tête se tourne, puis on reprend ses affaires */
-  regarder(e, r, q) { const y = q.y || 0; if (e.cra || !(RS.k > .5 || camS.d < 13.6) || !e.head || r.a > .1 || q.f > .5 && Horloge.faitNuit(e.vp) || (q.h || 0) > .7) return y; if (Math.sin(Math.floor(SOUF.value * .17 + r.ph * 3) * 2.7 + r.ph) < .15) return y; _hdA.copy(cam.position).addScaledVector(e.vp, -cam.position.dot(e.vp)); const d = _hdA.length(); if (d > 3.2 || d < 1e-3 || e.vp.dot(CZ.vc) < .9) return y; _hdA.normalize(); _hdB.crossVectors(e.vp, e.head).normalize(); const a = Math.atan2(_hdA.dot(_hdB), _hdA.dot(e.head)); if (Math.abs(a) > 2) return y; this.vus = (this.vus || 0) + 1; if (this.vus > 40 && !this.dit) { this.dit = 1; PM.noter('regard', e.vp); } return clamp(a / 1.1, -1.15, 1.15); }
+  regarder(e, r, q) { const y = q.y || 0; if (e.cra || !(vieNocturne.k > .5 || positionDeVue.d < 13.6) || !e.head || r.a > .1 || q.f > .5 && Horloge.faitNuit(e.vp) || (q.h || 0) > .7) return y; if (Math.sin(Math.floor(souffleVivant.value * .17 + r.ph * 3) * 2.7 + r.ph) < .15) return y; _hdA.copy(camera.position).addScaledVector(e.vp, -camera.position.dot(e.vp)); const d = _hdA.length(); if (d > 3.2 || d < 1e-3 || e.vp.dot(contemplation.vc) < .9) return y; _hdA.normalize(); _hdB.crossVectors(e.vp, e.head).normalize(); const a = Math.atan2(_hdA.dot(_hdB), _hdA.dot(e.head)); if (Math.abs(a) > 2) return y; this.vus = (this.vus || 0) + 1; if (this.vus > 40 && !this.dit) { this.dit = 1; petitsMondesDeNuit.noter('regard', e.vp); } return clamp(a / 1.1, -1.15, 1.15); }
 }
-const HD = new GrandSoin();
+const grandSoin = new GrandSoin();
 const HDG = new WeakMap();
 const hdSombre = c => { _hdC.set(c); return _hdC.r + _hdC.g + _hdC.b < .42; }, hdClair = c => { _hdC.set(c); return _hdC.r + _hdC.g + _hdC.b > 2; }, _hdC = new THREE.Color(), _hdA = new V3(), _hdB = new V3(), _hdQ = new THREE.Quaternion(), _hdS = new V3();
 /* une plaque devient une aile (attachée par un bord) ou une palette aux coins ronds */
@@ -83,9 +83,9 @@ function hdMerge(g0) { const { P, src, O } = hdParts(g0), g = Forme.assembler(P)
 function hdPour(m) { const lo = m.userData.lo; if (lo.userData.finG) { let g = HDG.get(lo); if (!g) HDG.set(lo, g = lo.userData.finG()); return g; } if (m.rigT) { const g = hdMerge(m.rigT.g0), t = m.rigT.tags, r = rigGeo(g, g.userData.src.map(i => t[i]).join(''), m.rigT.J, m.rig[0], m.rig[1], m.rigC); r.setAttribute('aO', g.attributes.aO); r.userData.bete = true; return r; } let g = HDG.get(lo); if (!g) HDG.set(lo, g = hdMerge(lo)); return g; }
  
 /* un troupeau : seules les bêtes les plus proches passent en version fine, par un maillage jumeau */
-const HDK = 8; HD.J = [];
+const HDK = 8; grandSoin.J = [];
  
-function hdChoix(m, lim2, nb) { const c = cam.position, E = m.instanceMatrix.array, J = m.userData.J || HD.jumeau(m), V = []; for (let i = 0; i < m.count; i++) { const o = i * 16; if (!E[o] && !E[o + 1] && !E[o + 2]) continue; let d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (J.L.includes(i)) d *= .8; if (d < lim2) V.push([d, i]); } V.sort((a, b) => a[0] - b[0]); J.L = V.slice(0, nb).map(v => v[1]).sort((a, b) => a - b); return J.L.length; }
+function hdChoix(m, lim2, nb) { const c = camera.position, E = m.instanceMatrix.array, J = m.userData.J || grandSoin.jumeau(m), V = []; for (let i = 0; i < m.count; i++) { const o = i * 16; if (!E[o] && !E[o + 1] && !E[o + 2]) continue; let d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (J.L.includes(i)) d *= .8; if (d < lim2) V.push([d, i]); } V.sort((a, b) => a[0] - b[0]); J.L = V.slice(0, nb).map(v => v[1]).sort((a, b) => a - b); return J.L.length; }
  
  
  

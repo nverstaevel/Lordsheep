@@ -20,9 +20,9 @@ class MusiqueDuRegard extends Systeme {
 
   dessiner(rdt) { this.vivreRegarde(rdt); }
 
-  vivreRegarde(dt) { if (!this.on || !isCozy()) { this.do = this.pr = this.vi = 0; this.t = 1; this.i = null; return; } if ((this.z -= dt) > 0) return; this.z = .4; const f = CF7.fol, e = f && (f.o && f.o.p ? f.o : null), pres = 1 - Sphere.adoucir(13.4, 19, camS.d), sous = DV.on || UT.on || RS.on;
-  let dort = 0, vite = 0; if (e) { const n = Horloge.faitNuit(e.p); dort = e.st === 'sleep' || n && (e.st === 'rest' || e.rg && e.rg.f > .7) ? 1 : 0; vite = e.run > 0 || e.al > 0 || e.st === 'flee' || e.st === 'chase' ? 1 : 0; if (e.rg && e.rg.sp0 > .42) vite = Math.max(vite, .7); } else if (NVT.p && NVT.p.e && camS.d < 17) dort = .8;
-  const g = (a, b, v) => a + clamp(b - a, -v, v); this.do = g(this.do, dort, .05); this.pr = g(this.pr, sous ? .5 : pres, .06); this.vi = g(this.vi, vite, vite > this.vi ? .16 : .05); this.t = SAI.p[ECO.si] * (1 - .13 * this.do) * (1 + .09 * this.vi) * (1 - .035 * this.pr);
+  vivreRegarde(dt) { if (!this.on || !enContemplation()) { this.do = this.pr = this.vi = 0; this.t = 1; this.i = null; return; } if ((this.z -= dt) > 0) return; this.z = .4; const f = confortDeVue.fol, e = f && (f.o && f.o.p ? f.o : null), pres = 1 - Sphere.adoucir(13.4, 19, positionDeVue.d), sous = plongee.on || sousLaTerre.on || vieNocturne.on;
+  let dort = 0, vite = 0; if (e) { const n = Horloge.faitNuit(e.p); dort = e.st === 'sleep' || n && (e.st === 'rest' || e.rg && e.rg.f > .7) ? 1 : 0; vite = e.run > 0 || e.al > 0 || e.st === 'flee' || e.st === 'chase' ? 1 : 0; if (e.rg && e.rg.sp0 > .42) vite = Math.max(vite, .7); } else if (nuitVivante.p && nuitVivante.p.e && positionDeVue.d < 17) dort = .8;
+  const g = (a, b, v) => a + clamp(b - a, -v, v); this.do = g(this.do, dort, .05); this.pr = g(this.pr, sous ? .5 : pres, .06); this.vi = g(this.vi, vite, vite > this.vi ? .16 : .05); this.t = balladeDesSaisons.p[ecosysteme.si] * (1 - .13 * this.do) * (1 + .09 * this.vi) * (1 - .035 * this.pr);
   if (f) { if (this.k !== f.k) { this.k = f.k; this.fi = 0; } this.fi += .4; this.i = this.fi > 12 ? lmVoixDe(f.k) : null; } else { this.k = null; this.fi = 0; this.i = null; } }
 
   /* l'orchestre, vu d'ici : [main gauche, accompagnement, chant] */
@@ -33,11 +33,11 @@ class MusiqueDuRegard extends Systeme {
 
   percussion() { return !this.on || this.do < .4 && this.pr < .75 || this.vi > .5; }
 }
-const LMU = new MusiqueDuRegard();
+const musiqueDuRegard = new MusiqueDuRegard();
 /* qui porte l'air : seulement des voix qui savent chanter */
 const LMV = { cor: 1, cello: 1, bois: 1, ney: 1, choeur: 1, flute: 1, vibra: 1, celesta: 1 }, lmVoixDe = k => { const P = (MUB.find(([r]) => r.test(k)) || [])[1]; return P && LMV[P[0]] ? P[0] : P && P[0] === 'marimba' ? 'kalimba' : vxDe(k) === 'birds' ? 'flute' : null; };
  
  
  
  
-LMU.brancher();
+musiqueDuRegard.brancher();

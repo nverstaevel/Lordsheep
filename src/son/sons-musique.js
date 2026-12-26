@@ -1,38 +1,38 @@
 /* ---------- Sons et musique (synthèse WebAudio, aucun fichier) ---------- */
-const SND = ['tout', 'bruitages', 'muet']; let sndMode = 0, AU = null;
+const SND = ['tout', 'bruitages', 'muet']; let sndMode = 0, sortieAudio = null;
 if (window.__lsAU) { try { clearInterval(window.__lsAU.iv); window.__lsAU.ctx.close(); } catch (e) {} window.__lsAU = null; }
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function audioInit() {
-  if (AU) { if (AU.ctx.state !== 'running') AU.ctx.resume(); return; }
+  if (sortieAudio) { if (sortieAudio.ctx.state !== 'running') sortieAudio.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const ctx = window.__capCtx || new AC(), comp = ctx.createDynamicsCompressor(), master = ctx.createGain(), music = ctx.createGain(), sfx = ctx.createGain(), amb = ctx.createGain(), mlp = ctx.createBiquadFilter();
   mlp.type = 'lowpass'; mlp.frequency.value = 18000; mlp.Q.value = .8;
   master.gain.value = .85; master.connect(comp); ctx._fin = ctx.createGain(); comp.connect(ctx._fin); ctx._fin.connect(ctx.destination); music.connect(mlp); mlp.connect(master); sfx.connect(master); amb.connect(master); amb.gain.value = 0;
   const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  AU = window.__lsAU = { ctx, master, music, sfx, amb, mlp, noise, next: 0, step: 0, theme: 'calm', bar: 0, last: {}, baa: 8, st: null, stT: 0, bird: 3, crk: 0, hb: 0, tick: 0 };
-  initBeds(); applySnd(); if (!window.__capCtx) AU.iv = setInterval(audioTick, 40);
+  sortieAudio = window.__lsAU = { ctx, master, music, sfx, amb, mlp, noise, next: 0, step: 0, theme: 'calm', bar: 0, last: {}, baa: 8, st: null, stT: 0, bird: 3, crk: 0, hb: 0, tick: 0 };
+  initBeds(); applySnd(); if (!window.__capCtx) sortieAudio.iv = setInterval(audioTick, 40);
 }
 function applySnd() {
   $('sndBtn').textContent = 'Son : ' + SND[sndMode];
-  if (!AU) return; const t = AU.ctx.currentTime;
-  AU.music.gain.setTargetAtTime(sndMode === 0 ? (slowmo ? .13 : .22) : 0, t, .1); AU.sfx.gain.setTargetAtTime(sndMode < 2 ? .5 * (isCozy() ? CF7.vn : 1) : 0, t, .05);
-  AU.amb.gain.setTargetAtTime(sndMode < 2 && started ? (isCozy() ? CF7.vn : 1) : 0, t, .3); AU.mlp.frequency.setTargetAtTime(slowmo ? 650 : 18000, t, .25);
+  if (!sortieAudio) return; const t = sortieAudio.ctx.currentTime;
+  sortieAudio.music.gain.setTargetAtTime(sndMode === 0 ? (slowmo ? .13 : .22) : 0, t, .1); sortieAudio.sfx.gain.setTargetAtTime(sndMode < 2 ? .5 * (enContemplation() ? confortDeVue.vn : 1) : 0, t, .05);
+  sortieAudio.amb.gain.setTargetAtTime(sndMode < 2 && commence ? (enContemplation() ? confortDeVue.vn : 1) : 0, t, .3); sortieAudio.mlp.frequency.setTargetAtTime(slowmo ? 650 : 18000, t, .25);
   czApplySnd();
 }
 $('sndBtn').addEventListener('click', () => { audioInit(); sndMode = (sndMode + 1) % 3; applySnd(); });
-document.addEventListener('pointerdown', () => { if (started) audioInit(); });
+document.addEventListener('pointerdown', () => { if (commence) audioInit(); });
 function env(g, t, a, d, v) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
 function tone(type, f0, f1, t, dur, v, dest, o = {}) {
-  const c = AU.ctx, os = c.createOscillator(), g = c.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t);
+  const c = sortieAudio.ctx, os = c.createOscillator(), g = c.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t);
   if (f1 && f1 !== f0) os.frequency.exponentialRampToValueAtTime(f1, t + (o.glide || dur));
   if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib; lg.gain.value = o.vd || f0 * .02; l.connect(lg); lg.connect(os.frequency); l.start(t); l.stop(t + dur + .1); }
   let n = os; if (o.lp) { const f = c.createBiquadFilter(); f.type = o.bp ? 'bandpass' : 'lowpass'; f.frequency.value = o.lp; f.Q.value = o.q || 1; os.connect(f); n = f; }
-  n.connect(g); g.connect(dest || AU.sfx); env(g, t, o.a || .005, dur, v); os.start(t); os.stop(t + dur + .05);
+  n.connect(g); g.connect(dest || sortieAudio.sfx); env(g, t, o.a || .005, dur, v); os.start(t); os.stop(t + dur + .05);
 }
 function hiss(t, dur, v, type, freq, dest, o = {}) {
-  const c = AU.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = AU.noise;
+  const c = sortieAudio.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = sortieAudio.noise;
   f.type = type; f.frequency.setValueAtTime(freq, t); if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + dur); f.Q.value = o.q || 1;
-  src.connect(f); f.connect(g); g.connect(dest || AU.sfx); env(g, t, o.a || .003, dur, v); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
+  src.connect(f); f.connect(g); g.connect(dest || sortieAudio.sfx); env(g, t, o.a || .003, dur, v); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
 }
 function bleat(t, v, pitch = 1) {
   const f = rnd(380, 470) * pitch; tone('sawtooth', f, f * .85, t, .5, v * .5, null, { vib: 9, vd: f * .06, lp: 1300, bp: 1, q: 2.5, a: .03 });
@@ -88,9 +88,9 @@ function sfxKey(txt) {
   return 'POP';
 }
 function sfx(txt, visible) {
-  if (!AU || sndMode === 2 || AU.ctx.state !== 'running') return;
+  if (!sortieAudio || sndMode === 2 || sortieAudio.ctx.state !== 'running') return;
   const k = sfxKey(txt); if (!visible && !IMPORTANT[k]) return;
-  const t = AU.ctx.currentTime; if (AU.last[k] && t - AU.last[k] < .12) return; AU.last[k] = t;
+  const t = sortieAudio.ctx.currentTime; if (sortieAudio.last[k] && t - sortieAudio.last[k] < .12) return; sortieAudio.last[k] = t;
   SFX[k](t + .01, visible ? 1 : .4);
 }
 /* Musique adaptative : le thème suit ce que regarde le joueur (jour, nuit, danger, famine, prière, saison) */
@@ -109,10 +109,10 @@ const THEMES = {
     [76, _, 74, 72, 74, _, _, _], [72, _, 71, 69, 72, _, _, _], [67, _, 69, 72, 71, _, 67, _], [68, _, 71, _, 76, _, _, _]] }
 };
 function playStep(t, st) {
-  const M = AU.music, i = st % 8, th = THEMES[AU.theme] || THEMES.calm, bar = AU.bar % th.prog.length, ch = CH[th.prog[bar]], mel = th.mel[bar], e8 = th.e8, ss = AU.st || {};
+  const M = sortieAudio.music, i = st % 8, th = THEMES[sortieAudio.theme] || THEMES.calm, bar = sortieAudio.bar % th.prog.length, ch = CH[th.prog[bar]], mel = th.mel[bar], e8 = th.e8, ss = sortieAudio.st || {};
   const n = mel[i]; let len = 1; if (n != null) while (i + len < 8 && mel[i + len] == null) len++;
-  if (AU.theme === 'calm') {
-    const si = ECO.si, full = ss.busy == null ? 1 : .45 + ss.busy * .55;
+  if (sortieAudio.theme === 'calm') {
+    const si = ecosysteme.si, full = ss.busy == null ? 1 : .45 + ss.busy * .55;
     if (i === 0 || i === 4) tone('triangle', mtof(i === 0 ? ch[0] : ch[1]), 0, t, e8 * 1.6, .55, M, { lp: 600, a: .01 });
     if ((i === 2 || i === 6) && full > .6) ch[2].forEach(m => tone(si === 2 ? 'sawtooth' : 'sawtooth', mtof(m), 0, t, e8 * .55, .08 * full, M, { lp: si === 3 ? 1400 : 2200 }));
     if ((i === 3 || i === 7) && si !== 3) tone('sine', 1250, 900, t, .05, .18 * full, M);
@@ -124,14 +124,14 @@ function playStep(t, st) {
       else if (si === 2) { tone('sawtooth', mtof(n), 0, t, e8 * len * .9, .1, M, { lp: 1500, a: .03, vib: 6.5, vd: 5 }); tone('sawtooth', mtof(n) * 1.005, 0, t, e8 * len * .9, .06, M, { lp: 1500, a: .03 }); }
       else { tone('sine', mtof(n + 12), 0, t, .9, .14, M, { a: .003 }); tone('sine', mtof(n + 12) * 2.76, 0, t, .35, .03, M, { a: .002 }); }
     }
-  } else if (AU.theme === 'danger') {
+  } else if (sortieAudio.theme === 'danger') {
     const k = ss.dangerK || .5;
     if (i % 2 === 0) tone('triangle', mtof(THEMES.danger.bass[bar][i / 2]), 0, t, e8 * .8, .5, M, { lp: 700 });
     if (i === 0 || (k > .7 && i === 4)) { tone('sine', 90, 50, t, .4, .45, M); hiss(t, .3, .1, 'lowpass', 400, M); }
     if (i % 2 === 1 || k > .7) hiss(t, .03, .08, 'highpass', 6000, M);
     if (i === 4) ch[2].forEach(m => tone('sawtooth', mtof(m), 0, t, e8 * .4, .07, M, { lp: 1600 }));
     if (n != null) tone('triangle', mtof(n), 0, t, e8 * .45, .22, M, { a: .003 });
-  } else if (AU.theme === 'night') {
+  } else if (sortieAudio.theme === 'night') {
     if (i === 0) tone('sine', mtof(ch[0]), 0, t, e8 * 6, .32, M, { a: .2 });
     if (i === 4) tone('sine', mtof(ch[1]), 0, t, e8 * 3.5, .2, M, { a: .2 });
     if (i % 2 === 1) tone('sine', mtof(ch[2][(i >> 1) % 3] + 12), 0, t, .5, .035, M, { a: .005 });
@@ -144,63 +144,63 @@ function playStep(t, st) {
   if (ss.late && (i === 0 || i === 4)) tone('square', i === 0 ? 1900 : 1500, 0, t, .025, .1, M, { lp: 5000 });
 }
 function themeSting(from, to, t) {
-  const M = AU.music;
+  const M = sortieAudio.music;
   if (to === 'danger') { hiss(t, 1.2, .25, 'bandpass', 600, M, { f1: 4000, q: 1.5, a: .6 }); tone('sawtooth', 110, 0, t, 1.2, .2, M, { lp: 800, a: .5 }); }
   else if (from === 'danger') [60, 64, 67, 72].forEach((m, k) => tone('triangle', mtof(m), 0, t + k * .06, 1.2, .12, M, { a: .05 }));
   else if (to === 'night') tone('sine', mtof(84), mtof(72), t, 1.5, .1, M, { a: .2 });
   else if (from === 'night' && to === 'calm') { tone('square', mtof(72), 0, t, .15, .1, M, { lp: 2400 }); tone('square', mtof(79), 0, t + .14, .3, .1, M, { lp: 2400 }); }
 }
 /* Ambiance : vent, mer, pluie en boucle ; oiseaux, grillons, cœur battant en événements */
-function bed(type, freq, q) { const c = AU.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = AU.noise; src.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0; src.connect(f); f.connect(g); g.connect(AU.amb); src.start(); return { g, f }; }
-function initBeds() { AU.beds = { wind: bed('lowpass', 420, .7), sea: bed('lowpass', 700, .5), rain: bed('bandpass', 2600, .6), rain2: bed('highpass', 6000, .4), ruis: bed('bandpass', 1250, .8), casc: bed('lowpass', 1500, .4) }; }
+function bed(type, freq, q) { const c = sortieAudio.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = sortieAudio.noise; src.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0; src.connect(f); f.connect(g); g.connect(sortieAudio.amb); src.start(); return { g, f }; }
+function initBeds() { sortieAudio.beds = { wind: bed('lowpass', 420, .7), sea: bed('lowpass', 700, .5), rain: bed('bandpass', 2600, .6), rain2: bed('highpass', 6000, .4), ruis: bed('bandpass', 1250, .8), casc: bed('lowpass', 1500, .4) }; }
 function audioState() {
-  camN.copy(cam.position).normalize();
+  camN.copy(camera.position).normalize();
   const vc = pickDir(innerWidth / 2, innerHeight / 2) || camN, night = Horloge.faitNuit(vc);
-  let dk = 0; for (const w of wolves) { if (w.gone) continue; const d = w.p.dot(vc); if (d < Math.cos(.55)) continue; const hunt = w.job === 2 || w.job === 4 || w.job === 5 ? 1 : w.job === 3 || w.job === 10 ? .5 : 0; dk = Math.max(dk, hunt * clamp((d - Math.cos(.55)) / (1 - Math.cos(.55)) * 1.6, .35, 1)); }
-  if (cols.some(c => c.alertT > 0)) dk = Math.max(dk, .5);
-  let n = 0, hu = 0, busy = 0; for (const s of sheep) if (s.alive && s.p.dot(vc) > Math.cos(.5)) { n++; hu += s.hunger; if (s.act >= 7) busy++; }
-  const hungry = n ? hu / n : 0, late = cols.some(c => c.prayer && c.prayer.left < 20);
-  let rain = 0; for (const st of storms) if (st.raining) rain = Math.max(rain, clamp((st.p.dot(camN) - .88) / .12, 0, 1));
-  const zoom = clamp((camS.d - 14) / 28, 0, 1), sea = Planete.altitude(vc) < 0 ? 1 : 0;
+  let dk = 0; for (const w of loups) { if (w.gone) continue; const d = w.p.dot(vc); if (d < Math.cos(.55)) continue; const hunt = w.job === 2 || w.job === 4 || w.job === 5 ? 1 : w.job === 3 || w.job === 10 ? .5 : 0; dk = Math.max(dk, hunt * clamp((d - Math.cos(.55)) / (1 - Math.cos(.55)) * 1.6, .35, 1)); }
+  if (colonies.some(c => c.alertT > 0)) dk = Math.max(dk, .5);
+  let n = 0, hu = 0, busy = 0; for (const s of moutons) if (s.alive && s.p.dot(vc) > Math.cos(.5)) { n++; hu += s.hunger; if (s.act >= 7) busy++; }
+  const hungry = n ? hu / n : 0, late = colonies.some(c => c.prayer && c.prayer.left < 20);
+  let rain = 0; for (const st of averses) if (st.raining) rain = Math.max(rain, clamp((st.p.dot(camN) - .88) / .12, 0, 1));
+  const zoom = clamp((positionDeVue.d - 14) / 28, 0, 1), sea = Planete.altitude(vc) < 0 ? 1 : 0;
   const theme = dk > .3 ? 'danger' : night ? 'night' : hungry > 1.1 && n > 2 ? 'sad' : 'calm';
   return { theme, dangerK: dk, night, late, busy: n ? clamp(busy / n * 2.5, 0, 1) : 0, rain, zoom, sea, n, vc };
 }
 function audioTick() {
-  if (!AU || AU.ctx.state !== 'running') return;
-  const now = AU.ctx.currentTime; if (AU.next < now - .3) AU.next = now + .05;
-  if (started && (AU.stT -= .04) <= 0) { AU.stT = .25; AU.st = audioState(); updAmb(now); }
-  while (AU.next < now + .15) {
-    if (AU.step % 8 === 0) {
-      const want = cine ? cine.theme : AU.st ? AU.st.theme : 'calm';
-      if (want !== AU.theme) { if (sndMode === 0 && started && mode !== 'cozy') themeSting(AU.theme, want, AU.next); AU.theme = want; AU.bar = 0; } else if (AU.step) AU.bar++;
+  if (!sortieAudio || sortieAudio.ctx.state !== 'running') return;
+  const now = sortieAudio.ctx.currentTime; if (sortieAudio.next < now - .3) sortieAudio.next = now + .05;
+  if (commence && (sortieAudio.stT -= .04) <= 0) { sortieAudio.stT = .25; sortieAudio.st = audioState(); updAmb(now); }
+  while (sortieAudio.next < now + .15) {
+    if (sortieAudio.step % 8 === 0) {
+      const want = cine ? cine.theme : sortieAudio.st ? sortieAudio.st.theme : 'calm';
+      if (want !== sortieAudio.theme) { if (sndMode === 0 && commence && mode !== 'cozy') themeSting(sortieAudio.theme, want, sortieAudio.next); sortieAudio.theme = want; sortieAudio.bar = 0; } else if (sortieAudio.step) sortieAudio.bar++;
     }
-    if (sndMode === 0 && started && !paused && mode !== 'cozy') playStep(AU.next, AU.step);
-    AU.next += (THEMES[AU.theme] || THEMES.calm).e8 * (slowmo ? 1.6 : 1); AU.step++;
+    if (sndMode === 0 && commence && !enPause && mode !== 'cozy') playStep(sortieAudio.next, sortieAudio.step);
+    sortieAudio.next += (THEMES[sortieAudio.theme] || THEMES.calm).e8 * (slowmo ? 1.6 : 1); sortieAudio.step++;
   }
-  if (mode === 'cozy' && (started || LOAD.on)) czAudio(now);
-  if (!started || paused || sndMode === 2) return;
-  const S = AU.st || {};
-  if ((AU.baa -= .04) <= 0) { AU.baa = rnd(6, 12) * (S.night ? 2 : 1); if (S.n) bleat(now + .02, .25, rnd(.85, 1.25)); }
-  if (S.vc && !isCozy() && !S.night && ECO.si !== 3 && !S.rain && (AU.bird -= .04) <= 0) { AU.bird = rnd(1.5, 5) / Math.max(.4, ECO.grow); const f = rnd(2600, 4200); for (let k = 0; k < (Math.random() < .5 ? 2 : 3); k++) tone('sine', f, f * rnd(1.15, 1.4), now + k * .11, .08, .05 * (1 - S.zoom * .7), AU.amb, { glide: .07 }); }
-  if (S.night && !isCozy() && ECO.si !== 3 && (AU.crk -= .04) <= 0) { AU.crk = rnd(.5, 1.4); const f = rnd(4300, 4700); for (let k = 0; k < 3; k++) tone('square', f, 0, now + k * .045, .02, .02 * (1 - S.zoom * .6), AU.amb, { lp: 6000 }); }
-  if (S.dangerK > .55 && (AU.hb -= .04) <= 0) { AU.hb = .75 - S.dangerK * .25; tone('sine', 62, 40, now, .14, .4, AU.amb); tone('sine', 58, 38, now + .2, .12, .28, AU.amb); }
+  if (mode === 'cozy' && (commence || chargement.on)) czAudio(now);
+  if (!commence || enPause || sndMode === 2) return;
+  const S = sortieAudio.st || {};
+  if ((sortieAudio.baa -= .04) <= 0) { sortieAudio.baa = rnd(6, 12) * (S.night ? 2 : 1); if (S.n) bleat(now + .02, .25, rnd(.85, 1.25)); }
+  if (S.vc && !enContemplation() && !S.night && ecosysteme.si !== 3 && !S.rain && (sortieAudio.bird -= .04) <= 0) { sortieAudio.bird = rnd(1.5, 5) / Math.max(.4, ecosysteme.grow); const f = rnd(2600, 4200); for (let k = 0; k < (Math.random() < .5 ? 2 : 3); k++) tone('sine', f, f * rnd(1.15, 1.4), now + k * .11, .08, .05 * (1 - S.zoom * .7), sortieAudio.amb, { glide: .07 }); }
+  if (S.night && !enContemplation() && ecosysteme.si !== 3 && (sortieAudio.crk -= .04) <= 0) { sortieAudio.crk = rnd(.5, 1.4); const f = rnd(4300, 4700); for (let k = 0; k < 3; k++) tone('square', f, 0, now + k * .045, .02, .02 * (1 - S.zoom * .6), sortieAudio.amb, { lp: 6000 }); }
+  if (S.dangerK > .55 && (sortieAudio.hb -= .04) <= 0) { sortieAudio.hb = .75 - S.dangerK * .25; tone('sine', 62, 40, now, .14, .4, sortieAudio.amb); tone('sine', 58, 38, now + .2, .12, .28, sortieAudio.amb); }
 }
 function updAmb(now) {
-  const S = AU.st, B = AU.beds; if (!B) return; const k = .6, w = ECO.si === 3 ? .07 : .025;
-  if (isCozy()) { B.wind.g.gain.setTargetAtTime(.012 + WX.s * .03 + WX.vis * (WX.ev && (WX.ev.k === 'blizzard' || WX.ev.k === 'sable') ? .12 : WX.ev && (WX.ev.k === 'neige' || WX.ev.k === 'bruine') ? 0 : .03), now, k); B.wind.f.frequency.setTargetAtTime(280 + WX.s * 220 + (WX.ev && WX.ev.k === 'blizzard' ? 600 : WX.ev && WX.ev.k === 'sable' ? 250 : 0) * WX.vis + 120 * Math.sin(now * .7) * WX.gust, now, k); }
-  else { B.wind.g.gain.setTargetAtTime((w + .05 * S.zoom) * (slowmo ? .5 : 1), now, k); B.wind.f.frequency.setTargetAtTime(300 + 500 * S.zoom + (ECO.si === 3 ? 300 : 0), now, k); }
-  B.sea.g.gain.setTargetAtTime((isCozy() ? 0 : S.sea) * (.045 + .02 * Math.sin(now * .5)) * (1 - S.zoom * .5), now, k);
-  const sn = ECO.si === 3 && ECO.f > .08;
+  const S = sortieAudio.st, B = sortieAudio.beds; if (!B) return; const k = .6, w = ecosysteme.si === 3 ? .07 : .025;
+  if (enContemplation()) { B.wind.g.gain.setTargetAtTime(.012 + orages.s * .03 + orages.vis * (orages.ev && (orages.ev.k === 'blizzard' || orages.ev.k === 'sable') ? .12 : orages.ev && (orages.ev.k === 'neige' || orages.ev.k === 'bruine') ? 0 : .03), now, k); B.wind.f.frequency.setTargetAtTime(280 + orages.s * 220 + (orages.ev && orages.ev.k === 'blizzard' ? 600 : orages.ev && orages.ev.k === 'sable' ? 250 : 0) * orages.vis + 120 * Math.sin(now * .7) * orages.gust, now, k); }
+  else { B.wind.g.gain.setTargetAtTime((w + .05 * S.zoom) * (slowmo ? .5 : 1), now, k); B.wind.f.frequency.setTargetAtTime(300 + 500 * S.zoom + (ecosysteme.si === 3 ? 300 : 0), now, k); }
+  B.sea.g.gain.setTargetAtTime((enContemplation() ? 0 : S.sea) * (.045 + .02 * Math.sin(now * .5)) * (1 - S.zoom * .5), now, k);
+  const sn = ecosysteme.si === 3 && ecosysteme.f > .08;
   B.rain.g.gain.setTargetAtTime(S.rain * (sn ? .02 : .09), now, k); B.rain2.g.gain.setTargetAtTime(S.rain * (sn ? .01 : .05), now, k);
 }
 /* Retour sonore des commandes */
 function uiSnd(kind, x) {
-  if (!AU || sndMode === 2 || AU.ctx.state !== 'running') return; const t = AU.ctx.currentTime + .01, F = AU.sfx;
+  if (!sortieAudio || sndMode === 2 || sortieAudio.ctx.state !== 'running') return; const t = sortieAudio.ctx.currentTime + .01, F = sortieAudio.sfx;
   if (kind === 'div') [76, 83, 88].forEach((m, k) => tone('sine', mtof(m + (x || 0)), 0, t + k * .045, .4, .12, F, { a: .004 }));
   else if (kind === 'nat') { tone('triangle', mtof(55 + (x || 0)), mtof(62 + (x || 0)), t, .18, .3, F, { lp: 1200, glide: .06 }); hiss(t, .12, .08, 'bandpass', 1200, F, { q: 3 }); }
   else if (kind === 'look') tone('sine', 1500, 1300, t, .05, .12, F);
   else if (kind === 'cat') hiss(t, .18, .12, 'bandpass', 900, F, { f1: 2600, q: 2 });
-  else if (kind === 'lock') { if (t - (AU.last.lock || 0) < .12) return; AU.last.lock = t; tone('sine', x ? 1760 : 1320, 0, t, .05, .1, F); }
+  else if (kind === 'lock') { if (t - (sortieAudio.last.lock || 0) < .12) return; sortieAudio.last.lock = t; tone('sine', x ? 1760 : 1320, 0, t, .05, .1, F); }
   else if (kind === 'ko') { tone('square', 220, 150, t, .18, .16, F, { lp: 900 }); tone('square', 160, 110, t + .14, .22, .14, F, { lp: 700 }); }
   else if (kind === 'poor') { tone('sine', 300, 120, t, .35, .25, F, { a: .01 }); hiss(t, .2, .06, 'lowpass', 500, F); }
   else if (kind === 'wolf') { tone('sawtooth', 110, 85, t, .4, .12, F, { lp: 500, vib: 14, vd: 8, a: .04 }); }

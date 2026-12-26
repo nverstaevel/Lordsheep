@@ -3,7 +3,7 @@
    les crabes sortent, les bécasseaux courent devant la vague, le courlis sonde la vase. Quand elle revient, chacun remonte d'un cran. */
 class Crabe extends Animal {}
 class Courlis extends Animal {}
-const LTN = MOBILE ? { be: 9, cr: 9, al: 16, et: 7, co: 14, ou: 6 } : { be: 14, cr: 14, al: 28, et: 11, co: 26, ou: 10 };
+const LTN = SUR_TELEPHONE ? { be: 9, cr: 9, al: 16, et: 7, co: 14, ou: 6 } : { be: 14, cr: 14, al: 28, et: 11, co: 26, ou: 10 };
 class Littoral extends Systeme {
   on = 0;
   st = {};
@@ -19,9 +19,9 @@ class Littoral extends Systeme {
 
   recommencer() { this.ch = 0; this.recommencerLt(); }
 
-  vivre(dt) { if (MT.play) return; this.niveau(); if (!this.pret) { this.pret = 1; } if (!this.E.length && !this.ch && NT.on) { this.ch = 1; this.lieux(); } if (!this.on) return;
-  if ((this.ct = (this.ct || 0) - dt) <= 0) { this.ct = .8; const S = this.E.slice().sort((a, b) => b.c.dot(CZ.vc) - a.c.dot(CZ.vc))[0]; this.S = S && S.c.dot(CZ.vc) > .55 ? S : null; if (this.S && !this.S.ok) this.peupler(this.S); }
-  const S = this.S; if (!S) return; const nuit = S.c.dot(sunDir) < -.12, n = this.n, T = this.T, bas = T < .4, pr = S.c.dot(CZ.vc) > .97 && camS.d < 18; S.t = (S.t || 0) + dt; const t = S.t;
+  vivre(dt) { if (relief.play) return; this.niveau(); if (!this.pret) { this.pret = 1; } if (!this.E.length && !this.ch && natureDesPays.on) { this.ch = 1; this.lieux(); } if (!this.on) return;
+  if ((this.ct = (this.ct || 0) - dt) <= 0) { this.ct = .8; const S = this.E.slice().sort((a, b) => b.c.dot(contemplation.vc) - a.c.dot(contemplation.vc))[0]; this.S = S && S.c.dot(contemplation.vc) > .55 ? S : null; if (this.S && !this.S.ok) this.peupler(this.S); }
+  const S = this.S; if (!S) return; const nuit = S.c.dot(directionDuSoleil) < -.12, n = this.n, T = this.T, bas = T < .4, pr = S.c.dot(contemplation.vc) > .97 && positionDeVue.d < 18; S.t = (S.t || 0) + dt; const t = S.t;
   if (pr) { if (T < .04 && this.h !== -1) { this.h = -1; this.noter(this.viv > .93 ? 'ltvives' : 'ltbasse', S.c); } else if (T > .96) this.h = 1; }
   /* les anémones s'ouvrent dans l'eau, se ferment à l'air */
   for (const a of S.A) a.k += ((a.dans || R + n > ltSol(a.p) + .02 ? 1 : 0) - a.k) * Math.min(1, dt * .8);
@@ -39,9 +39,9 @@ class Littoral extends Systeme {
   if (pr && cour > B.length * .6 && !S.fly && !this.vu.be) { this.vu.be = 1; this.noter('ltbecasseau', B[0].p); } if (pr && !S.fly && cour > 4 && Math.random() < dt * .25) Sons.bruit('plip', B[0].p);
   /* le courlis : trois pas, on écoute, on plonge le bec entier */
   for (const u of S.U) { u.t -= dt; u.moving = 0; const e = ltBord(S, n, u.l); if (u.st === 'sonde') { u.hd = Math.min(1, u.hd + dt * 2.4); if (u.t <= 0) { u.st = 'leve'; u.t = 1.4; if (pr) this.noter('ltcourlis', u.p); } continue; } u.hd = Math.max(0, u.hd - dt * 2.4); if (u.st === 'leve') { if (u.t <= 0) { u.st = 'marche'; u.t = rnd(2, 4); u.tg = null; } continue; } if (nuit) continue; if (!u.tg) { u.l = clamp(u.l + rnd(-.25, .25), u.i ? .75 : -1.4, u.i ? 1.4 : -.75); u.tg = ltQ(S, ltBord(S, Math.max(n, -.05), u.l) - rnd(.03, .16), u.l); } const d = Sphere.distance(u.p, u.tg); if (d < .0015 || u.t <= -6) { u.st = bas || Math.random() < .4 ? 'sonde' : 'leve'; u.t = 2.2; } else { Animal.tournerVers(u, u.tg, dt * 4); u.p.addScaledVector(_ltA.copy(u.tg).sub(u.p).normalize(), Math.min(d, dt * .0062)).normalize(); u.moving = 1; u.w += dt * 6; } }
-  if (pr && !this.vu.et && bas && S.X.some(x => x.p.dot(CF) > .9998)) { this.vu.et = 1; this.noter('ltetoile', S.X[0].p); } }
+  if (pr && !this.vu.et && bas && S.X.some(x => x.p.dot(faceAuCiel) > .9998)) { this.vu.et = 1; this.noter('ltetoile', S.X[0].p); } }
 
-  dessiner(rdt, now) { for (const m of ltAll) m.count = 0; this.niveau(); const S = this.S; if (!this.on || !S || !S.ok || MT.play || camS.d > 22) { for (const m of ltAll) m.instanceMatrix.needsUpdate = true; return; } const see = p => p.dot(CZ.vc) > .6 && !Regard.estCache(p), n = this.n, det = camS.d < 18.5, gel = Planete.estGelee(S.c), eau = R + n;
+  dessiner(rdt, now) { for (const m of ltAll) m.count = 0; this.niveau(); const S = this.S; if (!this.on || !S || !S.ok || relief.play || positionDeVue.d > 22) { for (const m of ltAll) m.instanceMatrix.needsUpdate = true; return; } const see = p => p.dot(contemplation.vc) > .6 && !Regard.estCache(p), n = this.n, det = positionDeVue.d < 18.5, gel = Planete.estGelee(S.c), eau = R + n;
   const po = (o, y, s, a = 0, b = 0, sy) => { Dessin.repereEn(o.p, o.h, y, s, a, b, 0, sy); return _zM; };
   for (const m of S.M) if (see(m.p)) { m.r = ltSol(m.p) + .01; Dessin.ajouter(ltMar, po(m, m.r, m.s)); _zM.multiply(_ltM.makeTranslation(0, .012, 0)); Dessin.ajouter(ltEau, _zM); if (det && eau < m.r + .02) for (const f of m.P) { const a = f.a + now * f.v * .5 + .5 * Math.sin(now * f.v + f.ph); Dessin.attacher(_ltM, _zM, Math.cos(a) * .07, -.004, Math.sin(a) * .07, 0, -a, 0); Dessin.ajouter(ltPoi, _ltM); } }
   for (const g of S.G) if (see(g.p)) { const r = ltSol(g.p), k = clamp((eau - r - .008) / (.075 * g.s), 0, 1), w = Math.sin(now * .8 + g.ph); g.k += (k - g.k) * Math.min(1, rdt * 2); Dessin.ajouter(ltAlg, po(g, r, g.s, .25 * w * g.k, .2 * Math.cos(now * .7 + g.ph) * g.k, Math.min(.26 + .85 * g.k, 1.1))); }
@@ -55,17 +55,17 @@ class Littoral extends Systeme {
 
   toucher(p) { const S = this.S; if (!S || !S.ok) return; for (const c of S.C) if (Sphere.distance(c.p, p) < .03) c.peur = rnd(3, 7); if (!S.fly && S.B.some(b => Sphere.distance(b.p, p) < .025)) ltEnvole(S); }
 
-  raconter(L) { const S = this.S; if (!S || !S.ok || camS.d > 18 || S.c.dot(CZ.vc) < .95) return; const at = (k, o, t) => L.push({ k, p: o.p, o, t }); for (const m of S.M) at('maree', m, 'Une mare : tout un monde que la mer a oublié'); for (const c of S.C) if (c.k > .6) at('crabe', c, c.sa > 0 ? 'Le crabe salue, ou menace. Lui seul le sait' : c.peur > 0 ? 'Au trou, vite' : 'Le crabe va droit au but, de côté'); for (const x of S.X.slice(0, 6)) at('etoilemer', x, 'Une étoile de mer. Elle marche, mais il faut du temps pour le voir'); for (const b of S.B) at('becasseau', b, S.fly ? 'La bande s’envole d’un seul coup d’aile' : this.T > .8 ? 'Le bécasseau attend la mer basse sur une patte' : 'Les bécasseaux courent devant la vague, et reviennent derrière elle'); for (const u of S.U) at('courlis', u, u.st === 'sonde' ? 'Le courlis plonge son bec entier dans le sable' : 'Le courlis écoute sous ses pieds'); at('mer', { p: ltQ(S, ltBord(S, this.n, 0) + .15, 0, _ltB).clone() }, this.mot()); }
+  raconter(L) { const S = this.S; if (!S || !S.ok || positionDeVue.d > 18 || S.c.dot(contemplation.vc) < .95) return; const at = (k, o, t) => L.push({ k, p: o.p, o, t }); for (const m of S.M) at('maree', m, 'Une mare : tout un monde que la mer a oublié'); for (const c of S.C) if (c.k > .6) at('crabe', c, c.sa > 0 ? 'Le crabe salue, ou menace. Lui seul le sait' : c.peur > 0 ? 'Au trou, vite' : 'Le crabe va droit au but, de côté'); for (const x of S.X.slice(0, 6)) at('etoilemer', x, 'Une étoile de mer. Elle marche, mais il faut du temps pour le voir'); for (const b of S.B) at('becasseau', b, S.fly ? 'La bande s’envole d’un seul coup d’aile' : this.T > .8 ? 'Le bécasseau attend la mer basse sur une patte' : 'Les bécasseaux courent devant la vague, et reviennent derrière elle'); for (const u of S.U) at('courlis', u, u.st === 'sonde' ? 'Le courlis plonge son bec entier dans le sable' : 'Le courlis écoute sous ses pieds'); at('mer', { p: ltQ(S, ltBord(S, this.n, 0) + .15, 0, _ltB).clone() }, this.mot()); }
 
   signaler(L) { const S = this.S; if (S && S.ok && this.T < .5) { L.push({ k: 'becasseau', p: S.B[0].p, d: 13.6, w: 4 }); L.push({ k: 'maree', p: S.M[0].p, d: 13.2, w: 3 }); } }
 
-  compterVies(a) { const S = this.S; if (!S || !S.ok || S.c.dot(CZ.vc) < .5) return; a('becasseau', S.B[3].p, this.T < .5 ? 9 : 4, S.B[3]); a('courlis', S.U[0].p, S.U[0].st === 'sonde' ? 8 : 4, S.U[0]); const c = S.C.find(c => c.k > .8); if (c) a('crabe', c.p, c.sa > 0 ? 7 : 4, c); if (this.T < .4) a('maree', S.M[0].p, 6, S.M[0]); }
+  compterVies(a) { const S = this.S; if (!S || !S.ok || S.c.dot(contemplation.vc) < .5) return; a('becasseau', S.B[3].p, this.T < .5 ? 9 : 4, S.B[3]); a('courlis', S.U[0].p, S.U[0].st === 'sonde' ? 8 : 4, S.U[0]); const c = S.C.find(c => c.k > .8); if (c) a('crabe', c.p, c.sa > 0 ? 7 : 4, c); if (this.T < .4) a('maree', S.M[0].p, 6, S.M[0]); }
 
-  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); Carnet.remarquer(k, p); }
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; contemplation.evenement(k, p); Carnet.remarquer(k, p); }
 
   niveau() { this.T = mgMaree(); this.viv = ltViv(); const x = this.T * 2 - 1; this.n = (x < 0 ? x * .052 : x * .022) * this.viv; this.U.value = this.n / R; }
 
-  lieux() { this.E = []; const C = [], ex = [BW.on && BW.c, MG.on && MG.c, DP.on && DP.c, FE.on && FE.c].filter(Boolean);
+  lieux() { this.E = []; const C = [], ex = [bordDeMer.on && bordDeMer.c, mangrove.on && mangrove.c, grandsFonds.on && grandsFonds.c, feuEtRepousse.on && feuEtRepousse.c].filter(Boolean);
   for (let i = 0; i < 2600; i++) { const y = 1 - 2 * (i + .5) / 2600, r = Math.sqrt(1 - y * y), a = i * 2.39996323; if (Math.abs(y) > .8) continue; const q = new V3(Math.cos(a) * r, y, Math.sin(a) * r), h = Planete.altitude(q); if (h > .003 || h < -.003 || Planete.estPolaire(q) || Planete.estGelee(q) || Planete.estMouille(q, .03) || ex.some(c => c && Sphere.distance(c, q) < .24)) continue;
     const g = new V3(); for (let k = 0; k < 12; k++) { const x = Sphere.decaler(q, .06, k * .5236, _ltA); g.addScaledVector(_ltB.copy(x).sub(q), -clamp(Planete.altitude(x), -.03, .03)); } g.addScaledVector(q, -g.dot(q)); if (g.lengthSq() < 1e-12) continue; g.normalize(); const S = { c: q, e: g, f: new V3().crossVectors(q, g).normalize() }; if (Planete.altitude(ltQ(S, 1.1, 0, _ltA)) > -.012 || Planete.altitude(ltQ(S, -.6, 0, _ltA)) < .003 || Planete.altitude(ltQ(S, 2, 0, _ltA)) > -.012) continue;
     /* la largeur que la mer découvre */
@@ -88,11 +88,11 @@ class Littoral extends Systeme {
 
   mot() { const b = this.T < .35, m = bmMont(); return (b ? 'La mer est basse' : this.T > .65 ? 'La mer est haute' : m ? 'La mer monte' : 'La mer descend') + (this.viv > .9 ? '. Grande marée : la lune tire de toutes ses forces' : this.viv < .65 ? '. Petite marée : la lune est à moitié' : ''); }
 }
-const LTO = new Littoral();
+const littoral = new Littoral();
 const _ltA = new V3(), _ltB = new V3(), _ltC = new V3(), _ltM = new THREE.Matrix4(), _ltK = new THREE.Color();
  
 /* le niveau de la mer, en unités du monde : vives-eaux quand la lune est pleine ou nouvelle */
-const ltViv = () => .55 + .45 * Math.abs(Math.cos(CLK / 90 / 8 * TAU));
+const ltViv = () => .55 + .45 * Math.abs(Math.cos(heureDuMonde / 90 / 8 * TAU));
  
 waterMat.needsUpdate = true;
 /* ---------- ceux de l'estran ---------- */
@@ -122,9 +122,9 @@ function ltBord(S, n, l) { const x = clamp((l / LTW + 1) / 2, 0, 1) * (LTL - 1),
 const ltVague = (l, t) => .05 * Math.sin(t * .95 + l * 1.3) + .022 * Math.sin(t * 1.9 - l * 2.1);
  
  
-function ltEnvole(S, f = 3.4) { S.fly = f; Sons.bruit('flap', S.B[0].p); S.bl += S.dir * .3; S.bl = clamp(S.bl, -.5, .9); if (S.c.dot(CZ.vc) > .97) LTO.noter('ltenvol', S.B[0].p); }
+function ltEnvole(S, f = 3.4) { S.fly = f; Sons.bruit('flap', S.B[0].p); S.bl += S.dir * .3; S.bl = clamp(S.bl, -.5, .9); if (S.c.dot(contemplation.vc) > .97) littoral.noter('ltenvol', S.B[0].p); }
  
 const _zb2 = new THREE.Matrix4(), _vjM = new THREE.Matrix4(), _vjT = (x, y, z) => _vjM.makeTranslation(x, y, z);
 function ltFin() { for (const m of ltAll) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
  
-LTO.brancher();
+littoral.brancher();

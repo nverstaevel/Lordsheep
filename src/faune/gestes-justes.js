@@ -5,7 +5,7 @@ class GestesJustes {
   on = 1;
   as = .6;
 
-  sol(m, r) { const E = _zM.elements, as = r.as || 0; const A = r.aa || this.as; let h = r.h + as * A * .75; r.hc = h; if (as > .01) _zM.multiply(_gjM.makeRotationX(-A * as)); if (m.sol) LVF.poser(m, m.sol, r, as); const dx = E[12] - cam.position.x, dy = E[13] - cam.position.y, dz = E[14] - cam.position.z; if (dx * dx + dy * dy + dz * dz > 64 && as < .01) return; const S = m.sol, k = Math.min(1, czImDt * 10);
+  sol(m, r) { const E = _zM.elements, as = r.as || 0; const A = r.aa || this.as; let h = r.h + as * A * .75; r.hc = h; if (as > .01) _zM.multiply(_gjM.makeRotationX(-A * as)); if (m.sol) coucherEtLever.poser(m, m.sol, r, as); const dx = E[12] - camera.position.x, dy = E[13] - camera.position.y, dz = E[14] - camera.position.z; if (dx * dx + dy * dy + dz * dz > 64 && as < .01) return; const S = m.sol, k = Math.min(1, czImDt * 10);
   let bas = 9; let av = 9, ar = 9; const ph = A * as, c = Math.cos(ph), s = Math.sin(ph); for (const [x, y, z] of S.pieds) { const f = z < 0 ? Math.max(lvFo(S.lv, r.f, 1), as) : lvFo(S.lv, r.f, 0) * (1 - as), l = (y - S.hip) * (1 - .8 * f); /* patte arrière repliée : le pied reste sous la croupe */ const q = gjAlt(x, S.hip + c * l, z + s * l); if (z < 0) ar = Math.min(ar, q); else av = Math.min(av, q); }
   bas = Math.min(av, ar); if (as > .5) r.aa = clamp(A + clamp((ar - av) * 6, -1, 1) * Math.min(.05, czImDt * 1.5), .35, 1.05);
   const veut = !S.pieds.length ? 0 : as > .05 && r.g < .2 ? clamp(-bas, -.4, .4) : bas < -.015 ? Math.min(.35, -.015 - bas) : bas > .03 && r.g < .05 && !r.haut ? Math.max(-.1, .03 - bas) : 0; r.so = r.so === undefined ? veut : r.so + (veut - r.so) * k; if (Math.abs(r.so) > 1e-4) { _gjV.set(E[12], E[13], E[14]).normalize(); E[12] += _gjV.x * r.so; E[13] += _gjV.y * r.so; E[14] += _gjV.z * r.so; }
@@ -15,7 +15,7 @@ class GestesJustes {
 
   poserEn(m, i, r, t = 0) { if (this.on && m.gj) { if (!m.sol) gjPoints(m); this.sol(m, r); r.hf = czIm; if (r.ybh) { const E = _zM.elements; _gjV.set(E[12], E[13], E[14]).normalize().multiplyScalar(r.ybh); E[12] += _gjV.x; E[13] += _gjV.y; E[14] += _gjV.z; } } r.vu = czIm; if (r.rn) rnPut(m, r); if (m.dmar) dmPut(m, r); rgSet(m, i, r.ph, r.a, (r.hf === czIm ? r.hc : r.h) + ((m.dmar || m === czAntM) && r.h < .9 ? r.dm_n || 0 : 0), t + (r.hm_qv || 0), r.y, (r.as || 0) > .02 && r.f < .1 ? -r.as : r.f, r.g, r.tp + (r.hm_ql || 0)); hmPut(m, i, r); }
 }
-const GJ = new GestesJustes();
+const gestesJustes = new GestesJustes();
 const _gjV = new V3(), _gjM = new THREE.Matrix4();
  
 const gjVers = (a, b, v) => a === undefined ? b : a + (b - a) * Math.min(1, czImDt * v);
@@ -36,5 +36,5 @@ function gjFace(p, h) { const d = .012; _gfA.copy(p).addScaledVector(h, d).norma
   const t = (c >= 0 ? 1 : -1) * Math.min(1, czImDt * 3) * Math.min(1, -a * 3); h.addScaledVector(_gfB, t).addScaledVector(p, -h.dot(p)).normalize(); }
  
 /* les tailles : la longueur à l'écran suit la taille réelle à la puissance 0,6 (un mètre d'animal fait environ 0,6), pour garder les petites bêtes lisibles sans qu'un corbeau vaille un cygne */
-const TAILLE = { deer: .82, camel: .86, sheep: 1.02, wolf: .8, fox: .98, bear: 1.72, frog: 1.35, duck: 1.75, swan: 2.05, heron: 1.12, squirrel: 1.45, hog: 1.45, boar: 1.42, piglet: .58, otter: 1.6, lizard: 1.3, crow: 1.22, eagle: 1.85, whale: 1.3, bird: 1.15, goose: 1.6, owl: 1.9, tree: 1.32 };
+const TAILLES = { deer: .82, camel: .86, sheep: 1.02, wolf: .8, fox: .98, bear: 1.72, frog: 1.35, duck: 1.75, swan: 2.05, heron: 1.12, squirrel: 1.45, hog: 1.45, boar: 1.42, piglet: .58, otter: 1.6, lizard: 1.3, crow: 1.22, eagle: 1.85, whale: 1.3, bird: 1.15, goose: 1.6, owl: 1.9, tree: 1.32 };
 

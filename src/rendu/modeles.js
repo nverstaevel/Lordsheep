@@ -166,7 +166,7 @@ class CarteGraphique {
     a._ver = a.version; a.updateRange.offset = 0; a.updateRange.count = c >= a.count ? -1 : c * a.itemSize; }
 }
 }
-const GPU = new CarteGraphique();
+const carteGraphique = new CarteGraphique();
  
 const syncHulls = () => { for (const [m, h] of hulls) h.count = m.count; };
 
@@ -234,7 +234,7 @@ class Geometries {
 
   maillage() { return Forme.contour(new THREE.Mesh(this.stake, vcMat), 1.14); }
 }
-const G = new Geometries();
+const geometries = new Geometries();
  
  
  

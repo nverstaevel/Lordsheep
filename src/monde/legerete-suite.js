@@ -19,13 +19,13 @@ class DetailSelonDistance {
   W.set(q, r); return r; }
 
   /* la même liste allégée pour tout le groupe, le temps d'un dessin ; et plus de contour quand il serait plus épais que la bête */
-  mettre(g) { const px = g.pm; if (this.off || g.dbl) return; const lo = px <= (g.lo === 2 ? 16 : 14) ? 2 : px <= (g.lo ? 34 : 30) ? 1 : px <= (g.lo ? 100 : 92) && camS.d > 24 && g.t * g.k.count > 2e4 ? .5 : 0; g.lo = lo; if (!lo) return;
+  mettre(g) { const px = g.pm; if (this.off || g.dbl) return; const lo = px <= (g.lo === 2 ? 16 : 14) ? 2 : px <= (g.lo ? 34 : 30) ? 1 : px <= (g.lo ? 100 : 92) && positionDeVue.d > 24 && g.t * g.k.count > 2e4 ? .5 : 0; g.lo = lo; if (!lo) return;
   if (px < 6.5) for (const m of g.M) if (m.count && m.visible && m.material.side === THREE.BackSide) { this.hd.push(m); m.visible = false; }
   if (g.t < 200) return; for (const m of g.M) { if (!m.count || !m.visible) continue; const q = m.geometry; if (q.drawRange.start || q.drawRange.count !== Infinity || q._lod) continue; const r = this.index(q, lo === .5 ? 2 : 2 - lo); if (!r) continue; this.sw.push([q, q.index]); q.index = r; q._lod = 1; this.n++; } }
 
   rendre() { for (const [q, ix] of this.sw) { q.index = ix; q._lod = 0; } this.sw.length = 0; for (const m of this.hd) m.visible = true; this.hd.length = 0; }
 }
-const LODI = new DetailSelonDistance();
+const detailSelonDistance = new DetailSelonDistance();
  
  
  

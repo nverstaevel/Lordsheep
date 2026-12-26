@@ -15,7 +15,7 @@ function noise(x, y, z) {
 function baseH(x, y, z) { let n = 0, a = 1, f = 1.3; for (let o = 0; o < 5; o++) { n += a * noise(x * f + 5.3, y * f + 1.7, z * f + 9.1); a *= .5; f *= 2.1; } return n * 0.17 + 0.02; }
 let bumps = [];
 function bumpAt(b, x, y, z) { const d = x * b.x + y * b.y + z * b.z; if (d <= b.c) return 0; const k = (d - b.c) / (1 - b.c); return b.a * k * k * (3 - 2 * k); }
-const HMIN = -0.1, HMAX = 0.2, LAND = 0.004;
+const HMIN = -0.1, HMAX = 0.2, NIVEAU_DES_TERRES = 0.004;
 /* v64 : en Contemplation, le relief se lit directement sur le maillage (MT.on), montagnes comprises */
 class Relief {
   on = 0;
@@ -23,7 +23,7 @@ class Relief {
 
   hauteurAuRepos(p) { if (this.on) return mtH(p.x, p.y, p.z); let h = baseH(p.x, p.y, p.z); for (const b of bumps) h += bumpAt(b, p.x, p.y, p.z); return clamp(h, HMIN, HMAX); }
 }
-var MT = new Relief(); let hTop = HMAX;
+var relief = new Relief(); let hTop = HMAX;
 var ilF = null;
  
  

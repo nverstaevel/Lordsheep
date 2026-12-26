@@ -12,18 +12,18 @@ class ClimatQuiChange extends Systeme {
 
   recommencer() { this.st = {}; this.n = -1; for (const m of lacM) { scene.remove(m); m.geometry.dispose(); } lacM.length = 0; }
 
-  vivre(dt) { if (!isCozy() || !RU.on) return; if (this.n !== RU.L.length || lacM.some((m, i) => m.lac !== RU.L[i])) this.poser(); if ((this.u -= dt) > 0) return; this.u = 1; const b = lcBut(); for (const l of RU.L) l.lc_e += (b - l.lc_e) * .035;
-  if (this.dit !== ECO.year) { const l = RU.L.find(l => l.c.dot(CZ.vc) > .97); if (l && Math.abs(l.lc_e) > .38) { this.dit = ECO.year; const k = l.lc_e > 0 ? 'lacbas' : 'lachaut'; this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, l.c); Carnet.remarquer(k, l.c); } } }
+  vivre(dt) { if (!enContemplation() || !ruisseaux.on) return; if (this.n !== ruisseaux.L.length || lacM.some((m, i) => m.lac !== ruisseaux.L[i])) this.poser(); if ((this.u -= dt) > 0) return; this.u = 1; const b = lcBut(); for (const l of ruisseaux.L) l.lc_e += (b - l.lc_e) * .035;
+  if (this.dit !== ecosysteme.year) { const l = ruisseaux.L.find(l => l.c.dot(contemplation.vc) > .97); if (l && Math.abs(l.lc_e) > .38) { this.dit = ecosysteme.year; const k = l.lc_e > 0 ? 'lacbas' : 'lachaut'; this.st[k] = (this.st[k] || 0) + 1; contemplation.evenement(k, l.c); Carnet.remarquer(k, l.c); } } }
 
-  dessiner() { for (const m of lacM) { const l = m.lac, k = clamp((l.lc_e - .06) * 4, 0, 1) * (1 - .8 * ECO.freeze * (l.lc_e < .3 ? 1 : .6)); m.visible = k > .02 && isCozy() && !MT.play && l.c.dot(CZ.vc) > .3; m.material.opacity = k; } }
+  dessiner() { for (const m of lacM) { const l = m.lac, k = clamp((l.lc_e - .06) * 4, 0, 1) * (1 - .8 * ecosysteme.freeze * (l.lc_e < .3 ? 1 : .6)); m.visible = k > .02 && enContemplation() && !relief.play && l.c.dot(contemplation.vc) > .3; m.material.opacity = k; } }
 
-  poser() { for (const m of lacM) { scene.remove(m); m.geometry.dispose(); } lacM.length = 0; for (const l of RU.L) { l.lc_e = lcBut(); const m = new THREE.Mesh(lacGeo(l), lacMat.clone()); m.material.onBeforeCompile = nightPatch; m.visible = false; m.lac = l; scene.add(m); lacM.push(m); } this.n = RU.L.length; }
+  poser() { for (const m of lacM) { scene.remove(m); m.geometry.dispose(); } lacM.length = 0; for (const l of ruisseaux.L) { l.lc_e = lcBut(); const m = new THREE.Mesh(lacGeo(l), lacMat.clone()); m.material.onBeforeCompile = nightPatch; m.visible = false; m.lac = l; scene.add(m); lacM.push(m); } this.n = ruisseaux.L.length; }
 }
-const LAC = new ClimatQuiChange();
+const climatQuiChange = new ClimatQuiChange();
 /* la mémoire du ciel : l'an prochain ressemble un peu à celui-ci, et tous les sept ans environ le vent tourne */
-function lcAnnee(c, u, an) { const ph = ((ME.m.seed || 1) % 97) / 97 * TAU; return clamp(c * .42 + u * .85 + .34 * Math.sin(an * TAU / 7.3 + ph), -1, 1); }
+function lcAnnee(c, u, an) { const ph = ((memoireDePlanete.m.seed || 1) % 97) / 97 * TAU; return clamp(c * .42 + u * .85 + .34 * Math.sin(an * TAU / 7.3 + ph), -1, 1); }
 /* ce qu'un lac a perdu (0 à 1) ou gagné (négatif) */
-function lcBut() { const c = LKD.centre(), s = [-.12, .3, .16, 0][ECO.si] * (ECO.si === 1 ? ECO.f : 1); return clamp(-c * .85 + s - .12, -.5, 1); }
+function lcBut() { const c = liensDuMonde.centre(), s = [-.12, .3, .16, 0][ecosysteme.si] * (ecosysteme.si === 1 ? ecosysteme.f : 1); return clamp(-c * .85 + s - .12, -.5, 1); }
 const lacTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = meGraine(77); x.fillStyle = '#a98a62'; x.fillRect(0, 0, 256, 256); const P = Array.from({ length: 46 }, () => [r() * 256, r() * 256]); const D = x.getImageData(0, 0, 256, 256), d = D.data; for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { let a = 1e9, b = 1e9, k = 0; for (let n = 0; n < P.length; n++) { const u = P[n][0] - i, v = P[n][1] - j, q = u * u + v * v; if (q < a) { b = a; a = q; k = n; } else if (q < b) b = q; } const e = Math.sqrt(b) - Math.sqrt(a), s = e < 2.2 ? .62 : .94 + .1 * ((k * 37 % 10) / 10), o = (j * 256 + i) * 4; d[o] *= s; d[o + 1] *= s; d[o + 2] *= s; } x.putImageData(D, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const lacM = []; const lacMat = Forme.matiereBD({ color: '#d9c8ae', map: lacTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); lacMat.onBeforeCompile = nightPatch;
 /* la vase suit le fond : une couronne posée sur le sol, du bord ancien jusqu'au milieu */
@@ -32,4 +32,4 @@ function lacGeo(l) { const A = 40, Q = 4, P = [], N = [], U = [], I = [], y = ne
 const lcK = l => l.lc_e === undefined ? 1 : 1 - .34 * Math.max(0, l.lc_e) + .1 * Math.max(0, -l.lc_e), lcY = l => l.lc_e === undefined ? 0 : -.0022 * Math.max(0, l.lc_e) + .0024 * Math.max(0, -l.lc_e);
  
  
-LAC.brancher();
+climatQuiChange.brancher();

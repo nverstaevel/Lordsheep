@@ -1,6 +1,6 @@
 /* ================= L'aigle à l'image : posé, il se tient droit et tourne la tête ; il se lisse les plumes, s'ébroue, s'étire, couvre sa proie de ses ailes ================= */
 function z2EagleFrame(rdt, now) {
-  const E = Z2.eagle; let i = 0;
+  const E = betes.eagle; let i = 0;
   if (E) { const st = E.st, perch = st === 'roost' || st === 'eat' || st === 'perch' || (st === 'scav' && E.landed && E.alt < .1), glide = st === 'soar' || st === 'flee' && Math.sin(now * 2) > 0, night = Horloge.faitNuit(E.p);
     if (E.va === undefined) E.va = E.alt; E.va += (E.alt - E.va) * Math.min(1, rdt * (perch || st === 'dive' ? 6 : 3));
     /* petits gestes au perchoir */
@@ -13,7 +13,7 @@ function z2EagleFrame(rdt, now) {
     const flare = E.fl || E.low || (st === 'dive' && E.alt < .5);
     const pitc_ = perch ? (night ? -.7 : -.8) + (mantle ? .45 + .12 * Math.max(0, Math.sin(now * 3)) : 0) : st === 'dive' ? (flare ? -.5 : .75) : flare ? -.55 : st === 'climb' ? -.25 : -.05;
     const V = E.poserSonVol(rdt, st, perch, glide, flare, pitc_, perch ? rs * .12 * Math.sin(now * 34) : 0), pitch = V.pi, roll = V.ro;
-    Dessin.repereEn(E.vp, V.h, Math.max(V.so, Planete.rayonDuSol(E.vp) - E.va * .7) + E.va + (perch ? .08 : 0), TAILLE.eagle, pitch, roll, perch ? Math.sin(now * .25 + E.ph) * .25 : 0, perch ? (night ? .94 : 1) + rs * .12 : 1);
+    Dessin.repereEn(E.vp, V.h, Math.max(V.so, Planete.rayonDuSol(E.vp) - E.va * .7) + E.va + (perch ? .08 : 0), TAILLES.eagle, pitch, roll, perch ? Math.sin(now * .25 + E.ph) * .25 : 0, perch ? (night ? .94 : 1) + rs * .12 : 1);
     z2Eagle.setMatrixAt(0, _zM);
     /* ailes */
     let aL, aR, fL, fR, fx = 0;

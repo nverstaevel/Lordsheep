@@ -10,7 +10,7 @@ function goalVal(c, g) {
   if (k === 'trades') return [c.trades, a];
   if (k === 'nodes') return [nNodes(c), a];
   if (k === 'doct') return [c.doct ? 1 : 0, 1];
-  if (k === 'feat') return c.doct === 'agr' ? [c.wk, 8] : c.doct === 'pac' ? [dogs.filter(d => !d.gone && d.col === cols.indexOf(c)).length, 3] : c.doct === 'coo' ? [c.bld.muraille, 1] : [0, 1];
+  if (k === 'feat') return c.doct === 'agr' ? [c.wk, 8] : c.doct === 'pac' ? [chiens.filter(d => !d.gone && d.col === colonies.indexOf(c)).length, 3] : c.doct === 'coo' ? [c.bld.muraille, 1] : [0, 1];
   return [c.repel, a];
 }
 function goalTxt(g, c) {
@@ -32,7 +32,7 @@ function plan(c) {
     const B = c.bld, P = c.tech.has('pierre'), A = c.tech.has('agri'), full = r => c.res[r] >= capR(c, r) * .8;
     if (c.pop >= capOf(c) - 1 && B.maison < 7) want = 'maison';
     else if (!B.palissade && !B.muraille) want = 'palissade';
-    else if (A && !B.grenier && (full('foin') || ECO.si >= 2)) want = 'grenier';
+    else if (A && !B.grenier && (full('foin') || ecosysteme.si >= 2)) want = 'grenier';
     else if (P && B.entrepot < 2 && (full('bois') || full('pierre') || full('laine'))) want = 'entrepot';
     else if (c.tech.has('vigilance') && !B.tour) want = 'tour';
     else if (P && !B.puits) want = 'puits';
@@ -49,13 +49,13 @@ function plan(c) {
   const cost = want ? BLD[want].cost : {};
   const tcost = {};
   const lackB = (cost.bois || 0) > c.res.bois || (tcost.bois || 0) > c.res.bois, lackP = (cost.pierre || 0) > c.res.pierre || (tcost.pierre || 0) > c.res.pierre;
-  const winB = ECO.si >= 2 && c.res.bois < winterNeed(c) ? .3 : 0;
+  const winB = ecosysteme.si >= 2 && c.res.bois < winterNeed(c) ? .3 : 0;
   c.need[7] = c.res.bois >= capR(c, 'bois') * .9 ? -.45 : (lackB ? .35 : c.res.bois > 40 ? -.25 : .1) + winB;
   c.need[8] = c.res.pierre >= capR(c, 'pierre') * .9 ? -.45 : lackP ? .35 : c.res.pierre < c.res.bois / 3 ? .2 : 0;
   c.need[9] = c.site ? .5 : 0;
   c.need[10] = c.bld.marche ? .2 : 0;
   c.need[11] = c.alertT > 0 ? .4 : 0;
-  c.need[12] = c.res.foin >= capR(c, 'foin') * .9 ? -.4 : (c.res.foin < 4 + c.pop * .6 ? .35 : c.res.foin > 35 ? -.3 : .05) + (c.field && c.field.g >= 1 ? .25 : 0) + (ECO.si === 2 ? .2 : 0);
+  c.need[12] = c.res.foin >= capR(c, 'foin') * .9 ? -.4 : (c.res.foin < 4 + c.pop * .6 ? .35 : c.res.foin > 35 ? -.3 : .05) + (c.field && c.field.g >= 1 ? .25 : 0) + (ecosysteme.si === 2 ? .2 : 0);
 }
 function startSite(c, t) {
   pay(c, BLD[t].cost);
@@ -66,17 +66,17 @@ function startSite(c, t) {
   else if (!RING_BLD.includes(t)) { for (let i = 0; i < 40 && !p; i++) { const q = Sphere.decaler(c.p, rnd(.075, .13), rnd(0, TAU), new V3()); if (Planete.estTerre(q) && !c.blds.some(b => b.p.dot(q) > Math.cos(.04)) && !(c.field && c.field.p.dot(q) > Math.cos(.1)) && q.dot(c.manger || c.p) < Math.cos(.04)) p = q; } }
   p = p || Sphere.decaler(c.p, .06, rnd(0, TAU), new V3());
   c.site = { t, p, prog: 0 };
-  log(`${c.name} commence : ${BLD[t].n}`, c); buildHome(c);
+  ecrireAuJournal(`${c.name} commence : ${BLD[t].n}`, c); buildHome(c);
 }
 function finishSite(c) {
   const site = c.site; c.site = null; c.bld[site.t]++;
   if (site.t === 'palissade') c.palHp = 100;
   if (!RING_BLD.includes(site.t)) c.blds.push({ t: site.t, p: site.p });
-  for (const s of sheep) if (s.alive && s.col === cols.indexOf(c) && s.p.dot(site.p) > Math.cos(.08)) { signal(s, .6); if (s.act === 9) s.done = true; }
-  log(`${c.name} achève : ${BLD[site.t].n}`, c); ono('ET VOILÀ !', site.p, '#ffffff', 1.1); fxPuff(site.p, c.ui); buildHome(c);
+  for (const s of moutons) if (s.alive && s.col === colonies.indexOf(c) && s.p.dot(site.p) > Math.cos(.08)) { signal(s, .6); if (s.act === 9) s.done = true; }
+  ecrireAuJournal(`${c.name} achève : ${BLD[site.t].n}`, c); onomatopee('ET VOILÀ !', site.p, '#ffffff', 1.1); fxPuff(site.p, c.ui); buildHome(c);
 }
 
 function dayTick() {
-  for (const c of cols) { const n = Horloge.faitNuit(c.p); if (c.wasN !== undefined && n !== c.wasN) ono(n ? 'BONNE NUIT… ZZZ' : 'COCORICO !', c.p, n ? '#b9c6ff' : '#ffd23f', .9); c.wasN = n; }
+  for (const c of colonies) { const n = Horloge.faitNuit(c.p); if (c.wasN !== undefined && n !== c.wasN) onomatopee(n ? 'BONNE NUIT… ZZZ' : 'COCORICO !', c.p, n ? '#b9c6ff' : '#ffd23f', .9); c.wasN = n; }
 }
 

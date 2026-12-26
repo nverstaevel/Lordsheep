@@ -21,28 +21,28 @@ class Orages {
   entrer(p, k) { const E = this.ev; return !!E && E.k === k && E.t > 4 && E.t < E.life - 3 && p.dot(E.p) > Math.cos(E.r); }
 
   commencer() {
-  const vc = CZ.vc, L = [];
-  L.push(...clSel(clA(vc))); if (!L.length) return; let k = pick(L); if (k === MTO.der) k = pick(L); MTO.der = k; if (CLE[k]) { clPart(k, vc); return; } if (MTOE[k]) { mtoPart(k, vc); return; }
-  if (k === 'orage') { let st = storms.find(s => s.raining && Planete.altitude(s.p) > 0 && s.p.dot(vc) > Math.cos(.8)); if (!st) { const q = Sphere.autourDe(vc, .35, q => Planete.altitude(q) > LAND && !Planete.estPolaire(q), 40); if (!q) return; st = makeStorm(q, { water: 1, life: 120 }); st.m = 0; }
-    st.orage = 1; if (CY.on) CY.remplir(st, 1); else st.water = 1; st.life = Math.max(st.life, st.t + 80); this.ev = { k, st, p: st.p, t: 0, life: rnd(50, 75), r: .32, bT: 3 }; }
-  else if (k === 'blizzard') { const q = ZM.C && ZM.C.home.dot(vc) > Math.cos(1.1) && Math.random() < .6 ? ZM.C.home.clone() : Sphere.autourDe(vc, .3, q => Planete.altitude(q) > LAND, 40) || vc.clone(); this.ev = { k, p: q.clone(), t: 0, life: rnd(55, 85), r: .5 }; }
-  else if (k === 'sable') { const q = Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > LAND, 300, vc, .6) || Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > LAND, 600); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(50, 75), r: .4 }; }
-  else { const ok = q => Planete.altitude(q) > LAND && !Planete.estPolaire(q) && (Planete.estDesert(q) || CLX.aleatoire(q) > .4 || ECO.si === 2 || ECO.dry > .2 || ECO.si === 1); const q = Sphere.chercherLieu(q => ok(q) && (Planete.estDesert(q) || ECO.si !== 1 || Planete.bruitDeForet(q) < .1), 200, vc, .3); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(22, 34), r: .06, sand: Planete.estDesert(q) || CLX.aleatoire(q) > .5, h: Sphere.capAuHasard(q) }; }
-  CZ.evenement(k + 'Start', this.ev.p); this.n[k] = (this.n[k] || 0) + 1;
+  const vc = contemplation.vc, L = [];
+  L.push(...clSel(clA(vc))); if (!L.length) return; let k = pick(L); if (k === meteo.der) k = pick(L); meteo.der = k; if (CLE[k]) { clPart(k, vc); return; } if (MTOE[k]) { mtoPart(k, vc); return; }
+  if (k === 'orage') { let st = averses.find(s => s.raining && Planete.altitude(s.p) > 0 && s.p.dot(vc) > Math.cos(.8)); if (!st) { const q = Sphere.autourDe(vc, .35, q => Planete.altitude(q) > NIVEAU_DES_TERRES && !Planete.estPolaire(q), 40); if (!q) return; st = makeStorm(q, { water: 1, life: 120 }); st.m = 0; }
+    st.orage = 1; if (eauDuMonde.on) eauDuMonde.remplir(st, 1); else st.water = 1; st.life = Math.max(st.life, st.t + 80); this.ev = { k, st, p: st.p, t: 0, life: rnd(50, 75), r: .32, bT: 3 }; }
+  else if (k === 'blizzard') { const q = vieDesManchots.C && vieDesManchots.C.home.dot(vc) > Math.cos(1.1) && Math.random() < .6 ? vieDesManchots.C.home.clone() : Sphere.autourDe(vc, .3, q => Planete.altitude(q) > NIVEAU_DES_TERRES, 40) || vc.clone(); this.ev = { k, p: q.clone(), t: 0, life: rnd(55, 85), r: .5 }; }
+  else if (k === 'sable') { const q = Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES, 300, vc, .6) || Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES, 600); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(50, 75), r: .4 }; }
+  else { const ok = q => Planete.altitude(q) > NIVEAU_DES_TERRES && !Planete.estPolaire(q) && (Planete.estDesert(q) || climats.aleatoire(q) > .4 || ecosysteme.si === 2 || ecosysteme.dry > .2 || ecosysteme.si === 1); const q = Sphere.chercherLieu(q => ok(q) && (Planete.estDesert(q) || ecosysteme.si !== 1 || Planete.bruitDeForet(q) < .1), 200, vc, .3); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(22, 34), r: .06, sand: Planete.estDesert(q) || climats.aleatoire(q) > .5, h: Sphere.capAuHasard(q) }; }
+  contemplation.evenement(k + 'Start', this.ev.p); this.n[k] = (this.n[k] || 0) + 1;
 }
 
   dessiner(rdt, now) {
-  wxDom(); const vc = CZ.vc, E = this.ev, cozy = isCozy();
-  let vis = 0; if (cozy && E && E.k !== 'tourbillon' && E.k !== 'trombe') { const ek = clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1), a = Math.acos(clamp(vc.dot(E.p), -1, 1)); vis = ek * clamp(1 - (a - E.r * .55) / (E.r * .9), 0, 1); if (E.k === 'neige' || E.k === 'blizzard') vis *= 1 - CLX.aleatoire(vc); }
+  wxDom(); const vc = contemplation.vc, E = this.ev, cozy = enContemplation();
+  let vis = 0; if (cozy && E && E.k !== 'tourbillon' && E.k !== 'trombe') { const ek = clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1), a = Math.acos(clamp(vc.dot(E.p), -1, 1)); vis = ek * clamp(1 - (a - E.r * .55) / (E.r * .9), 0, 1); if (E.k === 'neige' || E.k === 'blizzard') vis *= 1 - climats.aleatoire(vc); }
   this.vis += (vis - this.vis) * Math.min(1, rdt * 1.5); const V = this.vis;
   if (E && V > .45) Carnet.inscrire(E.k);
   /* voile */
   const col = !E ? '' : E.k === 'blizzard' ? 'radial-gradient(ellipse at 50% 55%,rgba(240,245,252,.25),rgba(228,236,248,.92))' : E.k === 'sable' ? 'radial-gradient(ellipse at 50% 55%,rgba(226,170,98,.3),rgba(196,128,60,.9))' : E.k === 'orage' ? 'radial-gradient(ellipse at 50% 40%,rgba(30,34,58,.2),rgba(14,16,30,.75))' : MTOVO[E.k] || '';
   if (col && wxEl.dataset.k !== E.k) { wxEl.style.background = col; wxEl.dataset.k = E.k; }
-  wxEl.style.opacity = cozy ? (V * (1 - .88 * DV.k) * (E && E.k === 'orage' ? .55 : E && E.k === 'blizzard' ? .5 : E && MTOE[E.k] ? .42 : E && E.k === 'sable' ? .45 : .6)).toFixed(3) : 0;
+  wxEl.style.opacity = cozy ? (V * (1 - .88 * plongee.k) * (E && E.k === 'orage' ? .55 : E && E.k === 'blizzard' ? .5 : E && MTOE[E.k] ? .42 : E && E.k === 'sable' ? .45 : .6)).toFixed(3) : 0;
   this.flash = Math.max(0, this.flash - rdt * 4.5); wxFl.style.opacity = cozy ? (this.flash > .55 ? this.flash : this.flash * .4).toFixed(3) : 0;
   /* neige ou sable qui filent avec le vent */
-  const want = cozy && !MTO.on && E && (E.k === 'blizzard' || E.k === 'sable') ? Math.floor(WXN * V * (1 - DV.k)) : 0, sand = E && E.k === 'sable', pos = wxPts.geometry.attributes.position.array;
+  const want = cozy && !meteo.on && E && (E.k === 'blizzard' || E.k === 'sable') ? Math.floor(WXN * V * (1 - plongee.k)) : 0, sand = E && E.k === 'sable', pos = wxPts.geometry.attributes.position.array;
   wxPts.material.color.set(sand ? '#d9a35e' : '#ffffff'); wxPts.material.size = sand ? .06 : .1;
   const sp = (sand ? .085 : .075) * (.6 + this.s * .5), rr = .32;
   for (let i = 0; i < want; i++) { const q = wxP[i];
@@ -54,7 +54,7 @@ class Orages {
   wxPts.geometry.setDrawRange(0, want); wxPts.geometry.attributes.position.needsUpdate = true; wxPts.visible = want > 0;
   /* tourbillon de poussière ou de feuilles */
   let wn = 0; if (cozy && E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.6)) { const ek = clamp(Math.min(E.t / 4, (E.life - E.t) / 4), 0, 1), wp = wxWhirl.geometry.attributes.position.array, wc = wxWhirl.geometry.attributes.color.array, g0 = Planete.rayonDuSol(E.p);
-    const C3 = E.sand ? ['#e0b070', '#c99550', '#f0d29a'] : ECO.si === 2 ? ['#e0782e', '#c94f2a', '#f2b632'] : ['#d8c49a', '#a8c46a', '#efe3b8'];
+    const C3 = E.sand ? ['#e0b070', '#c99550', '#f0d29a'] : ecosysteme.si === 2 ? ['#e0782e', '#c94f2a', '#f2b632'] : ['#d8c49a', '#a8c46a', '#efe3b8'];
     for (const w of wxW) { const hh = w.h * .75 * ek; w.a += rdt * (7 - w.h * 3.5); w.h += rdt * .12; if (w.h > 1) w.h = 0; const rad = (.012 + hh * .09) * (1 + .2 * Math.sin(now * 3 + w.ph));
       const q = Sphere.decaler(E.p, rad / R, w.a, _wv2), r = g0 + hh + .02; wp[wn * 3] = q.x * r; wp[wn * 3 + 1] = q.y * r; wp[wn * 3 + 2] = q.z * r; _zc.set(C3[w.c]); wc[wn * 3] = _zc.r; wc[wn * 3 + 1] = _zc.g; wc[wn * 3 + 2] = _zc.b; wn++; }
     wxWhirl.geometry.attributes.position.needsUpdate = true; wxWhirl.geometry.attributes.color.needsUpdate = true; if (ek > .5 && E.p.dot(vc) > Math.cos(.3)) Carnet.inscrire('tourbillon'); }
@@ -76,36 +76,36 @@ class Orages {
   if (li > 0 && this.s > 1.2) Carnet.inscrire('vent');
 }
 
-  contexteVoisin(C, vc) { const E = this.ev; Object.assign(C, { wind: this.s > 1.05, orage: !!E && E.k === 'orage' && this.vis > .3, blizzard: !!E && E.k === 'blizzard' && this.vis > .3, sable: !!E && E.k === 'sable' && this.vis > .3, tourbillon: !!E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.35) }); Z5.contexteProche(C, vc); if (C.waves) Carnet.inscrire('waves'); }
+  contexteVoisin(C, vc) { const E = this.ev; Object.assign(C, { wind: this.s > 1.05, orage: !!E && E.k === 'orage' && this.vis > .3, blizzard: !!E && E.k === 'blizzard' && this.vis > .3, sable: !!E && E.k === 'sable' && this.vis > .3, tourbillon: !!E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.35) }); reveries.contexteProche(C, vc); if (C.waves) Carnet.inscrire('waves'); }
 
-  signaler(L) { const E = this.ev; if (E && E.t > 5 && E.t < E.life - 8) L.push({ k: 'wx_' + E.k, p: E.p, d: E.k === 'tourbillon' ? 14.5 : 17, w: E.k === 'tourbillon' ? 6 : 5 }); Z5.signaler(L); }
+  signaler(L) { const E = this.ev; if (E && E.t > 5 && E.t < E.life - 8) L.push({ k: 'wx_' + E.k, p: E.p, d: E.k === 'tourbillon' ? 14.5 : 17, w: E.k === 'tourbillon' ? 6 : 5 }); reveries.signaler(L); }
 }
-var WX = new Orages();
+var orages = new Orages();
 const _wv = new V3(), _wv2 = new V3();
  
  
  
 function wxSim(dt) {
-  if ((WX.axC -= dt) <= 0) { WX.axC = rnd(70, 140); WX.axT = Sphere.lieuAuHasard(); if (KL && KL.on) WX.axT.multiplyScalar(.28).add(KL.ax).normalize(); } WX.ax.lerp(WX.axT, Math.min(1, dt * .008)).normalize();
-  const base = [.55, .4, .85, .75][ECO.si] + .2 * Math.sin(T * .013);
-  if ((WX.gT -= dt) <= 0) { WX.gT = rnd(7, 22) / (.4 + base); WX.gust = rnd(.35, 1); if (WX.gust > .8) CZ.evenement('gust', CZ.vc); }
-  WX.gust = Math.max(0, WX.gust - dt * .16);
-  const E = WX.ev, ek = E ? clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1) : 0, add = E ? { orage: .7, blizzard: 1.5, sable: 1.3, tourbillon: .2, deluge: .5, averse: .3, giboulee: .45, bruine: -.15, neige: -.35, trombe: .4 }[E.k] || 0 : 0;
-  WX.s += (base + WX.gust + ek * add - WX.s) * Math.min(1, dt * .7);
-  for (const s of storms) if (!s.god) s.p.addScaledVector(WX.vitesse(s.p, _wv), dt * WX.s * .004).normalize();
-  for (const x of WX.th) x.t -= dt; for (const x of WX.th) if (x.t <= 0) Sons.bruit('thunder', x.p); WX.th = WX.th.filter(x => x.t > 0);
-  if (!E) { if ((WX.evT -= dt) <= 0) { WX.evT = rnd(55, 120) * (1 - .3 * LKD.centre()); WX.commencer(); } return; }
-  E.t += dt; if (!E.st) E.p.addScaledVector(WX.vitesse(E.p, _wv), dt * (E.k === 'tourbillon' ? .012 : .004) * WX.s).normalize();
+  if ((orages.axC -= dt) <= 0) { orages.axC = rnd(70, 140); orages.axT = Sphere.lieuAuHasard(); if (cielDesClimats && cielDesClimats.on) orages.axT.multiplyScalar(.28).add(cielDesClimats.ax).normalize(); } orages.ax.lerp(orages.axT, Math.min(1, dt * .008)).normalize();
+  const base = [.55, .4, .85, .75][ecosysteme.si] + .2 * Math.sin(T * .013);
+  if ((orages.gT -= dt) <= 0) { orages.gT = rnd(7, 22) / (.4 + base); orages.gust = rnd(.35, 1); if (orages.gust > .8) contemplation.evenement('gust', contemplation.vc); }
+  orages.gust = Math.max(0, orages.gust - dt * .16);
+  const E = orages.ev, ek = E ? clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1) : 0, add = E ? { orage: .7, blizzard: 1.5, sable: 1.3, tourbillon: .2, deluge: .5, averse: .3, giboulee: .45, bruine: -.15, neige: -.35, trombe: .4 }[E.k] || 0 : 0;
+  orages.s += (base + orages.gust + ek * add - orages.s) * Math.min(1, dt * .7);
+  for (const s of averses) if (!s.god) s.p.addScaledVector(orages.vitesse(s.p, _wv), dt * orages.s * .004).normalize();
+  for (const x of orages.th) x.t -= dt; for (const x of orages.th) if (x.t <= 0) Sons.bruit('thunder', x.p); orages.th = orages.th.filter(x => x.t > 0);
+  if (!E) { if ((orages.evT -= dt) <= 0) { orages.evT = rnd(55, 120) * (1 - .3 * liensDuMonde.centre()); orages.commencer(); } return; }
+  E.t += dt; if (!E.st) E.p.addScaledVector(orages.vitesse(E.p, _wv), dt * (E.k === 'tourbillon' ? .012 : .004) * orages.s).normalize();
   if (E.k === 'tourbillon') { E.h.addScaledVector(Sphere.capAuHasard(E.p), dt * .8).addScaledVector(E.p, -E.p.dot(E.h)).normalize(); E.p.addScaledVector(E.h, dt * .01).normalize(); if (Planete.altitude(E.p) < 0) E.t = Math.max(E.t, E.life - 3); }
-  if (E.k === 'orage') { const st = E.st; if (!st || st.dead) { WX.ev = null; return; } E.p = st.p; if (CY.on) CY.remplir(st, .6); else st.water = Math.max(st.water, .7);
+  if (E.k === 'orage') { const st = E.st; if (!st || st.dead) { orages.ev = null; return; } E.p = st.p; if (eauDuMonde.on) eauDuMonde.remplir(st, .6); else st.water = Math.max(st.water, .7);
     if (E.t > 4 && E.t < E.life - 4 && (E.bT -= dt) <= 0) { E.bT = rnd(2.2, 6.5); const q = Sphere.autourDe(st.p, .14, Planete.estTerre, 8);
-      if (q) { MTO.eclair(q); const cn = _wv2.copy(cam.position).normalize(), a = Math.acos(clamp(q.dot(cn), -1, 1)); if (a < .7) WX.flash = mtoCalme ? .15 : .5; WX.th.push({ t: .3 + a * 6, p: q.clone() }); CZ.evenement('thunder', q); if (a < .6) Carnet.inscrire('orage');
-        for (const e of CZ.walkers) if (e.kind === 'deer' && e.p.dot(q) > Math.cos(.1)) { e.run = rnd(2, 3.5); e.z3 = null; e.tg = Sphere.autourDe(e.hc, .16, e.ok, 15); }
-        for (const b of Z2.flock) if (b.p.dot(q) > Math.cos(.08) && b.st !== 'flee') { b.st = 'idle'; b.t = 2; } } } }
-  if (E.t > E.life) { CZ.evenement(E.k + 'End', E.p); if (E.st) E.st.orage = E.st.kd = 0; WX.ev = null; }
+      if (q) { meteo.eclair(q); const cn = _wv2.copy(camera.position).normalize(), a = Math.acos(clamp(q.dot(cn), -1, 1)); if (a < .7) orages.flash = mtoCalme ? .15 : .5; orages.th.push({ t: .3 + a * 6, p: q.clone() }); contemplation.evenement('thunder', q); if (a < .6) Carnet.inscrire('orage');
+        for (const e of contemplation.walkers) if (e.kind === 'deer' && e.p.dot(q) > Math.cos(.1)) { e.run = rnd(2, 3.5); e.z3 = null; e.tg = Sphere.autourDe(e.hc, .16, e.ok, 15); }
+        for (const b of betes.flock) if (b.p.dot(q) > Math.cos(.08) && b.st !== 'flee') { b.st = 'idle'; b.t = 2; } } } }
+  if (E.t > E.life) { contemplation.evenement(E.k + 'End', E.p); if (E.st) E.st.orage = E.st.kd = 0; orages.ev = null; }
 }
 /* ---- rendu : particules (neige, sable, poussière), filets de vent, voile de couleur, éclairs ---- */
-const WXN = MOBILE ? 380 : 800, WXL = 14, WXLP = 16, WXW = 170;
+const WXN = SUR_TELEPHONE ? 380 : 800, WXL = 14, WXLP = 16, WXW = 170;
 const wxDot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
 const wxPts = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(WXN * 3), 3)); g.setDrawRange(0, 0);
   const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: .07, map: wxDot, transparent: true, opacity: .9, depthWrite: false })); m.frustumCulled = false; scene.add(m); return m; })();

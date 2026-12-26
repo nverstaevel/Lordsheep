@@ -21,10 +21,10 @@ class Paradisier extends OiseauDeScene {
 
   recommencer() { super.recommencer(); this.pas = 0; this.balayees = 0; this.feuilles = Array.from({ length: Paradisier.FEUILLES }, (_, i) => ({ angle: i * 2.4, rayon: .3 + .7 * ((i * 5) % 9) / 9, la: true })); }
 
-  get paysPret() { return JG.on && JG.c; }
+  get paysPret() { return jungle.on && jungle.c; }
   get interet() { return this.etat.est('danse') ? 8 : this.etat.est('rien') ? .6 : 4; }
 
-  chercherScene() { return Sphere.autourDe(JG.c, .1, q => Planete.convientAuxArbres(q) && Planete.estDegage(q, .02) && Sphere.distance(q, JG.c) > .035, 30); }
+  chercherScene() { return Sphere.autourDe(jungle.c, .1, q => Planete.convientAuxArbres(q) && Planete.estDegage(q, .02) && Sphere.distance(q, jungle.c) > .035, 30); }
   estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, -.08, .55) && !Planete.pleut(lieu); }
 
   jouer(dt) {
@@ -34,7 +34,7 @@ class Paradisier extends OiseauDeScene {
     else if (etat.est('rien')) { this.balayees = 0; for (const f of this.feuilles) f.la = true; etat.passer('balaie'); }
     else if (etat.est('balaie')) this.balayer();
     else if (etat.est('appelle')) { if (etat.duree > Paradisier.APPELER) { etat.passer('danse'); Sons.bruit('flap', lieu); } }
-    else if (etat.est('danse')) { if (etat.duree > 3) PLB.noter('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
+    else if (etat.est('danse')) { if (etat.duree > 3) quatreBois.noter('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
     else if (etat.duree > Paradisier.SALUER) etat.passer('appelle');
     if (etat.est('danse')) this.pas += dt * .55;
   }

@@ -92,15 +92,15 @@ const TOOLS = [
 
 let keepTool = false;
 addEventListener('keydown', e => { if (e.key === 'Shift') keepTool = true; }); addEventListener('keyup', e => { if (e.key === 'Shift') keepTool = false; }); addEventListener('blur', () => { keepTool = false; });
-let CLK = 0, czDayK = .375; /* horloge du ciel : plus lente en Contemplation (une journée de 4 min) */
-const clk = () => mode === 'cozy' ? CLK : T;
-let T = 0, mana = 60, speed = 1, paused = true, started = false, tool = 'look';
+let heureDuMonde = 0, czDayK = .375; /* horloge du ciel : plus lente en Contemplation (une journée de 4 min) */
+const clk = () => mode === 'cozy' ? heureDuMonde : T;
+let T = 0, foi = 60, speed = 1, enPause = true, commence = false, outil = 'look';
 const TUNE = { smell: 1, cost: 1, rite: 4, reward: 1, hunger: 1, rival: 1 };
 const freshStats = () => ({ gain: 0, spent: 0, prayOk: 0, prayKo: 0, samples: [], grassUses: 0, decoyPops: 0, blessN: 0, lastLesson: null, dogs: 0, tameN: 0 });
-const stats = freshStats();
+const compteurs = freshStats();
 const rival = { foi: 0, cd: 60 };
 let mode = 'sandbox', scen = null, tutoS = null, bgFresh = true, cine = null;
-let soils = [], fires = [], rabbits = [], storms = [], dogs = [], sheep = [], wolves = [], grass = [], trees = [], rocks = [], cols = [], dens = [], effects = [], logs = [];
-let baits = [], decoys = [], prophet = null, preachT = 12, slowmo = false, kbdMode = false;
-let selected = null, follow = false, nextGrass = 0, sec = 0, slow = 0, sid = 0, treeTab = 0;
+let soils = [], fires = [], lapins = [], averses = [], chiens = [], moutons = [], loups = [], herbes = [], arbres = [], rochers = [], colonies = [], tanieres = [], effects = [], logs = [];
+let baits = [], decoys = [], prophete = null, preachT = 12, slowmo = false, kbdMode = false;
+let choisi = null, follow = false, nextGrass = 0, sec = 0, slow = 0, sid = 0, treeTab = 0;
 

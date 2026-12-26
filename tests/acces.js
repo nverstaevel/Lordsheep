@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const lire = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 
 function pageDeTest(html) {
-  const discret = html.match(/window\.__lordsheep = \{[^]*?LOAD\.on[^]*?\} \};?/);
+  const discret = html.match(/window\.__lordsheep = \{[^]*?'genese'[^]*?\} \};?/);
   if (!discret) throw new Error('la page ne dit plus son mode');
   const porte = lire('porte.js').replace('NOMS', () => JSON.stringify(JSON.parse(lire('anciens-noms.json'))));
   return html.replace(discret[0], () => porte);

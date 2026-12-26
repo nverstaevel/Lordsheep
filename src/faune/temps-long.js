@@ -4,8 +4,8 @@ class VieSurLeTempsLong {
   V = null;
   G = { lapin: 'chambre', blaireau: 'chambre', suri: 'chambre', marmotte: 'chambre', mulot: 'chambre', renard: 'chambre', fourmi: 0, termite: 0, feuilles: 0 };
 
-  piece(P, i) { const r = meGraine((Math.abs(P.p.x * 9173 + P.p.y * 5381 + P.p.z * 7717) * 100 + i * 977) | 0), t = this.G[P.k], S = P.N.map((o, j) => [o, j]).filter(([o]) => o.rx), w = UT.rv; if (!S.length) return; let b = null, bs = 1e9;
-  for (let k = 0; k < 90; k++) { const [o, j] = S[Math.floor(r() * S.length)], rx = .1 + r() * .05, ry = rx * .62, x = clamp(o.x + (r() - .5) * 1.1, -1.25, 1.25), y = o.y + (r() - .35) * .6; if (y < UT.sol(x) + .2 + ry || y > P.fo || w && x * w.s > w.x0 - .16) continue; if (P.dans(x, y, rx + .05) || P.B.some(q => q.x !== undefined && q.y !== undefined && Math.hypot(q.x - x, q.y - y) < rx + .07)) continue; const d = Math.hypot(o.x - x, o.y - y); let g = d; for (let u = .3; u < .8; u += .1) if (P.N.some(q => q !== o && q.rx && Math.hypot((o.x + (x - o.x) * u - q.x) / (q.rx + .05), (o.y + (y - o.y) * u - q.y) / (q.ry + .05)) < 1)) g += 2; if (g < bs) { bs = g; b = { x, y, rx, ry, u: t || o.u, j }; } }
+  piece(P, i) { const r = meGraine((Math.abs(P.p.x * 9173 + P.p.y * 5381 + P.p.z * 7717) * 100 + i * 977) | 0), t = this.G[P.k], S = P.N.map((o, j) => [o, j]).filter(([o]) => o.rx), w = sousLaTerre.rv; if (!S.length) return; let b = null, bs = 1e9;
+  for (let k = 0; k < 90; k++) { const [o, j] = S[Math.floor(r() * S.length)], rx = .1 + r() * .05, ry = rx * .62, x = clamp(o.x + (r() - .5) * 1.1, -1.25, 1.25), y = o.y + (r() - .35) * .6; if (y < sousLaTerre.sol(x) + .2 + ry || y > P.fo || w && x * w.s > w.x0 - .16) continue; if (P.dans(x, y, rx + .05) || P.B.some(q => q.x !== undefined && q.y !== undefined && Math.hypot(q.x - x, q.y - y) < rx + .07)) continue; const d = Math.hypot(o.x - x, o.y - y); let g = d; for (let u = .3; u < .8; u += .1) if (P.N.some(q => q !== o && q.rx && Math.hypot((o.x + (x - o.x) * u - q.x) / (q.rx + .05), (o.y + (y - o.y) * u - q.y) / (q.ry + .05)) < 1)) g += 2; if (g < bs) { bs = g; b = { x, y, rx, ry, u: t || o.u, j }; } }
   if (!b || bs > 1.2) return; const { j, ...o } = b; P.N.push(o); P.n0.push([o.rx, o.ry]); P.E.push({ a: j, b: P.N.length - 1, w: P.E.length ? P.E[0].w : .045, c: (r() - .5) * .1, n: 1 }); P.e0.push(P.E[P.E.length - 1].w); P.pi = P.pi.filter(q => !P.dans(q[0], q[1], q[2] + .01)); }
 
   pousser(P) { if (SSX[P.k] || P.k === 'geyser') return; const a = P.age = ltAge(P.p), g = P.g = 1 - Math.exp(-(a + .5) / 2.6), r = Math.round; if (!P.n0) { P.n0 = P.N.map(o => [o.rx, o.ry]); P.e0 = P.E.map(e => e.w); P.r0 = P.ra; P.m0 = P.my; P.np = 0; ltArbre(P); }
@@ -15,11 +15,11 @@ class VieSurLeTempsLong {
   P.my = P.m0.filter(m => [[m[0], m[1]], [m[4], m[5]]].every(([x, y]) => P.ra.some(Q => { const e = Q[Q.length - 1]; return Math.hypot(e[0] - x, e[1] - y) < .06; }))); }
 
   /* revenir quelque part, des années après : un trait pâle marque où la terre s'arrêtait */
-  revenir(P) { if (P.age === undefined) return; if (!this.V) { const v = store.get('sousvu'); this.V = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } const k = [P.k, ...['x', 'y', 'z'].map(c => Math.round(P.p[c] * 40))].join(), o = this.V[k]; if (typeof o === 'number' && P.age - o >= 1) { P.av = 1 - Math.exp(-(o + .5) / 2.6); P.nav = Math.min(3, Math.floor(o / 2)); UT.noter(P.k === 'grotte' ? 'utgoutteap' : 'utlent', P.p); } if (typeof o !== 'number' || P.age > o) { delete this.V[k]; this.V[k] = P.age; const K = Object.keys(this.V); while (K.length > 60) delete this.V[K.shift()]; store.set('sousvu', this.V); } }
+  revenir(P) { if (P.age === undefined) return; if (!this.V) { const v = store.get('sousvu'); this.V = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } const k = [P.k, ...['x', 'y', 'z'].map(c => Math.round(P.p[c] * 40))].join(), o = this.V[k]; if (typeof o === 'number' && P.age - o >= 1) { P.av = 1 - Math.exp(-(o + .5) / 2.6); P.nav = Math.min(3, Math.floor(o / 2)); sousLaTerre.noter(P.k === 'grotte' ? 'utgoutteap' : 'utlent', P.p); } if (typeof o !== 'number' || P.age > o) { delete this.V[k]; this.V[k] = P.age; const K = Object.keys(this.V); while (K.length > 60) delete this.V[K.shift()]; store.set('sousvu', this.V); } }
 }
-const LTP = new VieSurLeTempsLong();
+const vieSurLeTempsLong = new VieSurLeTempsLong();
 /* l'âge d'un lieu, en années : certains étaient là avant nous */
-const ltAge = p => { const r = ssHas(p); r(); r(); return Math.floor(CLK / 288) + ECO.si / 4 + r() * 4; };
+const ltAge = p => { const r = ssHas(p); r(); r(); return Math.floor(heureDuMonde / 288) + ecosysteme.si / 4 + r() * 4; };
  
  
 /* à quelle distance du tronc commence chaque racine */

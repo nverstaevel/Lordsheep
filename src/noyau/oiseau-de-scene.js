@@ -22,7 +22,7 @@ class OiseauDeScene extends Systeme {
   poser(dtReel, maintenant) {}
 
   vivre(dt) {
-    if (MT.play || !isCozy() || !this.paysPret) return;
+    if (relief.play || !enContemplation() || !this.paysPret) return;
     if (!this.scene) return this.sInstaller();
     this.etat.vieillir(dt);
     this.jouer(dt);
@@ -37,7 +37,7 @@ class OiseauDeScene extends Systeme {
   dessiner(dtReel, maintenant) {
     const M = Object.values(this.modeles);
     for (const m of M) m.count = 0;
-    if (!this.scene || MT.play || !Regard.estPres(this.scene.lieu)) return;
+    if (!this.scene || relief.play || !Regard.estPres(this.scene.lieu)) return;
     this.poser(dtReel, maintenant);
     for (const m of M) if (m.count) m.instanceMatrix.needsUpdate = true;
   }

@@ -23,7 +23,7 @@ class ConfortDuPouce {
   ranger() { if (this.pret) return; this.pret = 1; const L = $('czPanel').querySelector('.czlist'), t = document.createElement('div'); t.id = 'thO'; t.setAttribute('role', 'tablist'); ['🌍 Regarder', '📖 Souvenirs', '🎚️ Réglages'].forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('role', 'tab'); b.addEventListener('click', () => this.tableau(i)); t.appendChild(b); }); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); this.tableau((this.o + d + 3) % 3); t.children[this.o].focus(); } });
   $('czpRes').after(t); for (const k of ['czpBook', 'czpDes', 'czpHis', 'czpJou', 'czpAlm', 'czpCar']) if ($(k)) { L.appendChild($(k)); $(k).dataset.o = 1; } const R = $('czpDay').closest('details'); R.classList.add('plat'); R.open = true; R.dataset.o = 2; $('czpNew').dataset.o = 2; const j = L.querySelector('a[href]'); if (j) { j.dataset.o = 2; L.appendChild($('czpNew')); L.appendChild(j); } for (const e of L.children) if (e !== t && e.id !== 'czpRes' && !e.dataset.o) e.dataset.o = 0; this.tableau(0); }
 }
-const THO = new ConfortDuPouce();
+const confortDuPouce = new ConfortDuPouce();
  
  
 /* le carnet : ce qu'on a trouvé d'abord, et une recherche sans accents */

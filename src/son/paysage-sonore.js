@@ -20,39 +20,39 @@ class PaysageSonore extends Systeme {
   toucher() { return false; }
 
   /* on tend l'oreille dans vingt directions, sur quatre distances */
-  ecouter() { const M = {}, vc = CZ.vc; _psR.setFromMatrixColumn(cam.matrixWorld, 0); let N = 0; for (const [r, w, n] of [[0, 1.6, 1], [.13, .55, 6], [.27, .3, 7], [.45, .14, 7]]) for (let i = 0; i < n; i++) { const q = r ? Sphere.decaler(vc, r, i * TAU / n + r * 3, _psA) : _psA.copy(vc), k = Planete.pays(q), m = M[k] || (M[k] = { g: 0, x: 0, d: 9, q: null }), c = r ? _psB.copy(q).addScaledVector(vc, -q.dot(vc)).normalize().dot(_psR) : 0; m.g += w; m.x += w * c; if (r < m.d) { m.d = r; m.q = q.clone(); } if (r >= .27 && Math.random() < .4) m.l = q.clone(); }
+  ecouter() { const M = {}, vc = contemplation.vc; _psR.setFromMatrixColumn(camera.matrixWorld, 0); let N = 0; for (const [r, w, n] of [[0, 1.6, 1], [.13, .55, 6], [.27, .3, 7], [.45, .14, 7]]) for (let i = 0; i < n; i++) { const q = r ? Sphere.decaler(vc, r, i * TAU / n + r * 3, _psA) : _psA.copy(vc), k = Planete.pays(q), m = M[k] || (M[k] = { g: 0, x: 0, d: 9, q: null }), c = r ? _psB.copy(q).addScaledVector(vc, -q.dot(vc)).normalize().dot(_psR) : 0; m.g += w; m.x += w * c; if (r < m.d) { m.d = r; m.q = q.clone(); } if (r >= .27 && Math.random() < .4) m.l = q.clone(); }
   for (const k in M) { M[k].x = clamp(M[k].x / M[k].g, -.85, .85); M[k].g = Math.min(1, M[k].g / 3.2); } this.m = M; this.la = Planete.pays(vc); }
 
-  dessinerFonds(now) { if (!this.B || this.ctx !== AU.ctx) { this.ctx = AU.ctx; this.B = { mer: psBed('lowpass', 620, .5), foret: psBed('bandpass', 2300, .5), jungle: psBed('bandpass', 4700, 5), herbe: psBed('bandpass', 1500, .4) }; const c = AU.ctx, l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 1300; l.connect(AU.czF); this.F = l; }
-  const M = this.m, C = CZ.C, z = 1 - .7 * clamp((camS.d - 13) / 22, 0, 1), on = DV.on || !started || LOAD.on ? 0 : 1, ne = 1 - .72 * this.n, V = .55 + WX.s * .6 + WX.gust * .5, G = { mer: .062 * (.72 + .28 * Math.sin(now * .52) * Math.sin(now * .19 + 2)), foret: C.winter ? .005 : .014 * V, jungle: .012 * (C.nuit ? 1.5 : 1) * (.75 + .25 * Math.sin(now * 9)), herbe: .011 * V };
+  dessinerFonds(now) { if (!this.B || this.ctx !== sortieAudio.ctx) { this.ctx = sortieAudio.ctx; this.B = { mer: psBed('lowpass', 620, .5), foret: psBed('bandpass', 2300, .5), jungle: psBed('bandpass', 4700, 5), herbe: psBed('bandpass', 1500, .4) }; const c = sortieAudio.ctx, l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 1300; l.connect(sortieAudio.czF); this.F = l; }
+  const M = this.m, C = contemplation.C, z = 1 - .7 * clamp((positionDeVue.d - 13) / 22, 0, 1), on = plongee.on || !commence || chargement.on ? 0 : 1, ne = 1 - .72 * this.n, V = .55 + orages.s * .6 + orages.gust * .5, G = { mer: .062 * (.72 + .28 * Math.sin(now * .52) * Math.sin(now * .19 + 2)), foret: C.winter ? .005 : .014 * V, jungle: .012 * (C.nuit ? 1.5 : 1) * (.75 + .25 * Math.sin(now * 9)), herbe: .011 * V };
   for (const k in this.B) { const b = this.B[k], m = M[k]; b.g.gain.setTargetAtTime(m ? on * z * ne * G[k] * Math.pow(m.g, .8) * (1 + .5 * this.si) : 0, now, .9); if (b.p && m) b.p.pan.setTargetAtTime(m.x, now, .8); if (m && k === 'mer') b.f.frequency.setTargetAtTime(m.d > .2 ? 300 : 620, now, .8); }
   /* la neige boit les aigus et les échos */
-  if (sndMode < 2) AU.czAs.gain.setTargetAtTime(.5 * CF7.vn * (1 - .65 * this.n), now, .8); }
+  if (sndMode < 2) sortieAudio.czAs.gain.setTargetAtTime(.5 * confortDeVue.vn * (1 - .65 * this.n), now, .8); }
 
-  air() { return UT && UT.on ? 520 : 20000 * Math.pow(.15, this.n); }
+  air() { return sousLaTerre && sousLaTerre.on ? 520 : 20000 * Math.pow(.15, this.n); }
 
   /* une voix d'au-delà de la colline */
-  estLoin() { const L = Object.keys(this.m).filter(k => k !== this.la && PSV[k] && (this.m[k].l || this.m[k].q) && this.m[k].d > .1); if (!L.length || !this.F) return 0; const k = pick(L), m = this.m[k], q = m.l || m.q, n = Horloge.faitNuit(q) ? 1 : 0; let v = pick(PSV[k][n]); if (v === 'coucou' && ECO.si !== 0 || v === 'merle' && ECO.si > 1) v = 'woodpecker'; if (ECO.si === 3 && ['frog', 'dendrobate', 'marmotte', 'hog'].includes(v) && k !== 'jungle') return 0; if (!VX[v]) return 0;
-  const o = AU.czF, d = Sphere.distance(q, CZ.vc); this.F.frequency.value = clamp(2600 - d * 3600, 750, 2600); AU.czF = this.F; try { Sons.voix(v, q, '', (.3 + .25 * this.si) * clamp(1.25 - d * 1.4, .4, 1)); } finally { AU.czF = o; } this.dit = v; this.nl = (this.nl || 0) + 1; return 1; }
+  estLoin() { const L = Object.keys(this.m).filter(k => k !== this.la && PSV[k] && (this.m[k].l || this.m[k].q) && this.m[k].d > .1); if (!L.length || !this.F) return 0; const k = pick(L), m = this.m[k], q = m.l || m.q, n = Horloge.faitNuit(q) ? 1 : 0; let v = pick(PSV[k][n]); if (v === 'coucou' && ecosysteme.si !== 0 || v === 'merle' && ecosysteme.si > 1) v = 'woodpecker'; if (ecosysteme.si === 3 && ['frog', 'dendrobate', 'marmotte', 'hog'].includes(v) && k !== 'jungle') return 0; if (!VX[v]) return 0;
+  const o = sortieAudio.czF, d = Sphere.distance(q, contemplation.vc); this.F.frequency.value = clamp(2600 - d * 3600, 750, 2600); sortieAudio.czF = this.F; try { Sons.voix(v, q, '', (.3 + .25 * this.si) * clamp(1.25 - d * 1.4, .4, 1)); } finally { sortieAudio.czF = o; } this.dit = v; this.nl = (this.nl || 0) + 1; return 1; }
 
-  aube(d, now) { const s = CZ.vc.dot(sunDir), m = s > this.s0; this.s0 = s; const C = CZ.C, ok = m && s > -.42 && s < .34 && ECO.si < 2 && !C.rain && !DV.on && ['foret', 'herbe', 'eau'].includes(this.la) && !LOAD.on; if (!ok) { this.ca = Math.max(0, this.ca - d * .4); if (this.ca <= 0) this.A = []; return; }
-  this.ca = Math.min(1, this.ca + d * .3); if (!this.A.length) { this.vu = 0; this.A = PSO6.map(([h, k], i) => ({ h: h + rnd(-.02, .02), k, p: Sphere.decaler(CZ.vc, rnd(.05, .24), i * 2.4 + rnd(0, 1), new V3()), f: rnd(1750, 2250), m: psMotif(), t: rnd(0, .8), n: 0 })); }
-  const fin = s > .14 ? 1 + (s - .14) * 16 : 1; for (const o of this.A) { if (s < o.h || (o.t -= d) > 0) continue; o.t = rnd(2.2, 4.6) * fin; o.n++; const a = Sphere.distance(o.p, CZ.vc); if (a > .5) { o.p = Sphere.decaler(CZ.vc, rnd(.05, .24), rnd(0, TAU), new V3()); } const c = AU.ctx, g = c.createGain(); g.gain.value = clamp(1.15 - a * 3, .3, 1) * (1 - .5 * clamp((camS.d - 14) / 20, 0, 1)) * (1 - .6 * this.n); g.connect(muPan(o.p, AU.czF)); PSCH[o.k](g, now + .03, o); setTimeout(() => g.disconnect(), 5000); }
-  MU.tais = Math.max(MU.tais || 0, now + 1.5); if (!this.vu && this.A.filter(o => o.n).length >= 5) { this.vu = 1; CZ.evenement('choeuraube', this.A[1].p); Carnet.remarquer('choeuraube', this.A[1].p); } }
+  aube(d, now) { const s = contemplation.vc.dot(directionDuSoleil), m = s > this.s0; this.s0 = s; const C = contemplation.C, ok = m && s > -.42 && s < .34 && ecosysteme.si < 2 && !C.rain && !plongee.on && ['foret', 'herbe', 'eau'].includes(this.la) && !chargement.on; if (!ok) { this.ca = Math.max(0, this.ca - d * .4); if (this.ca <= 0) this.A = []; return; }
+  this.ca = Math.min(1, this.ca + d * .3); if (!this.A.length) { this.vu = 0; this.A = PSO6.map(([h, k], i) => ({ h: h + rnd(-.02, .02), k, p: Sphere.decaler(contemplation.vc, rnd(.05, .24), i * 2.4 + rnd(0, 1), new V3()), f: rnd(1750, 2250), m: psMotif(), t: rnd(0, .8), n: 0 })); }
+  const fin = s > .14 ? 1 + (s - .14) * 16 : 1; for (const o of this.A) { if (s < o.h || (o.t -= d) > 0) continue; o.t = rnd(2.2, 4.6) * fin; o.n++; const a = Sphere.distance(o.p, contemplation.vc); if (a > .5) { o.p = Sphere.decaler(contemplation.vc, rnd(.05, .24), rnd(0, TAU), new V3()); } const c = sortieAudio.ctx, g = c.createGain(); g.gain.value = clamp(1.15 - a * 3, .3, 1) * (1 - .5 * clamp((positionDeVue.d - 14) / 20, 0, 1)) * (1 - .6 * this.n); g.connect(muPan(o.p, sortieAudio.czF)); PSCH[o.k](g, now + .03, o); setTimeout(() => g.disconnect(), 5000); }
+  musique.tais = Math.max(musique.tais || 0, now + 1.5); if (!this.vu && this.A.filter(o => o.n).length >= 5) { this.vu = 1; contemplation.evenement('choeuraube', this.A[1].p); Carnet.remarquer('choeuraube', this.A[1].p); } }
 
   /* la musique se retire : dix mesures sur quarante-huit, on n'entend plus que la planète */
-  taire(bar) { const b = bar % 48, q = MU.ch === 'auto' && !LOAD.on && !DV.on && bar > 48 && b >= 40; this.sq = q; return q; }
+  taire(bar) { const b = bar % 48, q = musique.ch === 'auto' && !chargement.on && !plongee.on && bar > 48 && b >= 40; this.sq = q; return q; }
 
-  sonner(d, now) { if ((this.t -= d) <= 0) { this.t = .8; this.ecouter(); } const C = CZ.C, nv = ['mer', 'jungle', 'sable'].includes(this.la) ? 0 : this.la === 'glace' ? .7 : clamp((ECO.snow - .25) / .4, 0, 1); this.n += ((DV.on ? 0 : nv) - this.n) * Math.min(1, d * .35); this.si += ((this.sq && sndMode === 0 || sndMode === 1 ? 1 : 0) - this.si) * Math.min(1, d * .4);
-  if ((this.tb = (this.tb || 0) - d) <= 0) { this.tb = .12; this.dessinerFonds(now); } PLN.sonner(d, now); if (DV.on) return; this.aube(d, now); if ((this.lo -= d) <= 0) this.lo = this.estLoin() ? rnd(9, 19) * (1 - .4 * this.si) * (1 + this.n * .8) : 3; }
+  sonner(d, now) { if ((this.t -= d) <= 0) { this.t = .8; this.ecouter(); } const C = contemplation.C, nv = ['mer', 'jungle', 'sable'].includes(this.la) ? 0 : this.la === 'glace' ? .7 : clamp((ecosysteme.snow - .25) / .4, 0, 1); this.n += ((plongee.on ? 0 : nv) - this.n) * Math.min(1, d * .35); this.si += ((this.sq && sndMode === 0 || sndMode === 1 ? 1 : 0) - this.si) * Math.min(1, d * .4);
+  if ((this.tb = (this.tb || 0) - d) <= 0) { this.tb = .12; this.dessinerFonds(now); } ecoutePresEtLoin.sonner(d, now); if (plongee.on) return; this.aube(d, now); if ((this.lo -= d) <= 0) this.lo = this.estLoin() ? rnd(9, 19) * (1 - .4 * this.si) * (1 + this.n * .8) : 3; }
 }
-const PSG = new PaysageSonore();
+const paysageSonore = new PaysageSonore();
 const _psA = new V3(), _psB = new V3(), _psR = new V3();
 const PSV = { mer: [['mouette', 'goeland'], ['whale']], foret: [['coucou', 'woodpecker', 'merle', 'geai'], ['owl', 'fox']], jungle: [['toucan', 'aras', 'sapajou'], ['dendrobate', 'frog']], savane: [['eleph', 'zebre', 'gnou'], ['eleph']], glace: [['peng', 'seal'], ['loupblanc', 'seal']], herbe: [['sheep', 'birds'], ['wolf', 'hog']], mont: [['marmotte', 'choucas', 'ibex'], ['wolf']], eau: [['duck', 'heron'], ['frog']] };
  
  
 /* un fond qui vient d'un côté */
-function psBed(ty, f, q) { const c = AU.ctx, b = bed(ty, f, q), p = c.createStereoPanner ? c.createStereoPanner() : null; if (p) { b.g.disconnect(); b.g.connect(p); p.connect(AU.amb); b.p = p; } return b; }
+function psBed(ty, f, q) { const c = sortieAudio.ctx, b = bed(ty, f, q), p = c.createStereoPanner ? c.createStereoPanner() : null; if (p) { b.g.disconnect(); b.g.connect(p); p.connect(sortieAudio.amb); b.p = p; } return b; }
  
  
  
@@ -70,4 +70,4 @@ function psMotif() { return Array.from({ length: 5 }, () => [pick([.8, .89, 1, 1
  
  
  
-PSG.brancher();
+paysageSonore.brancher();

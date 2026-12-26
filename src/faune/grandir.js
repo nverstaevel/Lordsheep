@@ -9,20 +9,20 @@ class Grandir extends Systeme {
 
   recommencer() { this.st = {}; this.cd = 6; }
 
-  vivre(dt) { if (!this.on || MT.play) return; if ((this.cd -= dt) <= 0) this.cd = grCherche() ? 20 : 3; for (const M of [Z2.foxes, Z2.wolves, Z2.bears]) for (const e of M) if (e.rg && e.rg.rn && e.rg.rn.gr && !e.gr_l && !e.gr_g) grLache(e); }
+  vivre(dt) { if (!this.on || relief.play) return; if ((this.cd -= dt) <= 0) this.cd = grCherche() ? 20 : 3; for (const M of [betes.foxes, betes.wolves, betes.bears]) for (const e of M) if (e.rg && e.rg.rn && e.rg.rn.gr && !e.gr_l && !e.gr_g) grLache(e); }
 
   relire(L) { for (const o of L) { const e = o.o; if (!e) continue; if (e.gr_l) o.t = e.gr_l.ph === 'salut' ? 'Les coudes au sol, la queue en l’air : « on joue ? »' : e.gr_l.ph === 'corps' ? 'Deux petits se renversent pour rire' : 'Attrape-moi si tu peux'; else if (e.gr_g) o.t = e.gr_g.ph === 'museau' ? 'Une dernière fois, nez contre nez' : e.gr_g.ph === 'regarde' ? 'Il se retourne, une fois' : 'Il est grand maintenant. Il s’en va'; } }
 
-  signaler(L) { for (const M of [Z2.foxes, Z2.bears, Z2.wolves]) for (const e of M) if (e.gr_g || e.gr_l && e.gr_l.a === e) L.push({ k: grEsp(e), p: e.p, d: 13, w: e.gr_g ? 30 : 16 }); }
+  signaler(L) { for (const M of [betes.foxes, betes.bears, betes.wolves]) for (const e of M) if (e.gr_g || e.gr_l && e.gr_l.a === e) L.push({ k: grEsp(e), p: e.p, d: 13, w: e.gr_g ? 30 : 16 }); }
 
-  compterVies(a) { for (const [k, M] of [['fox', Z2.foxes], ['bear', Z2.bears], ['wolf', Z2.wolves]]) for (const e of M) if (e.gr_g || e.gr_l) a(k, e.p, e.gr_g ? 14 : 9, e); }
+  compterVies(a) { for (const [k, M] of [['fox', betes.foxes], ['bear', betes.bears], ['wolf', betes.wolves]]) for (const e of M) if (e.gr_g || e.gr_l) a(k, e.p, e.gr_g ? 14 : 9, e); }
 
-  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); Carnet.remarquer(k, p); }
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; contemplation.evenement(k, p); Carnet.remarquer(k, p); }
 
   finirLutte(u) { for (const e of [u.a, u.b]) { e.gr_l = null; grLache(e); e.moving = 0; if (u.k === 'fox') { e.st = 'sit'; e.t = rnd(2, 5); } else { e.pt = rnd(10, 20); e.pj = null; } } this.cd = rnd(14, 26); }
 
   /* rend vrai tant que le jeu tient la bête */
-  lutte(e, dt) { const u = e.gr_l, a = u.a, b = u.b; if (!this.on || grPart(a) || grPart(b) || u.k === 'fox' && !(Z2.foxes.includes(a) && Z2.foxes.includes(b)) || u.k === 'wolf' && !(Z2.pack && Z2.pack.st === 'rest' && Z2.wolves.includes(a) && Z2.wolves.includes(b)) || Planete.pleut(a.p) || u.tot > 45) { this.finirLutte(u); return false; } if (e !== a) return true;
+  lutte(e, dt) { const u = e.gr_l, a = u.a, b = u.b; if (!this.on || grPart(a) || grPart(b) || u.k === 'fox' && !(betes.foxes.includes(a) && betes.foxes.includes(b)) || u.k === 'wolf' && !(betes.pack && betes.pack.st === 'rest' && betes.wolves.includes(a) && betes.wolves.includes(b)) || Planete.pleut(a.p) || u.tot > 45) { this.finirLutte(u); return false; } if (e !== a) return true;
   u.t += dt; u.tot = (u.tot || 0) + dt; a.moving = b.moving = 0; if (u.k === 'fox') { a.st = b.st = 'sit'; a.t = b.t = 2; } const d = Sphere.distance(a.p, b.p), V = s => { u.ph = s; u.t = 0; }, S = u.k === 'fox' ? .03 : .034;
   if (u.ph === 'va') { grPose(a, u.k, { h: .1, y: 0, tp: .4 }); grPose(b, u.k, { h: -.05, y: 0 }); pfTour(b, a.p, dt, 3); if (d < S * 1.6 || u.t > 8) V('salut'); else { if (u.k === 'fox') a.st = 'walk'; Animal.marcherVers(a, b.p, .022, dt, grOk); if (a.done) { a.done = false; V('salut'); } } }
   /* le salut : les coudes au sol, le derrière en l'air, la queue qui bat */
@@ -34,25 +34,25 @@ class Grandir extends Systeme {
 
   partir(e, m, k) { if (e.gr_g || !m || !this.on) return false; if (e.gr_l) this.finirLutte(e.gr_l); e.gr_g = { ph: 'museau', t: 0, m, k, tot: 0 }; return true; }
 }
-const GRD = new Grandir();
+const grandir = new Grandir();
 const _gr1 = new V3(), _gr2 = new V3();
  
-const grEsp = e => Z2.wolves.includes(e) ? 'wolf' : e.mere || Z2.bears.includes(e) ? 'bear' : 'fox';
+const grEsp = e => betes.wolves.includes(e) ? 'wolf' : e.mere || betes.bears.includes(e) ? 'bear' : 'fox';
 /* une pose qui passe par-dessus la vie ordinaire, avec le squelette des petits riens */
 function grPose(e, b, q) { if (!e.rg) return; let G = e.rg.rn; if (!G || !G.gr) { if (G) return; G = e.rg.rn = { k: 'jeu', gr: 1, b, e, t: 0, d: 99, q: {}, tete: 0, s: 1, fr: -9, nz: new V3(), M: new THREE.Matrix4(), gen: 0, g: 'lutte' }; } G.q = q; return G; }
 function grLache(e) { if (e.rg && e.rg.rn && e.rg.rn.gr) e.rg.rn = null; }
 const grOk = Planete.convientAuxCerfs, grPart = e => e.adieu > 0 || e.dead || e.al > 0 || e.run > 0;
 /* ----- la lutte pour rire ----- */
-function grCherche() { const P = [Z2.foxes.filter(f => f.mom && ['sit', 'walk'].includes(f.st)), Z2.pack && Z2.pack.st === 'rest' ? Z2.wolves.filter(w => w.pup && w.pj !== 'saut') : []]; for (const L of P) for (const a of L) for (const b of L) if (a !== b && !a.gr_l && !b.gr_l && !a.gr_g && !b.gr_g && a.rg && b.rg && !a.rg.rn && !b.rg.rn && !grPart(a) && !grPart(b) && a.p.dot(CZ.vc) > .8 && Sphere.distance(a.p, b.p) < .14) { const u = { a, b, k: grEsp(a), ph: 'va', t: 0, n: 0, m: 2 + Math.floor(Math.random() * 2) }; a.gr_l = b.gr_l = u; a.pj = b.pj = null; return 1; } return 0; }
+function grCherche() { const P = [betes.foxes.filter(f => f.mom && ['sit', 'walk'].includes(f.st)), betes.pack && betes.pack.st === 'rest' ? betes.wolves.filter(w => w.pup && w.pj !== 'saut') : []]; for (const L of P) for (const a of L) for (const b of L) if (a !== b && !a.gr_l && !b.gr_l && !a.gr_g && !b.gr_g && a.rg && b.rg && !a.rg.rn && !b.rg.rn && !grPart(a) && !grPart(b) && a.p.dot(contemplation.vc) > .8 && Sphere.distance(a.p, b.p) < .14) { const u = { a, b, k: grEsp(a), ph: 'va', t: 0, n: 0, m: 2 + Math.floor(Math.random() * 2) }; a.gr_l = b.gr_l = u; a.pj = b.pj = null; return 1; } return 0; }
  
  
 /* ----- le départ ----- */
  
-function grFinDepart(e) { const g = e.gr_g; e.gr_g = null; grLache(e); if (!g) return; const n = e.me ? e.me.n : null; ME.noter(MEI[g.k].e, n ? `${n} est parti${meE(e.me)} vivre sa vie.` : `Un jeune ${g.k === 'fox' ? 'renard' : g.k === 'bear' ? 'ours' : 'loup'} est parti vivre sa vie. Il s’est retourné une fois.`, e.me);
-  if (g.k === 'fox') { e.mom = null; e.hc = e.p.clone(); e.st = 'sit'; e.t = 3; e.tg = null; } else if (g.k === 'bear') e.fini = 1; else { const W = Z2.wolves, i = W.indexOf(e); if (i > 0 && W.length > 2) { W.splice(i, 1); W.forEach((x, j) => { x.id = j; x.rs = null; }); if (e.me) { e.me.mo = undefined; } } } }
+function grFinDepart(e) { const g = e.gr_g; e.gr_g = null; grLache(e); if (!g) return; const n = e.me ? e.me.n : null; memoireDePlanete.noter(MEI[g.k].e, n ? `${n} est parti${meE(e.me)} vivre sa vie.` : `Un jeune ${g.k === 'fox' ? 'renard' : g.k === 'bear' ? 'ours' : 'loup'} est parti vivre sa vie. Il s’est retourné une fois.`, e.me);
+  if (g.k === 'fox') { e.mom = null; e.hc = e.p.clone(); e.st = 'sit'; e.t = 3; e.tg = null; } else if (g.k === 'bear') e.fini = 1; else { const W = betes.wolves, i = W.indexOf(e); if (i > 0 && W.length > 2) { W.splice(i, 1); W.forEach((x, j) => { x.id = j; x.rs = null; }); if (e.me) { e.me.mo = undefined; } } } }
  
 /* au crochet des trois boucles */
-function grTient(e, dt) { if (e.gr_g) return e.quitterSaMere(dt); if (e.gr_l) return GRD.lutte(e, dt); return false; }
+function grTient(e, dt) { if (e.gr_g) return e.quitterSaMere(dt); if (e.gr_l) return grandir.lutte(e, dt); return false; }
 /* le salut et le dos se lisent dans l'assiette du corps */
-function grVif(G, r, rdt) { const q = G.q; if (q.sal) { r.gr_s = (r.gr_s || 0) + (q.sal - (r.gr_s || 0)) * Math.min(1, rdt * 9); } else r.gr_s = (r.gr_s || 0) * Math.max(0, 1 - rdt * 7); if (Math.abs(r.gr_s) > .01) _tilt += .5 * r.gr_s; r.gr_d = (r.gr_d || 0) + ((q.dos || 0) - (r.gr_d || 0)) * Math.min(1, rdt * 7); if (r.gr_d > .01) _roul += 1.9 * r.gr_d + .15 * r.gr_d * Math.sin(SOUF.value * 9); }
-GRD.brancher();
+function grVif(G, r, rdt) { const q = G.q; if (q.sal) { r.gr_s = (r.gr_s || 0) + (q.sal - (r.gr_s || 0)) * Math.min(1, rdt * 9); } else r.gr_s = (r.gr_s || 0) * Math.max(0, 1 - rdt * 7); if (Math.abs(r.gr_s) > .01) _tilt += .5 * r.gr_s; r.gr_d = (r.gr_d || 0) + ((q.dos || 0) - (r.gr_d || 0)) * Math.min(1, rdt * 7); if (r.gr_d > .01) _roul += 1.9 * r.gr_d + .15 * r.gr_d * Math.sin(souffleVivant.value * 9); }
+grandir.brancher();

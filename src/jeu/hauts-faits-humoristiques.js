@@ -77,17 +77,17 @@ function achGesture(id) {
   if (id === 'bolt') { achBolts.push(now); achBolts = achBolts.filter(t => now - t < 6000); if (achBolts.length >= 5) ach('zeus'); if (slowmo && !autoSlow) ach('matrix'); }
 }
 function achLook(e) {
-  if (!e) return; const k = e.wolf ? 'loup' : e.dog ? 'chien' : e.house ? 'cochon' : crows.includes(e) ? 'corbeau' : e.kind === 'beaver' ? 'castor' : e.kind === 'rabbit' ? 'lapin' : 'mouton';
+  if (!e) return; const k = e.wolf ? 'loup' : e.dog ? 'chien' : e.house ? 'cochon' : corbeaux.includes(e) ? 'corbeau' : e.kind === 'beaver' ? 'castor' : e.kind === 'rabbit' ? 'lapin' : 'mouton';
   achSeen.add(k); if (['mouton', 'loup', 'cochon', 'corbeau', 'castor', 'lapin'].every(x => achSeen.has(x))) ach('naturaliste');
 }
 function achTick() {
-  if (!achLive() || !started || paused) return;
+  if (!achLive() || !commence || enPause) return;
   if (achLastG === null || T < achLastG) achLastG = T; else if (T - achLastG > 180) ach('faineant');
-  if ((stats.genMax || 0) >= 10) ach('gen10');
-  if ((stats.elopeN || 0) >= 1) ach('fugue');
-  if ((stats.prayKo || 0) >= 3) ach('muet');
-  if (!achGot.parfait && sheep.some(s => s.alive && s.tr && s.tr.filter(t => TGOOD.includes(t)).length >= 3)) ach('parfait');
-  if (!achGot.lapinocalypse && rabbits.filter(b => b.alive).length >= 60) ach('lapinocalypse');
+  if ((compteurs.genMax || 0) >= 10) ach('gen10');
+  if ((compteurs.elopeN || 0) >= 1) ach('fugue');
+  if ((compteurs.prayKo || 0) >= 3) ach('muet');
+  if (!achGot.parfait && moutons.some(s => s.alive && s.tr && s.tr.filter(t => TGOOD.includes(t)).length >= 3)) ach('parfait');
+  if (!achGot.lapinocalypse && lapins.filter(b => b.alive).length >= 60) ach('lapinocalypse');
 }
 function renderAchBtn() { const n = ACH.filter(a => achGot[a.k]).length; $('achBtn').textContent = `Hauts faits ${n}/${ACH.length}`; }
 function renderAch() {
@@ -102,10 +102,10 @@ const toggleAch = on => { $("achP").hidden = !on; if (on) { toggleJrn(false); re
 function preach(pr) {
   const top = [...pr.Q].map((v, i) => [i, v]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).filter(x => Math.abs(x[1]) > .2);
   if (!top.length) return; let n = 0;
-  for (const o of sheep) if (o.alive && o !== pr && o.col === pr.col && o.p.dot(pr.p) > Math.cos(.3)) {
+  for (const o of moutons) if (o.alive && o !== pr && o.col === pr.col && o.p.dot(pr.p) > Math.cos(.3)) {
     n++; for (const [i] of top) o.Q[i] += .2 * (pr.Q[i] - o.Q[i]);
     o.chg = { i: top[0][0], d: pr.Q[top[0][0]], t: T };
   }
-  if (n) ono('ÉCOUTEZ-MOI !', pr.p, '#ffe9a0', .9);
+  if (n) onomatopee('ÉCOUTEZ-MOI !', pr.p, '#ffe9a0', .9);
 }
 

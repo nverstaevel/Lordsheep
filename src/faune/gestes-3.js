@@ -11,9 +11,9 @@ class GestesFins extends Systeme {
   /* poussé de côté : on pivote vers son chemin */
   if (!r.gp) r.gp = e.vp.clone(); if (sp > .3 * leg && r.f < .3 && !e.cax && !e.cra && !e.duel && !(e.ram > 0) && !(e.k >= 0)) { _gn1.copy(e.vp).sub(r.gp); _gn1.addScaledVector(e.vp, -_gn1.dot(e.vp)); if (_gn1.lengthSq() > 1e-12 && _gn1.normalize().dot(e.head) < .55) { gfVire(e.head, _gn1, e.p, rdt * 2.6); this.st.vire++; } } r.gp.copy(e.vp);
   /* une patte en suspens */
-  if (r.sus > 0) { r.sus -= rdt; if (sp > .006) r.sus = 0; } else if (sp < .006 && r.gfs > .006 && r.a > .2 && r.f < .2 && leg > .1 && leg < .45 && !e.cax && !e.cra && !(e.run > 0)) { const w = r.ra && r.ra.f ? r.ra.f.w : 0; if (Math.random() < (w > .3 ? .8 : .16)) { r.sus = rnd(.9, 2.2); this.st.sus++; if (e.vp.dot(CZ.vc) > .985 && camS.d < 15 && !(CAR.vus.gfsus > CAR.t - 150)) { CAR.vus.gfsus = CAR.t; CZ.evenement('gfsus', e.vp); Carnet.remarquer('gfsus', e.vp); } } } r.gfs = sp; }
+  if (r.sus > 0) { r.sus -= rdt; if (sp > .006) r.sus = 0; } else if (sp < .006 && r.gfs > .006 && r.a > .2 && r.f < .2 && leg > .1 && leg < .45 && !e.cax && !e.cra && !(e.run > 0)) { const w = r.ra && r.ra.f ? r.ra.f.w : 0; if (Math.random() < (w > .3 ? .8 : .16)) { r.sus = rnd(.9, 2.2); this.st.sus++; if (e.vp.dot(contemplation.vc) > .985 && positionDeVue.d < 15 && !(caracteres.vus.gfsus > caracteres.t - 150)) { caracteres.vus.gfsus = caracteres.t; contemplation.evenement('gfsus', e.vp); Carnet.remarquer('gfsus', e.vp); } } } r.gfs = sp; }
 }
-const GFN = new GestesFins();
+const gestesFins = new GestesFins();
 const _gn1 = new V3(), _gn2 = new V3();
  
 const _gn3 = new V3();
@@ -21,7 +21,7 @@ const _gn3 = new V3();
 function gfVire(h, d, p, m) { h.addScaledVector(p, -h.dot(p)).normalize(); const c = clamp(h.dot(d), -1, 1), a = Math.acos(c); if (a <= m) h.copy(d); else { _gn3.copy(d).addScaledVector(h, -c); if (_gn3.lengthSq() < 1e-5) _gn3.crossVectors(p, h); h.multiplyScalar(Math.cos(m)).addScaledVector(_gn3.normalize(), Math.sin(m)); } h.addScaledVector(p, -h.dot(p)).normalize(); }
  
  
-GFN.brancher();
+gestesFins.brancher();
 /* v221 : le vol plané. L'air porte : on ne suit pas les bosses du sol, on penche dans le virage, les battements naissent et s'éteignent. */
 
  

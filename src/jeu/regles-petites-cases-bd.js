@@ -72,16 +72,16 @@ Object.assign(ICO, {
 const wbPool = [];
 function drawBadges() {
   const box = $('wbx'), W = innerWidth, Hh = innerHeight; let used = 0;
-  camN.copy(cam.position).normalize();
-  const words = slowmo || camS.d < 16.5;
-  for (const w of wolves) {
+  camN.copy(camera.position).normalize();
+  const words = slowmo || positionDeVue.d < 16.5;
+  for (const w of loups) {
     const j = WJOB[w.job || 0]; const q = w.vp || w.p;
     if (!j || q.dot(camN) < .2) continue;
-    pv.copy(q).multiplyScalar(R * (1 + Math.max(Planete.altitude(q), 0)) + .5).project(cam);
+    pv.copy(q).multiplyScalar(R * (1 + Math.max(Planete.altitude(q), 0)) + .5).project(camera);
     if (pv.z > 1) continue;
     const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * Hh; if (x < -20 || x > W + 20 || y < -20 || y > Hh + 20) continue;
     let el = wbPool[used]; if (!el) { el = document.createElement('div'); box.appendChild(el); wbPool.push(el); }
-    const sel = w === selected, txt = `<i>${svg(j.i)}</i>${words || sel ? `<span>${j.l}</span>` : ''}`;
+    const sel = w === choisi, txt = `<i>${svg(j.i)}</i>${words || sel ? `<span>${j.l}</span>` : ''}`;
     if (el._t !== txt) { el.innerHTML = txt; el._t = txt; }
     const c = 'wb ' + j.c + (sel ? ' sel' : ''); if (el.className !== c) el.className = c;
     el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,calc(-100% - 10px))`; el.style.display = ''; used++;

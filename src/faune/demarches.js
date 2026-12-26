@@ -15,7 +15,7 @@ class Demarches {
   if (r.dm_i > 0) { const T = P.ar === 'guet' ? 1.6 : .7, x = clamp(1 - r.dm_i / T, 0, 1); r.dm_i -= rdt; if (sp > .15) r.dm_i = 0; if (P.ar === 'guet') { const u = x < .15 ? x / .15 : 1 - THREE.MathUtils.smoothstep(x, .7, 1); r.dm_n -= .42 * u; _tilt -= .05 * u; } else { const u = Math.exp(-x * 3) * Math.sin(x * 11); _tilt += (P.ar === 'lourd' ? .13 : .08) * u; if (P.ar === 'butte') l += leg * .12 * Math.abs(u); } }
   r.dm_l = l; }
 }
-const DMO = new Demarches();
+const demarches = new Demarches();
 for (const [m, a, n, s, t, b, bas, gt, gb, ar] of [[z2Sheep, .8, .06, .025, .02, .08, .02, .1, .3, 'butte'], [z2Wolf, 1.12, .03, .02, .008, .03, .2, .1, .22, 'glisse'], [czDeerM, 1.05, .1, .012, .018, .05, -.06, .08, 0, 'guet'], [z2Fox, .92, .02, .012, .006, .02, .16, .12, .16, 'glisse'], [z2Bear, 1.15, .11, .085, .02, .02, .12, .1, .12, 'lourd'], [z3Sow, .72, .07, .035, .025, .07, .1, .1, .2, 'lourd'], [z3Piglet, .78, .05, .03, .03, .14, 0, .14, .2, 'butte'], [czCamelM, 1, .09, 0, .02, 0, 0, 0, 0, 'lourd'], [alLyM, 1.15, .02, .05, .006, .015, .14, .13, .25, 'guet'], [eaIbM, .9, .04, .015, .02, .08, 0, .12, .25, 'guet'], [z2Hog, .7, .03, .05, .01, .05, .1, 0, 0, '']]) m.dmar = { a, n, s, t, b, bas, gt, gb, ar };
  
 function dmPut(m, r) { r.dm_P = m.dmar; const l = r.dm_l; if (!l) return; const E = _zM.elements; _gjV.set(E[12], E[13], E[14]).normalize(); E[12] += _gjV.x * l; E[13] += _gjV.y * l; E[14] += _gjV.z * l; }
