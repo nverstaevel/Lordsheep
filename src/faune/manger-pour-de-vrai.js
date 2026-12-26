@@ -39,7 +39,7 @@ class MangerPourDeVrai {
 
   nuancer(e, r, rdt, q, sp) {
     const o = r.mg_o;
-    if (!this.on || r.rn || e.cra || e.cax || sp > 0.02 || positionDeVue.d > 19 || !((q.h || 0) > 0.95)) {
+    if (!this.on || r.bv || r.rn || e.cra || e.cax || sp > 0.02 || positionDeVue.d > 19 || !((q.h || 0) > 0.95)) {
       if (o) r.mg_o = null;
       return q;
     }

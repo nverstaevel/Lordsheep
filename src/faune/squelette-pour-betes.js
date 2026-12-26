@@ -275,6 +275,7 @@ class Gestes {
       gestesFins.avancer(e, r, rdt, leg, q, sp);
       q = partageDeLEau.regarder(e, q);
       q = entreDeux.nuancer(e, r, rdt, leg, q, sp);
+      q = boireEtSeBaigner.nuancer(e, r, rdt, q, sp);
       q = mangerPourDeVrai.nuancer(e, r, rdt, q, sp);
       if (!r.rn) q = intemperies.plier(e, r, rdt, q, sp);
     }

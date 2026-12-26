@@ -35,7 +35,7 @@ class Caracteres extends Systeme {
   relire(L) {
     /* le suivi dit ce que la bête a en tête */ for (const o of L) {
       const e = o.o && o.o.cra ? o.o : null;
-      if (e && e.cra.ph) o.t = cap(e.cra.mot || CADIT[e.cra.k]);
+      if (e && e.cra.ph) o.t = cap(e.cra.mot || CADIT[e.cra.k] || o.t);
     }
   }
 
@@ -122,8 +122,8 @@ class Caracteres extends Systeme {
     };
     const t = c.t,
       tourne = p => Animal.orienter(e, p, Math.min(1, dt * 2.6));
-    if (c.k === 'cherche' || c.k === 'averse') {
-      if ((c.k === 'averse' ? intemperies : retrouvailles).tenir(k, e, c, dt, Membres.duMarcheur(k, e, dt, q, K, ok, tourne))) return true;
+    if (Membres.ENVIES[c.k]) {
+      if (Membres.ENVIES[c.k]().tenir(k, e, c, dt, Membres.duMarcheur(k, e, dt, q, K, ok, tourne))) return true;
       if (e.cra === c) caFin(e);
       return !!e.cra;
     }

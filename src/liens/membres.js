@@ -1,6 +1,13 @@
 /* ================= v323 : une même envie, deux façons de bouger =================
    Aller quelque part, se tourner, prendre une pose : les quatre familles du début et toutes les autres ne le font pas avec les mêmes muscles. Une envie nouvelle n'a pas à le savoir. */
 class Membres {
+  /* les envies qui se tiennent d'elles-mêmes, un instant après l'autre */
+  static ENVIES = {
+    cherche: () => retrouvailles,
+    averse: () => intemperies,
+    bain: () => boireEtSeBaigner
+  };
+
   static duMarcheur(k, e, dt, q, K, ok, tourner) {
     return {
       v: K.v,

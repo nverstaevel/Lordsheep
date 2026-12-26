@@ -365,6 +365,7 @@ liens/toi-loup.js
 liens/membres.js
 liens/retrouvailles.js
 faune/intemperies.js
+faune/boire-et-se-baigner.js
 faune/batisseurs.js
 pays/autruche.js
 ciel/trois-soleils.js

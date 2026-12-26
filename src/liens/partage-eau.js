@@ -39,6 +39,7 @@ class PartageDeLEau extends Systeme {
   boire(e, dt) {
     this.soif(e);
     e.soif.v = Math.max(0, e.soif.v - dt / 11);
+    e.buvT = this.t;
   }
 
   /* peut-on venir : l'été, à toute heure du jour ; le reste de l'année, quand on a soif et que l'eau n'est pas prise */

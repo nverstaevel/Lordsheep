@@ -310,8 +310,8 @@ function cxTient(k, e, dt) {
     }
     return false;
   };
-  if (c.k === 'cherche' || c.k === 'averse') {
-    if (!(c.k === 'averse' ? intemperies : retrouvailles).tenir(k, e, c, dt, Membres.desAutres(k, e, c, dt, q)) && e.cax === c) cxFin(e);
+  if (Membres.ENVIES[c.k]) {
+    if (!Membres.ENVIES[c.k]().tenir(k, e, c, dt, Membres.desAutres(k, e, c, dt, q)) && e.cax === c) cxFin(e);
     return;
   }
   if (c.k === 'halte') {
