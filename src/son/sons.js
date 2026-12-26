@@ -31,6 +31,9 @@ class Sons {
       tone('sine', 1500, 420, t, 0.22, 0.02, F, { a: 0.003, glide: 0.18 });
       tone('sine', 95, 48, t + 0.06, 1.3, 0.06, F, { a: 0.02, glide: 1 });
       hiss(t + 0.7, 1.2, 0.04, 'bandpass', 900, F, { a: 0.15, q: 0.7, f1: 400 });
+    } else if (k === 'goutte') {
+      const f = pick([880, 1047, 1175, 1319, 1568]) * rnd(0.98, 1.02);
+      tone('sine', f, f * 1.25, t, 0.09, rnd(0.006, 0.014), F, { a: 0.002, glide: 0.05 });
     } else if (k === 'plip') {
       tone('sine', 700, 1500, t, 0.07, 0.05, F, { glide: 0.05 });
       hiss(t, 0.05, 0.02, 'bandpass', 2500, F, { q: 2 });

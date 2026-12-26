@@ -349,6 +349,7 @@ monde/chapeau-montagne.js
 monde/eau-fume.js
 flore/sous-les-feuilles.js
 monde/eau-de-pres.js
+monde/apres-la-pluie.js
 faune/chemin-dans-neige.js
 liens/deux-ressemblent.js
 liens/oublie.js

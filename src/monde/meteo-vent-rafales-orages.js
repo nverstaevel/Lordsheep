@@ -324,7 +324,7 @@ function wxSim(dt) {
           trombe: 0.4
         }[E.k] || 0
       : 0;
-  orages.s += (base + orages.gust + ek * add - orages.s) * Math.min(1, dt * 0.7);
+  orages.s += (apresLaPluie.souffle(base + orages.gust + ek * add) - orages.s) * Math.min(1, dt * 0.7);
   for (const s of averses) s.p.addScaledVector(orages.vitesse(s.p, _wv), dt * orages.s * 0.004).normalize();
   for (const x of orages.th) x.t -= dt;
   for (const x of orages.th) if (x.t <= 0) Sons.bruit('thunder', x.p);
@@ -355,7 +355,7 @@ function wxSim(dt) {
     E.p = st.p;
     if (eauDuMonde.on) eauDuMonde.remplir(st, 0.6);
     else st.water = Math.max(st.water, 0.7);
-    if (E.t > 4 && E.t < E.life - 4 && (E.bT -= dt) <= 0) {
+    if (E.t > 9 && E.t < E.life - 4 && (E.bT -= dt) <= 0) {
       E.bT = rnd(2.2, 6.5);
       const q = Sphere.autourDe(st.p, 0.14, Planete.estTerre, 8);
       if (q) {
