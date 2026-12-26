@@ -543,7 +543,7 @@ class RivieresVivantes extends Systeme {
         b.vol = 1;
         b.vd = Math.max(2.4, Sphere.distance(b.a, b.b) / 0.15);
         this.noterVu('riguign', b.p);
-        Sons.bruit('becasseau', b.p);
+        Sons.voix('becasseau', b.p, '', 0.7);
         return;
       }
     }

@@ -1,7 +1,7 @@
 /* ================= v316 : les vieux arbres =================
    Un arbre ne tombe pas du jour au lendemain. Des branches sèchent, des champignons montent le long du tronc, un creux s'ouvre, et quelqu'un s'y installe.
    Puis un jour de vent il se couche ; son tronc nourrit la terre, et de jeunes pousses prennent sa place au soleil. */
-const VXN = SUR_TELEPHONE ? 7 : 11;
+const VXMAX = SUR_TELEPHONE ? 7 : 11;
 class VieuxArbres extends Systeme {
   st = { anciens: 0, creux: 0, tombes: 0, pousses: 0, nourris: 0 };
   L = [];
@@ -24,7 +24,7 @@ class VieuxArbres extends Systeme {
     this.t = 2;
     this.L = this.L.filter(o => !o.t.dead && o.t.amt >= 1 && arbres.includes(o.t));
     const debut = !this.st.anciens;
-    while (this.L.length < VXN) {
+    while (this.L.length < VXMAX) {
       const t = this.choisir();
       if (!t) break;
       this.L.push(this.accueillir(t, debut));
@@ -53,15 +53,26 @@ class VieuxArbres extends Systeme {
   }
 
   accueillir(t, debut) {
-    const g = (n => ((t.r * 91.7 + n * 0.618) % 1 + 1) % 1);
+    const g = n => (((t.r * 91.7 + n * 0.618) % 1) + 1) % 1;
     t.vx = debut ? 0.25 + 0.7 * g(1) : 0;
     this.st.anciens++;
     return {
       t,
       a: g(2) * TAU,
       qui: ['chouette', 'mesange', 'loir'][this.st.anciens % 3],
-      B: [0, 1, 2, 3].map(i => ({ a: g(3 + i) * TAU, y: 0.3 + 0.13 * i, i: 0.75 + 0.35 * g(9 + i), s: 0.8 + 0.5 * g(14 + i), n: 0.2 + i * 0.16 })),
-      P: [0, 1, 2, 3, 4].map(i => ({ a: g(2) * TAU + 1.4 + 1.1 * (g(20 + i) - 0.5), y: 0.05 + i * 0.045, s: 1.15 - i * 0.12, n: 0.4 + i * 0.1 })),
+      B: [0, 1, 2, 3].map(i => ({
+        a: g(3 + i) * TAU,
+        y: 0.3 + 0.13 * i,
+        i: 0.75 + 0.35 * g(9 + i),
+        s: 0.8 + 0.5 * g(14 + i),
+        n: 0.2 + i * 0.16
+      })),
+      P: [0, 1, 2, 3, 4].map(i => ({
+        a: g(2) * TAU + 1.4 + 1.1 * (g(20 + i) - 0.5),
+        y: 0.05 + i * 0.045,
+        s: 1.15 - i * 0.12,
+        n: 0.4 + i * 0.1
+      })),
       ph: g(30) * 9,
       v: 0
     };
@@ -71,7 +82,8 @@ class VieuxArbres extends Systeme {
   prochain() {
     let b = null;
     for (const o of this.L)
-      if (o.t.vx > 0.8 && (!b || o.t.vx > b.vx) && !vieDesAbeilles.pris(o.t) && !z7Big(o.t) && !betes.squirrels.some(s => s.tree === o.t)) b = o.t;
+      if (o.t.vx > 0.8 && (!b || o.t.vx > b.vx) && !vieDesAbeilles.pris(o.t) && !z7Big(o.t) && !betes.squirrels.some(s => s.tree === o.t))
+        b = o.t;
     return b;
   }
 
@@ -95,15 +107,18 @@ class VieuxArbres extends Systeme {
   /* le tronc a fini de se défaire : là où il était, une ou deux pousses */
   relever(l) {
     tracesDesSaisons.marquer(l.p, 0.03, TRA.terre, 1);
-    for (const q of [l.q[1], l.q[2]]) {
-      if (arbres.length >= MAXT || !Planete.estLibrePourPousser(q)) continue;
-      addRes(arbres, MAXT, q.clone(), 0.08);
-      const t = arbres[arbres.length - 1];
-      t.sap = true;
-      t.age = 0;
-      this.st.pousses++;
-      break;
-    }
+    if (arbres.length >= MAXT) return;
+    const libre = q =>
+        Planete.convientAuxFleurs(q) &&
+        !arbres.some(t => !t.dead && t.amt >= 1 && Sphere.distance(t.p, q) < 0.026) &&
+        !rochers.some(r => !r.dead && Sphere.distance(r.p, q) < 0.026),
+      q = Sphere.autourDe(l.p, 0.034, libre, 30);
+    if (!q) return;
+    addRes(arbres, MAXT, q.clone(), 0.08);
+    const t = arbres[arbres.length - 1];
+    t.sap = true;
+    t.age = 0;
+    this.st.pousses++;
   }
 
   /* --- à l'image --- */
@@ -135,7 +150,7 @@ class VieuxArbres extends Systeme {
   /* le repère d'un point de l'écorce : z sort du tronc, y monte */
   surLeTronc(m, t, S, g, a, y, s, r = 1, inc = 0) {
     const d = Dessin.rayonDuTronc(t, y * S) - 0.022 / R;
-    offsetDirT(t.p, a, _vxD);
+    _vxD.copy(offsetDirT(t.p, a));
     _vxP
       .copy(t.p)
       .addScaledVector(_vxD, d * r)
@@ -184,9 +199,9 @@ class VieuxArbres extends Systeme {
     } else if (pose) o.pris = 0;
     const a = o.a + 0.7 * Math.sin(TAU * w),
       d = Dessin.rayonDuTronc(o.t, 0.17 * S) - 0.018 / R + (0.05 * l * S) / 1;
-    offsetDirT(o.t.p, a, _vxD);
+    _vxD.copy(offsetDirT(o.t.p, a));
     _vxP.copy(o.t.p).addScaledVector(_vxD, d).normalize();
-    offsetDirT(o.t.p, o.a + 0.7 * Math.sin(TAU * Math.min(1, w + 0.02)), _vxE);
+    _vxE.copy(offsetDirT(o.t.p, o.a + 0.7 * Math.sin(TAU * Math.min(1, w + 0.02))));
     _vxQ
       .copy(o.t.p)
       .addScaledVector(_vxE, Dessin.rayonDuTronc(o.t, 0.17 * S) - 0.018 / R + 0.05 * Math.sin(Math.PI * Math.min(1, w + 0.02)) * S)
@@ -241,7 +256,7 @@ const vxCr = Forme.enNombre(
       [Forme.sphere(0.05, 12, 8), '#8a6a48', Forme.place(0, 0, 0, 0.8, 1.15, 0.2)],
       [Forme.sphere(0.041, 12, 8), '#2a1c14', Forme.place(0, 0, 0.0035, 0.78, 1.15, 0.2)]
     ]),
-    VXN
+    VXMAX
   ),
   vxBr = Forme.enNombreAvecContour(
     Forme.assembler([
@@ -249,7 +264,7 @@ const vxCr = Forme.enNombre(
       Forme.branche(Forme.point(0.01, 0.02, 0.24), Forme.point(-0.02, 0.07, 0.38), 0.009, 0.003, '#b3a794'),
       Forme.branche(Forme.point(0.006, 0.015, 0.15), Forme.point(0.07, 0.05, 0.25), 0.008, 0.003, '#ab9e8b')
     ]),
-    VXN * 4,
+    VXMAX * 4,
     0.003
   ),
   vxPo = Forme.enNombreAvecContour(
@@ -258,7 +273,7 @@ const vxCr = Forme.enNombre(
       [Forme.sphere(0.036, 10, 5), '#f3e6cc', Forme.place(0, -0.005, 0.006, 1.1, 0.2, 0.88)],
       [Forme.sphere(0.022, 8, 4), '#a86a3a', Forme.place(0, 0.006, 0, 1.1, 0.34, 0.85)]
     ]),
-    VXN * 5,
+    VXMAX * 5,
     0.0022
   ),
   vxCh = Forme.enNombreAvecContour(
@@ -268,10 +283,10 @@ const vxCr = Forme.enNombre(
       [Forme.sphere(0.0155, 9, 7), '#ead9bd', Forme.place(0.0115, 0.006, 0.017, 1, 1.1, 0.55)],
       [Forme.cone(0.0035, 0.01, 5), '#d8a545', Forme.place(0, -0.002, 0.028, 1, 1, 1, Math.PI * 0.85)]
     ]),
-    VXN,
+    VXMAX,
     0.0022
   ),
-  vxOe = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0058, 8, 6), '#241812', Forme.place(0, 0, 0, 1, 1, 0.5)]]), VXN * 2),
+  vxOe = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0058, 8, 6), '#241812', Forme.place(0, 0, 0, 1, 1, 0.5)]]), VXMAX * 2),
   vxLo = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.sphere(0.021, 9, 7), '#a99a8c', Forme.place(0, -0.006, 0, 1, 0.9, 1.15)],
@@ -281,7 +296,7 @@ const vxCr = Forme.enNombre(
       [Forme.sphere(0.0045, 7, 5), '#1c1512', Forme.place(0.0095, -0.001, 0.018)],
       [Forme.sphere(0.0032, 6, 4), '#d98a8a', Forme.place(0, -0.007, 0.0245)]
     ]),
-    VXN,
+    VXMAX,
     0.002
   ),
   vxMe = Forme.enNombreAvecContour(
@@ -294,10 +309,10 @@ const vxCr = Forme.enNombre(
       [Forme.cone(0.0018, 0.006, 4), '#2a2a30', Forme.place(0, 0.0195, 0.025, 1, 1, 1, Math.PI / 2)],
       [Forme.boite(0.007, 0.002, 0.02), '#5f7a90', Forme.place(0, 0.014, -0.023)]
     ]),
-    VXN,
+    VXMAX,
     0.0018
   ),
-  vxAi = Forme.enNombre(Forme.assembler([[Forme.sphere(0.011, 7, 4), '#6f8aa0', Forme.place(0.01, 0, 0, 1.2, 0.16, 0.7)]]), VXN * 2);
+  vxAi = Forme.enNombre(Forme.assembler([[Forme.sphere(0.011, 7, 4), '#6f8aa0', Forme.place(0.01, 0, 0, 1.2, 0.16, 0.7)]]), VXMAX * 2);
 const vxAll = [vxCr, vxBr, vxPo, vxCh, vxOe, vxLo, vxMe, vxAi];
 for (const m of vxAll) m.count = 0;
 vieuxArbres.brancher();

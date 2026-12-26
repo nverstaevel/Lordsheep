@@ -242,7 +242,9 @@ function z3Wps(dt) {
     if ((w.t -= dt) <= 0 || t.amt < 1) {
       /* le bois mort est plein de larves : le pic préfère les vieux arbres */
       const bon = x => x !== t && x.vx > 0.4 && x.amt >= 1.5 && x.p.dot(t.p) < Math.cos(0.03),
-        n = (Math.random() < 0.6 && Sphere.plusProche(arbres, t.p, 0.2, bon)) || Sphere.plusProche(arbres, t.p, 0.16, x => x !== t && x.amt >= 1.5 && x.p.dot(t.p) < Math.cos(0.03));
+        n =
+          (Math.random() < 0.6 && Sphere.plusProche(arbres, t.p, 0.2, bon)) ||
+          Sphere.plusProche(arbres, t.p, 0.16, x => x !== t && x.amt >= 1.5 && x.p.dot(t.p) < Math.cos(0.03));
       if (n) {
         w.from = t;
         w.tree = n;
