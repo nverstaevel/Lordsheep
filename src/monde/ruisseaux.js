@@ -601,7 +601,7 @@ class Ruisseaux {
         lk9 = lcK(l),
         rr = R * (1 + lv) + 0.008,
         y = _ruq.crossVectors(l.c, l.ax).clone();
-      put(o, l.c, rr, 0, 0, 0, this.vis > 0.9 ? 1 : 0, l.k, 0, 1);
+      put(o, l.c, rr, 0, 0, 0, this.vis > 0.9 ? 1 : 0, l.k, 0, 1 + clamp((lv - Planete.altitude(l.c)) * 60, 0, 1));
       for (let q = 0; q < LR; q++)
         for (let a = 0; a < LA; a++) {
           const an = (a * TAU) / LA,
@@ -621,7 +621,7 @@ class Ruisseaux {
             rr,
             x * d * R * 2,
             0,
-            0,
+            d / (l.r * lk9),
             this.vis > 0.9 ? 1 : 0,
             l.k,
             0,

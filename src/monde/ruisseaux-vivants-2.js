@@ -18,12 +18,15 @@ const RUU = { t: { value: 0 }, i: { value: 0 } };
   });
   m.onBeforeCompile = sh => {
     nightPatch(sh);
-    Object.assign(sh.uniforms, { uRt: RUU.t, uRi: RUU.i });
+    Object.assign(sh.uniforms, { uRt: RUU.t, uRi: RUU.i, uEp: EDP, uTrc: { value: trTex } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aF; attribute vec3 aK; varying vec4 vF; varying vec3 vK;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF; vK = aK;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uRt, uRi; varying vec4 vF; varying vec3 vK;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uRt, uRi; uniform vec4 uEp; uniform sampler2D uTrc; varying vec4 vF; varying vec3 vK;'
+      )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -33,12 +36,17 @@ const RUU = { t: { value: 0 }, i: { value: 0 } };
       vec3 col = mix(diffuseColor.rgb, vec3(.62, .9, .97), smoothstep(.55, .8, w1 * w3) * .75 * (1. - lac));
       col = mix(col, vec3(.13, .47, .74), lac * smoothstep(.12, .75, dep) * .75); col = mix(col, vec3(.72, .93, .99), lac * smoothstep(.8, .86, l1) * .6);
       col = mix(col, vec3(.45, .68, .5), smoothstep(0., .45, vK.y)); col = mix(col, vec3(.74, .55, .3), smoothstep(.3, .9, vK.y));
+      /* v326 : de près, la vase selon la saison, puis ce que la surface renvoie : le ciel, et les arbres d'en face */
+      float clr = 1.; if (uEp.w > .5) { vec3 up = normalize(q), av = normalize(q - cameraPosition), tg = av - up * dot(av, up); float gz = 1. - clamp(-dot(av, up), 0., 1.), fr = pow(gz, 1.5) * (1. - .5 * uRi);
+        float tb = 1. - uEp.x; col = mix(col, vec3(.56, .55, .38), tb * .42 * (1. - .4 * lac * smoothstep(.2, .8, dep))); clr = mix(1., .66, uEp.x * lac * (1. - smoothstep(.1, .7, dep)));
+        if (lac > .5) { vec3 on = uEp.y * .006 * vec3(sin(q.y * 21. + uRt * 1.9), sin(q.z * 23. - uRt * 1.6), sin(q.x * 19. + uRt * 1.4)); vec3 ta = normalize(tg + .0001) ; float ar = 0.; for (int i = 1; i < 5; i++) { vec3 s = normalize(up + ta * (.032 * float(i)) + on); ar = max(ar, texture2D(uTrc, vec2(atan(s.z, s.x) / 6.2831853 + .5, asin(s.y) / 3.1415927 + .5)).a * (1.2 - .16 * float(i))); }
+          col = mix(col, mix(vec3(.74, .88, .98), vec3(.98, .8, .62), smoothstep(.35, .05, dot(up, uSun))), fr * .5); col = mix(col, vec3(.2, .4, .27), ar * min(1., .3 + fr) * .85); col = mix(col, vec3(.36, .5, .3), min(1., fr * 1.5) * smoothstep(.3, .85, vF.z + .07 * sin(q.x * 31. + q.y * 27. + uRt * 1.7) * uEp.y) * .8); } }
       float rap = smoothstep(.55, .8, w2 * (.55 + .5 * w3)) * smoothstep(.0, .5, ca + (vK.x - 1.) * .16) ;
       float fall = smoothstep(.35, .8, ca) * (.72 + .28 * sin(v * 21. + sin(u * 3. - uRt * 7.) * 1.4));
       float bord = smoothstep(.74 + .09 * sin(u * 5.3 - uRt * 1.3), .93, abs(v)) * (1. - lac) + lac * smoothstep(.2 + .05 * sin(uRt * 1.2 + q.x * 9.), .06, dep);
       float ec = clamp(max(max(rap, fall), bord * .85), 0., 1.); col = mix(col, vec3(.96, .99, 1.), ec);
       float cr = smoothstep(.93, .97, abs(sin(q.x * 4.3 + sin(q.z * 5.1) * 1.4) * sin(q.y * 5.7 + sin(q.x * 3.9) * 1.7))); vec3 ice = mix(vec3(.56, .8, .94), vec3(.93, .98, 1.), .45 * ec + .3 * smoothstep(.3, .7, l1)) - cr * vec3(.2, .12, .05);
-      float gl = smoothstep(0., .25, uRi * 1.25 - .25 * (1. - abs(v)) * (1. - lac) - .12 * sin(q.x * 3. + q.y * 4.) * uRi); col = mix(col, ice, gl); diffuseColor.rgb = col; diffuseColor.a *= vF.w; if (diffuseColor.a < .02) discard; }`
+      float gl = smoothstep(0., .25, uRi * 1.25 - .25 * (1. - abs(v)) * (1. - lac) - .12 * sin(q.x * 3. + q.y * 4.) * uRi); col = mix(col, ice, gl); diffuseColor.rgb = col; diffuseColor.a *= vF.w * mix(clr, 1., max(ec, gl)); if (diffuseColor.a < .02) discard; }`
       );
   };
   m.customProgramCacheKey = () => 'ruis';

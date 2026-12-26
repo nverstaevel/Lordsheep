@@ -1052,8 +1052,16 @@ function eaFrame(rdt, now) {
   for (const t of ruisseauxVivants.T) {
     if (t.hid) continue;
     const j = t.k >= 0,
-      y = eaY(t.p) - 0.012 + (j ? 0.34 * Math.sin(Math.PI * t.k) : 0);
-    put(t.p, t.h, y, t.sc, j ? -1.1 * Math.cos(Math.PI * t.k) : 0, 0.16 * Math.sin(now * (t.o ? 7 : 5) + t.ph), eaCS[2]);
+      y = eaY(t.p) - (t.l && !j ? 0.03 : 0.012) + (j ? 0.34 * Math.sin(Math.PI * t.k) : 0);
+    put(
+      t.p,
+      t.h,
+      y,
+      t.l ? t.sc * 0.78 : t.sc,
+      j ? -1.1 * Math.cos(Math.PI * t.k) : 0,
+      0.16 * Math.sin(now * (t.o ? 7 : 5) + t.ph),
+      eaCS[2]
+    );
   }
   for (const k of ruisseauxVivants.K)
     if (k.f && (k.st !== 'dive' || k.d > 0.45)) {

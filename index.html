@@ -33014,7 +33014,7 @@ class Ruisseaux {
         lk9 = lcK(l),
         rr = R * (1 + lv) + 0.008,
         y = _ruq.crossVectors(l.c, l.ax).clone();
-      put(o, l.c, rr, 0, 0, 0, this.vis > 0.9 ? 1 : 0, l.k, 0, 1);
+      put(o, l.c, rr, 0, 0, 0, this.vis > 0.9 ? 1 : 0, l.k, 0, 1 + clamp((lv - Planete.altitude(l.c)) * 60, 0, 1));
       for (let q = 0; q < LR; q++)
         for (let a = 0; a < LA; a++) {
           const an = (a * TAU) / LA,
@@ -33034,7 +33034,7 @@ class Ruisseaux {
             rr,
             x * d * R * 2,
             0,
-            0,
+            d / (l.r * lk9),
             this.vis > 0.9 ? 1 : 0,
             l.k,
             0,
@@ -33327,12 +33327,15 @@ const RUU = { t: { value: 0 }, i: { value: 0 } };
   });
   m.onBeforeCompile = sh => {
     nightPatch(sh);
-    Object.assign(sh.uniforms, { uRt: RUU.t, uRi: RUU.i });
+    Object.assign(sh.uniforms, { uRt: RUU.t, uRi: RUU.i, uEp: EDP, uTrc: { value: trTex } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aF; attribute vec3 aK; varying vec4 vF; varying vec3 vK;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF; vK = aK;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uRt, uRi; varying vec4 vF; varying vec3 vK;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uRt, uRi; uniform vec4 uEp; uniform sampler2D uTrc; varying vec4 vF; varying vec3 vK;'
+      )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -33342,12 +33345,17 @@ const RUU = { t: { value: 0 }, i: { value: 0 } };
       vec3 col = mix(diffuseColor.rgb, vec3(.62, .9, .97), smoothstep(.55, .8, w1 * w3) * .75 * (1. - lac));
       col = mix(col, vec3(.13, .47, .74), lac * smoothstep(.12, .75, dep) * .75); col = mix(col, vec3(.72, .93, .99), lac * smoothstep(.8, .86, l1) * .6);
       col = mix(col, vec3(.45, .68, .5), smoothstep(0., .45, vK.y)); col = mix(col, vec3(.74, .55, .3), smoothstep(.3, .9, vK.y));
+      /* v326 : de près, la vase selon la saison, puis ce que la surface renvoie : le ciel, et les arbres d'en face */
+      float clr = 1.; if (uEp.w > .5) { vec3 up = normalize(q), av = normalize(q - cameraPosition), tg = av - up * dot(av, up); float gz = 1. - clamp(-dot(av, up), 0., 1.), fr = pow(gz, 1.5) * (1. - .5 * uRi);
+        float tb = 1. - uEp.x; col = mix(col, vec3(.56, .55, .38), tb * .42 * (1. - .4 * lac * smoothstep(.2, .8, dep))); clr = mix(1., .66, uEp.x * lac * (1. - smoothstep(.1, .7, dep)));
+        if (lac > .5) { vec3 on = uEp.y * .006 * vec3(sin(q.y * 21. + uRt * 1.9), sin(q.z * 23. - uRt * 1.6), sin(q.x * 19. + uRt * 1.4)); vec3 ta = normalize(tg + .0001) ; float ar = 0.; for (int i = 1; i < 5; i++) { vec3 s = normalize(up + ta * (.032 * float(i)) + on); ar = max(ar, texture2D(uTrc, vec2(atan(s.z, s.x) / 6.2831853 + .5, asin(s.y) / 3.1415927 + .5)).a * (1.2 - .16 * float(i))); }
+          col = mix(col, mix(vec3(.74, .88, .98), vec3(.98, .8, .62), smoothstep(.35, .05, dot(up, uSun))), fr * .5); col = mix(col, vec3(.2, .4, .27), ar * min(1., .3 + fr) * .85); col = mix(col, vec3(.36, .5, .3), min(1., fr * 1.5) * smoothstep(.3, .85, vF.z + .07 * sin(q.x * 31. + q.y * 27. + uRt * 1.7) * uEp.y) * .8); } }
       float rap = smoothstep(.55, .8, w2 * (.55 + .5 * w3)) * smoothstep(.0, .5, ca + (vK.x - 1.) * .16) ;
       float fall = smoothstep(.35, .8, ca) * (.72 + .28 * sin(v * 21. + sin(u * 3. - uRt * 7.) * 1.4));
       float bord = smoothstep(.74 + .09 * sin(u * 5.3 - uRt * 1.3), .93, abs(v)) * (1. - lac) + lac * smoothstep(.2 + .05 * sin(uRt * 1.2 + q.x * 9.), .06, dep);
       float ec = clamp(max(max(rap, fall), bord * .85), 0., 1.); col = mix(col, vec3(.96, .99, 1.), ec);
       float cr = smoothstep(.93, .97, abs(sin(q.x * 4.3 + sin(q.z * 5.1) * 1.4) * sin(q.y * 5.7 + sin(q.x * 3.9) * 1.7))); vec3 ice = mix(vec3(.56, .8, .94), vec3(.93, .98, 1.), .45 * ec + .3 * smoothstep(.3, .7, l1)) - cr * vec3(.2, .12, .05);
-      float gl = smoothstep(0., .25, uRi * 1.25 - .25 * (1. - abs(v)) * (1. - lac) - .12 * sin(q.x * 3. + q.y * 4.) * uRi); col = mix(col, ice, gl); diffuseColor.rgb = col; diffuseColor.a *= vF.w; if (diffuseColor.a < .02) discard; }`
+      float gl = smoothstep(0., .25, uRi * 1.25 - .25 * (1. - abs(v)) * (1. - lac) - .12 * sin(q.x * 3. + q.y * 4.) * uRi); col = mix(col, ice, gl); diffuseColor.rgb = col; diffuseColor.a *= vF.w * mix(clr, 1., max(ec, gl)); if (diffuseColor.a < .02) discard; }`
       );
   };
   m.customProgramCacheKey = () => 'ruis';
@@ -35898,8 +35906,16 @@ function eaFrame(rdt, now) {
   for (const t of ruisseauxVivants.T) {
     if (t.hid) continue;
     const j = t.k >= 0,
-      y = eaY(t.p) - 0.012 + (j ? 0.34 * Math.sin(Math.PI * t.k) : 0);
-    put(t.p, t.h, y, t.sc, j ? -1.1 * Math.cos(Math.PI * t.k) : 0, 0.16 * Math.sin(now * (t.o ? 7 : 5) + t.ph), eaCS[2]);
+      y = eaY(t.p) - (t.l && !j ? 0.03 : 0.012) + (j ? 0.34 * Math.sin(Math.PI * t.k) : 0);
+    put(
+      t.p,
+      t.h,
+      y,
+      t.l ? t.sc * 0.78 : t.sc,
+      j ? -1.1 * Math.cos(Math.PI * t.k) : 0,
+      0.16 * Math.sin(now * (t.o ? 7 : 5) + t.ph),
+      eaCS[2]
+    );
   }
   for (const k of ruisseauxVivants.K)
     if (k.f && (k.st !== 'dive' || k.d > 0.45)) {
@@ -83629,7 +83645,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v325',
+      'Lordsheep v326',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -119203,6 +119219,133 @@ const sbContreJour = m => {
 };
 for (const m of [leafMesh, mtSap, knCim, jgArC]) sbContreJour(m.material);
 sousFeuilles.brancher();
+/* ================= v326 : l'eau vue de près =================
+   Un lac calme prend la couleur de ce qui l'entoure : les arbres de la rive y tremblent, le ciel s'y couche. En été on voit le fond ; à la fonte et après l'averse, l'eau charrie sa vase.
+   Dessus, les gerris filent par à-coups et laissent un rond à chaque coup de patte ; dessous, une truite les regarde. */
+const EDP = { value: new THREE.Vector4(1, 0.5, 0, 0) };
+class EauDePres extends Systeme {
+  G = [];
+  t = 0;
+  clair = 0.7;
+  st = { ronds: 0, gobes: 0 };
+
+  constructor() {
+    super('EDP');
+  }
+
+  recommencer() {
+    this.G = [];
+    this.t = 0;
+  }
+
+  /* la limpidité : l'eau basse de l'été se dépose, la fonte et les orages la troublent */
+  limpide() {
+    const s = ecosysteme.si,
+      f = ecosysteme.f,
+      a = [0.4, 0.8, 0.95, 0.85, 0.4];
+    return clamp(lerp(a[s], a[s + 1], f) - 0.4 * Math.min(1, orages.s || 0), 0.1, 1);
+  }
+
+  /* il leur faut une eau libre, tiède, sans averse */
+  propice(l) {
+    return ecosysteme.si !== 3 && ruisseaux.ice < 0.1 && !Planete.pleut(l.c) && l.c.dot(directionDuSoleil) > -0.1;
+  }
+
+  peupler() {
+    const L = ruisseaux.L.filter(l => l.c.dot(contemplation.vc) > 0.97);
+    this.G = this.G.filter(g => L.includes(g.l) && ruisseaux.L.includes(g.l));
+    for (const l of L) {
+      const n = this.propice(l) ? (SUR_TELEPHONE ? 6 : 10) : 0;
+      let k = this.G.filter(g => g.l === l).length;
+      while (k < n && this.G.length < 20) {
+        const p = Sphere.decaler(l.c, l.r * rnd(0.45, 0.78), rnd(0, TAU), new V3());
+        this.G.push({ l, p, h: Sphere.capAuHasard(p), t: rnd(0.2, 3), v: 0, k: 0, id: k });
+        k++;
+      }
+    }
+  }
+
+  /* un coup de patte : il file, un rond reste derrière lui */
+  filer(g) {
+    const l = g.l,
+      c = Sphere.distance(g.p, l.c) / l.r;
+    if (c > 0.74 || c < 0.3) g.h.copy(c > 0.74 ? l.c : g.p).addScaledVector(g.p, -(c > 0.74 ? l.c : g.p).dot(g.p));
+    if (g.h.lengthSq() < 1e-6 || c < 0.3) g.h.copy(Sphere.capAuHasard(g.p));
+    g.h.normalize().applyAxisAngle(g.p, rnd(-0.9, 0.9));
+    g.v = rnd(0.02, 0.045);
+    g.t = Math.random() < 0.6 ? rnd(0.5, 1.1) : rnd(1.5, 5);
+    this.rond(g.p, l, 0.045, 1);
+  }
+
+  rond(p, l, s, d) {
+    this.st.ronds++;
+    lancerParticule(2, p.clone().multiplyScalar(R * (1 + l.lv) + 0.016), p, 0, 0, d, s, '#fff');
+  }
+
+  /* la truite n'était pas loin */
+  gober(g) {
+    const t = ruisseauxVivants.on && ruisseauxVivants.T.find(t => t.l === g.l && !t.hid && t.k < 0 && Sphere.distance(t.p, g.p) < 0.012);
+    if (!t || g.k < 1 || Math.random() > 0.25) return false;
+    this.st.gobes++;
+    this.rond(g.p, g.l, 0.17, 1.5);
+    this.rond(g.p, g.l, 0.1, 1.1);
+    Sons.bruit('plip', g.p);
+    g.k = 0;
+    g.t = rnd(6, 14);
+    Sphere.decaler(g.l.c, g.l.r * rnd(0.5, 0.75), rnd(0, TAU), g.p);
+    return true;
+  }
+
+  vivre(dt) {
+    if (relief.play || !ruisseaux.on) return;
+    if ((this.t -= dt) > 0) return;
+    this.t = 1.5;
+    this.clair += (this.limpide() - this.clair) * 0.08;
+    if (positionDeVue.d < 18) this.peupler();
+    for (const g of this.G) this.gober(g);
+  }
+
+  dessiner(rdt, now) {
+    EDP.value.set(this.clair, clamp(leVent, 0.2, 1.6), now, relief.play || positionDeVue.d > 21 ? 0 : 1);
+    edGe.count = 0;
+    if (relief.play || !ruisseaux.on || positionDeVue.d > 15) return;
+    for (const g of this.G) {
+      const ok = this.propice(g.l);
+      if ((g.t -= rdt) <= 0 && ok) this.filer(g);
+      g.k = clamp(g.k + (ok && g.t < 5 ? rdt : -rdt), 0, 1);
+      if (g.v > 0.0005) {
+        g.p.addScaledVector(g.h, g.v * rdt).normalize();
+        g.h.addScaledVector(g.p, -g.p.dot(g.h)).normalize();
+        g.v *= Math.exp(-rdt * 4.5);
+      }
+      if (g.k <= 0) continue;
+      Dessin.repereEn(g.p, g.h, R * (1 + g.l.lv) + 0.018, g.k);
+      Dessin.ajouterSiPlace(edGe);
+    }
+    if (edGe.count) edGe.instanceMatrix.needsUpdate = true;
+  }
+
+  raconter(L) {
+    for (const g of this.G)
+      if (g.k > 0.5 && !(g.id % 4)) L.push({ k: 'gerris', p: g.p, o: g, t: 'Un gerris. L’eau le porte et garde la trace de ses pas' });
+  }
+}
+const eauDePres = new EauDePres();
+const edGe = Forme.enNombre(
+  (() => {
+    const L = [[Forme.sphere(0.006, 6, 5), '#3a3026', Forme.placeSimple(0, 0.007, 0, 0.6, 0.55, 2.4)]];
+    /* deux grandes paires de pattes, en croix sur l'eau */
+    for (const a of [0.6, -0.6]) {
+      const g = new THREE.CylinderGeometry(0.0012, 0.0012, 0.058, 3);
+      g.rotateZ(Math.PI / 2);
+      g.rotateY(a);
+      L.push([g, '#4a3d30', Forme.placeSimple(0, 0.004, 0)]);
+    }
+    return Forme.assembler(L);
+  })(),
+  20
+);
+eauDePres.brancher();
 /* ================= v264 : le chemin dans la neige =================
    Le premier qui traverse la neige fraîche fait le travail. Les autres le savent : ils marchent dans sa trace. Le sentier reste, se creuse, et la neige suivante l'efface. */
 class SentiersDeNeige extends Systeme {
