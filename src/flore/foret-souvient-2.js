@@ -126,6 +126,7 @@ class SouvenirsDeLaForet extends Systeme {
   }
 
   plus(p) {
+    clairieres.ouvrir(p);
     const S = memoireDePlanete.m.SO || (memoireDePlanete.m.SO = []),
       h = Sphere.capAuHasard(p);
     S.push({ q: tl3(p), h: tl3(h), a: +souAn().toFixed(2) });

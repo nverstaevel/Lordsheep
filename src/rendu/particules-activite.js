@@ -322,24 +322,21 @@ function draw(rdt) {
       }
     } else t.dust = 0;
     {
-      const h = (t.r * 7.3) % 1;
       const cw = clW1(t),
         cf = 1 - cw;
-      _pc
-        .copy(_sumC)
-        .lerp(_sprC, ecosysteme.spring)
-        .lerp(h < 0.33 ? _au1 : h < 0.66 ? _au2 : _au3, ecosysteme.aut * (ecosysteme.si === 3 ? 1 : 0.9) * cf)
-        .lerp(_snowC, ecosysteme.snow * 0.85 * cf);
+      _pc.copy(_sumC).lerp(_sprC, ecosysteme.spring);
+      arbreParArbre.feuillage(t, _pc).lerp(_snowC, ecosysteme.snow * 0.6 * cf);
       if (cw > 0.05) _pc.lerp(_dryC, Math.max(0, climats.surfaceUn(t)) * cw * 0.3);
       if (t.wet > 0 && !ecosysteme.snow) _pc.multiplyScalar(0.92);
       if (t.vx > 0.2) _pc.lerp(_vxC, (t.vx - 0.2) * 0.6);
       if (t.bloom > 0) _pc.lerp(_bloomC, Math.min(1, t.bloom / 6) * 0.8);
-      leafMesh.setColorAt(ti, _pc);
+      leafMesh.setColorAt(ti, arbreParArbre.coder(t, _pc, ArbreParArbre.nudite(t)));
+      treeMesh.setColorAt(ti, arbreParArbre.ecorce(t, _apE));
     }
     treeMesh.setMatrixAt(ti++, m4);
   }
   leafMesh.count = ti;
-  if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
+  leafMesh.instanceColor.needsUpdate = treeMesh.instanceColor.needsUpdate = true;
   treeMesh.count = ti;
   treeMesh.instanceMatrix.needsUpdate = true;
   stumpMesh.count = si;

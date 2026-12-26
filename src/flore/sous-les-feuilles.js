@@ -20,16 +20,9 @@ class SousFeuilles extends Systeme {
 
   /* tout ce qui porte des feuilles, et combien il en porte encore */
   feuillages() {
-    const nu =
-        ecosysteme.si === 3
-          ? 0.3
-          : ecosysteme.si === 2
-            ? 1 - 0.5 * ecosysteme.f
-            : ecosysteme.si === 0
-              ? 0.5 + 0.5 * Math.min(1, ecosysteme.f * 2)
-              : 1,
-      L = [];
-    for (const t of arbres) if (!t.dead && t.amt >= 1) L.push([t.p, 0.036 * t.s, nu * Math.min(1, t.amt / 2)]);
+    const L = [];
+    for (const t of arbres)
+      if (!t.dead && t.amt >= 1) L.push([t.p, 0.036 * t.s, (1 - 0.72 * ArbreParArbre.nudite(t)) * Math.min(1, t.amt / 2)]);
     for (const [E, r] of [
       [savane.A, 0.05],
       [jungle.E, 0.05],

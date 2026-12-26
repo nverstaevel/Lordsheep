@@ -359,6 +359,11 @@ faune/derriere-cascade.js
 monde/chapeau-montagne.js
 monde/eau-fume.js
 flore/sous-les-feuilles.js
+flore/arbre-par-arbre.js
+flore/herbes-hautes.js
+flore/fruits-murs.js
+flore/clairieres.js
+flore/apres-l-averse.js
 monde/eau-de-pres.js
 monde/apres-la-pluie.js
 ciel/nuit-parle.js

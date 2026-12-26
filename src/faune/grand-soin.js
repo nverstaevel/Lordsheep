@@ -59,6 +59,7 @@ class GrandSoin {
     J.h = u.ho.map(h => {
       const y = mk(h);
       y.instanceMatrix = J.x.instanceMatrix;
+      if (h.instanceColor) y.instanceColor = J.x.instanceColor;
       y.b = h;
       return y;
     });

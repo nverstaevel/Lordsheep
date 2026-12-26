@@ -105,7 +105,7 @@ class SolVivant extends Systeme {
           li = t.li || 0,
           nb = Math.ceil(C.length * Math.min(1, li * 1.25)),
           h = (t.r * 7.3) % 1;
-        _soK.copy(h < 0.33 ? _au1 : h < 0.66 ? _au2 : _au3).lerp(_soH, clamp((t.vieux || 0) * 0.9, 0, 0.85));
+        _soK.copy(APC[ArbreParArbre.port(t)][h < 0.5 ? 0 : 1]).lerp(_soH, clamp((t.vieux || 0) * 0.9, 0, 0.85));
         if (li > 0.04 && neige < 0.6)
           for (let i = 0; i < nb && n < SOC.f; i++) {
             const l = C[i];

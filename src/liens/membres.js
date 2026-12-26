@@ -9,7 +9,8 @@ class Membres {
     egare: () => petitPerdu,
     doute: () => passerLaMain,
     exil: () => exil,
-    voisin: () => voisins
+    voisin: () => voisins,
+    croque: () => fruitsMurs
   };
 
   static duMarcheur(k, e, dt, q, K, ok, tourner) {

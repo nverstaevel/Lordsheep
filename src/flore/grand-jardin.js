@@ -326,6 +326,18 @@ function jdTronc() {
       E
     );
   }
+  for (const [a, b, r0, r1] of RAMEAUX)
+    A.tuyau(
+      [
+        [a.x, a.y, a.z],
+        [lerp(a.x, b.x, 0.5), lerp(a.y, b.y, 0.44), lerp(a.z, b.z, 0.5)],
+        [b.x, b.y, b.z]
+      ],
+      (u, v) => lerp(r0, r1, v),
+      r0 > 0.012 ? 8 : 5,
+      4,
+      E
+    );
   /* un nœud dans le bois */
   A.boule(
     [0.053, 0.17, 0.02],

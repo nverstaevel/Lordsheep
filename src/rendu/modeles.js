@@ -43,10 +43,37 @@ const wolfGeo = Forme.assembler([
   [Forme.cone(0.065, 0.3, 8), WG, Forme.placeSimple(0, 0.42, -0.36, 1, 1, 1, -0.9)],
   ...LEGS.map(([a, b]) => [Forme.cylindre(0.03, 0.026, 0.2), WD, Forme.placeSimple(a * 0.07, 0.1, b * 0.15)])
 ]);
+/* ce que les feuilles cachaient : [angle, départ, portée, montée, épaisseur] */
+const BRANCHES_NUES = [
+  [0.4, 0.3, 0.02, 0.36, 0.03],
+  [0.2, 0.33, 0.21, 0.17, 0.018],
+  [1.3, 0.38, 0.16, 0.22, 0.016],
+  [2.5, 0.32, 0.2, 0.2, 0.018],
+  [3.7, 0.36, 0.18, 0.16, 0.016],
+  [4.9, 0.42, 0.13, 0.2, 0.013],
+  [5.7, 0.46, 0.11, 0.18, 0.012]
+];
+/* chaque branche se divise en deux, un peu plus loin */
+const RAMEAUX = BRANCHES_NUES.flatMap(([a, y, l, h, r], i) => {
+  const P = (b, m, n) => Forme.point(Math.cos(b) * m, n, Math.sin(b) * m),
+    o = P(a, 0.012, y),
+    m = P(a, l * 0.55, y + h * 0.5),
+    f = P(a, l, y + h);
+  return [
+    [o, m, r, r * 0.62],
+    [m, f, r * 0.62, r * 0.12],
+    [m, P(a + 0.55 + (i ? 0 : 0.9), Math.max(l, 0.1) * 0.95, y + h * 0.72), r * 0.45, r * 0.1],
+    [o.clone().lerp(m, 0.8), P(a - 0.6 - (i ? 0 : 1.4), Math.max(l, 0.1) * 0.85, y + h * 0.95), r * 0.42, r * 0.1]
+  ];
+});
 const treeGeo = Forme.assembler([
   [Forme.cylindre(0.05, 0.07, 0.32, 8), '#8b5a2b', Forme.placeSimple(0, 0.16, 0)],
   [Forme.cylindre(0.012, 0.02, 0.16, 5), '#8b5a2b', Forme.placeSimple(0.07, 0.36, 0, 1, 1, 1, 0.8)],
-  [Forme.cylindre(0.012, 0.02, 0.14, 5), '#8b5a2b', Forme.placeSimple(-0.06, 0.37, 0, 1, 1, 1, -0.7)]
+  [Forme.cylindre(0.012, 0.02, 0.14, 5), '#8b5a2b', Forme.placeSimple(-0.06, 0.37, 0, 1, 1, 1, -0.7)],
+  ...RAMEAUX.map(([a, b, r0, r1]) => {
+    const [g, c, m] = Forme.branche(a, b, r0, r1, '#8b5a2b');
+    return [new THREE.CylinderGeometry(r1, r0, g.parameters.height, r0 > 0.012 ? 5 : 3, 1, true), c, m];
+  })
 ]);
 const leafGeo = Forme.assembler([
   [Forme.sphere(0.2, 12, 9), '#e6e6e6', Forme.placeSimple(0, 0.45, 0)],
