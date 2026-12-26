@@ -12,9 +12,11 @@ class GrandesRencontres extends Systeme {
   recommencer() { this.c = null; this.cd = 60; }
 
   vivre(dt) { if (!ME.on || MT.play || !isCozy()) return; const c = this.c; this.cd -= dt; if (c) { c.t += dt; const d = angB(c.x.p, c.y.p); if (!c.dit && c.t > 5 && d < (c.k === 'grgeants' ? .18 : .13) && (c.x.cra || c.x.cax) && (c.y.cra || c.y.cax)) { c.pr = (c.pr || 0) + dt; if (c.pr > 4) { c.dit = 1; if (c.x.p.dot(CZ.vc) > .95) this.noter(c.k, c.x.p); } } if (c.t > 48 || !(c.x.cra || c.x.cax) && !(c.y.cra || c.y.cax)) { this.cd = c.dit ? rnd(260, 420) : 25; this.fin = c; this.c = null; } return; }
-  if (this.cd > 0 || (this.t -= dt) > 0) return; this.t = 3; if (z3Rain(CZ.vc)) return; const Q = []; for (const [k, a, b] of GRQ4) { const A = greL(a).filter(e => e.p.dot(CZ.vc) > .93 && greOk(a, e)); if (!A.length) continue; const B = greL(b).filter(e => e.p.dot(CZ.vc) > .9 && greOk(b, e)); for (const x of A) for (const y of B) { const d = angB(x.p, y.p); if (x !== y && d < .21 && d > .05) Q.push([d + (this.vu[k] || 0) * .1, k, a, b, x, y]); } } if (!Q.length) return; Q.sort((x, y) => x[0] - y[0]); const q = Q[0]; if (greLance(...q.slice(1))) this.vu[q[1]] = (this.vu[q[1]] || 0) + 1; else this.t = 8; }
+  if (this.cd > 0 || (this.t -= dt) > 0) return; this.t = 3; if (z3Rain(CZ.vc)) return; const Q = []; for (const [k, a, b] of GRQ4) { const A = greL(a).filter(e => e.p.dot(CZ.vc) > .93 && greOk(a, e)); if (!A.length) continue; const B = greL(b).filter(e => e.p.dot(CZ.vc) > .9 && greOk(b, e)); for (const x of A) for (const y of B) { const d = angB(x.p, y.p); if (x !== y && d < .21 && d > .05) Q.push([d + (this.vu[k] || 0) * .1, k, a, b, x, y]); } } if (!Q.length) return; Q.sort((x, y) => x[0] - y[0]); const q = Q[0]; if (this.lancer(...q.slice(1))) this.vu[q[1]] = (this.vu[q[1]] || 0) + 1; else this.t = 8; }
 
   noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+
+  lancer(k, a, b, x, y) { const P = [[a, x, y, b], [b, y, x, a]], C = []; for (const [s, e, o, so] of P) C.push(CAK[s] ? caLance(s, e, 'approche', { o, d: 30 }) : cxLance(s, e, 'rencontre', { o, gap: cxW(s, e, 1) + (CAK[so] ? CAK[so].d * .6 : cxW(so, o, 1)) + .012 })); if (!C[0] || !C[1]) { if (C[0]) CAK[a] ? caFin(x) : cxFin(x); if (C[1]) CAK[b] ? caFin(y) : cxFin(y); return 0; } this.c = { k, a, b, x, y, t: 0, dit: 0 }; return 1; }
 }
 const GRE = new GrandesRencontres();
 const GRQ4 = [['grcerfrenard', 'deer', 'fox'], ['grmoutoncerf', 'sheep', 'deer'], ['grgeants', 'eleph', 'girafe'], ['grblancs', 'boeufmusque', 'loupblanc'], ['grours', 'deer', 'bear'], ['grloupours', 'wolf', 'bear']];
@@ -22,6 +24,6 @@ const greL = k => k === 'sheep' ? Z2.flock.filter(e => !e.lamb) : k === 'deer' ?
 Object.assign(CXD, { rencontre: 30 }); Object.assign(CADIT, { rencontre: 'regarde l’autre, longtemps' });
 /* le grand s'approche, baisse la tête, souffle, attend */
 function greTient(k, e, c, dt, q) { const o = c.o, K = CXK[k]; if (!o || o.dead) return true; const d = angB(e.p, o.p), g = c.gap; if (!c.ph) { if (d > g && c.t < 16 && !cxPas(e, c, o.p, K.v * .75, dt)) { q.hd = -.05; return false; } if (d > g + .05) return true; c.ph = 1; c.t = 0; e.moving = 0; return false; } cxTour(e, o.p, dt * 1.6); const t = c.t; q.hd = t < 3 ? -.1 : t < 16 ? .12 + .22 * smS(3, 7, t) + .05 * Math.sin(t * 1.3) : .1 * Math.sin(t * .6) - .06; q.ny = t > 18 ? .3 * Math.sin(t * .5) : 0; return false; }
-function greLance(k, a, b, x, y) { const P = [[a, x, y, b], [b, y, x, a]], C = []; for (const [s, e, o, so] of P) C.push(CAK[s] ? caLance(s, e, 'approche', { o, d: 30 }) : cxLance(s, e, 'rencontre', { o, gap: cxW(s, e, 1) + (CAK[so] ? CAK[so].d * .6 : cxW(so, o, 1)) + .012 })); if (!C[0] || !C[1]) { if (C[0]) CAK[a] ? caFin(x) : cxFin(x); if (C[1]) CAK[b] ? caFin(y) : cxFin(y); return 0; } GRE.c = { k, a, b, x, y, t: 0, dit: 0 }; return 1; }
+ 
  
 GRE.brancher();

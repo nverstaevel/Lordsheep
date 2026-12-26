@@ -1,16 +1,24 @@
 /* ================= v195 : les mêmes bêtes =================
    Le terrier qu'on ouvre est celui de quelqu'un. Si le blaireau est dehors, son lit est vide ; s'il rentre, on le voit descendre.
    Et ceux qui sont sortis passent au-dessus de la coupe, à leur vraie place. */
-const MAI = { t: -9, L: [], st: { rentre: 0, sort: 0 } }, MAQ = { suricate: 1, marmotte: 1, wombat: 1, fennec: 1 }, MAN = { blaireau: 1, fennec: 1, gerboise: 1, wombat: 1, hamster: 1 };
-Object.assign(SSQ, { hamster: ['#d8a058', '#fff4e0', .8, 0], blaireau: ['#8a8680', '#f8f4ec', .55, .3] });
-Object.assign(UTTX, { ss_hamster: 'Le hamster dort sur ses provisions', ss_blaireau: 'Le blaireau dort sur son foin. Il le change souvent', ss_vide: 'Personne. Une famille a souvent plusieurs maisons' });
-const MADH = { suricate: 'Un suricate prend l’air', marmotte: 'Une marmotte, dehors', blaireau: 'Le blaireau est de sortie', fennec: 'Le fennec est sorti', gerboise: 'La gerboise est dehors', wombat: 'Le wombat est allé brouter', hamster: 'Le hamster court après ses provisions' };
-/* toutes les vraies maisons : genre de coupe, bête, lieu, habitants, « dedans ? », chambres, taille */
-function maLes() { const t = SOUF.value; if (t - MAI.t < 2 && t >= MAI.t) return MAI.L; MAI.t = t; const L = MAI.L = [], a = (k, q, p, E, d, u, s) => { if (p && E && E.length) L.push({ k, q, p, E, d, u, s }); };
+class BetesDeChaqueMonde {
+  t = -9;
+  L = [];
+  st = { rentre: 0, sort: 0 };
+
+  /* toutes les vraies maisons : genre de coupe, bête, lieu, habitants, « dedans ? », chambres, taille */
+  les() { const t = SOUF.value; if (t - this.t < 2 && t >= this.t) return this.L; this.t = t; const L = this.L = [], a = (k, q, p, E, d, u, s) => { if (p && E && E.length) L.push({ k, q, p, E, d, u, s }); };
   if (ZS.C) a('suri', 'suricate', ZS.C.p, ZS.C.S, e => e.st === 'in', [4, 6], .8); if (AL.on && AL.M && AL.M.T.length) a('marmotte', 'marmotte', AL.M.T[0].p, AL.M.S, e => e.st === 'in', [3], 1.05);
   if (AL.on && AL.B) a('blaireau', 'blaireau', AL.B.home, [AL.B], e => e.st === 'in', [3], 1.9); if (KN.on) { if (KN.F) a('sable', 'fennec', KN.F.nid, [KN.F], e => e.st === 'dort', [1], 1.25); for (const j of KN.J) a('sable', 'gerboise', j.nid, [j], e => e.st === 'trou', [3], .55); }
   if (OZ.on && OZ.W) a('wombat', 'wombat', OZ.W.nid, [OZ.W], e => e.st === 'dort', [2], 2.1); if (OT.H) for (const b of OT.H.B) a('mulot', 'hamster', b.tr, [b], e => e.st === 'trou', [3], .62); return L; }
-function maPres(p, r = .036) { let b = null; for (const m of maLes()) { const d = angB(m.p, p); if (d < r) { r = d; b = m; } } return b; }
+}
+const MAI = new BetesDeChaqueMonde();
+const MAQ = { suricate: 1, marmotte: 1, wombat: 1, fennec: 1 }, MAN = { blaireau: 1, fennec: 1, gerboise: 1, wombat: 1, hamster: 1 };
+Object.assign(SSQ, { hamster: ['#d8a058', '#fff4e0', .8, 0], blaireau: ['#8a8680', '#f8f4ec', .55, .3] });
+Object.assign(UTTX, { ss_hamster: 'Le hamster dort sur ses provisions', ss_blaireau: 'Le blaireau dort sur son foin. Il le change souvent', ss_vide: 'Personne. Une famille a souvent plusieurs maisons' });
+const MADH = { suricate: 'Un suricate prend l’air', marmotte: 'Une marmotte, dehors', blaireau: 'Le blaireau est de sortie', fennec: 'Le fennec est sorti', gerboise: 'La gerboise est dehors', wombat: 'Le wombat est allé brouter', hamster: 'Le hamster court après ses provisions' };
+ 
+function maPres(p, r = .036) { let b = null; for (const m of MAI.les()) { const d = angB(m.p, p); if (d < r) { r = d; b = m; } } return b; }
 /* le plan reçoit ses vrais habitants ; ailleurs, les grandes familles laissent un lit vide */
 function maPlan(P) { const m = maPres(P.p, .008); P.V = []; if (!m || m.k !== P.k) { const v = P.B.find(b => MAQ[b.q] && b.k === 'dodo'); if (v) { P.B = P.B.filter(b => !MAQ[b.q]); P.B.push({ k: 'vide', u: v.u }); } return; }
   P.mai = m; P.ax = randT0(P.p).clone(); P.B = P.B.filter(b => !(b.q && ['dodo', 'court'].includes(b.k))); const bl = P.B.find(b => b.k === 'blai'); if (bl) bl.no = 1; const n = m.E.length;

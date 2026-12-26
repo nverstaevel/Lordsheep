@@ -42,7 +42,7 @@ const RGG = ['eleph', 'whale', 'orque', 'manta', 'girafe', 'camel', 'calmar', 'b
  
  
 function rgdSujet(o) { /* qui joue la scène : la bête la plus proche, qu'on ne quittera plus */
-  let b = null, d = .035; for (const l of czLookAll()) { const a = angB(l.p, o.q); if (a < d) { d = a; b = l; } } return b; }
+  let b = null, d = .035; for (const l of CZ.lookAll()) { const a = angB(l.p, o.q); if (a < d) { d = a; b = l; } } return b; }
 function rgdAngle(q, vis) { /* d'où regarder : pas d'arbre devant, le soleil de côté, et tourner le moins possible */
   const A = new V3(), B = new V3(), T = trees.filter(t => !t.dead && t.p.dot(q) > .93); let best = 0, bs = 1e9; for (let i = 0; i < 16; i++) { const g = (i - 8) * TAU / 16; A.copy(CN).addScaledVector(q, -CN.dot(q)).normalize().applyAxisAngle(q, g); B.crossVectors(q, A); let c = Math.abs(g) * .55; for (const t of T) { const x = t.p.dot(B), y = -t.p.dot(A); if (y > .01 && y < .36 && Math.abs(x) < .05 + .03 * y) c += y < .16 ? 1.6 : .9 * (1 - (y - .16) * 3); }
     const s = sunDir.dot(A); c += s > .35 ? (s - .35) * 1.2 : 0; if (vis) c += Math.abs(vis.dot(A)) * .35; if (c < bs) { bs = c; best = g; } } return A.copy(CN).addScaledVector(q, -CN.dot(q)).normalize().applyAxisAngle(q, best).clone(); }

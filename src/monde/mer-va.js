@@ -24,7 +24,7 @@ class Marees extends Systeme {
   recommencer() { Object.assign(this, { i: 0, C: [], L: [], B: [], S: null, e: 'loin', t: 0, st: {}, vu: {}, rn: null, n0: 0 }); }
 
   vivre(dt) { if (!this.on || MT.play || !isCozy() || !ME.on || !LTO.pret || !LTO.ch) return; if (this.i < 4200) return this.chercher(); const n = LTO.n; this.t += dt; this.n0 += (n - this.n0) * Math.min(1, dt * .5); const monte = n > this.n0 + .0004;
-  if ((this.ct -= dt) <= 0) { this.ct = 2.2; const nuit = this.S && this.S.p.dot(sunDir) < -.02; if (this.e === 'loin' && this.t > 12 && n < -.014 && !monte) { const m = mrPoste(); if (m) { this.cap = rnd(0, TAU); const de = offsetDir(m.p, .62, this.cap, new V3()); this.B = Array.from({ length: MRN.h }, (_, i) => { const p = offsetDir(de, .012 * i, i * 2.4, new V3()); return { i, p, h: randTangent(p), y: 1.5, w: 0, st: 'vole', t: 0, ph: rnd(0, 9), sc: rnd(.92, 1.08), hd: 0, fo: 0, v: 0, ai: rnd(0, 6) }; }); this.versLe('vient', m); czSfx('pepie', m.p); } }
+  if ((this.ct -= dt) <= 0) { this.ct = 2.2; const nuit = this.S && this.S.p.dot(sunDir) < -.02; if (this.e === 'loin' && this.t > 12 && n < -.014 && !monte) { const m = this.poste(); if (m) { this.cap = rnd(0, TAU); const de = offsetDir(m.p, .62, this.cap, new V3()); this.B = Array.from({ length: MRN.h }, (_, i) => { const p = offsetDir(de, .012 * i, i * 2.4, new V3()); return { i, p, h: randTangent(p), y: 1.5, w: 0, st: 'vole', t: 0, ph: rnd(0, 9), sc: rnd(.92, 1.08), hd: 0, fo: 0, v: 0, ai: rnd(0, 6) }; }); this.versLe('vient', m); czSfx('pepie', m.p); } }
     else if (this.e === 'mange') { if (this.S.p.dot(CZ.vc) < .3) { this.B = []; this.e = 'loin'; this.t = 0; } else if (nuit || n > -.004) { this.cap = rnd(0, TAU); if (monte) this.noterVu('mrretour', this.S.p); this.versLe('part', null); czSfx('flap', this.S ? this.S.p : CZ.vc); } else if (this.t > 4 && !monte) this.noterVu('mrhuitrier', this.S.p); } }
   if (n < -.02) { const m = nearestIn(this.C, CZ.vc, .09, m => m.y > n + .006); if (m) this.noterVu('mrmare', m.p); }
   let vol = 0; for (const b of this.B) { b.t -= dt; if (b.st === 'vole') { b.u += dt; const u = clamp(b.u / b.du, 0, 1), e = u * u * (3 - 2 * u); if (u < 1) vol++; else { if (this.e === 'part') continue; b.st = 'mange'; b.t = rnd(0, 1); b.y = 0; b.p.copy(b.va); continue; } _me1.copy(b.p); b.p.copy(b.de).lerp(b.va, e).normalize(); _me2.copy(b.p).sub(_me1).addScaledVector(b.p, -_me2.dot(b.p)); if (_me2.lengthSq() > 1e-12) b.h.lerp(_me2.normalize(), Math.min(1, dt * 5)); b.y = lerp(b.y0, this.e === 'part' ? 1.7 : 0, smS(this.e === 'part' ? 0 : .35, this.e === 'part' ? .5 : 1, u)) + .35 * Math.sin(Math.PI * Math.min(1, u * 1.1)); b.pi = this.e === 'vient' ? -.5 * smS(.86, .97, u) : -.25 * (1 - smS(0, .3, u)); b.v = 1; b.h.addScaledVector(b.p, -b.p.dot(b.h)).normalize(); continue; }
@@ -53,6 +53,8 @@ class Marees extends Systeme {
     const g = _me2.set(0, 0, 0); for (let k = 0; k < 8; k++) { offsetDir(_me1, .035, k * .7854, _me3); g.addScaledVector(_me3.sub(_me1), clamp(H(offsetDir(_me1, .035, k * .7854, new V3())), -.03, .03)); } g.addScaledVector(_me1, -g.dot(_me1)); if (g.lengthSq() < 1e-14) continue; g.normalize(); const G = g.clone(), q = _me1.clone(), va = (c, w) => { const p = q.clone(); for (let k = 0; k < 26; k++) { const x = mrH(p); if (Math.abs(x - c) < w) return p; p.addScaledVector(G, clamp((c - x) * .12, -.012, .012)).normalize(); } return null; };
     const p1 = va(-.012 - .02 * rn(), .003); if (p1 && this.C.length < 420 && !this.C.some(m => angB(m.p, p1) < .024 + .05 * ((i * .618) % 1))) this.C.push({ p: p1, h: randTangentR(p1, rn), y: mrH(p1), s: .045 + .085 * rn() * rn(), k: 0, b: rn() < .5 ? 1 : 2, a: rn() * TAU, g: G }); if (i % 2 === 0) { const p2 = va(.026 + .008 * rn(), .003); if (p2 && this.L.length < 700) this.L.push({ p: p2, h: new V3().crossVectors(G, p2).normalize(), s: .8 + .8 * rn() }); } } }
 
+  poste() { let b = null, bs = 0; for (const m of this.C) { const d = m.p.dot(CZ.vc); if (d < .86 || m.p.dot(sunDir) < .06 || m.y < LTO.n + .003) continue; let v = 0; for (const o of this.C) if (o !== m && angB(o.p, m.p) < .11 && o.y > LTO.n + .003) v++; const s = (v + 1) * (d - .84); if (s > bs) { bs = s; b = m; } } return b; }
+
   versLe(st, m) { this.e = st; this.t = 0; this.S = m; for (const b of this.B) { b.de = b.p.clone(); b.y0 = b.y; b.va = m ? mrPas(m, LTO.n) || m.p.clone() : offsetDir(b.p, .75, this.cap + rnd(-.03, .03), new V3()); b.u = -b.i * .05 - rnd(0, .05); b.du = Math.max(2.6, angB(b.de, b.va) * 7.5); b.st = 'vole'; b.tg = null; } }
 }
 const MRE = new Marees();
@@ -71,7 +73,7 @@ const mrH = p => R * H(p);
  
 /* le meilleur endroit pour manger : là où ça vient de se découvrir, près de nous */
 const mrSec = (p, n) => { const h = mrH(p); return h > n + .004 && h < .02; };
-function mrPoste() { let b = null, bs = 0; for (const m of MRE.C) { const d = m.p.dot(CZ.vc); if (d < .86 || m.p.dot(sunDir) < .06 || m.y < LTO.n + .003) continue; let v = 0; for (const o of MRE.C) if (o !== m && angB(o.p, m.p) < .11 && o.y > LTO.n + .003) v++; const s = (v + 1) * (d - .84); if (s > bs) { bs = s; b = m; } } return b; }
+ 
 const mrPas = (m, n) => { for (let i = 0; i < 9; i++) { const q = offsetDir(m.p, rnd(.006, .085), rnd(0, TAU), new V3()); if (mrSec(q, n) && !nearestIn(rocks, q, .03, r => !r.dead)) return q; } return null; };
  
  

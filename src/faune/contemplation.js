@@ -45,7 +45,7 @@ class Troupeaux {
     s.stam = Math.min(3, s.stam + dt * .4); if (s.st === 'flee') { s.st = 'idle'; s.t = rnd(2, 4); s.tg = null; s.z3 = null; }
     if (s.z3 && z3Walker(s, dt, .008)) continue;
     const hd = s.hd;
-    const bz = WX.entrer(s.p, 'blizzard'); if (nvDort(s) || bz) { /* la nuit, on dort serrés les uns contre les autres ; dans le blizzard aussi, le dos au vent */ if (bz && s.st === 'rest') { WX.vitesse(s.p, _wv2).normalize(); s.head.lerp(_wv2, Math.min(1, dt)).addScaledVector(s.p, -s.p.dot(s.head)).normalize(); }
+    const bz = WX.entrer(s.p, 'blizzard'); if (NVT.dort(s) || bz) { /* la nuit, on dort serrés les uns contre les autres ; dans le blizzard aussi, le dos au vent */ if (bz && s.st === 'rest') { WX.vitesse(s.p, _wv2).normalize(); s.head.lerp(_wv2, Math.min(1, dt)).addScaledVector(s.p, -s.p.dot(s.head)).normalize(); }
       s.ht = (s.ht || 0) + dt; if (s.st !== 'rest' && s.ht < 30 && s.p.dot(hd.m) < Math.cos(.045 * Math.sqrt(hd.M.length))) { s.st = 'walk'; z7Go(s, z7Steer(s, hd, this.sheep, dt, hd.m), .009, dt, okRun); }
       else { s.st = 'rest'; s.moving = 0; s.goal = null; } continue; }
     s.ht = 0;
@@ -97,7 +97,7 @@ const ALARM = new Alarmes();
 const _h1 = new V3(), _h2 = new V3();
 function z7Group(G, M) { G.M = M; G.m = (G.m || new V3()).set(0, 0, 0); for (const e of M) G.m.add(e.p); if (G.m.lengthSq() > 1e-9) G.m.normalize(); }
 /* la direction voulue : somme pondérée des règles, lissée pour que les bêtes ne tremblent pas */
-function z7Steer(e, G, W, dt, goal, th) { W = crW(e, W, th);
+function z7Steer(e, G, W, dt, goal, th) { W = CRX.aleatoire(e, W, th);
   const p = e.p, D = _h1.set(0, 0, 0); let al = 0; const A = _h2.set(0, 0, 0); let cx = 0, cy = 0, cz = 0, m = 0;
   for (const o of G.M) { if (o === e || o.dead) continue; const d = o.p.dot(p), a = Math.acos(clamp(d, -1, 1)); if (a > W.rT) continue; const k = 1 / Math.max(a, 1e-4);
     if (a < W.rR) D.addScaledVector(p, k * W.sep * (1 - a / W.rR)).addScaledVector(o.p, -k * W.sep * (1 - a / W.rR));
@@ -122,7 +122,7 @@ function z7Graze(e, G, W, dt, ok, findGoal) {
   if (at || e.done || e.wt > 40 || (!e.goal && !far && Math.random() < dt * W.stop * (1 + W.imStop * still) * (go ? .6 : 2))) { e.st = 'graze'; e.t = rnd(3, 8); e.goal = null; e.done = false; e.moving = 0; return; }
   /* « Qui a décidé ? » : une seule bête est partie, et presque tout le monde marche */
   if (e.goal && go >= Math.max(3, n * .6) && !G.told) { G.told = 1; CZ.evenement('herdgo', e.p); z2See('herdgo', e.p); } if (!go) G.told = 0;
-  z7Go(e, z7Steer(e, G, W, dt, e.goal || (far ? G.m : null)), vidPas(e, G, W.v * (far && !e.goal ? 1.35 : 1)), dt, ok);
+  z7Go(e, z7Steer(e, G, W, dt, e.goal || (far ? G.m : null)), VID.avancer(e, G, W.v * (far && !e.goal ? 1.35 : 1)), dt, ok);
 }
  
  

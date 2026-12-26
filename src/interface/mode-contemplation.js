@@ -100,7 +100,7 @@ class VueContemplation {
     if (e.kind === 'deer' && !e.fa && !e.def && CAR.tenir('deer', e, dt)) continue;
     if (e.def && alMere(e, dt)) continue;
     if (e.kind === 'deer' && pfFaon(e, dt)) continue;
-    if (e.kind === 'deer' && !(e.run > 0) && nvDort(e)) { if (GN.on && gnSerre(e, dt)) continue; e.st = 'rest'; e.moving = 0; continue; }
+    if (e.kind === 'deer' && !(e.run > 0) && NVT.dort(e)) { if (GN.on && gnSerre(e, dt)) continue; e.st = 'rest'; e.moving = 0; continue; }
     if (e.z3 && !(e.run > 0) && z3Walker(e, dt, .009)) continue;
     if (e.kind === 'camel') { const hot = e.p.dot(sunDir) > .93 || WX.entrer(e.p, 'sable'); if (night || hot) { if (e.st !== 'rest' && !e.kneelT) { e.kneelT = rnd(.5, 4); } if (e.kneelT > 0 && (e.kneelT -= dt) <= 0) { e.st = 'rest'; e.kneelT = 0; e.moving = 0; if (!e.restSeen) { e.restSeen = 1; this.evenement('kneel', e.p); } } if (e.st === 'rest') { e.moving = 0; continue; } } else { e.kneelT = 0; e.restSeen = 0; } }
     if (e.st === 'rest') { e.st = 'graze'; e.t = rnd(2, 4); e.moving = 0; continue; }
@@ -300,6 +300,8 @@ class VueContemplation {
 
   evenement(k, p) { if (!isCozy()) return; RGD.noter(k, p); ME.evenement(k); VL.evenement(k, p); Z2.evN[k] = (Z2.evN[k] || 0) + 1; if (p && p.dot(this.vc) < Math.cos(.6)) return; if (p) RGA.poserEn(p, .6, p, 1.8); this.evQ.push(k); THX.evenement(k); }
 
+  poem(txt) { const el = $('poem'); el.classList.remove('on'); setTimeout(() => { el.textContent = txt; el.classList.add('on'); }, 600); CHA.noter(txt); this.poemGap = 0; this.lastPoems.unshift(txt); this.lastPoems.length = Math.min(this.lastPoems.length, 60); }
+
   dessinerInterface(rdt) {
   if ((this.t1 -= rdt) <= 0) { this.t1 = 1; const C = this.C.tod ? this.C : czCtx(); const txt = CLX.ligne({ aube: 'l’aube', jour: 'le jour', 'crépuscule': 'le crépuscule', nuit: 'la nuit' }[C.tod]) || `${SEAS[ECO.si]} · ${{ aube: 'l’aube', jour: 'le jour', 'crépuscule': 'le crépuscule', nuit: 'la nuit' }[C.tod]} · année ${ME.on ? ME.m.an : ECO.year}`; if (C.tod !== MU.tod) { if (MU.tod && (C.aube || C.nuit)) MU.signer(C.aube ? 'jour' : 'nuit'); MU.tod = C.tod; } if (txt !== this.info) { this.info = txt; $('czInfo').textContent = txt; }
     czBarSync(); if (this.lastSi !== ECO.si) { if (this.lastSi != null) { this.evQ.unshift('season'); MU.signer('saison'); } this.lastSi = ECO.si; } }
@@ -307,10 +309,13 @@ class VueContemplation {
   if (el.classList.contains('on') && this.poemGap > (el.textContent.includes('\n') ? 16 : 11)) el.classList.remove('on');
   if (!this.poems) { this.evQ.length = 0; return; }
   if (CLM.peu) { if ($('czNote').classList.contains('on')) { this.poemT = Math.max(3, this.poemT - rdt); return; } if (this.evQ.length) this.evQ = this.evQ.includes('season') ? ['season'] : this.evQ.filter(hkA).slice(-1); }
-  if (this.evQ.length && this.poemGap > (CLM.peu && this.evQ[0] !== 'season' ? CLM.gap : 14)) { const k = this.evQ.shift(); if (k === 'season') return czPoem(SEASON_POEM[ECO.si]); const L = POEMS.filter(p => p[0] === k && !this.lastPoems.includes(p[1])); this.evQ.length = 0; if (L.length) { const h = L.filter(p => p[1].includes('\n')); return czPoem(pick(h.length ? h : L)[1]); } }
+  if (this.evQ.length && this.poemGap > (CLM.peu && this.evQ[0] !== 'season' ? CLM.gap : 14)) { const k = this.evQ.shift(); if (k === 'season') return this.poem(SEASON_POEM[ECO.si]); const L = POEMS.filter(p => p[0] === k && !this.lastPoems.includes(p[1])); this.evQ.length = 0; if (L.length) { const h = L.filter(p => p[1].includes('\n')); return this.poem(pick(h.length ? h : L)[1]); } }
   if ((this.poemT -= rdt) <= 0) { this.poemT = CLM.peu ? rnd(48, 72) : rnd(30, 48); if (CLM.peu && this.poemGap < 34) { this.poemT = 36 - this.poemGap; return; } if (Math.random() < .8 && hkPlace()) return; const C = this.C; const L = POEMS.filter(p => (p[0] === '*' || C[p[0]]) && !this.lastPoems.includes(p[1])); const W = L.map(p => (p[0] === '*' ? .4 : ['spring', 'summer', 'autumn', 'winter', 'jour', 'nuit'].includes(p[0]) ? 1 : 2.2) * (p[1].includes('\n') ? 1 : .2));
-    let x = Math.random() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= W[i]; if (x <= 0) return czPoem(L[i][1]); } }
+    let x = Math.random() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= W[i]; if (x <= 0) return this.poem(L[i][1]); } }
 }
+
+  /* --- Toucher : effleurer le monde --- */
+  lookAll() { const L = this.toutRaconter(); let P = null; const qui = p => { if (!P) { P = new Map(); for (const M of [Z2.flock, this.walkers, Z2.foxes, Z2.wolves, Z2.bears, Z3.boars, rabbits]) for (const e of M) P.set(e.p, e); for (const [q, e] of ME.P) P.set(q, e); } return P.get(p); }; for (const o of L) if (!o.o && o.p) { const e = qui(o.p); if (e) o.o = e; } for (const g of RG) if (g.relit) g.relit(L); return ME.lire(L); }
 
   toutRaconter() {
   return RN.lire([...sheep.filter(s => s.alive).map(s => ({ k: 'sheep', p: s.p, t: `${s.name} ${NOW[s.act] || 'rêvasse'}` })), ...rabbits.filter(r => r.alive).map(r => ({ k: 'rabbit', p: r.p, t: 'Un lapin grignote, l’oreille aux aguets' })),
@@ -321,7 +326,7 @@ class VueContemplation {
   toucher(p, touch, sx, sy) {
   if (VOU.on) { VOU.taper(sx, sy); return; }
   const sol = H(p) > LAND || iced(p); czPoke(); UA.main(); if (SV.on) SV.toucher(p); VJ.toucher(p); PM.toucher(p); EP.toucher(p); ET.toucher(p); OT.toucher(p); KN.toucher(p); OZ.toucher(p); JG.toucher(p); for (const g of RG) if (g.touch) g.touch(p); RN.toucher(p); if (sol) { ZS.taps.push({ p: p.clone(), t: .6 }); if (ZG.faireTaire(p, GRIL.tait * 1.6, 6) > 3 && isNight(p)) { this.evenement('hush', p); z2See('hush', p); } } if (!sol) Z9.taps.push({ p: p.clone(), t: .9 }); const a = touch ? .07 : .045; let best = null, bd = Math.cos(a);
-  const look = czLookAll();
+  const look = this.lookAll();
   for (const e of look) { const d = e.p.dot(p); if (d > bd) { bd = d; best = e; } }
   if (DV.on || RS.on && DV.pk) { const b = DV.pk; if (b) { czTip(b.t, sx, sy); if (!vxDit(vxDe(b.k), b.p, b.t, 1.15)) czSfx('soin', p); if (b.k) czSee(b.k); czFollow(b); } return; } if (RS.on) best = null;
   if (ETO.k > .35 && sgCiel(sx, sy)) return; if (best) { czTip(best.t, sx, sy); if (!vxDit(vxDe(best.k), best.p, best.t, 1.15)) czSfx('chime', p); else MU.n[vxDe(best.k)] = AU.ctx.currentTime + 4; if (best.k) czSee(best.k); czFollow(best); return; }
@@ -543,12 +548,11 @@ const POEMS = [
 ];
 const SEASON_POEM = ['Le printemps arrive sur la pointe des pieds.', 'Voici l’été, long et doré.', 'L’automne entre sans frapper.', 'L’hiver s’installe, en chaussons de neige.'];
  
-function czPoem(txt) { const el = $('poem'); el.classList.remove('on'); setTimeout(() => { el.textContent = txt; el.classList.add('on'); }, 600); CHA.noter(txt); CZ.poemGap = 0; CZ.lastPoems.unshift(txt); CZ.lastPoems.length = Math.min(CZ.lastPoems.length, 60); }
+ 
 /* v215 : un évènement ne prend la place d'un haïku que s'il en a un à dire */
 function hkA(k) { return POEMS.some(p => p[0] === k && p[1].includes('\n') && !CZ.lastPoems.includes(p[1])); }
  
-/* --- Toucher : effleurer le monde --- */
-function czLookAll() { const L = CZ.toutRaconter(); let P = null; const qui = p => { if (!P) { P = new Map(); for (const M of [Z2.flock, CZ.walkers, Z2.foxes, Z2.wolves, Z2.bears, Z3.boars, rabbits]) for (const e of M) P.set(e.p, e); for (const [q, e] of ME.P) P.set(q, e); } return P.get(p); }; for (const o of L) if (!o.o && o.p) { const e = qui(o.p); if (e) o.o = e; } for (const g of RG) if (g.relit) g.relit(L); return ME.lire(L); }
+ 
  
  
 function czTip(t, x, y) { const el = $('czTip'); el.textContent = t; const w = Math.min(innerWidth - 16, el.offsetWidth) / 2 + 8; el.style.left = clamp(x, w, innerWidth - w) + 'px'; el.style.top = clamp(y - 40, 70, innerHeight - el.offsetHeight - 12) + 'px'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }

@@ -139,7 +139,7 @@ function rsNear(n) { if (cam.near !== n) { cam.near = n; cam.updateProjectionMat
 function rsBord(q) { const f = (p, r) => { const d = angB(p, q); if (d >= r || d < 1e-5) return; rsA.copy(q).sub(p).normalize(); q.copy(p).addScaledVector(rsA, r).normalize(); }; for (const t of trees) if (!t.dead && t.p.dot(q) > .994) f(t.p, trunkOff(t, 0) + .013); for (const r of rocks) if (r.p.dot(q) > .994) f(r.p, .012 + .02 * r.s * Math.min(1.4, .42 + r.amt * .3)); for (const n of Z8.nests) f(n.p, .034); for (const c of CACTI) if (c.p.dot(q) > .994) f(c.p, c.r + .024); for (const e of CZ.walkers) if (e.p.dot(q) > .994) f(e.p, .03); }
  
 /* au ras du sol, on désigne ce que touche vraiment le doigt */
-function rsPick() { let b = null, bd = .09; for (const o of czLookAll()) { if (o.p.dot(CF) < Math.cos(.35)) continue; const y = o.o && o.o.pmy ? o.o.pmy : .05; rsA.copy(o.p).multiplyScalar(czGr(o.p) + y); const t = rsA.distanceTo(cam.position), d = Math.sqrt(ray.ray.distanceSqToPoint(rsA)) - t * .02; if (d < bd) { bd = d; b = o; } } DV.pk = b; if (b) return b.p.clone(); const h = ray.ray.intersectSphere(rsS.set(rsA.set(0, 0, 0), czGr(CF)), rsA); return h ? h.clone().normalize() : null; }
+function rsPick() { let b = null, bd = .09; for (const o of CZ.lookAll()) { if (o.p.dot(CF) < Math.cos(.35)) continue; const y = o.o && o.o.pmy ? o.o.pmy : .05; rsA.copy(o.p).multiplyScalar(czGr(o.p) + y); const t = rsA.distanceTo(cam.position), d = Math.sqrt(ray.ray.distanceSqToPoint(rsA)) - t * .02; if (d < bd) { bd = d; b = o; } } DV.pk = b; if (b) return b.p.clone(); const h = ray.ray.intersectSphere(rsS.set(rsA.set(0, 0, 0), czGr(CF)), rsA); return h ? h.clone().normalize() : null; }
 const rsS = new THREE.Sphere();
 
 /* ---------- les formes ---------- */

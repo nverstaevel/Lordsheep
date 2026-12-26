@@ -1,10 +1,16 @@
 /* ================= v234 : on les reconnaît de loin =================
    Le caractère n'était visible qu'à l'arrêt. Maintenant il est dans le pas : le rêveur traîne, le curieux allonge le cou, le prudent avance par petits bouts et se retourne,
    le solitaire marche au bord du troupeau, le tendre au milieu, épaule contre épaule. */
-const CRX = { W: new Map(), n: 0 };
+class ReconnaitreDeLoin {
+  W = new Map();
+  n = 0;
+
+  aleatoire(e, W, th) { if (th || !CAR.on) return W; const n = caNom(e), c = n && CRV[n]; if (!c || !W.rR) return W; let M = this.W.get(W); if (!M) this.W.set(W, M = {}); return M[n] || (M[n] = Object.assign({}, W, { rR: W.rR * c[1], coh: W.coh * c[2] })); }
+}
+const CRX = new ReconnaitreDeLoin();
 /* v l'allure, rR l'espace autour de soi, coh l'envie d'être avec les autres, room jusqu'où l'on s'éloigne */
 const CRV = { curieux: [1.16, 1.1, .8, 1.5], prudent: [1, .85, 1.7, .8], gourmand: [.94, 1, 1, 1.1], reveur: [.78, 1.15, .7, 1.5], tetu: [1.02, 1, .8, 1.1], joueur: [1.2, .95, 1.1, 1.2], calme: [.86, 1, 1, 1], matinal: [1.08, 1, 1, 1], frileux: [1, .74, 1.9, .75], bavard: [1.05, .9, 1.4, .9], patient: [.88, 1, 1, 1], distrait: [.94, 1.05, .6, 1.5], solitaire: [.96, 1.75, .2, 2.3], tendre: [.98, .72, 1.9, .75] };
-function crW(e, W, th) { if (th || !CAR.on) return W; const n = caNom(e), c = n && CRV[n]; if (!c || !W.rR) return W; let M = CRX.W.get(W); if (!M) CRX.W.set(W, M = {}); return M[n] || (M[n] = Object.assign({}, W, { rR: W.rR * c[1], coh: W.coh * c[2] })); }
+ 
 const crRoom = e => { const n = CAR.on && caNom(e); return n ? CRV[n][3] : 1; };
 function crPas(e, v) { if (v > .024 || e.al > 0 || e.run > 0 || e.st === 'flee') return v; const n = CAR.on && caNom(e), c = n && CRV[n]; if (!c) return v; const t = CAR.t + (e.me.id || 0) * 3.7; if (n === 'prudent') return v * (.32 + 1.15 * smS(-.35, .25, Math.sin(t * 1.05))); if (n === 'distrait') return v * (.62 + .5 * smS(-.6, .1, Math.sin(t * .55))); return v * c[0]; }
 /* en marchant : le port de tête, le regard */

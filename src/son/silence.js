@@ -11,9 +11,9 @@ class Silence extends Systeme {
 
   recommencer() { this.t = this.c = this.r = 0; this.st = {}; }
 
-  vivre(dt) { return siSim(dt); }
+  vivre(dt) { if (!isCozy() || MT.play || !CZ.vc) return; this.c = Math.max(0, this.c - dt); if (this.t > 0) { this.t -= dt; if (this.t <= 0) { this.t = 0; this.r = 3; } return; } if (this.r > 0) { this.r -= dt; if (this.r <= 1 && !this.p) { this.p = 1; if (!isNight(CZ.vc) && VX.fauvettelisiere) vxDit('fauvettelisiere', offsetDir(CZ.vc, .07, rnd(0, TAU), _pl1), '', .3); } return; } if (this.c > 0 || camS.d > 19 || !siLoin()) return; this.t = rnd(5, 8); this.c = 60; this.p = 0; this.st.n = (this.st.n || 0) + 1; PLB.noter('grandsilence', CZ.vc, 500); }
 }
 const SIL = new Silence();
 const siLoin = () => { const v = CZ.vc, E = Z2.eagle; if (E && E.st === 'dive' && E.p.dot(v) > .95) return 1; return Z2.wolves.some(w => w.p.dot(v) > .96 && (w.st === 'chase' || w.run > 0 && w.st !== 'flee')) ? 1 : 0; };
-function siSim(dt) { if (!isCozy() || MT.play || !CZ.vc) return; SIL.c = Math.max(0, SIL.c - dt); if (SIL.t > 0) { SIL.t -= dt; if (SIL.t <= 0) { SIL.t = 0; SIL.r = 3; } return; } if (SIL.r > 0) { SIL.r -= dt; if (SIL.r <= 1 && !SIL.p) { SIL.p = 1; if (!isNight(CZ.vc) && VX.fauvettelisiere) vxDit('fauvettelisiere', offsetDir(CZ.vc, .07, rnd(0, TAU), _pl1), '', .3); } return; } if (SIL.c > 0 || camS.d > 19 || !siLoin()) return; SIL.t = rnd(5, 8); SIL.c = 60; SIL.p = 0; SIL.st.n = (SIL.st.n || 0) + 1; PLB.noter('grandsilence', CZ.vc, 500); }
+ 
 SIL.brancher();

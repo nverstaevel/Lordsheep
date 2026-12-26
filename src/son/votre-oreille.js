@@ -4,10 +4,12 @@ class OreilleDuPromeneur {
   non = {};
   L = [['whistle', 'Flûte irlandaise'], ['violon', 'Violon'], ['harpe', 'Harpe'], ['piano', 'Piano'], ['concertina', 'Concertina'], ['uilleann', 'Cornemuse douce'], ['cello', 'Violoncelle'], ['flute', 'Flûte traversière'], ['ocarina', 'Ocarina'], ['ney', 'Flûte de roseau'], ['kalimba', 'Kalimba'], ['hang', 'Tambour d’acier'], ['boite', 'Boîte à musique'], ['celesta', 'Célesta'], ['vibra', 'Vibraphone'], ['verre', 'Verres frottés'], ['cor', 'Cor'], ['choeur', 'Chœur']];
 
+  convient(i) { if (!this.non[i]) return i; const O = this.L.map(x => x[0]).filter(k => !this.non[k]); if (!O.length) return i; let h = 0; for (const c of i + MU.cur) h = (h * 31 + c.charCodeAt(0)) >>> 0; return O[h % Math.min(6, O.length)]; }
+
   noter() { for (const b of document.querySelectorAll('#mqI button[data-i]')) b.setAttribute('aria-pressed', this.non[b.dataset.i] ? 'false' : 'true'); }
 }
 const MQ = new OreilleDuPromeneur();
-function mqOk(i) { if (!MQ.non[i]) return i; const O = MQ.L.map(x => x[0]).filter(k => !MQ.non[k]); if (!O.length) return i; let h = 0; for (const c of i + MU.cur) h = (h * 31 + c.charCodeAt(0)) >>> 0; return O[h % Math.min(6, O.length)]; }
+ 
 function mqJoue(i) { if (!AU || !AU.czM || AU.ctx.state !== 'running' || !MU.bus || sndMode) return; const t = AU.ctx.currentTime + .08, u = .29, B = 60 + (i === 'cello' || i === 'cor' ? -12 : i === 'whistle' ? 12 : 5); let f = 0; [0, 1].forEach(b => { for (const [p, x, l] of THM.maj[b]) { if (b && p > 8) continue; const a = t + (b * 12 + p) * u; MU.nombre(i, B + x, a, (MUV[i] || .1) * 1.25, MUI[i].s ? Math.min(2.8, l * u * .97) : 0, 0); f = Math.max(f, a + l * u); } }); AU.czNext = Math.max(AU.czNext, f + .4); }
  
 { const s = $('czpMu'); if (s) { const y = document.createElement('style'); y.textContent = '#mqI{grid-column:1/-1;border:0;margin:0;padding:0}#mqI summary{cursor:pointer;padding:9px 2px;font-size:calc(15px*var(--czt,1))}#mqI p{margin:2px 0 8px;font-size:calc(14px*var(--czt,1));opacity:.85}#mqI div{display:flex;flex-wrap:wrap;gap:7px}#mqI div button{width:auto;flex:0 1 auto;min-height:40px;margin:0;padding:7px 12px;font-size:calc(14.5px*var(--czt,1));white-space:normal}#mqI button[aria-pressed=false]{opacity:.62;text-decoration:line-through}'; document.head.append(y);

@@ -42,11 +42,11 @@ function thMain(A, t, s, bar, F, b) { const K = A.K, L = A.dm ? 6 : 12, q = s % 
   else if (st === 'b') { const z = [0, 0, 2, 3, 0, 2, 1, 0, 3, 4, 0, 2]; if (q === 0) basse(1); else if (z[s]) p(z[s], s === 6 ? .75 : .55); }
   else if (q === 0) basse(1); else p(w[q], [.8, .56, .6, .6, .68, .52][q % 6]); }
 /* le chant. Premier tour : la flûte seule, puis le violon la rejoint, le pont à deux, le couplet ensemble. Second tour : l'instrument du lieu mène */
-function thChante(A, t, s, bar, F, T) { const k = bar % 16, cy = Math.floor(bar / 16) % 3, si = ECO.si, B = thBase(A), X = vaAir(thMes(A, bar), A, bar, si), par = k >> 2, loc = A.me[0], ls = !!MUI[loc].s;
+function thChante(A, t, s, bar, F, T) { const k = bar % 16, cy = Math.floor(bar / 16) % 3, si = ECO.si, B = thBase(A), X = BAL.air(thMes(A, bar), A, bar, si), par = k >> 2, loc = A.me[0], ls = !!MUI[loc].s;
   if (!F[2]) { const z = bar % 48; if (z === 47 && s > 9 && F[0]) MU.nombre('harpe', B + (s === 10 ? -5 : A.m === 'min' ? -2 : -3), t, .13, 0, 0); else if (z > 35 && z < 40) for (const [p, x] of thMes(A, z - 36)) if (p === s) MU.nombre('boite', B + 12 + x, t, .05 * F[0], 0, .3); return; }
   const oc = B < 67 ? 12 : 0, g = 1.18 * F[2] * THD[k], duo = mlDuo[MU.cur], n1 = duo ? duo[0] : A.m === 'min' ? 'violon' : 'whistle', n2 = duo ? duo[1] : n1 === 'violon' ? 'whistle' : 'violon', L = cy === 1 ? [[loc, 1.05, 0, .1], par ? [par === 2 ? 'whistle' : 'violon', .62, par === 1 && !oc ? -12 : 0, -.2] : 0, par > 1 ? ['harpe', .5, 0, .3] : 0] : [[n1, 1, 0, .05], par ? [n2, par === 2 ? .75 : .55, par === 1 && !oc && n2 === 'violon' ? -12 : 0, -.25] : 0, ['harpe', .42, 0, .3]];
-  const L2 = lmVoix(L, cy); for (const [p, x, l] of X) { if (p !== s) continue; const du = l * A.s / LMU.t, v = g * (p % 6 === 0 ? 1.06 : l === 1 ? .8 : .94) * rnd(.97, 1.03);
-    for (const V of L2) { if (!V) continue; const [, w, o, pan] = V, i = mqOk(V[0]), su = !!MUI[i].s, bas = i === 'cello' || i === 'cor' ? -12 : i === 'whistle' ? oc : 0; let dt = V === L2[0] ? 0 : .012;
+  const L2 = LMU.voix(L, cy); for (const [p, x, l] of X) { if (p !== s) continue; const du = l * A.s / LMU.t, v = g * (p % 6 === 0 ? 1.06 : l === 1 ? .8 : .94) * rnd(.97, 1.03);
+    for (const V of L2) { if (!V) continue; const [, w, o, pan] = V, i = MQ.convient(V[0]), su = !!MUI[i].s, bas = i === 'cello' || i === 'cor' ? -12 : i === 'whistle' ? oc : 0; let dt = V === L2[0] ? 0 : .012;
       /* la coupe : une petite note à peine touchée, comme les doigts d'un flûtiste */
       if (V === L2[0] && su && l > 2 && p % 6 === 0 && Math.random() < (si === 0 ? .55 : .3)) { MU.nombre(i, B + x + bas + (A.m === 'min' ? 3 : 2), t, (MUV[i] || .1) * v * .5, .035, pan); dt = .055; }
       MU.nombre(i, B + x + o + bas, t + dt, (MUV[i] || .1) * w * v, su ? Math.min(2.9, du * (l > 2 ? .98 : .94)) : 0, pan); }

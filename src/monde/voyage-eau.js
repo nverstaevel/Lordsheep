@@ -12,6 +12,10 @@ class VoyageDeLEau extends Systeme {
 
   dessiner(rdt) { this.dessinerVe(rdt); }
 
+  entre(G) { if (this.on || UT.on || UT.k > 0 || DV.on || MT.play || UA.on || GU.on || HIS.on || LOAD.on || document.body.classList.contains('photo') || PHS.on || !$('czPanel').hidden) return; const t = G.tree, p = t ? t.p : utPres(G.p); if (!p || polar(p) || !ssOuvre(p)) return; const D = G.way && G.way.length ? G.way[G.way.length - 1].clone() : null; if (!D) return;
+  Object.assign(this, { on: 1, G, d: 1, x: 0, y: -.1, vx: 0, st0: 'desc', n: 0, t: 0, T: [], tree: t ? 1 : 0, D, libre: 0, Q: null }); UT.K = null; UT.pr = null; const fe = CF7.fol; if (!UT.entrer(p.clone())) { this.on = 0; return; } UT.fe = null; if (CF7.fol !== fe && !fe) CF7.fol = null; if (t && UT.K.k !== 'racine') this.tree = 0;
+  UTM.ax.copy(D).addScaledVector(UTM.o, -D.dot(UTM.o)); if (UTM.ax.lengthSq() < 1e-6) UTM.ax.copy(randT0(UTM.o)); UTM.ax.normalize(); UTM.sens = 1; const r = veRive(D); if (r) UTM.L.set(2, ['rive', r]); this.x = this.porte(UT.K); this.y = UT.sol(this.x) - .06; vePose(UT.K); UT.X = UT.x = this.x; UT.Y = UT.y = .1; UT.Z = 1.9; UT.borner(); }
+
   /* entrer là où la terre est pleine, pas dans un terrier */
   porte(P) { if (this.tree) return .34; let b = 0, bs = -1; for (let x = -.8; x <= .81; x += .2) { let s = Math.random() * .3; for (let y = .15; y < 1.3; y += .15) if (!P.dans || !P.dans(x, y, .05)) s++; if (ssMouille(x)) s = -9; if (s > bs) { bs = s; b = x; } } return b; }
 
@@ -28,9 +32,7 @@ class VoyageDeLEau extends Systeme {
   this.T.push([this.x, this.y]); if (this.T.length > 90) this.T.shift(); if (!UTM.an && !this.libre) { const k = Math.min(1, dt * 2.4); UT.X += (this.x - UT.X) * k; UT.Y += (this.y + (this.st0 === 'desc' ? .12 : -.12) - UT.Y) * k; UT.Z += (1.9 - UT.Z) * Math.min(1, dt); UT.borner(); } UT.id = 0; }
 }
 const VE = new VoyageDeLEau();
-function veEntre(G) { if (VE.on || UT.on || UT.k > 0 || DV.on || MT.play || UA.on || GU.on || HIS.on || LOAD.on || document.body.classList.contains('photo') || PHS.on || !$('czPanel').hidden) return; const t = G.tree, p = t ? t.p : utPres(G.p); if (!p || polar(p) || !ssOuvre(p)) return; const D = G.way && G.way.length ? G.way[G.way.length - 1].clone() : null; if (!D) return;
-  Object.assign(VE, { on: 1, G, d: 1, x: 0, y: -.1, vx: 0, st0: 'desc', n: 0, t: 0, T: [], tree: t ? 1 : 0, D, libre: 0, Q: null }); UT.K = null; UT.pr = null; const fe = CF7.fol; if (!UT.entrer(p.clone())) { VE.on = 0; return; } UT.fe = null; if (CF7.fol !== fe && !fe) CF7.fol = null; if (t && UT.K.k !== 'racine') VE.tree = 0;
-  UTM.ax.copy(D).addScaledVector(UTM.o, -D.dot(UTM.o)); if (UTM.ax.lengthSq() < 1e-6) UTM.ax.copy(randT0(UTM.o)); UTM.ax.normalize(); UTM.sens = 1; const r = veRive(D); if (r) UTM.L.set(2, ['rive', r]); VE.x = VE.porte(UT.K); VE.y = UT.sol(VE.x) - .06; vePose(UT.K); UT.X = UT.x = VE.x; UT.Y = UT.y = .1; UT.Z = 1.9; UT.borner(); }
+ 
 /* un endroit au sec, tout près de l'eau */
 function veRive(D) { for (let o = .012; o < .09; o += .012) for (let i = 0; i < 10; i++) { const q = offsetDir(D, o, i * TAU / 10 + o * 9, new V3()); if (H(q) > LAND + .002 && ssPays(q) !== 'mer' && ssPays(q) !== 'eau' && psPays(q) !== 'mer' && psPays(q) !== 'eau') { const e = ssEau(q); if (e && e[0] < .05) return q; } } return null; }
  

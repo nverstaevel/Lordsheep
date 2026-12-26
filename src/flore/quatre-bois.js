@@ -14,7 +14,7 @@ class QuatreBois extends Systeme {
 
   recommencer() { Object.assign(this, { i: 0, S: [], C: null, fait: 0, rn: null, st: {}, vu: {} }); }
 
-  vivre(dt) { return plbSim(dt); }
+  vivre(dt) { if (!this.on || MT.play || !isCozy() || !ME.on) return; if (!this.fait) return this.chercher(); for (const s of this.S) { if (!s.I && s.p.dot(CZ.vc) > .6) { plPlante(s); return; } if (s.I && s.I.length && s.p.dot(CZ.vc) > .994 && camS.d < 16 && (s.t = (s.t || 0) + dt) > 5) { s.t = -200; this.noter('pl' + s.k, s.p); } } }
 
   dessiner(rdt, now) { for (const m of plAll) m.count = 0; if (!this.on || MT.play || camS.d > 60) return; for (const s of this.vus()) { const D = PLD[s.k], loin = camS.d > 24; for (const o of s.I) { const g = czGr(o.p), u = D.w * (Math.sin(now * (s.k === 'bambou' ? .9 : 1.2) + o.ph + o.p.x * 40) + .5 * Math.sin(now * 2.3 + o.ph * 2)) * (.6 + (WX.s || 0)); if (cfHid(o.p)) continue; if (loin && s.k === 'bambou' && o.ph > 5) continue; czBasis(o.p, o.h, g - .012, o.s, u, u * .6); _plM.copy(_zM); D.m.forEach((m, j) => { if (j) { const v = plVol(o.d); if (v < .06) return; _plM.multiply(_plE.makeTranslation(0, .22 * (1 - v), 0)).scale(_pl2.set(v, v, v)); } svPose(m, _plM, j ? plCou(D.c, o.d, _plC) : null); }); } } for (const m of plAll) if (m.count) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
 
@@ -50,7 +50,7 @@ const plCou = (c, d, out) => { const s = ECO.si, f = clamp(ECO.f + d, 0, 1); out
 /* l'hiver, la couronne maigrit ; au printemps elle revient */
 const plVol = d => { const f = clamp(ECO.f + d, 0, 1); return ECO.si === 3 ? 0 : ECO.si === 2 ? 1 - smS(.62, .95, f) : ECO.si === 0 ? smS(.02, .5, f) : 1; };
  
-function plbSim(dt) { if (!PLB.on || MT.play || !isCozy() || !ME.on) return; if (!PLB.fait) return PLB.chercher(); for (const s of PLB.S) { if (!s.I && s.p.dot(CZ.vc) > .6) { plPlante(s); return; } if (s.I && s.I.length && s.p.dot(CZ.vc) > .994 && camS.d < 16 && (s.t = (s.t || 0) + dt) > 5) { s.t = -200; PLB.noter('pl' + s.k, s.p); } } }
+ 
  
 const _plE = new THREE.Matrix4(), PLT_ = { bambou: 'Des bambous. Ils parlent dès qu’il y a du vent', erable: 'Un bois d’érables', pin: 'Des pins parasols, penchés vers la mer', hetre: 'Une hêtraie. Les troncs sont lisses comme des piliers' };
 PLB.brancher();

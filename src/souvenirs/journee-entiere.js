@@ -22,7 +22,7 @@ class JourneeEntiere extends Systeme {
 
   recommencer() { this.on = 0; this.st = ''; this.T = []; }
 
-  vivre(dt) { if (!this.on || !ME.on || MT.play) return; const e = jrEnt(); if (!e || !isCozy() || UA.on || GU.on || CF7.fol && (!CF7.fol.p || CF7.fol.p !== e.p) || !CF7.fol && this.st !== 'fin') return this.arreter(); const el = e.p.dot(sunDir), mo = jrMonte(e); this.t += dt;
+  vivre(dt) { if (!this.on || !ME.on || MT.play) return; const e = this.ent(); if (!e || !isCozy() || UA.on || GU.on || CF7.fol && (!CF7.fol.p || CF7.fol.p !== e.p) || !CF7.fol && this.st !== 'fin') return this.arreter(); const el = e.p.dot(sunDir), mo = jrMonte(e); this.t += dt;
   if (this.st === 'aube') { if (this.t > 1.2) { const la = el > .02 && el < .4 && mo > 0; if (la || this.t > 110) { uaTemps(1); this.st = 'jour'; this.t = 0; this.c0 = CLK - (la ? Math.max(0, el) * 14 : 0); } else uaTemps(4); } this.el = el; return; } this.el = el; if (this.st !== 'jour') return;
   if ((this.pt -= dt) <= 0) { this.pt = .25; const l = this.T[this.T.length - 1]; if (this.T.length < jrPas.instanceMatrix.count && (!l || angB(l, e.p) > .011)) this.T.push(e.p.clone()); }
   if ((this.lu -= dt) <= 0) { this.lu = .5; const h = this.heure(e); if (h !== this.ph) { if (this.ph >= 0 && !this.L.some(l => l[0] === this.ph)) this.L.push([this.ph, '·', ['le jour se lève, et rien ne presse', 'rien de particulier', 'il fait bon', 'le temps passe', 'la lumière baisse', 'tout est calme'][this.ph]]); this.ph = h; CF7.zd = JRH[h][1]; } const x = jrFait(e); if (x && (x[0] !== 'dort' || h === 5)) { const c = h + x[0]; this.vu[c] = (this.vu[c] || 0) + 1; if (this.vu[c] === (x[0] === 'fuite' ? 1 : 3) && this.L.filter(l => l[0] === h).length < 3 && !this.L.some(l => l[2] === x[2] && l[0] > h - 2)) this.L.push([h, x[1], x[2]]); }
@@ -31,8 +31,12 @@ class JourneeEntiere extends Systeme {
   /* le chemin de la journée : il s'allume du matin vers le soir, et s'éteint pareil */
   dessiner(rdt, now) { jrPas.count = 0; if (this.st !== 'fin') return; this.fi += rdt; const t = this.fi, N = this.T.length; if (t > 15) { this.on = 0; this.st = ''; if (CF7.fol) CF7.zd = 13.4; return; } let n = 0; for (let i = 0; i < N; i++) { const p = this.T[i], u = i / N, k = smS(u * 5, u * 5 + 1, t) * (1 - smS(9 + u * 4, 11 + u * 4, t)); if (k < .02 || p.dot(CZ.vc) < .4) continue; czBasis(p, tgFixe(p), czGr(p) + .012, .7 + .5 * k); jrPas.setMatrixAt(n, _zM); jrPas.setColorAt(n++, _jrK.setRGB(1, .86 - .2 * u, .5 + .4 * u).multiplyScalar(k * .8)); } jrPas.count = n; if (n) { jrPas.instanceMatrix.needsUpdate = true; if (jrPas.instanceColor) jrPas.instanceColor.needsUpdate = true; } }
 
+  ent() { for (const e of ME.P.values()) if (e.me && e.me.id === this.id && isFinite(e.p.x)) return e; return null; }
+
   /* l'heure qu'il est pour lui : 0 à l'aube, 1 au coucher */
   heure(e) { const u = (CLK - this.c0) / 90; if (e.p.dot(sunDir) < -.02 && u > .2) return 5; return u < .1 ? 0 : u < .2 ? 1 : u < .32 ? 2 : u < .42 ? 3 : 4; }
+
+  aller(id) { this.id = id; const e = this.ent(); if (!e) return; ME.ouvrir(false); ME.aller(id); Object.assign(this, { on: 1, st: 'aube', k: e.me.k, t: 0, T: [], L: [], vu: {}, ph: -1, fi: 0, el: e.p.dot(sunDir) }); if (paused) setSpeed(1); }
 
   arreter() { if (!this.on) return; if (this.st === 'aube' && speed === 4 && !UA.on) uaTemps(1); this.on = 0; this.st = ''; }
 
@@ -44,9 +48,9 @@ const JRN = new JourneeEntiere();
 const _jrK = new THREE.Color();
 const jrPas = mkIM(new THREE.CircleGeometry(.021, 9).rotateX(-Math.PI / 2), MOBILE ? 150 : 260, new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, depthWrite: false, ...LUEUR }));
 const JRH = [['Au petit matin', 12.9], ['Le matin', 13.9], ['Vers midi', 14.6], ['L’après-midi', 13.9], ['Le soir', 13], ['La nuit', 12.7]];
-const jrEnt = () => { for (const e of ME.P.values()) if (e.me && e.me.id === JRN.id && isFinite(e.p.x)) return e; return null; };
  
-function jrVa(id) { JRN.id = id; const e = jrEnt(); if (!e) return; ME.ouvrir(false); ME.aller(id); Object.assign(JRN, { on: 1, st: 'aube', k: e.me.k, t: 0, T: [], L: [], vu: {}, ph: -1, fi: 0, el: e.p.dot(sunDir) }); if (paused) setSpeed(1); }
+ 
+ 
  
 /* ce qu'il fait, dit en peu de mots, une fois par moment de la journée */
 function jrFait(e) { const i = e.me, f = i.s === 'f', c = e.cra || e.cax, s = e.st; const il = f ? 'elle ' : 'il '; if (e.adieu) return null; if (e.al > 0 || e.run > 0 || s === 'flee') return ['fuite', '💨', 'une alerte, et tout le monde a couru'];
@@ -62,5 +66,5 @@ const jrVu = k => { CZ.evenement(k, CZ.vc); z2See(k, CZ.vc); };
  
  
 const jrHtml = i => i.jr && i.jr.L.length ? `<h4 class="bkh">Sa journée avec vous</h4>` + [0, 1, 2, 3, 4, 5].map(h => { const L = i.jr.L.filter(l => l[0] === h); return L.length ? `<p><i>${L[0][1] === '·' ? '🌤️' : L[0][1]}</i>${JRH[h][0]}, ${L.map(l => meH(l[2])).join(' ; puis ')}.</p>` : ''; }).join('') : '';
-$('czvJ').addEventListener('click', () => { const id = VL.id; $('czVie').hidden = true; jrVa(id); });
+$('czvJ').addEventListener('click', () => { const id = VL.id; $('czVie').hidden = true; JRN.aller(id); });
 JRN.brancher();

@@ -23,7 +23,7 @@ class Fluidite {
   const tot = FUP.length * FUS, fait = this.i * FUS + this.t; $('fuT').textContent = P[0]; $('fuS').textContent = Math.max(0, Math.ceil(tot - fait)) + ' s'; $('fuJ').style.transform = 'scaleX(' + Math.min(1, fait / tot).toFixed(3) + ')';
   if (this.t >= FUS) { const L = this.L, m = L.map(x => x[0]).sort((a, b) => a - b), j = L.map(x => x[1]), I = renderer.info.render; this.R.push({ v: P[0], ips: Math.round(1000 * m.length / m.reduce((a, b) => a + b, 0)), pire: Math.round(m[Math.floor(m.length * .95)]), calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1), app: I.calls, tri: Math.round(I.triangles / 1000), pr: PERF.pr }); this.suivre(); } }
 
-  texte() { return ['Lordsheep v291', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), PHN.ligne(), ...this.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
+  texte() { return ['Lordsheep v293', innerWidth + 'x' + innerHeight + ' @' + (+devicePixelRatio.toFixed(2)) + ', image ' + CF7.q, fuPuce(), PHN.ligne(), ...this.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)].join('\n'); }
 
   finir() { const R = this.R; fuRange(); $('fuA').textContent = fuAvis(R); $('fuL').innerHTML = R.map(r => `<tr><td>${r.v}</td><td>${r.ips}</td><td>${r.calc}</td></tr>`).join(''); $('fuC').textContent = 'Copier le relevé'; $('fuX').hidden = true; $('fuR').hidden = false; $('fuC').focus(); }
 }

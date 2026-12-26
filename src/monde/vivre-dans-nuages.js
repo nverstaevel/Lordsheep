@@ -17,7 +17,7 @@ class DansLesNuages extends Systeme {
 
   recommencer() { this.on = 0; this.k = 0; this.cd = 240; }
 
-  vivre(dt) { if (!isCozy() || MT.play) return; if (!this.on) { this.cd -= dt; if (this.cd <= 0 && CZ.balade && CZ.idle > 40 && this.estLibre() && !z3Rain(CZ.vc) && !(BLEon())) { this.cd = rnd(420, 700); vouIn(null, rnd(38, 55)); } return; } this.t += dt; if (this.auto && this.t > this.auto) vouOut(); }
+  vivre(dt) { if (!isCozy() || MT.play) return; if (!this.on) { this.cd -= dt; if (this.cd <= 0 && CZ.balade && CZ.idle > 40 && this.estLibre() && !z3Rain(CZ.vc) && !(BLEon())) { this.cd = rnd(420, 700); this.entrer(null, rnd(38, 55)); } return; } this.t += dt; if (this.auto && this.t > this.auto) this.sortir(); }
 
   dessiner(rdt, now) { this.cacher(this.k >= .5); for (const m of vouTout) m.count = 0; if (this.k < .4) return; if (!this.L) { this.L = []; for (let i = 0; i < vouN; i++) this.L.push(this.naitre({ i }, 0)); for (const c of this.L) c.k = 1; const s = ECO.si, oie = s === 2 || s === 0 && ECO.f < .5; this.O = { oie, L: Array.from({ length: oie ? 9 : 8 }, (_, i) => ({ i, ph: rnd(0, 9), a: rnd(0, TAU) })) }; this.noter(oie ? 'vouoies' : 'voumart', CF); this.noter('vounuage', CF); }
   const e = CF.dot(sunDir), j = smS(-.18, .22, e), or = smS(-.2, .02, e) * smS(.45, .1, e); _vuK.setRGB(lerp(.2, 1, j) + .1 * or, lerp(.25, 1, j) - .13 * or, lerp(.42, 1.02, j) - .24 * or); const dt = paused ? 0 : rdt;
@@ -31,8 +31,12 @@ class DansLesNuages extends Systeme {
 
   estLibre() { return isCozy() && started && !LOAD.on && !this.on && this.k <= 0 && !DV.on && DV.k <= 0 && !RS.on && RS.k <= 0 && !UT.on && !MT.play && !GU.on && !UA.on && !CF7.fol && !document.body.classList.contains('photo'); }
 
+  entrer(p, auto) { if (!this.estLibre()) return false; Object.assign(this, { on: 1, auto: auto || 0, t: 0, L: null, O: null, vx: 0, dit: 0, r: vouR + 1.35 }); if (p) { aim(p); } czFollow(null); CF7.zd = null; CZ.idle = 0; czSfx('flap', CF); return true; }
+
+  sortir() { if (!this.on) return false; this.on = 0; CZ.idle = 0; CF7.zd = 15.5; return true; }
+
   /* le doigt a-t-il touché un nuage ? */
-  taper(x, y) { if (this.on) return this.t > 1 && vouOut(); if (!this.estLibre() || camS.d < 13.2 || x === undefined) return false; for (const s of storms) { if (s.dead || !s.g || !s.g.visible || s.p.dot(CZ.vc) < .3) continue; s.g.getWorldPosition(_vu1); const d = _vu1.distanceTo(cam.position), q = _vu1.project(cam); if (q.z > 1) continue; const r = .85 * (s.g.scale.x || 1) * innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * d); if (Math.hypot((q.x * .5 + .5) * innerWidth - x, (.5 - q.y * .5) * innerHeight - y) < r * .85) return vouIn(s.p.clone(), 0); } return false; }
+  taper(x, y) { if (this.on) return this.t > 1 && this.sortir(); if (!this.estLibre() || camS.d < 13.2 || x === undefined) return false; for (const s of storms) { if (s.dead || !s.g || !s.g.visible || s.p.dot(CZ.vc) < .3) continue; s.g.getWorldPosition(_vu1); const d = _vu1.distanceTo(cam.position), q = _vu1.project(cam); if (q.z > 1) continue; const r = .85 * (s.g.scale.x || 1) * innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * d); if (Math.hypot((q.x * .5 + .5) * innerWidth - x, (.5 - q.y * .5) * innerHeight - y) < r * .85) return this.entrer(s.p.clone(), 0); } return false; }
 
   tournerDe(sx, sy) { CZ.idle = 0; CN.applyAxisAngle(CF, sx * .9).addScaledVector(CF, -CF.dot(CN)).normalize(); this.r = clamp(this.r + sy * 1.4, vouR + 1, vouR + 2.4); }
 
@@ -53,8 +57,8 @@ const vouG = z3IM(merge([[sph(.05, 9, 7), '#a8987f', M9(0, 0, 0, .8, .75, 1.9)],
 const vouTout = [...vouP, vouC, ...vouA, vouG, ...vouB]; for (const m of vouTout) Z2M.push(m);
 document.body.insertAdjacentHTML('beforeend', '<div id="vouV" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#fff,#eef4fb);opacity:0;z-index:3;display:none"></div>');
  
-function vouIn(p, auto) { if (!VOU.estLibre()) return false; Object.assign(VOU, { on: 1, auto: auto || 0, t: 0, L: null, O: null, vx: 0, dit: 0, r: vouR + 1.35 }); if (p) { aim(p); } czFollow(null); CF7.zd = null; CZ.idle = 0; czSfx('flap', CF); return true; }
-function vouOut() { if (!VOU.on) return false; VOU.on = 0; CZ.idle = 0; CF7.zd = 15.5; return true; }
+ 
+ 
  
  
 /* la mer de nuages : un tapis roulant, ce qui passe derrière renaît devant */
@@ -65,4 +69,4 @@ const BLEon = () => typeof BLE === 'object' && !!BLE.on;
  
  
 VOU.brancher();
-addEventListener('keydown', e => { if (e.key === 'Escape' && VOU.on && !document.querySelector('.czov:not([hidden])')) { e.stopImmediatePropagation(); e.preventDefault(); vouOut(); } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && VOU.on && !document.querySelector('.czov:not([hidden])')) { e.stopImmediatePropagation(); e.preventDefault(); VOU.sortir(); } }, true);

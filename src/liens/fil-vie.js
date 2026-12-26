@@ -33,7 +33,7 @@ const FIL = new FilDUneVie();
 const filEnt = id => { for (const e of ME.P.values()) if (e.me && e.me.id === id && isFinite(e.p.x)) return e; return null; };
 const filProche = (i, j) => i !== j && i.k === j.k && j.mo === undefined && (j.me === i.id || j.pa === i.id ? 4 : i.me === j.id || i.pa === j.id ? 3 : i.me !== undefined && i.me === j.me ? 2 : i.am && i.am.includes(j.id) ? 1 : 0);
 function filHeritier(i) { let b = null, bs = 0; for (const e of ME.P.values()) { if (!e.me || !isFinite(e.p.x)) continue; const s = filProche(i, e.me) || (e.me.k === i.k && e.me.mo === undefined ? .5 : 0); if (s > bs) { bs = s; b = e; } } return b; }
-function filVa(e) { aim(e.p); const o = czLookAll().find(o => o.p === e.p) || { k: e.me.k, p: e.p, o: e, t: e.me.n }; czFollow(o); }
+function filVa(e) { aim(e.p); const o = CZ.lookAll().find(o => o.p === e.p) || { k: e.me.k, p: e.p, o: e, t: e.me.n }; czFollow(o); }
  
  
  

@@ -46,7 +46,7 @@ class RythmesDuConcert {
   b = /^(whale|cachalot|baleine|eleph|bear|boeufmusque|girafe|rhino|lamantin|requinbaleine|manta|camel|bison|orque|boar|koala|emeu|caiman|phoque|seal|morse|renne|stag)$/;
 
   /* qui est là ? une fois par mesure */
-  orchestre() { const E = { t: null, m: [], a: null, b: null, s: null }, C = CZ.C || {}, vus = new Set(), P = []; const aj = (k, p) => { if (!k || !p || vus.has(k)) return; const a = p.dot(CZ.vc); if (a < .94) return; vus.add(k); P.push([k, p, a]); }; for (const e of czLookAll()) aj(e.k, e.p); for (const v of MU.V) aj(v[0], v[1]); P.sort((x, y) => y[2] - x[2]);
+  orchestre() { const E = { t: null, m: [], a: null, b: null, s: null }, C = CZ.C || {}, vus = new Set(), P = []; const aj = (k, p) => { if (!k || !p || vus.has(k)) return; const a = p.dot(CZ.vc); if (a < .94) return; vus.add(k); P.push([k, p, a]); }; for (const e of CZ.lookAll()) aj(e.k, e.p); for (const v of MU.V) aj(v[0], v[1]); P.sort((x, y) => y[2] - x[2]);
   const fo = CF7.fol && CF7.fol.p; if (fo) { const e = P.find(x => x[1] === fo) || P.find(x => x[1].dot(fo) > .99995); if (e) E.s = [e[0], fo]; }
   for (const e of P) { const k = e[0]; if (this.t.test(k)) { E.t = E.t || e; } else if (this.m.test(k)) { if (E.m.length < 3) E.m.push(e); } else if (this.b.test(k)) E.b = E.b || e; else if (VX[k] || VXA[k]) E.a = E.a || e; }
   if (!E.t && !DV.on && !C.polar && !C.rain) { if (C.nuit && ECO.si < 3 && !C.sea) E.t = ['grillon', null]; else if (C.jour && C.summer) E.t = ['cigale', null]; } if (!E.t && P.some(e => /^(sheep|flock|deer|zebre|gnou|camel|renne|ibex|bouquetin|kangourou)$/.test(e[0]))) E.t = ['pas', P.find(e => /^(sheep|flock|deer|zebre|gnou|camel|renne|ibex|bouquetin|kangourou)$/.test(e[0]))[1]];

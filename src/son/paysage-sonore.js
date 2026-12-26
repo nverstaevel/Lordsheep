@@ -42,6 +42,9 @@ class PaysageSonore extends Systeme {
 
   /* la musique se retire : dix mesures sur quarante-huit, on n'entend plus que la planète */
   taire(bar) { const b = bar % 48, q = MU.ch === 'auto' && !LOAD.on && !DV.on && bar > 48 && b >= 40; this.sq = q; return q; }
+
+  sonner(d, now) { if ((this.t -= d) <= 0) { this.t = .8; this.ecouter(); } const C = CZ.C, nv = ['mer', 'jungle', 'sable'].includes(this.la) ? 0 : this.la === 'glace' ? .7 : clamp((ECO.snow - .25) / .4, 0, 1); this.n += ((DV.on ? 0 : nv) - this.n) * Math.min(1, d * .35); this.si += ((this.sq && sndMode === 0 || sndMode === 1 ? 1 : 0) - this.si) * Math.min(1, d * .4);
+  if ((this.tb = (this.tb || 0) - d) <= 0) { this.tb = .12; this.dessinerFonds(now); } PLN.sonner(d, now); if (DV.on) return; this.aube(d, now); if ((this.lo -= d) <= 0) this.lo = this.estLoin() ? rnd(9, 19) * (1 - .4 * this.si) * (1 + this.n * .8) : 3; }
 }
 const PSG = new PaysageSonore();
 const _psA = new V3(), _psB = new V3(), _psR = new V3();
@@ -67,6 +70,5 @@ const PSCH = {
 function psMotif() { return Array.from({ length: 5 }, () => [pick([.8, .89, 1, 1.12, 1.19, 1.33]), rnd(.12, .32)]); }
  
  
-function psSon(d, now) { if ((PSG.t -= d) <= 0) { PSG.t = .8; PSG.ecouter(); } const C = CZ.C, nv = ['mer', 'jungle', 'sable'].includes(PSG.la) ? 0 : PSG.la === 'glace' ? .7 : clamp((ECO.snow - .25) / .4, 0, 1); PSG.n += ((DV.on ? 0 : nv) - PSG.n) * Math.min(1, d * .35); PSG.si += ((PSG.sq && sndMode === 0 || sndMode === 1 ? 1 : 0) - PSG.si) * Math.min(1, d * .4);
-  if ((PSG.tb = (PSG.tb || 0) - d) <= 0) { PSG.tb = .12; PSG.dessinerFonds(now); } plSon(d, now); if (DV.on) return; PSG.aube(d, now); if ((PSG.lo -= d) <= 0) PSG.lo = PSG.estLoin() ? rnd(9, 19) * (1 - .4 * PSG.si) * (1 + PSG.n * .8) : 3; }
+ 
 PSG.brancher();

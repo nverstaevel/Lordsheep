@@ -20,7 +20,7 @@ class CarnetDessine extends Systeme {
   vivre(dt) { if (!isCozy() || MT.play || LOAD.on || !ME.on) return; if (!this.lu) dsLit(); if (this.lu < 2) return; for (const q of this.Q) q.t -= dt; while (this.Q.length && this.Q[0].t < 0) this.Q.shift(); if ((this.t -= dt) > 0 || this.w || document.hidden || UT.on || DV.k > 0 && DV.k < 1) return; this.t = 1.4;
   /* d'abord ce qui vient de se passer, puis qui est là */
   for (const q of this.Q) if (!this.D[q.k] && CZ.book[q.k] && dsVois(q.k, q.p)) { this.w = q; this.Q.splice(this.Q.indexOf(q), 1); return; }
-  const L = czLookAll().filter(o => o.p && BOOKK[o.k] && CZ.book[o.k] && (!this.D[o.k] || this.D[o.k].h === 3 && o.p.dot(sunDir) > .2)); let b = null, bs = 0; for (const o of L) { const v = dsVois(o.k, o.p); if (!v) continue; const s = v.w * (1.2 - Math.hypot(v.x / canvas.width - .5, v.y / canvas.height - .5)); if (s > bs) { bs = s; b = o; } } if (b) this.w = { k: b.k, p: b.p }; }
+  const L = CZ.lookAll().filter(o => o.p && BOOKK[o.k] && CZ.book[o.k] && (!this.D[o.k] || this.D[o.k].h === 3 && o.p.dot(sunDir) > .2)); let b = null, bs = 0; for (const o of L) { const v = dsVois(o.k, o.p); if (!v) continue; const s = v.w * (1.2 - Math.hypot(v.x / canvas.width - .5, v.y / canvas.height - .5)); if (s > bs) { bs = s; b = o; } } if (b) this.w = { k: b.k, p: b.p }; }
 
   garder(k) { const s = dsCase(k), P = {}; for (const j in this.D) if (dsCase(j) === s) P[j] = this.D[j]; store.set('dessins.' + s, P); }
 

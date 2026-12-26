@@ -19,7 +19,14 @@ class AnneeEntiere {
   re = 0;
   tt = 0;
 
+  choisir() { const K = [], vu = k => this.vu[k] || 0, note = (c, w) => { if (!c || !c.p || !isFinite(c.p.x)) return; if (c.mer && this.nm) w *= .25 / this.nm; w *= PRM.poids(c.p); const nuit = isNight(c.p) && !UANUIT.has(c.k); K.push([w * (vu(c.k) ? .12 / vu(c.k) : 1) * (nuit ? .12 : 1) / (1 + .5 * angB(CF, c.p)) * rnd(.75, 1.3), c]); };
+  for (const c of uaSaison()) note(c, this.n % 2 ? 9 : 40);
+  const V = CZ.lookAll(); for (const o of CZ.signaler()) { if (o.k === 'village' || o.k === 'rain') continue; let b = null, bd = Math.cos(.05); for (const v of V) { const d = v.p.dot(o.p) + (v.k === o.k ? .002 : 0); if (d > bd) { bd = d; b = v; } } if (b) note({ k: b.k, p: b.p, o: b.o, z: clamp(o.d, 12.6, 16), t: b.t, mer: o.k === 'recif' || !!o.dv }, 6 + Math.min(24, o.w)); else if (UAL[o.k]) note({ k: o.k, p: o.p.clone(), z: Math.min(o.d, 22), t: UAL[o.k], libre: 1 }, 9); }
+  K.sort((a, b) => b[0] - a[0]); return K[0] ? K[0][1] : null; }
+
   aller(st) { this.st = st; this.t = 0; if (st === 'recul') { czFollow(null); uaDit(''); if (DV.on) dvOut(); if (RS.on) RS.sortir(); CF7.zd = 21; CZ.camTg = null; this.but = this.c0 + this.n * UAPAS; uaTemps(CLK < this.but ? 4 : 1); } }
+
+  depart() { CY.montrer(false); czFollow(null); Object.assign(this, { on: 1, pz: 0, n: 0, c0: CLK, si: -1, s0: ECO.si, vu: {}, w: 0, nm: 0, liste: [], p0: uaPages(), re: 0, tt: 0 }); if (paused) setSpeed(1); $('ua').hidden = false; $('uaS').innerHTML = [0, 1, 2, 3].map(i => `<i>${UAS[(this.s0 + i) % 4][0]}</i>`).join(''); document.body.classList.add('ua'); this.aller('recul'); this.barre(); }
 
   /* une main sur la planète : la visite attend */
   main() { if (!this.on || this.pz) return; this.pz = 1; uaTemps(1); uaDit(''); this.barre(); }
@@ -35,9 +42,9 @@ class AnneeEntiere {
   /* chaque image ; rend vrai quand la visite tient la caméra */
   cadrer(rdt) { if (!this.on) return false; if (this.tt > 0 && (this.tt -= rdt) <= 0) $('uaT').classList.remove('on'); if (paused) return true; if ((this.bt = (this.bt || 0) - rdt) <= 0) { this.bt = .5; this.barre(); } if (this.pz) return false; CZ.idle = 0; if (ECO.si !== this.si) this.titre(ECO.si);
   if (CLK - this.c0 >= 288) { this.finir(); return true; } this.t += rdt;
-  if (this.st === 'recul') { this.tourner(null, rdt); if (this.t > 3.5 && (CLK >= this.but || this.t > 24)) { uaTemps(1); this.c = uaChoix(); if (!this.c) { this.n++; this.aller('recul'); } else this.aller('va'); } }
+  if (this.st === 'recul') { this.tourner(null, rdt); if (this.t > 3.5 && (CLK >= this.but || this.t > 24)) { uaTemps(1); this.c = this.choisir(); if (!this.c) { this.n++; this.aller('recul'); } else this.aller('va'); } }
   else if (this.st === 'va') { const a = this.tourner(this.c.p, rdt); if (a < .7) CF7.zd = this.c.z; if (a < .03 || this.t > 16) { const c = this.c; this.w = 0; this.aller('scene'); if (c.libre) uaDit(c.t); else { czFollow(c); CF7.zd = c.z; } } }
-  else if (this.st === 'scene') { const c = this.c; if (c.mer && this.t > 2.5) { const q = dvEau(c.p); c.mer = 0; if (q) { czFollow(null); if (dvIn(15, q)) { this.nm++; this.noter(c); this.aller('mer'); return true; } } } if (!c.libre && !CF7.fol) { if (this.t < 6 && this.re < 2) { this.re++; this.c = uaChoix(); if (this.c) { this.aller('va'); return true; } } this.suite(); return true; } if (c.libre) this.tourner(null, rdt); if (this.t > UASCENE) { this.noter(c); this.suite(); } }
+  else if (this.st === 'scene') { const c = this.c; if (c.mer && this.t > 2.5) { const q = dvEau(c.p); c.mer = 0; if (q) { czFollow(null); if (dvIn(15, q)) { this.nm++; this.noter(c); this.aller('mer'); return true; } } } if (!c.libre && !CF7.fol) { if (this.t < 6 && this.re < 2) { this.re++; this.c = this.choisir(); if (this.c) { this.aller('va'); return true; } } this.suite(); return true; } if (c.libre) this.tourner(null, rdt); if (this.t > UASCENE) { this.noter(c); this.suite(); } }
   else if (this.st === 'mer') { if (!DV.on && DV.k <= .01 || this.t > 36) this.suite(); }
   return true; }
 
@@ -57,14 +64,11 @@ const UANUIT = new Set(['aurora', 'ff', 'owl', 'bat', 'terrier', 'etourneau', 'c
 const uaPages = () => BOOK.filter(b => CZ.book[b[0]]).length;
 const uaHiver = () => GN.ouvrables().map(D => ({ k: 'terrier', p: D.p, o: D, z: 15.1, t: GND[D.k].t }));
 const uaSaison = () => [epVoir, etVoir, otVoir, uaHiver][ECO.si](1);
-function uaChoix() { const K = [], vu = k => UA.vu[k] || 0, note = (c, w) => { if (!c || !c.p || !isFinite(c.p.x)) return; if (c.mer && UA.nm) w *= .25 / UA.nm; w *= PRM.poids(c.p); const nuit = isNight(c.p) && !UANUIT.has(c.k); K.push([w * (vu(c.k) ? .12 / vu(c.k) : 1) * (nuit ? .12 : 1) / (1 + .5 * angB(CF, c.p)) * rnd(.75, 1.3), c]); };
-  for (const c of uaSaison()) note(c, UA.n % 2 ? 9 : 40);
-  const V = czLookAll(); for (const o of CZ.signaler()) { if (o.k === 'village' || o.k === 'rain') continue; let b = null, bd = Math.cos(.05); for (const v of V) { const d = v.p.dot(o.p) + (v.k === o.k ? .002 : 0); if (d > bd) { bd = d; b = v; } } if (b) note({ k: b.k, p: b.p, o: b.o, z: clamp(o.d, 12.6, 16), t: b.t, mer: o.k === 'recif' || !!o.dv }, 6 + Math.min(24, o.w)); else if (UAL[o.k]) note({ k: o.k, p: o.p.clone(), z: Math.min(o.d, 22), t: UAL[o.k], libre: 1 }, 9); }
-  K.sort((a, b) => b[0] - a[0]); return K[0] ? K[0][1] : null; }
+ 
  
 function uaTemps(v) { if (!paused && speed !== v) { setSpeed(v); czBarSync(); } }
 const uaDit = t => { $('uaD').textContent = t; $('uaD').hidden = !t; };
-function uaDepart() { CY.montrer(false); czFollow(null); Object.assign(UA, { on: 1, pz: 0, n: 0, c0: CLK, si: -1, s0: ECO.si, vu: {}, w: 0, nm: 0, liste: [], p0: uaPages(), re: 0, tt: 0 }); if (paused) setSpeed(1); $('ua').hidden = false; $('uaS').innerHTML = [0, 1, 2, 3].map(i => `<i>${UAS[(UA.s0 + i) % 4][0]}</i>`).join(''); document.body.classList.add('ua'); UA.aller('recul'); UA.barre(); }
+ 
 function uaStop() { if (!UA.on) return; UA.on = 0; UA.c = null; $('ua').hidden = true; $('uaT').classList.remove('on'); uaDit(''); document.body.classList.remove('ua'); if (!paused) setSpeed(1); czBarSync(); }
  
  
@@ -75,7 +79,7 @@ function uaStop() { if (!UA.on) return; UA.on = 0; UA.c = null; $('ua').hidden =
  
  
  
-$('czpUa').addEventListener('click', () => { czPanel(false); uaDepart(); }); $('uaP').addEventListener('click', () => { UA.pz || paused ? UA.reprendre() : UA.main(); }); $('uaX').addEventListener('click', uaStop); $('uaR').addEventListener('click', () => { $('uaF').hidden = true; }); $('uaE').addEventListener('click', () => { $('uaF').hidden = true; uaDepart(); });
+$('czpUa').addEventListener('click', () => { czPanel(false); UA.depart(); }); $('uaP').addEventListener('click', () => { UA.pz || paused ? UA.reprendre() : UA.main(); }); $('uaX').addEventListener('click', uaStop); $('uaR').addEventListener('click', () => { $('uaF').hidden = true; }); $('uaE').addEventListener('click', () => { $('uaF').hidden = true; UA.depart(); });
 
 /* ---------- le menu : les scènes du moment ---------- */
 const UASC = ['💞 Les parades du printemps', '🌞 Les grandes chaleurs', '🍂 Le théâtre de l’automne', '❄️ Sous la neige'];

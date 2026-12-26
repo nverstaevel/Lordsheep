@@ -32,6 +32,9 @@ class NuitVivante extends Systeme {
 
   noterVu(k, p) { this.st[k] = (this.st[k] || 0) + 1; if (p.dot(CZ.vc) < .965 || camS.d > 20 || this.vu[k] > CAR.t) return; this.vu[k] = CAR.t + 170; CZ.evenement(k, p); z2See(k, p); }
 
+  /* dormir encore un peu : le matinal ouvre l'œil le premier, le rêveur le dernier */
+  dort(e) { if (isNight(e.p)) { e.nvN = CAR.t; return true; } if (!this.on || !isCozy() || !(e.nvN > 0) || e.run > 0 || e.al > 0 || e.nvE) return false; if (e.nvD === undefined) { const n = caNom(e); e.nvD = n === 'matinal' ? 0 : n === 'reveur' || n === 'calme' ? rnd(6, 9) : rnd(1.2, 7); } if (CAR.t - e.nvN < e.nvD) return true; e.nvN = 0; e.nvD = undefined; if (e.p.dot(CZ.vc) > .98) this.noterVu('nvreveil', e.p); return false; }
+
   /* celui qui veille : debout, la tête haute, il écoute */
   poser(e, q) { if (!e.nvE || !(q.f > .4) || e.cra || e.cax) return q; const g = e.nvE, t = this.t, o = Object.assign({}, q); o.f = 0; o.h = -.3 + .05 * Math.sin(t * .7); if (g.br > t) { o.h = -.46; if (e.head) { _nvA.copy(g.bp).addScaledVector(e.p, -e.p.dot(g.bp)); if (_nvA.lengthSq() > 1e-10) { _nvA.normalize(); _nvB.crossVectors(e.p, e.head).normalize(); o.y = clamp(Math.atan2(_nvA.dot(_nvB), _nvA.dot(e.head)) / 1.1, -1.15, 1.15); } } } else o.y = .85 * Math.sin(t * .31 + g.n * 2) * smS(.1, .5, Math.abs(Math.sin(t * .23 + g.n))); return o; }
 
@@ -41,8 +44,7 @@ const NVT = new NuitVivante();
 const NVN = MOBILE ? 9 : 16, _nvA = new V3(), _nvB = new V3(), _nvK = new THREE.Color();
 const nvLu = mkIM(new THREE.IcosahedronGeometry(.014, 1), NVN, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...LUEUR })), nvHa = mkIM(new THREE.IcosahedronGeometry(.052, 1), NVN, new THREE.MeshBasicMaterial({ transparent: true, opacity: .2, depthWrite: false, ...LUEUR }));
  
-/* dormir encore un peu : le matinal ouvre l'œil le premier, le rêveur le dernier */
-function nvDort(e) { if (isNight(e.p)) { e.nvN = CAR.t; return true; } if (!NVT.on || !isCozy() || !(e.nvN > 0) || e.run > 0 || e.al > 0 || e.nvE) return false; if (e.nvD === undefined) { const n = caNom(e); e.nvD = n === 'matinal' ? 0 : n === 'reveur' || n === 'calme' ? rnd(6, 9) : rnd(1.2, 7); } if (CAR.t - e.nvN < e.nvD) return true; e.nvN = 0; e.nvD = undefined; if (e.p.dot(CZ.vc) > .98) NVT.noterVu('nvreveil', e.p); return false; }
+ 
  
  
  

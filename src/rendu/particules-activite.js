@@ -323,7 +323,7 @@ function draw(rdt) {
   /* un nuage ne passe jamais devant l'objectif : il s'efface en approchant de la caméra */
   if (isCozy()) for (const c of clouds) { const g = c.piv.children[0]; if (!g) continue; g.getWorldPosition(_cw); const k = clamp((_cw.distanceTo(cam.position) - (RS.k > .5 ? .5 : 1.7)) / (RS.k > .5 ? .5 : 1.8), 0, 1); g.visible = k > .02; g.scale.setScalar((g.userData.s0 || (g.userData.s0 = g.scale.x)) * Math.max(.02, k)); }
   updCam(rdt); GPU.trier();
-  HD.auparavant(); HD.cacher(); try { VUE.auparavant(); VI.auparavant(); if (CIE && CIE.u >= 0) CIE.lune(); if (!(UT && UT.k >= 1)) FU.rendre(); } finally { VI.ensuite(); VUE.ensuite(); HD.ensuite(); } if (PH.w) phSaisit(); if (DSN.w) DSN.saisir(); DO.battre(rdt);
+  HD.auparavant(); HD.cacher(); try { VUE.auparavant(); VI.auparavant(); if (CIE && CIE.u >= 0) CIE.lune(); if (!(UT && UT.k >= 1)) FU.rendre(); } finally { VI.ensuite(); VUE.ensuite(); HD.ensuite(); } if (PH.w) PH.saisir(); if (DSN.w) DSN.saisir(); DO.battre(rdt);
   drawThoughts(); updOnos(rdt);
 }
 

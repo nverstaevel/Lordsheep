@@ -41,7 +41,7 @@ const DESB = { deer: ['#a0683a', .3, .02, 1], sheep: ['#efe8dc', .15, .024, .8],
 /* cou, tête, oreilles, queue (en longueurs de patte) */
 const DESH = { sheep: [.35, .42, .3, .15], wolf: [.35, .36, .5, .75], fox: [.3, .42, .8, 1.1], bear: [.2, .4, .15, 0], boar: [.05, .5, .4, .35], macaque: [.4, .5, .1, .9], hog: [0, .9, .2, 0], rabbit: [.45, .65, 1.4, .25], renne: [.55, .28, .4, .12], boeufmusque: [.1, .45, .2, 0] };
 /* qui marche là-haut, pour de vrai ? */
-function desQui(p) { const L = []; for (const o of czLookAll()) if (DESB[o.k] && o.p && angB(o.p, p) < .2) L.push(o.k); return L.length ? pick(L) : null; }
+function desQui(p) { const L = []; for (const o of CZ.lookAll()) if (DESB[o.k] && o.p && angB(o.p, p) < .2) L.push(o.k); return L.length ? pick(L) : null; }
 const DESN = { lapin: 'mulot', mulot: 'mulot', blaireau: 'campagnol', suri: 'suricate', marmotte: 'marmotte', wombat: 'wombat', sable: 'fennec' };
  
  
