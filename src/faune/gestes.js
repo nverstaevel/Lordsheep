@@ -49,7 +49,6 @@ class GestesDuQuotidien extends Systeme {
     const v = r.sp0 / Math.max(0.05, leg),
       s1 = (r.v1 = (r.v1 ?? v) + (v - (r.v1 ?? v)) * Math.min(1, rdt * 7)),
       s2 = (r.v2 = (r.v2 ?? v) + (v - (r.v2 ?? v)) * Math.min(1, rdt * 2.2));
-    if (!(r.eb > 0)) _roul = 0;
     let w = 0;
     if (h) {
       if (!r.hv) r.hv = h.clone();

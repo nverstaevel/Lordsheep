@@ -257,6 +257,7 @@ class Gestes {
     if (d > 0.4) d = 0;
     const sp = rdt > 0 ? d / rdt : 0;
     r.sp0 = sp;
+    _roul = 0;
     if (r.rn) q = rnQ(r.rn, q, e);
     else if (e.cra) {
       q = caPose(q, e.cra.q);
@@ -270,6 +271,7 @@ class Gestes {
     const vg = e.vag || 0;
     if (vg > 0.1 && !((q.f || 0) > 0.5) && !e.cax && !e.cra && (q.h || 0) < 0.8) q = Object.assign({}, q, { h: (q.h || 0) + 0.22 * vg });
     if (!enPause) {
+      q = avantDeSeCoucher.nuancer(e, r, rdt, q, sp);
       gestesFins.avancer(e, r, rdt, leg, q, sp);
       q = partageDeLEau.regarder(e, q);
       q = entreDeux.nuancer(e, r, rdt, leg, q, sp);

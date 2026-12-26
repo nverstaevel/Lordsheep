@@ -1,10 +1,10 @@
 /* ================= v308 : les petits gestes entre deux =================
    Avant de partir on lève la tête, on regarde où l'on va, on passe son poids d'une patte à l'autre ; parfois on fait trois pas, on s'arrête, on se retourne, et on repart.
-   Avant de brouter on flaire. Avant de se coucher on fait le tour de sa place. Et un geste n'attend plus que l'autre soit fini : il en sort. */
+   Avant de brouter on flaire. (Se coucher : avant-de-se-coucher.js.) Et un geste n'attend plus que l'autre soit fini : il en sort. */
 class EntreDeux extends Systeme {
   on = 1;
   L = [];
-  st = { departs: 0, avis: 0, flaire: 0, places: 0, tours: 0 };
+  st = { departs: 0, avis: 0, flaire: 0 };
 
   constructor() {
     super('EDX');
@@ -46,10 +46,8 @@ class EntreDeux extends Systeme {
       if (r.ed) this.finir(r);
       return q;
     }
-    const h0 = r.edh ?? q.h ?? 0,
-      f0 = r.edf ?? q.f ?? 0;
+    const h0 = r.edh ?? q.h ?? 0;
     r.edh = q.h || 0;
-    r.edf = q.f || 0;
     let G = r.ed;
     if (G && !this.tranquille(e, r)) {
       this.finir(r);
@@ -69,11 +67,7 @@ class EntreDeux extends Systeme {
       this.st.avis++;
     }
     if (!G && sp < 0.02 && this.tranquille(e, r)) {
-      if (r.edf > 0.7 && f0 < 0.3 && r.f < 0.3) {
-        const chat = e.st === 'sleep' && betes.foxes.includes(e);
-        G = this.commencer(e, r, chat ? 'tour' : 'place', chat ? 2.4 : rnd(0.9, 1.7));
-        this.st[chat ? 'tours' : 'places']++;
-      } else if (r.edh > 0.8 && h0 < 0.4 && r.h < 0.5) {
+      if (r.edh > 0.8 && h0 < 0.4 && r.h < 0.5) {
         G = this.commencer(e, r, 'flaire', rnd(0.7, 1.5));
         this.st.flaire++;
       }
@@ -107,13 +101,6 @@ class EntreDeux extends Systeme {
     } else if (G.k === 'flaire') {
       o.h = q.h * (0.66 + 0.04 * Math.sin(G.t * 15));
       o.y = 0.22 * s * Math.sin(G.t * 2.6);
-    } else {
-      /* on tasse l'herbe du museau avant de plier les pattes */
-      o.f = G.k === 'tour' ? 0.22 : 0;
-      o.h = 0.55 + 0.05 * Math.sin(G.t * 13);
-      o.y = G.k === 'tour' ? 0.9 * s : 0.5 * s * Math.sin(G.t * 2.4);
-      if (G.k === 'tour') r.a = Math.max(r.a, 0.26 * Math.sin(Math.PI * u));
-      if (G.k === 'tour' && !enPause) r.ph += 0.09;
     }
     return o;
   }
@@ -131,25 +118,18 @@ class EntreDeux extends Systeme {
     r.ed = null;
   }
 
-  /* qui hésite reste où il est ; qui fait sa place tourne sur lui-même */
+  /* qui hésite reste où il est */
   vivre(dt) {
     if (relief.play || !this.L.length) return;
     this.L = this.L.filter(G => !G.fini && G.e.rg && G.e.rg.ed === G);
     for (const G of this.L) {
       const e = G.e;
-      if (G.k === 'flaire' || G.k === 'place') continue;
+      if (G.k === 'flaire') continue;
       if (!G.p || Sphere.distance(G.p, e.p) > 0.03) {
         G.p = e.p.clone();
         G.h = e.head.clone();
       }
       e.p.copy(G.p);
-      if (G.k === 'tour') {
-        _edA.crossVectors(e.p, G.h);
-        G.h
-          .multiplyScalar(Math.cos((G.s * dt * TAU) / 2.4))
-          .addScaledVector(_edA, Math.sin((G.s * dt * TAU) / 2.4))
-          .normalize();
-      }
       e.head.copy(G.h);
       if (e.t > 0) e.t += dt;
       e.moving = 0;
@@ -157,22 +137,21 @@ class EntreDeux extends Systeme {
   }
 }
 const entreDeux = new EntreDeux();
-const _edA = new V3(),
-  ENTRE_DEUX_PRESSE = new Set([
-    'flee',
-    'fuite',
-    'charge',
-    'saut',
-    'duel',
-    'bond',
-    'stalk',
-    'pounce',
-    'chase',
-    'hunt',
-    'eat',
-    'swim',
-    'nage',
-    'fish',
-    'stand'
-  ]);
+const ENTRE_DEUX_PRESSE = new Set([
+  'flee',
+  'fuite',
+  'charge',
+  'saut',
+  'duel',
+  'bond',
+  'stalk',
+  'pounce',
+  'chase',
+  'hunt',
+  'eat',
+  'swim',
+  'nage',
+  'fish',
+  'stand'
+]);
 entreDeux.brancher();
