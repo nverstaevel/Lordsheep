@@ -205,6 +205,7 @@ ciel/ciel.js
 liens/rendez-vous.js
 interface/grand-menage.js
 rendu/fluidite.js
+rendu/finesse-de-loin.js
 rendu/nuages-d-un-trait.js
 liens/caracteres.js
 liens/caracteres-gestes.js

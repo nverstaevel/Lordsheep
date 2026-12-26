@@ -50,8 +50,6 @@ class Fluidite {
     const pr = P[2] ? 1 : this.sv.pr;
     if (performances.pr !== pr) {
       performances.pr = pr;
-      renderer.setPixelRatio(pr);
-      resize();
     }
   }
 
@@ -82,7 +80,7 @@ class Fluidite {
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
         app: I.calls,
         tri: Math.round(I.triangles / 1000),
-        pr: performances.pr
+        pr: +renderer.getPixelRatio().toFixed(2)
       });
       this.suivre();
     }
@@ -90,7 +88,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v304',
+      'Lordsheep v305',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -141,8 +139,6 @@ function fuRange() {
   fluidite.on = 0;
   phrasesDeBallade.finir();
   performances.pr = fluidite.sv.pr;
-  renderer.setPixelRatio(performances.pr);
-  resize();
   confortDeVue.zd = Math.max(fluidite.sv.d, 13);
   $('fuB').hidden = true;
 }

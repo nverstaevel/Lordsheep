@@ -98,8 +98,6 @@ function perfTick(ms) {
     if (++performances.slowT >= 2 && performances.pr > 1) {
       performances.pr = Math.max(1, +(performances.pr - 0.25).toFixed(2));
       performances.slowT = 0;
-      renderer.setPixelRatio(performances.pr);
-      resize();
     }
     if (avg > 40) performances.lowFx = performances.lent = true;
     if (performances.slowT >= 1) performances.demi = true;
@@ -108,8 +106,6 @@ function perfTick(ms) {
     if (++performances.fastT >= 8 && performances.pr < performances.max) {
       performances.pr = Math.min(performances.max, performances.pr + 0.25);
       performances.fastT = 0;
-      renderer.setPixelRatio(performances.pr);
-      resize();
     }
   } else {
     performances.slowT = 0;

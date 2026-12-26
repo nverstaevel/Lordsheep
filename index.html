@@ -6995,6 +6995,7 @@ function draw(rdt) {
   grandSoin.auparavant();
   grandSoin.cacher();
   try {
+    finesseDeLoin.suivre();
     vuesAllegees.auparavant();
     nuagesDUnTrait.assembler();
     vibrations.auparavant();
@@ -7323,8 +7324,6 @@ function perfTick(ms) {
     if (++performances.slowT >= 2 && performances.pr > 1) {
       performances.pr = Math.max(1, +(performances.pr - 0.25).toFixed(2));
       performances.slowT = 0;
-      renderer.setPixelRatio(performances.pr);
-      resize();
     }
     if (avg > 40) performances.lowFx = performances.lent = true;
     if (performances.slowT >= 1) performances.demi = true;
@@ -7333,8 +7332,6 @@ function perfTick(ms) {
     if (++performances.fastT >= 8 && performances.pr < performances.max) {
       performances.pr = Math.min(performances.max, performances.pr + 0.25);
       performances.fastT = 0;
-      renderer.setPixelRatio(performances.pr);
-      resize();
     }
   } else {
     performances.slowT = 0;
@@ -26005,8 +26002,6 @@ class ConfortDeVue {
     performances.lowFx = q === 'eco' || (q === 'auto' && SUR_TELEPHONE);
     performances.demi = q === 'eco';
     performances.cap = q === 'eco' ? 31 : 0;
-    renderer.setPixelRatio(performances.pr);
-    resize();
     if (save) store.set('czQ', q);
     $('czpQV').textContent = { auto: 'auto', eco: 'économe', belle: 'belle' }[q];
   }
@@ -83333,8 +83328,6 @@ class Fluidite {
     const pr = P[2] ? 1 : this.sv.pr;
     if (performances.pr !== pr) {
       performances.pr = pr;
-      renderer.setPixelRatio(pr);
-      resize();
     }
   }
 
@@ -83365,7 +83358,7 @@ class Fluidite {
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
         app: I.calls,
         tri: Math.round(I.triangles / 1000),
-        pr: performances.pr
+        pr: +renderer.getPixelRatio().toFixed(2)
       });
       this.suivre();
     }
@@ -83373,7 +83366,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v304',
+      'Lordsheep v305',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -83424,8 +83417,6 @@ function fuRange() {
   fluidite.on = 0;
   phrasesDeBallade.finir();
   performances.pr = fluidite.sv.pr;
-  renderer.setPixelRatio(performances.pr);
-  resize();
   confortDeVue.zd = Math.max(fluidite.sv.d, 13);
   $('fuB').hidden = true;
 }
@@ -83497,6 +83488,35 @@ function fuCopie() {
     $('fuR').hidden = true;
   });
 }
+/* ================= v305 : la finesse suit la distance =================
+   Sur téléphone, en « Image : auto », la planète entière se dessine un peu moins fin, en deux paliers ; en s'approchant, tout le détail revient. Une photo ou un dessin garde toujours l'image la plus fine. */
+class FinesseDeLoin {
+  palier = 0;
+  /* chaque palier : on y entre au-delà de « entre », on en sort en deçà de « sort » */
+  P = [
+    { f: 1, entre: 0, sort: 0 },
+    { f: 0.9, entre: 19.5, sort: 18.5 },
+    { f: 0.8, entre: 22, sort: 21 }
+  ];
+
+  voulue() {
+    const d = positionDeVue.d,
+      pr = performances.pr;
+    while (this.palier < this.P.length - 1 && d > this.P[this.palier + 1].entre) this.palier++;
+    while (this.palier > 0 && d < this.P[this.palier].sort) this.palier--;
+    if (!SUR_TELEPHONE || confortDeVue.q !== 'auto' || modePhoto.on || modePhoto.w || carnetDessine.w) return pr;
+    return Math.max(Math.min(1, pr), pr * this.P[this.palier].f);
+  }
+
+  /* juste avant de dessiner : changer de finesse efface l'image, elle est refaite aussitôt */
+  suivre() {
+    const pr = this.voulue();
+    if (Math.abs(pr - renderer.getPixelRatio()) < 0.01) return;
+    renderer.setPixelRatio(pr);
+    resize();
+  }
+}
+const finesseDeLoin = new FinesseDeLoin();
 /* ================= v304 : la planète, plus légère =================
    Les boules de tous les nuages se dessinent ensemble, en deux traits : les corps, puis les contours. Et ce qui ne montre rien n'est plus envoyé à la carte graphique : un semis sans points, un halo éteint, un orage de l'autre côté du monde. */
 class NuagesDUnTrait {

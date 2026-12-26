@@ -393,6 +393,7 @@ function draw(rdt) {
   grandSoin.auparavant();
   grandSoin.cacher();
   try {
+    finesseDeLoin.suivre();
     vuesAllegees.auparavant();
     nuagesDUnTrait.assembler();
     vibrations.auparavant();

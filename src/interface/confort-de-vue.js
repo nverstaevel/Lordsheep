@@ -141,8 +141,6 @@ class ConfortDeVue {
     performances.lowFx = q === 'eco' || (q === 'auto' && SUR_TELEPHONE);
     performances.demi = q === 'eco';
     performances.cap = q === 'eco' ? 31 : 0;
-    renderer.setPixelRatio(performances.pr);
-    resize();
     if (save) store.set('czQ', q);
     $('czpQV').textContent = { auto: 'auto', eco: 'économe', belle: 'belle' }[q];
   }
