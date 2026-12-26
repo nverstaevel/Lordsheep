@@ -14,7 +14,7 @@ class FinesseDeLoin {
       pr = performances.pr;
     while (this.palier < this.P.length - 1 && d > this.P[this.palier + 1].entre) this.palier++;
     while (this.palier > 0 && d < this.P[this.palier].sort) this.palier--;
-    if (!SUR_TELEPHONE || confortDeVue.q !== 'auto' || modePhoto.on || modePhoto.w || carnetDessine.w) return pr;
+    if (!SUR_TELEPHONE || confortDeVue.q !== 'auto' || albumDePhotos.on || modePhoto.w || carnetDessine.w) return pr;
     return Math.max(Math.min(1, pr), pr * this.P[this.palier].f);
   }
 

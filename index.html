@@ -83673,7 +83673,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v329',
+      'Lordsheep v330',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -83811,7 +83811,7 @@ class FinesseDeLoin {
       pr = performances.pr;
     while (this.palier < this.P.length - 1 && d > this.P[this.palier + 1].entre) this.palier++;
     while (this.palier > 0 && d < this.P[this.palier].sort) this.palier--;
-    if (!SUR_TELEPHONE || confortDeVue.q !== 'auto' || modePhoto.on || modePhoto.w || carnetDessine.w) return pr;
+    if (!SUR_TELEPHONE || confortDeVue.q !== 'auto' || albumDePhotos.on || modePhoto.w || carnetDessine.w) return pr;
     return Math.max(Math.min(1, pr), pr * this.P[this.palier].f);
   }
 
@@ -119323,7 +119323,7 @@ class EauDePres extends Systeme {
 
   /* la truite n'était pas loin */
   gober(g) {
-    const t = ruisseauxVivants.on && ruisseauxVivants.T.find(t => t.l === g.l && !t.hid && t.k < 0 && Sphere.distance(t.p, g.p) < 0.012);
+    const t = ruisseauxVivants.T.find(t => t.l === g.l && !t.hid && t.k < 0 && Sphere.distance(t.p, g.p) < 0.012);
     if (!t || g.k < 1 || Math.random() > 0.25) return false;
     this.st.gobes++;
     this.rond(g.p, g.l, 0.17, 1.5);

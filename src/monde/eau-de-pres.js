@@ -63,7 +63,7 @@ class EauDePres extends Systeme {
 
   /* la truite n'était pas loin */
   gober(g) {
-    const t = ruisseauxVivants.on && ruisseauxVivants.T.find(t => t.l === g.l && !t.hid && t.k < 0 && Sphere.distance(t.p, g.p) < 0.012);
+    const t = ruisseauxVivants.T.find(t => t.l === g.l && !t.hid && t.k < 0 && Sphere.distance(t.p, g.p) < 0.012);
     if (!t || g.k < 1 || Math.random() > 0.25) return false;
     this.st.gobes++;
     this.rond(g.p, g.l, 0.17, 1.5);
