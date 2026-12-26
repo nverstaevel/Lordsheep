@@ -360,8 +360,10 @@ class VolGroupe {
         b.z = 0;
         b.vx = b.vy = b.vz = b.nx = b.ny = b.nz = b.roll = 0;
       }
+    if (f.murm && air) nuees.murmurer(f, dt, E);
     for (let i = 0; i < n; i++) {
-      const b = B[i];
+      const b = B[i],
+        V = f.murm && air ? b.v7 : B;
       let sx = 0,
         sy = 0,
         sz = 0,
@@ -372,14 +374,13 @@ class VolGroupe {
         cy = 0,
         cz = 0,
         m = 0;
-      for (let j = 0; j < n; j++) {
-        if (j === i) continue;
-        const o = B[j],
-          dx = o.x - b.x,
+      for (const o of V) {
+        if (o === b) continue;
+        const dx = o.x - b.x,
           dy = o.y - b.y,
           dz = o.z - b.z,
           d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 > rN2) continue;
+        if (V === B && d2 > rN2) continue;
         m++;
         ax += o.vx;
         ay += o.vy;
@@ -410,10 +411,14 @@ class VolGroupe {
         const q = f.st === 'roost' ? 0.5 : 1;
         gx = b.dx * R * q;
         gy = b.dy * R * q;
+        if (f.st === 'ground' && !f.murm && !nuees.auSol(f, b)) {
+          gx = 0.6 * Math.cos(f.bt * 0.55 + b.i);
+          gy = 0.6 * Math.sin(f.bt * 0.55 + b.i);
+        }
       } else if (f.murm) {
-        gx = lx;
-        gy = ly;
-        gz = lz;
+        gx = b.cap.x + 0.4 * lx;
+        gy = b.cap.y + 0.4 * ly;
+        gz = b.cap.z + 0.5 * lz;
       } else if (W === this.vee) {
         const k = Math.ceil(b.i / 2),
           sg = b.i % 2 ? 1 : -1;

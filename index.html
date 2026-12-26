@@ -244,6 +244,8 @@ class Animal {
     if (j.k === 'drink') {
       this.st = 'graze';
       Animal.orienter(this, j.w, 1);
+      if (partageDeLEau.aLaRive(this, j, dt)) return true;
+      if (this.st !== 'graze') return true;
       if (Math.random() < dt * 0.6)
         lancerParticule(2, j.w.clone().multiplyScalar(ruisseauxVivants.rayon(j.w)), j.w, 0, 0, 1.2, 0.1, '#fff');
       if ((j.t -= dt) <= 0) {
@@ -4505,17 +4507,17 @@ const NIGHT_U = { value: directionDuSoleil };
 class SouffleVivant {
   value = 0;
 
-  nuancer(sh, dort) {
+  nuancer(sh, vie) {
     sh.uniforms.uVie = this;
     sh.uniforms.uVent = VENT;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + VIEU)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>' + VIEGL.replace('VDORT', dort || '0.'));
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + (vie || VIE_SIMPLE));
   }
 }
 const souffleVivant = new SouffleVivant();
 const VENT = { value: 0 };
-/* aO : hauteur de l'œil, est-ce un œil, ampleur du souffle. Absent d'un modèle, il vaut zéro : rien ne bouge */
+/* aO : hauteur de l'œil, est-ce un œil, ampleur du souffle ; le vent y met les plumes en épis (VEPIS ; pour les bêtes articulées, c'est pelage.js). Absent d'un modèle, il vaut zéro : rien ne bouge */
 const VIEU = 'attribute vec3 aO; attribute float aId; uniform float uVie; uniform float uVent; varying float vOe;\n',
   VIEGL = `
 #if __VERSION__ >= 300
@@ -4533,9 +4535,10 @@ else if (aO.y < -1.5) {
   else { float vr = length(instanceMatrix[1].xyz) / max(1e-5, length(instanceMatrix[0].xyz)), vu = clamp((vr - 1.) / (1.6 + .65 * vr), 0., 1.), vl = length(transformed.xz), vt = vl - .005, va = vu * 1.42; vec2 vd = transformed.xz / max(1e-5, vl); transformed.xz = vd * (.005 - .002 * vu + vt * cos(va)) / (1. - .65 * vu); transformed.y = (transformed.y + vt * sin(va)) / (1. + 1.6 * vu); }
 #endif
 }
-else if (aO.y > .5) { float vt = uVie / 4.6 + vId * .371, vf = fract(vt), vb = step(vf, .032) + step(.06, vf) * step(vf, .085) * step(.6, fract(vt * .37)); float vd = min(1., vb + VDORT); transformed.y = aO.x + (transformed.y - aO.x) * mix(1., .1, vd); vOe = 1. - vd; }
-else if (aO.z > 0.) transformed += normal * aO.z * sin(uVie * 1.9 + vId * 1.7);
+else if (aO.y > .5) { float vt = uVie / 4.6 + vId * .371, vf = fract(vt), vb = step(vf, .032) + step(.06, vf) * step(vf, .085) * step(.6, fract(vt * .37)); float vd = VDORT; transformed.y = aO.x + (transformed.y - aO.x) * mix(1., .1, vd); vOe = 1. - vd; }
+else if (aO.z > 0.) { float pe = fract(sin(dot(floor(position * 90. + .5), vec3(12.9, 78.2, 37.7))) * 4375.5); transformed += normal * aO.z * (sin(uVie * 1.9 + vId * 1.7) + clamp(uVent - .65, 0., .9) * VEPIS * pe * pe * (1. + .4 * sin(uVie * 11. + pe * 30.))); }
 `;
+const VIE_SIMPLE = VIEGL.replace('VDORT', 'vb').replace('VEPIS', '3.2');
 /* v91, la lumière : uLu = force, éclat de la lune, éclair ; uNu ombres de nuages ; uPt/uPc lueurs ; uTs teinte de saison */
 const LUN = SUR_TELEPHONE ? 4 : 8,
   LUPN = SUR_TELEPHONE ? 2 : 5,
@@ -8212,18 +8215,25 @@ class VueContemplation {
         vee = !gnd && (f.k.n === 'oies sauvages' || ecosysteme.si === 0 || ecosysteme.si === 2),
         roost = f.st === 'roost';
       f.a = f.a == null ? f.alt : f.a + ((gnd ? 0 : f.alt) - f.a) * Math.min(1, rdt * (gnd ? 0.9 : 0.6));
-      const sit = gnd && f.a < 0.06;
       f.vq = (f.vq || 0) + rdt * 6.4;
       _zt.crossVectors(f.p, f.h);
       for (const b of f.birds) {
         if (bi >= MAXBI) break;
+        const a0 = f.a;
+        f.a = nuees.hauteur(f, b, rdt);
+        const bas = gnd && (f.murm || nuees.auSol(f, b)),
+          sit = bas && f.a < 0.06,
+          onde = f.murm && b.onde > 0 ? Math.sin(Math.PI * b.onde) : 0;
         const X = (b.x || 0) / R,
           Y = (b.y || 0) / R,
           sB = f.murm ? 0.72 : f.k.n === 'oies sauvages' ? TAILLES.goose : TAILLES.bird;
         const pos = _zb.copy(f.p).addScaledVector(f.h, X).addScaledVector(_zt, Y).normalize(),
           dv = b.dk !== undefined && b.dp ? Math.sin(Math.PI * clamp(b.dk, 0, 1)) : 0;
         if (dv) pos.lerp(b.dp, Math.min(1, dv * 1.05)).normalize();
-        if (horizon.sortir(pos) && !(roost && f.tree)) continue;
+        if (horizon.sortir(pos) && !(roost && f.tree)) {
+          f.a = a0;
+          continue;
+        }
         const pch = roost && f.tree && !f.murm ? f.chercherOuSePercher(b, rdt, now) : 0;
         if (pch) pos.copy(_plB);
         const r = pch
@@ -8234,9 +8244,9 @@ class VueContemplation {
               (sit ? 0.04 : Math.max(0.12, f.a + ((b.z || 0) + (f.murm ? 0 : b.vu || 0)) * Math.min(1, f.a / 0.5))) * (1 - dv * dv) +
               (dv ? 0.02 : 0);
         const ferme = roost || sit || (dv > 0.3 && b.dk < 0.5),
-          flap = f.murm ? (ferme ? -0.2 : Math.sin(now * 13 + b.ph * 3) * 0.85) : f.battreDesAiles(b, rdt, ferme, gnd),
+          flap = f.murm ? (ferme ? -0.2 : Math.sin(now * 13 + b.ph * 3) * 0.85) : f.battreDesAiles(b, rdt, ferme, bas),
           fold = f.murm ? +ferme : b.vf,
-          peck = sit ? Math.pow(Math.max(0, Math.sin(now * 2.2 + b.ph * 3)), 3) * 0.7 : 0;
+          peck = sit && !(b === f.ngu && f.nts < 4.5) ? Math.pow(Math.max(0, Math.sin(now * 2.2 + b.ph * 3)), 3) * 0.7 : 0;
         Dessin.repereEn(
           pos,
           pch
@@ -8251,14 +8261,15 @@ class VueContemplation {
           r,
           sB,
           roost ? 0 : sit ? peck : dv ? (b.dk < 0.5 ? 1.1 * dv : -0.5 * dv) : -0.05 - (b.vz || 0) * 0.9 + (f.murm ? 0 : b.vt),
-          roost || sit ? 0 : b.roll || 0
+          roost || sit ? 0 : (b.roll || 0) + 1.05 * onde * (b.cap && b.cap.y > b.y ? -1 : 1)
         );
         czBird.setMatrixAt(bi, _zM);
-        czBird.setColorAt(bi, _zc.set(f.k.c));
+        czBird.setColorAt(bi, _zc.set(f.k.c).multiplyScalar(1 - 0.45 * onde));
         Dessin.aile(czBWL, bi, 1, flap, 0, fold);
         Dessin.aile(czBWR, bi, -1, flap, 0, fold);
         czBWL.setColorAt(bi, _zc.set(f.k.w));
         czBWR.setColorAt(bi, _zc);
+        f.a = a0;
         bi++;
       }
     }
@@ -9518,8 +9529,10 @@ class VolGroupe {
         b.z = 0;
         b.vx = b.vy = b.vz = b.nx = b.ny = b.nz = b.roll = 0;
       }
+    if (f.murm && air) nuees.murmurer(f, dt, E);
     for (let i = 0; i < n; i++) {
-      const b = B[i];
+      const b = B[i],
+        V = f.murm && air ? b.v7 : B;
       let sx = 0,
         sy = 0,
         sz = 0,
@@ -9530,14 +9543,13 @@ class VolGroupe {
         cy = 0,
         cz = 0,
         m = 0;
-      for (let j = 0; j < n; j++) {
-        if (j === i) continue;
-        const o = B[j],
-          dx = o.x - b.x,
+      for (const o of V) {
+        if (o === b) continue;
+        const dx = o.x - b.x,
           dy = o.y - b.y,
           dz = o.z - b.z,
           d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 > rN2) continue;
+        if (V === B && d2 > rN2) continue;
         m++;
         ax += o.vx;
         ay += o.vy;
@@ -9568,10 +9580,14 @@ class VolGroupe {
         const q = f.st === 'roost' ? 0.5 : 1;
         gx = b.dx * R * q;
         gy = b.dy * R * q;
+        if (f.st === 'ground' && !f.murm && !nuees.auSol(f, b)) {
+          gx = 0.6 * Math.cos(f.bt * 0.55 + b.i);
+          gy = 0.6 * Math.sin(f.bt * 0.55 + b.i);
+        }
       } else if (f.murm) {
-        gx = lx;
-        gy = ly;
-        gz = lz;
+        gx = b.cap.x + 0.4 * lx;
+        gy = b.cap.y + 0.4 * ly;
+        gz = b.cap.z + 0.5 * lz;
       } else if (W === this.vee) {
         const k = Math.ceil(b.i / 2),
           sg = b.i % 2 ? 1 : -1;
@@ -12566,9 +12582,16 @@ function czAudio(now) {
    Le nuanceur plie les articulations ; la foulée avance avec la distance vraiment parcourue, donc les pattes ne glissent plus. */
 const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute vec4 aE; uniform vec4 uJn; uniform vec4 uJb; uniform float uLv;
   vec2 rgR(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+  varying vec4 vPel; varying vec3 vPeP;
+  float peH(vec3 p) { p = fract(p * vec3(13.1, 17.7, 11.3)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+  float rigSou() { return iC.z < .5 ? iC.z : (fract(iC.z) - .5) * .2; }
+  /* le pelage : mouillé il colle au corps, rebroussé il fait des épis (pelage.js) */
+  void rigPel(inout vec3 p, vec3 n, vec3 o, float t) { vPel = vec4(0.); vPeP = p; if (iC.z < .5) return; float w = floor(iC.z) - 1., m = mod(w, 16.), r = floor((w + .5) / 16.), d = mod(r, 16.), q = floor((r + .5) / 16.), k = mod(q, 3.), h = floor((q + .5) / 3.) / 7.; m /= 15.; d /= 15.;
+    if (abs(o.y) > .5) return; if (k < 1.5 && aRig.x > .5 && aRig.x < 1.5) d *= .3; vPel = vec4(m, d, k + 1., p.y / uJb.x); if (o.z > 0.) { float e = peH(floor(p * 90. + .5) / 90.); p += n * o.z * (h * (1. - .6 * m) * (4.2 * e * e + .6 * sin(t * 9. + e * 40.)) - 1.1 * m * (.5 + .5 * e)); } }
+  float rigOeil(inout vec3 p, vec3 o, float w, float vb, float dort) { if (w < .5) return min(1., vb + dort); w -= 1.; float r = floor((w + .5) / 31.), l = (w - 31. * r) / 24. - .25, x = floor((r + .5) / 15.), y = (r - 15. * x) / 7. - 1.; x = x / 31. - 1.; l = min(1., max(l, dort)); float k = o.z * .42 * (1. - max(0., l)), s = p.x < 0. ? -1. : 1.; if (o.y > 1.5) p.x -= s * o.z * 1.1 * smoothstep(.55, 1., l); if (o.y > 1.5 && o.y < 2.5) k = 0.; vec2 n = vec2(s * .78, .63), d = vec2(sin(x * 1.2), cos(x * 1.2)); d -= n * dot(n, d); p.x += d.x * k; p.z += d.y * k; p.y += k * .8 * y - o.z * .3 * max(0., l); return l; }
   void rigP(inout vec3 p, inout vec3 n) { float k = aRig.x;
     if (abs(aE.w) > .5) { float og = aE.w > 0. ? iC.x : iC.y, sd = sign(aE.w); vec3 o = p - aE.xyz; if (abs(aE.w) < 1.5) { o.yz = rgR(o.yz, -og); n.yz = rgR(n.yz, -og); o.xy = rgR(o.xy, -sd * max(0., og) * .45); } else { o.xy = rgR(o.xy, -sd * og); n.xy = rgR(n.xy, -sd * og); o.xz = rgR(o.xz, sd * max(0., og) * .5); } p = aE.xyz + o; }
-    else if (k < .5) { p.x *= 1. + iC.z; p.y += iC.w * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
+    else if (k < .5) { float so = rigSou(); p.x *= 1. + so; p.y += max(0., so - .012) * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
     if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, iB.z), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * iA.y * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
       a += .6 * max(0., -iB.y); vec2 q = rgR(vec2(l, p.z - aRig.w), a); p.y = uJb.x + q.x; p.z = aRig.w + q.y; n.yz = rgR(n.yz, a); }
     else if (k > 1.5 && k < 3.5) { float w = aRig.y;
@@ -12578,8 +12601,16 @@ const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attrib
     else if (k > 3.5 && k < 4.5) { float w = aRig.y; vec2 q = rgR(p.yz - uJb.yz, iB.w * w); p.yz = uJb.yz + q; n.yz = rgR(n.yz, iB.w * w); q = rgR(vec2(p.x, p.z - uJb.z), iA.w * w); p.x = q.x; p.z = uJb.z + q.y; n.xz = rgR(n.xz, iA.w * w); }
     else if (k > 4.5 && k < 5.5) { float a = iA.w * aRig.z; vec2 v0 = vec2(aRig.y, aRig.w), q = rgR(p.xy - v0, a); p.xy = v0 + q; n.xy = rgR(n.xy, a); }
     else if (k > 5.5) { float w = clamp(.35 - p.z / uJb.x, 0., 1.5), o = iA.y * w * w * sin(iA.x + p.z / uJb.x * 1.6); if (k < 6.5) p.y += o; else p.x += o; } }`;
-/* couché, la nuit : les yeux se ferment */
-const RIGDO = 'step(.8, iB.y) * smoothstep(-.02, -.12, dot(normalize(instanceMatrix[3].xyz), uSun))';
+/* mouillé : plus sombre, par mèches ; la neige et le sable se posent sur ce qui regarde le ciel, la boue remonte des pattes */
+const PELGL = `
+  if (vPel.z > .5) { vec3 pq = vPeP * 46.; float pb = sin(pq.x * 1.3 + 1.7 * sin(pq.y * .9)) * sin(pq.y * 1.1 + pq.z * .8 + 1.3 * sin(pq.z * 1.2)), pm = sin(vPeP.z * 150. + vPeP.y * 45. + 2.2 * sin(vPeP.y * 38. + vPeP.x * 60.)), pk = vPel.z - 1.;
+    float mm = clamp(vPel.x * 1.25 + .1 * pb - .08, 0., 1.) * step(.02, vPel.x); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(.63, .61, .63), vec3(.72, .70, .73), smoothstep(.35, .6, pm * (.4 + pb))), mm);
+    float dd = pk > 1.5 ? smoothstep(.0, .18, vPel.y * 1.25 + .1 * pb - vPel.w) : smoothstep(-.02, .05, vPel.w - .98 + vPel.y * .74 + .13 * pb) * step(.02, vPel.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, pk < .5 ? vec3(.93, .96, 1.) : pk < 1.5 ? vec3(.86, .69, .45) : vec3(.34, .24, .16), dd * (pk < .5 ? .97 : .85)); }`;
+/* aO.y : 1 la pupille, 2 le blanc, qui ne suit pas le regard, 3 l'éclat ; paupière close, le blanc et l'éclat rentrent */
+/* couché, la nuit : les yeux se ferment. Le jour, ils regardent (yeux-vivants.js) */
+const RIGDO = 'rigOeil(transformed, aO, iC.w, vb, step(.8, iB.y) * smoothstep(-.02, -.12, dot(normalize(instanceMatrix[3].xyz), uSun)))';
+const VIE_ARTICULEE = VIEGL.replace('VDORT', RIGDO).replace('VEPIS', '0.');
 const RIGK = { B: 0, L: 1, N: 2, H: 3, T: 4, W: 5, S: 6, Q: 7, O: 3, P: 3 };
 /* J : cou [y, z], tête [y, z], hanche y, queue [y, z], pli de la nuque (0..1), allonge du cou */
 function rigGeo(g0, tags, J, iA, iB, iC) {
@@ -12737,14 +12768,20 @@ function rigUp(mesh, tags, J) {
     sh.vieFait = 1;
     nightPatch(sh);
     Object.assign(sh.uniforms, U);
-    souffleVivant.nuancer(sh, RIGDO);
+    souffleVivant.nuancer(sh, VIE_ARTICULEE);
     sh.vertexShader = sh.vertexShader
-      .replace(VIEGL.replace('VDORT', RIGDO), '\n@VIE@')
+      .replace(VIE_ARTICULEE, '\n@VIE@')
       .replace('#include <common>', '#include <common>\nuniform vec3 uSun;\n' + RIGGL)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 p0 = position; rigP(p0, objectNormal); }')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 n0 = normal; rigP(transformed, n0); }')
-      .replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIEGL.replace('VDORT', RIGDO) + '{ vec3 n0')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n{ vec3 n0 = normal; rigPel(transformed, n0, aO, uVie); rigP(transformed, n0); if (vPel.z < 2.5) vPel.w = dot(normalize(mat3(instanceMatrix) * n0), normalize(instanceMatrix[3].xyz)); }'
+      )
+      .replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIE_ARTICULEE + '{ vec3 n0')
       .replace('@VIE@', '');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec4 vPel; varying vec3 vPeP;')
+      .replace('#include <color_fragment>', '#include <color_fragment>' + PELGL);
   };
   mat.customProgramCacheKey = () => 'nightrig';
   mesh.geometry = g;
@@ -12764,8 +12801,8 @@ function rigUp(mesh, tags, J) {
           .replace(
             HULLK,
             HULLK +
-              VIEGL.replace('VDORT', RIGDO) +
-              '\n{ vec3 n0 = normal; rigP(transformed, n0); transformed += normalize(n0) * hk * ' +
+              VIE_ARTICULEE +
+              '\n{ vec3 n0 = normal; rigPel(transformed, n0, aO, uVie); rigP(transformed, n0); transformed += normalize(n0) * hk * ' +
               th.toFixed(4) +
               '; }'
           );
@@ -12808,7 +12845,11 @@ class Gestes {
     if (e.nvE) q = nuitVivante.poser(e, q);
     const vg = e.vag || 0;
     if (vg > 0.1 && !((q.f || 0) > 0.5) && !e.cax && !e.cra && (q.h || 0) < 0.8) q = Object.assign({}, q, { h: (q.h || 0) + 0.22 * vg });
-    if (!enPause) gestesFins.avancer(e, r, rdt, leg, q, sp);
+    if (!enPause) {
+      gestesFins.avancer(e, r, rdt, leg, q, sp);
+      q = partageDeLEau.regarder(e, q);
+      q = entreDeux.nuancer(e, r, rdt, leg, q, sp);
+    }
     const want = sp < 0.006 ? (r.sus > 0 ? 0.3 : 0) : clamp(0.2 + (sp / leg) * 0.16, 0.22, 0.8) * (1 - 0.3 * vg) * (r.dm_P ? r.dm_P.a : 1);
     r.a += (want - r.a) * Math.min(1, rdt * 7);
     r.ph = (r.ph + (d * TAU) / (4 * leg * Math.sin(Math.max(0.2, r.a)))) % (TAU * 8);
@@ -12826,16 +12867,17 @@ class Gestes {
         if (qy === null && Math.abs(tv) > 0.03) qy = (q.y || 0) + tv;
       } else if (r.hh) r.hh.copy(e.head);
     }
-    const k = Math.min(1, rdt * tau);
-    r.h += (qh - r.h) * k;
-    r.y += ((qy ?? grandSoin.regarder(e, r, q)) - r.y) * (qy === null ? k : Math.min(1, rdt * 4.5));
-    r.f += ((q.f || 0) - r.f) * Math.min(1, rdt * 2.2 * (1 - 0.55 * vg));
+    const w = tau * 1.6;
+    EntreDeux.glisser(r, 'h', qh, w, rdt);
+    EntreDeux.glisser(r, 'y', qy ?? grandSoin.regarder(e, r, q), qy === null ? w : 7.5, rdt);
+    EntreDeux.glisser(r, 'f', q.f || 0, 3.6 * (1 - 0.55 * vg), rdt);
+    r.f = clamp(r.f, 0, 1);
     if (q.as || r.as) {
       r.as = (r.as || 0) + ((q.as || 0) - (r.as || 0)) * Math.min(1, rdt * (q.g || (!q.as && q.h > 1) ? 16 : 3.2));
       if (r.as < 0.004) r.as = 0;
     }
-    r.g += ((q.g || 0) - r.g) * k;
-    r.tp += ((q.tp || 0) - r.tp) * k;
+    EntreDeux.glisser(r, 'g', q.g || 0, w, rdt);
+    EntreDeux.glisser(r, 'tp', q.tp || 0, w, rdt);
     if (relief.on) {
       let g = 0;
       if (Planete.altitude(e.vp) > NIVEAU_DES_TERRES) {
@@ -12884,6 +12926,7 @@ class Gestes {
       }
     }
     if (e.cax && e.cax.q.pi) _tilt += e.cax.q.pi;
+    if (r.ed) entreDeux.balancer(r.ed);
     if (!enPause) {
       gestesDuQuotidien.corps(e, r, rdt, leg, q);
       demarches.avancer(e, r, rdt, leg);
@@ -12893,7 +12936,11 @@ class Gestes {
     if (r.rn) rnVif(r.rn, r, rdt);
     if (positionDeVue.d < 19 && e.head && !r.rn && regardsEchanges.B.length < 160 && e.vp.dot(contemplation.vc) > 0.92)
       regardsEchanges.B.push(e, r);
-    if (!enPause) humeurs.avancer(e, r, rdt, qy, q);
+    if (!enPause) {
+      humeurs.avancer(e, r, rdt, qy, q);
+      yeuxVivants.avancer(e, r, rdt, qy ?? q.y ?? 0);
+      pelages.avancer(e, r, rdt);
+    }
     return r;
   }
 }
@@ -17620,7 +17667,8 @@ class MenagerieDesPays {
         k,
         p,
         w: k === 'drink' ? (base.ru ? ruisseaux.fermer(p) || base.w : Sphere.decaler(base.w, 0.004 * (i % 3), i * 2, new V3())) : null,
-        lead: i === 0
+        lead: i === 0,
+        gr: members
       };
     });
   }
@@ -22226,6 +22274,7 @@ function z9Sim(dt) {
       f.ca = Math.cos(f.a);
       f.sa = Math.sin(f.a);
     }
+    nuees.eclairer(S, dt, S.mode === 'banc' && !night && !(S.fear > 0));
     const rT2 = bancsDePoissons.rT * bancsDePoissons.rT;
     for (const f of F) {
       const ca = f.ca,
@@ -22238,6 +22287,7 @@ function z9Sim(dt) {
         cy = 0,
         na = 0,
         nc = 0,
+        fris = false,
         scare = null;
       for (const o of F) {
         if (o === f) continue;
@@ -22246,6 +22296,7 @@ function z9Sim(dt) {
           d2 = dx * dx + dy * dy;
         if (d2 > rT2) continue;
         const d = Math.sqrt(d2) + 1e-6;
+        if (o.fr > 0 && o.fr < 0.33 && d < 0.03) fris = true;
         if (o.al > 0 && o.at > 0.06 && o.gen < 4 && d < bancsDePoissons.alarme && (!scare || o.gen < scare.gen)) scare = o;
         if (d < bancsDePoissons.rR) {
           const k = (1 - d / bancsDePoissons.rR) / d;
@@ -22264,7 +22315,18 @@ function z9Sim(dt) {
       }
       let X = sx * bancsDePoissons.sep + ca * 0.3 + hx,
         Y = sy * bancsDePoissons.sep + sa * 0.3 + hy;
-      const kA = night ? 0.5 : 1;
+      Nuees.frissonner(f, fris, dt);
+      if (f.ecl > 0) {
+        /* en éclaireur : droit devant, puis retour vers les siens */
+        f.ecl -= dt;
+        const d = Math.hypot(f.x, f.y) + 1e-6;
+        cx = cy = nc = 0;
+        if (f.ecl < 1) {
+          X -= (f.x / d) * 3;
+          Y -= (f.y / d) * 3;
+        }
+      }
+      const kA = night ? 0.5 : f.ecl > 0 ? 0.2 : 1;
       if (na) {
         X += (ax / na) * bancsDePoissons.ali * kA;
         Y += (ay / na) * bancsDePoissons.ali * kA;
@@ -22330,7 +22392,7 @@ function z9Sim(dt) {
       let w = clamp(e * (fast ? 9 : 5), -lim, lim) + rnd(-0.5, 0.5) * bancsDePoissons.noise;
       if (f.wd) w = f.wd * 5;
       f.nw = w;
-      f.sp += ((fast ? bancsDePoissons.fuite / bancsDePoissons.v : 1) - f.sp) * Math.min(1, dt * (fast ? 14 : 2));
+      f.sp += ((fast ? bancsDePoissons.fuite / bancsDePoissons.v : f.ecl > 0 ? 2.1 : 1) - f.sp) * Math.min(1, dt * (fast ? 14 : 2));
     }
     let mx = 0,
       my = 0;
@@ -22487,7 +22549,7 @@ function z9Frame(rdt, now) {
         f.va += Math.atan2(Math.sin(f.a - f.va), Math.cos(f.a - f.va)) * k;
       }
       h.set(0, 0, 0).addScaledVector(S.u, Math.cos(f.va)).addScaledVector(S.v, Math.sin(f.va));
-      const roll = clamp(f.w * 0.16, -1, 1),
+      const roll = clamp(f.w * 0.16 + (f.fr > 0 ? 0.8 * Math.sin((Math.PI * f.fr) / 0.4) : 0), -1, 1),
         beat = Math.sin(now * (9 + f.sp * 5) + f.ph);
       const r9 = R - f.z * (S.fear > 0 ? 1.2 : 1) - 0.01;
       Dessin.repereEn(
@@ -22501,7 +22563,7 @@ function z9Frame(rdt, now) {
       );
       z9Fish.setMatrixAt(i, _zM);
       /* l'éclair d'argent quand une sardine vire ; la nuit, le plancton s'allume sur son passage */
-      const fl = clamp(Math.abs(f.w) * 0.22 - 0.12 + (f.al > 0 ? 0.35 : 0), 0, 1);
+      const fl = clamp(Math.abs(f.w) * 0.22 - 0.12 + (f.al > 0 ? 0.35 : 0) + (f.fr > 0 ? 0.75 : 0), 0, 1);
       f.fl += (fl - f.fl) * Math.min(1, rdt * 9);
       _zc
         .copy(z9C[0])
@@ -46084,7 +46146,13 @@ function hdParts(g0) {
   L.forEach((p, i) => {
     const e = ye && ye.y.find(e => e.i === i),
       s = ye && ye.R0.find(r => r[0].i === i),
-      o = e ? [e.p.y, 1, 0] : s ? [s[1].p.y, 1, 0] : ye && gros >= 0 && vol(p) > gv * 0.3 ? [0, 0, Math.cbrt(vol(p)) * 0.022] : null;
+      o = e
+        ? [e.p.y, 1, e.r]
+        : s
+          ? [s[1].p.y, s[0].r > s[1].r ? 2 : 3, s[1].r]
+          : ye && gros >= 0 && vol(p) > gv * 0.3
+            ? [0, 0, Math.cbrt(vol(p)) * 0.022]
+            : null;
     add([hdForme(p[0], p[2], plaques, u, p[1], ye, gv > 0 ? Math.cbrt(vol(p) / gv) : 1), p[1], p[2]], i, o);
   });
   if (ye)
@@ -46099,9 +46167,21 @@ function hdParts(g0) {
             new THREE.Matrix4().makeTranslation(e.p.x + s * k * 0.42, e.p.y + k * 0.5, e.p.z + k * 0.62)
           ],
           e.i,
-          [e.p.y, 1, 0]
+          [e.p.y, 3, k]
         );
       }
+  /* le blanc de l'œil : caché dessous, il ne se voit que quand on regarde de côté */
+  if (ye)
+    for (const e of ye.y.filter(e => !ye.R0.some(r => r[1] === e && r[0].r > e.r)))
+      add(
+        [
+          new THREE.SphereGeometry(e.r * 0.99, 10, 7),
+          '#e9dcc8',
+          new THREE.Matrix4().makeTranslation(e.p.x - Math.sign(e.p.x) * e.r * 0.1, e.p.y, e.p.z - e.r * 0.08)
+        ],
+        e.i,
+        [e.p.y, 2, e.r]
+      );
   /* deux pattes en allumette : un oiseau, on lui rend ses doigts */
   if (ye) {
     const J = L.map(([g, c, m], i) => ({ g, c, m, i, p: g.parameters })).filter(
@@ -51114,8 +51194,9 @@ class GrandEte extends Chronique {
     if ((this.tp -= dt) > 0) return;
     this.tp = 1.6;
     const c = this.c,
-      jour = etEl(c) > -0.25 && !Planete.pleut(c) && etEte() && ecosysteme.f > 0.03 && ecosysteme.f < 0.86;
-    if (!jour || this.J.length >= ETC.max) return;
+      jour = etEl(c) > -0.25 && !Planete.pleut(c) && this.v > 0.1,
+      sai = partageDeLEau.saison();
+    if (!jour || this.J.length >= ETC.max * sai) return;
     const L = {
       deer: contemplation.walkers.filter(e => e.kind === 'deer'),
       sheep: betes.flock,
@@ -51130,10 +51211,10 @@ class GrandEte extends Chronique {
       const n = this.J.filter(j => j.kd === k).length;
       if (n >= { deer: 3, sheep: 3, rabbit: 2, boar: 1, fox: 1, camel: 2 }[k]) continue;
       for (const e of L[k]) {
-        if (e.etc > this.t || !etLibre(k, e)) continue;
+        if (e.etc > this.t || !etLibre(k, e) || !partageDeLEau.veut(e)) continue;
         const d = Sphere.distance(e.p, c);
         if (d > 0.8) continue;
-        const s = d + n * 0.16;
+        const s = d + n * 0.16 - 0.3 * partageDeLEau.soif(e);
         if (s < bs && etSecPied(e.p, c)) {
           bs = s;
           b = [k, e];
@@ -51147,6 +51228,7 @@ class GrandEte extends Chronique {
     if (b[0] === 'deer' || b[0] === 'sheep' || b[0] === 'camel') b[1].z3 = J;
     else b[1].et = J;
     this.J.push(J);
+    partageDeLEau.st.visites++;
   }
 
   finir(J) {
@@ -51202,7 +51284,7 @@ class GrandEte extends Chronique {
           return true;
         }
         J.st = 'boit';
-        J.t = rnd(13, 20);
+        J.t = rnd(9, 13) + 7 * partageDeLEau.soif(e);
         J.ph = rnd(0, 9);
       }
       return true;
@@ -51215,7 +51297,7 @@ class GrandEte extends Chronique {
       if (d > 0.009) e.moving = 1;
     }
     Animal.orienter(e, this.c, Math.min(1, dt * 4));
-    J.lv = Math.sin(this.t * 0.5 + J.ph) > 0.72;
+    J.lv = partageDeLEau.aLaMare(J, dt);
     e.st = J.lv ? (kd === 'fox' ? 'listen' : 'stand') : kd === 'fox' ? 'eat' : kd === 'boar' ? 'root' : 'graze';
     if (kd === 'rabbit') e.job = J.lv ? 0 : 1;
     if (kd === 'deer') {
@@ -83366,7 +83448,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v305',
+      'Lordsheep v311',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -83620,7 +83702,7 @@ class Caracteres extends Systeme {
   relire(L) {
     /* le suivi dit ce que la bête a en tête */ for (const o of L) {
       const e = o.o && o.o.cra ? o.o : null;
-      if (e && e.cra.ph) o.t = cap(CADIT[e.cra.k]);
+      if (e && e.cra.ph) o.t = cap(e.cra.mot || CADIT[e.cra.k]);
     }
   }
 
@@ -83651,6 +83733,7 @@ class Caracteres extends Systeme {
       if (e.p.dot(contemplation.vc) < 0.8 || !caLibre(k, e)) return false;
       const n = caNom(e);
       if (!n) return false;
+      if (rythmes.lancer(k, e)) return true;
       const soir = e.p.dot(directionDuSoleil) < 0.3,
         L = CAE[n];
       const q = soir && Math.random() < 0.5 ? 'coin' : pick(L);
@@ -83706,6 +83789,11 @@ class Caracteres extends Systeme {
     };
     const t = c.t,
       tourne = p => Animal.orienter(e, p, Math.min(1, dt * 2.6));
+    if (c.k === 'halte') {
+      if (rythmes.tenir(k, e, c, dt, q, K, ok, tourne)) return true;
+      caFin(e);
+      return false;
+    }
     if (c.k === 'approche') {
       const p = c.o.p;
       if (!va(p, K.d + 0.008, K.v * (c.t < 1 ? 0.4 : 0.75))) {
@@ -84241,6 +84329,7 @@ const CAE = {
   tendre: ['ami', 'ami', 'blotti']
 };
 const CAD_ = {
+  halte: 18,
   loup: 18,
   natal: 15,
   cede: 5,
@@ -84521,6 +84610,274 @@ function caFiche(i) {
   const a = i.am && memoireDePlanete.m.A.find(x => i.am.includes(x.id) && x.mo === undefined);
   return mnFiche(i) + lzFiche(i) + (a ? ` Inséparable ${/^[AEIOUYÉÈÊHaeiouyéè]/.test(a.n) ? 'd’' : 'de '}${a.n}.` : '');
 }
+/* ================= v310 : la journée d'une bête =================
+   Les envies venaient au hasard ; elles viennent maintenant à leur heure. Le matin on va à son herbe, à midi à son ombre, le soir à l'endroit d'où l'on voit loin.
+   Ces lieux sont les siens et le restent. En chemin on s'arrête, chacun à sa façon : c'est à cela qu'on la reconnaît quand on la suit. */
+const MOMENTS = {
+  matin: { quoi: 'herbe', d: 17, mot: 'est à son herbe du matin' },
+  midi: { quoi: 'ombre', d: 24, mot: 'fait la sieste à sa place' },
+  tantot: { quoi: 'tour', d: 9, mot: 'fait son petit tour' },
+  soir: { quoi: 'vue', d: 18, mot: 'regarde le soir depuis sa place' }
+};
+/* le même moment, pour celles qui n'ont pas de lieu à elles à portée */
+const RYTHME_GESTES = {
+  matin: ['frotte', 'gambade'],
+  midi: ['repos', 'repos', 'blotti'],
+  tantot: ['ami', 'guette', 'frotte'],
+  soir: ['contemple', 'blotti']
+};
+class Rythmes extends Systeme {
+  st = { haltes: 0, arrets: 0, lieux: 0, retours: 0 };
+
+  constructor() {
+    super('RYT');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* le moment de la journée ; les matinaux sont en avance, les rêveurs en retard */
+  moment(e) {
+    const h = Horloge.soleil(e.p),
+      n = caNom(e),
+      s =
+        (Horloge.montee(e) > 0 ? h : 2 - h) +
+        (n === 'matinal' ? 0.12 : n === 'reveur' || n === 'patient' ? -0.1 : 0) +
+        (((e.me.id * 7) % 10) - 4.5) * 0.012;
+    return s < 0.62 ? 'matin' : s < 1.22 ? 'midi' : s < 1.6 ? 'tantot' : 'soir';
+  }
+
+  jour() {
+    return Math.floor(heureDuMonde / Horloge.DUREE_JOUR);
+  }
+
+  /* une seule fois par moment et par jour */
+  aFaire(e) {
+    if (!e.me || e.me.id === undefined || Planete.pleut(e.p)) return null;
+    const m = this.moment(e),
+      c = this.jour() + m;
+    if (e.rym === c) return null;
+    return [m, c];
+  }
+
+  convient(quoi, q) {
+    if (quoi === 'herbe') return !!Sphere.plusProche(herbes, q, 0.03, g => g.amount > 0.3);
+    if (quoi === 'ombre')
+      return !!(Sphere.plusProche(arbres, q, 0.07, t => t.amt > 1.2 && !t.dead) || Sphere.plusProche(rochers, q, 0.07, x => !x.dead));
+    return true;
+  }
+
+  chercher(quoi, e, ok, r) {
+    const loin = q => ok(q) && Sphere.distance(q, e.p) > 0.03;
+    if (quoi === 'herbe') {
+      const g = Sphere.plusProche(herbes, e.p, r, g => g.amount > 0.5 && loin(g.p));
+      return g && g.p.clone();
+    }
+    if (quoi === 'ombre') {
+      const pres = (L, bon) => Sphere.plusProche(L, e.p, r, x => !x.dead && bon(x) && Sphere.distance(x.p, e.p) > 0.03),
+        t = pres(arbres, x => x.amt > 1.2) || pres(rochers, () => true);
+      if (!t) return null;
+      for (let i = 0; i < 8; i++) {
+        const q = Sphere.decaler(t.p, 0.05, e.me.id + i * 0.785, new V3());
+        if (ok(q)) return q;
+      }
+      return null;
+    }
+    if (quoi === 'tour') return Sphere.autourDe(e.p, r, loin, 12);
+    /* voir loin : le plus haut d'une poignée d'endroits */
+    let b = null;
+    for (let i = 0; i < 9; i++) {
+      const q = Sphere.autourDe(e.p, r, loin, 3);
+      if (q && (!b || Planete.altitude(q) > Planete.altitude(b))) b = q;
+    }
+    return b;
+  }
+
+  /* ses lieux, gardés avec elle ; trois au plus de chaque sorte, car les troupeaux voyagent */
+  lieu(quoi, e, ok, r) {
+    const i = e.me,
+      H = i.hb || (i.hb = {}),
+      L = H[quoi] || (H[quoi] = []);
+    if (quoi !== 'tour')
+      for (const a of L) {
+        const q = tlV(a);
+        if (Sphere.distance(q, e.p) < r * 1.3 && ok(q) && this.convient(quoi, q)) {
+          this.st.retours++;
+          return q;
+        }
+      }
+    const q = this.chercher(quoi, e, ok, r);
+    if (q && quoi !== 'tour') {
+      L.push(tl3(q));
+      if (L.length > 3) L.shift();
+      memoireDePlanete.sale = 1;
+      this.st.lieux++;
+    }
+    return q;
+  }
+
+  /* les petits arrêts : ce qui vaut un coup de museau, pas trop loin du chemin */
+  detours(e, p, ok) {
+    const A = [];
+    for (const s of [0.36, 0.7]) {
+      const m = new V3().copy(e.p).lerp(p, s).normalize(),
+        o = Sphere.plusProche([...herbes, ...rochers], m, 0.05, x => !x.dead && !(x.amount < 0.2)),
+        q = o ? Sphere.decaler(o.p, 0.028, rnd(0, TAU), new V3()) : Sphere.decaler(m, 0.02, rnd(0, TAU), new V3());
+      if (ok(q) && Sphere.distance(q, e.p) > 0.02) A.push(q);
+    }
+    return A;
+  }
+
+  halte(e, ok, r) {
+    const f = this.aFaire(e);
+    if (!f) return null;
+    const [m, c] = f,
+      M = MOMENTS[m],
+      p = this.lieu(M.quoi, e, ok, r);
+    if (!p) return null;
+    e.rym = c;
+    this.st.haltes++;
+    return { p, quoi: M.quoi, mot: M.mot, E: this.detours(e, p, ok), d: M.d * rnd(0.85, 1.15), ar: 0 };
+  }
+
+  /* pour les quatre familles du début */
+  lancer(k, e) {
+    if (k === 'fox' || k === 'wolf') return false;
+    const o = this.halte(e, MOUVEMENTS[k].ok(e), 0.17);
+    return !!o && !!caLance(k, e, 'halte', o);
+  }
+
+  /* sa manie, toujours la même */
+  static manie(e, t, q) {
+    const s = e.me.id % 2 ? 1 : -1;
+    switch (e.me.id % 5) {
+      case 0 /* se retourne d'où elle vient */:
+        q.h = -0.3;
+        q.y = 1.25 * s * Math.min(1, t * 1.5);
+        break;
+      case 1 /* renifle à petits coups */:
+        q.h = 0.85 + 0.14 * Math.sin(t * 9);
+        q.y = 0.3 * Math.sin(t * 1.4) * s;
+        break;
+      case 2 /* hoche la tête */:
+        q.h = -0.15 + 0.4 * Math.max(0, Math.sin(t * 5));
+        q.y = 0;
+        break;
+      case 3 /* regarde d'un côté, puis de l'autre */:
+        q.h = -0.25;
+        q.y = (Math.sin(t * 2) > 0 ? 0.9 : -0.9) * s;
+        break;
+      default:
+        /* une bouchée au passage */ q.h = 1.4;
+        q.y = 0.1 * Math.sin(t * 5);
+    }
+  }
+
+  /* arrivée : le corps de chaque moment */
+  static tenue(c, t, q) {
+    if (c.quoi === 'herbe') {
+      q.h = 1.45 + 0.07 * Math.sin(t * 7);
+      q.y = 0.3 * Math.sin(t * 0.6);
+    } else if (c.quoi === 'ombre') {
+      q.f = 1;
+      q.h = t < 4 ? -0.05 : 0.3 + 0.03 * Math.sin(t);
+      q.y = t < 4 ? 0.5 * Math.sin(t) : 0.1;
+    } else if (c.quoi === 'vue') {
+      q.h = -0.3 - 0.05 * Math.sin(t * 0.6);
+      q.y = 0.35 * Math.sin(t * 0.3);
+    } else {
+      q.h = -0.1;
+      q.y = 0.9 * Math.sin(t * 0.9);
+    }
+  }
+
+  /* un instant de halte ; faux quand c'est fini */
+  tenir(k, e, c, dt, q, K, ok, tourne) {
+    c.lg = (c.lg || 0) + dt;
+    if (c.lg > 95) return false;
+    if (c.ar > 0) {
+      c.ar -= dt;
+      e.st = 'idle';
+      Rythmes.manie(e, 2.6 - c.ar, q);
+      return true;
+    }
+    if (!c.ph) {
+      const p = c.E[0] || c.p,
+        a = Sphere.distance(e.p, p);
+      if (a > 0.014) {
+        e.st = 'walk';
+        e.stall = Math.min(e.stall || 0, 2);
+        const fini = Animal.marcherVers(e, p, K.v * (c.quoi === 'ombre' ? 0.85 : 1), dt, ok) || e.done;
+        q.h = 0.02;
+        q.y = 0;
+        if (!fini) return true;
+        e.done = false;
+        if (Sphere.distance(e.p, p) > 0.05) {
+          if (!c.E.length) return false;
+          c.E.shift();
+          return true;
+        }
+      }
+      if (c.E.length) {
+        c.E.shift();
+        c.ar = 2.6;
+        this.st.arrets++;
+        return true;
+      }
+      c.ph = 1;
+      c.t = 0;
+    }
+    e.st = c.quoi === 'ombre' ? 'rest' : c.quoi === 'herbe' ? 'graze' : 'idle';
+    if (c.quoi === 'vue' || c.quoi === 'ombre') tourne(directionDuSoleil);
+    Rythmes.tenue(c, c.t, q);
+    return c.t < c.d;
+  }
+
+  /* pour toutes les autres : leur pas, leur corps */
+  lancerAutre(k, e) {
+    if (MOUVEMENTS_DE_TOUS[k].j || e.petit) return false;
+    const f = this.aFaire(e);
+    if (!f) return false;
+    if (f[0] !== 'matin') {
+      const o = this.halte(e, q => cxSol(k, e, q), 0.1);
+      if (o && cxLance(k, e, 'halte', o)) return true;
+    }
+    e.rym = f[1];
+    return !!cxLance(k, e, pick(RYTHME_GESTES[f[0]]));
+  }
+
+  tenirAutre(k, e, c, dt, q) {
+    c.lg = (c.lg || 0) + dt;
+    if (c.lg > 80) return false;
+    const o = {};
+    if (c.ar > 0) {
+      c.ar -= dt;
+      Rythmes.manie(e, 2.6 - c.ar, o);
+    } else if (!c.ph) {
+      if (!e.marcherVers(c, c.E[0] || c.p, MOUVEMENTS_DE_TOUS[k].v, dt)) return c.t < 45;
+      e.moving = 0;
+      if (c.E.length) {
+        c.E.shift();
+        c.ar = 2.6;
+        this.st.arrets++;
+      } else {
+        c.ph = 1;
+        c.t = 0;
+      }
+      return true;
+    } else {
+      Rythmes.tenue(c, c.t, o);
+      if (c.quoi === 'vue') cxTour(e, directionDuSoleil, dt * 2);
+    }
+    q.hd = clamp((o.h || 0) * 0.7, -0.35, 0.75);
+    q.ny = clamp((o.y || 0) * 0.6, -0.6, 0.6);
+    q.co = o.f && !(MOUVEMENTS_DE_TOUS[k].non || []).includes('repos') ? Math.min(1, c.t * 0.7) : 0;
+    return c.t < c.d + (c.ph ? 0 : 60);
+  }
+}
+const rythmes = new Rythmes();
+rythmes.brancher();
 /* ================= v128 : le littoral et les marées =================
    Toute la mer monte et descend, avec la lune : à la pleine et à la nouvelle, elle va plus loin. Elle découvre du sable mouillé, des mares, des algues, des étoiles ;
    les crabes sortent, les bécasseaux courent devant la vague, le courlis sonde la vase. Quand elle revient, chacun remonte d'un cran. */
@@ -87527,6 +87884,7 @@ class CaracteresPourTous extends Systeme {
         e.cxr = rnd(5, 12);
         const n = caNom(e);
         if ((!n && !K.j) || !cxLib(k, e)) continue;
+        if (n && rythmes.lancerAutre(k, e)) continue;
         let x = n ? pick(e.vag > 0.4 ? ['repos', 'contemple', 'blotti', 'plante'] : CXE[n]) : '';
         if (K.j || e.petit) x = ptQuoi(k, e);
         cxLance(k, e, x);
@@ -87537,7 +87895,7 @@ class CaracteresPourTous extends Systeme {
   relire(L) {
     for (const o of L) {
       const e = o.o && o.o.cax ? o.o : null;
-      if (e && e.cax.ph) o.t = cap(CADIT[e.cax.k] || o.t);
+      if (e && e.cax.ph) o.t = cap(e.cax.mot || CADIT[e.cax.k] || o.t);
     }
   }
 
@@ -87720,6 +88078,10 @@ function cxTient(k, e, dt) {
     }
     return false;
   };
+  if (c.k === 'halte') {
+    if (!rythmes.tenirAutre(k, e, c, dt, q)) cxFin(e);
+    return;
+  }
   if (c.k === 'rencontre') {
     if (greTient(k, e, c, dt, q)) return cxFin(e);
   } else if (c.k === 'contemple') {
@@ -95916,9 +96278,9 @@ const hmH = (a, b) => {
 function hmPut(m, i, r) {
   const C = m.rigC;
   r.hm_hu = m.hum;
-  if (!C || (r.hm_og === undefined && r.hm_bp === undefined)) return;
-  const s = Math.sin(r.hm_bp);
-  C.setXYZW(i, r.hm_og || 0, r.hm_od || 0, (0.012 + 0.05 * r.hm_ef) * s, r.hm_ef * 0.05 * Math.max(0, s));
+  if (!C) return;
+  if (r.hm_bp === undefined) C.setXYZW(i, 0, 0, pelages.serrer(r, 0), yeuxVivants.serrer(r));
+  else C.setXYZW(i, r.hm_og || 0, r.hm_od || 0, pelages.serrer(r, (0.012 + 0.05 * r.hm_ef) * Math.sin(r.hm_bp)), yeuxVivants.serrer(r));
   C.needsUpdate = true;
 }
 /* le lapin n'a pas d'articulations : ses oreilles vivent à leur propre rythme */
@@ -95935,6 +96297,583 @@ function hmLapin(a, src) {
     v += c;
   };
 }
+/* ================= v306 : les regards =================
+   L'œil part avant la tête : il saute vers ce qui l'intéresse, puis la tête le rejoint et il revient au milieu. Entre deux, il se pose sur un voisin, sur l'herbe, sur rien.
+   La paupière dit le reste : on cligne en changeant de regard, on plisse au soleil et dans le vent, on somnole en ruminant, on ouvre grand quand on a peur. */
+class YeuxVivants {
+  on = 1;
+  st = { sauts: 0, clins: 0, siestes: 0, coups: 0 };
+
+  /* après la pose ; vers : l'angle que le cou veut prendre. r.oe = { x, y, p : où est l'œil, a, b : où il va, t : prochain coup d'œil, c : clin en cours, n : prochain clin, s : somnolence } */
+  avancer(e, r, rdt, vers) {
+    if (!this.on || !(rdt > 0) || rdt > 0.3 || !e.head || positionDeVue.d > 19) {
+      if (positionDeVue.d > 19) r.oe = null;
+      return;
+    }
+    const o = r.oe || (r.oe = { x: 0, y: 0, p: 0, a: 0, b: 0, t: rnd(0, 3), c: 0, n: rnd(0.5, 6), s: 0 });
+    if ((o.t -= rdt) <= 0) this.choisir(e, r, o);
+    /* le cou n'est pas encore arrivé : l'œil y est déjà */
+    const avance = clamp((vers - r.y) * 1.3, -1, 1),
+      broute = clamp((r.h - 0.35) * 1.4, 0, 1),
+      x = clamp(Math.abs(avance) > 0.12 ? avance : o.a - r.y * 0.35, -1, 1),
+      y = clamp(o.b - 0.75 * broute + (r.h < -0.15 ? 0.45 : 0), -1, 1);
+    if (Math.abs(x - o.x) > 0.55) {
+      this.st.sauts++;
+      if (o.c <= 0 && Math.random() < 0.5) this.cligner(o);
+    }
+    const v = 1 - Math.exp(-rdt * 22);
+    o.x += (x - o.x) * v;
+    o.y += (y - o.y) * v;
+    this.paupiere(e, r, o, rdt);
+  }
+
+  choisir(e, r, o) {
+    o.t = rnd(1.1, 4.5);
+    o.a = o.b = 0;
+    const c = Math.random();
+    if (c < 0.45) {
+      /* un coup d'œil au voisin, sans déranger la tête */
+      const L = regardsEchanges.A;
+      let bd = Math.cos(0.12),
+        b = null;
+      for (let i = 0; i < L.length; i += 2) {
+        const d = L[i].vp.dot(e.vp);
+        if (L[i] !== e && d > bd) {
+          bd = d;
+          b = L[i];
+        }
+      }
+      if (b) {
+        const a = this.angle(e, b.vp) - r.y * 0.7;
+        if (Math.abs(a) < 1.9) {
+          o.a = clamp(a / 1.1, -1, 1);
+          o.t = rnd(0.8, 2.2);
+          this.st.coups++;
+          return;
+        }
+      }
+    }
+    if (c < 0.75) {
+      o.a = rnd(-0.8, 0.8);
+      o.b = rnd(-0.5, 0.35);
+      o.t = rnd(0.6, 1.8);
+    }
+  }
+
+  angle(e, q) {
+    _yvA.copy(q).addScaledVector(e.vp, -q.dot(e.vp));
+    _yvB.crossVectors(e.vp, e.head);
+    return Math.atan2(_yvA.dot(_yvB), _yvA.dot(e.head));
+  }
+
+  cligner(o) {
+    o.c = 0.2;
+    o.n = rnd(2.2, 7.5);
+    this.st.clins++;
+  }
+
+  paupiere(e, r, o, rdt) {
+    const court = r.g > 0.5 || (r.sp0 || 0) > 0.55,
+      attentif = !!(r.ra && r.ra.f),
+      peur = attentif && r.ra.f.peur,
+      pose = r.f > 0.5 || r.as > 0.5,
+      soleil = directionDuSoleil.dot(e.vp),
+      G = r.rn;
+    let p = 0,
+      v = 5;
+    if (peur || court) p = -0.22;
+    else if (attentif) p = -0.08;
+    else {
+      /* le plein soleil, le vent, l'averse */
+      p = 0.3 * THREE.MathUtils.smoothstep(soleil, 0.35, 0.9) + 0.35 * clamp((leVent - 0.7) / 0.7, 0, 1);
+      if (Planete.pleut(e.p)) p = Math.max(p, 0.35);
+      /* couché au calme, on s'endort par morceaux : la paupière tombe, se rattrape, retombe */
+      if (pose && soleil > 0) {
+        o.s = (o.s + rdt / (soleil > 0.4 ? 9 : 16)) % 1.6;
+        const u = o.s > 1 ? 1 : o.s * o.s;
+        if (u === 1 && !o.d) this.st.siestes++;
+        o.d = u === 1;
+        p = Math.max(p, 0.25 + 0.75 * u);
+        v = 1.6;
+      } else o.s = 0;
+      if (r.h > 0.6) p = Math.max(p, 0.3);
+    }
+    if (G && G.k !== 'jeu') {
+      const g = YV_GESTES[G.k];
+      if (g) {
+        p = Math.max(p, g[0] * rnDoux(rnBosse(G.t, g[1], g[2], g[3] || G.d - 0.5, g[4] || G.d - 0.1)));
+        v = 14;
+      }
+    }
+    if (r.eb > 0) p = 0.95;
+    o.p += (p - o.p) * Math.min(1, rdt * (p < o.p ? 9 : v));
+    if (o.c > 0) o.c -= rdt;
+    else if ((o.n -= rdt * (attentif ? 0.4 : 1)) <= 0) this.cligner(o);
+  }
+
+  /* ce qui part au nuanceur, serré dans un seul nombre ; zéro : l'œil vit à son rythme d'avant */
+  serrer(r) {
+    const o = r.oe;
+    if (!o) return 0;
+    const p = o.c > 0 ? Math.max(o.p, Math.sin(Math.PI * clamp(o.c / 0.2, 0, 1)) * 1.3) : o.p,
+      l = Math.round(clamp((p + 0.25) / 1.25, 0, 1) * 30),
+      y = Math.round((clamp(o.y, -1, 1) + 1) * 7),
+      x = Math.round((clamp(o.x, -1, 1) + 1) * 31);
+    return 1 + l + 31 * (y + 15 * x);
+  }
+}
+const yeuxVivants = new YeuxVivants();
+/* les gestes qui ferment les yeux : combien, puis quand ils se ferment et se rouvrent */
+const YV_GESTES = {
+  baille: [1, 0.6, 1.3, 2.3, 2.9],
+  atchoum: [1, 1.2, 1.8, 2.4, 2.8],
+  gratte: [0.75, 0.4, 0.9],
+  rumine: [0.6, 0.6, 1.8],
+  toilette: [0.65, 0.4, 1],
+  lisse: [0.6, 0.3, 0.9],
+  ventre: [0.9, 0.5, 1.4],
+  ebroue: [1, 0, 0.15],
+  etire: [0.9, 0.1, 0.6],
+  hume: [0.55, 0.3, 1],
+  roulade: [0.8, 0.4, 1]
+};
+const _yvA = new V3(),
+  _yvB = new V3();
+/* ================= v307 : le pelage et la plume =================
+   La bête porte le temps qu'il fait. Trempée, sa toison fonce et colle au corps ; le vent la rebrousse ; la neige se pose sur son dos, le sable aussi, la boue monte aux pattes.
+   Rien ne s'efface d'un coup : on sèche au soleil, on secoue le plus gros, le reste s'en va en marchant. */
+class Pelages {
+  on = 1;
+  st = { trempes: 0, enneiges: 0, sables: 0, boueux: 0, secoues: 0 };
+
+  /* r.pe = { m : mouillé, d : dépôt, k : sa sorte, h : hérissé, t : prochain relevé, v... : ce qu'on vise } */
+  avancer(e, r, rdt) {
+    if (!this.on || !(rdt > 0) || rdt > 0.3) return;
+    if (positionDeVue.d > 21 && !r.pe) return;
+    const o = r.pe || (r.pe = this.naitre(e));
+    if ((o.t -= rdt) <= 0) this.relever(e, r, o);
+    const bouge = r.a > 0.15 ? 1 : 0;
+    o.m = clamp(o.m + (o.eau ? 0.16 : -0.011 * (1 + 1.6 * o.soleil + 0.6 * leVent)) * rdt, 0, 1);
+    if (o.vers !== o.k && o.vers >= 0) {
+      /* une sorte chasse l'autre */
+      o.d -= rdt * 0.25;
+      if (o.d <= 0) o.k = o.vers;
+    } else if (o.vers === o.k) o.d += rdt * o.vite;
+    else o.d -= rdt * (o.k === 0 ? 0.006 + 0.03 * o.soleil + (Planete.estEnneige(e.p) ? 0 : 0.03) : 0.008) * (1 + 2 * bouge);
+    if (o.k !== 0 && o.eau > (o.k === 2 ? 1 : 0)) o.d -= rdt * 0.12;
+    o.d = clamp(o.d, 0, o.vers === o.k ? o.haut : 1);
+    /* on s'ébroue : une bouffée, et le poil reste en épis un moment */
+    if ((r.eb > 0 || (r.rn && r.rn.k === 'ebroue' && r.rn.t > 0.4)) && (o.m > 0.05 || o.d > 0.05 || o.h < 1)) {
+      if (!o.se) {
+        o.se = 1;
+        this.st.secoues++;
+        if (o.d > 0.25 && e.vp.dot(contemplation.vc) > 0.92) lancerGerbe(0, e.p, PLG_C[o.k], 7, 0.6, 0.9, 0.5, 0.028, 3);
+      }
+      o.m = Math.max(o.m - rdt * 0.6, Math.min(o.m, 0.22));
+      o.d = Math.max(0, o.d - rdt * 0.7);
+      o.h = Math.min(1, o.h + rdt * 2);
+    } else {
+      if (!(r.eb > 0)) o.se = 0;
+      const vise = clamp((leVent - 0.55) * 0.8, 0, 0.8) + (r.ra && r.ra.f && r.ra.f.peur ? 0.6 : 0);
+      o.h += (clamp(vise, 0, 1) - o.h) * Math.min(1, rdt * (vise > o.h ? 2 : 0.25));
+    }
+  }
+
+  /* une bête qu'on découvre porte déjà le temps qu'il a fait */
+  naitre(e) {
+    const o = { m: 0, d: 0, k: 0, h: 0, t: 0, eau: 0, soleil: 0, vers: -1, vite: 0, haut: 1, se: 0 };
+    if (Planete.pleut(e.p) && ecosysteme.si < 3) o.m = rnd(0.5, 0.9);
+    else if (ecosysteme.si === 3 && Planete.pleut(e.p)) o.d = rnd(0.3, 0.7);
+    return o;
+  }
+
+  relever(e, r, o) {
+    o.t = rnd(0.5, 0.9);
+    const p = e.p,
+      pluie = Planete.pleut(p),
+      neige = orages.entrer(p, 'neige') || orages.entrer(p, 'blizzard') || (pluie && (ecosysteme.si === 3 || Planete.estPolaire(p))),
+      dans = Planete.altitude(p) < NIVEAU_DES_TERRES,
+      d0 = o.d;
+    o.soleil = clamp(directionDuSoleil.dot(p) * 1.5, 0, 1);
+    o.eau = dans ? 2 : pluie && !neige ? 1 : 0;
+    o.vers = -1;
+    if (neige) {
+      o.vers = 0;
+      o.vite = orages.entrer(p, 'blizzard') ? 0.05 : 0.022 * (r.a > 0.15 ? 0.5 : 1);
+      o.haut = 1;
+    } else if (orages.entrer(p, 'sable')) {
+      o.vers = 1;
+      o.vite = 0.05;
+      o.haut = 0.9;
+    } else if (r.rn && r.rn.k === 'roulade' && !dans) {
+      const n = Planete.estEnneige(p) && ecosysteme.si === 3;
+      o.vers = n ? 0 : Planete.estDesert(p) ? 1 : -1;
+      o.vite = 0.25;
+      o.haut = 0.8;
+    } else if (e.st === 'wallow' || (r.a > 0.12 && !dans && pluie && !Planete.estDesert(p) && !Planete.estPolaire(p))) {
+      o.vers = 2;
+      o.vite = e.st === 'wallow' ? 0.2 : 0.012;
+      o.haut = e.st === 'wallow' ? 1 : 0.55;
+    }
+    if (o.m >= 0.5 && !o.mu) {
+      o.mu = 1;
+      this.st.trempes++;
+    } else if (o.m < 0.2) o.mu = 0;
+    if (d0 >= 0.3 && !o.vu) {
+      o.vu = 1;
+      this.st[['enneiges', 'sables', 'boueux'][o.k]]++;
+    } else if (d0 < 0.1) o.vu = 0;
+  }
+
+  /* le souffle, et le pelage dans la partie entière du même nombre : mouillé 16, dépôt 16, sorte 3, hérissé 8 */
+  serrer(r, souffle) {
+    const o = r.pe;
+    if (!o || (o.m < 0.03 && o.d < 0.03 && o.h < 0.06)) return souffle;
+    const n = Math.round(o.m * 15) + 16 * (Math.round(o.d * 15) + 16 * (o.k + 3 * Math.round(o.h * 7)));
+    return 1 + n + clamp(souffle * 5 + 0.5, 0, 0.995);
+  }
+}
+const pelages = new Pelages();
+const PLG_C = [
+  ['#ffffff', '#eaf4ff'],
+  ['#e0b87a', '#c99a5c'],
+  ['#6b4e36', '#8a6a4a']
+];
+/* ================= v308 : les petits gestes entre deux =================
+   Avant de partir on lève la tête, on regarde où l'on va, on passe son poids d'une patte à l'autre ; parfois on fait trois pas, on s'arrête, on se retourne, et on repart.
+   Avant de brouter on flaire. Avant de se coucher on fait le tour de sa place. Et un geste n'attend plus que l'autre soit fini : il en sort. */
+class EntreDeux extends Systeme {
+  on = 1;
+  L = [];
+  st = { departs: 0, avis: 0, flaire: 0, places: 0, tours: 0 };
+
+  constructor() {
+    super('EDX');
+  }
+
+  recommencer() {
+    for (const G of this.L) G.fini = 1;
+    this.L = [];
+  }
+
+  /* une articulation va vers sa pose sans à-coup : elle s'élance et se pose, au lieu de sauter puis de traîner */
+  static glisser(r, c, cible, w, dt) {
+    const v = r.edv || (r.edv = { h: 0, y: 0, f: 0, g: 0, tp: 0 }),
+      u = Math.exp(-w * dt),
+      d = r[c] - cible,
+      t = (v[c] + w * d) * dt;
+    r[c] = cible + (d + t) * u;
+    v[c] = (v[c] - w * t) * u;
+  }
+
+  tranquille(e, r) {
+    if (e.wings || e.kind === 'peng' || !e.head || r.rn || e.cra || e.cax || e.duel || e.z3 || e.rnj || e.held || e.adieu || e.tan)
+      return false;
+    if (e.al > 0 || e.run > 0 || e.cap > 0 || e.chase > 0 || e.ram > 0 || e.k >= 0 || e.et || e.ot || e.pj || e.agT > 0 || e.cd < 0)
+      return false;
+    if (ENTRE_DEUX_PRESSE.has(e.st)) return false;
+    return !(betes.pack && betes.pack.prey && betes.wolves.includes(e));
+  }
+
+  commencer(e, r, k, d) {
+    r.ed = { e, k, t: 0, d, s: Math.random() < 0.5 ? -1 : 1, p: null, h: null };
+    this.L.push(r.ed);
+    return r.ed;
+  }
+
+  /* la pose voulue, juste avant qu'on la suive */
+  nuancer(e, r, rdt, leg, q, sp) {
+    if (!this.on || !(rdt > 0) || rdt > 0.2 || positionDeVue.d > 19 || leg < 0.05) {
+      if (r.ed) this.finir(r);
+      return q;
+    }
+    const h0 = r.edh ?? q.h ?? 0,
+      f0 = r.edf ?? q.f ?? 0;
+    r.edh = q.h || 0;
+    r.edf = q.f || 0;
+    let G = r.ed;
+    if (G && !this.tranquille(e, r)) {
+      this.finir(r);
+      G = null;
+    }
+    if (sp < 0.006) r.edi = (r.edi || 0) + rdt;
+    else {
+      const long = r.edi > 1.6 && r.f < 0.4 && sp < 0.5;
+      if (r.edi > 0) r.edi = Math.max(0, r.edi - rdt * 4);
+      if (!G && long && !(r.edl > souffleVivant.value) && e.vp.dot(contemplation.vc) > 0.9 && this.tranquille(e, r)) {
+        G = this.commencer(e, r, 'depart', rnd(0.5, 1.15));
+        this.st.departs++;
+      }
+    }
+    if (!G && r.edr > 0 && (r.edr -= rdt) <= 0 && sp > 0.02 && this.tranquille(e, r)) {
+      G = this.commencer(e, r, 'avis', rnd(1.3, 2.4));
+      this.st.avis++;
+    }
+    if (!G && sp < 0.02 && this.tranquille(e, r)) {
+      if (r.edf > 0.7 && f0 < 0.3 && r.f < 0.3) {
+        const chat = e.st === 'sleep' && betes.foxes.includes(e);
+        G = this.commencer(e, r, chat ? 'tour' : 'place', chat ? 2.4 : rnd(0.9, 1.7));
+        this.st[chat ? 'tours' : 'places']++;
+      } else if (r.edh > 0.8 && h0 < 0.4 && r.h < 0.5) {
+        G = this.commencer(e, r, 'flaire', rnd(0.7, 1.5));
+        this.st.flaire++;
+      }
+    }
+    if (!G) return q;
+    G.t += rdt;
+    if (G.t >= G.d) {
+      this.finir(r);
+      if (G.k === 'depart') {
+        r.edl = souffleVivant.value + 6;
+        if (Math.random() < 0.14) r.edr = rnd(0.7, 1.3);
+      }
+      return q;
+    }
+    return this.pose(G, r, q);
+  }
+
+  pose(G, r, q) {
+    const u = G.t / G.d,
+      s = G.s,
+      o = Object.assign({}, q);
+    if (G.k === 'depart') {
+      /* un regard de côté, un regard devant, le poids qui bascule */
+      o.h = -0.1;
+      o.y = u < 0.45 ? 0.5 * s : 0.08 * s;
+      o.f = 0;
+    } else if (G.k === 'avis') {
+      o.h = u < 0.75 ? -0.12 : 0;
+      o.y = u < 0.75 ? 1.15 * s : 0;
+      o.g = 0;
+    } else if (G.k === 'flaire') {
+      o.h = q.h * (0.66 + 0.04 * Math.sin(G.t * 15));
+      o.y = 0.22 * s * Math.sin(G.t * 2.6);
+    } else {
+      /* on tasse l'herbe du museau avant de plier les pattes */
+      o.f = G.k === 'tour' ? 0.22 : 0;
+      o.h = 0.55 + 0.05 * Math.sin(G.t * 13);
+      o.y = G.k === 'tour' ? 0.9 * s : 0.5 * s * Math.sin(G.t * 2.4);
+      if (G.k === 'tour') r.a = Math.max(r.a, 0.26 * Math.sin(Math.PI * u));
+      if (G.k === 'tour' && !enPause) r.ph += 0.09;
+    }
+    return o;
+  }
+
+  /* le poids recule, puis passe d'une patte à l'autre */
+  balancer(G) {
+    if (G.k !== 'depart') return;
+    const u = Math.sin((Math.PI * G.t) / G.d);
+    _roul += 0.035 * G.s * u;
+    _tilt += 0.05 * u * (G.t < 0.6 * G.d ? -1 : 0.6);
+  }
+
+  finir(r) {
+    if (r.ed) r.ed.fini = 1;
+    r.ed = null;
+  }
+
+  /* qui hésite reste où il est ; qui fait sa place tourne sur lui-même */
+  vivre(dt) {
+    if (relief.play || !this.L.length) return;
+    this.L = this.L.filter(G => !G.fini && G.e.rg && G.e.rg.ed === G);
+    for (const G of this.L) {
+      const e = G.e;
+      if (G.k === 'flaire' || G.k === 'place') continue;
+      if (!G.p || Sphere.distance(G.p, e.p) > 0.03) {
+        G.p = e.p.clone();
+        G.h = e.head.clone();
+      }
+      e.p.copy(G.p);
+      if (G.k === 'tour') {
+        _edA.crossVectors(e.p, G.h);
+        G.h
+          .multiplyScalar(Math.cos((G.s * dt * TAU) / 2.4))
+          .addScaledVector(_edA, Math.sin((G.s * dt * TAU) / 2.4))
+          .normalize();
+      }
+      e.head.copy(G.h);
+      if (e.t > 0) e.t += dt;
+      e.moving = 0;
+    }
+  }
+}
+const entreDeux = new EntreDeux();
+const _edA = new V3(),
+  ENTRE_DEUX_PRESSE = new Set([
+    'flee',
+    'fuite',
+    'charge',
+    'saut',
+    'duel',
+    'bond',
+    'stalk',
+    'pounce',
+    'chase',
+    'hunt',
+    'eat',
+    'swim',
+    'nage',
+    'fish',
+    'stand'
+  ]);
+entreDeux.brancher();
+/* ================= v309 : les bancs et les nuées =================
+   Dans une nuée, chacun ne suit que ses sept plus proches voisins, si loin soient-ils (Ballerini, 2008). Personne ne décide pour tous : un oiseau du bord change d'avis,
+   ses voisins tournent, puis les leurs, et l'on voit passer la vague. Chez les poissons, la même vague est un frisson d'argent.
+   Avant de se poser, un seul descend, regarde autour de lui ; les autres attendent en rond, puis le rejoignent un à un. */
+class Nuees extends Systeme {
+  st = { virages: 0, vagues: 0, eclaireurs: 0, envols: 0, frissons: 0, curieux: 0 };
+
+  constructor() {
+    super('NUE');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* --- la murmuration --- */
+  voisins(f, dt) {
+    if ((f.vt7 = (f.vt7 || 0) - dt) > 0 && f.v7n === f.birds.length) return;
+    f.vt7 = 0.25;
+    f.v7n = f.birds.length;
+    for (const b of f.birds) {
+      const L = b.v7 || (b.v7 = []),
+        D = b.d7 || (b.d7 = new Float32Array(7));
+      L.length = 0;
+      for (const o of f.birds) {
+        if (o === b) continue;
+        const d = (o.x - b.x) ** 2 + (o.y - b.y) ** 2 + (o.z - b.z) ** 2;
+        if (L.length === 7 && d >= D[6]) continue;
+        let i = Math.min(L.length, 6);
+        for (; i > 0 && D[i - 1] > d; i--) {
+          D[i] = D[i - 1];
+          L[i] = L[i - 1];
+        }
+        D[i] = d;
+        L[i] = o;
+      }
+    }
+  }
+
+  /* E : la menace, à plat, ou rien */
+  murmurer(f, dt, E) {
+    this.voisins(f, dt);
+    const B = f.birds;
+    if (!f.cap) {
+      f.cap = { n: 1, x: 0, y: 0, z: 0 };
+      f.capT = 1;
+    }
+    f.capT -= dt * (E ? 2.5 : 1);
+    if (f.capT <= 0) {
+      f.capT = rnd(2.4, 5);
+      const a = E ? Math.atan2(f.cap.y - E[1], f.cap.x - E[0]) + rnd(-0.7, 0.7) : Math.atan2(-f.cap.y, -f.cap.x) + rnd(-1.3, 1.3),
+        l = rnd(0.7, 1.35);
+      f.cap = { n: f.cap.n + 1, x: Math.cos(a) * l, y: Math.sin(a) * l, z: rnd(-0.4, 0.4) };
+      /* le premier à tourner est au bord : du côté du danger, ou du côté où l'on ira */
+      let b = B[0],
+        s = -1e9;
+      for (const o of B) {
+        const v = E ? -((o.x - E[0]) ** 2 + (o.y - E[1]) ** 2) : o.x * Math.cos(a) + o.y * Math.sin(a);
+        if (v > s) {
+          s = v;
+          b = o;
+        }
+      }
+      b.cap = f.cap;
+      b.ct = 0;
+      b.onde = 1;
+      this.st.virages++;
+    }
+    for (const b of B) {
+      if (!b.cap) b.cap = f.cap;
+      b.ct = (b.ct || 0) + dt;
+      if (b.onde > 0) b.onde = Math.max(0, b.onde - dt * 1.7);
+      for (const o of b.v7)
+        if (o.cap && o.cap.n > b.cap.n && o.ct > 0.1) {
+          b.cap = o.cap;
+          b.ct = 0;
+          b.onde = 1;
+          this.st.vagues++;
+          break;
+        }
+    }
+  }
+
+  /* --- se poser, s'envoler : chacun son moment --- */
+  vivre(dt) {
+    for (const f of contemplation.flocks) {
+      f.nts = (f.nts || 0) + dt;
+      if (f.nst === f.st) continue;
+      const av = f.nst;
+      f.nst = f.st;
+      f.nts = 0;
+      if (f.murm || (av !== undefined && av !== 'ground' && f.st !== 'ground')) continue;
+      const B = f.birds;
+      if (f.st === 'ground') {
+        const e = Math.floor(Math.random() * B.length);
+        B.forEach((b, i) => (b.nd = i === e ? 0 : 3 + 0.45 * ((i - e + B.length) % B.length) + rnd(0, 0.3)));
+        f.gt += 4;
+        f.ngu = B[e];
+        this.st.eclaireurs++;
+      } else if (av === 'ground') {
+        const p = B[Math.floor(Math.random() * B.length)];
+        for (const b of B) b.nd = 0.55 * Math.hypot((b.x || 0) - (p.x || 0), (b.y || 0) - (p.y || 0)) + rnd(0, 0.12);
+        this.st.envols++;
+      }
+    }
+  }
+
+  auSol(f, b) {
+    return f.st === 'ground' && !f.murm && f.nst === 'ground' && f.nts >= (b.nd || 0);
+  }
+
+  /* la hauteur de chacun, plutôt que celle du vol */
+  hauteur(f, b, rdt) {
+    if (f.murm || (f.st !== 'ground' && f.st !== 'fly')) return (b.na = f.a);
+    if (b.na === undefined) return (b.na = f.a);
+    const sol = f.st === 'ground',
+      parti = f.nts >= (b.nd || 0),
+      vise = sol ? (parti ? 0 : f.alt * 0.5) : parti ? f.alt : b.na;
+    return (b.na += (vise - b.na) * Math.min(1, rdt * (sol ? 0.95 : 0.7)));
+  }
+
+  /* --- les poissons --- */
+  eclairer(S, dt, calme) {
+    if ((S.ecT = (S.ecT ?? rnd(3, 9)) - dt) <= 0) {
+      S.ecT = rnd(9, 20);
+      if (calme) {
+        /* les deux de devant partent voir, puis reviennent */
+        let x = 0,
+          y = 0;
+        for (const f of S.F) {
+          x += f.ca;
+          y += f.sa;
+        }
+        for (const f of [...S.F].sort((a, b) => b.x * x + b.y * y - a.x * x - a.y * y).slice(0, 2)) f.ecl = rnd(2.4, 3.2);
+        this.st.curieux++;
+      }
+    }
+    if ((S.frT = (S.frT ?? rnd(2, 6)) - dt) <= 0) {
+      S.frT = rnd(5, 13);
+      const f = pick(S.F);
+      f.fr = 0.4;
+      f.frc = 2.6;
+      this.st.frissons++;
+    }
+  }
+
+  static frissonner(f, vu, dt) {
+    f.fr = Math.max(0, (f.fr || 0) - dt);
+    f.frc = Math.max(0, (f.frc || 0) - dt);
+    if (vu && !(f.frc > 0)) {
+      f.fr = 0.4;
+      f.frc = 2.6;
+    }
+  }
+}
+const nuees = new Nuees();
+nuees.brancher();
 /* ================= v165 : les démarches =================
    On reconnaît une bête de loin à sa façon de marcher : l'ours roule des épaules, le cerf rebondit, le renard glisse, la laie trottine, le loup avance la tête basse.
    a : longueur du pas ; n : la tête qui salue ; s : le roulis ; t : le tangage ; b : le rebond ; bas : tête portée basse ; gt, gb : tangage et envol au galop ; ar : comment on s'arrête */
@@ -112415,7 +113354,7 @@ function jrFait(e) {
   if (e.z3 && e.z3.on)
     return e.z3.k === 'shelter' ? ['pluie', '🌧️', 'à l’abri de la pluie, sous un arbre'] : ['ombre', '🌳', 'une halte à l’ombre'];
   if (c && c.o && c.o.me && c.ph !== 0) return ['o' + c.o.me.id, '🤝', `avec ${c.o.me.n}${c.o.me.k === i.k ? '' : ', ' + meMot(c.o.me)}`];
-  if (c && CADIT[c.k]) return ['c' + c.k, '·', il + CADIT[c.k]];
+  if (c && (c.mot || CADIT[c.k])) return ['c' + (c.quoi || c.k), '·', il + (c.mot || CADIT[c.k])];
   if (Horloge.faitNuit(e.p) && (s === 'sleep' || s === 'rest' || (e.rg && e.rg.f > 0.7)))
     return ['dort', '🌙', il + `s’est couché${meE(i)}, et n’a plus bougé`];
   if (s === 'eat' || s === 'graze')
@@ -112742,7 +113681,8 @@ class Territoires extends Systeme {
   tourDeau(e, J, dt) {
     if (J.st !== 'va' || J.at > 15 || !this.on) return false;
     const d = Sphere.distance(e.p, grandEte.c);
-    if (!trFaim(J) || d > grandEte.reveiller() + 0.115 || d < grandEte.reveiller() + 0.05) return false;
+    if (!trFaim(J) || partageDeLEau.passeOutre(J) || d > grandEte.reveiller() + 0.115 || d < grandEte.reveiller() + 0.05) return false;
+    if (!J.at) partageDeLEau.st.attentes++;
     J.at = (J.at || 0) + dt;
     e.moving = 0;
     if (J.kd === 'rabbit') e.job = 0;
@@ -114552,6 +115492,125 @@ function trFaim(J) {
   const g = L.filter(j => TRR[j.kd] > TRR[J.kd]).length;
   return (g >= 1 && L.length >= 2) || g >= 2 || L.length >= 3 || (g === 1 && L[0].t > 5 && (J.e.me ? J.e.me.id % 3 > 0 : true));
 }
+/* ================= v311 : le partage d'un point d'eau =================
+   La soif grandit avec la chaleur : c'est elle, et non plus l'été seul, qui mène à la mare. Pendant que les uns boivent, un des leurs garde la tête haute ;
+   au bout d'un moment quelqu'un le relaie, et il boit à son tour. Seul, on relève la tête bien plus souvent. Et quand la soif est trop forte, l'ordre des tailles ne compte plus. */
+class PartageDeLEau extends Systeme {
+  st = { gardes: 0, relais: 0, visites: 0, passe: 0, attentes: 0 };
+  t = 0;
+  G = new Map();
+
+  constructor() {
+    super('PEA');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+    this.G.clear();
+  }
+
+  vivre(dt) {
+    this.t += dt;
+    if ((this.mt = (this.mt || 0) - dt) > 0) return;
+    this.mt = 8;
+    for (const [c, g] of this.G) if (this.t > g.t + 20) this.G.delete(c);
+  }
+
+  /* une grosse bête tient plus longtemps ; en été il fait soif deux fois plus vite, et la neige désaltère */
+  static vitesse(p) {
+    return ecosysteme.si === 1 ? 1.9 + ecosysteme.dry : ecosysteme.si === 3 ? 0.45 : Planete.pleut(p) ? 0.2 : 1;
+  }
+
+  soif(e) {
+    const s = e.soif || (e.soif = { v: Math.random() * 0.7, t: this.t });
+    if (this.t > s.t) {
+      s.v = Math.min(1, s.v + ((this.t - s.t) * PartageDeLEau.vitesse(e.p)) / 260);
+      s.t = this.t;
+    }
+    return s.v;
+  }
+
+  boire(e, dt) {
+    this.soif(e);
+    e.soif.v = Math.max(0, e.soif.v - dt / 11);
+  }
+
+  /* peut-on venir : l'été, à toute heure du jour ; le reste de l'année, quand on a soif et que l'eau n'est pas prise */
+  saison() {
+    if (ecosysteme.si === 1) return ecosysteme.f > 0.03 && ecosysteme.f < 0.86 ? 1 : 0.5;
+    return ecosysteme.si === 3 && ecosysteme.snow > 0.2 ? 0 : 0.5;
+  }
+
+  veut(e) {
+    return this.soif(e) > (ecosysteme.si === 1 ? 0.12 : 0.6);
+  }
+
+  /* la soif passe devant l'usage */
+  passeOutre(J) {
+    if (this.soif(J.e) < 0.93) return false;
+    if (!J.pas) {
+      J.pas = 1;
+      this.st.passe++;
+    }
+    return true;
+  }
+
+  /* un groupe, une sentinelle : elle change toutes les cinq secondes, et ce n'est jamais celle qui vient d'arriver */
+  garde(cle, e, L) {
+    if (L.length < 2) return Math.sin(this.t * 1.15 + ((e.me && e.me.id) || 0) * 1.7) > 0.25;
+    let g = this.G.get(cle);
+    if (!g) this.G.set(cle, (g = { e: null, t: 0 }));
+    if (!g.e || !L.includes(g.e) || this.t > g.t) {
+      const av = g.e,
+        reste = L.filter(x => x !== av);
+      /* celle qui a le moins soif se dévoue */
+      let b = reste[0];
+      for (const x of reste) if (this.soif(x) < this.soif(b)) b = x;
+      g.e = b;
+      g.t = this.t + rnd(4.5, 7);
+      this.st[av ? 'relais' : 'gardes']++;
+    }
+    return g.e === e;
+  }
+
+  /* la tête haute, d'un horizon à l'autre */
+  regarder(e, q) {
+    const g = e.guet;
+    if (!g || this.t - g > 0.4) return q;
+    const u = this.t * 0.55 + ((e.me && e.me.id) || 0);
+    return Object.assign({}, q, { h: -0.42, y: 1.05 * Math.sin(u + 0.6 * Math.sin(u * 1.7)), f: 0 });
+  }
+
+  /* au bord de la mare : vrai si l'on garde la tête haute */
+  aLaMare(J, dt) {
+    const L = [];
+    for (const j of grandEte.J) if (j.st === 'boit' && j.kd === J.kd) L.push(j.e);
+    const v = this.garde(J.kd, J.e, L);
+    if (v) {
+      J.e.guet = this.t;
+      /* le temps de garde n'est pas pris sur le temps de boire */
+      if (L.length > 1 && (J.gt = (J.gt || 0) + dt) < 14) J.t += dt;
+    } else this.boire(J.e, dt);
+    return v;
+  }
+
+  /* à la rivière, toute la harde */
+  aLaRive(e, j, dt) {
+    const L = [];
+    for (const m of j.gr || []) if (m.z3 && m.z3.gr === j.gr && m.z3.on) L.push(m);
+    const v = this.garde(j.gr, e, L);
+    if (v) {
+      e.guet = this.t;
+      e.st = e.kind ? 'stand' : 'idle';
+      if (L.length < 2) return false;
+      return (j.gt = (j.gt || 0) + dt) < 16;
+    }
+    this.boire(e, dt);
+    return false;
+  }
+}
+const partageDeLEau = new PartageDeLEau();
+partageDeLEau.brancher();
 /* ================= v243 : les pattes dans la pente =================
    Quand le sol penche en travers, le corps penche aussi, un peu : les pattes d'amont ne s'enfoncent plus, celles d'aval ne flottent plus. Couché, on épouse la pente. */
 class PattesDansLaPente {

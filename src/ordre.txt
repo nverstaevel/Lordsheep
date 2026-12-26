@@ -209,6 +209,7 @@ rendu/finesse-de-loin.js
 rendu/nuages-d-un-trait.js
 liens/caracteres.js
 liens/caracteres-gestes.js
+liens/rythmes.js
 mer/littoral-marees.js
 flore/foret-souvient.js
 son/concert-monde.js
@@ -239,6 +240,10 @@ souvenirs/longues-contemplations.js
 interface/confort-pouce.js
 monde/meteo.js
 faune/corps-expressifs.js
+faune/yeux-vivants.js
+faune/pelage.js
+faune/entre-deux.js
+faune/nuees.js
 faune/demarches.js
 faune/gestes-quotidien.js
 faune/grandir.js
@@ -315,6 +320,7 @@ faune/nuit-vivante.js
 son/musique-regarde.js
 rendu/vue-degagee-2.js
 liens/chacun-tour-pour-vrai.js
+liens/partage-eau.js
 faune/pattes-dans-pente.js
 faune/chacun-corps.js
 rendu/ouvrir-plus-vite.js

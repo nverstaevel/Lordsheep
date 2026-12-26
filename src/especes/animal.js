@@ -73,6 +73,8 @@ class Animal {
     if (j.k === 'drink') {
       this.st = 'graze';
       Animal.orienter(this, j.w, 1);
+      if (partageDeLEau.aLaRive(this, j, dt)) return true;
+      if (this.st !== 'graze') return true;
       if (Math.random() < dt * 0.6)
         lancerParticule(2, j.w.clone().multiplyScalar(ruisseauxVivants.rayon(j.w)), j.w, 0, 0, 1.2, 0.1, '#fff');
       if ((j.t -= dt) <= 0) {

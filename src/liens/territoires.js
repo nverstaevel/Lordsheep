@@ -155,7 +155,8 @@ class Territoires extends Systeme {
   tourDeau(e, J, dt) {
     if (J.st !== 'va' || J.at > 15 || !this.on) return false;
     const d = Sphere.distance(e.p, grandEte.c);
-    if (!trFaim(J) || d > grandEte.reveiller() + 0.115 || d < grandEte.reveiller() + 0.05) return false;
+    if (!trFaim(J) || partageDeLEau.passeOutre(J) || d > grandEte.reveiller() + 0.115 || d < grandEte.reveiller() + 0.05) return false;
+    if (!J.at) partageDeLEau.st.attentes++;
     J.at = (J.at || 0) + dt;
     e.moving = 0;
     if (J.kd === 'rabbit') e.job = 0;

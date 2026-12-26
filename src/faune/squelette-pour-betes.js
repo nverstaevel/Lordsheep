@@ -3,9 +3,16 @@
    Le nuanceur plie les articulations ; la foulée avance avec la distance vraiment parcourue, donc les pattes ne glissent plus. */
 const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute vec4 aE; uniform vec4 uJn; uniform vec4 uJb; uniform float uLv;
   vec2 rgR(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+  varying vec4 vPel; varying vec3 vPeP;
+  float peH(vec3 p) { p = fract(p * vec3(13.1, 17.7, 11.3)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+  float rigSou() { return iC.z < .5 ? iC.z : (fract(iC.z) - .5) * .2; }
+  /* le pelage : mouillé il colle au corps, rebroussé il fait des épis (pelage.js) */
+  void rigPel(inout vec3 p, vec3 n, vec3 o, float t) { vPel = vec4(0.); vPeP = p; if (iC.z < .5) return; float w = floor(iC.z) - 1., m = mod(w, 16.), r = floor((w + .5) / 16.), d = mod(r, 16.), q = floor((r + .5) / 16.), k = mod(q, 3.), h = floor((q + .5) / 3.) / 7.; m /= 15.; d /= 15.;
+    if (abs(o.y) > .5) return; if (k < 1.5 && aRig.x > .5 && aRig.x < 1.5) d *= .3; vPel = vec4(m, d, k + 1., p.y / uJb.x); if (o.z > 0.) { float e = peH(floor(p * 90. + .5) / 90.); p += n * o.z * (h * (1. - .6 * m) * (4.2 * e * e + .6 * sin(t * 9. + e * 40.)) - 1.1 * m * (.5 + .5 * e)); } }
+  float rigOeil(inout vec3 p, vec3 o, float w, float vb, float dort) { if (w < .5) return min(1., vb + dort); w -= 1.; float r = floor((w + .5) / 31.), l = (w - 31. * r) / 24. - .25, x = floor((r + .5) / 15.), y = (r - 15. * x) / 7. - 1.; x = x / 31. - 1.; l = min(1., max(l, dort)); float k = o.z * .42 * (1. - max(0., l)), s = p.x < 0. ? -1. : 1.; if (o.y > 1.5) p.x -= s * o.z * 1.1 * smoothstep(.55, 1., l); if (o.y > 1.5 && o.y < 2.5) k = 0.; vec2 n = vec2(s * .78, .63), d = vec2(sin(x * 1.2), cos(x * 1.2)); d -= n * dot(n, d); p.x += d.x * k; p.z += d.y * k; p.y += k * .8 * y - o.z * .3 * max(0., l); return l; }
   void rigP(inout vec3 p, inout vec3 n) { float k = aRig.x;
     if (abs(aE.w) > .5) { float og = aE.w > 0. ? iC.x : iC.y, sd = sign(aE.w); vec3 o = p - aE.xyz; if (abs(aE.w) < 1.5) { o.yz = rgR(o.yz, -og); n.yz = rgR(n.yz, -og); o.xy = rgR(o.xy, -sd * max(0., og) * .45); } else { o.xy = rgR(o.xy, -sd * og); n.xy = rgR(n.xy, -sd * og); o.xz = rgR(o.xz, sd * max(0., og) * .5); } p = aE.xyz + o; }
-    else if (k < .5) { p.x *= 1. + iC.z; p.y += iC.w * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
+    else if (k < .5) { float so = rigSou(); p.x *= 1. + so; p.y += max(0., so - .012) * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
     if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, iB.z), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * iA.y * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
       a += .6 * max(0., -iB.y); vec2 q = rgR(vec2(l, p.z - aRig.w), a); p.y = uJb.x + q.x; p.z = aRig.w + q.y; n.yz = rgR(n.yz, a); }
     else if (k > 1.5 && k < 3.5) { float w = aRig.y;
@@ -15,8 +22,16 @@ const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attrib
     else if (k > 3.5 && k < 4.5) { float w = aRig.y; vec2 q = rgR(p.yz - uJb.yz, iB.w * w); p.yz = uJb.yz + q; n.yz = rgR(n.yz, iB.w * w); q = rgR(vec2(p.x, p.z - uJb.z), iA.w * w); p.x = q.x; p.z = uJb.z + q.y; n.xz = rgR(n.xz, iA.w * w); }
     else if (k > 4.5 && k < 5.5) { float a = iA.w * aRig.z; vec2 v0 = vec2(aRig.y, aRig.w), q = rgR(p.xy - v0, a); p.xy = v0 + q; n.xy = rgR(n.xy, a); }
     else if (k > 5.5) { float w = clamp(.35 - p.z / uJb.x, 0., 1.5), o = iA.y * w * w * sin(iA.x + p.z / uJb.x * 1.6); if (k < 6.5) p.y += o; else p.x += o; } }`;
-/* couché, la nuit : les yeux se ferment */
-const RIGDO = 'step(.8, iB.y) * smoothstep(-.02, -.12, dot(normalize(instanceMatrix[3].xyz), uSun))';
+/* mouillé : plus sombre, par mèches ; la neige et le sable se posent sur ce qui regarde le ciel, la boue remonte des pattes */
+const PELGL = `
+  if (vPel.z > .5) { vec3 pq = vPeP * 46.; float pb = sin(pq.x * 1.3 + 1.7 * sin(pq.y * .9)) * sin(pq.y * 1.1 + pq.z * .8 + 1.3 * sin(pq.z * 1.2)), pm = sin(vPeP.z * 150. + vPeP.y * 45. + 2.2 * sin(vPeP.y * 38. + vPeP.x * 60.)), pk = vPel.z - 1.;
+    float mm = clamp(vPel.x * 1.25 + .1 * pb - .08, 0., 1.) * step(.02, vPel.x); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(.63, .61, .63), vec3(.72, .70, .73), smoothstep(.35, .6, pm * (.4 + pb))), mm);
+    float dd = pk > 1.5 ? smoothstep(.0, .18, vPel.y * 1.25 + .1 * pb - vPel.w) : smoothstep(-.02, .05, vPel.w - .98 + vPel.y * .74 + .13 * pb) * step(.02, vPel.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, pk < .5 ? vec3(.93, .96, 1.) : pk < 1.5 ? vec3(.86, .69, .45) : vec3(.34, .24, .16), dd * (pk < .5 ? .97 : .85)); }`;
+/* aO.y : 1 la pupille, 2 le blanc, qui ne suit pas le regard, 3 l'éclat ; paupière close, le blanc et l'éclat rentrent */
+/* couché, la nuit : les yeux se ferment. Le jour, ils regardent (yeux-vivants.js) */
+const RIGDO = 'rigOeil(transformed, aO, iC.w, vb, step(.8, iB.y) * smoothstep(-.02, -.12, dot(normalize(instanceMatrix[3].xyz), uSun)))';
+const VIE_ARTICULEE = VIEGL.replace('VDORT', RIGDO).replace('VEPIS', '0.');
 const RIGK = { B: 0, L: 1, N: 2, H: 3, T: 4, W: 5, S: 6, Q: 7, O: 3, P: 3 };
 /* J : cou [y, z], tête [y, z], hanche y, queue [y, z], pli de la nuque (0..1), allonge du cou */
 function rigGeo(g0, tags, J, iA, iB, iC) {
@@ -174,14 +189,20 @@ function rigUp(mesh, tags, J) {
     sh.vieFait = 1;
     nightPatch(sh);
     Object.assign(sh.uniforms, U);
-    souffleVivant.nuancer(sh, RIGDO);
+    souffleVivant.nuancer(sh, VIE_ARTICULEE);
     sh.vertexShader = sh.vertexShader
-      .replace(VIEGL.replace('VDORT', RIGDO), '\n@VIE@')
+      .replace(VIE_ARTICULEE, '\n@VIE@')
       .replace('#include <common>', '#include <common>\nuniform vec3 uSun;\n' + RIGGL)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 p0 = position; rigP(p0, objectNormal); }')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 n0 = normal; rigP(transformed, n0); }')
-      .replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIEGL.replace('VDORT', RIGDO) + '{ vec3 n0')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n{ vec3 n0 = normal; rigPel(transformed, n0, aO, uVie); rigP(transformed, n0); if (vPel.z < 2.5) vPel.w = dot(normalize(mat3(instanceMatrix) * n0), normalize(instanceMatrix[3].xyz)); }'
+      )
+      .replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIE_ARTICULEE + '{ vec3 n0')
       .replace('@VIE@', '');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec4 vPel; varying vec3 vPeP;')
+      .replace('#include <color_fragment>', '#include <color_fragment>' + PELGL);
   };
   mat.customProgramCacheKey = () => 'nightrig';
   mesh.geometry = g;
@@ -201,8 +222,8 @@ function rigUp(mesh, tags, J) {
           .replace(
             HULLK,
             HULLK +
-              VIEGL.replace('VDORT', RIGDO) +
-              '\n{ vec3 n0 = normal; rigP(transformed, n0); transformed += normalize(n0) * hk * ' +
+              VIE_ARTICULEE +
+              '\n{ vec3 n0 = normal; rigPel(transformed, n0, aO, uVie); rigP(transformed, n0); transformed += normalize(n0) * hk * ' +
               th.toFixed(4) +
               '; }'
           );
@@ -245,7 +266,11 @@ class Gestes {
     if (e.nvE) q = nuitVivante.poser(e, q);
     const vg = e.vag || 0;
     if (vg > 0.1 && !((q.f || 0) > 0.5) && !e.cax && !e.cra && (q.h || 0) < 0.8) q = Object.assign({}, q, { h: (q.h || 0) + 0.22 * vg });
-    if (!enPause) gestesFins.avancer(e, r, rdt, leg, q, sp);
+    if (!enPause) {
+      gestesFins.avancer(e, r, rdt, leg, q, sp);
+      q = partageDeLEau.regarder(e, q);
+      q = entreDeux.nuancer(e, r, rdt, leg, q, sp);
+    }
     const want = sp < 0.006 ? (r.sus > 0 ? 0.3 : 0) : clamp(0.2 + (sp / leg) * 0.16, 0.22, 0.8) * (1 - 0.3 * vg) * (r.dm_P ? r.dm_P.a : 1);
     r.a += (want - r.a) * Math.min(1, rdt * 7);
     r.ph = (r.ph + (d * TAU) / (4 * leg * Math.sin(Math.max(0.2, r.a)))) % (TAU * 8);
@@ -263,16 +288,17 @@ class Gestes {
         if (qy === null && Math.abs(tv) > 0.03) qy = (q.y || 0) + tv;
       } else if (r.hh) r.hh.copy(e.head);
     }
-    const k = Math.min(1, rdt * tau);
-    r.h += (qh - r.h) * k;
-    r.y += ((qy ?? grandSoin.regarder(e, r, q)) - r.y) * (qy === null ? k : Math.min(1, rdt * 4.5));
-    r.f += ((q.f || 0) - r.f) * Math.min(1, rdt * 2.2 * (1 - 0.55 * vg));
+    const w = tau * 1.6;
+    EntreDeux.glisser(r, 'h', qh, w, rdt);
+    EntreDeux.glisser(r, 'y', qy ?? grandSoin.regarder(e, r, q), qy === null ? w : 7.5, rdt);
+    EntreDeux.glisser(r, 'f', q.f || 0, 3.6 * (1 - 0.55 * vg), rdt);
+    r.f = clamp(r.f, 0, 1);
     if (q.as || r.as) {
       r.as = (r.as || 0) + ((q.as || 0) - (r.as || 0)) * Math.min(1, rdt * (q.g || (!q.as && q.h > 1) ? 16 : 3.2));
       if (r.as < 0.004) r.as = 0;
     }
-    r.g += ((q.g || 0) - r.g) * k;
-    r.tp += ((q.tp || 0) - r.tp) * k;
+    EntreDeux.glisser(r, 'g', q.g || 0, w, rdt);
+    EntreDeux.glisser(r, 'tp', q.tp || 0, w, rdt);
     if (relief.on) {
       let g = 0;
       if (Planete.altitude(e.vp) > NIVEAU_DES_TERRES) {
@@ -321,6 +347,7 @@ class Gestes {
       }
     }
     if (e.cax && e.cax.q.pi) _tilt += e.cax.q.pi;
+    if (r.ed) entreDeux.balancer(r.ed);
     if (!enPause) {
       gestesDuQuotidien.corps(e, r, rdt, leg, q);
       demarches.avancer(e, r, rdt, leg);
@@ -330,7 +357,11 @@ class Gestes {
     if (r.rn) rnVif(r.rn, r, rdt);
     if (positionDeVue.d < 19 && e.head && !r.rn && regardsEchanges.B.length < 160 && e.vp.dot(contemplation.vc) > 0.92)
       regardsEchanges.B.push(e, r);
-    if (!enPause) humeurs.avancer(e, r, rdt, qy, q);
+    if (!enPause) {
+      humeurs.avancer(e, r, rdt, qy, q);
+      yeuxVivants.avancer(e, r, rdt, qy ?? q.y ?? 0);
+      pelages.avancer(e, r, rdt);
+    }
     return r;
   }
 }

@@ -269,6 +269,7 @@ function z9Sim(dt) {
       f.ca = Math.cos(f.a);
       f.sa = Math.sin(f.a);
     }
+    nuees.eclairer(S, dt, S.mode === 'banc' && !night && !(S.fear > 0));
     const rT2 = bancsDePoissons.rT * bancsDePoissons.rT;
     for (const f of F) {
       const ca = f.ca,
@@ -281,6 +282,7 @@ function z9Sim(dt) {
         cy = 0,
         na = 0,
         nc = 0,
+        fris = false,
         scare = null;
       for (const o of F) {
         if (o === f) continue;
@@ -289,6 +291,7 @@ function z9Sim(dt) {
           d2 = dx * dx + dy * dy;
         if (d2 > rT2) continue;
         const d = Math.sqrt(d2) + 1e-6;
+        if (o.fr > 0 && o.fr < 0.33 && d < 0.03) fris = true;
         if (o.al > 0 && o.at > 0.06 && o.gen < 4 && d < bancsDePoissons.alarme && (!scare || o.gen < scare.gen)) scare = o;
         if (d < bancsDePoissons.rR) {
           const k = (1 - d / bancsDePoissons.rR) / d;
@@ -307,7 +310,18 @@ function z9Sim(dt) {
       }
       let X = sx * bancsDePoissons.sep + ca * 0.3 + hx,
         Y = sy * bancsDePoissons.sep + sa * 0.3 + hy;
-      const kA = night ? 0.5 : 1;
+      Nuees.frissonner(f, fris, dt);
+      if (f.ecl > 0) {
+        /* en éclaireur : droit devant, puis retour vers les siens */
+        f.ecl -= dt;
+        const d = Math.hypot(f.x, f.y) + 1e-6;
+        cx = cy = nc = 0;
+        if (f.ecl < 1) {
+          X -= (f.x / d) * 3;
+          Y -= (f.y / d) * 3;
+        }
+      }
+      const kA = night ? 0.5 : f.ecl > 0 ? 0.2 : 1;
       if (na) {
         X += (ax / na) * bancsDePoissons.ali * kA;
         Y += (ay / na) * bancsDePoissons.ali * kA;
@@ -373,7 +387,7 @@ function z9Sim(dt) {
       let w = clamp(e * (fast ? 9 : 5), -lim, lim) + rnd(-0.5, 0.5) * bancsDePoissons.noise;
       if (f.wd) w = f.wd * 5;
       f.nw = w;
-      f.sp += ((fast ? bancsDePoissons.fuite / bancsDePoissons.v : 1) - f.sp) * Math.min(1, dt * (fast ? 14 : 2));
+      f.sp += ((fast ? bancsDePoissons.fuite / bancsDePoissons.v : f.ecl > 0 ? 2.1 : 1) - f.sp) * Math.min(1, dt * (fast ? 14 : 2));
     }
     let mx = 0,
       my = 0;
@@ -530,7 +544,7 @@ function z9Frame(rdt, now) {
         f.va += Math.atan2(Math.sin(f.a - f.va), Math.cos(f.a - f.va)) * k;
       }
       h.set(0, 0, 0).addScaledVector(S.u, Math.cos(f.va)).addScaledVector(S.v, Math.sin(f.va));
-      const roll = clamp(f.w * 0.16, -1, 1),
+      const roll = clamp(f.w * 0.16 + (f.fr > 0 ? 0.8 * Math.sin((Math.PI * f.fr) / 0.4) : 0), -1, 1),
         beat = Math.sin(now * (9 + f.sp * 5) + f.ph);
       const r9 = R - f.z * (S.fear > 0 ? 1.2 : 1) - 0.01;
       Dessin.repereEn(
@@ -544,7 +558,7 @@ function z9Frame(rdt, now) {
       );
       z9Fish.setMatrixAt(i, _zM);
       /* l'éclair d'argent quand une sardine vire ; la nuit, le plancton s'allume sur son passage */
-      const fl = clamp(Math.abs(f.w) * 0.22 - 0.12 + (f.al > 0 ? 0.35 : 0), 0, 1);
+      const fl = clamp(Math.abs(f.w) * 0.22 - 0.12 + (f.al > 0 ? 0.35 : 0) + (f.fr > 0 ? 0.75 : 0), 0, 1);
       f.fl += (fl - f.fl) * Math.min(1, rdt * 9);
       _zc
         .copy(z9C[0])

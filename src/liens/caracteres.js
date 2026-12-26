@@ -35,7 +35,7 @@ class Caracteres extends Systeme {
   relire(L) {
     /* le suivi dit ce que la bête a en tête */ for (const o of L) {
       const e = o.o && o.o.cra ? o.o : null;
-      if (e && e.cra.ph) o.t = cap(CADIT[e.cra.k]);
+      if (e && e.cra.ph) o.t = cap(e.cra.mot || CADIT[e.cra.k]);
     }
   }
 
@@ -66,6 +66,7 @@ class Caracteres extends Systeme {
       if (e.p.dot(contemplation.vc) < 0.8 || !caLibre(k, e)) return false;
       const n = caNom(e);
       if (!n) return false;
+      if (rythmes.lancer(k, e)) return true;
       const soir = e.p.dot(directionDuSoleil) < 0.3,
         L = CAE[n];
       const q = soir && Math.random() < 0.5 ? 'coin' : pick(L);
@@ -121,6 +122,11 @@ class Caracteres extends Systeme {
     };
     const t = c.t,
       tourne = p => Animal.orienter(e, p, Math.min(1, dt * 2.6));
+    if (c.k === 'halte') {
+      if (rythmes.tenir(k, e, c, dt, q, K, ok, tourne)) return true;
+      caFin(e);
+      return false;
+    }
     if (c.k === 'approche') {
       const p = c.o.p;
       if (!va(p, K.d + 0.008, K.v * (c.t < 1 ? 0.4 : 0.75))) {

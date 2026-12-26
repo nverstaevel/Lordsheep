@@ -387,7 +387,8 @@ class MenagerieDesPays {
         k,
         p,
         w: k === 'drink' ? (base.ru ? ruisseaux.fermer(p) || base.w : Sphere.decaler(base.w, 0.004 * (i % 3), i * 2, new V3())) : null,
-        lead: i === 0
+        lead: i === 0,
+        gr: members
       };
     });
   }

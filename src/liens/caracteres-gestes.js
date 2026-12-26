@@ -35,6 +35,7 @@ const CAE = {
   tendre: ['ami', 'ami', 'blotti']
 };
 const CAD_ = {
+  halte: 18,
   loup: 18,
   natal: 15,
   cede: 5,

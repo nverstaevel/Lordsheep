@@ -121,9 +121,9 @@ const hmH = (a, b) => {
 function hmPut(m, i, r) {
   const C = m.rigC;
   r.hm_hu = m.hum;
-  if (!C || (r.hm_og === undefined && r.hm_bp === undefined)) return;
-  const s = Math.sin(r.hm_bp);
-  C.setXYZW(i, r.hm_og || 0, r.hm_od || 0, (0.012 + 0.05 * r.hm_ef) * s, r.hm_ef * 0.05 * Math.max(0, s));
+  if (!C) return;
+  if (r.hm_bp === undefined) C.setXYZW(i, 0, 0, pelages.serrer(r, 0), yeuxVivants.serrer(r));
+  else C.setXYZW(i, r.hm_og || 0, r.hm_od || 0, pelages.serrer(r, (0.012 + 0.05 * r.hm_ef) * Math.sin(r.hm_bp)), yeuxVivants.serrer(r));
   C.needsUpdate = true;
 }
 /* le lapin n'a pas d'articulations : ses oreilles vivent à leur propre rythme */

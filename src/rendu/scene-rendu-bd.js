@@ -31,17 +31,17 @@ const NIGHT_U = { value: directionDuSoleil };
 class SouffleVivant {
   value = 0;
 
-  nuancer(sh, dort) {
+  nuancer(sh, vie) {
     sh.uniforms.uVie = this;
     sh.uniforms.uVent = VENT;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + VIEU)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>' + VIEGL.replace('VDORT', dort || '0.'));
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + (vie || VIE_SIMPLE));
   }
 }
 const souffleVivant = new SouffleVivant();
 const VENT = { value: 0 };
-/* aO : hauteur de l'œil, est-ce un œil, ampleur du souffle. Absent d'un modèle, il vaut zéro : rien ne bouge */
+/* aO : hauteur de l'œil, est-ce un œil, ampleur du souffle ; le vent y met les plumes en épis (VEPIS ; pour les bêtes articulées, c'est pelage.js). Absent d'un modèle, il vaut zéro : rien ne bouge */
 const VIEU = 'attribute vec3 aO; attribute float aId; uniform float uVie; uniform float uVent; varying float vOe;\n',
   VIEGL = `
 #if __VERSION__ >= 300
@@ -59,9 +59,10 @@ else if (aO.y < -1.5) {
   else { float vr = length(instanceMatrix[1].xyz) / max(1e-5, length(instanceMatrix[0].xyz)), vu = clamp((vr - 1.) / (1.6 + .65 * vr), 0., 1.), vl = length(transformed.xz), vt = vl - .005, va = vu * 1.42; vec2 vd = transformed.xz / max(1e-5, vl); transformed.xz = vd * (.005 - .002 * vu + vt * cos(va)) / (1. - .65 * vu); transformed.y = (transformed.y + vt * sin(va)) / (1. + 1.6 * vu); }
 #endif
 }
-else if (aO.y > .5) { float vt = uVie / 4.6 + vId * .371, vf = fract(vt), vb = step(vf, .032) + step(.06, vf) * step(vf, .085) * step(.6, fract(vt * .37)); float vd = min(1., vb + VDORT); transformed.y = aO.x + (transformed.y - aO.x) * mix(1., .1, vd); vOe = 1. - vd; }
-else if (aO.z > 0.) transformed += normal * aO.z * sin(uVie * 1.9 + vId * 1.7);
+else if (aO.y > .5) { float vt = uVie / 4.6 + vId * .371, vf = fract(vt), vb = step(vf, .032) + step(.06, vf) * step(vf, .085) * step(.6, fract(vt * .37)); float vd = VDORT; transformed.y = aO.x + (transformed.y - aO.x) * mix(1., .1, vd); vOe = 1. - vd; }
+else if (aO.z > 0.) { float pe = fract(sin(dot(floor(position * 90. + .5), vec3(12.9, 78.2, 37.7))) * 4375.5); transformed += normal * aO.z * (sin(uVie * 1.9 + vId * 1.7) + clamp(uVent - .65, 0., .9) * VEPIS * pe * pe * (1. + .4 * sin(uVie * 11. + pe * 30.))); }
 `;
+const VIE_SIMPLE = VIEGL.replace('VDORT', 'vb').replace('VEPIS', '3.2');
 /* v91, la lumière : uLu = force, éclat de la lune, éclair ; uNu ombres de nuages ; uPt/uPc lueurs ; uTs teinte de saison */
 const LUN = SUR_TELEPHONE ? 4 : 8,
   LUPN = SUR_TELEPHONE ? 2 : 5,

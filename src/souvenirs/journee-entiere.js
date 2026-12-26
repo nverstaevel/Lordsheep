@@ -202,7 +202,7 @@ function jrFait(e) {
   if (e.z3 && e.z3.on)
     return e.z3.k === 'shelter' ? ['pluie', '🌧️', 'à l’abri de la pluie, sous un arbre'] : ['ombre', '🌳', 'une halte à l’ombre'];
   if (c && c.o && c.o.me && c.ph !== 0) return ['o' + c.o.me.id, '🤝', `avec ${c.o.me.n}${c.o.me.k === i.k ? '' : ', ' + meMot(c.o.me)}`];
-  if (c && CADIT[c.k]) return ['c' + c.k, '·', il + CADIT[c.k]];
+  if (c && (c.mot || CADIT[c.k])) return ['c' + (c.quoi || c.k), '·', il + (c.mot || CADIT[c.k])];
   if (Horloge.faitNuit(e.p) && (s === 'sleep' || s === 'rest' || (e.rg && e.rg.f > 0.7)))
     return ['dort', '🌙', il + `s’est couché${meE(i)}, et n’a plus bougé`];
   if (s === 'eat' || s === 'graze')

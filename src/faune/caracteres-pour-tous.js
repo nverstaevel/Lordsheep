@@ -116,6 +116,7 @@ class CaracteresPourTous extends Systeme {
         e.cxr = rnd(5, 12);
         const n = caNom(e);
         if ((!n && !K.j) || !cxLib(k, e)) continue;
+        if (n && rythmes.lancerAutre(k, e)) continue;
         let x = n ? pick(e.vag > 0.4 ? ['repos', 'contemple', 'blotti', 'plante'] : CXE[n]) : '';
         if (K.j || e.petit) x = ptQuoi(k, e);
         cxLance(k, e, x);
@@ -126,7 +127,7 @@ class CaracteresPourTous extends Systeme {
   relire(L) {
     for (const o of L) {
       const e = o.o && o.o.cax ? o.o : null;
-      if (e && e.cax.ph) o.t = cap(CADIT[e.cax.k] || o.t);
+      if (e && e.cax.ph) o.t = cap(e.cax.mot || CADIT[e.cax.k] || o.t);
     }
   }
 
@@ -309,6 +310,10 @@ function cxTient(k, e, dt) {
     }
     return false;
   };
+  if (c.k === 'halte') {
+    if (!rythmes.tenirAutre(k, e, c, dt, q)) cxFin(e);
+    return;
+  }
   if (c.k === 'rencontre') {
     if (greTient(k, e, c, dt, q)) return cxFin(e);
   } else if (c.k === 'contemple') {

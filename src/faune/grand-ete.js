@@ -269,8 +269,9 @@ class GrandEte extends Chronique {
     if ((this.tp -= dt) > 0) return;
     this.tp = 1.6;
     const c = this.c,
-      jour = etEl(c) > -0.25 && !Planete.pleut(c) && etEte() && ecosysteme.f > 0.03 && ecosysteme.f < 0.86;
-    if (!jour || this.J.length >= ETC.max) return;
+      jour = etEl(c) > -0.25 && !Planete.pleut(c) && this.v > 0.1,
+      sai = partageDeLEau.saison();
+    if (!jour || this.J.length >= ETC.max * sai) return;
     const L = {
       deer: contemplation.walkers.filter(e => e.kind === 'deer'),
       sheep: betes.flock,
@@ -285,10 +286,10 @@ class GrandEte extends Chronique {
       const n = this.J.filter(j => j.kd === k).length;
       if (n >= { deer: 3, sheep: 3, rabbit: 2, boar: 1, fox: 1, camel: 2 }[k]) continue;
       for (const e of L[k]) {
-        if (e.etc > this.t || !etLibre(k, e)) continue;
+        if (e.etc > this.t || !etLibre(k, e) || !partageDeLEau.veut(e)) continue;
         const d = Sphere.distance(e.p, c);
         if (d > 0.8) continue;
-        const s = d + n * 0.16;
+        const s = d + n * 0.16 - 0.3 * partageDeLEau.soif(e);
         if (s < bs && etSecPied(e.p, c)) {
           bs = s;
           b = [k, e];
@@ -302,6 +303,7 @@ class GrandEte extends Chronique {
     if (b[0] === 'deer' || b[0] === 'sheep' || b[0] === 'camel') b[1].z3 = J;
     else b[1].et = J;
     this.J.push(J);
+    partageDeLEau.st.visites++;
   }
 
   finir(J) {
@@ -357,7 +359,7 @@ class GrandEte extends Chronique {
           return true;
         }
         J.st = 'boit';
-        J.t = rnd(13, 20);
+        J.t = rnd(9, 13) + 7 * partageDeLEau.soif(e);
         J.ph = rnd(0, 9);
       }
       return true;
@@ -370,7 +372,7 @@ class GrandEte extends Chronique {
       if (d > 0.009) e.moving = 1;
     }
     Animal.orienter(e, this.c, Math.min(1, dt * 4));
-    J.lv = Math.sin(this.t * 0.5 + J.ph) > 0.72;
+    J.lv = partageDeLEau.aLaMare(J, dt);
     e.st = J.lv ? (kd === 'fox' ? 'listen' : 'stand') : kd === 'fox' ? 'eat' : kd === 'boar' ? 'root' : 'graze';
     if (kd === 'rabbit') e.job = J.lv ? 0 : 1;
     if (kd === 'deer') {

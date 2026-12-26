@@ -512,7 +512,13 @@ function hdParts(g0) {
   L.forEach((p, i) => {
     const e = ye && ye.y.find(e => e.i === i),
       s = ye && ye.R0.find(r => r[0].i === i),
-      o = e ? [e.p.y, 1, 0] : s ? [s[1].p.y, 1, 0] : ye && gros >= 0 && vol(p) > gv * 0.3 ? [0, 0, Math.cbrt(vol(p)) * 0.022] : null;
+      o = e
+        ? [e.p.y, 1, e.r]
+        : s
+          ? [s[1].p.y, s[0].r > s[1].r ? 2 : 3, s[1].r]
+          : ye && gros >= 0 && vol(p) > gv * 0.3
+            ? [0, 0, Math.cbrt(vol(p)) * 0.022]
+            : null;
     add([hdForme(p[0], p[2], plaques, u, p[1], ye, gv > 0 ? Math.cbrt(vol(p) / gv) : 1), p[1], p[2]], i, o);
   });
   if (ye)
@@ -527,9 +533,21 @@ function hdParts(g0) {
             new THREE.Matrix4().makeTranslation(e.p.x + s * k * 0.42, e.p.y + k * 0.5, e.p.z + k * 0.62)
           ],
           e.i,
-          [e.p.y, 1, 0]
+          [e.p.y, 3, k]
         );
       }
+  /* le blanc de l'œil : caché dessous, il ne se voit que quand on regarde de côté */
+  if (ye)
+    for (const e of ye.y.filter(e => !ye.R0.some(r => r[1] === e && r[0].r > e.r)))
+      add(
+        [
+          new THREE.SphereGeometry(e.r * 0.99, 10, 7),
+          '#e9dcc8',
+          new THREE.Matrix4().makeTranslation(e.p.x - Math.sign(e.p.x) * e.r * 0.1, e.p.y, e.p.z - e.r * 0.08)
+        ],
+        e.i,
+        [e.p.y, 2, e.r]
+      );
   /* deux pattes en allumette : un oiseau, on lui rend ses doigts */
   if (ye) {
     const J = L.map(([g, c, m], i) => ({ g, c, m, i, p: g.parameters })).filter(

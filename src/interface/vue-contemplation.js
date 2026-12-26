@@ -550,18 +550,25 @@ class VueContemplation {
         vee = !gnd && (f.k.n === 'oies sauvages' || ecosysteme.si === 0 || ecosysteme.si === 2),
         roost = f.st === 'roost';
       f.a = f.a == null ? f.alt : f.a + ((gnd ? 0 : f.alt) - f.a) * Math.min(1, rdt * (gnd ? 0.9 : 0.6));
-      const sit = gnd && f.a < 0.06;
       f.vq = (f.vq || 0) + rdt * 6.4;
       _zt.crossVectors(f.p, f.h);
       for (const b of f.birds) {
         if (bi >= MAXBI) break;
+        const a0 = f.a;
+        f.a = nuees.hauteur(f, b, rdt);
+        const bas = gnd && (f.murm || nuees.auSol(f, b)),
+          sit = bas && f.a < 0.06,
+          onde = f.murm && b.onde > 0 ? Math.sin(Math.PI * b.onde) : 0;
         const X = (b.x || 0) / R,
           Y = (b.y || 0) / R,
           sB = f.murm ? 0.72 : f.k.n === 'oies sauvages' ? TAILLES.goose : TAILLES.bird;
         const pos = _zb.copy(f.p).addScaledVector(f.h, X).addScaledVector(_zt, Y).normalize(),
           dv = b.dk !== undefined && b.dp ? Math.sin(Math.PI * clamp(b.dk, 0, 1)) : 0;
         if (dv) pos.lerp(b.dp, Math.min(1, dv * 1.05)).normalize();
-        if (horizon.sortir(pos) && !(roost && f.tree)) continue;
+        if (horizon.sortir(pos) && !(roost && f.tree)) {
+          f.a = a0;
+          continue;
+        }
         const pch = roost && f.tree && !f.murm ? f.chercherOuSePercher(b, rdt, now) : 0;
         if (pch) pos.copy(_plB);
         const r = pch
@@ -572,9 +579,9 @@ class VueContemplation {
               (sit ? 0.04 : Math.max(0.12, f.a + ((b.z || 0) + (f.murm ? 0 : b.vu || 0)) * Math.min(1, f.a / 0.5))) * (1 - dv * dv) +
               (dv ? 0.02 : 0);
         const ferme = roost || sit || (dv > 0.3 && b.dk < 0.5),
-          flap = f.murm ? (ferme ? -0.2 : Math.sin(now * 13 + b.ph * 3) * 0.85) : f.battreDesAiles(b, rdt, ferme, gnd),
+          flap = f.murm ? (ferme ? -0.2 : Math.sin(now * 13 + b.ph * 3) * 0.85) : f.battreDesAiles(b, rdt, ferme, bas),
           fold = f.murm ? +ferme : b.vf,
-          peck = sit ? Math.pow(Math.max(0, Math.sin(now * 2.2 + b.ph * 3)), 3) * 0.7 : 0;
+          peck = sit && !(b === f.ngu && f.nts < 4.5) ? Math.pow(Math.max(0, Math.sin(now * 2.2 + b.ph * 3)), 3) * 0.7 : 0;
         Dessin.repereEn(
           pos,
           pch
@@ -589,14 +596,15 @@ class VueContemplation {
           r,
           sB,
           roost ? 0 : sit ? peck : dv ? (b.dk < 0.5 ? 1.1 * dv : -0.5 * dv) : -0.05 - (b.vz || 0) * 0.9 + (f.murm ? 0 : b.vt),
-          roost || sit ? 0 : b.roll || 0
+          roost || sit ? 0 : (b.roll || 0) + 1.05 * onde * (b.cap && b.cap.y > b.y ? -1 : 1)
         );
         czBird.setMatrixAt(bi, _zM);
-        czBird.setColorAt(bi, _zc.set(f.k.c));
+        czBird.setColorAt(bi, _zc.set(f.k.c).multiplyScalar(1 - 0.45 * onde));
         Dessin.aile(czBWL, bi, 1, flap, 0, fold);
         Dessin.aile(czBWR, bi, -1, flap, 0, fold);
         czBWL.setColorAt(bi, _zc.set(f.k.w));
         czBWR.setColorAt(bi, _zc);
+        f.a = a0;
         bi++;
       }
     }
