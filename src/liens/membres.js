@@ -6,7 +6,9 @@ class Membres {
     cherche: () => retrouvailles,
     averse: () => intemperies,
     bain: () => boireEtSeBaigner,
-    egare: () => petitPerdu
+    egare: () => petitPerdu,
+    doute: () => passerLaMain,
+    exil: () => exil
   };
 
   static duMarcheur(k, e, dt, q, K, ok, tourner) {

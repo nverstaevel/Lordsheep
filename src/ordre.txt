@@ -369,6 +369,8 @@ liens/retrouvailles.js
 faune/intemperies.js
 liens/blessures.js
 liens/petit-perdu.js
+liens/passer-la-main.js
+liens/exil.js
 faune/boire-et-se-baigner.js
 faune/batisseurs.js
 pays/autruche.js

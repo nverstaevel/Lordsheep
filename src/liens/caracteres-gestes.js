@@ -319,6 +319,7 @@ function caFiche(i) {
     lzFiche(i) +
     retrouvailles.fiche(i) +
     blessures.fiche(i) +
+    exil.fiche(i) +
     (a ? ` Inséparable ${/^[AEIOUYÉÈÊHaeiouyéè]/.test(a.n) ? 'd’' : 'de '}${a.n}.` : '')
   );
 }

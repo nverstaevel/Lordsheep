@@ -48,7 +48,8 @@ class ScenesQuiCommencent extends Systeme {
     'halte',
     'averse',
     'bain',
-    'egare'
+    'egare',
+    'exil'
   ]);
 
   relever() {
