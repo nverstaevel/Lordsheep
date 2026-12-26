@@ -332,6 +332,7 @@ faune/le-poids.js
 faune/se-poser.js
 faune/avant-de-se-coucher.js
 faune/manger-pour-de-vrai.js
+faune/visages.js
 faune/chacun-corps.js
 rendu/ouvrir-plus-vite.js
 son/musique-prepare-cote.js

@@ -109,6 +109,8 @@ class YeuxVivants {
         v = 14;
       }
     }
+    /* le visage de l'instant : grand ouvert, ou lourd de sommeil */
+    if (r.vs && r.vs.p) p = r.vs.p < 0 ? r.vs.p : Math.max(p, r.vs.p);
     if (r.eb > 0) p = 0.95;
     o.p += (p - o.p) * Math.min(1, rdt * (p < o.p ? 9 : v));
     if (o.c > 0) o.c -= rdt;

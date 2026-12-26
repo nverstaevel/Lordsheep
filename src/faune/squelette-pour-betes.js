@@ -277,6 +277,7 @@ class Gestes {
       q = entreDeux.nuancer(e, r, rdt, leg, q, sp);
       q = boireEtSeBaigner.nuancer(e, r, rdt, q, sp);
       q = mangerPourDeVrai.nuancer(e, r, rdt, q, sp);
+      q = visages.nuancer(e, r, rdt, q, sp);
       if (!r.rn) q = intemperies.plier(e, r, rdt, q, sp);
     }
     const want = sp < 0.006 ? (r.sus > 0 ? 0.3 : 0) : clamp(0.2 + (sp / leg) * 0.16, 0.22, 0.8) * (1 - 0.3 * vg) * (r.dm_P ? r.dm_P.a : 1);
