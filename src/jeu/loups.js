@@ -1,7 +1,8 @@
 /* ---------- Loups ---------- */
+class LoupDuVillage extends Animal {}
 function makeWolf(d, p, Q) {
-  const w = { id: ++sid, na: WNA, wolf: true, name: newName(WNAMES), den: dens.indexOf(d), p: p.clone(), head: randTangent(p), hunger: .6, hp: 3, cd: 0, flee: 0,
-    Q: new Float32Array(8 * WNA), mem: [], act: 0, st: 0, actT: 0, obsT: 1, memT: 3, glow: 0, gone: false };
+  const w = new LoupDuVillage({ id: ++sid, na: WNA, wolf: true, name: newName(WNAMES), den: dens.indexOf(d), p: p.clone(), head: randTangent(p), hunger: .6, hp: 3, cd: 0, flee: 0,
+    Q: new Float32Array(8 * WNA), mem: [], act: 0, st: 0, actT: 0, obsT: 1, memT: 3, glow: 0, gone: false });
   if (Q && Q.length === w.Q.length) w.Q.set(Q); else for (let i = 0; i < w.Q.length; i++) w.Q[i] = d.q[i] + rnd(-.08, .08);
   wolves.push(w); chooseWolf(w); return w;
 }

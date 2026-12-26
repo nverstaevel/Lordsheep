@@ -1,11 +1,13 @@
 /* ================= Contemplation : un troupeau sauvage et une meute de loups ================= */
+class MoutonSauvage extends Animal {}
+class LoupSauvage extends Animal {}
 const z2Sheep = mkIM(sheepGeo, 44), z2Wolf = mkIM(wolfGeo, 6);
 for (const [m, n] of [[z2Sheep, 44], [z2Wolf, 6]]) { const h = new THREE.InstancedMesh(m.geometry, hullMat(.02), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
 Z2M.push(z2Sheep, z2Wolf);
 const okGraze = q => { const h = H(q); return h > LAND + .004 && h < .12 && !(MT.on && mtNo(q)) && !polar(q) && !desertAt(q); };
 const okRun = q => H(q) > LAND && !polar(q) && !(MT.on && mtNo(q));
 const SHC = ['#ffffff', '#ffffff', '#ffffff', '#f3ece0', '#d6c3a8', '#9b8b7a'];
-function z2SheepAt(hd, p, lamb, mom) { const s = { p: p.clone(), head: randTangent(p), hd, lamb: lamb ? 1 : 0, mom, sc: lamb ? .5 : rnd(.92, 1.08), st: 'graze', t: rnd(0, 6), ph: rnd(0, 9), stam: 3, col: mom ? mom.col : pick(SHC), hop: 0 }; Z2.flock.push(s); return s; }
+function z2SheepAt(hd, p, lamb, mom) { const s = new MoutonSauvage({ p: p.clone(), head: randTangent(p), hd, lamb: lamb ? 1 : 0, mom, sc: lamb ? .5 : rnd(.92, 1.08), st: 'graze', t: rnd(0, 6), ph: rnd(0, 9), stam: 3, col: mom ? mom.col : pick(SHC), hop: 0 }); Z2.flock.push(s); return s; }
 function z2HerdSheep() {
   const far = q => Z2.herds.every(h => h.c.dot(q) < Math.cos(.6)) && (!Z2.pack || Z2.pack.home.dot(q) < Math.cos(.35));
   const c = (!Z2.herds.length && ruPre(q => okGraze(q) && far(q) && nearestIn(grass, q, .14, g => g.amount > .2))) || find2(q => okGraze(q) && far(q) && nearestIn(grass, q, .12, g => g.amount > .2), 5000) || find2(q => okGraze(q) && far(q)); if (!c) return;
@@ -16,7 +18,7 @@ function z2HerdSheep() {
 function z2MakePack() {
   const loin = q => Z2.herds.every(h => h.c.dot(q) < Math.cos(.4)), c = find2(q => okDeer(q) && forestN(q) > .06 && loin(q) && Z2.herds.some(h => h.c.dot(q) > Math.cos(.8)), 5000) || find2(q => okDeer(q) && forestN(q) > .06 && loin(q), 5000) || find2(okDeer); if (!c) return;
   Z2.pack = { home: c, st: 'rest', t: 0, full: 30, cd: 10, howlT: rnd(15, 30), prey: null, tg: null, at: null };
-  const taken = []; for (let i = 0; i < 3; i++) Z2.wolves.push({ p: (() => { const q = spotFree(c, .07, okDeer, taken, .055) || c.clone(); taken.push(q); return q; })(), head: randTangent(c), id: i, ph: rnd(0, 9), sc: i ? rnd(.95, 1) : 1.08 });
+  const taken = []; for (let i = 0; i < 3; i++) Z2.wolves.push(new LoupSauvage({ p: (() => { const q = spotFree(c, .07, okDeer, taken, .055) || c.clone(); taken.push(q); return q; })(), head: randTangent(c), id: i, ph: rnd(0, 9), sc: i ? rnd(.95, 1) : 1.08 }));
 }
 function czStart3() { z2HerdSheep(); z2HerdSheep(); z2MakePack(); Z2.immT = 120; czStart4(); }
 const z2Hunting = () => Z2.pack && (Z2.pack.st === 'hunt' || Z2.pack.st === 'roam');

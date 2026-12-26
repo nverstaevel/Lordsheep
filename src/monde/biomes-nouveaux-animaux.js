@@ -1,4 +1,6 @@
 /* ---------- v28 : biomes (banquise, désert) et nouveaux animaux (corbeaux, castors) ---------- */
+class Corbeau extends Animal {}
+class Castor extends Animal {}
 let crows = [], beavers = [], crowT = 20;
 class Castors {
   site = null;
@@ -200,7 +202,7 @@ const treeTop = t => -.01 + .72 * 1.05 * t.s * (t.sap ? .18 + t.amt * .45 : .45 
 const roostOk = t => !!t && t.amt >= 1.5 && !(t.fire > 0) && !t.sap && !t.dead && !t.burnt;
 function makeCrow(t, high) {
   if (crows.length >= MAXCR || !t) return null;
-  const k = { id: ++sid, p: t.p.clone(), head: randTangent(t.p), alt: treeTop(t), st: 'roost', tree: t, tg: null, food: null, hunger: rnd(0, .4), fed: 0, scare: 0, peckT: 0, hopT: rnd(5, 20), glow: 0, orphan: 0, moving: 0 };
+  const k = new Corbeau({ id: ++sid, p: t.p.clone(), head: randTangent(t.p), alt: treeTop(t), st: 'roost', tree: t, tg: null, food: null, hunger: rnd(0, .4), fed: 0, scare: 0, peckT: 0, hopT: rnd(5, 20), glow: 0, orphan: 0, moving: 0 });
   if (high) { k.st = 'fly'; k.alt = 2.5; k.p = offsetDir(t.p, .35, rnd(0, TAU), new V3()); k.head = tangentTo(k.p, t.p); }
   k.kind = 'crow'; k.name = nameFor(CROWN, k.id); crows.push(k); return k;
 }
@@ -293,7 +295,7 @@ function pickBeav() {
   }
   return null;
 }
-function makeBeaver(p) { if (beavers.length >= MAXBV) return null; const b = { id: ++sid, p: p.clone(), head: randTangent(p), st: 0, tree: null, carry: 0, t: rnd(1, 4), alive: true, moving: 0, glow: 0, tg: null, kind: 'beaver' }; b.name = nameFor(BEAVN, b.id); beavers.push(b); return b; }
+function makeBeaver(p) { if (beavers.length >= MAXBV) return null; const b = new Castor({ id: ++sid, p: p.clone(), head: randTangent(p), st: 0, tree: null, carry: 0, t: rnd(1, 4), alive: true, moving: 0, glow: 0, tg: null, kind: 'beaver' }); b.name = nameFor(BEAVN, b.id); beavers.push(b); return b; }
  
  
 function damBreak() {

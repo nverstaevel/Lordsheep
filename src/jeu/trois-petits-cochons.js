@@ -1,4 +1,5 @@
 /* ---------- v25 : les trois petits cochons ---------- */
+class Cochon extends Animal {}
 const PIGT = { paille: { n: 'paille', need: 'foin', amt: 6, hp: 1 }, bois: { n: 'bois', need: 'bois', amt: 10, hp: 3 }, brique: { n: 'brique', need: 'pierre', amt: 14, hp: 99 } };
 const PIGN = { paille: 'Paillette', bois: 'Copeau', brique: 'Mortier' }, PIGC = { paille: '#fff4c8', bois: '#ffe6d2', brique: '#ffd6d6' };
 const RESL = { foin: 'du foin', bois: 'du bois', pierre: 'de la pierre', laine: 'de la laine' };
@@ -59,7 +60,7 @@ function spawnPigs() {
   PIG.arrived = true; PIG.gen++; PIG.backT = 0; const camp = PIG.camp = PIG.camp || pigCampSpot();
   ['paille', 'bois', 'brique'].forEach((t, i) => {
     const old = pigs.find(x => x.t === t), house = old ? old.house : { t, p: offsetDir(camp, .05, i * 2.1 + .3, new V3()), prog: 0, hp: 0, ruin: false, g: null };
-    const np = { id: ++sid, name: PIGN[t] + (PIG.gen > 1 ? ` ${PIG.gen}` : ''), t, p: offsetDir(camp, .015, i * 2.1, new V3()), head: randTangent(camp), alive: true, house, stock: { foin: 0, bois: 0, pierre: 0, laine: 0 }, in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 12 + i * 14, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 };
+    const np = new Cochon({ id: ++sid, name: PIGN[t] + (PIG.gen > 1 ? ` ${PIG.gen}` : ''), t, p: offsetDir(camp, .015, i * 2.1, new V3()), head: randTangent(camp), alive: true, house, stock: { foin: 0, bois: 0, pierre: 0, laine: 0 }, in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 12 + i * 14, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 });
     if (old) Object.assign(old, np); else pigs.push(np);
     buildPigHouse(house);
   });

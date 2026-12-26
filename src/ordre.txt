@@ -5,6 +5,7 @@ noyau/ouverture.js
 noyau/bruit-relief.js
 monde/saisons-ecosysteme.js
 noyau/geometrie-sur-sphere.js
+faune/animal.js
 rendu/scene-rendu-bd.js
 rendu/modeles.js
 jeu/donnees-jeu.js

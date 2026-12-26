@@ -33,7 +33,7 @@ function load(d) {
   for (const t of d.rocks) addRes(rocks, MAXR, v3(t), t[3]);
   if (d.nat) NATK.forEach((k, i) => { NAT[k] = d.nat[i] || 0; });
   if (d.pig) { PIG.arrived = true; PIG.camp = v3(d.pig.camp); PIG.gen = d.pig.gen || 1; PIG.backT = d.pig.back || 0;
-    pigs = d.pig.l.map((x, i) => ({ id: ++sid, name: x.n, t: x.t, p: v3(x.p), head: randTangent(v3(x.p)), alive: !!x.a, house: { t: x.t, p: v3(x.h), prog: x.h[3], hp: x.h[4], ruin: !!x.h[5], g: null }, stock: Object.assign({ foin: 0, bois: 0, pierre: 0, laine: 0 }, x.st), in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 10 + i * 10, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 }));
+    pigs = d.pig.l.map((x, i) => (new Cochon({ id: ++sid, name: x.n, t: x.t, p: v3(x.p), head: randTangent(v3(x.p)), alive: !!x.a, house: { t: x.t, p: v3(x.h), prog: x.h[3], hp: x.h[4], ruin: !!x.h[5], g: null }, stock: Object.assign({ foin: 0, bois: 0, pierre: 0, laine: 0 }, x.st), in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 10 + i * 10, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 })));
     pigs.forEach(pg => buildPigHouse(pg.house)); }
   if (d.cat) { CAT.drought = d.cat[0]; CAT.plague = d.cat[1]; CAT.cdT = d.cat[2]; }
   for (const z of d.zones || []) mkZone(z[0], v3(z.slice(1)), z[4], z[5], z[0] === 'desert' ? 22 : 6);

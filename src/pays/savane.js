@@ -1,5 +1,9 @@
 /* ================= v88 : la savane =================
    Au bord du désert : des acacias, les girafes et leurs piquebœufs, le fennec et la gerboise, l'oiseau qui guide le ratel jusqu'au miel. */
+class Girafe extends Animal {}
+class Fennec extends Animal {}
+class Gerboise extends Animal {}
+class Ratel extends Animal {}
 const KNM = MOBILE ? { gi: 3, pi: 4, ge: 3, ab: 10 } : { gi: 4, pi: 6, ge: 5, ab: 16 };
 class Savane {
   on = 0;
@@ -114,15 +118,15 @@ const knRaC = z3IM(merge([[sph(.07, 10, 7), '#1f1a1a', M9(0, .085, 0, .95, .72, 
 const knAll = [knTro, knCim, knRuc, knGiC, knGiN, knGiH, knGiP, knGiQ, knPiC, knInC, knInQ, ...knAi, knFeC, knFeH, knFeO, knFeP, knFeQ, knGeC, knGeP, knGeQ, knTer, knRaC, knRaH, knRaP, knRay, knAb];
 
 /* ---------- la place de chacun ---------- */
-const knBete = (p, o) => { const h = randTangent(p); return { p: p.clone(), vp: p.clone(), h, head: h, st: 'x', t: rnd(0, 3), ph: rnd(0, 9), moving: 0, pas: 0, ...o }; };
+const knBete = (p, o, Espece = Animal) => { const h = randTangent(p); return new Espece({ p: p.clone(), vp: p.clone(), h, head: h, st: 'x', t: rnd(0, 3), ph: rnd(0, 9), moving: 0, pas: 0, ...o }); };
 function knReset() { Object.assign(KN, { on: 0, st: {}, c: null, A: [], G: null, P: [], F: null, J: [], M: null, vt: 0 }); for (const m of knAll) m.count = 0; const D = BIO.des; if (!D || !SV.on) return;
   let c = null, bs = 4; for (let i = 0; i < 90; i++) { const q = randAround(D.p, D.r * 1.05, knLibre, 6); if (!q) continue; let n = 0; for (let k = 0; k < 18; k++) if (knLibre(offsetDir(q, [.06, .11, .16][k % 3], k * TAU / 18, _k1))) n++; if (ZS.C) n -= 14 * Math.max(0, .24 - angB(q, ZS.C.p)) / .24; if (SV.G) n -= 9 * Math.max(0, .26 - angB(q, SV.G.c0)) / .26; for (const k of CACTI) if (angB(k.p, q) < .1) n -= .35; if (n > bs) { bs = n; c = q; } } if (!c) return; KN.c = c;
   const loin = (q, a) => KN.A.every(A => angB(A.p, q) > a) && !CACTI.some(k => angB(k.p, q) < .034) && !rocks.some(r => !r.dead && angB(r.p, q) < .036) && !trees.some(t => !t.dead && angB(t.p, q) < .075) && !(ZS.C && angB(ZS.C.p, q) < .12) && !(MT.S || []).some(s => angB(s.p, q) < .03);
   for (let i = 0; i < 4; i++) { const q = randAround(c, i ? .21 : .05, q => knLibre(q) && loin(q, .105), 160); if (q) KN.A.push({ p: q, h: randTangent(q), s: rnd(.94, 1.1), am: 0, ph: rnd(0, 9) }); } if (KN.A.length < 2) { KN.A = []; return; } KN.on = 1;
-  const A0 = KN.A[0], T = [], M0 = []; for (let i = 0; i < KNM.gi; i++) { const petit = i === KNM.gi - 1, q = spotFree(A0.p, .1, q => knLibre(q) && angB(q, A0.p) > .045, T, .055) || randAround(A0.p, .09, knOk, 30) || A0.p.clone(); T.push(q); M0.push(knBete(q, { i, petit, sc: petit ? .56 : i === 1 ? 1.08 : rnd(.95, 1.02), nk: .3, hd: 1.1, ny: 0, nr: 0, ec: 0, g: 0, W: [] })); } KN.G = { M: M0, st: 'broute', t: rnd(22, 30), A: A0, soif: rnd(0, .3), cd: 20, ch: 0 }; knPlaces(KN.G);
+  const A0 = KN.A[0], T = [], M0 = []; for (let i = 0; i < KNM.gi; i++) { const petit = i === KNM.gi - 1, q = spotFree(A0.p, .1, q => knLibre(q) && angB(q, A0.p) > .045, T, .055) || randAround(A0.p, .09, knOk, 30) || A0.p.clone(); T.push(q); M0.push(knBete(q, { i, petit, sc: petit ? .56 : i === 1 ? 1.08 : rnd(.95, 1.02), nk: .3, hd: 1.1, ny: 0, nr: 0, ec: 0, g: 0, W: [] }, Girafe)); } KN.G = { M: M0, st: 'broute', t: rnd(22, 30), A: A0, soif: rnd(0, .3), cd: 20, ch: 0 }; knPlaces(KN.G);
   for (let i = 0; i < KNM.pi; i++) KN.P.push({ i, ho: M0[i % (M0.length - 1)], sl: rnd(.2, .9), sd: i % 2 ? 1 : -1, st: 'pose', t: rnd(2, 6), k: 0, w: null, a: null, ph: rnd(0, 9) });
-  const den = randAround(c, .2, q => knLibre(q) && loin(q, .05), 80); if (den) { KN.F = knBete(den, { nid: den, hn: randTangent(den), st: 'dort', k: .3, t: 5, hd: 0, ny: 0, sc: 1.25, o1: 0, o2: 0, cd: 9, n: 0 }); for (let i = 0; i < KNM.ge; i++) { const q = randAround(den, .14, q => knLibre(q) && loin(q, .04) && angB(q, den) > .05 && KN.J.every(j => angB(j.nid, q) > .035), 60); if (q) KN.J.push(knBete(q, { nid: q, hn: randTangent(q), st: 'trou', k: 0, a: null, b: null, u: 1, T: .4, ha: 0, sc: 1.15, t: rnd(1, 9) })); } }
-  const R0 = KN.A[KN.A.length - 1], ra = randAround(c, .24, q => knLibre(q) && loin(q, .04) && angB(q, R0.p) > .1 && knLigne(q, R0.p), 160); if (ra) KN.M = { A: R0, rk: 1, st: 'repos', t: rnd(14, 26), R: knBete(ra, { nid: ra.clone(), sc: 1.2, hd: 0, ny: 0, up: 0 }), O: { p: ra.clone(), y: 0, a: null, b: null, u: 1, T: 1, ph: rnd(0, 9), h: randTangent(ra), ev: 0, W: new V3() }, ab: 0, ray: null, n: 0 }; }
+  const den = randAround(c, .2, q => knLibre(q) && loin(q, .05), 80); if (den) { KN.F = knBete(den, { nid: den, hn: randTangent(den), st: 'dort', k: .3, t: 5, hd: 0, ny: 0, sc: 1.25, o1: 0, o2: 0, cd: 9, n: 0 }, Fennec); for (let i = 0; i < KNM.ge; i++) { const q = randAround(den, .14, q => knLibre(q) && loin(q, .04) && angB(q, den) > .05 && KN.J.every(j => angB(j.nid, q) > .035), 60); if (q) KN.J.push(knBete(q, { nid: q, hn: randTangent(q), st: 'trou', k: 0, a: null, b: null, u: 1, T: .4, ha: 0, sc: 1.15, t: rnd(1, 9) }, Gerboise)); } }
+  const R0 = KN.A[KN.A.length - 1], ra = randAround(c, .24, q => knLibre(q) && loin(q, .04) && angB(q, R0.p) > .1 && knLigne(q, R0.p), 160); if (ra) KN.M = { A: R0, rk: 1, st: 'repos', t: rnd(14, 26), R: knBete(ra, { nid: ra.clone(), sc: 1.2, hd: 0, ny: 0, up: 0 }, Ratel), O: { p: ra.clone(), y: 0, a: null, b: null, u: 1, T: 1, ph: rnd(0, 9), h: randTangent(ra), ev: 0, W: new V3() }, ab: 0, ray: null, n: 0 }; }
 /* le chemin direct est-il sec ? */
 function knLigne(a, b) { for (let i = 1; i < 14; i++) if (!knOk(_k3.copy(a).lerp(b, i / 14).normalize())) return false; return true; }
 /* avancer sans entrer dans l'eau ; vrai quand on y est */

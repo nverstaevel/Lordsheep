@@ -1,4 +1,5 @@
 /* ---------- Chiens de berger ---------- */
+class ChienDeBerger extends Animal {}
 const DNAMES = ['Médor', 'Pataud', 'Rintintin', 'Fidèle', 'Brave', 'Croquette', 'Pilou', 'Bouboule', 'Sultan', 'Gaspard', 'Patapouf', 'Filou', 'Bijou', 'Rantanplan-le-Sage'];
 const nearestCol = p => { let c = cols[0]; for (const x of cols) if (x.p.dot(p) > c.p.dot(p)) c = x; return c; };
 const tameable = w => !w.gone && !w.flee && (w.act === 0 || w.act === 5 || w.hunger < .35) && !(dens[w.den] && w.p.dot(dens[w.den].p) > Math.cos(.12)) && sheep.some(s => s.alive && s.p.dot(w.p) > Math.cos(.35));
@@ -19,7 +20,7 @@ function makeDog(o) {
 function makeDogFrom(w) {
   const c = nearestCol(w.p), ci = cols.indexOf(c);
   w.gone = true; if (selected === w) selected = null;
-  const d = makeDog({ col: ci, p: w.p, head: w.head, Q: Float32Array.from(w.Q), wolfName: w.name });
+  const d = makeDog(new ChienDeBerger({ col: ci, p: w.p, head: w.head, Q: Float32Array.from(w.Q), wolfName: w.name }));
   stats.dogs++; d.glow = 1; wayXP(c, 'pac', 2);
   fxBeam(w.p, '#ffd25a'); ono('OUAF ! OUAF !', w.p, '#ffd23f', 1.5);
   log(`${w.name} rejoint ${c.name} : voici ${d.name}, chien de berger !`, c); announce(`${w.name} devient ${d.name}, chien de berger de ${c.name}`);

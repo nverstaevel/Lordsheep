@@ -2,6 +2,8 @@
    La faim commande. À trois ou quatre affamés, une file se forme et marche vers le bord de la banquise. Là, personne ne veut plonger le premier (un phoque ?) :
    chacun attend que d'autres sautent, puis tout le monde saute (seuil de Granovetter). Ils pêchent, jaillissent sur la glace, rentrent, et nourrissent les petits.
    La nuit et dans le blizzard, ils font la tortue : ceux qui prennent le vent font le tour pour s'abriter derrière les autres (Zitterbart, Gerum). */
+class Manchot extends Animal {}
+class Phoque extends Animal {}
 class ColonieDeManchots {
   n = MOBILE ? 15 : 22;
   petits = MOBILE ? 3 : 4;
@@ -45,9 +47,9 @@ class VieDesManchots {
   for (let k = 0; k < 14 && !(E.w >= 9 && E.ic >= 5); k++) { for (const [y, d] of [[.83, 0], [.86, .1], [.86, -.1], [.895, 0]]) { const q = E.at(y, d); if (H(q) > (y > .88 ? -.004 : -.035)) terraform(q, -.03); } let w = 0, ic = 0; for (const d of [-.12, 0, .12]) { for (const y of [.868, .85, .83, .81]) if (H(E.at(y, d)) < -.02) w++; for (const y of [.89, .9, .915]) if (H(E.at(y, d)) <= LAND) ic++; } E.w = w; E.ic = ic; }
   const C = this.C = { edge: E.at(.8875), sea: E.at(.838), home: E.at(.938), E, S: [], want: 0, st: 'col', t: 0, ph: 0, wind: null, hud: 0, relT: 4, fear: 0 };
   C.out = C.sea.clone().addScaledVector(C.edge, -C.sea.dot(C.edge)).normalize(); C.tan = C.edge.clone().cross(C.out).normalize();
-  for (let i = 0; i < MANCHOT.n + MANCHOT.petits; i++) { const kid = i >= MANCHOT.n, p = randAround(C.home, .05, pgIce, 20) || C.home.clone(); const e = { kind: 'peng', p, head: randTangent(p), hc: C.home, ok: pgIce, kid, st: 'col', t: rnd(0, 6), e: kid ? rnd(.3, .7) : i < 4 ? rnd(.3, .45) : rnd(.45, 1), id: i, ph: rnd(0, 9), sc: kid ? 1.05 : rnd(1.48, 1.62), al: 0, k: 0, thr: Math.random() }; C.S.push(e); CZ.walkers.push(e); }
+  for (let i = 0; i < MANCHOT.n + MANCHOT.petits; i++) { const kid = i >= MANCHOT.n, p = randAround(C.home, .05, pgIce, 20) || C.home.clone(); const e = new Manchot({ kind: 'peng', p, head: randTangent(p), hc: C.home, ok: pgIce, kid, st: 'col', t: rnd(0, 6), e: kid ? rnd(.3, .7) : i < 4 ? rnd(.3, .45) : rnd(.45, 1), id: i, ph: rnd(0, 9), sc: kid ? 1.05 : rnd(1.48, 1.62), al: 0, k: 0, thr: Math.random() }); C.S.push(e); CZ.walkers.push(e); }
   for (let i = 0; i < MANCHOT.banc; i++) this.F.push({ p: randAround(C.sea, .05, pgSea, 20) || C.sea.clone(), h: randTangent(C.sea), ph: rnd(0, 9), t: 0 });
-  for (let i = 0; i < 2; i++) { const p = offsetDir(C.edge, .012, 0, new V3()); p.copy(C.edge).addScaledVector(C.tan, (i ? 1 : -1) * (.165 + i * .02)).addScaledVector(C.out, -.022).normalize(); this.seals.push({ p, home: p.clone(), head: C.tan.clone().multiplyScalar(i ? -1 : 1), st: 'ice', t: rnd(12, 40), ph: rnd(0, 9), k: 0, id: i, r: 0 }); } }
+  for (let i = 0; i < 2; i++) { const p = offsetDir(C.edge, .012, 0, new V3()); p.copy(C.edge).addScaledVector(C.tan, (i ? 1 : -1) * (.165 + i * .02)).addScaledVector(C.out, -.022).normalize(); this.seals.push(new Phoque({ p, home: p.clone(), head: C.tan.clone().multiplyScalar(i ? -1 : 1), st: 'ice', t: rnd(12, 40), ph: rnd(0, 9), k: 0, id: i, r: 0 })); } }
 
   vivrePoissons(dt, C) { this.fc = this.fc || C.sea.clone(); if ((this.fT = (this.fT || 0) - dt) <= 0) { this.fT = rnd(9, 16); this.ft = randAround(C.sea, .045, pgSea, 20) || C.sea.clone(); } if (this.fc.dot(C.sea) < .98) this.fc.copy(C.sea); this.fc.lerp(this.ft, dt * .12).normalize();
   const W = [...C.S.filter(e => e.st === 'nage'), ...this.seals.filter(s => s.st !== 'ice')]; for (const f of this.F) { if (f.t > 0) { if ((f.t -= dt) <= 0) f.p.copy(randAround(this.fc, .02, pgSea, 10) || this.fc); continue; }

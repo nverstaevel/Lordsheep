@@ -1,4 +1,5 @@
 /* ---------- Écosystème : saisons, herbe, arbres, pluie, lapins ---------- */
+class Lapin extends Animal {}
 const ss3 = x => x * x * (3 - 2 * x);
 function ecoState() {
   const t = clk() / (mode === 'cozy' ? CZSEASON : SEASON), si = Math.floor(t) % 4, f = t - Math.floor(t), up = k => ss3(clamp(f / k, 0, 1));
@@ -152,7 +153,7 @@ function rainOn(p, r, snowing) {
 }
 /* Lapins : ils broutent, pullulent au printemps, nourrissent les loups */
 const RCAP = 40; let rabbitImmT = 60;
-function makeRabbit(p, age = 0) { if (rabbits.length >= MAXRB) return null; const r = { id: ++sid, p: p.clone(), head: randTangent(p), hunger: rnd(0, .3), age, life: rnd(260, 420), alive: true, tg: null, patch: null, moving: 0, fert: 0, rest: rnd(0, 3), stam: 2, job: 0, kind: 'rabbit' }; r.name = nameFor(RABN, r.id); rabbits.push(r); return r; }
+function makeRabbit(p, age = 0) { if (rabbits.length >= MAXRB) return null; const r = new Lapin({ id: ++sid, p: p.clone(), head: randTangent(p), hunger: rnd(0, .3), age, life: rnd(260, 420), alive: true, tg: null, patch: null, moving: 0, fert: 0, rest: rnd(0, 3), stam: 2, job: 0, kind: 'rabbit' }); r.name = nameFor(RABN, r.id); rabbits.push(r); return r; }
 function seedRabbits(n = 3) {
   for (let k = 0; k < n; k++) { const q = randAround(randDir(), .5, q => okGrass(q) && !cols.some(c => c.p.dot(q) > Math.cos(.4)), 60); if (!q) continue; for (let i = 0; i < 4; i++) makeRabbit(randAround(q, .05, isLand, 10) || q, rnd(30, 120)); }
 }

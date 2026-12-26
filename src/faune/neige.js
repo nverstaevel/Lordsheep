@@ -1,6 +1,7 @@
 /* ================= v151 : la neige =================
    Elle ne tombe pas partout pareil et ne part pas partout le même jour. Elle s'entasse derrière les arbres, coiffe les pierres, garde le dessin des pas et des corps ;
    au redoux, les pentes tournées vers le soleil verdissent d'abord, les branches lâchent leur paquet, les glaçons s'égouttent. Et les bruants des neiges roulent sur les champs blancs comme une vague. */
+class VoleeDeBruants extends Animal {}
 class NeigeEtBetes extends Systeme {
   h = 0;
   t = 0;
@@ -55,7 +56,7 @@ class NeigeEtBetes extends Systeme {
   /* la boule : elle ne sait pas qu'elle grossit */
   rouler(p) { this.B = { p: p.clone(), h: randTangent(p), s: .05, v: .004, a: 0, st: 'roule', t: 0 }; }
 
-  arriver(q) { const h = randTangent(q); this.V = { p: q.clone(), h, st: 'vient', t: 0, vie: rnd(60, 95), peur: 0, O: Array.from({ length: NEC.v }, (_, i) => ({ x: rnd(-.02, .02), z: rnd(-.022, .022), y: 0, u: 1, ph: rnd(0, 9), t: rnd(0, 2), hop: 0, a: rnd(0, TAU) })) }; }
+  arriver(q) { const h = randTangent(q); this.V = new VoleeDeBruants({ p: q.clone(), h, st: 'vient', t: 0, vie: rnd(60, 95), peur: 0, O: Array.from({ length: NEC.v }, (_, i) => ({ x: rnd(-.02, .02), z: rnd(-.022, .022), y: 0, u: 1, ph: rnd(0, 9), t: rnd(0, 2), hop: 0, a: rnd(0, TAU) })) }); }
 
   voler(dt) { const V = this.V, L = V.O; V.t += dt; V.vie -= dt; const fin = V.vie < 0 || isNight(V.p) || this.h < .12 || V.p.dot(CZ.vc) < .8;
   if (V.st === 'vient') { if (V.t > 4.5) { V.st = 'sol'; V.t = 0; } } else if (V.st === 'part') { if (V.t > 5) this.V = null; return; }

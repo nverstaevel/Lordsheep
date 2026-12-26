@@ -1,4 +1,7 @@
 /* ================= Mode Contemplation : regarder vivre la planète ================= */
+class Marcheur extends Animal {}
+class Baleine extends Animal {}
+class VolDOiseaux extends Animal {}
 const PAGE = document.documentElement.dataset.page === 'cozy' ? 'cozy' : 'game';
 const LOAD = { on: 0, q: null, chaud: 0, ms: 0 };
 class VueContemplation {
@@ -45,14 +48,14 @@ class VueContemplation {
   troupeau(kind, ok, n, near) {
   let c = null; for (let i = 0; i < 3000 && !c; i++) { const q = near ? randAround(near, .25, ok, 1) : randDir(); if (q && ok(q) && (kind !== 'deer' || forestN(q) > .05 || i > 1500)) c = q; }
   if (!c) return;
-  const taken = []; for (let i = 0; i < n; i++) { const p = spotFree(c, kind === 'peng' ? .1 : kind === 'camel' ? .12 : .09, ok, taken, kind === 'peng' ? .035 : kind === 'camel' ? .09 : .065) || c.clone(); taken.push(p); this.walkers.push({ kind, p, head: randTangent(p), hc: c, ok, tg: null, st: 'walk', t: rnd(0, 4), sc: kind === 'deer' ? (i === n - 1 ? .9 : rnd(1.35, 1.5)) : kind === 'camel' ? (i === n - 1 ? 1.05 : rnd(1.45, 1.6)) : rnd(1.4, 1.6), stag: kind === 'deer' && i === 0, id: i, ph: rnd(0, 9) }); }
+  const taken = []; for (let i = 0; i < n; i++) { const p = spotFree(c, kind === 'peng' ? .1 : kind === 'camel' ? .12 : .09, ok, taken, kind === 'peng' ? .035 : kind === 'camel' ? .09 : .065) || c.clone(); taken.push(p); this.walkers.push(new Marcheur({ kind, p, head: randTangent(p), hc: c, ok, tg: null, st: 'walk', t: rnd(0, 4), sc: kind === 'deer' ? (i === n - 1 ? .9 : rnd(1.35, 1.5)) : kind === 'camel' ? (i === n - 1 ? 1.05 : rnd(1.45, 1.6)) : rnd(1.4, 1.6), stag: kind === 'deer' && i === 0, id: i, ph: rnd(0, 9) })); }
 }
 
   commencer() {
   this.terminer(true); document.body.classList.add('cozy'); setTool('look', true);
   for (const c of cols) c.prayT = 1e9;
   for (let i = 0; i < 5; i++) this.flocks.push(czFlock(randDir()));
-  for (let i = 0; i < CZWH; i++) { let q = null; for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.055 && !polar(d)) q = d; } if (!q) for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.03) q = d; } if (q) this.whales.push({ p: q, h: randTangent(q), st: 'swim', t: rnd(6, 20), r: R - .45, pitch: 0, roll: 0, id: i }); }
+  for (let i = 0; i < CZWH; i++) { let q = null; for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.055 && !polar(d)) q = d; } if (!q) for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.03) q = d; } if (q) this.whales.push(new Baleine({ p: q, h: randTangent(q), st: 'swim', t: rnd(6, 20), r: R - .45, pitch: 0, roll: 0, id: i })); }
   this.troupeau('deer', okDeer, 4, ruPre(okDeer)); this.troupeau('deer', okDeer, 3); if (BIO.des) this.troupeau('camel', okCamel, 3, BIO.des.p); ZM.commencer(); czStart2();
   this.idle = 99; this.poemT = 5; this.camT = 3; this.camD = 24; this.rbT = 25; this.shootT = 8; this.lastPoems = []; czBarSync(); czApplySnd();
   $('czBar').hidden = false; $('poem').classList.remove('on');
@@ -444,7 +447,7 @@ const AUN = 110, czAur = (() => {
 const BIRDK = [{ n: 'hirondelles', c: '#3a4a7a', w: '#2c3a66' }, { n: 'mouettes', c: '#f4f4f4', w: '#d9dde4' }, { n: 'moineaux', c: '#a5754a', w: '#7f5634' }, { n: 'oies sauvages', c: '#9a958a', w: '#6f6a60' }, { n: 'flamants', c: '#f59ab5', w: '#e07090' }];
 function czFlock(p) {
   const k = pick(BIRDK), n = k.n === 'oies sauvages' ? 9 : Math.floor(rnd(5, 9));
-  return { p: p.clone(), h: randTangent(p), alt: rnd(1.3, 2.1), sp: rnd(.035, .05), n, k, st: 'fly', tree: null, ph: rnd(0, 9), turn: 0, birds: Array.from({ length: n }, (_, i) => { const r = .0135 * Math.sqrt(i + .4), a = i * 2.4 + rnd(-.25, .25); return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, ph: rnd(0, 9), i }; }) };
+  return new VolDOiseaux({ p: p.clone(), h: randTangent(p), alt: rnd(1.3, 2.1), sp: rnd(.035, .05), n, k, st: 'fly', tree: null, ph: rnd(0, 9), turn: 0, birds: Array.from({ length: n }, (_, i) => { const r = .0135 * Math.sqrt(i + .4), a = i * 2.4 + rnd(-.25, .25); return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, ph: rnd(0, 9), i }; }) });
 }
 /* ---- Vol en groupe, d'après les « boids » de Craig Reynolds (1987) ----
    Chaque oiseau ne regarde que ses voisins (rayon rN) et additionne quelques règles pondérées :

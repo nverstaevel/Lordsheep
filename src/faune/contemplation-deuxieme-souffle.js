@@ -1,4 +1,12 @@
 /* ================= Contemplation, deuxième souffle : plus d'animaux, plus de vie ================= */
+class Renard extends Animal {}
+class Ours extends Animal {}
+class Grenouille extends Animal {}
+class Cane extends Animal {}
+class Caneton extends Animal {}
+class Cygne extends Animal {}
+class Cygneau extends Animal {}
+class Chouette extends Animal {}
 var Z2 = { zz: [], flock: [], herds: [], wolves: [], pack: null, bees: [], fog: [], foxes: [], bears: [], frogs: [], ducks: [], dolph: [], bats: [], owls: [], bio: [], glint: [], smoke: [], smT: 0, eagle: null, herons: [], squirrels: [], hogs: [], carcass: [], evN: {} };
 const FOX = '#e0782e', BRC = '#7a4f2e', BRD = '#4f3220', FRC = '#5fb84a';
 /* un cou, une patte : un tube qui suit des points [y, z] */
@@ -62,15 +70,15 @@ const okDeep = q => H(q) < -.04 && !polar(q);
 const find2 = (ok, tries = 6000, near, r) => { for (let i = 0; i < tries; i++) { const q = near ? randAround(near, r, ok, 1) : randDir(); if (q && ok(q)) return q; } return null; };
 function czStart2() {
   czEnd2();
-  for (let i = 0; i < 2; i++) { const c = find2(q => okDeer(q) && forestN(q) > .05) || find2(okDeer); if (c) Z2.foxes.push({ p: c, head: randTangent(c), hc: c.clone(), st: 'walk', t: 0, sc: TAILLE.fox, ph: rnd(0, 9), jump: 0 }); }
-  { const c = find2(q => okDeer(q) && H(q) > .06) || find2(okDeer); if (c) Z2.bears.push({ p: c, head: randTangent(c), hc: c.clone(), st: 'walk', t: 0, sc: TAILLE.bear, ph: rnd(0, 9), up: 0 }); }
-  for (let g = 0; g < 3; g++) { const c = find2(okShore); if (!c) continue; for (let i = 0; i < 4; i++) { const p = randAround(c, .03, okShore, 20) || c.clone(); Z2.frogs.push({ p, p0: p.clone(), p1: p.clone(), head: randTangent(p), home: c, t: rnd(0, 4), hop: -1, sc: TAILLE.frog }); } }
-  for (let f = 0; f < 2; f++) { const c = find2(okPond); if (!c) continue; const mom = { p: c, head: randTangent(c), home: c.clone(), sc: TAILLE.duck, dip: 0, ph: rnd(0, 9) }; Z2.ducks.push({ kind: 'duck', mom, kids: Array.from({ length: f ? 3 : 4 }, (_, i) => ({ p: offsetDir(c, .012 * (i + 1), rnd(0, TAU), new V3()), head: randTangent(c), sc: 1.5, ph: rnd(0, 9) })) }); }
-  { const c = find2(okPond); if (c) { const a = { p: c, head: randTangent(c), home: c.clone(), sc: TAILLE.swan, dip: 0, ph: 0 }; Z2.ducks.push({ kind: 'swan', mom: a, kids: [{ p: offsetDir(c, .02, 1, new V3()), head: a.head.clone(), sc: TAILLE.swan * .95, ph: 2 }] }); } }
+  for (let i = 0; i < 2; i++) { const c = find2(q => okDeer(q) && forestN(q) > .05) || find2(okDeer); if (c) Z2.foxes.push(new Renard({ p: c, head: randTangent(c), hc: c.clone(), st: 'walk', t: 0, sc: TAILLE.fox, ph: rnd(0, 9), jump: 0 })); }
+  { const c = find2(q => okDeer(q) && H(q) > .06) || find2(okDeer); if (c) Z2.bears.push(new Ours({ p: c, head: randTangent(c), hc: c.clone(), st: 'walk', t: 0, sc: TAILLE.bear, ph: rnd(0, 9), up: 0 })); }
+  for (let g = 0; g < 3; g++) { const c = find2(okShore); if (!c) continue; for (let i = 0; i < 4; i++) { const p = randAround(c, .03, okShore, 20) || c.clone(); Z2.frogs.push(new Grenouille({ p, p0: p.clone(), p1: p.clone(), head: randTangent(p), home: c, t: rnd(0, 4), hop: -1, sc: TAILLE.frog })); } }
+  for (let f = 0; f < 2; f++) { const c = find2(okPond); if (!c) continue; const mom = new Cane({ p: c, head: randTangent(c), home: c.clone(), sc: TAILLE.duck, dip: 0, ph: rnd(0, 9) }); Z2.ducks.push({ kind: 'duck', mom, kids: Array.from({ length: f ? 3 : 4 }, (_, i) => (new Caneton({ p: offsetDir(c, .012 * (i + 1), rnd(0, TAU), new V3()), head: randTangent(c), sc: 1.5, ph: rnd(0, 9) }))) }); }
+  { const c = find2(okPond); if (c) { const a = new Cygne({ p: c, head: randTangent(c), home: c.clone(), sc: TAILLE.swan, dip: 0, ph: 0 }); Z2.ducks.push({ kind: 'swan', mom: a, kids: [new Cygneau({ p: offsetDir(c, .02, 1, new V3()), head: a.head.clone(), sc: TAILLE.swan * .95, ph: 2 })] }); } }
   { const c = find2(okDeep); if (c) Z2.dolph.push({ p: c, h: randTangent(c), m: [0, 1, 2].map(i => ({ dx: (i - 1) * .055, dy: i === 1 ? .04 : -.01, t: rnd(1, 6), dur: rnd(1, 1.3), p: c.clone() })) }); }
   { const ok = t => t.amt >= 1.5 && !polar(t.p) && !desertAt(t.p), t0 = pick(trees.filter(t => ok(t) && forestN(t.p) > .03)) || pick(trees.filter(ok));
     const t1 = t0 && (nearestIn(trees, t0.p, .2, t => t !== t0 && ok(t) && t.p.dot(t0.p) < Math.cos(.05)) || pick(trees.filter(ok)));
-    [t0, t1].forEach((t, i) => { if (t) Z2.owls.push({ p: t.p.clone(), h: randTangent(t.p), tree: t, from: t, st: 'perch', t: rnd(4, 12), k: 0, id: i }); }); }
+    [t0, t1].forEach((t, i) => { if (t) Z2.owls.push(new Chouette({ p: t.p.clone(), h: randTangent(t.p), tree: t, from: t, st: 'perch', t: rnd(4, 12), k: 0, id: i })); }); }
   czStart3();
 }
 function czEnd2() { if (!Z2M) return; Z2.pack = null; if (zSpr) for (const z of zSpr) z.visible = false; for (const k of ['zz', 'flock', 'herds', 'wolves', 'bees', 'fog', 'foxes', 'bears', 'frogs', 'ducks', 'dolph', 'bats', 'owls', 'bio', 'glint', 'smoke', 'herons', 'squirrels', 'hogs', 'carcass']) Z2[k] = []; Z2.eagle = null; z3Reset(); for (const m of Z2M) m.count = 0; z2Bio.geometry.setDrawRange(0, 0); z2Glint.geometry.setDrawRange(0, 0); z2Fog.geometry.setDrawRange(0, 0); }

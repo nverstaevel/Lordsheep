@@ -1,6 +1,8 @@
 /* ================= v128 : le littoral et les marées =================
    Toute la mer monte et descend, avec la lune : à la pleine et à la nouvelle, elle va plus loin. Elle découvre du sable mouillé, des mares, des algues, des étoiles ;
    les crabes sortent, les bécasseaux courent devant la vague, le courlis sonde la vase. Quand elle revient, chacun remonte d'un cran. */
+class Crabe extends Animal {}
+class Courlis extends Animal {}
 const LTN = MOBILE ? { be: 9, cr: 9, al: 16, et: 7, co: 14, ou: 6 } : { be: 14, cr: 14, al: 28, et: 11, co: 26, ou: 10 };
 class Littoral extends Systeme {
   on = 0;
@@ -78,9 +80,9 @@ class Littoral extends Systeme {
   S.G = Array.from({ length: LTN.al }, (_, i) => { const l = i < 6 ? 0 : rnd(-1.45, 1.45), m = S.M[i % 2], p = i < 6 ? offsetDir(m.p, .0165 * m.s, i * 1.1, new V3()) : ltQ(S, at(rnd(-.055, -.02), l), l); return { p, h: randTangent(p), s: rnd(.8, 1.5), k: 0, ph: rnd(0, 9) }; });
   S.O = Array.from({ length: LTN.ou }, (_, i) => { const l = rnd(-1.3, 1.3), m = i < 3 && S.M[i % 2], p = m ? offsetDir(m.p, .0125 * m.s, i * 2.6 + .8, new V3()) : ltQ(S, at(rnd(-.056, -.04), l), l); return { p, h: randTangent(p), s: rnd(.8, 1.2), y: m ? .01 : 0 }; });
   S.K = Array.from({ length: LTN.co }, () => { const l = rnd(-1.5, 1.5), p = ltQ(S, at(rnd(-.03, .02), l) + rnd(-.03, .03), l); return { p, h: randTangent(p), s: rnd(.7, 1.4), c: pick(['#ffffff', '#ffe0d0', '#f8d8e8', '#e8e0d0']) }; });
-  S.C = Array.from({ length: LTN.cr }, (_, i) => { const l = rnd(-1.3, 1.3), p = ltQ(S, at(rnd(-.04, -.006), l), l); return { i, t0: p.clone(), p: p.clone(), vp: p.clone(), h: randTangent(p), dir: randTangent(p), k: 0, t: rnd(0, 5), st: 'trou', sc: rnd(.85, 1.35), ph: rnd(0, 9), sa: 0, peur: 0, moving: 0 }; });
+  S.C = Array.from({ length: LTN.cr }, (_, i) => { const l = rnd(-1.3, 1.3), p = ltQ(S, at(rnd(-.04, -.006), l), l); return new Crabe({ i, t0: p.clone(), p: p.clone(), vp: p.clone(), h: randTangent(p), dir: randTangent(p), k: 0, t: rnd(0, 5), st: 'trou', sc: rnd(.85, 1.35), ph: rnd(0, 9), sa: 0, peur: 0, moving: 0 }); });
   S.B = Array.from({ length: LTN.be }, (_, i) => { const l = -.5 + i * .075 + rnd(-.02, .02); const p = ltQ(S, at(this.n, l) - .06, l); return { i, l, l0: l, s: at(this.n, l) - .06, m: rnd(.015, .075), p, vp: p.clone(), h: S.f.clone(), y: 0, w: 0, v: 0, pi: 0, t: rnd(0, 2), ph: rnd(0, 9), al: 0 }; }); S.dir = 1; S.bl = 0; S.fly = 0; S.ft = rnd(20, 40);
-  S.U = [0, 1].map(i => { const l = i ? 1.05 : -1.1, p = ltQ(S, at(-.02, l), l); return { i, l, p, vp: p.clone(), h: randTangent(p), t: rnd(1, 4), tg: null, st: 'marche', w: 0, hd: 0 }; }); S.ok = 1; }
+  S.U = [0, 1].map(i => { const l = i ? 1.05 : -1.1, p = ltQ(S, at(-.02, l), l); return new Courlis({ i, l, p, vp: p.clone(), h: randTangent(p), t: rnd(1, 4), tg: null, st: 'marche', w: 0, hd: 0 }); }); S.ok = 1; }
 
   recommencerLt() { Object.assign(this, { on: 0, E: [], S: null, st: {}, vu: {}, h: 0 }); for (const m of ltAll) m.count = 0; this.niveau(); }
 

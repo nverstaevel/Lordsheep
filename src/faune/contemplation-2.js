@@ -1,4 +1,8 @@
 /* ================= Contemplation : les bêtes vivent ensemble ================= */
+class Aigle extends Animal {}
+class Heron extends Animal {}
+class Ecureuil extends Animal {}
+class Herisson extends Animal {}
 const EGB = '#6b4a2f';
 /* l'aigle royal : corps, tête à part (elle regarde autour pendant que le corps reste droit), ailes aux rémiges « en doigts » qui se replient sur les flancs, serres jaunes */
 const EGL = '#8a6440', EGD = '#3a281a', EGG = '#c49a4c';
@@ -43,10 +47,10 @@ const z2Head = (e, tp, k = 1) => { _zt.copy(tp).addScaledVector(e.p, -e.p.dot(tp
 function czStart4() {
   /* corbeaux : deux petites bandes */
   crows = []; for (let i = 0; i < 6; i++) { const t = pick(trees.filter(t => t.amt >= 1.5 && !polar(t.p) && !desertAt(t.p))); const k = t && makeCrow(t); if (k) k.cz = { job: 'roost', t: rnd(2, 10), tree: t }; }
-  { const c = find2(q => H(q) > .05 && !polar(q) && !desertAt(q)); if (c) Z2.eagle = { p: c.clone(), h: randTangent(c), alt: 2.6, st: 'soar', c: c.clone(), a: 0, t: 0, mob: 0, ph: rnd(0, 9) }; }
-  for (let i = 0; i < 2; i++) { const b = Z2.bears[0], c = i === 0 && b && find2(okShallow, 400, b.hc, .3) || find2(okShallow); if (c) { const hh = randTangent(c); Z2.herons.push({ p: c, h: hh, head: hh, st: 'stand', t: rnd(2, 6), k: 0, id: i }); } }
-  for (let i = 0; i < 4; i++) { const fx = Z2.foxes[i % 2], tt = trees.filter(t => t.amt >= 1.5 && !polar(t.p)), nf = fx && i < 2 ? tt.filter(t => t.p.dot(fx.hc) > Math.cos(.1)) : []; const t = pick(nf.length ? nf : tt.filter(t => forestN(t.p) > .05)); if (t) Z2.squirrels.push({ p: t.p.clone(), head: randTangent(t.p), tree: t, st: 'top', t: rnd(2, 8), k: 1, ph: rnd(0, 9), id: i }); }
-  for (let i = 0; i < 3; i++) { const fx = Z2.foxes[i % 2], c = fx && find2(okDeer, 300, fx.hc, .09) || find2(q => okDeer(q) && forestN(q) > .04) || find2(okDeer); if (c) Z2.hogs.push({ p: c, head: randTangent(c), home: c.clone(), st: 'sleep', t: 0, curl: 0, ph: rnd(0, 9) }); }
+  { const c = find2(q => H(q) > .05 && !polar(q) && !desertAt(q)); if (c) Z2.eagle = new Aigle({ p: c.clone(), h: randTangent(c), alt: 2.6, st: 'soar', c: c.clone(), a: 0, t: 0, mob: 0, ph: rnd(0, 9) }); }
+  for (let i = 0; i < 2; i++) { const b = Z2.bears[0], c = i === 0 && b && find2(okShallow, 400, b.hc, .3) || find2(okShallow); if (c) { const hh = randTangent(c); Z2.herons.push(new Heron({ p: c, h: hh, head: hh, st: 'stand', t: rnd(2, 6), k: 0, id: i })); } }
+  for (let i = 0; i < 4; i++) { const fx = Z2.foxes[i % 2], tt = trees.filter(t => t.amt >= 1.5 && !polar(t.p)), nf = fx && i < 2 ? tt.filter(t => t.p.dot(fx.hc) > Math.cos(.1)) : []; const t = pick(nf.length ? nf : tt.filter(t => forestN(t.p) > .05)); if (t) Z2.squirrels.push(new Ecureuil({ p: t.p.clone(), head: randTangent(t.p), tree: t, st: 'top', t: rnd(2, 8), k: 1, ph: rnd(0, 9), id: i })); }
+  for (let i = 0; i < 3; i++) { const fx = Z2.foxes[i % 2], c = fx && find2(okDeer, 300, fx.hc, .09) || find2(q => okDeer(q) && forestN(q) > .04) || find2(okDeer); if (c) Z2.hogs.push(new Herisson({ p: c, head: randTangent(c), home: c.clone(), st: 'sleep', t: 0, curl: 0, ph: rnd(0, 9) })); }
   czStart5();
 }
 function z2See(k, p) { RGD.noter(k, p); if (p && p.dot(CZ.vc) < Math.cos(.42)) return; czSee('s_' + k); if (p && !dsNon(k, p) && !DSN.D['s_' + k] && DSN.Q.length < 12 && !DSN.Q.some(q => q.k === 's_' + k)) DSN.Q.push({ k: 's_' + k, p, t: 2.6 }); muSourire(); }

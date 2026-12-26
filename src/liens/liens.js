@@ -62,8 +62,8 @@ function lkNote(E, a) { E.h.push({ a, c: E.c, D: Math.round(E.D), W: Math.round(
  
  
  
-function lkCerf(m) { const q = spotFree(m.p, .08, m.ok, lkCerfs().map(x => x.p), .045) || m.p.clone(); CZ.walkers.push({ kind: 'deer', p: q.clone(), head: randTangent(q), hc: m.hc, ok: m.ok, tg: null, st: 'graze', t: rnd(1, 5), sc: rnd(1.32, 1.48), stag: false, id: 40 + CZ.walkers.length, ph: rnd(0, 9) }); }
-function lkLoup(loin) { const P = Z2.pack; if (!P || Z2.wolves.length >= 6) return null; const q = loin ? randAround(P.home, .5, q => okDeer(q) && q.dot(CZ.vc) < .55 && angB(q, P.home) > .22, 80) : randAround(P.home, .07, okDeer, 40); if (!q) return null; const w = { p: q.clone(), head: randTangent(q), id: Z2.wolves.length, ph: rnd(0, 9), sc: rnd(.95, 1) }; Z2.wolves.push(w); return w; }
+function lkCerf(m) { const q = spotFree(m.p, .08, m.ok, lkCerfs().map(x => x.p), .045) || m.p.clone(); CZ.walkers.push(new Marcheur({ kind: 'deer', p: q.clone(), head: randTangent(q), hc: m.hc, ok: m.ok, tg: null, st: 'graze', t: rnd(1, 5), sc: rnd(1.32, 1.48), stag: false, id: 40 + CZ.walkers.length, ph: rnd(0, 9) })); }
+function lkLoup(loin) { const P = Z2.pack; if (!P || Z2.wolves.length >= 6) return null; const q = loin ? randAround(P.home, .5, q => okDeer(q) && q.dot(CZ.vc) < .55 && angB(q, P.home) > .22, 80) : randAround(P.home, .07, okDeer, 40); if (!q) return null; const w = new LoupSauvage({ p: q.clone(), head: randTangent(q), id: Z2.wolves.length, ph: rnd(0, 9), sc: rnd(.95, 1) }); Z2.wolves.push(w); return w; }
  
 const lkPeur = p => { const P = Z2.pack; return !!P && Z2.wolves.length > 2 && (P.home.dot(p) > Math.cos(.2 + .04 * Z2.wolves.length) || Z2.wolves.some(w => w.p.dot(p) > Math.cos(.16))); };
 /* la meute s'agrandit ou se défait, toujours hors de vue */

@@ -1,6 +1,13 @@
 /* ================= v92 : la jungle =================
    Une forêt chaude autour d'un bras mort : jaguar, capybaras, caïman, paresseux, sapajous, agouti, tapir, tamanoir, toucans, aras, colibris, dendrobates, jacana, morphos et fourmis coupe-feuilles.
    Chacun rend service à un autre : les singes font tomber les fruits et donnent l'alerte, l'agouti plante les noyers qu'il oublie, le tapir broute les jeunes pousses et en sème d'autres. */
+class Caiman extends Animal {}
+class Capybara extends Animal {}
+class Jaguar extends Animal {}
+class Tamanoir extends Animal {}
+class Tapir extends Animal {}
+class Agouti extends Animal {}
+class Dendrobate extends Animal {}
 var JGT;
 const JGM = MOBILE ? { ca: 4, sa: 4, ar: 4, fo: 16, he: 4, an: 18, mo: 3 } : { ca: 6, sa: 5, ar: 6, fo: 32, he: 6, an: 30, mo: 5 }, JGE = .042;
 const JGV = () => ({ on: 0, st: {}, c: null, B: null, E: [], F: [], H: [], N: null, A: null, S: null, C: null, J: null, X: null, W: null, G: null, Z: null, T: null, R: null, K: [], D: [], I: null, V: [], Y: null, U: null, L: [], Q: [], P: [], br: null, en: null, nt: 18, vt: 0, oi: null });
@@ -184,12 +191,12 @@ function jgReset() { const t0 = !!JGT; Object.assign(JG, JGV()); JGT = null; for
   JGT = { p: c, r: .235 }; refresh(); JG.mare(); JG.on = 1; const pl = (r, m = .055) => randAround(c, r, q => jgOk(q) && angB(q, c) > m && !JG.E.some(E => angB(E.p, q) < .012), 60) || offsetDir(c, .062, rnd(0, 6), new V3());
   if (nf) { const V = JG.E.filter(E => jgLig(nf, E.p)).sort((a, b) => angB(a.p, nf) - angB(b.p, nf)); JG.N = { p: nf, h: randTangent(nf), E: V[0] || null, k: 1, pa: 0, A: Array.from({ length: V[0] ? JGM.an : 0 }, (_, i) => ({ u: i / JGM.an * 2, v: rnd(.9, 1.1), d: rnd(-1, 1), ph: rnd(0, 9) })) }; }
   const a0 = rnd(0, TAU); JG.a0 = a0; for (let i = 0; i < 7; i++) JG.L.push({ p: offsetDir(c, JGE * [.42, .72, .7, .74, .46, .74, .16][i], a0 + [.2, -.2, .42, 1.02, .95, 1.6, .7][i], new V3()), s: [1, .82, .95, .8, .78, .86, .7][i], ph: rnd(0, 9) });
-  const k0 = pl(.12), M0 = []; for (let i = 0; i < JGM.ca; i++) M0.push(knBete(spotFree(k0, .05, jgOk, M0.map(m => m.p), .017) || k0, { i, petit: i > JGM.ca - 3, sc: i > JGM.ca - 3 ? .52 : [1.22, 1.12, 1.08, 1.15][i % 4], eau: 0 })); JG.C = { M: M0, st: 'broute', t: rnd(10, 16), n: 0, cd: 0 }; JG.oi = { ...ozOis(M0[0].p), st: 'dos', t: 9, y: .2 };
-  const Ej = JG.E[1]; JG.J = knBete(jgPt(Ej, .3, 0), { E: Ej, sc: .95, st: 'arbre', t: rnd(10, 18), y: .672 * Ej.s, h: jgAx(Ej), u: 1, T: 1, n: 0 }); JG.J.head = JG.J.h; JG.X = knBete(pl(.18), { sc: 1.2, st: 'marche', t: 4, cd: 0, n: 0 });
-  if (ta) JG.W = { M: knBete(ta, { sc: 1.25, nid: ta, eau: 0 }), B: knBete(offsetDir(ta, .02, 1, new V3()), { sc: .62, eau: 0 }), st: 'dort', t: 5, n: 0 }; const Ea = JG.E[0]; JG.G = knBete(randAround(Ea.p, .06, jgOk, 40) || pl(.15), { sc: 1.25, st: 'cherche', t: 3, g2: 0 });
+  const k0 = pl(.12), M0 = []; for (let i = 0; i < JGM.ca; i++) M0.push(knBete(spotFree(k0, .05, jgOk, M0.map(m => m.p), .017) || k0, { i, petit: i > JGM.ca - 3, sc: i > JGM.ca - 3 ? .52 : [1.22, 1.12, 1.08, 1.15][i % 4], eau: 0 }, Capybara)); JG.C = { M: M0, st: 'broute', t: rnd(10, 16), n: 0, cd: 0 }; JG.oi = { ...ozOis(M0[0].p), st: 'dos', t: 9, y: .2 };
+  const Ej = JG.E[1]; JG.J = knBete(jgPt(Ej, .3, 0), { E: Ej, sc: .95, st: 'arbre', t: rnd(10, 18), y: .672 * Ej.s, h: jgAx(Ej), u: 1, T: 1, n: 0 }, Jaguar); JG.J.head = JG.J.h; JG.X = knBete(pl(.18), { sc: 1.2, st: 'marche', t: 4, cd: 0, n: 0 }, Tamanoir);
+  if (ta) JG.W = { M: knBete(ta, { sc: 1.25, nid: ta, eau: 0 }, Tapir), B: knBete(offsetDir(ta, .02, 1, new V3()), { sc: .62, eau: 0 }, Tapir), st: 'dort', t: 5, n: 0 }; const Ea = JG.E[0]; JG.G = knBete(randAround(Ea.p, .06, jgOk, 40) || pl(.15), { sc: 1.25, st: 'cherche', t: 3, g2: 0 }, Agouti);
   JG.Z = { E: JG.E[2], x: .32, st: 'dort', t: rnd(8, 14), n: 0, y: 0, vp: null, vh: new V3(), pi: 0, hd: 0, ny: 0, ph: rnd(0, 9) }; const Es = JG.E[JG.E.length - 1]; JG.S = { E: Es, st: 'perche', t: rnd(8, 14), n: 0, al: 0, M: Array.from({ length: JGM.sa }, (_, i) => ({ i, sc: i === JGM.sa - 1 ? .8 : 1.15, ...ozOis(c), ta: 0 })) }; for (const o of JG.S.M) { const [q, y] = jgCime(Es, o.i); o.p.copy(q); o.y = y; }
   JG.T = { E: Ea, st: 'perche', t: rnd(7, 12), n: 0, B: [0, 1].map(i => ({ i, ...ozOis(Ea.p), la: 0, hd: 0, ny: 0 })) }; for (const o of JG.T.B) { const [q, y] = jgCime(Ea, o.i + 1); o.p.copy(q); o.y = y; } JG.R = { E: JG.E[Math.min(3, JG.E.length - 1)], st: 'perche', t: rnd(12, 20), n: 0, O: Array.from({ length: JGM.ar }, (_, i) => ({ i, ...ozOis(c) })) }; for (const o of JG.R.O) { const [q, y] = jgCime(JG.R.E, o.i); o.p.copy(offsetDir(q, o.i > 4 ? .006 : 0, o.i, new V3())); o.y = y; }
-  if (JG.H.length > 1) JG.K = [0, 1].map(i => ({ i, ...ozOis(JG.H[i].p, .3), f: JG.H[i], st: 'vol', t: i, n: 0 })); JG.D = [0, 1, 2].map(i => knBete(randAround(br || c, .035, jgOk, 40) || pl(.1), { i, sc: 1.35, st: 'pose', t: rnd(1, 4), te: 0, u: 1, n: 0 })); JG.U = { p: offsetDir(c, JGE * .5, a0 + 3.6, new V3()), vp: c.clone(), h: randTangent(c), st: 'flotte', t: rnd(6, 12), a: a0 + 3.6, go: 0, pas: 0, la: 0, y: 0, ph: 1 }; JG.I = { ...ozOis(JG.L[0].p), l: 0, t: 3, n: 0 };
+  if (JG.H.length > 1) JG.K = [0, 1].map(i => ({ i, ...ozOis(JG.H[i].p, .3), f: JG.H[i], st: 'vol', t: i, n: 0 })); JG.D = [0, 1, 2].map(i => knBete(randAround(br || c, .035, jgOk, 40) || pl(.1), { i, sc: 1.35, st: 'pose', t: rnd(1, 4), te: 0, u: 1, n: 0 }, Dendrobate)); JG.U = new Caiman({ p: offsetDir(c, JGE * .5, a0 + 3.6, new V3()), vp: c.clone(), h: randTangent(c), st: 'flotte', t: rnd(6, 12), a: a0 + 3.6, go: 0, pas: 0, la: 0, y: 0, ph: 1 }); JG.I = { ...ozOis(JG.L[0].p), l: 0, t: 3, n: 0 };
   JG.V = Array.from({ length: JGM.mo }, (_, i) => ({ i, p: pl(.15).clone(), h: randTangent(c), y: rnd(.3, .8), ph: rnd(0, 9), t: 0 })); }
  
 

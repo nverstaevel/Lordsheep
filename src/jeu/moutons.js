@@ -1,4 +1,5 @@
 /* ---------- Moutons ---------- */
+class Mouton extends Animal {}
 /* Générations : traits héréditaires. Une naissance bénie transmet les bons traits, presque jamais les mauvais. */
 const TRAITS = {
   nageur: { i: '🌊', n: 'Nageur', good: 1, d: 'se fatigue trois fois moins dans l’eau' },
@@ -25,8 +26,8 @@ function inherit(a, b, blessed) {
 }
 const trChips = s => s.tr && s.tr.length ? `<span class="chips">${s.tr.map(k => `<span class="chip trait${TRAITS[k].good ? '' : ' bad'}" title="${esc(TRAITS[k].n + ' : ' + TRAITS[k].d)}">${TRAITS[k].i} ${TRAITS[k].n}</span>`).join('')}</span>` : '';
 function makeSheep(col, p, Q, age = 0) {
-  const s = { id: ++sid, na: NA, name: newName(NAMES), col, p: p.clone(), head: randTangent(p), hunger: rnd(0, .4), hp: 2, stam: 100, age, life: rnd(360, 480), cd: rnd(10, 30), grow: age > 30 ? 1 : .45,
-    Q: new Float32Array(8 * NA), sk: new Float32Array(NA), mem: [], act: 0, st: 0, actT: 0, obsT: rnd(0, 1), memT: 3, glow: 0, alive: true, eaten: 0, carry: 0, cargo: null, work: 0, workT: 0 };
+  const s = new Mouton({ id: ++sid, na: NA, name: newName(NAMES), col, p: p.clone(), head: randTangent(p), hunger: rnd(0, .4), hp: 2, stam: 100, age, life: rnd(360, 480), cd: rnd(10, 30), grow: age > 30 ? 1 : .45,
+    Q: new Float32Array(8 * NA), sk: new Float32Array(NA), mem: [], act: 0, st: 0, actT: 0, obsT: rnd(0, 1), memT: 3, glow: 0, alive: true, eaten: 0, carry: 0, cargo: null, work: 0, workT: 0 });
   if (Q) s.Q.set(Q.length === s.Q.length ? Q : s.Q); else for (let i = 0; i < s.Q.length; i++) s.Q[i] = rnd(-.1, .1);
   s.gen = 1; s.tr = []; if (Math.random() < .4) setTraits(s, [pick(Math.random() < .7 ? TGOOD : TBAD)]);
   sheep.push(s); choose(s); return s;

@@ -1,6 +1,9 @@
 /* ================= v152 : les îles =================
    Trois petites terres au large, chacune son monde : sous les palmes, des fous qui dansent en levant leurs pieds bleus ; sur les rochers roses d'armérie, des otaries au soleil ;
    autour d'un vieux baobab, des lémuriens qui saluent le matin les bras ouverts. Une bête de l'une rend parfois visite à l'autre. */
+class FouAPiedsBleus extends Animal {}
+class Otarie extends Animal {}
+class Maki extends Animal {}
 const ISN = MOBILE ? { f: 4, o: 4, l: 5, p: 26, a: 34 } : { f: 6, o: 5, l: 7, p: 40, a: 60 };
 class Iles extends Systeme {
   on = 0;
@@ -18,9 +21,9 @@ class Iles extends Systeme {
   const L = []; for (let k = 0; k < 3; k++) { const ok = d => q => Math.abs(q.y) < .72 && !polar(q) && loin(q) && L.every(I => angB(I.c, q) > d) && !iced(q) && eau(q, -.012), c = find2(ok(.5), 1600) || find2(ok(.26), 2000); if (!c) continue; const h = randTangent(c); czBasis(c, h, R, 1); const e = _zM.elements, I = { k, c, h: new V3(e[8], e[9], e[10]).normalize(), x: new V3(e[0], e[1], e[2]).normalize(), V: [] }; L.push(I); }
   if (!L.length) return; this.L = L; this.on = 1; OC.fl = OC.fl.filter(f => L.every(I => f.p.dot(I.c) < .996));
   for (const I of L) { const pl = (n, r0, r1, e) => { for (let i = 0; i < n; i++) for (let j = 0; j < 20; j++) { const a = rnd(0, TAU), r = isBord(I, a) * rnd(r0, r1), p = isQ(I, r, a); if (I.V.some(o => angB(o.p, p) < e + (o.e || 0))) continue; I.V.push({ p, h: randTangent(p), s: rnd(.8, 1.2), ph: rnd(0, 9), e }); break; } };
-    if (I.k === 0) { pl(5, .3, .72, .011); I.n0 = I.V.length; pl(Math.floor(ISN.p / 2), .15, .8, .0035); for (let i = 0; i < ISN.f; i++) { const a = i * 1.05 + .4, p = isQ(I, isBord(I, a) * .86, a); this.F.push({ i, I, p, vp: p.clone(), h: randTangent(p), y: 0, st: 'pose', t: rnd(4, 24), hd: 0, az: i, k: 1 }); } }
-    if (I.k === 1) { pl(ISN.a, .1, .78, .0045); for (let i = 0; i < ISN.o; i++) { const a = 1 + i * .34, p = isQ(I, isBord(I, a) * .95, a); this.O.push({ i, I, p, vp: p.clone(), h: randTangent(p), y: 0, a, st: 'soleil', t: rnd(5, 26), pas: 0, tg: null, v: 0, ab: 0 }); } }
-    if (I.k === 2) { I.V.push({ p: isQ(I, .06, .4), h: I.h.clone(), s: 1.15, ph: 0, e: .02 }); pl(ISN.p - Math.floor(ISN.p / 2), .3, .85, .0035); for (let i = 0; i < ISN.l; i++) { const a = i * .3 + .6, p = isQ(I, .3, a); this.M.push({ i, I, p, vp: p.clone(), h: randTangent(p), a, st: 'assis', t: rnd(2, 8), v: 0, pas: 0, br: 0, ph: rnd(0, 9), s: i === ISN.l - 1 ? .62 : 1 }); } I.fi = 0; I.ft = rnd(10, 20); } } }
+    if (I.k === 0) { pl(5, .3, .72, .011); I.n0 = I.V.length; pl(Math.floor(ISN.p / 2), .15, .8, .0035); for (let i = 0; i < ISN.f; i++) { const a = i * 1.05 + .4, p = isQ(I, isBord(I, a) * .86, a); this.F.push(new FouAPiedsBleus({ i, I, p, vp: p.clone(), h: randTangent(p), y: 0, st: 'pose', t: rnd(4, 24), hd: 0, az: i, k: 1 })); } }
+    if (I.k === 1) { pl(ISN.a, .1, .78, .0045); for (let i = 0; i < ISN.o; i++) { const a = 1 + i * .34, p = isQ(I, isBord(I, a) * .95, a); this.O.push(new Otarie({ i, I, p, vp: p.clone(), h: randTangent(p), y: 0, a, st: 'soleil', t: rnd(5, 26), pas: 0, tg: null, v: 0, ab: 0 })); } }
+    if (I.k === 2) { I.V.push({ p: isQ(I, .06, .4), h: I.h.clone(), s: 1.15, ph: 0, e: .02 }); pl(ISN.p - Math.floor(ISN.p / 2), .3, .85, .0035); for (let i = 0; i < ISN.l; i++) { const a = i * .3 + .6, p = isQ(I, .3, a); this.M.push(new Maki({ i, I, p, vp: p.clone(), h: randTangent(p), a, st: 'assis', t: rnd(2, 8), v: 0, pas: 0, br: 0, ph: rnd(0, 9), s: i === ISN.l - 1 ? .62 : 1 })); } I.fi = 0; I.ft = rnd(10, 20); } } }
 
   vivre(dt) { if (!this.on || MT.play) return; const vc = CZ.vc; for (const I of this.L) { I.pr = I.c.dot(vc) > .8; I.jr = ozSol(I.c); } if (!this.L.some(I => I.pr)) return;
   /* ---- les fous : la danse, puis le grand plongeon ---- */

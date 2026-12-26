@@ -2,6 +2,7 @@
    Une éclaireuse trouve un pré, revient et danse d'autant plus longtemps que le pré est bon. Les oisives suivent une danseuse au hasard :
    les bons prés recrutent donc davantage. Pré épuisé, danse courte, et la foule se déplace. L'essaim choisit sa maison de la même façon,
    avec un quorum : quand assez d'éclaireuses se retrouvent au même arbre, tout le monde s'envole. */
+class Abeille extends Animal {}
 class Ruche {
   n = MOBILE ? 14 : 24;
   max = 3;
@@ -33,7 +34,7 @@ class VieDesAbeilles {
 
   pris(t) { return this.H.some(h => h.tree === t || (h.pat || []).some(p => p.tree === t)); }
 
-  creer(sp, kind, n) { const h = { kind, tree: sp.t, p: sp.p, alt: sp.alt, B: [], pat: [], pT: 0, stock: .35, n, dance: 0, told: 0, id: this.T++ }; zaFace(h); for (let i = 0; i < n; i++) h.B.push({ st: 'in', p: h.p.clone(), alt: h.alt, t: rnd(0, 4), ph: rnd(0, 9), i, pat: null, h: randTangent(h.p) }); return h; }
+  creer(sp, kind, n) { const h = { kind, tree: sp.t, p: sp.p, alt: sp.alt, B: [], pat: [], pT: 0, stock: .35, n, dance: 0, told: 0, id: this.T++ }; zaFace(h); for (let i = 0; i < n; i++) h.B.push(new Abeille({ st: 'in', p: h.p.clone(), alt: h.alt, t: rnd(0, 4), ph: rnd(0, 9), i, pat: null, h: randTangent(h.p) })); return h; }
 
   /* le pollen : de fleur en fleur de la même espèce, le pré s'agrandit */
   pollen(b, g) { const f = b.f; if (b.pol === f.sp && Math.random() < .1 && g.fl.length < 24) { const o = Z5.fl.find(x => !x.ant && !x.bee && x.p.dot(CZ.vc) < Math.cos(.75) && x.b < .5) || Z5.fl.find(x => !x.ant && !x.bee && x.p.dot(CZ.vc) < Math.cos(.75)), q = o && randAround(f.p, .022, q => okFl(q) && q.dot(f.p) < Math.cos(.006), 8);
@@ -88,7 +89,7 @@ function zaSim(dt) {
       if (b.st === 'in' && b.re && b.t <= .3 && h.act) { b.re = 0; if (b.pat) { b.st = 'go'; b.err = b.pat.c; } } }
     /* le quorum de l'essaim */
     if (swarm) { h.life += dt; const g = h.pat.find(g => g.n >= RUCHE.quorum && h.life > 25) || (h.life > 220 && h.act ? h.pat.reduce((a, b) => b.go > a.go ? b : a) : null); if (g) { h.kind = 'ruche'; h.pick = g.q; h.votes = h.pat.map(p => p.q + ':' + p.go); h.tree = g.tree; h.p = g.c; h.alt = g.sp.alt; zaFace(h); h.stock = .15; h.pat = []; h.grow = 0; for (const b of h.B) { b.pat = b.f = null; b.load = b.re = 0; b.st = 'move'; b.t = rnd(0, 2.5); } RUCHE.patches(h); CZ.evenement('quorum', h.p); z2See('quorum', h.p); czSfx('buzz', h.p); } }
-    else { h.grow = (h.grow ?? 1) + (1 - (h.grow ?? 1)) * Math.min(1, dt * .08); if (h.B.length < RUCHE.n && h.stock > .3 && Math.random() < dt * .03) h.B.push({ st: 'in', p: h.p.clone(), alt: h.alt, t: 1, ph: rnd(0, 9), i: h.B.length, pat: null, h: randTangent(h.p) }); if (!h.act && ECO.si === 3) h.stock = Math.max(.1, h.stock - dt * .0015);
+    else { h.grow = (h.grow ?? 1) + (1 - (h.grow ?? 1)) * Math.min(1, dt * .08); if (h.B.length < RUCHE.n && h.stock > .3 && Math.random() < dt * .03) h.B.push(new Abeille({ st: 'in', p: h.p.clone(), alt: h.alt, t: 1, ph: rnd(0, 9), i: h.B.length, pat: null, h: randTangent(h.p) })); if (!h.act && ECO.si === 3) h.stock = Math.max(.1, h.stock - dt * .0015);
       if (ECO.si === 0 && ZA.swT <= 0 && h.act && h.stock > .45 && ZA.H.length < RUCHE.max && near) { ZA.swT = rnd(150, 260); const S = RUCHE.essaim(h); if (S) { h.stock *= .5; h.B.length = Math.max(10, h.B.length - 8); break; } } } }
   if (ZA.H.some(h => h.gone)) ZA.H = ZA.H.filter(h => !h.gone);
   for (const b of Z2.bears) { b.hcd = (b.hcd ?? rnd(20, 50)) - dt; if (b.chase > 0) b.chase -= dt; }

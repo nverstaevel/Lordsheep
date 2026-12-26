@@ -1,5 +1,6 @@
 /* ================= v63 : la rive et le sous-bois =================
    Des roseaux au bord des mares, des nénuphars qui s'ouvrent le jour, des libellules que les grenouilles guettent, et des champignons après les pluies d'automne. */
+class Libellule extends Animal {}
 const RIVE = { touffes: MOBILE ? 60 : 110, pads: MOBILE ? 26 : 44, bugs: MOBILE ? 6 : 9, champi: MOBILE ? 24 : 42 };
 class SousBois {
   R = [];
@@ -36,7 +37,7 @@ const rvNight = p => p.dot(sunDir) < .02;
 function rvStart() { RV.R = []; RV.P = []; RV.D = []; RV.C = []; RV.st = { gulp: 0, pad: 0, champi: 0 }; const S = []; for (const f of Z2.frogs) if (!S.some(q => q.dot(f.home) > Math.cos(.05))) S.push(f.home); for (let k = 0; k < 40 && S.length < 10; k++) { const q = find2(q => { const h = H(q); return h > -.004 && h < .008 && Math.abs(q.y) < .78; }, 60); if (q && !S.some(o => o.dot(q) > Math.cos(.16))) S.push(q); }
   for (const c of S) { const ang = rnd(0, TAU); for (let i = 0; i < RIVE.touffes / S.length; i++) { const q = randAround(offsetDir(c, .02, ang + rnd(-1, 1), _zb), .035, q => { const h = H(q); return h > -.014 && h < .007; }, 14); if (q && RV.R.length < RIVE.touffes && !RV.R.some(o => o.p.dot(q) > Math.cos(.0075))) RV.R.push({ p: q, h: randTangent(q), s: rnd(.75, 1.25), ph: rnd(0, 9), c }); }
     for (let i = 0; i < RIVE.pads / S.length; i++) { const q = randAround(c, .055, q => rvCalm(q) && !RV.P.some(o => o.p.dot(q) > Math.cos(.0185)), 24); if (q && RV.P.length < RIVE.pads) RV.P.push({ p: q, h: randTangent(q), s: rnd(.8, 1.25), fl: Math.random() < .55, o: 0, ph: rnd(0, 9), dip: 0 }); } }
-  if (S.length) for (let i = 0; i < RIVE.bugs; i++) { const c = S[i % S.length], p = offsetDir(c, rnd(.005, .03), rnd(0, TAU), new V3()); RV.D.push({ p, head: randTangent(p), c, st: 'vole', t: rnd(1, 3), a: .3, ta: .3, tg: null, ph: rnd(0, 9), gone: 0 }); } }
+  if (S.length) for (let i = 0; i < RIVE.bugs; i++) { const c = S[i % S.length], p = offsetDir(c, rnd(.005, .03), rnd(0, TAU), new V3()); RV.D.push(new Libellule({ p, head: randTangent(p), c, st: 'vole', t: rnd(1, 3), a: .3, ta: .3, tg: null, ph: rnd(0, 9), gone: 0 })); } }
  
  
  

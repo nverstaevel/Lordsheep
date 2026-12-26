@@ -1,6 +1,7 @@
 /* ================= v108 : les chemins des bêtes =================
    Les points d'eau sont reliés par des pistes que les pas entretiennent. Des zèbres et des gnous les parcourent toute l'année, ensemble : les uns mangent le haut de l'herbe, les autres le bas.
    Les cerfs et les dromadaires partent boire, puis rentrent. On se croise en route, et à l'eau personne ne se dispute. */
+class ZebreOuGnou extends Animal {}
 const RON = MOBILE ? { e: 5, z: 4, g: 3 } : { e: 7, z: 6, g: 5 }, ROV = () => ({ on: 0, st: {}, E: [], A: [], C: null, T: [], vt: 0, et: 0, cr: 0, tr: 0 });
 class CheminsDesBetes extends Systeme {
   constructor() { super('RO'); Object.assign(this, ROV()); }
@@ -12,7 +13,7 @@ class CheminsDesBetes extends Systeme {
   const nb = {}; E.forEach((_, i) => { nb[f(i)] = (nb[f(i)] || 0) + 1; }); let g = -1, gm = 1; for (const k in nb) if (nb[k] > gm) { gm = nb[k]; g = +k; } if (g < 0) { this.A = []; return; } this.E = E.filter((_, i) => f(i) === g); this.A = this.A.filter(A => this.E.includes(A.a)); this.on = 1;
   for (const A of this.A) for (let i = 0; i < A.P.length - 1; i++) for (const t of [0, .33, .66]) { _ro3.copy(A.P[i]).lerp(A.P[i + 1], t).normalize(); vgStep(_ro3, .3 + .12 * noise(_ro3.x * 14, _ro3.y * 14 + 3, _ro3.z * 14)); } for (const e of this.E) for (let i = 0; i < 22; i++) { const q = offsetDir(e.w && e.r ? e.w : e.p, e.r ? e.r + rnd(-.012, .016) : .035 * Math.sqrt(Math.random()), rnd(0, TAU), _ro3); if (okEl(q)) vgStep(q, .2); }
   { const pr = o => this.A.some(A => A.P.some(p => p.dot(o.p) > .99995)); const n0 = LI.L.length; LI.L = LI.L.filter(o => !pr(o)); if (LI.L.length < n0) { const s = new Set(LI.L); LI.V = LI.V.filter(o => s.has(o)); for (const b of LI.B) if (!s.has(b.v)) { const v = LI.V.find(v => v.i === 2 || v.i === 3); if (v) { b.v = v; b.p.copy(v.p); } } } }
-  const e0 = this.E.slice().sort((a, b) => Math.abs(a.p.y) - Math.abs(b.p.y))[0], M0 = [], pr = []; for (let i = 0; i < RON.z + RON.g; i++) { const q = spotFree(e0.p, .12, q => roOk(q) && O.every(([o, r]) => angB(o, q) > r), pr, .042) || e0.p.clone(); pr.push(q); const z = i < RON.z, petit = i === RON.z - 1 || i === RON.z + RON.g - 1; M0.push(knBete(q, { i, z, petit, sc: petit ? .8 : rnd(1.24, 1.36) * (z ? 1 : 1.04), tg: null, bu: 0 })); }
+  const e0 = this.E.slice().sort((a, b) => Math.abs(a.p.y) - Math.abs(b.p.y))[0], M0 = [], pr = []; for (let i = 0; i < RON.z + RON.g; i++) { const q = spotFree(e0.p, .12, q => roOk(q) && O.every(([o, r]) => angB(o, q) > r), pr, .042) || e0.p.clone(); pr.push(q); const z = i < RON.z, petit = i === RON.z - 1 || i === RON.z + RON.g - 1; M0.push(knBete(q, { i, z, petit, sc: petit ? .8 : rnd(1.24, 1.36) * (z ? 1 : 1.04), tg: null, bu: 0 }, ZebreOuGnou)); }
   /* en file : un zèbre, un gnou, un zèbre… les petits derrière leur mère */
   M0.sort((a, b) => (a.petit ? 3.5 : a.i % RON.z) - (b.petit ? 3.5 : b.i % RON.z)); M0.forEach((m, i) => { m.o = i; }); this.C = { M: M0, st: 'broute', t: rnd(8, 14), e: e0, de: null, A: null, i: 0, s: 1, cd: 20 };
   const H = new Map(); for (const e of CZ.walkers) if (e.kind === 'deer' || e.kind === 'camel') H.set(e.hc, (H.get(e.hc) || []).concat(e)); for (const [hc, M] of H) if (M.length > 1) this.T.push({ hc, M, k: M[0].kind, home: hc.clone(), st: 'pause', t: rnd(15, 60), P: null, i: 0, ok: M[0].ok }); }

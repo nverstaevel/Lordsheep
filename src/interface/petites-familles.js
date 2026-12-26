@@ -1,5 +1,6 @@
 /* ================= Les petites familles =================
    Les jeunes regardent, essaient, ratent, recommencent. Chacun garde un petit apprentissage (app, de 0 à 1) qui monte à chaque essai. */
+class Oisillon extends Animal {}
 class PetitesFamilles {
   st = {};
   O = [];
@@ -8,9 +9,9 @@ class PetitesFamilles {
 
   noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
 
-  vivreOurse(dt) { const m = Z2.bears.find(b => !b.mere); if (!m) return; const c = Z2.bears.find(b => b.mere); if (!c && ECO.si === 0 && ECO.f > .05 && ECO.f < .6 && this.an !== ECO.year && m.st !== 'sleep' && !m.ea) { const q = randAround(m.p, .035, okDeer, 12); if (!q) return; this.an = ECO.year; Z2.bears.push({ p: q, head: m.head.clone(), hc: m.hc, st: 'walk', t: 0, sc: TAILLE.bear * .42, ph: rnd(0, 9), up: 0, mere: m, app: 0, an: ECO.year, hcd: 1e9 }); this.noter('ourson', q); } }
+  vivreOurse(dt) { const m = Z2.bears.find(b => !b.mere); if (!m) return; const c = Z2.bears.find(b => b.mere); if (!c && ECO.si === 0 && ECO.f > .05 && ECO.f < .6 && this.an !== ECO.year && m.st !== 'sleep' && !m.ea) { const q = randAround(m.p, .035, okDeer, 12); if (!q) return; this.an = ECO.year; Z2.bears.push(new Ours({ p: q, head: m.head.clone(), hc: m.hc, st: 'walk', t: 0, sc: TAILLE.bear * .42, ph: rnd(0, 9), up: 0, mere: m, app: 0, an: ECO.year, hcd: 1e9 })); this.noter('ourson', q); } }
 
-  vivreNids(dt) { for (const n of AL.N) if (n.st === 'petits' && !n.cou && !n.env && n.t > 70 && !isNight(n.p) && !z3Rain(n.p)) { n.env = 1; for (let i = 0; i < Math.min(PFC.oisillons, n.n) && this.O.length < 6; i++) this.O.push({ n, m: n.m, tr: n.tr, p: n.p.clone(), h: randTangent(n.p), y: 0, st: 'dedans', t: 1 + i * 7, ph: rnd(0, 9), app: .15 * i, k: 1, fl: 0, id: i }); }
+  vivreNids(dt) { for (const n of AL.N) if (n.st === 'petits' && !n.cou && !n.env && n.t > 70 && !isNight(n.p) && !z3Rain(n.p)) { n.env = 1; for (let i = 0; i < Math.min(PFC.oisillons, n.n) && this.O.length < 6; i++) this.O.push(new Oisillon({ n, m: n.m, tr: n.tr, p: n.p.clone(), h: randTangent(n.p), y: 0, st: 'dedans', t: 1 + i * 7, ph: rnd(0, 9), app: .15 * i, k: 1, fl: 0, id: i })); }
   for (const o of this.O) { o.t -= dt; o.moving = 0; const yn = czGr(o.tr.p) + treeTop(o.tr) - .005; if (o.tr.dead && ['dedans', 'bord'].includes(o.st)) { o.x = 1; continue; }
     if (o.st === 'dedans') { if (o.t <= 0) { o.st = 'bord'; o.t = rnd(3.2, 4.6); o.n.n = Math.max(0, o.n.n - 1); o.p.copy(offsetDir(o.n.p, .0075, rnd(0, TAU), _va)); o.h.copy(_va).sub(o.n.p).addScaledVector(o.p, -o.p.dot(_vb.copy(_va).sub(o.n.p))).normalize(); o.y = yn; } continue; }
     if (o.st === 'bord') { o.y = yn; o.fl = o.t < 2.4 ? 1 : Math.sin(o.t * 2) > .3 ? 1 : 0; if (o.t <= 0) { const q = randAround(o.tr.p, .07, okFl, 14) || offsetDir(o.tr.p, .05, rnd(0, TAU), new V3()); pfVole(o, q, czGr(q), 1.7, 0); o.nx = 'sol'; this.noter('bordnid', o.p); czSfx('pepie', o.p); } continue; }

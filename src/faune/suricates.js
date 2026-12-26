@@ -1,6 +1,7 @@
 /* ================= Les suricates : qui monte la garde ? (Clutton-Brock, Bednekoff) =================
    Pas de tour de rôle ni de chef. Chacun suit deux règles : quand j'ai le ventre plein et que personne ne veille, je monte ; quand j'ai faim, je descends.
    La relève en découle. Avec une sentinelle qui voit loin, les autres creusent tranquilles ; sans elle, chacun lève la tête sans arrêt. */
+class Suricate extends Animal {}
 class Sentinelles {
   n = MOBILE ? 7 : 9;
   petits = 2;
@@ -38,7 +39,7 @@ function zsStart() { ZS.C = null; ZS.taps = []; Object.assign(ZS.st, { relief: 0
   let best = null, bs = -1; for (let i = 0; i < 60; i++) { const q = find2(okSu, 40, BIO.des.p, BIO.des.r * .8); if (!q) continue; let n = 0; for (let k = 0; k < 14; k++) if (okSu(offsetDir(q, k < 7 ? .05 : .1, k * TAU / 7, _v5))) n++; if (n > bs) { bs = n; best = q; } if (n === 14) break; } if (!best || bs < 8) return;
   const C = ZS.C = { p: best, f: best.clone(), fT: 20, holes: [], S: [], al: 0, calm: 0, guard: null, sun: 0, wt: 3, night: 1, perch: best.clone(), ph: randTangent(best) };
   for (let i = 0; i < 60 && C.holes.length < 5; i++) { const q = randAround(best, .085, okSu, 6); if (q && q.dot(best) < Math.cos(.034) && !C.holes.some(h => h.p.dot(q) > Math.cos(.042))) C.holes.push({ p: q, h: randTangent(q) }); } if (C.holes.length < 2) { ZS.C = null; return; }
-  for (let i = 0; i < VEILLE.n + VEILLE.petits; i++) { const h = C.holes[i % C.holes.length], pup = i >= VEILLE.n; C.S.push({ i, pup, p: h.p.clone(), head: h.h.clone(), hole: h, st: 'in', t: rnd(0, 6), e: rnd(.3, .8), al: 0, sc: pup ? .62 : rnd(.94, 1.08), ph: rnd(0, 9), suri: 1, z: 0 }); ZS.st.turns.push(0); } }
+  for (let i = 0; i < VEILLE.n + VEILLE.petits; i++) { const h = C.holes[i % C.holes.length], pup = i >= VEILLE.n; C.S.push(new Suricate({ i, pup, p: h.p.clone(), head: h.h.clone(), hole: h, st: 'in', t: rnd(0, 6), e: rnd(.3, .8), al: 0, sc: pup ? .62 : rnd(.94, 1.08), ph: rnd(0, 9), suri: 1, z: 0 })); ZS.st.turns.push(0); } }
 const zsOut = s => s.st !== 'in' && s.st !== 'run';
  
  

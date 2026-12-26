@@ -1,6 +1,13 @@
 /* ================= v73 : la savane, la lagune et le grand large =================
    Six espèces qui ne vivent bien qu'avec les autres. L'éléphant creuse, et tout le désert boit. Le garde-bœuf suit l'éléphant et donne l'alerte. Le drongo prévient les suricates,
    puis leur ment. Le cobra trouve toute la colonie debout. Les flamants accordent leur danse de proche en proche. Les fous lisent la mer aux chasses des autres. */
+class Elephant extends Animal {}
+class Cobra extends Animal {}
+class BancDeProies extends Animal {}
+class GardeBoeuf extends Animal {}
+class Drongo extends Animal {}
+class Flamant extends Animal {}
+class FouDeBassan extends Animal {}
 const SVC = MOBILE ? { el: 4, ga: 5, fl: 14, fo: 7 } : { el: 5, ga: 8, fl: 22, fo: 11 };
 class SavaneEtLagune {
   on = 0;
@@ -157,14 +164,14 @@ const svCoM = z3IM(merge([[sph(.03, 8, 6), '#ffffff', M(0, .018, 0, .95, .75, 1.
 const svAll = [svElM, svElH, svElT, ...svElE, svTrM, svPuM, svEaM, svGaM, ...svGaW, svDrM, ...svDrW, svFoM, ...svFoW, svFlM, svFlL, svFlP, svFlN, svFlH, ...svFlW, svCoM, svCoH, svCoC, svCoT, svLaM];
 const svK = ceC('#ffffff', '#ffd9df', '#ff8fa4', '#c9bfc0', '#a8844a', '#6e5228', '#b9afae');
  
-const svOis = (p, y, o) => { const h = randTangent(p); return { p: p.clone(), h, head: h, y, st: 'sol', t: rnd(1, 9), ph: rnd(0, 9), wings: 1, ...o }; };
+const svOis = (p, y, o, Espece = Animal) => { const h = randTangent(p); return new Espece({ p: p.clone(), h, head: h, y, st: 'sol', t: rnd(1, 9), ph: rnd(0, 9), wings: 1, ...o }); };
 function svStart() { SV.recommencer(); if (!CE.on && !AL.on) return; SV.on = 1; const D = BIO.des;
   if (D) { let c = null, bs = -1; for (let i = 0; i < 50; i++) { const q = randAround(D.p, D.r * 1.75, okEl, 10); if (!q) continue; let n = Math.min(6, (angB(q, D.p) - D.r * .7) * 26); for (const t of trees) if (!t.dead && angB(t.p, q) < .13) n -= 1.6; for (let k = 0; k < 16; k++) if (okEl(offsetDir(q, k < 8 ? .07 : .15, k * TAU / 8, _sp))) n++; if (ZS.C && q.dot(ZS.C.p) > Math.cos(.2)) n -= 6; if (n > bs) { bs = n; c = q; } }
-    if (c && bs > 6) { const T0 = [], G = SV.G = { M: [], st: 'broute', t: rnd(12, 20), soif: .55, tg: null, c: D.p, al: 0, cd: 0, vus: [], c0: c.clone() }; for (let i = 0; i < SVC.el; i++) { const q = spotFree(c, .16, okEl, T0, .1) || randAround(c, .1, okEl, 30) || c.clone(); T0.push(q); const ch = i === SVC.el - 1; G.M.push({ i, p: q, head: randTangent(q), kind: 'eleph', sc: ch ? .53 : i === 0 ? 1.24 : rnd(1.02, 1.13), petit: ch, st: 'broute', ph: rnd(0, 9), t: rnd(0, 6), T: [-.2, .05, .05], O: .2, dg: rnd(20, 70), tv: q.clone() }); } G.S = G.M.find(e => e.petit);
-      for (let i = 0; i < SVC.ga; i++) { const h = G.M[i % (SVC.el - 1)], q = randAround(h.p, .07, okEl, 20) || h.p; SV.E.push(svOis(q, czGr(q), { i, ho: h, g: 0 })); } }
-    if (ZS.C) { const q = svPerchoir() || ZS.C.p; SV.D = svOis(q, svHaut(q), { st: 'perche', cf: .75, cd: rnd(12, 22), cri: 0, pc: q }); let n = null; for (let i = 0; i < 80 && !n; i++) { const q = randAround(ZS.C.p, .3, okSu, 8); if (q && q.dot(ZS.C.p) < Math.cos(.15)) n = q; } if (n) SV.Q = { p: n.clone(), h: randTangent(n), nid: n, st: 'in', t: rnd(35, 70), w: 0, up: 0, T: [], fr: 0, tir: 0 }; } }
-  { const c = svLagune(null); if (c) { const F = SV.F = { c, st: 'filtre', t: rnd(25, 45), M: [], D: randTangent(c), sy: 0, n: 0, al: 0 }; for (let i = 0; i < SVC.fl; i++) { const q = randAround(c, .11, okLag, 40) || c.clone(), j = i >= SVC.fl - 3; F.M.push(svOis(q, 0, { i, k: j ? .1 : rnd(.55, 1), s: j ? .82 : rnd(.94, 1.1), th: rnd(0, TAU), om: rnd(.9, 1.12) * 2.1, nk: 0, w: 0, tg: null })); } } }
-  { const c = find2(q => H(q) < -.035 && !polar(q), 800); if (c) { const B = SV.B = { p: c, h: randTangent(c), st: 'croise', t: 20, cd: rnd(18, 35), S: null, F: [], el: 0, a: 0 }; for (let i = 0; i < SVC.fo; i++) B.F.push(svOis(c, R + 1.2, { i, st: 'vol', k: 0 })); } } }
+    if (c && bs > 6) { const T0 = [], G = SV.G = { M: [], st: 'broute', t: rnd(12, 20), soif: .55, tg: null, c: D.p, al: 0, cd: 0, vus: [], c0: c.clone() }; for (let i = 0; i < SVC.el; i++) { const q = spotFree(c, .16, okEl, T0, .1) || randAround(c, .1, okEl, 30) || c.clone(); T0.push(q); const ch = i === SVC.el - 1; G.M.push(new Elephant({ i, p: q, head: randTangent(q), kind: 'eleph', sc: ch ? .53 : i === 0 ? 1.24 : rnd(1.02, 1.13), petit: ch, st: 'broute', ph: rnd(0, 9), t: rnd(0, 6), T: [-.2, .05, .05], O: .2, dg: rnd(20, 70), tv: q.clone() })); } G.S = G.M.find(e => e.petit);
+      for (let i = 0; i < SVC.ga; i++) { const h = G.M[i % (SVC.el - 1)], q = randAround(h.p, .07, okEl, 20) || h.p; SV.E.push(svOis(q, czGr(q), { i, ho: h, g: 0 }, GardeBoeuf)); } }
+    if (ZS.C) { const q = svPerchoir() || ZS.C.p; SV.D = svOis(q, svHaut(q), { st: 'perche', cf: .75, cd: rnd(12, 22), cri: 0, pc: q }, Drongo); let n = null; for (let i = 0; i < 80 && !n; i++) { const q = randAround(ZS.C.p, .3, okSu, 8); if (q && q.dot(ZS.C.p) < Math.cos(.15)) n = q; } if (n) SV.Q = new Cobra({ p: n.clone(), h: randTangent(n), nid: n, st: 'in', t: rnd(35, 70), w: 0, up: 0, T: [], fr: 0, tir: 0 }); } }
+  { const c = svLagune(null); if (c) { const F = SV.F = { c, st: 'filtre', t: rnd(25, 45), M: [], D: randTangent(c), sy: 0, n: 0, al: 0 }; for (let i = 0; i < SVC.fl; i++) { const q = randAround(c, .11, okLag, 40) || c.clone(), j = i >= SVC.fl - 3; F.M.push(svOis(q, 0, { i, k: j ? .1 : rnd(.55, 1), s: j ? .82 : rnd(.94, 1.1), th: rnd(0, TAU), om: rnd(.9, 1.12) * 2.1, nk: 0, w: 0, tg: null }, Flamant)); } } }
+  { const c = find2(q => H(q) < -.035 && !polar(q), 800); if (c) { const B = SV.B = new BancDeProies({ p: c, h: randTangent(c), st: 'croise', t: 20, cd: rnd(18, 35), S: null, F: [], el: 0, a: 0 }); for (let i = 0; i < SVC.fo; i++) B.F.push(svOis(c, R + 1.2, { i, st: 'vol', k: 0 }, FouDeBassan)); } } }
 /* une lagune : beaucoup d'eau peu profonde autour, loin des loutres et des tortues */
 function svLagune(ex) { let best = null, bs = 5; for (let i = 0; i < 420; i++) { const q = randDir(); if (!okLag(q) || Math.abs(q.y) > .78 || H(q) > -.001 || ruWet(q, .02) || ex && q.dot(ex) > Math.cos(.25) || beavers.some(b => b.p.dot(q) > Math.cos(.12))) continue; let n = 0; for (let k = 0; k < 18; k++) if (okLag(offsetDir(q, k < 6 ? .025 : k < 12 ? .05 : .08, k * TAU / 6 + k * .2, _sp))) n++; if (ex) n -= angB(q, ex) * 4; if (n > bs) { bs = n; best = q; } } return best; }
 const svHaut = q => { const c = CACTI.find(c => c.p.dot(q) > Math.cos(.004)); return czGr(q) + (c ? svCact(c) : 0); }, svCact = c => c.r * R / .075 * .62;

@@ -1,4 +1,9 @@
 /* ================= Contemplation : la planète comme décor vivant (eau, pluie, ombre, neige, sable) ================= */
+class Laie extends Animal {}
+class Marcassin extends Animal {}
+class Pic extends Animal {}
+class Loutre extends Animal {}
+class Lezard extends Animal {}
 var Z3 = { prints: [], puds: [], digs: [], boars: [], kids: [], wps: [], otters: [], lizards: [], voles: [], holes: [], pudT: 0 };
 const z3IM = (geo, n, th = .012) => { const m = mkIM(geo, n); if (th) { const h = new THREE.InstancedMesh(m.geometry, hullMat(th), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); } Z2M.push(m); return m; };
 const BOC = '#4b3a2f', BOD = '#2f241d';
@@ -30,10 +35,10 @@ function z3Shore(c, r) {
 }
 function czStart5() {
   { const c = find2(q => okDeer(q) && forestN(q) > .05 && (!Z2.pack || Z2.pack.home.dot(q) < Math.cos(.3))) || find2(okDeer);
-    if (c) { const S = { p: c.clone(), head: randTangent(c), home: c.clone(), st: 'forage', t: 2, ph: rnd(0, 9), sc: TAILLE.boar }; Z3.boars.push(S); for (let i = 0; i < 4; i++) Z3.kids.push({ p: randAround(c, .01, okDeer, 10) || c.clone(), head: randTangent(c), mom: S, i, ph: rnd(0, 9), sc: TAILLE.piglet }); } }
-  for (let i = 0; i < 2; i++) { const t = pick(trees.filter(t => t.amt >= 1.5 && forestN(t.p) > .05 && !polar(t.p))); if (t) Z3.wps.push({ tree: t, ang: rnd(0, TAU), st: 'peck', t: rnd(15, 30), drum: 0, dT: rnd(2, 5), ph: rnd(0, 9), p: t.p.clone(), head: randTangent(t.p), k: 0 }); }
-  { const c = find2(q => okOt(q) && H(q) > -.02); if (c) for (let i = 0; i < 2; i++) { const p = randAround(c, .02, okOt, 20) || c.clone(); Z3.otters.push({ p, h: randTangent(p), head: null, st: 'swim', t: rnd(4, 9), home: c.clone(), id: i, ph: rnd(0, 9), k: 0 }); } }
-  if (BIO.des) { const rk = rocks.filter(r => desertAt(r.p)); for (let i = 0; i < 3; i++) { const r = pick(rk), c = r ? r.p : find2(q => desertAt(q) && H(q) > LAND); if (!c) break; const p = randAround(c, .02, q => desertAt(q) && H(q) > LAND, 20) || c.clone(); Z3.lizards.push({ p, head: randTangent(p), rock: c.clone(), st: 'bask', t: rnd(3, 8), ph: rnd(0, 9), pu: 0 }); } }
+    if (c) { const S = new Laie({ p: c.clone(), head: randTangent(c), home: c.clone(), st: 'forage', t: 2, ph: rnd(0, 9), sc: TAILLE.boar }); Z3.boars.push(S); for (let i = 0; i < 4; i++) Z3.kids.push(new Marcassin({ p: randAround(c, .01, okDeer, 10) || c.clone(), head: randTangent(c), mom: S, i, ph: rnd(0, 9), sc: TAILLE.piglet })); } }
+  for (let i = 0; i < 2; i++) { const t = pick(trees.filter(t => t.amt >= 1.5 && forestN(t.p) > .05 && !polar(t.p))); if (t) Z3.wps.push(new Pic({ tree: t, ang: rnd(0, TAU), st: 'peck', t: rnd(15, 30), drum: 0, dT: rnd(2, 5), ph: rnd(0, 9), p: t.p.clone(), head: randTangent(t.p), k: 0 })); }
+  { const c = find2(q => okOt(q) && H(q) > -.02); if (c) for (let i = 0; i < 2; i++) { const p = randAround(c, .02, okOt, 20) || c.clone(); Z3.otters.push(new Loutre({ p, h: randTangent(p), head: null, st: 'swim', t: rnd(4, 9), home: c.clone(), id: i, ph: rnd(0, 9), k: 0 })); } }
+  if (BIO.des) { const rk = rocks.filter(r => desertAt(r.p)); for (let i = 0; i < 3; i++) { const r = pick(rk), c = r ? r.p : find2(q => desertAt(q) && H(q) > LAND); if (!c) break; const p = randAround(c, .02, q => desertAt(q) && H(q) > LAND, 20) || c.clone(); Z3.lizards.push(new Lezard({ p, head: randTangent(p), rock: c.clone(), st: 'bask', t: rnd(3, 8), ph: rnd(0, 9), pu: 0 })); } }
   for (const o of Z3.otters) o.head = o.h;
   const L = [z3VoleStart, fl3Start, z8Start, z9Start, zaStart, vgStart, zsStart, zgStart, rvStart, cfFade, () => czFollow(null), cyStart, wvBake, eaStart, ceStart, alStart, rcStart, ocStart, svStart, vjStart, pmStart, () => { Z5.duelT = rnd(30, 70); }];
   if (LOAD.on) LOAD.q = L; else for (const f of L) f();
