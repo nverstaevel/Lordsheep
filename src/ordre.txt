@@ -420,6 +420,12 @@ monde/trois-neiges.js
 monde/givre-et-glace.js
 monde/retour-de-la-pluie.js
 ciel/ciels-rares.js
+son/voix-de-chacun.js
+son/choeur-des-lieux.js
+son/vent-dans-les-choses.js
+son/pas-sur-le-sol.js
+son/couplets.js
+son/musique-des-scenes.js
 faune/grillons.js
 faune/aigle-image.js
 faune/mulots.js

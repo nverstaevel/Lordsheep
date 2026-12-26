@@ -177,8 +177,9 @@ class Musique {
     if (sortieAudio.czNext < now - 0.3) sortieAudio.czNext = now + 0.1;
     while (sortieAudio.czNext < now + (chargement.on ? 1.6 : 0.35)) {
       if (balladeDuMonde.dessinerSilence(now)) break;
+      if (!chargement.on) sortieAudio.czNext += couplets.souffler(this.st);
       this.avancer(A, sortieAudio.czNext, this.st);
-      sortieAudio.czNext += (A.s * thSouffle(A, this.st)) / musiqueDuRegard.t;
+      sortieAudio.czNext += (A.s * thSouffle(A, this.st)) / musiqueDuRegard.t / musiqueDesScenes.t;
       this.st++;
     }
   }
@@ -196,7 +197,7 @@ class Musique {
       T = b * A.s,
       si = ecosysteme.si;
     /* la musique respire : elle s'installe, chante, se retire, revient */
-    const F = musiqueDuRegard.force(thForme(bar));
+    const F = musiqueDesScenes.force(musiqueDuRegard.force(thForme(bar)));
     if (t0 < (this.tais || 0)) {
       F[1] *= 0.5;
       F[2] = 0;
@@ -223,6 +224,7 @@ class Musique {
       tone('sine', f * 0.75, f, t, 3.2, 0.02, M, { a: 1.1, glide: 1.8, vib: 4, vd: 3 });
     }
     muVivant(A, t, s, c, F);
+    musiqueDesScenes.jouer(A, t, s, bar, F);
     if (si === 3 && !A.or && s === 0 && Math.random() < 0.14) this.nombre('cloche', muAc(A, c, 4) + 12, t, 0.02, 0, -0.5);
   }
 

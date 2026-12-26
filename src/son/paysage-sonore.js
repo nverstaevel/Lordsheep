@@ -140,10 +140,9 @@ class PaysageSonore extends Systeme {
         m &&
         s > -0.42 &&
         s < 0.34 &&
-        ecosysteme.si < 2 &&
+        ChoeurDesLieux.chante(ChoeurDesLieux.pays(contemplation.vc)) &&
         !C.rain &&
         !plongee.on &&
-        ['foret', 'herbe', 'eau'].includes(this.la) &&
         !chargement.on;
     if (!ok) {
       this.ca = Math.max(0, this.ca - d * 0.4);
@@ -153,15 +152,7 @@ class PaysageSonore extends Systeme {
     this.ca = Math.min(1, this.ca + d * 0.3);
     if (!this.A.length) {
       this.vu = 0;
-      this.A = PSO6.map(([h, k], i) => ({
-        h: h + rnd(-0.02, 0.02),
-        k,
-        p: Sphere.decaler(contemplation.vc, rnd(0.05, 0.24), i * 2.4 + rnd(0, 1), new V3()),
-        f: rnd(1750, 2250),
-        m: psMotif(),
-        t: rnd(0, 0.8),
-        n: 0
-      }));
+      this.A = choeurDesLieux.former(contemplation.vc);
     }
     const fin = s > 0.14 ? 1 + (s - 0.14) * 16 : 1;
     for (const o of this.A) {
@@ -180,7 +171,7 @@ class PaysageSonore extends Systeme {
       setTimeout(() => g.disconnect(), 5000);
     }
     musique.tais = Math.max(musique.tais || 0, now + 1.5);
-    if (!this.vu && this.A.filter(o => o.n).length >= 5) {
+    if (!this.vu && this.A.filter(o => o.n).length >= Math.min(5, this.A.length)) {
       this.vu = 1;
       contemplation.evenement('choeuraube', this.A[1].p);
       Carnet.remarquer('choeuraube', this.A[1].p);

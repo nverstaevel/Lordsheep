@@ -248,7 +248,7 @@ const thModeN = (A, bar = Math.floor(musique.st / 12)) => (A.m === 'min' || (eco
   thA = () => Object.assign(Object.create(MA[musique.cur]), { m: thModeN(MA[musique.cur]) });
 /* le désert baisse une note, et tout l'air change de pays */
 const thMes = (A, bar) => {
-    const X = (A.air ? THM2 : THM)[A.m][bar % 16];
+    const X = couplets.air(A, bar);
     return A.hi ? X.map(([p, x, l]) => [p, x === 3 ? 1 : x === 15 ? 13 : x, l]) : X;
   },
   thBase = A => 60 + ((((A.r - 60) % 12) + 12) % 12);

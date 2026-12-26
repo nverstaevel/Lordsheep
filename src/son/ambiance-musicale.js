@@ -496,9 +496,22 @@ function muVivant(A, t, s, c, F) {
 let vT = 0,
   vF = null,
   vG = 1,
-  vQ = 1;
-const vo = (ty, a, b, d, v, o, at = 0) => tone(ty, a * vQ, (b || a) * vQ, vT + at, d, Math.max(0.0002, v * vG), vF, o || {}),
-  vh = (d, v, ty, f, o, at = 0) => hiss(vT + at, d, Math.max(0.0002, v * vG), ty, f, vF, o || {}),
+  vQ = 1,
+  /* la durée et le tremblement de celui qui parle (son/voix-de-chacun.js) */
+  vD = 1,
+  vV = 0;
+const vo = (ty, a, b, d, v, o, at = 0) =>
+    tone(
+      ty,
+      a * vQ,
+      (b || a) * vQ,
+      vT + at * vD,
+      d * vD,
+      Math.max(0.0002, v * vG),
+      vF,
+      vV && !(o && o.vib) ? { ...o, vib: 6.3, vd: a * vQ * vV } : o || {}
+    ),
+  vh = (d, v, ty, f, o, at = 0) => hiss(vT + at * vD, d * vD, Math.max(0.0002, v * vG), ty, f, vF, o || {}),
   vr = (n, f) => {
     for (let i = 0; i < n; i++) f(i);
   };

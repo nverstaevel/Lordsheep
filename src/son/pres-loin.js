@@ -69,19 +69,10 @@ class EcoutePresEtLoin extends Systeme {
       const e = plQui();
       if (e) {
         const s = clamp(e.sc || 1, 0.7, 1.6),
-          F = muPan(e.p, sortieAudio.czF),
-          t = now + 0.02,
-          ne = Planete.estEnneige(e.p);
+          F = muPan(e.p, sortieAudio.czF);
         this.pas = rnd(0.3, 0.38) * (e.run > 0 ? 0.55 : 1) * (0.7 + 0.4 * s);
-        this.st[ne ? 'neige' : 'herbe'] = (this.st[ne ? 'neige' : 'herbe'] || 0) + 1;
-        if (ne) {
-          hiss(t, 0.1, 0.02 * pr, 'bandpass', rnd(2300, 3100), F, { a: 0.012, q: 1.4, f1: 1500 });
-          hiss(t + 0.05, 0.05, 0.011 * pr, 'bandpass', 4200, F, { a: 0.004, q: 2 });
-        } else if (Planete.estDesert(e.p)) hiss(t, 0.13, 0.008 * pr, 'lowpass', 900, F, { a: 0.03 });
-        else {
-          hiss(t, 0.07, 0.008 * pr, 'bandpass', rnd(1500, 2400), F, { a: 0.01, q: 0.9 });
-          tone('sine', 92, 60, t, 0.06, 0.012 * pr * s, F, { a: 0.003, glide: 0.05 });
-        }
+        pasSurLeSol.jouer(e, s, pr, F);
+        this.st[pasSurLeSol.m] = (this.st[pasSurLeSol.m] || 0) + 1;
       }
     }
     /* les branches s'égouttent */
