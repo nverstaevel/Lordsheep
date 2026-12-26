@@ -222,6 +222,7 @@ class TexturesSol {
     sh.uniforms.uSeas = SEAS_U;
     sh.uniforms.uWear = { value: vgTex };
     sh.uniforms.uTrc = { value: trTex };
+    sh.uniforms.uFeu = SBU;
     sh.uniforms.uSl = this;
     sh.uniforms.uFin = SOLF;
     sh.uniforms.uMe = MEU;
@@ -233,7 +234,7 @@ class TexturesSol {
       .replace(
         'uniform vec3 uSun;',
         `uniform vec3 uSun;
-uniform vec4 uSeas; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
+uniform vec4 uSeas; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
 vec4 soT(vec3 p, vec3 w) { vec4 c = vec4(0.); if (w.x > .004) c += texture2D(uSoT, p.zy) * w.x; if (w.y > .004) c += texture2D(uSoT, p.xz) * w.y; if (w.z > .004) c += texture2D(uSoT, p.xy) * w.z; return c; }
 float sh3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float sn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
@@ -264,6 +265,9 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
       c = mix(c, vec3(.40, .29, .19) * shade, smoothstep(.12, .5, tc.r + (n - .5) * .45) * .72);
       float bo = smoothstep(.12, .42, tc.g + (n - .5) * .3); if (bo > .01) { vec3 bc = vec3(.68, .58, .46) * shade; if (distance(cameraPosition, vWP) < 7.) { vec2 q = sFen(vWP * 11.); bc *= (.93 + .14 * q.y) * (1. - .5 * (1. - smoothstep(.05, .11, q.x)) * smoothstep(.2, .55, tc.g)); } c = mix(c, bc, bo * .85); }
       gl_FragColor.rgb = mix(gl_FragColor.rgb, c, land); }
+    /* v325 : l'ombre des feuillages, décalée par le soleil, et ses trous de lumière */
+    float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = texture2D(uTrc, vec2(atan(sp.z, sp.x) / 6.2831853 + .5, asin(sp.y) / 3.1415927 + .5)).a * smoothstep(.02, .16, sbN) * land;
+      if (cv > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.5, .66, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(30., 14., distance(cameraPosition, vWP)); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.62, .71, .8), vec3(1.2, 1.12, .9), tr), cv); } }
     float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re, .05, 1.28); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
     if (hh > -.012) { /* la matière : près de nous un dessin fin, plus loin le même en plus grand */
