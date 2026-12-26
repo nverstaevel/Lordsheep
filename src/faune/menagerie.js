@@ -241,7 +241,7 @@ class Menagerie {
       if (f.st === 'chase') {
         const r = f.prey;
         f.t -= dt;
-        if (!r || !r.alive || f.t <= 0) {
+        if (!r || !r.alive || r.ss || f.t <= 0) {
           f.st = 'sit';
           f.t = rnd(2, 4);
           f.cd = vieDesPlantes.on ? 8 + 25 * (f.en ?? 0.5) : rnd(25, 40);
@@ -267,7 +267,7 @@ class Menagerie {
         continue;
       }
       if (f.cd <= 0 && Math.random() < dt * 0.5) {
-        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.17 : 0.17, r => r.alive);
+        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.17 : 0.17, r => r.alive && !r.ss);
         if (r && (!vieDesPlantes.on || ((f.en ?? 0) < 0.92 && !f.leave))) {
           f.st = 'stalk';
           f.gibier = r;
@@ -1914,7 +1914,7 @@ class Menagerie {
         break;
       case 'dive': {
         const r = E.prey;
-        if (!r || r.alive === false) {
+        if (!r || r.alive === false || r.ss) {
           E.st = 'climb';
           break;
         }

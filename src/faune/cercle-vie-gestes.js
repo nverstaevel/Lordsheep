@@ -292,6 +292,15 @@ const ceLg = Forme.enNombreAvecContour(
     ]),
     8
   ),
+  /* un brin dans le bec */
+  ceBrin = Forme.enNombre(
+    (() => {
+      const g = new THREE.CylinderGeometry(0.0028, 0.0028, 0.085, 4);
+      g.rotateZ(Math.PI / 2);
+      return Forme.assembler([[g, '#b08a52', Forme.placeSimple(0, 0, 0)]]);
+    })(),
+    6
+  ),
   ceCh = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.cylindre(0.009, 0.012, 0.036, 6), '#f6ecd6', Forme.placeSimple(0, 0.016, 0)],
@@ -395,6 +404,7 @@ const ceAll = [
   ceLg,
   ceLm,
   ceCh,
+  ceBrin,
   cePf,
   cePt,
   cePh,
@@ -597,6 +607,7 @@ function ceFrame(rdt, now) {
     );
     const B = m.fe ? ceMf : ceMm;
     if (put(B) < 0) continue;
+    if (m.brin) loc(0.006, 0.076, 0.069, 1, null, ceBrin, 0.25);
     const i = ceML.count++;
     ceMR.count = ceML.count;
     const a = fl ? Math.sin(now * 24 + m.id) * 0.9 : -1.2;

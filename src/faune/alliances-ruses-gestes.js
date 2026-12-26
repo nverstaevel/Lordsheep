@@ -589,6 +589,21 @@ function alFrame(rdt, now) {
     );
     if (put(alKoM) >= 0) ail(alKoM, alKL, alKR, K, v ? 0.1 + 0.6 * Math.sin(now * 14) : c ? -0.8 : -1.2, !v, 0.055);
   }
+  for (const n of batisseurs.nids) {
+    if (n.plein || !see(n.p)) continue;
+    const [r, y] = Batisseurs.forme(n);
+    Dessin.repereEn(
+      n.p,
+      Dessin.tourDeFace(n.p, n.h),
+      Planete.rayonDuSol(n.tr.p) + Dessin.cime(n.tr) - 0.035 + 0.004 * Math.sin(n.u * 14) * n.u,
+      1.55 * r,
+      0,
+      n.m ? 0 : 0.22 * (1 - n.k),
+      0,
+      y / r
+    );
+    put(alNiM);
+  }
   for (const n of alliances.N) {
     if (!see(n.p)) continue;
     Dessin.repereEn(n.p, Dessin.tourDeFace(n.p, n.h), Planete.rayonDuSol(n.tr.p) + Dessin.cime(n.tr) - 0.035, 1.55);

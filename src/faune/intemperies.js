@@ -263,8 +263,12 @@ class Intemperies extends Systeme {
       r.avC = rnd(1, 3);
       const p = Planete.pleut(r.p);
       if (p && !r.av) {
-        const t = Sphere.plusProche(arbres, r.p, 0.22, t => !t.dead && t.amt >= 1);
-        r.av = { q: (t && Sphere.autourDe(t.p, 0.03, q => ok(q) && Sphere.distance(q, t.p) > 0.014, 12)) || r.p.clone(), t: 0 };
+        const g = batisseurs.refuge(r.p, 0.22),
+          t = !g && Sphere.plusProche(arbres, r.p, 0.22, t => !t.dead && t.amt >= 1);
+        r.av = {
+          q: g ? g.p.clone() : (t && Sphere.autourDe(t.p, 0.03, q => ok(q) && Sphere.distance(q, t.p) > 0.014, 12)) || r.p.clone(),
+          t: 0
+        };
         this.st.terriers++;
       } else if (!p) r.av = null;
     }
@@ -272,6 +276,11 @@ class Intemperies extends Systeme {
     r.av.t += dt;
     if (!r.av.la && !Animal.marcherVers(r, r.av.q, 0.05, dt, ok) && r.av.t < 12) return true;
     r.av.la = 1;
+    const g = batisseurs.refuge(r.p, 0.014);
+    if (g) {
+      batisseurs.rentrer(r, g, rnd(8, 16));
+      return true;
+    }
     r.moving = 0;
     r.job = 6;
     return true;

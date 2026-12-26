@@ -1958,6 +1958,7 @@ class Lapin extends Animal {
     }
     const ok = Planete.estTerre;
     if (this.et && grandEte.bete(this, this.et, dt)) return;
+    if (batisseurs.sousTerre(this, dt)) return;
     let th = null,
       bd = Math.cos(0.1);
 
@@ -1995,11 +1996,18 @@ class Lapin extends Animal {
       _a.normalize();
       this.ftg = (this.ftg || new V3()).copy(this.p).multiplyScalar(Math.cos(0.15)).addScaledVector(_a, Math.sin(0.15)).normalize();
       this._tg = null;
+      /* le terrier, s'il est là, et pas derrière l'ennemi */
+      const g = batisseurs.refuge(this.p, 0.11);
+      if (g && Sphere.distance(g.p, th.p) > Sphere.distance(g.p, this.p)) {
+        this.ftg.copy(g.p);
+        if (Sphere.distance(g.p, this.p) < 0.012) return batisseurs.rentrer(this, g, rnd(9, 18));
+      }
       Animal.marcherVers(this, this.ftg, this.stam > 0 ? 0.06 : 0.034, dt, ok);
       return;
     }
     this.stam = Math.min(2, this.stam + dt * 0.5);
     if (intemperies.lapin(this, dt, ok)) return;
+    if (batisseurs.creuser(this, dt, ok)) return;
     if (this.rest > 0) {
       this.rest -= dt;
       this.job = 6;
@@ -2503,6 +2511,8 @@ class Marcheur extends Animal {
 }
 class Merle extends Animal {
   garderSonNid() {
+    const c = batisseurs.chantier(this);
+    if (c && !c.tr.dead && this.brin) return c.tr;
     const n = alliances.N.find(n => n.m === this);
     return n && !n.tr.dead && n.tr.amt >= 1 && Math.random() < (n.st === 'petits' ? 0.85 : 0.5) ? n.tr : null;
   }
@@ -6845,6 +6855,9 @@ function draw(rdt) {
     let ri = 0;
     for (const b of lapins) {
       if (ri >= MAXRB) break;
+      /* il rentre et il sort en se tassant */
+      b.sk = clamp((b.sk ?? 0) + (b.ss ? pdt * 4 : -pdt * 2.5), 0, 1);
+      if (b.sk >= 1) continue;
       if (!b.vp || b.vp.dot(b.p) < 0.998) b.vp = b.p.clone();
       else Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 10));
       if (!b.vh) b.vh = b.head.clone();
@@ -6882,7 +6895,7 @@ function draw(rdt) {
         bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp;
       vp.copy(bp).multiplyScalar(R * (1 + Math.max(Planete.altitude(bp), 0)) + lift);
       orient(bp, Dessin.tourDeFace(b.vp, b.vh), vp, 1.25);
-      pose(pitch, yaw, 0, sy, 0);
+      pose(pitch, yaw, 0, sy * (1 - b.sk), 0);
       rabbitMesh.setMatrixAt(ri++, m4);
     }
     rabbitMesh.count = ri;
@@ -13494,7 +13507,7 @@ class Menagerie {
       if (f.st === 'chase') {
         const r = f.prey;
         f.t -= dt;
-        if (!r || !r.alive || f.t <= 0) {
+        if (!r || !r.alive || r.ss || f.t <= 0) {
           f.st = 'sit';
           f.t = rnd(2, 4);
           f.cd = vieDesPlantes.on ? 8 + 25 * (f.en ?? 0.5) : rnd(25, 40);
@@ -13520,7 +13533,7 @@ class Menagerie {
         continue;
       }
       if (f.cd <= 0 && Math.random() < dt * 0.5) {
-        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.17 : 0.17, r => r.alive);
+        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.17 : 0.17, r => r.alive && !r.ss);
         if (r && (!vieDesPlantes.on || ((f.en ?? 0) < 0.92 && !f.leave))) {
           f.st = 'stalk';
           f.gibier = r;
@@ -15167,7 +15180,7 @@ class Menagerie {
         break;
       case 'dive': {
         const r = E.prey;
-        if (!r || r.alive === false) {
+        if (!r || r.alive === false || r.ss) {
           E.st = 'climb';
           break;
         }
@@ -29818,7 +29831,7 @@ class Alliances {
     }
     if (L.st === 'bond') {
       const r = L.prey;
-      if (!r || !r.alive || L.t <= 0) {
+      if (!r || !r.alive || r.ss || L.t <= 0) {
         L.st = 'affut0';
         L.t = rnd(4, 7);
         L.cd = rnd(20, 40);
@@ -29845,7 +29858,7 @@ class Alliances {
     if (L.st === 'rampe') {
       const r = L.prey,
         a = r && Sphere.distance(L.p, r.p);
-      if (!r || !r.alive || a > 0.32 || L.t <= 0) {
+      if (!r || !r.alive || r.ss || a > 0.32 || L.t <= 0) {
         L.st = 'rode';
         L.tg = null;
         L.cd = 12;
@@ -29878,7 +29891,7 @@ class Alliances {
       return;
     }
     if (!(L.cd > 0) && Math.random() < dt * 0.7 && lapins.length > 5) {
-      const r = Sphere.plusProche(lapins, L.p, 0.3, r => r.alive && okLyn(r.p));
+      const r = Sphere.plusProche(lapins, L.p, 0.3, r => r.alive && !r.ss && okLyn(r.p));
       if (r) {
         L.st = 'rampe';
         L.prey = r;
@@ -30235,8 +30248,7 @@ class Alliances {
             ? m.tr
             : Sphere.plusProche(arbres, m.p, 0.5, t => t.amt >= 1.2 && !t.dead && !t.sap);
         if (!t || this.N.some(n => n.tr === t)) continue;
-        const p = Sphere.decaler(t.p, 0.017 * t.s, rnd(0, TAU), new V3());
-        this.N.push({ m, tr: t, p, h: Sphere.capAuHasard(p), st: 'oeufs', t: 0, n: 4, cou: 0, bq: 0 });
+        batisseurs.commencer(m, t);
       }
     }
     for (const n of this.N) {
@@ -31587,9 +31599,12 @@ class RoueDeLaVie {
         m.y = Math.max(lerp(m.y0, m.y1, m.k) + 0.5 * Math.sin(Math.PI * m.k), Planete.rayonDuSol(m.p) + 0.02);
         if (m.k >= 1) {
           m.st = m.nx;
-          if (alliances.on && m.nx === 'arbre') alliances.nourrit(m);
           m.y = m.y1;
           m.t = m.nx === 'arbre' ? rnd(7, 16) : rnd(12, 25);
+          if (alliances.on && m.nx === 'arbre') {
+            alliances.nourrit(m);
+            batisseurs.poser(m);
+          }
           m.sub = 0;
         }
         continue;
@@ -36602,6 +36617,15 @@ const ceLg = Forme.enNombreAvecContour(
     ]),
     8
   ),
+  /* un brin dans le bec */
+  ceBrin = Forme.enNombre(
+    (() => {
+      const g = new THREE.CylinderGeometry(0.0028, 0.0028, 0.085, 4);
+      g.rotateZ(Math.PI / 2);
+      return Forme.assembler([[g, '#b08a52', Forme.placeSimple(0, 0, 0)]]);
+    })(),
+    6
+  ),
   ceCh = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.cylindre(0.009, 0.012, 0.036, 6), '#f6ecd6', Forme.placeSimple(0, 0.016, 0)],
@@ -36705,6 +36729,7 @@ const ceAll = [
   ceLg,
   ceLm,
   ceCh,
+  ceBrin,
   cePf,
   cePt,
   cePh,
@@ -36907,6 +36932,7 @@ function ceFrame(rdt, now) {
     );
     const B = m.fe ? ceMf : ceMm;
     if (put(B) < 0) continue;
+    if (m.brin) loc(0.006, 0.076, 0.069, 1, null, ceBrin, 0.25);
     const i = ceML.count++;
     ceMR.count = ceML.count;
     const a = fl ? Math.sin(now * 24 + m.id) * 0.9 : -1.2;
@@ -38085,6 +38111,21 @@ function alFrame(rdt, now) {
       v ? 0.05 : c ? -0.15 + 0.3 * Math.max(0, Math.sin(((3.2 - K.ch) * TAU) / 1.1)) : K.st === 'nid' ? 0.35 : -0.15
     );
     if (put(alKoM) >= 0) ail(alKoM, alKL, alKR, K, v ? 0.1 + 0.6 * Math.sin(now * 14) : c ? -0.8 : -1.2, !v, 0.055);
+  }
+  for (const n of batisseurs.nids) {
+    if (n.plein || !see(n.p)) continue;
+    const [r, y] = Batisseurs.forme(n);
+    Dessin.repereEn(
+      n.p,
+      Dessin.tourDeFace(n.p, n.h),
+      Planete.rayonDuSol(n.tr.p) + Dessin.cime(n.tr) - 0.035 + 0.004 * Math.sin(n.u * 14) * n.u,
+      1.55 * r,
+      0,
+      n.m ? 0 : 0.22 * (1 - n.k),
+      0,
+      y / r
+    );
+    put(alNiM);
   }
   for (const n of alliances.N) {
     if (!see(n.p)) continue;
@@ -83584,7 +83625,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v323',
+      'Lordsheep v324',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -97279,7 +97320,7 @@ class Chasses extends Systeme {
         f.cd = t;
       };
     f.gt = (f.gt || 0) - dt;
-    if (!r || !r.alive || r.job === 4 || d > 0.2 || f.gt < -26) return laisser(8);
+    if (!r || !r.alive || r.ss || r.job === 4 || d > 0.2 || f.gt < -26) return laisser(8);
     /* le lapin a levé la tête : statue */
     if (f.fige > 0) {
       f.fige -= dt;
@@ -120026,8 +120067,12 @@ class Intemperies extends Systeme {
       r.avC = rnd(1, 3);
       const p = Planete.pleut(r.p);
       if (p && !r.av) {
-        const t = Sphere.plusProche(arbres, r.p, 0.22, t => !t.dead && t.amt >= 1);
-        r.av = { q: (t && Sphere.autourDe(t.p, 0.03, q => ok(q) && Sphere.distance(q, t.p) > 0.014, 12)) || r.p.clone(), t: 0 };
+        const g = batisseurs.refuge(r.p, 0.22),
+          t = !g && Sphere.plusProche(arbres, r.p, 0.22, t => !t.dead && t.amt >= 1);
+        r.av = {
+          q: g ? g.p.clone() : (t && Sphere.autourDe(t.p, 0.03, q => ok(q) && Sphere.distance(q, t.p) > 0.014, 12)) || r.p.clone(),
+          t: 0
+        };
         this.st.terriers++;
       } else if (!p) r.av = null;
     }
@@ -120035,6 +120080,11 @@ class Intemperies extends Systeme {
     r.av.t += dt;
     if (!r.av.la && !Animal.marcherVers(r, r.av.q, 0.05, dt, ok) && r.av.t < 12) return true;
     r.av.la = 1;
+    const g = batisseurs.refuge(r.p, 0.014);
+    if (g) {
+      batisseurs.rentrer(r, g, rnd(8, 16));
+      return true;
+    }
     r.moving = 0;
     r.job = 6;
     return true;
@@ -120064,6 +120114,281 @@ Object.assign(CAD_, { averse: 400 });
 Object.assign(CXD, { averse: 400 });
 Object.assign(CADIT, { averse: 'attend que ça passe' });
 intemperies.brancher();
+/* ================= v324 : les bâtisseurs =================
+   Rien n'est donné. Le merle apporte ses brins un à un avant de pondre ; les lapins creusent à plusieurs ; le barrage prend l'eau et se répare.
+   Ce qui est bâti sert, s'use, et passe à d'autres : un vieux nid se rapièce au printemps, un terrier vide trouve un hérisson. */
+class Batisseurs extends Systeme {
+  nids = [];
+  terriers = [];
+  t = 0;
+  st = { brins: 0, nids: 0, repris: 0, tombes: 0, terriers: 0, refuges: 0, passes: 0, barrage: 0 };
+
+  constructor() {
+    super('BTS');
+  }
+
+  recommencer() {
+    this.nids = [];
+    this.terriers = [];
+    this.t = 0;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* --- le nid --- */
+  /* au printemps : un chantier. On préfère rapiécer un vieux nid */
+  commencer(m, t) {
+    const vieux = Sphere.plusProche(this.nids, m.p, 0.6, n => !n.m && n.k > 0.3 && !n.tr.dead && n.tr.amt >= 1.2);
+    if (vieux) {
+      vieux.m = m;
+      vieux.repris = 1;
+      m.tr = vieux.tr;
+      this.st.repris++;
+      return vieux;
+    }
+    const p = Sphere.decaler(t.p, 0.017 * t.s, rnd(0, TAU), new V3()),
+      n = { m, tr: t, p, h: Sphere.capAuHasard(p), k: 0.12, u: 0 };
+    this.nids.push(n);
+    if (this.nids.length > 6) {
+      const i = this.nids.findIndex(x => !x.m);
+      if (i >= 0) this.nids.splice(i, 1);
+    }
+    return n;
+  }
+
+  chantier(m) {
+    return this.nids.find(n => n.m === m && !n.plein);
+  }
+
+  /* le merle se pose : s'il revient du sol, il rapporte quelque chose */
+  poser(m) {
+    const n = this.chantier(m);
+    if (!n) return;
+    if (n.tr !== m.tr || !m.brin) return;
+    m.brin = 0;
+    n.k = Math.min(1, n.k + 0.23);
+    n.u = 1.6;
+    this.st.brins++;
+    Animal.orienter(m, n.p, 1);
+    m.t = rnd(2.2, 4);
+    if (n.p.dot(contemplation.vc) > 0.9) lancerGerbe(0, n.p, ['#a5825a', '#c9b48a'], 2, 0.25, 0.6, 0.5, 0.014, 1.5);
+    if (n.k >= 0.97) {
+      n.plein = 1;
+      this.st.nids++;
+      alliances.N.push({ m, tr: n.tr, p: n.p, h: n.h, st: 'oeufs', t: 0, n: 4, cou: 0, bq: 0, bati: n });
+    }
+  }
+
+  vivreNids(dt) {
+    const rafale = (leVent > 1.1 ? 0.0016 : 0.0002) + (ecosysteme.si === 3 ? 0.0006 : 0);
+    for (const n of this.nids) {
+      n.u = Math.max(0, n.u - dt);
+      if (n.plein && !alliances.N.some(x => x.bati === n)) {
+        n.plein = 0;
+        n.m = null;
+      }
+      if (n.tr.dead || n.tr.amt < 1) n.k = 0;
+      if (n.m && !n.plein) {
+        const m = n.m;
+        if (!cercleDeVie.M.includes(m) || ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.35)) n.m = null;
+        else if (m.st === 'sol' && !m.w && m.t < 9) {
+          m.brin = 1;
+          m.t = Math.min(m.t, 3);
+        }
+      } else if (!n.m) n.k -= dt * rafale;
+      if (n.k < 0.05) {
+        n.x = 1;
+        this.st.tombes++;
+      }
+    }
+    if (this.nids.some(n => n.x)) this.nids = this.nids.filter(n => !n.x);
+  }
+
+  /* --- le terrier --- */
+  creuser(r, dt, ok) {
+    if ((r.tcT = (r.tcT ?? rnd(0, 20)) - dt) > 0 && !r.tc) return false;
+    if (!r.tc) {
+      r.tcT = rnd(12, 30);
+      if (r.hunger > 0.5) return false;
+      let g = Sphere.plusProche(this.terriers, r.p, 0.25, g => !g.passe);
+      if (!g && this.terriers.length < 4) {
+        const q = Sphere.autourDe(
+          r.p,
+          0.06,
+          q =>
+            ok(q) &&
+            Planete.altitude(q) > NIVEAU_DES_TERRES + 0.004 &&
+            !Planete.estMouille(q, 0.02) &&
+            !Planete.estTropRaide(q) &&
+            !Sphere.plusProche(arbres, q, 0.022, t => !t.dead) &&
+            !Sphere.plusProche(rochers, q, 0.045, t => !t.dead),
+          20
+        );
+        if (!q) return false;
+        g = { p: q, h: Sphere.capAuHasard(q), k: 0.05, vide: 0 };
+        this.terriers.push(g);
+      }
+      if (!g || g.k >= 1) return false;
+      r.tc = { g, t: 0, a: rnd(0, TAU) };
+    }
+    const c = r.tc;
+    c.t += dt;
+    if (c.t > 24 || c.g.k >= 1 || c.g.x) {
+      if (c.g.k >= 1 && !c.g.fini) {
+        c.g.fini = 1;
+        this.st.terriers++;
+      }
+      r.tc = null;
+      return false;
+    }
+    if (Sphere.distance(r.p, c.g.p) > 0.0135) {
+      Animal.marcherVers(r, Sphere.decaler(c.g.p, 0.011, c.a, new V3()), 0.028, dt, ok);
+      return true;
+    }
+    /* la terre vole derrière lui */
+    r.job = 1;
+    r.moving = 0;
+    Animal.orienter(r, c.g.p, Math.min(1, dt * 5));
+    c.g.k = Math.min(1, c.g.k + dt / 46);
+    c.g.vide = 0;
+    if (Math.random() < dt * 3 && r.p.dot(contemplation.vc) > 0.92)
+      lancerGerbe(0, c.g.p, ['#6b5440', '#8a6a4a'], 1, 0.5, 0.6, 0.5, 0.02, 3);
+    return true;
+  }
+
+  /* un trou où disparaître */
+  refuge(p, a) {
+    return Sphere.plusProche(this.terriers, p, a, g => g.k > 0.7 && !g.passe);
+  }
+
+  /* dessous : personne ne le voit ; il ressort plus tard, le nez d'abord */
+  sousTerre(r, dt) {
+    if (!r.ss) return false;
+    r.ssT -= dt;
+    r.moving = 0;
+    r.job = 6;
+    r.stam = 2;
+    r.ss.vide = 0;
+    if (r.ss.x || (r.ssT <= 0 && !(Planete.pleut(r.p) && r.hunger < 1.2))) {
+      r.ss = null;
+      r.rest = rnd(2, 5);
+      return false;
+    }
+    return true;
+  }
+
+  rentrer(r, g, d) {
+    r.ss = g;
+    r.ssT = d;
+    r.p.copy(g.p);
+    r.av = null;
+    this.st.refuges++;
+  }
+
+  vivreTerriers(dt) {
+    for (const g of this.terriers) {
+      const la = lapins.some(r => r.alive && Sphere.distance(r.p, g.p) < 0.16);
+      g.vide = la || g.passe ? 0 : g.vide + dt;
+      if (g.passe) {
+        if (!betes.hogs.includes(g.passe)) g.passe = null;
+      } else if (g.vide > 70 && g.k > 0.4) {
+        const h = Sphere.plusProche(betes.hogs, g.p, 0.5, h => !this.terriers.some(o => o.passe === h));
+        if (h) {
+          g.passe = h;
+          h.home.copy(g.p);
+          this.st.passes++;
+        }
+      }
+      g.k -= dt * (la || g.passe ? 0.0003 : 0.0025) * (Planete.pleut(g.p) ? 2.5 : 1);
+      if (g.k < 0.04) g.x = 1;
+    }
+    if (this.terriers.some(g => g.x)) this.terriers = this.terriers.filter(g => !g.x);
+  }
+
+  /* --- le barrage : l'eau le travaille, les castors y reviennent --- */
+  vivreBarrage(dt) {
+    const S = lesBarrages;
+    if (!S.site || !S.done) return;
+    S.prog -= dt * 0.0008 * Math.max(0.5, tracesDesSaisons.haute) * (Planete.pleut(S.site) ? 3 : 1);
+    if (S.prog < 0.72) {
+      S.done = false;
+      this.st.barrage++;
+    }
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    if ((this.t -= dt) > 0) return;
+    this.t = 0.5;
+    this.vivreNids(0.5);
+    this.vivreTerriers(0.5);
+    this.vivreBarrage(0.5);
+  }
+
+  /* --- à l'image --- */
+  dessiner() {
+    btTer.count = 0;
+    if (relief.play || positionDeVue.d > 20) return;
+    for (const g of this.terriers) {
+      if (g.p.dot(contemplation.vc) < 0.9) continue;
+      const k = Math.min(1, g.k);
+      Dessin.repereEn(g.p, g.h, Planete.rayonDuSol(g.p) - 0.012 * (1 - k), 0.35 + 0.65 * k);
+      Dessin.ajouterSiPlace(btTer);
+    }
+    if (btTer.count) btTer.instanceMatrix.needsUpdate = true;
+  }
+
+  /* k : ce qui est tressé ; un nid commence plat et large, puis il se creuse */
+  static forme(n) {
+    const k = clamp(n.k, 0, 1);
+    return [0.55 + 0.45 * Math.sqrt(k), 0.25 + 0.75 * k];
+  }
+
+  relire(L) {
+    for (const o of L) {
+      const e = o.o;
+      if (o.k === 'merle' && e && e.brin) o.t = 'Un brin dans le bec : le nid avance';
+      else if (e && e.tc) o.t = 'Un lapin creuse. La terre vole derrière lui';
+      else if (e && e.ss) o.t = 'Quelqu’un écoute, juste sous l’herbe';
+    }
+  }
+
+  raconter(L) {
+    for (const n of this.nids)
+      if (!n.plein)
+        L.push({
+          k: 'nid',
+          p: n.p,
+          t: n.m
+            ? n.repris
+              ? 'Un vieux nid qu’on rapièce, brin par brin'
+              : 'Un nid commence'
+            : 'Un nid vide. Au printemps, quelqu’un le reprendra'
+        });
+    for (const g of this.terriers)
+      L.push({
+        k: 'terrier',
+        p: g.p,
+        t: g.passe
+          ? 'Un terrier de lapins. Un hérisson y dort maintenant'
+          : g.k < 0.7
+            ? 'Un terrier qu’on creuse'
+            : 'Un terrier de lapins. L’herbe est rase tout autour'
+      });
+  }
+}
+const batisseurs = new Batisseurs();
+/* une bouche sombre, et la terre rejetée devant */
+const btTer = Forme.enNombre(
+  Forme.assembler([
+    [new THREE.TorusGeometry(0.066, 0.024, 6, 14), '#7d6244', Forme.placeSimple(0, 0, 0, 1, 1, 1, Math.PI / 2)],
+    [Forme.cylindre(0.062, 0.062, 0.012, 14), '#1d130c', Forme.placeSimple(0, 0.004, 0)],
+    [Forme.sphere(0.07, 9, 5), '#8a6d4b', Forme.placeSimple(0, -0.006, 0.105, 1.35, 0.42, 0.85)],
+    [Forme.sphere(0.04, 7, 5), '#75593c', Forme.placeSimple(0.075, 0, 0.075, 1, 0.5, 1)],
+    [Forme.sphere(0.014, 5, 4), '#9b8468', Forme.placeSimple(-0.06, 0.02, 0.1)]
+  ]),
+  6
+);
+batisseurs.brancher();
 /* ================= v271 : l'autruche =================
    Une grande dame et un monsieur en noir, et derrière, une file de petits rayés. À midi, quand le sol brûle, le père ouvre ses ailes : tout le monde dessous. */
 class Autruches extends Systeme {

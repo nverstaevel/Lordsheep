@@ -206,6 +206,9 @@ function draw(rdt) {
     let ri = 0;
     for (const b of lapins) {
       if (ri >= MAXRB) break;
+      /* il rentre et il sort en se tassant */
+      b.sk = clamp((b.sk ?? 0) + (b.ss ? pdt * 4 : -pdt * 2.5), 0, 1);
+      if (b.sk >= 1) continue;
       if (!b.vp || b.vp.dot(b.p) < 0.998) b.vp = b.p.clone();
       else Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 10));
       if (!b.vh) b.vh = b.head.clone();
@@ -243,7 +246,7 @@ function draw(rdt) {
         bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp;
       vp.copy(bp).multiplyScalar(R * (1 + Math.max(Planete.altitude(bp), 0)) + lift);
       orient(bp, Dessin.tourDeFace(b.vp, b.vh), vp, 1.25);
-      pose(pitch, yaw, 0, sy, 0);
+      pose(pitch, yaw, 0, sy * (1 - b.sk), 0);
       rabbitMesh.setMatrixAt(ri++, m4);
     }
     rabbitMesh.count = ri;

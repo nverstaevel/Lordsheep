@@ -703,9 +703,12 @@ class RoueDeLaVie {
         m.y = Math.max(lerp(m.y0, m.y1, m.k) + 0.5 * Math.sin(Math.PI * m.k), Planete.rayonDuSol(m.p) + 0.02);
         if (m.k >= 1) {
           m.st = m.nx;
-          if (alliances.on && m.nx === 'arbre') alliances.nourrit(m);
           m.y = m.y1;
           m.t = m.nx === 'arbre' ? rnd(7, 16) : rnd(12, 25);
+          if (alliances.on && m.nx === 'arbre') {
+            alliances.nourrit(m);
+            batisseurs.poser(m);
+          }
           m.sub = 0;
         }
         continue;

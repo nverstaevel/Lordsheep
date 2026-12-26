@@ -118,7 +118,7 @@ class Alliances {
     }
     if (L.st === 'bond') {
       const r = L.prey;
-      if (!r || !r.alive || L.t <= 0) {
+      if (!r || !r.alive || r.ss || L.t <= 0) {
         L.st = 'affut0';
         L.t = rnd(4, 7);
         L.cd = rnd(20, 40);
@@ -145,7 +145,7 @@ class Alliances {
     if (L.st === 'rampe') {
       const r = L.prey,
         a = r && Sphere.distance(L.p, r.p);
-      if (!r || !r.alive || a > 0.32 || L.t <= 0) {
+      if (!r || !r.alive || r.ss || a > 0.32 || L.t <= 0) {
         L.st = 'rode';
         L.tg = null;
         L.cd = 12;
@@ -178,7 +178,7 @@ class Alliances {
       return;
     }
     if (!(L.cd > 0) && Math.random() < dt * 0.7 && lapins.length > 5) {
-      const r = Sphere.plusProche(lapins, L.p, 0.3, r => r.alive && okLyn(r.p));
+      const r = Sphere.plusProche(lapins, L.p, 0.3, r => r.alive && !r.ss && okLyn(r.p));
       if (r) {
         L.st = 'rampe';
         L.prey = r;
@@ -535,8 +535,7 @@ class Alliances {
             ? m.tr
             : Sphere.plusProche(arbres, m.p, 0.5, t => t.amt >= 1.2 && !t.dead && !t.sap);
         if (!t || this.N.some(n => n.tr === t)) continue;
-        const p = Sphere.decaler(t.p, 0.017 * t.s, rnd(0, TAU), new V3());
-        this.N.push({ m, tr: t, p, h: Sphere.capAuHasard(p), st: 'oeufs', t: 0, n: 4, cou: 0, bq: 0 });
+        batisseurs.commencer(m, t);
       }
     }
     for (const n of this.N) {

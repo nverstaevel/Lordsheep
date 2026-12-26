@@ -17,6 +17,7 @@ class Lapin extends Animal {
     }
     const ok = Planete.estTerre;
     if (this.et && grandEte.bete(this, this.et, dt)) return;
+    if (batisseurs.sousTerre(this, dt)) return;
     let th = null,
       bd = Math.cos(0.1);
 
@@ -54,11 +55,18 @@ class Lapin extends Animal {
       _a.normalize();
       this.ftg = (this.ftg || new V3()).copy(this.p).multiplyScalar(Math.cos(0.15)).addScaledVector(_a, Math.sin(0.15)).normalize();
       this._tg = null;
+      /* le terrier, s'il est là, et pas derrière l'ennemi */
+      const g = batisseurs.refuge(this.p, 0.11);
+      if (g && Sphere.distance(g.p, th.p) > Sphere.distance(g.p, this.p)) {
+        this.ftg.copy(g.p);
+        if (Sphere.distance(g.p, this.p) < 0.012) return batisseurs.rentrer(this, g, rnd(9, 18));
+      }
       Animal.marcherVers(this, this.ftg, this.stam > 0 ? 0.06 : 0.034, dt, ok);
       return;
     }
     this.stam = Math.min(2, this.stam + dt * 0.5);
     if (intemperies.lapin(this, dt, ok)) return;
+    if (batisseurs.creuser(this, dt, ok)) return;
     if (this.rest > 0) {
       this.rest -= dt;
       this.job = 6;

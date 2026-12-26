@@ -127,7 +127,7 @@ class Chasses extends Systeme {
         f.cd = t;
       };
     f.gt = (f.gt || 0) - dt;
-    if (!r || !r.alive || r.job === 4 || d > 0.2 || f.gt < -26) return laisser(8);
+    if (!r || !r.alive || r.ss || r.job === 4 || d > 0.2 || f.gt < -26) return laisser(8);
     /* le lapin a levé la tête : statue */
     if (f.fige > 0) {
       f.fige -= dt;
