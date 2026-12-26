@@ -534,10 +534,10 @@ $('bmRules').addEventListener('click', e => {
   setMapRule({ i: +i, wolf: k === 'w' });
 });
 $('zIn').addEventListener('click', () => {
-  zoomBy(0.85);
+  confortDeVue.rapprocher(0.85);
 });
 $('zOut').addEventListener('click', () => {
-  zoomBy(1.18);
+  confortDeVue.rapprocher(1.18);
 });
 $('cNext').addEventListener('click', () => {
   if (!colonies.length) return;

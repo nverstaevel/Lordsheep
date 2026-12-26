@@ -59,7 +59,7 @@ class AnneeEntiere {
     if (st === 'recul') {
       Regard.suivre(null);
       uaDit('');
-      if (plongee.on) dvOut();
+      if (plongee.on) plongee.sortir();
       if (vieNocturne.on) vieNocturne.sortir();
       confortDeVue.zd = 21;
       contemplation.camTg = null;
@@ -194,11 +194,11 @@ class AnneeEntiere {
     } else if (this.st === 'scene') {
       const c = this.c;
       if (c.mer && this.t > 2.5) {
-        const q = dvEau(c.p);
+        const q = plongee.eau(c.p);
         c.mer = 0;
         if (q) {
           Regard.suivre(null);
-          if (dvIn(15, q)) {
+          if (plongee.entrer(15, q)) {
             this.nm++;
             this.noter(c);
             this.aller('mer');

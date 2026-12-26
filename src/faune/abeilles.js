@@ -2,7 +2,7 @@
    Une éclaireuse trouve un pré, revient et danse d'autant plus longtemps que le pré est bon. Les oisives suivent une danseuse au hasard :
    les bons prés recrutent donc davantage. Pré épuisé, danse courte, et la foule se déplace. L'essaim choisit sa maison de la même façon,
    avec un quorum : quand assez d'éclaireuses se retrouvent au même arbre, tout le monde s'envole. */
-class Abeille extends Animal {}
+
 class Ruche {
   n = SUR_TELEPHONE ? 14 : 24;
   max = 3;
@@ -150,8 +150,8 @@ const zaBranch = Forme.enNombreAvecContour(
 const ZAN = ruche.n * ruche.max,
   zaBee = Forme.enNombreAvecContour(z2BeeGeo, ZAN, 0.0013),
   zaWm = Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.75 }),
-  zaL = Forme.enNombre(z2BeeW(1), ZAN, zaWm),
-  zaR = Forme.enNombre(z2BeeW(-1), ZAN, zaWm);
+  zaL = Forme.enNombre(betes.modeleAileDAbeille(1), ZAN, zaWm),
+  zaR = Forme.enNombre(betes.modeleAileDAbeille(-1), ZAN, zaWm);
 Z2M.push(zaL, zaR);
 /* un arbre où accrocher une ruche : solide, avec un côté dégagé */
 function zaSpot(t) {

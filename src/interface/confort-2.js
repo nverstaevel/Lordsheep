@@ -254,7 +254,7 @@ class GuideDiscret {
       contemplation.noteQ.unshift('La planète se réveille. Encore un instant');
       return;
     }
-    if (plongee.on) dvOut();
+    if (plongee.on) plongee.sortir();
     if (vieNocturne.on) vieNocturne.sortir();
     Regard.suivre(null);
     this.L = [];
@@ -385,8 +385,8 @@ $('czpRz').addEventListener('click', () => {
     $(id).dispatchEvent(new Event('input'));
     $(id).dispatchEvent(new Event('change'));
   }
-  cfTxt(1, 1);
-  cfQual('auto', 1);
+  confortDeVue.reglerLeTexte(1, 1);
+  confortDeVue.reglerLaFinesse('auto', 1);
   czSetDay(CZDAY.includes(4) ? 4 : CZDAY[0]);
   store.set('czDay', czDayMin);
   musique.ch = 'auto';

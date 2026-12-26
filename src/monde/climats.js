@@ -489,7 +489,7 @@ $('clP').addEventListener('click', e => {
   const p = climats.emplacement(b.dataset.k);
   clFerme();
   if (!p) return;
-  if (plongee.on) dvOut();
+  if (plongee.on) plongee.sortir();
   if (vieNocturne.on) vieNocturne.sortir();
   Regard.suivre(null);
   contemplation.idle = 0;

@@ -605,7 +605,7 @@ function amVa() {
   o.dit = 1;
   contemplation.idle = 0;
   if (confortDeVue.fol) Regard.suivre(null);
-  if (plongee.on) dvOut();
+  if (plongee.on) plongee.sortir();
   if (K.ciel) {
     o.va = 1;
     faceAuCiel.copy(contemplation.vc);

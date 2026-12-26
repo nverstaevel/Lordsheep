@@ -1,0 +1,206 @@
+/* collisions : les bêtes au sol se repoussent entre elles et contournent troncs, rochers et cactus.
+   Le prédateur et sa proie ne se repoussent pas (sinon plus de chasse) ; l'ours qui se gratte, l'écureuil, le lézard sous sa pierre ont leurs exceptions */
+class Collisions {
+  O = [];
+  oT = 0;
+
+  obstacles() {
+    const vc = contemplation.vc,
+      cv = Math.cos(0.9),
+      O = [];
+    for (const t of arbres) {
+      if (t.dead || !(t.amt >= 1 || t.sap) || t.p.dot(vc) < cv) continue;
+      O.push({ p: t.p, r: (0.07 * Dessin.hauteurDuTronc(t) + 0.006) / R, k: 't', o: t });
+    }
+    for (const t of rochers) {
+      if (t.dead || t.p.dot(vc) < cv) continue;
+      const k = t.amt < 1 ? 0.55 * 1.3 : 0.42 + Math.min(t.amt, 3) * 0.3;
+      O.push({ p: t.p, r: (0.15 * 1.6 * t.s * k) / R, k: 'r', o: t });
+    }
+    for (const c of CACTI) if (c.p.dot(vc) > cv) O.push({ p: c.p, r: c.r, k: 'c', o: c });
+    for (const c of relief.S) if (c.p.dot(vc) > cv) O.push({ p: c.p, r: 0.009 * c.s, k: 'c', o: c });
+    if (vieDesSuricates.C && vieDesSuricates.C.p.dot(vc) > cv) {
+      O.push({ p: vieDesSuricates.C.perch, r: 0.014, k: 'n', o: vieDesSuricates.C });
+      for (const h of vieDesSuricates.C.holes) O.push({ p: h.p, r: 0.013, k: 'n', o: h });
+    }
+    if (cercleDeVie.on) {
+      for (const b of cercleDeVie.R) if (b.p.dot(vc) > cv) O.push({ p: b.p, r: 0.021 * b.k, k: 'c', o: b });
+      for (const l of cercleDeVie.L) if (l.on && l.p.dot(vc) > cv) for (const a of l.q) O.push({ p: a, r: 0.009, k: 'c', o: l });
+      for (const c of betes.carcass)
+        if (c.who && c.p.dot(vc) > cv)
+          O.push({ p: c.p, r: cercleDeVie.V.some(v => v.cc === c && (v.st === 'sol' || v.st === 'desc')) ? 0.078 : 0.024, k: 'c', o: c });
+    }
+    if (savaneEtLagune.on) for (const W of savaneEtLagune.W) if (W.p.dot(vc) > cv) O.push({ p: W.p, r: 0.021 * W.k, k: 'n', o: W });
+    if (alliances.on) {
+      if (alliances.B && alliances.B.home.dot(vc) > cv) O.push({ p: alliances.B.home, r: 0.012, k: 'n', o: alliances.B });
+    }
+    if (savane.on) {
+      for (const A of savane.A) if (A.p.dot(vc) > cv) O.push({ p: A.p, r: 0.0065, k: 'c', o: A });
+      if (savane.F) O.push({ p: savane.F.nid, r: 0.024, k: 'n', o: savane.F });
+    }
+    for (const g of REGISTRE) if (g.obs) g.obs(O, vc, cv);
+    if (jungle.on && jungle.c.dot(vc) > cv - 0.2) {
+      for (const E of jungle.E) O.push({ p: E.p, r: 0.0092 * E.s, k: 'c', o: E });
+      for (const f of jungle.H) O.push({ p: f.p, r: 0.0045, k: 'c', o: f });
+      if (jungle.A) O.push({ p: Sphere.decalerVers(jungle.A.p, jungle.A.h, -0.016), r: 0.034, k: 'c', o: jungle.A });
+      if (jungle.N) O.push({ p: jungle.N.p, r: 0.011, k: 'c', o: jungle.N });
+      if (jungle.en) O.push({ p: jungle.en.p, r: 0.0055, k: 'c', o: jungle.en });
+      if (jungle.br) O.push({ p: jungle.br.p, r: 0.004, k: 'c', o: jungle.br });
+      O.push({ p: jungle.B, r: JGE - 0.004, k: 'n', o: jungle });
+    }
+    if (bushAustralien.on && bushAustralien.c.dot(vc) > cv - 0.2) {
+      for (const E of bushAustralien.E) O.push({ p: E.p, r: 0.006 * E.s, k: 'c', o: E });
+      for (const T of bushAustralien.T) O.push({ p: T.p, r: 0.0075 * T.s, k: 'c', o: T });
+      for (const N of bushAustralien.N) O.push({ p: N.p, r: 0.012 * N.s, k: 'c', o: N });
+      if (bushAustralien.R) O.push({ p: bushAustralien.R.p, r: 0.05 * bushAustralien.R.s, k: 'c', o: bushAustralien.R });
+      if (bushAustralien.J) O.push({ p: bushAustralien.J.nid, r: 0.019, k: 'c', o: bushAustralien.J });
+      O.push({ p: bushAustralien.B, r: OZE - 0.004, k: 'n', o: bushAustralien });
+    }
+    for (const n of vieDesFourmis.nests) if (n.p.dot(vc) > cv) O.push({ p: n.p, r: 0.012, k: 'n', o: n });
+    this.O = O;
+    this.v = (this.v || 0) + 1;
+  }
+
+  propager(dt) {
+    const A = [],
+      vc = contemplation.vc,
+      cv = Math.cos(1);
+    const add = (x, r, ok, cls, no) => {
+      if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no]);
+    };
+    const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
+    for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
+    for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
+    const pr =
+      betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
+    for (const e of contemplation.walkers)
+      if (e.kind !== 'peng')
+        add(e, (SPR[e.kind] || 0.02) * Math.min(1, (e.sc || 1.45) / 1.45 + 0.2), e.ok || Planete.convientALaCourse, 0, fr(e));
+    if (savaneEtLagune.on && savaneEtLagune.G)
+      for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.02 : (0.036 * e.sc) / 1.2, Planete.convientAuxElephants);
+    for (const g of REGISTRE) if (g.spread) g.spread(add);
+    if (jungle.on) {
+      for (const m of jungle.C.M)
+        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.008 : 0.0125, jgOk, 0, 'n');
+        else if (m.eau >= 0.1 && jungle.C.st === 'bain')
+          add(m, m.petit ? 0.0062 : 0.0098, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
+      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.02, jgOk, 0, 'n');
+      add(jungle.X, 0.021, jgOk, 0, 'nc');
+      if (jungle.G) add(jungle.G, 0.007, jgOk, 0, 'nc');
+      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.021, jgOk, 0, 'n');
+    }
+    if (bushAustralien.on) {
+      for (const m of bushAustralien.K.M) add(m, 0.0215, ozOk, 0, 'n');
+      add(bushAustralien.M, 0.014, ozOk, 0, 'n');
+      if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.011, ozOk, 0, 'n');
+      if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.007, ozOk, 0, 'nc');
+    }
+    if (savane.on) {
+      for (const m of savane.G.M) if (savane.G.st !== 'duel') add(m, m.petit ? 0.013 : 0.021, Planete.convientAuxElephants, 0, 'n');
+      if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
+      if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
+    }
+    if (alliances.on) {
+      if (alliances.L && alliances.L.st !== 'bond') add(alliances.L, 0.022, Planete.convientALaCourse, 'pred');
+      if (alliances.B && alliances.B.st !== 'in') add(alliances.B, 0.018, Planete.convientALaCourse, 'pred');
+    }
+    for (const f of betes.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, 0.017, Planete.convientALaCourse, 'pred', fr(f));
+    for (const b of betes.bears)
+      add(b, 0.04, Planete.convientALaCourse, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0);
+    for (const b of betesDesPays.boars) add(b, 0.032, Planete.convientALaCourse);
+    for (const k of betesDesPays.kids) add(k, 0.018, Planete.convientALaCourse);
+    for (const r of lapins) if (r.alive && !r.held) add(r, 0.02, Planete.convientALaCourse, 'prey');
+    for (const g of betes.hogs) add(g, 0.016, Planete.convientALaCourse, 'prey');
+    for (const q of betes.squirrels) if (q.st === 'ground' || q.st === 'run') add(q, 0.011, Planete.convientALaCourse, 'prey', 't');
+    for (const h of betes.herons) add(h, 0.025, () => true, 0, 'trc');
+    for (const f of betes.frogs) add(f, 0.011, () => true, 'prey', 'trc');
+    for (const l of betesDesPays.lizards) if (l.st !== 'hide') add(l, 0.012, Planete.convientALaCourse, 'prey', 'r');
+    for (const v of betesDesPays.voles) if (v.st !== 'hide' && !v.sub) add(v, 0.009, Planete.convientALaCourse, 'prey');
+    for (const f of betes.ducks)
+      for (const e of [f.mom, ...f.kids])
+        add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
+    const k = Math.min(1, dt * 5);
+    for (let i = 0; i < A.length; i++) {
+      const [x, rx, okx, cx] = A[i];
+      for (let j = i + 1; j < A.length; j++) {
+        const [y, ry, oky, cy] = A[j],
+          d = x.p.dot(y.p),
+          mm = rx + ry;
+        if (d < 1 - mm * mm * 0.5) continue;
+        if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
+        if (x.duel && x.duel === y.duel) continue;
+        if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
+        let m = rx + ry;
+        if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
+        if ((x.lamb && x.mom === y) || (y.lamb && y.mom === x)) m *= 0.8;
+        if ((x.cax && (x.cax.o === y || x.cax.o2)) || (y.cax && (y.cax.o === x || y.cax.o2))) m *= 0.2;
+        else if ((x.cra && x.cra.o === y) || (y.cra && y.cra.o === x)) m *= x.cra && x.cra.ph && y.cra && y.cra.ph ? 0.2 : 0.5;
+        else if ((x.cra && !x.cra.ph) || (y.cra && !y.cra.ph)) m *= 0.62;
+        if (d < Math.cos(m)) continue;
+        const a = Math.acos(clamp(d, -1, 1)),
+          push = (m - a) * 0.5 * k;
+        _zt.copy(x.p).sub(y.p);
+        if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p));
+        _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+        _zb.copy(x.p).addScaledVector(_zt, push).normalize();
+        if (okx(_zb)) x.p.copy(_zb);
+        _zb.copy(y.p).addScaledVector(_zt, -push).normalize();
+        if (oky(_zb)) y.p.copy(_zb);
+      }
+    }
+    /* les corbeaux au sol s'écartent des bêtes (c'est le corbeau qui bouge) */
+    for (const c of corbeaux) {
+      const j = c.cz;
+      if (!j || !j.on || !['forage', 'scav', 'bath'].includes(j.job) || c.p.dot(vc) < cv) continue;
+      for (const [x, rx] of A) {
+        const m = rx * 0.8 + 0.01,
+          d = c.p.dot(x.p);
+        if (d > Math.cos(m)) {
+          _zt.copy(c.p).sub(x.p).addScaledVector(c.p, -c.p.dot(_zt));
+          if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(c.p));
+          _zt.normalize();
+          _zb
+            .copy(c.p)
+            .addScaledVector(_zt, m - Math.acos(clamp(d, -1, 1)))
+            .normalize();
+          if (Planete.altitude(_zb) > NIVEAU_DES_TERRES) c.p.copy(_zb);
+        }
+      }
+    }
+    /* le décor : on ne traverse plus les troncs, les rochers ni les cactus */
+    if ((this.oT -= dt) <= 0) {
+      this.oT = 0.5;
+      this.obstacles();
+    }
+    const O = this.O,
+      ko = Math.min(1, dt * 8);
+    for (const [x, rx, okx, , no] of A) {
+      const ra = rx * 0.7;
+      if (x.obv !== this.v) {
+        x.obv = this.v;
+        x.obl = O.filter(o => {
+          const m = o.r + ra + 0.05;
+          return x.p.dot(o.p) > 1 - m * m * 0.5;
+        });
+      }
+      for (const o of x.obl) {
+        if (no && no.includes(o.k)) continue;
+        const m = o.r + ra,
+          d = x.p.dot(o.p);
+        if (d < 1 - m * m * 0.5 || d < Math.cos(m)) continue;
+        const a = Math.acos(clamp(d, -1, 1));
+        _zt.copy(x.p).sub(o.p);
+        if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || Sphere.capAuHasard(x.p));
+        _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+        _zb
+          .copy(x.p)
+          .addScaledVector(_zt, (m - a) * ko)
+          .normalize();
+        if (okx(_zb)) x.p.copy(_zb);
+        /* une destination dans l'obstacle : on la tient pour atteinte */
+        if (x.tg && x.tg.dot(o.p) > Math.cos(m)) x.done = true;
+      }
+    }
+  }
+}
+const collisions = new Collisions();

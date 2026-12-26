@@ -1,5 +1,5 @@
 /* ---------- v25 : les trois petits cochons ---------- */
-class Cochon extends Animal {}
+
 const PIGT = {
   paille: { n: 'paille', need: 'foin', amt: 6, hp: 1 },
   bois: { n: 'bois', need: 'bois', amt: 10, hp: 3 },

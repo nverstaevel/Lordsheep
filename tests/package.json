@@ -1,0 +1,6 @@
+{
+  "name": "contemplation-tests",
+  "private": true,
+  "scripts": { "test": "node lancer.js" },
+  "devDependencies": { "playwright": "*", "prettier": "^3.0.0", "three": "0.128.0" }
+}

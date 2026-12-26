@@ -1,5 +1,5 @@
 /* ---------- Loups ---------- */
-class LoupDuVillage extends Animal {}
+
 function makeWolf(d, p, Q) {
   const w = new LoupDuVillage({
     id: ++sid,

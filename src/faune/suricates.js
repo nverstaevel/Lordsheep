@@ -1,7 +1,7 @@
 /* ================= Les suricates : qui monte la garde ? (Clutton-Brock, Bednekoff) =================
    Pas de tour de rôle ni de chef. Chacun suit deux règles : quand j'ai le ventre plein et que personne ne veille, je monte ; quand j'ai faim, je descends.
    La relève en découle. Avec une sentinelle qui voit loin, les autres creusent tranquilles ; sans elle, chacun lève la tête sans arrêt. */
-class Suricate extends Animal {}
+
 class Sentinelles {
   n = SUR_TELEPHONE ? 7 : 9;
   petits = 2;
@@ -335,7 +335,7 @@ function zsSim(dt) {
           }
           break;
         }
-        z2Turn(s, directionDuSoleil, dt * 2);
+        betes.tournerVers(s, directionDuSoleil, dt * 2);
         if (C.sun > 5 && C.sun < 18 && S.filter(o => o.st === 'bask' && !o.tg).length >= S.length * 0.5) {
           if (!C.bk) {
             C.bk = 1;
@@ -363,7 +363,7 @@ function zsSim(dt) {
         savaneEtLagune.mobile(s, dt);
         break;
       case 'beg':
-        if (s.m) z2Turn(s, s.m.p, dt * 4);
+        if (s.m) betes.tournerVers(s, s.m.p, dt * 4);
         if (s.t <= 0 || !s.m || !zsOut(s.m)) {
           s.st = 'walk';
           s.tg = null;
@@ -394,7 +394,7 @@ function zsSim(dt) {
         if (on) st.up1 += dt;
         else st.up0 += dt;
         if (Math.random() < dt * 0.8) s.lk = Sphere.capAuHasard(s.p);
-        if (s.lk) z2Turn(s, _v5b.copy(s.p).addScaledVector(s.lk, 0.1), dt * 5);
+        if (s.lk) betes.tournerVers(s, _v5b.copy(s.p).addScaledVector(s.lk, 0.1), dt * 5);
         if (s.t <= 0) {
           s.st = 'walk';
           s.tg = null;
@@ -424,7 +424,7 @@ function zsSim(dt) {
       case 'guard':
         s.g0 += dt;
         if (Math.random() < dt * 0.5) s.lk = Sphere.capAuHasard(s.p);
-        if (s.lk) z2Turn(s, _v5b.copy(s.p).addScaledVector(s.lk, 0.1), dt * 2.5);
+        if (s.lk) betes.tournerVers(s, _v5b.copy(s.p).addScaledVector(s.lk, 0.1), dt * 2.5);
         if (s.e < 0.2 || (s.t <= 0 && s.e < 0.45)) {
           C.guard = null;
           s.st = 'walk';
@@ -483,13 +483,7 @@ function zsSim(dt) {
         }
       }
 }
-function z2Turn(s, to, k) {
-  _v5.copy(to).addScaledVector(s.p, -s.p.dot(to));
-  if (_v5.lengthSq() < 1e-9) return;
-  s.head.lerp(_v5.normalize(), Math.min(1, k)).addScaledVector(s.p, -s.p.dot(s.head));
-  if (s.head.lengthSq() < 1e-6) s.head.copy(Sphere.capAuHasard(s.p));
-  s.head.normalize();
-}
+
 function zsSpot(s, C) {
   for (let i = 0; i < 8; i++) {
     const q = Sphere.autourDe(C.f, 0.06, okSu, 4);

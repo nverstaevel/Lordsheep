@@ -50,14 +50,14 @@ class Planete {
   }
 
   static lacEn(q, m = 0) {
-    for (const l of ruisseaux.L) if (ruLd(l, q) < 1 + m / l.r) return l;
+    for (const l of ruisseaux.L) if (ruisseaux.distanceAuLac(l, q) < 1 + m / l.r) return l;
     return null;
   }
 
   static distanceAuRuisseau(q) {
     _ruO = null;
     if (!ruisseaux.nb) return 9;
-    const L = ruisseaux.nb[ruN(q)];
+    const L = ruisseaux.nb[ruisseaux.caseDe(q)];
     if (!L) return 9;
     let b = 9;
     for (const o of L) {

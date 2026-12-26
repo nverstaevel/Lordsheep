@@ -1,7 +1,7 @@
 /* ================= v151 : la neige =================
    Elle ne tombe pas partout pareil et ne part pas partout le même jour. Elle s'entasse derrière les arbres, coiffe les pierres, garde le dessin des pas et des corps ;
    au redoux, les pentes tournées vers le soleil verdissent d'abord, les branches lâchent leur paquet, les glaçons s'égouttent. Et les bruants des neiges roulent sur les champs blancs comme une vague. */
-class VoleeDeBruants extends Animal {}
+
 class NeigeEtBetes extends Systeme {
   h = 0;
   t = 0;

@@ -1,0 +1,31 @@
+/* ================= v103 : le bord de mer =================
+   La mer respire partout : deux fois par saison elle monte, deux fois elle descend. Sur un rivage, des bassins de rochers que la marée visite, les bernard-l'ermite qui déménagent tous ensemble,
+   les huîtriers à l'heure de la mer, une dune où le gravelot fait semblant d'être blessé, et une falaise où les macareux rentrent le bec plein. */
+const BWN = SUR_TELEPHONE ? { ba: 4, et: 7, an: 9, hu: 3, oy: 26, mc: 4, mo: 5 } : { ba: 5, et: 11, an: 15, hu: 5, oy: 50, mc: 6, mo: 8 },
+  BMV = () => ({
+    on: 0,
+    st: {},
+    c: null,
+    e: null,
+    f: null,
+    T: 0.5,
+    B: [],
+    A: [],
+    X: [],
+    H: [],
+    S: [],
+    Q: 'loin',
+    qt: 6,
+    qi: 0,
+    U: [],
+    D: [],
+    O: [],
+    G: [],
+    gn: null,
+    gs: 'calme',
+    M: [],
+    K: [],
+    F: null,
+    L: null,
+    vt: 0
+  });

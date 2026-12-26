@@ -519,7 +519,7 @@ function newWorld(o = {}) {
   }
   seedRabbits();
   if (o.fauna !== false) seedFauna();
-  ecoState();
+  ecosysteme.decrireLEtat();
   ecosysteme.last = ecosysteme.si;
   ecosysteme.frozen = ecosysteme.freeze > 0.6;
   buildIce();

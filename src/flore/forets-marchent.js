@@ -39,7 +39,7 @@ class ForetsEnMarche extends Systeme {
         t.vig = 0;
         t.fall = 1;
         t.deadT = 0;
-        if (cercleDeVie.on) ceTronc(t);
+        if (cercleDeVie.on) cercleDeVie.poserSurLeTronc(t);
         if (t.p.dot(contemplation.vc) > 0.92) Sons.bruit('crac', t.p);
         this.st.frtombe = (this.st.frtombe || 0) + 1;
         contemplation.evenement('frtombe', t.p);

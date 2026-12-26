@@ -112,7 +112,7 @@ function spSim(C, S, dt) {
       if (e.sok) {
         e.moving = C.sr > 0.4 ? 1 : 0;
         e.p.lerp(_ob, Math.min(1, dt * 3)).normalize();
-        z2Turn(e, t, dt * 3);
+        betes.tournerVers(e, t, dt * 3);
       } else pgGo(e, _ob, 0.011, dt);
     }
   }

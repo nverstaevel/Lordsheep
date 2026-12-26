@@ -87,7 +87,7 @@ class VieDesBancs {
     for (const t of this.taps) add(t.p, 0.1, null, 't');
     for (const f of contemplation.flocks)
       if (f.k.n === 'mouettes') for (const b of f.birds) if (b.dk > 0.3 && b.dk < 0.7 && b.dp) add(b.dp, 0.05, null, 'g');
-    if (ocean.on) ocMen(add);
+    if (ocean.on) ocean.tenirLaMenace(add);
     return L;
   }
 

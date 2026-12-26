@@ -74,7 +74,7 @@ class FondsDuMonde extends Systeme {
     if (s.ch)
       for (const q of s.ch)
         if (Math.random() < dt * (SUR_TELEPHONE ? 1.6 : 3))
-          ocBul(
+          ocean.bulles(
             q.p,
             q.y + 0.36 * q.s,
             0.02,

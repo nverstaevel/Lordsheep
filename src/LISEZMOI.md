@@ -11,18 +11,17 @@ python3 tools/assembler.py --verifier   # dit si elles sont à jour
 
 | Dossier | Ce qu’il contient |
 |---|---|
-| `noyau` | les briques communes : calculs, sphère, `Systeme`, `Etat`, `Regard`, `OiseauDeScene` |
-| `monde` | le relief, l’eau, le temps qu’il fait, les saisons, `Horloge` |
-| `ciel` | nuages, étoiles, aubes, lune |
-| `sol` | ce qu’il y a sous nos pieds |
-| `mer` | récifs, grands fonds, marées |
-| `pays` | ce qui n’existe que dans un pays : savane, bush, jungle, toundra… |
+| `noyau` | les briques communes : `Sphere`, `Systeme`, `Etat`, `Regard`, `OiseauDeScene` |
+| `monde` | `Planete`, `Horloge`, le relief, l’eau, le temps qu’il fait, les climats |
+| `especes` | `Animal`, puis une classe par espèce avec ses gestes : `Ours`, `Renard`, `Manchot`… |
+| `faune` | les groupes et les grandes scènes : ruche, fourmilière, meute, printemps, hiver |
 | `flore` | arbres, fleurs, graines |
-| `faune` | gestes et vies des bêtes |
+| `pays` | ce qui n’existe que dans un pays : `Savane`, `Jungle`, `Toundra`, `Mangrove`… |
+| `mer`, `ciel`, `sol` | récifs et marées, nuages et étoiles, ce qu’il y a sous nos pieds |
 | `liens` | amitiés, rivalités, transmission, territoires |
-| `son` | ballade, voix, ambiances |
+| `son` | `Sons`, la ballade, les voix, les ambiances |
 | `souvenirs` | carnet, haïku, photos, histoires |
-| `rendu` | scène, caméra, dessin, fluidité |
+| `rendu` | `Forme` (fabriquer), `Dessin` (poser à l’image), caméra, fluidité |
 | `interface` | menus, pause, démarrage |
 | `jeu` | l’ancien jeu, sur lequel Contemplation s’appuie encore |
 | `page` | le HTML et les styles |
@@ -50,7 +49,11 @@ const cascade = new Cascade().brancher();
 - Une méthode fait une chose. Les nombres qui comptent ont un nom.
 - La simulation (`vivre`) ne dessine rien, le dessin (`dessiner`) ne décide rien.
 - Remanier ne change rien à l’écran : même planète, mêmes tests, même fluidité.
+- La mise en forme est celle de prettier (`.prettierrc.json`).
 
 ## Où en est le remaniement
 
-L’ancien style (fonctions courtes aux noms abrégés, objets globaux en majuscules) est encore majoritaire. On le remplace morceau par morceau ; l’avancement est dans le jalon « Architecture du code ».
+Les états et leurs fonctions sont devenus des classes, les bêtes des espèces, et les abréviations partagées ont un vrai nom.
+Il reste de l’ancien style : des fonctions libres aux noms courts (`czSim2`, `ceVie`), et des champs d’une ou deux lettres (`p` : le lieu, `h` ou `head` : le cap, `st` : ce que la bête fait, `t` : depuis quand ou pour combien de temps, `sc` : la taille). On les reprend quand on touche à un morceau.
+
+Les tests sont dans `tests/`.

@@ -71,7 +71,7 @@ class EntreeSousLeSol extends Systeme {
       sousLaTerre.entrer(sousLaTerre.pr.clone());
       return;
     }
-    if (e === 'm') return dvOut();
+    if (e === 'm') return plongee.sortir();
     if (e === 'h' && b !== 't') return vieNocturne.sortir();
     if (e === 'p' && (b === 'h' || b === 't')) {
       const p = echSol();
@@ -79,8 +79,8 @@ class EntreeSousLeSol extends Systeme {
       return;
     }
     if (e === 'p' && b === 'm') {
-      const p = dvEau(faceAuCiel, 0.14);
-      if (!p || !dvIn(0, p)) this.but = null;
+      const p = plongee.eau(faceAuCiel, 0.14);
+      if (!p || !plongee.entrer(0, p)) this.but = null;
       return;
     }
     if (e === 'h' && b === 't') {
@@ -106,7 +106,7 @@ class EntreeSousLeSol extends Systeme {
       el.inert = !on;
     }
     if (!on) return;
-    const mer = plongee.on || e === 'm' || (e === 'p' && !echSol() && !!dvEau(faceAuCiel, 0.1)),
+    const mer = plongee.on || e === 'm' || (e === 'p' && !echSol() && !!plongee.eau(faceAuCiel, 0.1)),
       k = e + (mer ? 1 : 0);
     let l = 'Voir sous la terre';
     if ((e === 'h' || e === 'm') && !utPres(faceAuCiel)) l = '';

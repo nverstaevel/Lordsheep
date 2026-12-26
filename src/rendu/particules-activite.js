@@ -943,7 +943,7 @@ function draw(rdt) {
     if (flameMesh.instanceColor) flameMesh.instanceColor.needsUpdate = true;
   }
   horizon.mettreAJour();
-  cfHide();
+  confortDeVue.cacherCeQuiEstDerriere();
   let ti = 0,
     si = 0;
   for (const t of arbres) {

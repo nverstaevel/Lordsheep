@@ -1,5 +1,5 @@
 /* ---------- Moutons ---------- */
-class Mouton extends Animal {}
+
 /* Générations : traits héréditaires. Une naissance bénie transmet les bons traits, presque jamais les mauvais. */
 const TRAITS = {
   nageur: { i: '🌊', n: 'Nageur', good: 1, d: 'se fatigue trois fois moins dans l’eau' },

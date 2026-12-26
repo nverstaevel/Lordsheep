@@ -15,7 +15,7 @@ function resetWorld() {
   bumps = [];
   relief.on = 0;
   relief.L = [];
-  ruReset();
+  ruisseaux.recommencer();
   hTop = HMAX;
   hv.set(hv0);
   refresh();
@@ -413,7 +413,7 @@ Object.assign(SCEN, {
       foi = 90;
       T = 2 * SEASON + 10;
       this.t0 = T;
-      ecoState();
+      ecosysteme.decrireLEtat();
       const c = colonies[0];
       c.tech.add('agri');
       c.res.foin = 8;
@@ -451,7 +451,7 @@ Object.assign(SCEN, {
       newWorld({ cols: 1, dens: 0, sheep: 9 });
       foi = 100;
       T = SEASON + 20;
-      ecoState();
+      ecosysteme.decrireLEtat();
       this.t0 = T;
       this.time = T + 360;
       this.got = 0;

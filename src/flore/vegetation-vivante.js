@@ -70,7 +70,7 @@ class VieDesPlantes {
 
   /* la berge */
   gue(p) {
-    const ru = ruGue(p);
+    const ru = ruisseaux.gue(p);
     if (ru) return ru;
     const c = this.eau.filter(o => {
       const q = vgB0(o);
@@ -88,7 +88,7 @@ class VieDesPlantes {
       }
       return b;
     }
-    const o = z3Shore(p, 0.3);
+    const o = betesDesPays.rive(p, 0.3);
     if (o && this.eau.length < 9) this.eau.push(o);
     return o;
   }
@@ -105,7 +105,7 @@ class VieDesPlantes {
       !arbres.some(t => t.p.dot(q) > Math.cos(0.017)) &&
       !rochers.some(t => t.p.dot(q) > Math.cos(0.02));
     for (const c of C.slice(0, 9)) {
-      const o = ruGue(c) || z3Shore(c, 0.3),
+      const o = ruisseaux.gue(c) || betesDesPays.rive(c, 0.3),
         w = o && vgB0(o).clone(),
         ps = [];
       if (o && !this.eau.some(x => vgB0(x).dot(w) > Math.cos(0.06))) this.eau.push(o);
@@ -240,7 +240,7 @@ class VieDesPlantes {
     t.fall = 1;
     t.deadT = 0;
     this.st.fall++;
-    if (cercleDeVie.on) ceTronc(t);
+    if (cercleDeVie.on) cercleDeVie.poserSurLeTronc(t);
     if (t.p.dot(contemplation.vc) > Math.cos(0.7)) Sons.bruit('crac', t.p);
     contemplation.evenement('treefall', t.p);
     Carnet.remarquer('treefall', t.p);

@@ -1,5 +1,5 @@
 /* ---------- Chiens de berger ---------- */
-class ChienDeBerger extends Animal {}
+
 const DNAMES = [
   'Médor',
   'Pataud',

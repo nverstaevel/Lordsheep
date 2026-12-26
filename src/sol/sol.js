@@ -51,7 +51,7 @@ class SolVivant extends Systeme {
           if (t.amt < 3) t.vig = Math.min(4, (t.vig || 0) + 0.5);
           this.noterVu('soprintemps', t.p);
           for (let i = 0; i < 2; i++) {
-            if (Math.random() < 0.3) ceFleur(t.p, 0.03);
+            if (Math.random() < 0.3) cercleDeVie.fleurirIci(t.p, 0.03);
           }
         }
       }

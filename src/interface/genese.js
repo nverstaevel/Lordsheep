@@ -23,7 +23,7 @@ function* czGenese0() {
   newWorld({ cols: 0, dens: 0, sheep: 0 });
   yield [0.52, 'Les bêtes sortent de leurs tanières…'];
   chargement.q = null;
-  cfPrepare();
+  confortDeVue.preparer();
   contemplation.commencer();
   const L = chargement.q || [],
     M = [
@@ -217,7 +217,7 @@ function czOuvre() {
   store.get('czDay').then(v => {
     if (v) czSetDay(v);
   });
-  cfInit();
+  confortDeVue.initialiser();
 }
 $('czpRes').addEventListener('click', () => czPanel(false));
 $('czpBook').addEventListener('click', () => czBookOpen(true));
@@ -260,7 +260,7 @@ $('czpCy').addEventListener('click', () => {
   eauDuMonde.deposer();
 });
 $('czpDg').addEventListener('click', () => eauDuMonde.montrer(!(eauDuMonde.show && !cercleDeVie.show)));
-$('czpVg').addEventListener('click', () => ceShow(!cercleDeVie.show));
+$('czpVg').addEventListener('click', () => cercleDeVie.montrer(!cercleDeVie.show));
 $('czpMi').addEventListener('click', () => {
   $('czPanel').hidden = true;
   czBarSync();
@@ -269,7 +269,7 @@ $('czpMi').addEventListener('click', () => {
 $('czpVi').addEventListener('click', () => {
   $('czPanel').hidden = true;
   czBarSync();
-  ceSuivre();
+  cercleDeVie.suivre();
 });
 $('cyX').addEventListener('click', () => eauDuMonde.montrer(false));
 $('czDrop').addEventListener('click', () => {
@@ -314,7 +314,7 @@ addEventListener(
       else if (!$('czVie').hidden) vlFerme();
       else if (!$('czJou').hidden) memoireDePlanete.ouvrir(false);
       else if (!$('czBook').hidden) czBookOpen(false);
-      else if (plongee.on && $('czPanel').hidden) dvOut();
+      else if (plongee.on && $('czPanel').hidden) plongee.sortir();
       else czPanel($('czPanel').hidden);
       return;
     }

@@ -575,7 +575,7 @@ function sim(dt) {
   for (const pg of cochons) if (pg.alive) updPig(pg, dt);
   moutons = moutons.filter(s => s.alive);
   loups = loups.filter(w => !w.gone);
-  ecoTick(dt);
+  ecosysteme.battre(dt);
   grassTick(dt);
   weatherTick(dt);
   for (const r of lapins) if (r.alive) r.vivreSaJournee(dt);

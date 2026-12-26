@@ -250,7 +250,7 @@ function lzDefi(k, e, c, dt, pas, face) {
       pose(0.3, 0);
       if (!e.lz_f) {
         const K = MOUVEMENTS[k] ? MOUVEMENTS[k].ok(e) : MOUVEMENTS_DE_TOUS[k].ok;
-        e.lz_f = z2Away(e, o, 0.06);
+        e.lz_f = betes.fuirLoinDe(e, o, 0.06);
         if (!K(e.lz_f)) e.lz_f = Sphere.autourDe(e.p, 0.07, q => K(q) && Sphere.distance(q, o.p) > d, 20) || e.p.clone();
       }
       pas(e.lz_f, V);

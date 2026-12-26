@@ -1,8 +1,7 @@
 /* ================= v128 : le littoral et les marées =================
    Toute la mer monte et descend, avec la lune : à la pleine et à la nouvelle, elle va plus loin. Elle découvre du sable mouillé, des mares, des algues, des étoiles ;
    les crabes sortent, les bécasseaux courent devant la vague, le courlis sonde la vase. Quand elle revient, chacun remonte d'un cran. */
-class Crabe extends Animal {}
-class Courlis extends Animal {}
+
 const LTN = SUR_TELEPHONE ? { be: 9, cr: 9, al: 16, et: 7, co: 14, ou: 6 } : { be: 14, cr: 14, al: 28, et: 11, co: 26, ou: 10 };
 class Littoral extends Systeme {
   on = 0;

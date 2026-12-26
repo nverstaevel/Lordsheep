@@ -1,7 +1,7 @@
 /* ================= v237 : la mer s'en va =================
    Les marées ne vivaient que sur cinq grèves. Maintenant tout le rivage se découvre : la mer recule, laisse des mares, des rides, une ligne d'algues et de bois.
    Alors les huîtriers arrivent, en noir et blanc, le bec orange ; ils sondent, trottent, sondent encore. Et quand l'eau revient ils reculent d'un pas, puis d'un autre, puis s'envolent. */
-class Huitrier extends Animal {}
+
 const MRN = SUR_TELEPHONE ? { m: 46, l: 60, h: 6, f: 90 } : { m: 84, l: 120, h: 9, f: 150 };
 class Marees extends Systeme {
   on = 1;

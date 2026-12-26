@@ -124,7 +124,7 @@ class VieEntiere extends Systeme {
     czPanel(false);
     if (guideDiscret.on) guideDiscret.aller(0);
     if (anneeEntiere.on) uaStop();
-    if (plongee.on) dvOut();
+    if (plongee.on) plongee.sortir();
     if (vieNocturne.on) vieNocturne.sortir();
     Regard.suivre(null);
     guideDiscret.L = L.map(x => [x.t, x.s, x.p, 13.4]);

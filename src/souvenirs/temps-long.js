@@ -290,7 +290,7 @@ class TempsLong extends Systeme {
           t.h = Math.max(Planete.altitude(t.p), 0);
         }
       }
-    if (ruisseaux.m) ruFill();
+    if (ruisseaux.m) ruisseaux.remplir();
   }
 
   lieu(cf, cn, d, n) {

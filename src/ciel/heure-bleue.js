@@ -84,7 +84,7 @@ function bleVa() {
   if (anneeEntiere.on) uaStop();
   if (dansLesNuages.on) dansLesNuages.sortir();
   if (sousLaTerre.on) sousLaTerre.sortir();
-  if (plongee.on) dvOut();
+  if (plongee.on) plongee.sortir();
   if (vieNocturne.on) vieNocturne.sortir();
   if (!$('czJou').hidden) memoireDePlanete.ouvrir(false);
   heureBleue.on = 1;

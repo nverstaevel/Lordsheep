@@ -291,7 +291,7 @@ canvas.addEventListener(
     e.preventDefault();
     plongee.mx = e.clientX;
     plongee.my = e.clientY;
-    zoomBy(1 + Math.sign(e.deltaY) * 0.08);
+    confortDeVue.rapprocher(1 + Math.sign(e.deltaY) * 0.08);
   },
   { passive: false }
 );

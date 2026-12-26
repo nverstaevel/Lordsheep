@@ -373,7 +373,7 @@ class MemoireDePlanete extends Systeme {
     this.ouvrir(false);
     if (!e) return;
     czPanel(false);
-    if (plongee.on) dvOut();
+    if (plongee.on) plongee.sortir();
     const o = contemplation.lookAll().find(o => o.p === e.p) || { k: e.me.k, p: e.p, o: e, t: e.me.n };
     Regard.viser(e.p);
     Regard.suivre(o);

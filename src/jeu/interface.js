@@ -180,8 +180,8 @@ addEventListener('keydown', e => {
     else if (k === 'ArrowRight') camRot(-st, 0);
     else if (k === 'ArrowUp') camRot(0, st);
     else camRot(0, -st);
-  } else if (k === '+' || k === '=') zoomBy(0.9);
-  else if (k === '-' || k === '_') zoomBy(1.1);
+  } else if (k === '+' || k === '=') confortDeVue.rapprocher(0.9);
+  else if (k === '-' || k === '_') confortDeVue.rapprocher(1.1);
   else if (k === 'Enter' && !onBtn && commence) {
     e.preventDefault();
     if (!kbdMode) setKbd(true);

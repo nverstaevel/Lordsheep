@@ -229,7 +229,7 @@ function lmMefie(k, e) {
   if (c) {
     const K = MOUVEMENTS[k].ok(e);
     for (const a of [0.13, 0.09, 0.06]) {
-      const q = z2Away(e, d, a);
+      const q = betes.fuirLoinDe(e, d, a);
       if (K(q)) {
         c.fuit = q;
         break;

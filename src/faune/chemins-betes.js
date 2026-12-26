@@ -1,7 +1,7 @@
 /* ================= v108 : les chemins des bêtes =================
    Les points d'eau sont reliés par des pistes que les pas entretiennent. Des zèbres et des gnous les parcourent toute l'année, ensemble : les uns mangent le haut de l'herbe, les autres le bas.
    Les cerfs et les dromadaires partent boire, puis rentrent. On se croise en route, et à l'eau personne ne se dispute. */
-class ZebreOuGnou extends Animal {}
+
 const RON = SUR_TELEPHONE ? { e: 5, z: 4, g: 3 } : { e: 7, z: 6, g: 5 },
   ROV = () => ({ on: 0, st: {}, E: [], A: [], C: null, T: [], vt: 0, et: 0, cr: 0, tr: 0 });
 class CheminsDesBetes extends Systeme {
@@ -29,7 +29,7 @@ class CheminsDesBetes extends Systeme {
     for (const c of [bushAustralien.on && bushAustralien.B, jungle.on && jungle.B, grandEte.c]) if (c) met(bord(c), c, 'mare');
     for (const o of vieDesPlantes.eau) if (!o.isVector3 && o.w) met(vgB0(o), o.w, 'rive');
     for (let i = 0; i < 26 && E.length < RON.e; i++) {
-      const o = z3Shore(Sphere.lieuAuHasard(), 0.4);
+      const o = betesDesPays.rive(Sphere.lieuAuHasard(), 0.4);
       if (o) met(o.p, o.w, 'rive');
     }
     if (toundra.on && E.length) {

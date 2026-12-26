@@ -46,7 +46,7 @@ function utMMilieu(mer, p) {
     vieNocturne.tp = null;
     if (!plongee.on) {
       plongee.k = 0;
-      dvIn(0, p);
+      plongee.entrer(0, p);
       plongee.k = 1;
     }
     plongee.tp = null;

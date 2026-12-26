@@ -439,7 +439,7 @@ function* mtBuildG() {
     const i = ord[k];
     if (rec[i] !== i) A[rec[i]] += A[i];
   }
-  ruCarve(h, rec, A, W, L);
+  ruisseaux.creuserLit(h, rec, A, W, L);
   relief.F.push(Float32Array.from(h));
   for (let i = 0; i < NV; i++) hv[i] = h[vid[i]];
   refresh();
@@ -458,7 +458,7 @@ function* mtBuildG() {
     m.h = h[b];
   }
   yield 1;
-  ruBuild();
+  ruisseaux.construire();
   montagnes.arbres();
   relief.ms = performance.now() - t0;
 }

@@ -1,6 +1,6 @@
 /* ================= v63 : la rive et le sous-bois =================
    Des roseaux au bord des mares, des nénuphars qui s'ouvrent le jour, des libellules que les grenouilles guettent, et des champignons après les pluies d'automne. */
-class Libellule extends Animal {}
+
 const RIVE = {
   touffes: SUR_TELEPHONE ? 60 : 110,
   pads: SUR_TELEPHONE ? 26 : 44,
@@ -318,7 +318,7 @@ function rvSim(dt) {
       }
     }
     const a = Sphere.distance(d.p, d.tg);
-    z2Turn(d, d.tg, dt * 8);
+    betes.tournerVers(d, d.tg, dt * 8);
     if (a > 0.0015) {
       _zt.copy(d.tg).addScaledVector(d.p, -d.p.dot(d.tg)).normalize();
       d.p.addScaledVector(_zt, Math.min(a, dt * (0.006 + a * 2.6))).normalize();

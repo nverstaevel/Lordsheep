@@ -11,7 +11,7 @@ function camRot(sx, sy) {
   vueDegagee.toucher();
   if (dansLesNuages.on) return dansLesNuages.tournerDe(sx, sy);
   if (sousLaTerre && sousLaTerre.on) return sousLaTerre.panneau(sx, sy);
-  if (plongee.on) return dvRot(sx, sy);
+  if (plongee.on) return plongee.tournerDe(sx, sy);
   if (vieNocturne.on) return vieNocturne.tournerDe(sx, sy);
   if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
   if (sx) {
@@ -74,7 +74,7 @@ function updCam(rdt) {
   camera.position.copy(faceAuCiel).multiplyScalar(Math.cos(al)).addScaledVector(nordDeLaVue, -Math.sin(al)).multiplyScalar(d);
   camera.up.copy(faceAuCiel).multiplyScalar(Math.sin(al)).addScaledVector(nordDeLaVue, Math.cos(al));
   camera.lookAt(faceAuCiel.x * tilt, faceAuCiel.y * tilt, faceAuCiel.z * tilt);
-  dvCam(rdt);
+  plongee.cadrer(rdt);
   vieNocturne.cadrer(rdt);
   dansLesNuages.cadrer(rdt);
   if (window.__camOv) window.__camOv(camera, Planete.altitude); // tests : gros plans
@@ -125,7 +125,7 @@ const ray = new THREE.Raycaster(),
 function pickDir(x, y) {
   ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  if (plongee.on && plongee.k > 0.6) return dvPick();
+  if (plongee.on && plongee.k > 0.6) return plongee.choisir();
   if (vieNocturne.on && vieNocturne.k > 0.6) return rsPick();
   const hit = ray.ray.intersectSphere(hitSphere, new V3());
   if (relief.on) {
@@ -220,7 +220,7 @@ canvas.addEventListener('pointermove', e => {
       d = Math.hypot(a.x - b.x, a.y - b.y);
     plongee.mx = (a.x + b.x) / 2;
     plongee.my = (a.y + b.y) / 2;
-    if (pinch) zoomBy(pinch / d);
+    if (pinch) confortDeVue.rapprocher(pinch / d);
     pinch = d;
     drag = 99;
     priseDeVue.pivoter();

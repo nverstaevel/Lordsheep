@@ -1,7 +1,7 @@
 /* ================= v179 : le grand large =================
    La mer a ses routes. Deux grands courants tournent sans se presser ; ils portent des radeaux d'algues, et tout un petit monde dessous.
    Au printemps, quand le soleil revient sur l'eau froide, le plancton fleurit : une prairie verte en pleine mer. Le poisson arrive, puis les oiseaux, puis les baleines. */
-class OiseauDuLarge extends Animal {}
+
 class GrandLarge extends Systeme {
   on = 1;
   G = [];
