@@ -90,6 +90,7 @@ class YeuxVivants {
       /* le plein soleil, le vent, l'averse */
       p = 0.3 * THREE.MathUtils.smoothstep(soleil, 0.35, 0.9) + 0.35 * clamp((leVent - 0.7) / 0.7, 0, 1);
       if (Planete.pleut(e.p)) p = Math.max(p, 0.35);
+      if (orages.entrer(e.p, 'sable') || orages.entrer(e.p, 'blizzard')) p = Math.max(p, 0.7);
       /* couché au calme, on s'endort par morceaux : la paupière tombe, se rattrape, retombe */
       if (pose && soleil > 0) {
         o.s = (o.s + rdt / (soleil > 0.4 ? 9 : 16)) % 1.6;

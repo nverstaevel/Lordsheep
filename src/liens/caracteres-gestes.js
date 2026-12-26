@@ -314,5 +314,7 @@ caracteres.brancher();
 /* dans la fiche : son caractère, son ami */
 function caFiche(i) {
   const a = i.am && memoireDePlanete.m.A.find(x => i.am.includes(x.id) && x.mo === undefined);
-  return mnFiche(i) + lzFiche(i) + (a ? ` Inséparable ${/^[AEIOUYÉÈÊHaeiouyéè]/.test(a.n) ? 'd’' : 'de '}${a.n}.` : '');
+  return (
+    mnFiche(i) + lzFiche(i) + retrouvailles.fiche(i) + (a ? ` Inséparable ${/^[AEIOUYÉÈÊHaeiouyéè]/.test(a.n) ? 'd’' : 'de '}${a.n}.` : '')
+  );
 }

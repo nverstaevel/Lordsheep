@@ -53,9 +53,10 @@ class Humeurs {
       } else {
         g = lerp(-P.dr * 0.5, P.co * 0.5, hmH(s, r.hm_hs) ** 2);
         d = lerp(-P.dr * 0.5, P.co * 0.5, hmH(s2, r.hm_hs + 3) ** 2);
-        if (pl) {
-          g += P.co * 0.3;
-          d += P.co * 0.3;
+        const mal = Math.max(intemperies.oreilles(r), pl ? 0.35 : 0);
+        if (mal > 0.05) {
+          g = lerp(g, P.co * 0.85, mal);
+          d = lerp(d, P.co * 0.85, mal);
         }
       }
       if (!att) r.hm_hv = r.hm_hd = 0;

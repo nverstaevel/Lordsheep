@@ -151,7 +151,10 @@ class Alliances {
         L.cd = 12;
         return;
       }
+      /* un dernier instant, sans bouger un poil */
+      if (a < 0.052 && !r.moving && (L.hes = (L.hes ?? rnd(1, 2.6)) - dt) > 0) return Animal.orienter(L, r.p, Math.min(1, dt * 4));
       if (a < 0.052) {
+        L.hes = undefined;
         L.st = 'bond';
         L.t = 2;
         return;

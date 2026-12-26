@@ -147,7 +147,8 @@ class Troupeaux {
       if (s.lamb && s.mom && betes.flock.includes(s.mom)) {
         /* l'agneau ne quitte pas sa mère */
         if (z5Lamb(s, dt)) continue;
-        if (s.p.dot(s.mom.p) < Math.cos(0.05)) {
+        if (enfances.escapade(s, dt, Planete.convientALaCourse, 0.011)) continue;
+        if (s.p.dot(s.mom.p) < Math.cos(enfances.laisse(s))) {
           s.st = 'walk';
           Animal.marcherVers(s, s.mom.p, 0.011, dt, Planete.convientALaCourse);
         } else {
@@ -481,11 +482,14 @@ class Meute {
         Carnet.remarquer('circle', X);
       }
       P.hold = ring ? (P.hold || 0) + dt : 0;
-      if (P.hold > 2 || pr.al > 0 || (P.wt > this.wait && near)) {
+      const va = chasses.jauger(P, dt);
+      if (va || (va === false && P.wt > this.wait && near)) {
+        chasses.assaut(P);
         P.ph = 'strike';
         P.t = rnd(...this.strike);
         contemplation.evenement('hunt', X);
-      } else if (P.wt > this.wait * 1.3) {
+      } else if (va === null || P.wt > this.wait * 1.3) {
+        chasses.renoncer(P);
         P.st = 'roam';
         P.cd = rnd(15, 30);
         P.prey = null;
@@ -503,8 +507,8 @@ class Meute {
         const s = new V3().crossVectors(X, pr.head);
         tg.addScaledVector(s, (_zt.copy(w.p).sub(X).dot(s) > 0 ? 1 : -1) * (back ? 0.02 : 0)).normalize();
       }
-      Animal.marcherVers(w, tg, w.id ? 0.032 : 0.033, dt, Planete.convientALaCourse);
-      if (Sphere.distance(w.p, X) < 0.017) return true;
+      Animal.marcherVers(w, tg, (w.id ? 0.032 : 0.033) * chasses.elan(P, w, dt), dt, Planete.convientALaCourse);
+      if (chasses.toucher(P, w, Sphere.distance(w.p, X))) return true;
     }
     return false;
   }

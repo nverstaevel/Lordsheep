@@ -226,7 +226,8 @@ class Menagerie {
       f.cd = (f.cd || 0) - dt;
       if (f.st === 'hogSniff') continue;
       if (f.st === 'stalk' || f.st === 'listen') {
-        f.muloter(dt);
+        if (f.gibier) chasses.approcher(f, dt);
+        else f.muloter(dt);
         continue;
       }
       if (f.cd <= 0 && f.st !== 'chase' && Math.random() < dt * 0.4) {
@@ -251,7 +252,7 @@ class Menagerie {
           f.jump = 0;
           f.cd = vieDesPlantes.on ? 8 + 40 * (f.en ?? 0.5) : rnd(25, 40);
           r.stam = 2;
-          if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.06 : 0.75) : 0.35)) {
+          if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : 0.33) : 0.35)) {
             r.alive = false;
             f.meal = 1;
             if (vieDesPlantes.on) {
@@ -266,11 +267,11 @@ class Menagerie {
         continue;
       }
       if (f.cd <= 0 && Math.random() < dt * 0.5) {
-        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.125 : 0.14, r => r.alive);
+        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.17 : 0.17, r => r.alive);
         if (r && (!vieDesPlantes.on || ((f.en ?? 0) < 0.92 && !f.leave))) {
-          f.st = 'chase';
-          f.prey = r;
-          f.t = rnd(3.5, 5.5) + (vieDesPlantes.on ? 1.5 : 0);
+          f.st = 'stalk';
+          f.gibier = r;
+          f.gt = f.fige = f.vu = 0;
           continue;
         }
       }
@@ -1415,6 +1416,7 @@ class Menagerie {
     const dark = Horloge.faitNuit(A.p) || A.p.dot(directionDuSoleil) < 0.12;
     P.full = Math.max(0, P.full - dt);
     P.cd = Math.max(0, P.cd - dt);
+    if (chasses.souffler(P, W, dt)) return;
     if (P.st === 'feast') {
       for (const w of W) {
         const sp = w.eatP || (w.eatP = Sphere.decaler(P.at, 0.03, w.id * 2.1, new V3()));
@@ -1470,6 +1472,7 @@ class Menagerie {
       const pr = P.prey;
       if (P.ph !== 'stalk') P.t -= dt;
       if (!pr || pr.dead || pr.alive === false || P.t <= 0) {
+        chasses.manquer(P);
         P.st = 'roam';
         P.cd = rnd(25, 45);
         P.prey = null;
@@ -1576,6 +1579,7 @@ class Menagerie {
         P.ph = 'stalk';
         P.t = 1;
         P.wt = P.hold = P.ring = 0;
+        chasses.oublier(P);
       } else P.cd = 6;
     }
   }
@@ -1615,17 +1619,20 @@ class Menagerie {
     if ((this.zT2 = (this.zT2 ?? 1) - rdt) <= 0) {
       this.zT2 = rnd(0.45, 1);
       const S = [];
-      for (const f of this.foxes) if (f.st === 'sleep') S.push([f.vp || f.p, 0.22]);
+      for (const [M, h] of [
+        [this.foxes, 0.22],
+        [this.bears, 0.42],
+        [this.flock, 0.32],
+        [this.wolves, 0.28],
+        [contemplation.walkers, 0.45]
+      ])
+        for (const e of M) if (e.dortVraiment()) S.push([e.vp || e.p, h, e]);
       if (grandeNuitDHiver.k > 0.9 && grandeNuitDHiver.o) S.push([grandeNuitDHiver.o.p, 0.05]);
-      for (const b of this.bears) if (b.st === 'sleep' && !b.tan) S.push([b.vp || b.p, 0.42]);
-      for (const x of this.flock) if (x.st === 'rest' && Math.random() < 0.35) S.push([x.vp || x.p, 0.32]);
-      if (this.pack && this.pack.st === 'rest') for (const w of this.wolves) S.push([w.vp || w.p, 0.28]);
-      for (const e of contemplation.walkers) if (e.st === 'rest') S.push([e.vp || e.p, 0.45]);
       for (const o of this.owls) if (o.st === 'perch' && o.tree && !Horloge.faitNuit(o.p)) S.push([o.p, Dessin.cime(o.tree) + 0.42]);
       const near = S.filter(x => x[0].dot(vc) > Math.cos(0.3)),
         sp = near.length && zSpr.find(z => !z.visible);
       if (sp) {
-        const [p, h] = pick(near);
+        const [p, h, e] = pick(near);
         sp.visible = true;
         this.zz.push({
           p: p.clone(),
@@ -1634,12 +1641,14 @@ class Menagerie {
           life: 2.8,
           ph: rnd(0, 9),
           sp,
+          e,
           w: Sphere.capAuHasard(p).multiplyScalar(0.008)
         });
       }
     }
     for (const z of this.zz) {
-      z.t += rdt;
+      /* réveillée, la bête ne ronfle plus */
+      z.t += z.e && !z.e.dortVraiment() ? rdt * 8 : rdt;
       const k = z.t / z.life;
       if (k >= 1) {
         z.sp.visible = false;

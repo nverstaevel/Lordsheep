@@ -122,6 +122,11 @@ class Caracteres extends Systeme {
     };
     const t = c.t,
       tourne = p => Animal.orienter(e, p, Math.min(1, dt * 2.6));
+    if (c.k === 'cherche' || c.k === 'averse') {
+      if ((c.k === 'averse' ? intemperies : retrouvailles).tenir(k, e, c, dt, Membres.duMarcheur(k, e, dt, q, K, ok, tourne))) return true;
+      if (e.cra === c) caFin(e);
+      return !!e.cra;
+    }
     if (c.k === 'halte') {
       if (rythmes.tenir(k, e, c, dt, q, K, ok, tourne)) return true;
       caFin(e);

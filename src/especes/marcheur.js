@@ -166,6 +166,7 @@ class Marcheur extends Animal {
       Animal.marcherVers(this, _pfT.copy(_vb), 0.05, dt, this.ok);
       return true;
     }
+    if (enfances.escapade(this, dt, this.ok, 0.017)) return true;
     if (d > 0.11) {
       this.st = 'walk';
       Animal.marcherVers(this, m.p, 0.017, dt, this.ok);

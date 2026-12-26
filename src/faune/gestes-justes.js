@@ -99,7 +99,7 @@ class GestesJustes {
       t + (r.hm_qv || 0),
       r.y,
       (r.as || 0) > 0.02 && r.f < 0.1 ? -r.as : r.f,
-      r.g,
+      Enfances.serrer(r.g, r),
       r.tp + (r.hm_ql || 0)
     );
     hmPut(m, i, r);

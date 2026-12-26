@@ -424,6 +424,7 @@ class Meteo extends Systeme {
     scene.add(m);
     this.B.push({ m, t: 0, c, r: Math.random() < 0.6 ? rnd(0.09, 0.16) : 9, r2: Math.random() < 0.35 ? rnd(0.2, 0.3) : 9 });
     this.st.eclairs++;
+    intemperies.tonner(p);
     this.lueur(c, 1);
   }
 

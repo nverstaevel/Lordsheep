@@ -58,6 +58,7 @@ class Lapin extends Animal {
       return;
     }
     this.stam = Math.min(2, this.stam + dt * 0.5);
+    if (intemperies.lapin(this, dt, ok)) return;
     if (this.rest > 0) {
       this.rest -= dt;
       this.job = 6;

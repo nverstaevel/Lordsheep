@@ -245,6 +245,8 @@ monde/meteo.js
 faune/corps-expressifs.js
 faune/yeux-vivants.js
 faune/pelage.js
+faune/enfances.js
+faune/chasses.js
 faune/entre-deux.js
 faune/nuees.js
 faune/demarches.js
@@ -352,6 +354,9 @@ liens/mere-petit.js
 liens/suite.js
 liens/nouvelle-passe.js
 liens/toi-loup.js
+liens/membres.js
+liens/retrouvailles.js
+faune/intemperies.js
 pays/autruche.js
 ciel/trois-soleils.js
 pays/desert-fleurs.js

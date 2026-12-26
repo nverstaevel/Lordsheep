@@ -89,6 +89,7 @@ class Orages {
         h: Sphere.capAuHasard(q)
       };
     }
+    intemperies.pressentir(k, this.ev.p);
     contemplation.evenement(k + 'Start', this.ev.p);
     this.n[k] = (this.n[k] || 0) + 1;
   }

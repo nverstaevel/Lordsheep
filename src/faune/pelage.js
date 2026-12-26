@@ -86,9 +86,11 @@ class Pelages {
 
   /* le souffle, et le pelage dans la partie entière du même nombre : mouillé 16, dépôt 16, sorte 3, hérissé 8 */
   serrer(r, souffle) {
-    const o = r.pe;
-    if (!o || (o.m < 0.03 && o.d < 0.03 && o.h < 0.06)) return souffle;
-    const n = Math.round(o.m * 15) + 16 * (Math.round(o.d * 15) + 16 * (o.k + 3 * Math.round(o.h * 7)));
+    const o = r.pe,
+      /* le duvet des petits */
+      h = o && Math.max(o.h, 0.55 * (r.jn || 0));
+    if (!o || (o.m < 0.03 && o.d < 0.03 && h < 0.06)) return souffle;
+    const n = Math.round(o.m * 15) + 16 * (Math.round(o.d * 15) + 16 * (o.k + 3 * Math.round(h * 7)));
     return 1 + n + clamp(souffle * 5 + 0.5, 0, 0.995);
   }
 }

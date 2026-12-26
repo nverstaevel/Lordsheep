@@ -337,7 +337,7 @@ class Sons {
       (/agneau|faon|petit|chamelon|caneton|marcassin|louveteau|renardeau|éléphanteau|cabri|marmotton|baleineau|veau|jeune/i.test(t) &&
       !/ses petits|leurs? petits/i.test(t)
         ? 1.45
-        : 1) * lgTon(p);
+        : 1 + 0.5 * enfances.voix(k, p)) * lgTon(p);
     if (/\bdor(t|ment|mant)|endormi|ronfle|sieste|sommeil/i.test(t) && !/i/.test(X[4] || '')) {
       const b = { bear: 1, eleph: 1, camel: 1, boar: 1, wolf: 0.7, deer: 0.6, sheep: 0.6, seal: 0.9 }[k] || 0.4;
       vh(1.3, 0.016 * (0.5 + b), 'lowpass', 520, { a: 0.6 });

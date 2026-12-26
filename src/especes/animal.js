@@ -36,6 +36,14 @@ class Animal {
     );
   }
 
+  /* dormir, c'est être couché, immobile, et avoir les yeux fermés */
+  dortVraiment() {
+    const r = this.rg;
+    if (!r || !this.vp || r.f < 0.85 || r.a > 0.12 || this.moving || r.rn) return false;
+    if (this.cra || this.cax || this.pj || this.al > 0 || this.run > 0 || this.agT > 0 || this.adieu || this.tan) return false;
+    return this.vp.dot(directionDuSoleil) < -0.1 || !!(r.oe && r.oe.d);
+  }
+
   succomber() {
     if (this.alive !== undefined) this.alive = false;
     this.dead = true;

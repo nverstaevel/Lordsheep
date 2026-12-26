@@ -75,7 +75,7 @@ class MenagerieDesPays {
         sa = w.bondirSurLaQueue();
       if (howl) gjFace(w.p, w.head);
       const r = gestes.etape(w, rdt, 0.2 * S, {
-        as: howl ? 1 : 0,
+        as: howl || (st === 'roam' && betes.pack.souf > 0 && w.id % 2) ? 1 : 0,
         g: hunt ? 1 : 0,
         f: rest ? 1 : slk || w.pj === 'guette' ? 0.3 : 0,
         h:
@@ -93,7 +93,9 @@ class MenagerieDesPays {
                       ? 0.55
                       : hunt
                         ? 0.25
-                        : 0.2,
+                        : st === 'roam' && betes.pack.souf > 0
+                          ? 0.42 + 0.05 * Math.sin(now * 9 + w.ph)
+                          : 0.2,
         y: rest
           ? (w.agT > 0 ? 1.3 : 0.9) * Math.sin(w.id * 2 + 1)
           : eat
@@ -332,7 +334,7 @@ class MenagerieDesPays {
     let k = null,
       base = null;
     if (Planete.pleut(lead.p) && ecosysteme.si !== 3) {
-      const t = memoireDesLieux.arbre(lead, 0.12);
+      const t = memoireDesLieux.arbre(lead, 0.2);
       if (t) {
         k = 'shelter';
         base = t;

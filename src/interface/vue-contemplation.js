@@ -202,6 +202,7 @@ class VueContemplation {
         f.st = f.tree ? 'home' : 'fly';
       }
       if (f.st === 'roost') {
+        if (!night && Planete.pleut(f.p)) f.rt = Math.max(f.rt || 0, rnd(3, 9));
         if (!f.tree || f.tree.dead || (!night && (f.rt = (f.rt || 0) - dt) <= 0)) {
           f.st = 'fly';
           for (const b of f.birds) b.pl = undefined;
@@ -209,7 +210,16 @@ class VueContemplation {
         }
         continue;
       }
-      if (f.st === 'fly' && !night && !f.murm && f.k.n !== 'oies sauvages' && f.k.n !== 'mouettes' && Math.random() < dt * 0.02) {
+      /* sous l'averse, on ne vole pas : tout le monde aux branches */
+      const averse = !night && f.st !== 'home' && Planete.pleut(f.p);
+      if (
+        f.st === 'fly' &&
+        !night &&
+        !f.murm &&
+        f.k.n !== 'oies sauvages' &&
+        f.k.n !== 'mouettes' &&
+        Math.random() < dt * (averse ? 0.7 : 0.02)
+      ) {
         const t = Sphere.plusProche(
           arbres,
           f.p,
@@ -732,7 +742,7 @@ class VueContemplation {
     /* papillons (jour, printemps-été) */
     const day = vc.dot(directionDuSoleil) > 0.1,
       bfWant = day && (ecosysteme.si <= 1 || (ecosysteme.si === 2 && ecosysteme.f < 0.4)) ? (SUR_TELEPHONE ? 14 : MAXBF) : 0;
-    if (this.bf.length < bfWant && Math.random() < rdt * 4) {
+    if (this.bf.length < bfWant && Math.random() < rdt * 4 && !Planete.pleut(vc)) {
       const q = Sphere.autourDe(
         vc,
         0.3,
@@ -763,6 +773,12 @@ class VueContemplation {
         b.h.lerp(_zp.normalize(), Math.min(1, rdt * 3));
         b.h.addScaledVector(b.p, -b.h.dot(b.p)).normalize();
       }
+      /* une goutte pèse autant qu'eux : posés, les ailes fermées, jusqu'à la fin */
+      if ((b.pt = (b.pt ?? rnd(0, 1)) - rdt) <= 0) {
+        b.pt = 1;
+        b.averse = Planete.pleut(b.p);
+      }
+      if (b.averse && !b.go) b.land = Math.max(b.land || 0, 1.5 + (b.ph % 3));
       if (b.land > 0) b.land -= rdt;
       else if (b.go) fl3Seek(b, rdt);
       else {
@@ -782,7 +798,12 @@ class VueContemplation {
       if (gone && b.k <= 0) b.dead = true;
       if (bfi >= MAXBF) continue;
       const r = Planete.rayonDuSol(b.p) + (0.14 + 0.09 * Math.sin(now * 1.7 + b.ph)) * (1 - b.la) + (b.fl ? flTop(b.fl) : 0.025) * b.la,
-        fl = b.la > 0.6 ? 0.35 + 0.55 * Math.max(0, Math.sin(now * 1.6 + b.ph)) : Math.sin(now * 24 + b.ph) * 1.05 + 0.25;
+        fl =
+          b.averse && b.la > 0.6
+            ? 1.35
+            : b.la > 0.6
+              ? 0.35 + 0.55 * Math.max(0, Math.sin(now * 1.6 + b.ph))
+              : Math.sin(now * 24 + b.ph) * 1.05 + 0.25;
       Dessin.repereEn(b.p, Dessin.tourDeFace(b.p, b.h), r, (2.6 - 1.2 * vieNocturne.k) * b.k, 0, Math.sin(now * 3 + b.ph) * 0.2);
       czBfM.setMatrixAt(bfi, _zM);
       Dessin.aile(czBfL, bfi, 1, fl, 0);

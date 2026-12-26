@@ -10,10 +10,12 @@ const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attrib
   void rigPel(inout vec3 p, vec3 n, vec3 o, float t) { vPel = vec4(0.); vPeP = p; if (iC.z < .5) return; float w = floor(iC.z) - 1., m = mod(w, 16.), r = floor((w + .5) / 16.), d = mod(r, 16.), q = floor((r + .5) / 16.), k = mod(q, 3.), h = floor((q + .5) / 3.) / 7.; m /= 15.; d /= 15.;
     if (abs(o.y) > .5) return; if (k < 1.5 && aRig.x > .5 && aRig.x < 1.5) d *= .3; vPel = vec4(m, d, k + 1., p.y / uJb.x); if (o.z > 0.) { float e = peH(floor(p * 90. + .5) / 90.); p += n * o.z * (h * (1. - .6 * m) * (4.2 * e * e + .6 * sin(t * 9. + e * 40.)) - 1.1 * m * (.5 + .5 * e)); } }
   float rigOeil(inout vec3 p, vec3 o, float w, float vb, float dort) { if (w < .5) return min(1., vb + dort); w -= 1.; float r = floor((w + .5) / 31.), l = (w - 31. * r) / 24. - .25, x = floor((r + .5) / 15.), y = (r - 15. * x) / 7. - 1.; x = x / 31. - 1.; l = min(1., max(l, dort)); float k = o.z * .42 * (1. - max(0., l)), s = p.x < 0. ? -1. : 1.; if (o.y > 1.5) p.x -= s * o.z * 1.1 * smoothstep(.55, 1., l); if (o.y > 1.5 && o.y < 2.5) k = 0.; vec2 n = vec2(s * .78, .63), d = vec2(sin(x * 1.2), cos(x * 1.2)); d -= n * dot(n, d); p.x += d.x * k; p.z += d.y * k; p.y += k * .8 * y - o.z * .3 * max(0., l); return l; }
-  void rigP(inout vec3 p, inout vec3 n) { float k = aRig.x;
+  /* le petit : la tête grande, le corps court (enfances.js) */
+  void rigP(inout vec3 p, inout vec3 n) { float k = aRig.x, jn = floor(iB.z * .5 + .001) / 20., gal = iB.z - 40. * jn;
+    if (jn > 0.) { if (k > 2.5 && k < 3.5) { p.yz = uJn.zw + (p.yz - uJn.zw) * (1. + .34 * jn); p.x *= 1. + .3 * jn; } else if (k < .5) { p.x *= 1. - .06 * jn; p.y = uJb.x + (p.y - uJb.x) * (1. - .08 * jn); } }
     if (abs(aE.w) > .5) { float og = aE.w > 0. ? iC.x : iC.y, sd = sign(aE.w); vec3 o = p - aE.xyz; if (abs(aE.w) < 1.5) { o.yz = rgR(o.yz, -og); n.yz = rgR(n.yz, -og); o.xy = rgR(o.xy, -sd * max(0., og) * .45); } else { o.xy = rgR(o.xy, -sd * og); n.xy = rgR(n.xy, -sd * og); o.xz = rgR(o.xz, sd * max(0., og) * .5); } p = aE.xyz + o; }
     else if (k < .5) { float so = rigSou(); p.x *= 1. + so; p.y += max(0., so - .012) * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
-    if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, iB.z), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * iA.y * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
+    if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, gal), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * iA.y * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
       a += .6 * max(0., -iB.y); vec2 q = rgR(vec2(l, p.z - aRig.w), a); p.y = uJb.x + q.x; p.z = aRig.w + q.y; n.yz = rgR(n.yz, a); }
     else if (k > 1.5 && k < 3.5) { float w = aRig.y;
       if (k > 2.5) { float hp = iA.z > 0. ? -iA.z * uJb.w : iA.z * .25; vec2 q = rgR(p.yz - uJn.zw, hp); p.yz = uJn.zw + q; n.yz = rgR(n.yz, hp); q = rgR(vec2(p.x, p.z - uJn.w), -iB.x * .7); p.x = q.x; p.z = uJn.w + q.y; n.xz = rgR(n.xz, -iB.x * .7); }
@@ -21,7 +23,8 @@ const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attrib
       q = rgR(vec2(p.x, p.z - uJn.y), y); p.x = q.x; p.z = uJn.y + q.y; n.xz = rgR(n.xz, y); }
     else if (k > 3.5 && k < 4.5) { float w = aRig.y; vec2 q = rgR(p.yz - uJb.yz, iB.w * w); p.yz = uJb.yz + q; n.yz = rgR(n.yz, iB.w * w); q = rgR(vec2(p.x, p.z - uJb.z), iA.w * w); p.x = q.x; p.z = uJb.z + q.y; n.xz = rgR(n.xz, iA.w * w); }
     else if (k > 4.5 && k < 5.5) { float a = iA.w * aRig.z; vec2 v0 = vec2(aRig.y, aRig.w), q = rgR(p.xy - v0, a); p.xy = v0 + q; n.xy = rgR(n.xy, a); }
-    else if (k > 5.5) { float w = clamp(.35 - p.z / uJb.x, 0., 1.5), o = iA.y * w * w * sin(iA.x + p.z / uJb.x * 1.6); if (k < 6.5) p.y += o; else p.x += o; } }`;
+    else if (k > 5.5) { float w = clamp(.35 - p.z / uJb.x, 0., 1.5), o = iA.y * w * w * sin(iA.x + p.z / uJb.x * 1.6); if (k < 6.5) p.y += o; else p.x += o; }
+    if (jn > 0.) p.z *= 1. - .15 * jn; }`;
 /* mouillé : plus sombre, par mèches ; la neige et le sable se posent sur ce qui regarde le ciel, la boue remonte des pattes */
 const PELGL = `
   if (vPel.z > .5) { vec3 pq = vPeP * 46.; float pb = sin(pq.x * 1.3 + 1.7 * sin(pq.y * .9)) * sin(pq.y * 1.1 + pq.z * .8 + 1.3 * sin(pq.z * 1.2)), pm = sin(vPeP.z * 150. + vPeP.y * 45. + 2.2 * sin(vPeP.y * 38. + vPeP.x * 60.)), pk = vPel.z - 1.;
@@ -270,6 +273,7 @@ class Gestes {
       gestesFins.avancer(e, r, rdt, leg, q, sp);
       q = partageDeLEau.regarder(e, q);
       q = entreDeux.nuancer(e, r, rdt, leg, q, sp);
+      if (!r.rn) q = intemperies.plier(e, r, rdt, q, sp);
     }
     const want = sp < 0.006 ? (r.sus > 0 ? 0.3 : 0) : clamp(0.2 + (sp / leg) * 0.16, 0.22, 0.8) * (1 - 0.3 * vg) * (r.dm_P ? r.dm_P.a : 1);
     r.a += (want - r.a) * Math.min(1, rdt * 7);
@@ -354,6 +358,7 @@ class Gestes {
     }
     pattesDansLaPente.avancer(e, r, rdt);
     if (!enPause) e.poserLeCorps(r, rdt, leg);
+    if (!enPause) enfances.avancer(e, r, rdt);
     if (r.rn) rnVif(r.rn, r, rdt);
     if (positionDeVue.d < 19 && e.head && !r.rn && regardsEchanges.B.length < 160 && e.vp.dot(contemplation.vc) > 0.92)
       regardsEchanges.B.push(e, r);
