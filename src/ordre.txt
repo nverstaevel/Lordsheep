@@ -351,6 +351,7 @@ flore/sous-les-feuilles.js
 monde/eau-de-pres.js
 monde/apres-la-pluie.js
 ciel/nuit-parle.js
+rendu/scenes-qui-commencent.js
 faune/chemin-dans-neige.js
 liens/deux-ressemblent.js
 liens/oublie.js

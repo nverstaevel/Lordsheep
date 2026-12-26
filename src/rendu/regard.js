@@ -49,7 +49,8 @@ class RegardPose {
   }
 
   prendre(o) {
-    const s = rgdSujet(o),
+    /* une scène qui commence sait déjà qui la joue */
+    const s = o.e ? { k: o.k, p: o.e.p, o: o.e } : rgdSujet(o),
       k = s ? s.k : '',
       q = s ? s.p : o.p,
       e = (s && s.o) || {},
@@ -66,7 +67,9 @@ class RegardPose {
       arr: 0,
       d: gr ? 14.4 : h < -0.02 ? 13 : rnd(12, 12.9),
       N: rgdAngle(o.q, e.h || e.head || e.vh),
-      nu: Horloge.faitNuit(o.q)
+      nu: Horloge.faitNuit(o.q),
+      vit: o.vit || null,
+      reste: 0
     };
     this.vu[o.k] = this.t;
     this.v *= 0.3;
@@ -94,9 +97,10 @@ class RegardPose {
       this.pause = 10;
     }
     if (!o) {
-      if ((this.pause -= rdt) > 0 || promenade.garder()) return false;
-      let b = null,
-        m = 1.35;
+      /* ce qui commence n'attend pas : la promenade reprendra après */
+      let b = scenesQuiCommencent.prochaine(this.t);
+      if (((this.pause -= rdt) > 0 || promenade.garder()) && !b) return false;
+      let m = b ? 99 : 1.35;
       for (const x of this.S) {
         const n = this.sonner(x);
         if (n > m) {
@@ -152,11 +156,20 @@ class RegardPose {
     positionDeVue.d = Math.max(zMin(), positionDeVue.d + this.dv * rdt);
     if (!o.arr && a < 0.035 && Math.abs(positionDeVue.d - o.d) < 0.9) {
       o.arr = 1;
-      if (PAGES_DU_CARNET['s_' + o.k]) Carnet.inscrire('s_' + o.k);
-      if (!contemplation.evQ.includes(o.k)) contemplation.evQ.unshift(o.k);
+      /* ce qui commence se regarde en silence */
+      if (!o.vit && PAGES_DU_CARNET['s_' + o.k]) Carnet.inscrire('s_' + o.k);
+      if (!o.vit && !contemplation.evQ.includes(o.k)) contemplation.evQ.unshift(o.k);
     }
     if (o.arr) o.tenu += rdt;
-    if (o.fin || o.tenu > o.t0 || o.tot > 48) this.lacher();
+    /* on reste jusqu'au bout, et encore un instant après */
+    if (o.vit) {
+      if (o.vit()) o.reste = 0;
+      else if ((o.reste += rdt) > 4) {
+        o.fin = 1;
+        if (o.arr) scenesQuiCommencent.st.jusquAuBout++;
+      }
+    }
+    if (o.fin || (o.vit ? o.tot > 80 : o.tenu > o.t0 || o.tot > 48)) this.lacher();
     return true;
   }
 
