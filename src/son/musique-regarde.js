@@ -20,8 +20,8 @@ class MusiqueDuRegard extends Systeme {
 
   dessiner(rdt) { this.vivreRegarde(rdt); }
 
-  vivreRegarde(dt) { if (!this.on || !isCozy()) { this.do = this.pr = this.vi = 0; this.t = 1; this.i = null; return; } if ((this.z -= dt) > 0) return; this.z = .4; const f = CF7.fol, e = f && (f.o && f.o.p ? f.o : null), pres = 1 - smS(13.4, 19, camS.d), sous = DV.on || UT.on || RS.on;
-  let dort = 0, vite = 0; if (e) { const n = isNight(e.p); dort = e.st === 'sleep' || n && (e.st === 'rest' || e.rg && e.rg.f > .7) ? 1 : 0; vite = e.run > 0 || e.al > 0 || e.st === 'flee' || e.st === 'chase' ? 1 : 0; if (e.rg && e.rg.sp0 > .42) vite = Math.max(vite, .7); } else if (NVT.p && NVT.p.e && camS.d < 17) dort = .8;
+  vivreRegarde(dt) { if (!this.on || !isCozy()) { this.do = this.pr = this.vi = 0; this.t = 1; this.i = null; return; } if ((this.z -= dt) > 0) return; this.z = .4; const f = CF7.fol, e = f && (f.o && f.o.p ? f.o : null), pres = 1 - Sphere.adoucir(13.4, 19, camS.d), sous = DV.on || UT.on || RS.on;
+  let dort = 0, vite = 0; if (e) { const n = Horloge.faitNuit(e.p); dort = e.st === 'sleep' || n && (e.st === 'rest' || e.rg && e.rg.f > .7) ? 1 : 0; vite = e.run > 0 || e.al > 0 || e.st === 'flee' || e.st === 'chase' ? 1 : 0; if (e.rg && e.rg.sp0 > .42) vite = Math.max(vite, .7); } else if (NVT.p && NVT.p.e && camS.d < 17) dort = .8;
   const g = (a, b, v) => a + clamp(b - a, -v, v); this.do = g(this.do, dort, .05); this.pr = g(this.pr, sous ? .5 : pres, .06); this.vi = g(this.vi, vite, vite > this.vi ? .16 : .05); this.t = SAI.p[ECO.si] * (1 - .13 * this.do) * (1 + .09 * this.vi) * (1 - .035 * this.pr);
   if (f) { if (this.k !== f.k) { this.k = f.k; this.fi = 0; } this.fi += .4; this.i = this.fi > 12 ? lmVoixDe(f.k) : null; } else { this.k = null; this.fi = 0; this.i = null; } }
 

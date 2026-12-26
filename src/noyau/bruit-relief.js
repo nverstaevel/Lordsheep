@@ -25,5 +25,5 @@ class Relief {
 }
 var MT = new Relief(); let hTop = HMAX;
 var ilF = null;
-function H(p) { if (!p) return 0; if (ilF) return ilF(p, MT.hauteurAuRepos(p)); return MT.hauteurAuRepos(p); }
+ 
  

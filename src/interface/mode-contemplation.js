@@ -5,57 +5,57 @@ class Marcheur extends Animal {
   if (mv && this.rg) this.lp = this.rg.ph;
   const sw = mv ? Math.sin(this.lp) : 0, ph = this.lp || 0;
   /* l'amble : les deux pattes d'un même côté avancent ensemble ; le corps roule d'un côté à l'autre */
-  const gz = this.st === 'graze', S = this.sc * TAILLE.camel, rr = GESTE.etape(this, rdt, .42 * S, { h: gz ? 1.22 + .04 * Math.sin(now * 5 + this.ph) : rest ? .12 + .06 * Math.sin(now * .5 + this.ph) : .04 * Math.sin(ph * 2), y: mv ? 0 : rgLook(now, this.ph, .8) }, 3); this.rgi = rr;
-  czBasis(this.vp, czTour(this.vp, this.head), czGr(this.vp) - k * .3 * S + (mv ? Math.abs(Math.cos(ph)) * .012 : 0), S, (gz ? .05 : 0) * (1 - k) + k * (.06 + .02 * Math.sin(now * .9 + this.ph)), mv ? Math.sin(ph) * .06 : k * .05, 0, 1 + (rest ? .015 * Math.sin(now * 1.2 + this.ph) : 0));
+  const gz = this.st === 'graze', S = this.sc * TAILLE.camel, rr = GESTE.etape(this, rdt, .42 * S, { h: gz ? 1.22 + .04 * Math.sin(now * 5 + this.ph) : rest ? .12 + .06 * Math.sin(now * .5 + this.ph) : .04 * Math.sin(ph * 2), y: mv ? 0 : Dessin.regardVague(now, this.ph, .8) }, 3); this.rgi = rr;
+  Dessin.repereEn(this.vp, Dessin.tourDeFace(this.vp, this.head), Planete.rayonDuSol(this.vp) - k * .3 * S + (mv ? Math.abs(Math.cos(ph)) * .012 : 0), S, (gz ? .05 : 0) * (1 - k) + k * (.06 + .02 * Math.sin(now * .9 + this.ph)), mv ? Math.sin(ph) * .06 : k * .05, 0, 1 + (rest ? .015 * Math.sin(now * 1.2 + this.ph) : 0));
   return [k, sw];
 }
 
   croiserLesBois(j, dt) {
   const D = j.D, me = this === D.a ? 0 : 1, o = me ? D.a : D.b;
-  if (D.st === 'go') { this.st = 'walk'; if (stepToward(this, D.sp[me], .009, dt, z3OkWalk) || this.done || (D.go += dt) > 50) { this.done = false; this.rdy = 1; this.p.copy(D.sp[me]); } if (this.rdy) { this.moving = 0; z2Head(this, o.p, Math.min(1, dt * 3)); } return true; }
+  if (D.st === 'go') { this.st = 'walk'; if (Animal.marcherVers(this, D.sp[me], .009, dt, Planete.convientALaMarche) || this.done || (D.go += dt) > 50) { this.done = false; this.rdy = 1; this.p.copy(D.sp[me]); } if (this.rdy) { this.moving = 0; Animal.orienter(this, o.p, Math.min(1, dt * 3)); } return true; }
   this.st = 'duel'; this.moving = 0; this.rdy = 0;
-  if (D.st === 'face') { this.lw += (.12 - this.lw) * Math.min(1, dt * 2); z2Head(this, D.m, Math.min(1, dt * 4)); return true; }
-  const gap = D.gap || .03; this.p.copy(offsetDir(D.m, Math.max(.004, gap + (me ? -1 : 1) * (D.sh || 0)), D.ang + me * Math.PI, _v5b)); z2Head(this, D.m, 1); this.lw += (.42 - this.lw) * Math.min(1, dt * 5); return true;
+  if (D.st === 'face') { this.lw += (.12 - this.lw) * Math.min(1, dt * 2); Animal.orienter(this, D.m, Math.min(1, dt * 4)); return true; }
+  const gap = D.gap || .03; this.p.copy(Sphere.decaler(D.m, Math.max(.004, gap + (me ? -1 : 1) * (D.sh || 0)), D.ang + me * Math.PI, _v5b)); Animal.orienter(this, D.m, 1); this.lw += (.42 - this.lw) * Math.min(1, dt * 5); return true;
 }
 
   /* la biche fait face */
-  defendreSonFaon(dt) { const L = AL.L, d = this.def; if (!L || (d.t += dt) > 13 || this.adieu > 0 || this.al > 0) { this.def = null; return false; } this.st = 'walk'; this.z3 = null; if (L.st === 'fuite') { this.moving = 0; z2Head(this, L.p, Math.min(1, dt * 5)); if ((d.w = (d.w || 0) + dt) > 3) this.def = null; return true; } this.run = .3; stepToward(this, L.p, .042, dt, this.ok || okRun); if (this.done) { this.done = false; d.t += .3; } if (angB(this.p, L.p) < .042) { L.st = 'fuite'; L.t = 7; L.tg = z2Away(L, this, .2); this.run = 0; CZ.evenement('mere', this.p); z2See('mere', this.p); } return true; }
+  defendreSonFaon(dt) { const L = AL.L, d = this.def; if (!L || (d.t += dt) > 13 || this.adieu > 0 || this.al > 0) { this.def = null; return false; } this.st = 'walk'; this.z3 = null; if (L.st === 'fuite') { this.moving = 0; Animal.orienter(this, L.p, Math.min(1, dt * 5)); if ((d.w = (d.w || 0) + dt) > 3) this.def = null; return true; } this.run = .3; Animal.marcherVers(this, L.p, .042, dt, this.ok || Planete.convientALaCourse); if (this.done) { this.done = false; d.t += .3; } if (Sphere.distance(this.p, L.p) < .042) { L.st = 'fuite'; L.t = 7; L.tg = z2Away(L, this, .2); this.run = 0; CZ.evenement('mere', this.p); Carnet.remarquer('mere', this.p); } return true; }
 
   trembler(now) { return this.nais === undefined ? 0 : (1 - pfPli(this.nais)) * .085 * Math.sin(now * 23 + this.ph) * clamp((24 - this.nais) / 8, 0, 1); }
 
   apprendreAMarcher(dt) {
-  if (this.pfg) { const f = this.pfg; if (f.nais === undefined || f.nais > 17 || f.dead || this.run > 0 || this.al > 0 || this.adieu || !CZ.walkers.includes(f)) { this.pfg = null; return false; } const d = angB(this.p, f.p); if (d > .054) { this.st = 'walk'; stepToward(this, f.p, .012, dt, this.ok); } else { this.moving = 0; this.st = 'veille'; pfTour(this, f.p, dt); } return true; }
+  if (this.pfg) { const f = this.pfg; if (f.nais === undefined || f.nais > 17 || f.dead || this.run > 0 || this.al > 0 || this.adieu || !CZ.walkers.includes(f)) { this.pfg = null; return false; } const d = Sphere.distance(this.p, f.p); if (d > .054) { this.st = 'walk'; Animal.marcherVers(this, f.p, .012, dt, this.ok); } else { this.moving = 0; this.st = 'veille'; pfTour(this, f.p, dt); } return true; }
   if (!this.fa || !this.mom) return false; const m = this.mom; if (m.dead || !CZ.walkers.includes(m)) { this.mom = null; this.nais = undefined; return false; }
   if (this.nais !== undefined) { const t0 = this.nais; this.nais += dt; if (this.run > 0 || this.al > 0) { this.nais = undefined; return false; } if (!m.pfg && this.nais < 15) m.pfg = this; for (const t of [5.1, 9.3]) if (t0 < t && this.nais >= t) { pfPoudre(this.p); PF.noter('faontombe', this.p); }
     if (t0 < 14 && this.nais >= 14) { burst(0, this.p, ['#ffe9a0', '#ffd0e0', '#ffffff'], 7, .4, 1.2, 1.1, .035, -.2); PF.noter('faondebout', this.p); }
-    this.moving = 0; this.st = 'veille'; if (this.nais > 16 && angB(this.p, m.p) > .05) { this.st = 'walk'; stepToward(this, m.p, .006, dt, this.ok); } if (this.nais > 24) { this.nais = undefined; this.cT = rnd(8, 16); } return true; }
-  if (isNight(this.p) || this.run > 0 || this.al > 0 || m.run > 0 || m.st === 'rest' || m.duel) { this.cap = 0; return false; }
+    this.moving = 0; this.st = 'veille'; if (this.nais > 16 && Sphere.distance(this.p, m.p) > .05) { this.st = 'walk'; Animal.marcherVers(this, m.p, .006, dt, this.ok); } if (this.nais > 24) { this.nais = undefined; this.cT = rnd(8, 16); } return true; }
+  if (Horloge.faitNuit(this.p) || this.run > 0 || this.al > 0 || m.run > 0 || m.st === 'rest' || m.duel) { this.cap = 0; return false; }
   /* des cabrioles autour de la mère */
-  this.cT = (this.cT ?? rnd(8, 20)) - dt; const d = angB(this.p, m.p);
-  if (this.cap > 0) { this.cap -= dt; this.ca = (this.ca || 0) + dt * 1.15 * (this.cs || 1); _va.crossVectors(m.p, m.head); _vb.copy(m.p).addScaledVector(m.head, .055 * Math.cos(this.ca)).addScaledVector(_va, .055 * Math.sin(this.ca)).normalize(); this.st = 'walk'; if (!this.ok(_vb) && this.cap > 0 && (this.cr = (this.cr || 0) + 1) < 12) { this.cs = -(this.cs || 1); this.ca += .5 * this.cs; this.moving = 0; return true; } if (!this.ok(_vb) || this.cap <= 0) { this.cap = 0; this.cT = rnd(16, 34); this.st = 'graze'; this.t = 3; return true; } stepToward(this, _pfT.copy(_vb), .05, dt, this.ok); return true; }
-  if (d > .11) { this.st = 'walk'; stepToward(this, m.p, .017, dt, this.ok); return true; }
+  this.cT = (this.cT ?? rnd(8, 20)) - dt; const d = Sphere.distance(this.p, m.p);
+  if (this.cap > 0) { this.cap -= dt; this.ca = (this.ca || 0) + dt * 1.15 * (this.cs || 1); _va.crossVectors(m.p, m.head); _vb.copy(m.p).addScaledVector(m.head, .055 * Math.cos(this.ca)).addScaledVector(_va, .055 * Math.sin(this.ca)).normalize(); this.st = 'walk'; if (!this.ok(_vb) && this.cap > 0 && (this.cr = (this.cr || 0) + 1) < 12) { this.cs = -(this.cs || 1); this.ca += .5 * this.cs; this.moving = 0; return true; } if (!this.ok(_vb) || this.cap <= 0) { this.cap = 0; this.cT = rnd(16, 34); this.st = 'graze'; this.t = 3; return true; } Animal.marcherVers(this, _pfT.copy(_vb), .05, dt, this.ok); return true; }
+  if (d > .11) { this.st = 'walk'; Animal.marcherVers(this, m.p, .017, dt, this.ok); return true; }
   if (this.cT <= 0 && d < .1 && !m.moving) { this.cap = rnd(5, 8); this.cr = 0; this.cs = Math.random() < .5 ? 1 : -1; _va.crossVectors(m.p, m.head); this.ca = Math.atan2(this.p.dot(_va), this.p.dot(m.head)); PF.noter('cabriole', this.p); return true; }
   return false; }
 
-  seSerrer(dt) { if (!gnFroid() || this.def || this.adieu) return false; const G = this.hc.G; if (!G || !G.M || G.M.length < 3) return false; const j = Math.floor(clk() / DAY + .5 + Math.atan2(this.hc.z, this.hc.x) / TAU); if (G.gj !== j || !G.gc || G.M[0].p.dot(G.gc) < .87) { G.gj = j; const M0 = G.M.find(x => !x.fa && !x.adieu) || this; G.gc = randAround(M0.p, .05, q => okDeer(q) && vgFree(q), 30) || M0.p.clone(); G.gh = randTangent(G.gc); G.gv = 0; }
-  const A = G.M.filter(x => !x.fa && !x.adieu && !x.def), i = A.indexOf(this); if (i < 0 && !this.fa) return false; const n = Math.max(3, A.length), r = i < 0 ? .004 : .026 + n * .0042, a = i < 0 ? 0 : i * TAU / n; if (angB(this.p, G.gc) > .5) return false; basis(G.gc); _na.copy(G.gc).addScaledVector(_b1, Math.cos(a) * r).addScaledVector(_b2, Math.sin(a) * r).normalize(); const d = angB(this.p, _na);
-  if (this.gnT === undefined || this.gnJ !== j) { this.gnT = 0; this.gnJ = j; this.gnP = 0; } if (!this.gnP && (this.gnT += dt) < 45 && d > .006) { this.st = 'walk'; if (stepToward(this, _na, .013, dt, q => H(q) > .012) || this.done) { this.done = false; if (this.gnT > 6) this.gnP = 1; } return true; }
+  seSerrer(dt) { if (!gnFroid() || this.def || this.adieu) return false; const G = this.hc.G; if (!G || !G.M || G.M.length < 3) return false; const j = Math.floor(clk() / DAY + .5 + Math.atan2(this.hc.z, this.hc.x) / TAU); if (G.gj !== j || !G.gc || G.M[0].p.dot(G.gc) < .87) { G.gj = j; const M0 = G.M.find(x => !x.fa && !x.adieu) || this; G.gc = Sphere.autourDe(M0.p, .05, q => Planete.convientAuxCerfs(q) && Planete.estLibrePourPousser(q), 30) || M0.p.clone(); G.gh = Sphere.capAuHasard(G.gc); G.gv = 0; }
+  const A = G.M.filter(x => !x.fa && !x.adieu && !x.def), i = A.indexOf(this); if (i < 0 && !this.fa) return false; const n = Math.max(3, A.length), r = i < 0 ? .004 : .026 + n * .0042, a = i < 0 ? 0 : i * TAU / n; if (Sphere.distance(this.p, G.gc) > .5) return false; Sphere.repere(G.gc); _na.copy(G.gc).addScaledVector(_b1, Math.cos(a) * r).addScaledVector(_b2, Math.sin(a) * r).normalize(); const d = Sphere.distance(this.p, _na);
+  if (this.gnT === undefined || this.gnJ !== j) { this.gnT = 0; this.gnJ = j; this.gnP = 0; } if (!this.gnP && (this.gnT += dt) < 45 && d > .006) { this.st = 'walk'; if (Animal.marcherVers(this, _na, .013, dt, q => Planete.altitude(q) > .012) || this.done) { this.done = false; if (this.gnT > 6) this.gnP = 1; } return true; }
   if (d < .012) { this.gnP = 2; _nb.copy(this.p).sub(G.gc).addScaledVector(this.p, -this.p.dot(_nb.copy(this.p).sub(G.gc))); if (_nb.lengthSq() > 1e-9) this.head.lerp(_nb.normalize(), Math.min(1, dt * 2)).addScaledVector(this.p, -this.p.dot(this.head)).normalize(); } else this.gnP = this.gnP || 1; this.st = 'rest'; this.moving = 0; if (!G.gv && A.filter(x => x.gnP === 2 && x.gnJ === j).length >= 3) { G.gv = 1; GN.noter('serres', G.gc); } return true; }
 
   ecouterLaQuestion(c, q, face) { const t = c.t; if (t < .5) { q.h = -.2; return false; } if (!c.haut) face(c.lieu); q.h = c.haut ? -.75 + .05 * Math.sin(t * 2) : -.4; q.y = c.haut ? .5 * Math.sin(t * 1.5) : .12 * Math.sin(t * 2.2); if (this.rg) this.rg.a = Math.max(this.rg.a, .5); return t > 4.2; }
 
-  mesurerLaBranche(c, dt, q, tourne) { const t = c.t; tourne(c.lieu); c.db = t > .6 && t < c.d - 1.4 && Math.sin(t * .8 + .4) > -.55 ? 1 : 0; q.h = c.db ? -.32 + .1 * Math.sin(t * 8) : -.1; q.y = c.db ? .18 * Math.sin(t * 2.1) : 0; if (c.db && Math.random() < dt * 5) { _gx1.copy(this.p).addScaledVector(this.head, .02).normalize(); spawnPart(0, _gx2.copy(_gx1).multiplyScalar(czGr(_gx1) + .85), _gx1, rnd(-.1, .1), -.05, 2.2, .035, ECO.si === 2 ? pick(['#e0a040', '#c8602c']) : pick(['#7fc24a', '#a4d86a']), .25); } if (t > 3) GXC.noterVu('dbbranche', this.p); }
+  mesurerLaBranche(c, dt, q, tourne) { const t = c.t; tourne(c.lieu); c.db = t > .6 && t < c.d - 1.4 && Math.sin(t * .8 + .4) > -.55 ? 1 : 0; q.h = c.db ? -.32 + .1 * Math.sin(t * 8) : -.1; q.y = c.db ? .18 * Math.sin(t * 2.1) : 0; if (c.db && Math.random() < dt * 5) { _gx1.copy(this.p).addScaledVector(this.head, .02).normalize(); spawnPart(0, _gx2.copy(_gx1).multiplyScalar(Planete.rayonDuSol(_gx1) + .85), _gx1, rnd(-.1, .1), -.05, 2.2, .035, ECO.si === 2 ? pick(['#e0a040', '#c8602c']) : pick(['#7fc24a', '#a4d86a']), .25); } if (t > 3) GXC.noterVu('dbbranche', this.p); }
 }
 class Baleine extends Animal {
   /* la baleine tourne sous les sardines en soufflant un rideau de bulles, puis monte au milieu, la gueule ouverte */
-  soufflerSonFilet(dt) { const f = this.fi, S = f.S; f.t += dt; const d = angB(this.p, S.p), go = (tx, sp, tn) => { _oa.copy(tx).addScaledVector(this.p, -this.p.dot(tx)); if (_oa.lengthSq() > 1e-10) { _oa.normalize(); const a = Math.atan2(_ob.crossVectors(this.p, this.h).dot(_oa), this.h.dot(_oa)); czTurn(this, clamp(a, -tn * dt, tn * dt)); this.ro = (this.ro || 0) + (clamp(-a * .5, -.5, .5) - (this.ro || 0)) * Math.min(1, dt * 2); } czMove(this, sp, dt); };
+  soufflerSonFilet(dt) { const f = this.fi, S = f.S; f.t += dt; const d = Sphere.distance(this.p, S.p), go = (tx, sp, tn) => { _oa.copy(tx).addScaledVector(this.p, -this.p.dot(tx)); if (_oa.lengthSq() > 1e-10) { _oa.normalize(); const a = Math.atan2(_ob.crossVectors(this.p, this.h).dot(_oa), this.h.dot(_oa)); Animal.faireTourner(this, clamp(a, -tn * dt, tn * dt)); this.ro = (this.ro || 0) + (clamp(-a * .5, -.5, .5) - (this.ro || 0)) * Math.min(1, dt * 2); } Animal.faireAvancer(this, sp, dt); };
   const fin = () => { this.fi = null; this.fcd = rnd(110, 170); this.pitch = Math.min(this.pitch, .3); this.st = 'surface'; this.t = 6.5; };
-  if (f.k === 'va') { this.r += (R - .62 - this.r) * dt; this.pitch *= 1 - Math.min(1, dt); go(S.p, .024, 1); if (H(_oa.copy(this.p).addScaledVector(this.h, .1).normalize()) > -.03 || f.t > 45) { this.fi = null; this.fcd = 40; this.st = 'swim'; this.t = 20; return; } if (d < .1) { f.k = 'filet'; f.t = 0; f.a = 0; S.home = S.p.clone(); f.c = S.p.clone(); f.s = _oa.crossVectors(this.p, this.h).dot(_ob.copy(S.p).sub(this.p)) > 0 ? 1 : -1; OC.st.filet++; CZ.evenement('filet', S.p); z2See('filet', S.p); czSfx('bulles', S.p); } return; }
+  if (f.k === 'va') { this.r += (R - .62 - this.r) * dt; this.pitch *= 1 - Math.min(1, dt); go(S.p, .024, 1); if (Planete.altitude(_oa.copy(this.p).addScaledVector(this.h, .1).normalize()) > -.03 || f.t > 45) { this.fi = null; this.fcd = 40; this.st = 'swim'; this.t = 20; return; } if (d < .1) { f.k = 'filet'; f.t = 0; f.a = 0; S.home = S.p.clone(); f.c = S.p.clone(); f.s = _oa.crossVectors(this.p, this.h).dot(_ob.copy(S.p).sub(this.p)) > 0 ? 1 : -1; OC.st.filet++; CZ.evenement('filet', S.p); Carnet.remarquer('filet', S.p); Sons.bruit('bulles', S.p); } return; }
   S.fear = Math.max(S.fear || 0, 1.5);
-  if (f.k === 'filet') { f.c.lerp(S.p, dt * .5).normalize(); const o = .088 - .026 * clamp(f.t / 13, 0, 1); basis(f.c); _oc.copy(this.p).sub(f.c); const a = Math.atan2(_oc.dot(_b2), _oc.dot(_b1)); go(offsetDir(f.c, o, a + .55 * f.s, new V3()), .042, 2.2); this.r += (R - .5 - this.r) * dt * 1.5; this.pitch += (0 - this.pitch) * dt * 2; if ((f.b = (f.b || 0) - dt) <= 0) { f.b = MOBILE ? .13 : .075; ocBul(this.p, this.r + rnd(-.05, .08), rnd(.028, .06), '#eefaff', rnd(2.6, 3.6), .17, randTangent(this.p), .0006); if (Math.random() < .3) spawnPart(2, this.p.clone().multiplyScalar(R + .012), this.p, 0, 0, 1.6, .12, '#fff'); if (Math.random() < .07) czSfx('bulles', this.p); } if (f.t > 14) { f.k = 'monte'; f.t = 0; } return; }
-  /* la montée */ const k = clamp(f.t / 2.6, 0, 1.6); if (f.t < 1.2) go(f.c, clamp(d * 1.2, .01, .07), 5); this.ro *= 1 - Math.min(1, dt * 3); this.pitch += (-1.25 - this.pitch) * Math.min(1, dt * 2.6); this.r += ((k < 1 ? R - .75 + .8 * k * k : R + .12) - this.r) * Math.min(1, dt * 3.2); if (f.t > 1.7 && !f.m) { f.m = 1; let n = 0; while (n < 9 && BANC.manger(f.c, .09)) n++; burst(0, f.c, ['#ffffff', '#dff4ff', '#bfe6ff'], 26, 1, 2.6, 1.3, .1, 2.6); czSfx('splash', f.c); czSfx('spout', f.c); spawnPart(2, f.c.clone().multiplyScalar(R + .02), f.c, 0, 0, 2.2, .9, '#fff'); CZ.evenement('filetgueule', f.c); } if (f.t > 4.2) fin(); }
+  if (f.k === 'filet') { f.c.lerp(S.p, dt * .5).normalize(); const o = .088 - .026 * clamp(f.t / 13, 0, 1); Sphere.repere(f.c); _oc.copy(this.p).sub(f.c); const a = Math.atan2(_oc.dot(_b2), _oc.dot(_b1)); go(Sphere.decaler(f.c, o, a + .55 * f.s, new V3()), .042, 2.2); this.r += (R - .5 - this.r) * dt * 1.5; this.pitch += (0 - this.pitch) * dt * 2; if ((f.b = (f.b || 0) - dt) <= 0) { f.b = MOBILE ? .13 : .075; ocBul(this.p, this.r + rnd(-.05, .08), rnd(.028, .06), '#eefaff', rnd(2.6, 3.6), .17, Sphere.capAuHasard(this.p), .0006); if (Math.random() < .3) spawnPart(2, this.p.clone().multiplyScalar(R + .012), this.p, 0, 0, 1.6, .12, '#fff'); if (Math.random() < .07) Sons.bruit('bulles', this.p); } if (f.t > 14) { f.k = 'monte'; f.t = 0; } return; }
+  /* la montée */ const k = clamp(f.t / 2.6, 0, 1.6); if (f.t < 1.2) go(f.c, clamp(d * 1.2, .01, .07), 5); this.ro *= 1 - Math.min(1, dt * 3); this.pitch += (-1.25 - this.pitch) * Math.min(1, dt * 2.6); this.r += ((k < 1 ? R - .75 + .8 * k * k : R + .12) - this.r) * Math.min(1, dt * 3.2); if (f.t > 1.7 && !f.m) { f.m = 1; let n = 0; while (n < 9 && BANC.manger(f.c, .09)) n++; burst(0, f.c, ['#ffffff', '#dff4ff', '#bfe6ff'], 26, 1, 2.6, 1.3, .1, 2.6); Sons.bruit('splash', f.c); Sons.bruit('spout', f.c); spawnPart(2, f.c.clone().multiplyScalar(R + .02), f.c, 0, 0, 2.2, .9, '#fff'); CZ.evenement('filetgueule', f.c); } if (f.t > 4.2) fin(); }
 
-  suivreSaMere(dt) { const m = this.mere; this.sc = Math.min(.86, this.sc + dt * .00055); if (!CZ.whales.includes(m) || this.sc >= .84 && this.p.dot(CZ.vc) < .6) { this.fini = 1; return; } this.t += dt; _va.crossVectors(m.p, m.h); const cot = Math.floor(this.t / 26) % 2 ? 1 : -1; this.cx = (this.cx || 0) + (cot - (this.cx || 0)) * Math.min(1, dt * .35); _vb.copy(m.p).addScaledVector(_va, .062 * this.cx).addScaledVector(m.h, -.018 - .03 * (1 - Math.abs(this.cx))).normalize(); if (H(_vb) > -.02) _vb.copy(m.p).addScaledVector(m.h, -.075).normalize(); const d = angB(this.p, _vb); if (d > .4) this.p.copy(_vb); else if (d > 1e-5) { this.p.addScaledVector(_vc.copy(_vb).sub(this.p).normalize(), Math.min(d, (.012 + d * .8) * dt)).normalize(); } this.h.lerp(m.h, Math.min(1, dt * 1.2)).addScaledVector(this.p, -this.p.dot(this.h)).normalize();
+  suivreSaMere(dt) { const m = this.mere; this.sc = Math.min(.86, this.sc + dt * .00055); if (!CZ.whales.includes(m) || this.sc >= .84 && this.p.dot(CZ.vc) < .6) { this.fini = 1; return; } this.t += dt; _va.crossVectors(m.p, m.h); const cot = Math.floor(this.t / 26) % 2 ? 1 : -1; this.cx = (this.cx || 0) + (cot - (this.cx || 0)) * Math.min(1, dt * .35); _vb.copy(m.p).addScaledVector(_va, .062 * this.cx).addScaledVector(m.h, -.018 - .03 * (1 - Math.abs(this.cx))).normalize(); if (Planete.altitude(_vb) > -.02) _vb.copy(m.p).addScaledVector(m.h, -.075).normalize(); const d = Sphere.distance(this.p, _vb); if (d > .4) this.p.copy(_vb); else if (d > 1e-5) { this.p.addScaledVector(_vc.copy(_vb).sub(this.p).normalize(), Math.min(d, (.012 + d * .8) * dt)).normalize(); } this.h.lerp(m.h, Math.min(1, dt * 1.2)).addScaledVector(this.p, -this.p.dot(this.h)).normalize();
   const haut = m.st === 'surface' || m.st === 'rise' || m.fi; const p2 = this.r; this.st = m.st === 'surface' ? 'surface' : 'swim'; this.r += ((haut ? R - .03 : m.st === 'saut' ? R - .3 : Math.max(m.r + .22, R - .5)) - this.r) * Math.min(1, dt * .8); this.pitch += (clamp((p2 - this.r) / Math.max(dt, .01) * .8, -.4, .4) - this.pitch) * Math.min(1, dt * 1.5); if (this.st === 'surface' && (this.so = (this.so || 1.5) - dt) <= 0) { this.so = 3.2; burst(0, _vb.copy(this.p).addScaledVector(this.h, .03).normalize(), ['#ffffff', '#dff4ff'], 7, .14, 1.4, 1, .045, 1.1); } }
 }
 class VolDOiseaux extends Animal {
@@ -66,18 +66,18 @@ class VolDOiseaux extends Animal {
   axeDuVol(out) { const p = this.tree.p, a = (this.ph || 0) * 2.3; out.set(p.y, -p.x, .3); out.addScaledVector(p, -out.dot(p)).normalize(); return out.applyAxisAngle(p, a); }
 
   /* la place d'un oiseau perché : position dans _plB, retourne l'altitude */
-  chercherOuSePercher(b, rdt, now) { const S = trunkS(this.tree), n = this.birds.length, sd = this.choisirSonCote(b.i), k = plRang(b.i), m = Math.ceil(n / 2); this.axeDuVol(_plA);
+  chercherOuSePercher(b, rdt, now) { const S = Dessin.hauteurDuTronc(this.tree), n = this.birds.length, sd = this.choisirSonCote(b.i), k = plRang(b.i), m = Math.ceil(n / 2); this.axeDuVol(_plA);
   /* de temps en temps, le premier de la rangée se décale, et tout le monde suit */
   const c = (now * .11 + this.ph) % 1, pouss = c < .3 ? Math.sin(Math.min(1, Math.max(0, c * 6 - k * .16)) * Math.PI) * .028 : 0, L = .3 * S + .045 + k * plEsp + pouss * (sd > 0 ? 1 : 0); b.pl = b.pl === undefined ? L : b.pl + (L - b.pl) * Math.min(1, (rdt || 0) * 5); const d = Math.abs(L - b.pl);
   if (c > .02 && c < .1 && !k && n > 5 && this.tree.p.dot(CZ.vc) > .98) PL.noterVu('pousse', this.tree.p);
-  _plB.copy(this.tree.p).addScaledVector(_plA, sd * b.pl / R).normalize(); return czGr(this.tree.p) + .43 * S + .062 + Math.min(.03, d * 1.4); }
+  _plB.copy(this.tree.p).addScaledVector(_plA, sd * b.pl / R).normalize(); return Planete.rayonDuSol(this.tree.p) + .43 * S + .062 + Math.min(.03, d * 1.4); }
 
   /* rend l'angle de l'aile ; range dans b : vf aile fermée, vu montée et descente, vt tangage */
   battreDesAiles(b, rdt, serre, sol) { const S = VOS[this.k.n] || VOS.hirondelles, sys = this.k.n === 'oies sauvages', dt = Math.min(.05, rdt), k = (t, v) => 1 - Math.exp(-dt / t) || 0; if (b.vo === undefined) { b.vo = rnd(0, 9); b.vp = rnd(0, 9); b.va = .3; b.vf = serre ? 1 : 0; b.vu = b.vt = 0; b.vz0 = this.a || 0; b.vm = 0; }
   const ha = (this.a || 0) + (b.z || 0), mo = dt > 0 ? clamp((ha - b.vz0) / dt, -2, 2) : 0; b.vz0 = ha; b.vm += (mo - b.vm) * k(.25);
-  const pose = sol && !serre, frein = pose ? smS(.75, .15, this.a) : 0, monte = clamp(b.vm * 2.2, 0, 1), pres = !sol && this.a < this.alt * .55;
+  const pose = sol && !serre, frein = pose ? Sphere.adoucir(.75, .15, this.a) : 0, monte = clamp(b.vm * 2.2, 0, 1), pres = !sol && this.a < this.alt * .55;
   /* le rythme : une phrase de battements, puis on laisse filer */
-  b.vo += dt / S.T * (1 + .25 * Math.sin(b.ph)); const u = b.vo % 1, rame = pres || monte > .35 || frein > .2 || this.st === 'home' && S.pl < .3 ? 1 : S.pl ? smS(0, .1, u) * (1 - smS(1 - S.pl - .12, 1 - S.pl, u)) : 1;
+  b.vo += dt / S.T * (1 + .25 * Math.sin(b.ph)); const u = b.vo % 1, rame = pres || monte > .35 || frein > .2 || this.st === 'home' && S.pl < .3 ? 1 : S.pl ? Sphere.adoucir(0, .1, u) * (1 - Sphere.adoucir(1 - S.pl - .12, 1 - S.pl, u)) : 1;
   const cad = S.w * (1 + .35 * monte + .5 * (pres ? 1 : 0) + .7 * frein); if (sys && !pres && !frein) { this.vp = (this.vp || 0); b.vp += (cad + clamp(Math.sin(this.vq - Math.ceil(b.i / 2) * .55 - b.vp), -1, 1) * 1.6) * dt; } else b.vp += cad * dt;
   const am = serre ? 0 : Math.min(.98, S.a * (.12 + .88 * rame) * (1 + .4 * (pres ? 1 : 0) + .3 * frein)); b.va += (am - b.va) * k(.09);
   b.vf += ((serre ? 1 : S.fe && rame < .3 && !pres ? .92 : 0) - b.vf) * k(serre ? .16 : .06);
@@ -121,25 +121,25 @@ class VueContemplation {
   vivreMurmuration(dt) {
   if (Z5.mT === undefined) Z5.mT = 6; const M = this.flocks.find(f => f.murm), vc = this.vc, nd = vc.dot(sunDir);
   if (M) { M.life -= dt; M.p.addScaledVector(vc, dt * .012).normalize(); M.h.addScaledVector(M.p, -M.p.dot(M.h)).normalize(); if (M.st === 'ground') M.st = 'fly';
-    if (M.st === 'fly' && M.p.dot(vc) > Math.cos(.35)) { if (!M.seen) { M.seen = 1; this.evenement('murm', M.p); } czSee('murm'); }
+    if (M.st === 'fly' && M.p.dot(vc) > Math.cos(.35)) { if (!M.seen) { M.seen = 1; this.evenement('murm', M.p); } Carnet.inscrire('murm'); }
     if (M.life <= 0 && (M.st === 'roost' || M.p.dot(vc) < Math.cos(.7))) this.flocks.splice(this.flocks.indexOf(M), 1); return; }
   if (ECO.si < 2 || nd < .05 || nd > .62 || (Z5.mT -= dt) > 0) return; Z5.mT = rnd(60, 110);
-  const F = czFlock(offsetDir(vc, .16, rnd(0, TAU), new V3())); F.murm = 1; F.k = { n: 'étourneaux', c: '#2c2833', w: '#201c26' }; F.sp = .012; F.alt = 1.9; F.life = 90; F.n = MOBILE ? 32 : 52;
+  const F = czFlock(Sphere.decaler(vc, .16, rnd(0, TAU), new V3())); F.murm = 1; F.k = { n: 'étourneaux', c: '#2c2833', w: '#201c26' }; F.sp = .012; F.alt = 1.9; F.life = 90; F.n = MOBILE ? 32 : 52;
   F.birds = Array.from({ length: F.n }, (_, i) => ({ dx: rnd(-.09, .09), dy: rnd(-.09, .09), ph: rnd(0, 9), i })); this.flocks.push(F);
 }
 
   troupeau(kind, ok, n, near) {
-  let c = null; for (let i = 0; i < 3000 && !c; i++) { const q = near ? randAround(near, .25, ok, 1) : randDir(); if (q && ok(q) && (kind !== 'deer' || forestN(q) > .05 || i > 1500)) c = q; }
+  let c = null; for (let i = 0; i < 3000 && !c; i++) { const q = near ? Sphere.autourDe(near, .25, ok, 1) : Sphere.lieuAuHasard(); if (q && ok(q) && (kind !== 'deer' || Planete.bruitDeForet(q) > .05 || i > 1500)) c = q; }
   if (!c) return;
-  const taken = []; for (let i = 0; i < n; i++) { const p = spotFree(c, kind === 'peng' ? .1 : kind === 'camel' ? .12 : .09, ok, taken, kind === 'peng' ? .035 : kind === 'camel' ? .09 : .065) || c.clone(); taken.push(p); this.walkers.push(new Marcheur({ kind, p, head: randTangent(p), hc: c, ok, tg: null, st: 'walk', t: rnd(0, 4), sc: kind === 'deer' ? (i === n - 1 ? .9 : rnd(1.35, 1.5)) : kind === 'camel' ? (i === n - 1 ? 1.05 : rnd(1.45, 1.6)) : rnd(1.4, 1.6), stag: kind === 'deer' && i === 0, id: i, ph: rnd(0, 9) })); }
+  const taken = []; for (let i = 0; i < n; i++) { const p = Sphere.placeLibre(c, kind === 'peng' ? .1 : kind === 'camel' ? .12 : .09, ok, taken, kind === 'peng' ? .035 : kind === 'camel' ? .09 : .065) || c.clone(); taken.push(p); this.walkers.push(new Marcheur({ kind, p, head: Sphere.capAuHasard(p), hc: c, ok, tg: null, st: 'walk', t: rnd(0, 4), sc: kind === 'deer' ? (i === n - 1 ? .9 : rnd(1.35, 1.5)) : kind === 'camel' ? (i === n - 1 ? 1.05 : rnd(1.45, 1.6)) : rnd(1.4, 1.6), stag: kind === 'deer' && i === 0, id: i, ph: rnd(0, 9) })); }
 }
 
   commencer() {
   this.terminer(true); document.body.classList.add('cozy'); setTool('look', true);
   for (const c of cols) c.prayT = 1e9;
-  for (let i = 0; i < 5; i++) this.flocks.push(czFlock(randDir()));
-  for (let i = 0; i < CZWH; i++) { let q = null; for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.055 && !polar(d)) q = d; } if (!q) for (let k = 0; k < 4000 && !q; k++) { const d = randDir(); if (H(d) < -.03) q = d; } if (q) this.whales.push(new Baleine({ p: q, h: randTangent(q), st: 'swim', t: rnd(6, 20), r: R - .45, pitch: 0, roll: 0, id: i })); }
-  this.troupeau('deer', okDeer, 4, ruPre(okDeer)); this.troupeau('deer', okDeer, 3); if (BIO.des) this.troupeau('camel', okCamel, 3, BIO.des.p); ZM.commencer(); czStart2();
+  for (let i = 0; i < 5; i++) this.flocks.push(czFlock(Sphere.lieuAuHasard()));
+  for (let i = 0; i < CZWH; i++) { let q = null; for (let k = 0; k < 4000 && !q; k++) { const d = Sphere.lieuAuHasard(); if (Planete.altitude(d) < -.055 && !Planete.estPolaire(d)) q = d; } if (!q) for (let k = 0; k < 4000 && !q; k++) { const d = Sphere.lieuAuHasard(); if (Planete.altitude(d) < -.03) q = d; } if (q) this.whales.push(new Baleine({ p: q, h: Sphere.capAuHasard(q), st: 'swim', t: rnd(6, 20), r: R - .45, pitch: 0, roll: 0, id: i })); }
+  this.troupeau('deer', Planete.convientAuxCerfs, 4, ruPre(Planete.convientAuxCerfs)); this.troupeau('deer', Planete.convientAuxCerfs, 3); if (BIO.des) this.troupeau('camel', okCamel, 3, BIO.des.p); ZM.commencer(); czStart2();
   this.idle = 99; this.poemT = 5; this.camT = 3; this.camD = 24; this.rbT = 25; this.shootT = 8; this.lastPoems = []; czBarSync(); czApplySnd();
   $('czBar').hidden = false; $('poem').classList.remove('on');
 }
@@ -156,31 +156,31 @@ class VueContemplation {
   vivre(dt) {
   const vc = this.vc, day = vc.dot(sunDir) > .05;
   for (const f of this.flocks) {
-    const night = f.murm ? f.p.dot(sunDir) < -.3 : isNight(f.p);
-    if (f.st === 'fly' && night) { f.tree = nearestIn(trees, f.p, 1.2, t => t.amt >= 1 && !(t.fire > 0) && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')); f.st = f.tree ? 'home' : 'fly'; }
-    if (f.st === 'roost') { if (!f.tree || f.tree.dead || !night && (f.rt = (f.rt || 0) - dt) <= 0) { f.st = 'fly'; for (const b of f.birds) b.pl = undefined; if (!night) czSfx('flap', f.p); } continue; }
-    if (f.st === 'fly' && !night && !f.murm && f.k.n !== 'oies sauvages' && f.k.n !== 'mouettes' && Math.random() < dt * .02) { const t = nearestIn(trees, f.p, .4, t => t.amt >= 1.5 && !t.sap && !t.dead && !(t.fire > 0) && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')); if (t) { f.tree = t; f.st = 'home'; f.rt = rnd(16, 30); } }
+    const night = f.murm ? f.p.dot(sunDir) < -.3 : Horloge.faitNuit(f.p);
+    if (f.st === 'fly' && night) { f.tree = Sphere.plusProche(trees, f.p, 1.2, t => t.amt >= 1 && !(t.fire > 0) && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')); f.st = f.tree ? 'home' : 'fly'; }
+    if (f.st === 'roost') { if (!f.tree || f.tree.dead || !night && (f.rt = (f.rt || 0) - dt) <= 0) { f.st = 'fly'; for (const b of f.birds) b.pl = undefined; if (!night) Sons.bruit('flap', f.p); } continue; }
+    if (f.st === 'fly' && !night && !f.murm && f.k.n !== 'oies sauvages' && f.k.n !== 'mouettes' && Math.random() < dt * .02) { const t = Sphere.plusProche(trees, f.p, .4, t => t.amt >= 1.5 && !t.sap && !t.dead && !(t.fire > 0) && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')); if (t) { f.tree = t; f.st = 'home'; f.rt = rnd(16, 30); } }
     if (f.st === 'home') { if (!f.tree) { f.st = 'fly'; continue; } _zt.copy(f.tree.p).addScaledVector(f.p, -f.p.dot(f.tree.p)); if (_zt.lengthSq() > 1e-10) f.h.lerp(_zt.normalize(), Math.min(1, dt * 1.5)).addScaledVector(f.p, -f.p.dot(f.h)).normalize();
-      czMove(f, f.sp * 1.2, dt); if (f.p.dot(f.tree.p) > Math.cos(.012)) { f.st = 'roost'; f.p.copy(f.tree.p); } continue; }
-    if (f.st === 'ground') { if ((f.gt -= dt) <= 0 || night) { f.st = 'fly'; if (!night) czSfx('flap', f.p); } continue; }
-    if (!night && Math.random() < dt * .012 && f.k.n !== 'oies sauvages' && H(f.p) > LAND && H(f.p) < .1 && !polar(f.p) && !desertAt(f.p)) { f.st = 'ground'; f.gt = rnd(9, 15); continue; }
-    f.turn += (rnd(-1, 1) * .6 - f.turn * .5) * dt; czTurn(f, f.turn * dt); VJ.vitesse(f, dt); czMove(f, f.sp, dt);
+      Animal.faireAvancer(f, f.sp * 1.2, dt); if (f.p.dot(f.tree.p) > Math.cos(.012)) { f.st = 'roost'; f.p.copy(f.tree.p); } continue; }
+    if (f.st === 'ground') { if ((f.gt -= dt) <= 0 || night) { f.st = 'fly'; if (!night) Sons.bruit('flap', f.p); } continue; }
+    if (!night && Math.random() < dt * .012 && f.k.n !== 'oies sauvages' && Planete.altitude(f.p) > LAND && Planete.altitude(f.p) < .1 && !Planete.estPolaire(f.p) && !Planete.estDesert(f.p)) { f.st = 'ground'; f.gt = rnd(9, 15); continue; }
+    f.turn += (rnd(-1, 1) * .6 - f.turn * .5) * dt; Animal.faireTourner(f, f.turn * dt); VJ.vitesse(f, dt); Animal.faireAvancer(f, f.sp, dt);
   }
   for (const f of this.flocks) BOIDS.volGroupe(f, dt);
   this.vivreMurmuration(dt);
   for (const w of this.whales) { if (w.mere) { w.suivreSaMere(dt); continue; } if (w.fi) { w.soufflerSonFilet(dt); continue; } const vk = VJ.cap(w, dt);
     w.t -= dt; const ahead = _zt.copy(w.p).addScaledVector(w.h, .12).normalize();
-    if (w.mg ? H(ahead) > -.018 : H(ahead) > -.035 || polar(ahead) || RC.on && RC.S.some(S => S.p.dot(ahead) > Math.cos(.27)) || DV.on && CF.dot(ahead) > Math.cos(.16) && CF7.fol?.o !== w) czTurn(w, dt * .9); else czTurn(w, Math.sin(T * .05 + w.id * 3) * dt * .08);
-    czMove(w, (w.st === 'surface' ? .006 : .012) * vk, dt);
+    if (w.mg ? Planete.altitude(ahead) > -.018 : Planete.altitude(ahead) > -.035 || Planete.estPolaire(ahead) || RC.on && RC.S.some(S => S.p.dot(ahead) > Math.cos(.27)) || DV.on && CF.dot(ahead) > Math.cos(.16) && CF7.fol?.o !== w) Animal.faireTourner(w, dt * .9); else Animal.faireTourner(w, Math.sin(T * .05 + w.id * 3) * dt * .08);
+    Animal.faireAvancer(w, (w.st === 'surface' ? .006 : .012) * vk, dt);
     const tgR = w.st === 'swim' ? R - .62 : w.st === 'rise' ? R - .1 : w.st === 'surface' ? R - .02 : w.st === 'dive' && w.t > 2.3 ? R + .02 : R - .78;
-    if (w.st === 'saut') { const k = 1 - w.t / 3.4, q = Math.sin(Math.PI * k); w.r = R - .75 + q * 1.75; w.pitch = -1.05 * Math.cos(Math.PI * k) - .1; w.ro = clamp((k - .3) * 2.6, 0, 1.3); czMove(w, .035, dt); for (const [a, n] of [[.2, 18], [.8, 34]]) if (k > a && (w.pk || 0) <= a) { burst(0, w.p, ['#ffffff', '#dff4ff', '#bfe6ff'], n, 1.5, 3, 1.4, .11, 2.6); czSfx(a > .5 ? 'surf' : 'splash', w.p); if (a > .5) { czSfx('splash', w.p); spawnPart(2, _zt.copy(w.p).multiplyScalar(R + .02), w.p, 0, 0, 2.4, 1.1, '#fff'); } else { this.evenement('baleinesaut', w.p); z2See('baleinesaut', w.p); } } w.pk = k; if (w.t <= 0) { w.st = 'swim'; w.t = rnd(24, 40); w.pk = 0; w.saute = 0; } continue; } w.ro = (w.ro || 0) * (1 - Math.min(1, dt * 1.5));
+    if (w.st === 'saut') { const k = 1 - w.t / 3.4, q = Math.sin(Math.PI * k); w.r = R - .75 + q * 1.75; w.pitch = -1.05 * Math.cos(Math.PI * k) - .1; w.ro = clamp((k - .3) * 2.6, 0, 1.3); Animal.faireAvancer(w, .035, dt); for (const [a, n] of [[.2, 18], [.8, 34]]) if (k > a && (w.pk || 0) <= a) { burst(0, w.p, ['#ffffff', '#dff4ff', '#bfe6ff'], n, 1.5, 3, 1.4, .11, 2.6); Sons.bruit(a > .5 ? 'surf' : 'splash', w.p); if (a > .5) { Sons.bruit('splash', w.p); spawnPart(2, _zt.copy(w.p).multiplyScalar(R + .02), w.p, 0, 0, 2.4, 1.1, '#fff'); } else { this.evenement('baleinesaut', w.p); Carnet.remarquer('baleinesaut', w.p); } } w.pk = k; if (w.t <= 0) { w.st = 'swim'; w.t = rnd(24, 40); w.pk = 0; w.saute = 0; } continue; } w.ro = (w.ro || 0) * (1 - Math.min(1, dt * 1.5));
     w.r += (tgR - w.r) * Math.min(1, dt * (w.st === 'dive' ? .6 : .5));
     const tgP = w.st === 'rise' ? -.12 : w.st === 'dive' ? (w.t > 2.3 ? .85 : .5) : w.st === 'surface' ? .02 * Math.sin(T * .8) : 0; w.pitch += (tgP - w.pitch) * Math.min(1, dt * 1.2);
-    if (w.st === 'surface') { const was = w.t + dt; for (const k of [5.5, 2.5]) if (was > k && w.t <= k) { const hd = w.p.clone().addScaledVector(w.h, .075).normalize(); burst(0, hd, ['#ffffff', '#dff4ff', '#bfe6ff'], 16, .22, 2.4, 1.5, .07, 1.1); czSfx('spout', hd); if (k === 5.5) this.evenement('whale', hd); } }
-    if (w.t <= 0) { const n = { swim: H(w.p) < -.05 && Math.random() < .3 ? 'saut' : 'rise', rise: 'surface', surface: 'dive', dive: 'swim' }[w.st]; w.st = n; w.t = { saut: 3.4, rise: 4, surface: 8, dive: 4.5, swim: rnd(22, 40) }[n]; }
+    if (w.st === 'surface') { const was = w.t + dt; for (const k of [5.5, 2.5]) if (was > k && w.t <= k) { const hd = w.p.clone().addScaledVector(w.h, .075).normalize(); burst(0, hd, ['#ffffff', '#dff4ff', '#bfe6ff'], 16, .22, 2.4, 1.5, .07, 1.1); Sons.bruit('spout', hd); if (k === 5.5) this.evenement('whale', hd); } }
+    if (w.t <= 0) { const n = { swim: Planete.altitude(w.p) < -.05 && Math.random() < .3 ? 'saut' : 'rise', rise: 'surface', surface: 'dive', dive: 'swim' }[w.st]; w.st = n; w.t = { saut: 3.4, rise: 4, surface: 8, dive: 4.5, swim: rnd(22, 40) }[n]; }
   }
   for (const e of this.walkers) {
-    const night = isNight(e.p);
+    const night = Horloge.faitNuit(e.p);
     if (e.kind === 'peng') continue; /* la colonie a sa propre vie : pgSim */
     if (CE.on && e.tenirSaPlace(dt)) continue;
     if (e.kind === 'deer' && !e.fa && !e.def && CAR.tenir('deer', e, dt)) continue;
@@ -193,23 +193,23 @@ class VueContemplation {
     if (e.kind === 'deer') { const G = e.hc.G || (e.hc.G = {}); if (!G.M || !G.M.includes(e)) z7Group(G, this.walkers.filter(x => x.hc === e.hc)); else if (e === G.M[0]) z7Group(G, this.walkers.filter(x => x.hc === e.hc));
       if (e.run > 0) { e.run -= dt; e.st = 'walk'; if (e.tg && e.p.dot(e.tg) > Math.cos(.03)) e.tg = null; HERD.fuir(e, G, dt, e.ok, .032); if (e.run <= 0) { e.st = 'graze'; e.t = rnd(2, 5); e.tg = null; } continue; }
       /* une envie de courir, sans raison ; les voisins suivent */
-      if (Math.random() < dt * .006) { e.run = rnd(3, 5); e.tg = randAround(e.hc, .16, e.ok, 15); continue; }
+      if (Math.random() < dt * .006) { e.run = rnd(3, 5); e.tg = Sphere.autourDe(e.hc, .16, e.ok, 15); continue; }
       const r = G.M.find(x => x !== e && x.run > 1 && !(x.al > 0) && x.p.dot(e.p) > Math.cos(.15)); if (r && Math.random() < dt * 3) { e.run = r.run + rnd(-.3, .3); e.tg = r.tg; continue; }
-      z7Graze(e, G, HERD.deer, dt, e.ok, () => randAround(e.hc, .13, e.ok, 15)); continue; }
+      z7Graze(e, G, HERD.deer, dt, e.ok, () => Sphere.autourDe(e.hc, .13, e.ok, 15)); continue; }
     if ((e.t -= dt) > 0 && e.st === 'graze') { e.moving = 0; continue; }
     if (e.st === 'graze') { e.st = 'walk'; e.tg = null; }
     if (e.run > 0) e.run -= dt;
     if (e.kind === 'camel' && e.id > 0) { const lead = this.walkers.find(x => x.hc === e.hc && x.id === e.id - 1); if (lead && !e.tg) e.tg = lead.p.clone().addScaledVector(lead.head, -.075).normalize(); }
-    if (!e.tg) e.tg = randAround(e.hc, .11, e.ok, 15) || e.hc.clone();
-    if (stepToward(e, e.tg, (e.kind === 'camel' ? .007 : .009) * (e.run > 0 ? 3.6 : 1), dt, e.ok) || e.done) { e.done = false; e.tg = null; e.st = 'graze'; e.t = rnd(3, 9); }
+    if (!e.tg) e.tg = Sphere.autourDe(e.hc, .11, e.ok, 15) || e.hc.clone();
+    if (Animal.marcherVers(e, e.tg, (e.kind === 'camel' ? .007 : .009) * (e.run > 0 ? 3.6 : 1), dt, e.ok) || e.done) { e.done = false; e.tg = null; e.st = 'graze'; e.t = rnd(3, 9); }
   }
   /* poissons qui sautent, près du regard */
   if ((this.fishT = (this.fishT || 2) - dt * (ECO.si === 1 ? 1.4 : ECO.si === 3 ? .4 : 1)) <= 0) {
-    this.fishT = rnd(1.5, 4.5); const q = randAround(vc, .32, q => H(q) < -.012 && !iced(q), 12);
-    if (q && this.fish.length < MAXFI - 3) { const h = randTangent(q), n = Math.random() < .3 ? 3 : 1, c = pick(['#ff9a3c', '#c9d6e3', '#5ab4ff', '#ffd23f']); for (let i = 0; i < n; i++) this.fish.push({ p: offsetDir(q, i * .012, rnd(0, TAU), new V3()), h: h.clone(), t: -i * .35, dur: rnd(.8, 1.1), hi: rnd(.25, .45), c }); }
+    this.fishT = rnd(1.5, 4.5); const q = Sphere.autourDe(vc, .32, q => Planete.altitude(q) < -.012 && !Planete.estGelee(q), 12);
+    if (q && this.fish.length < MAXFI - 3) { const h = Sphere.capAuHasard(q), n = Math.random() < .3 ? 3 : 1, c = pick(['#ff9a3c', '#c9d6e3', '#5ab4ff', '#ffd23f']); for (let i = 0; i < n; i++) this.fish.push({ p: Sphere.decaler(q, i * .012, rnd(0, TAU), new V3()), h: h.clone(), t: -i * .35, dur: rnd(.8, 1.1), hi: rnd(.25, .45), c }); }
   }
   for (const f of this.fish) { const t0 = f.t; f.t += dt; if (t0 < 0 && f.t >= 0) { spawnPart(2, f.p.clone().multiplyScalar(R + .01), f.p, 0, 0, .9, .14, '#fff'); }
-    if (f.t >= f.dur && !f.done) { f.done = true; const q = f.p.clone().addScaledVector(f.h, .02).normalize(); spawnPart(2, q.clone().multiplyScalar(R + .01), q, 0, 0, 1.1, .17, '#fff'); burst(0, q, ['#ffffff', '#cfe8ff'], 5, .3, 1, .5, .04, 3); czSfx('plip', q); if (q.dot(this.vc) > Math.cos(.25)) czSee('fish'); } }
+    if (f.t >= f.dur && !f.done) { f.done = true; const q = f.p.clone().addScaledVector(f.h, .02).normalize(); spawnPart(2, q.clone().multiplyScalar(R + .01), q, 0, 0, 1.1, .17, '#fff'); burst(0, q, ['#ffffff', '#cfe8ff'], 5, .3, 1, .5, .04, 3); Sons.bruit('plip', q); if (q.dot(this.vc) > Math.cos(.25)) Carnet.inscrire('fish'); } }
   this.fish = this.fish.filter(f => f.t < f.dur + .1);
   czSim2(dt);
   if ((this.sec -= dt) <= 0) { this.sec = 1; this.battreUneFois(); }
@@ -221,10 +221,10 @@ class VueContemplation {
   if (this.rb) { if ((this.rb.t += 1) > this.rb.life) this.rb = null; }
   else if ((this.rbT -= 1) <= 0) {
     const st = storms.find(s => s.raining && s.p.dot(vc) > Math.cos(.55) && s.p.dot(sunDir) > .15);
-    if (st) { this.rbT = rnd(50, 80); this.rb = { p: offsetDir(st.p, .12, rnd(0, TAU), new V3()), t: 0, life: 22 }; czSfx('rainbow', st.p); this.evenement('rainbow'); }
+    if (st) { this.rbT = rnd(50, 80); this.rb = { p: Sphere.decaler(st.p, .12, rnd(0, TAU), new V3()), t: 0, life: 22 }; Sons.bruit('rainbow', st.p); this.evenement('rainbow'); }
   }
   /* les saisons gouvernent les oiseaux : peu en hiver, en V au printemps et à l'automne */
-  const want = ECO.si === 3 ? 2 : 5, nm = this.flocks.filter(f => !f.murm); while (nm.length > want) { const f = nm.pop(); this.flocks.splice(this.flocks.indexOf(f), 1); } for (let i = nm.length; i < want; i++) this.flocks.push(czFlock(randDir()));
+  const want = ECO.si === 3 ? 2 : 5, nm = this.flocks.filter(f => !f.murm); while (nm.length > want) { const f = nm.pop(); this.flocks.splice(this.flocks.indexOf(f), 1); } for (let i = nm.length; i < want; i++) this.flocks.push(czFlock(Sphere.lieuAuHasard()));
   if (C.aurora > .45 && this.vc.y < 0 && Math.random() < .03) this.evenement('aurora');
   czBookTick(C);
 }
@@ -244,55 +244,55 @@ class VueContemplation {
     for (const b of f.birds) { if (bi >= MAXBI) break;
       const X = (b.x || 0) / R, Y = (b.y || 0) / R, sB = f.murm ? .72 : f.k.n === 'oies sauvages' ? TAILLE.goose : TAILLE.bird;
       const pos = _zb.copy(f.p).addScaledVector(f.h, X).addScaledVector(_zt, Y).normalize(), dv = b.dk !== undefined && b.dp ? Math.sin(Math.PI * clamp(b.dk, 0, 1)) : 0; if (dv) pos.lerp(b.dp, Math.min(1, dv * 1.05)).normalize(); if (HRZ.sortir(pos) && !(roost && f.tree)) continue;
-      const pch = roost && f.tree && !f.murm ? f.chercherOuSePercher(b, rdt, now) : 0; if (pch) pos.copy(_plB); const r = pch ? pch : roost && f.tree ? czGr(f.tree.p) + treeTop(f.tree) * .82 + b.i % 3 * .05 : (gnd ? czGr(pos) : volSol(b, czAir(pos), rdt)) + (sit ? .04 : Math.max(.12, f.a + ((b.z || 0) + (f.murm ? 0 : b.vu || 0)) * Math.min(1, f.a / .5))) * (1 - dv * dv) + (dv ? .02 : 0);
+      const pch = roost && f.tree && !f.murm ? f.chercherOuSePercher(b, rdt, now) : 0; if (pch) pos.copy(_plB); const r = pch ? pch : roost && f.tree ? Planete.rayonDuSol(f.tree.p) + Dessin.cime(f.tree) * .82 + b.i % 3 * .05 : (gnd ? Planete.rayonDuSol(pos) : volSol(b, czAir(pos), rdt)) + (sit ? .04 : Math.max(.12, f.a + ((b.z || 0) + (f.murm ? 0 : b.vu || 0)) * Math.min(1, f.a / .5))) * (1 - dv * dv) + (dv ? .02 : 0);
       const ferme = roost || sit || (dv > .3 && b.dk < .5), flap = f.murm ? ferme ? -.2 : Math.sin(now * 13 + b.ph * 3) * .85 : f.battreDesAiles(b, rdt, ferme, gnd), fold = f.murm ? +ferme : b.vf, peck = sit ? Math.pow(Math.max(0, Math.sin(now * 2.2 + b.ph * 3)), 3) * .7 : 0;
-      czBasis(pos, pch ? _zh.crossVectors(f.tree.p, _plA).applyAxisAngle(f.tree.p, .3 * Math.sin(now * .5 + b.ph)) : sit ? _zh.copy(f.h).addScaledVector(_zt, Math.sin(b.ph * 5) * 1.2) : _zh.copy(f.h).multiplyScalar(f.sp * R + .12).addScaledVector(f.h, roost ? 0 : b.vx || 0).addScaledVector(_zt, roost ? 0 : b.vy || 0), r, sB, roost ? 0 : sit ? peck : dv ? (b.dk < .5 ? 1.1 * dv : -.5 * dv) : -.05 - (b.vz || 0) * .9 + (f.murm ? 0 : b.vt), roost || sit ? 0 : b.roll || 0); czBird.setMatrixAt(bi, _zM); czBird.setColorAt(bi, _zc.set(f.k.c));
-      czWing(czBWL, bi, 1, flap, 0, fold); czWing(czBWR, bi, -1, flap, 0, fold); czBWL.setColorAt(bi, _zc.set(f.k.w)); czBWR.setColorAt(bi, _zc); bi++; }
+      Dessin.repereEn(pos, pch ? _zh.crossVectors(f.tree.p, _plA).applyAxisAngle(f.tree.p, .3 * Math.sin(now * .5 + b.ph)) : sit ? _zh.copy(f.h).addScaledVector(_zt, Math.sin(b.ph * 5) * 1.2) : _zh.copy(f.h).multiplyScalar(f.sp * R + .12).addScaledVector(f.h, roost ? 0 : b.vx || 0).addScaledVector(_zt, roost ? 0 : b.vy || 0), r, sB, roost ? 0 : sit ? peck : dv ? (b.dk < .5 ? 1.1 * dv : -.5 * dv) : -.05 - (b.vz || 0) * .9 + (f.murm ? 0 : b.vt), roost || sit ? 0 : b.roll || 0); czBird.setMatrixAt(bi, _zM); czBird.setColorAt(bi, _zc.set(f.k.c));
+      Dessin.aile(czBWL, bi, 1, flap, 0, fold); Dessin.aile(czBWR, bi, -1, flap, 0, fold); czBWL.setColorAt(bi, _zc.set(f.k.w)); czBWR.setColorAt(bi, _zc); bi++; }
   }
   czBird.count = czBWL.count = czBWR.count = bi;
   /* poissons */
   let fi = 0;
   for (const f of this.fish) { if (f.t < 0 || f.t > f.dur || fi >= MAXFI) continue; const k = f.t / f.dur, q = _zp.copy(f.p).addScaledVector(f.h, .02 * k).normalize().clone();
-    czBasis(q, f.h, R + Math.sin(Math.PI * k) * f.hi, 2, (k - .5) * 2.4, Math.sin(k * 9) * .2); czFishM.setMatrixAt(fi, _zM); czFishM.setColorAt(fi, _zc.set(f.c)); fi++; }
+    Dessin.repereEn(q, f.h, R + Math.sin(Math.PI * k) * f.hi, 2, (k - .5) * 2.4, Math.sin(k * 9) * .2); czFishM.setMatrixAt(fi, _zM); czFishM.setColorAt(fi, _zc.set(f.c)); fi++; }
   czFishM.count = fi;
   /* baleines */
-  let wi = 0; for (const w of this.whales) { czBasis(w.p, czTour(w.p, w.h), w.r, TAILLE.whale * (w.sc || 1), w.pitch, Math.sin(now * .4 + w.id) * .06 + (w.ro || 0)); rgSet(czWhaleM, wi, -now * 1.5 + w.id * 2, w.st === 'surface' ? .07 : w.st === 'saut' ? .16 : .1, 0, 0); czWhaleM.setMatrixAt(wi++, _zM); } czWhaleM.count = wi;
+  let wi = 0; for (const w of this.whales) { Dessin.repereEn(w.p, Dessin.tourDeFace(w.p, w.h), w.r, TAILLE.whale * (w.sc || 1), w.pitch, Math.sin(now * .4 + w.id) * .06 + (w.ro || 0)); rgSet(czWhaleM, wi, -now * 1.5 + w.id * 2, w.st === 'surface' ? .07 : w.st === 'saut' ? .16 : .1, 0, 0); czWhaleM.setMatrixAt(wi++, _zM); } czWhaleM.count = wi;
   /* marcheurs : cerfs, dromadaires, manchots */
   let di = 0, ai = 0, ci = 0, pi = 0;
   for (const e of this.walkers) {
-    if (!e.vp) e.vp = e.p.clone(); else gsVp(e.vp, e.p, Math.min(1, rdt * 6));
+    if (!e.vp) e.vp = e.p.clone(); else Dessin.suivreLeSol(e.vp, e.p, Math.min(1, rdt * 6));
     const ph = va * 9 + e.ph, mv = e.moving;
     if (e.kind === 'peng') continue;
     if (e.kind === 'camel') { if (ci >= 6) continue; const [k, sw] = e.poserDromadaire(now, rdt); GJ.poserEn(czCamelM, ci, e.rgi, Math.sin(now * 2.6 + e.ph) * .5); czCamelM.setMatrixAt(ci, _zM); czCamelLegs(ci, k, sw); ci++; continue; }
-    const rest = e.st === 'rest', graze = e.st === 'graze', run = mv && (e.run > 0 || e.cap > 0), q = { g: run ? 1 : 0, f: rest ? 1 : 0 }, nt = isNight(e.p);
+    const rest = e.st === 'rest', graze = e.st === 'graze', run = mv && (e.run > 0 || e.cap > 0), q = { g: run ? 1 : 0, f: rest ? 1 : 0 }, nt = Horloge.faitNuit(e.p);
     if (e.roarT > 0) e.roarT -= rdt; e.lk = e.lk ?? rnd(0, 9); const drink = e.z3 && e.z3.on && e.z3.k === 'drink', up = graze && !drink && Math.sin(now * .23 + e.ph * 3) > .62;
-    q.h = e.st === 'duel' ? .75 + e.lw * .6 : e.roarT > 0 ? -.75 * Math.min(1, e.roarT) : graze && !up ? 1.72 + .05 * Math.sin(now * 5 + e.ph) : run ? .3 : rest ? (nt ? .55 : .1) : .05; q.y = graze && !up ? .25 * Math.sin(now * .5 + e.ph) : run || e.st === 'duel' ? 0 : rgLook(now, e.ph, rest && nt ? .3 : .9); q.tp = e.al > 0 || run ? 1.3 : 0; if (e.nais !== undefined) { q.f = pfPli(e.nais); q.h = e.nais < 14 ? .1 : .05; q.y = .3 * Math.sin(now * .9 + e.ph); } else if (e.st === 'veille') { q.h = .8 + .12 * Math.sin(now * 2.2); q.y = 0; } else if (e.cap > 0) { q.g = 1; q.tp = 1.4; q.h = -.1; }
+    q.h = e.st === 'duel' ? .75 + e.lw * .6 : e.roarT > 0 ? -.75 * Math.min(1, e.roarT) : graze && !up ? 1.72 + .05 * Math.sin(now * 5 + e.ph) : run ? .3 : rest ? (nt ? .55 : .1) : .05; q.y = graze && !up ? .25 * Math.sin(now * .5 + e.ph) : run || e.st === 'duel' ? 0 : Dessin.regardVague(now, e.ph, rest && nt ? .3 : .9); q.tp = e.al > 0 || run ? 1.3 : 0; if (e.nais !== undefined) { q.f = pfPli(e.nais); q.h = e.nais < 14 ? .1 : .05; q.y = .3 * Math.sin(now * .9 + e.ph); } else if (e.st === 'veille') { q.h = .8 + .12 * Math.sin(now * 2.2); q.y = 0; } else if (e.cap > 0) { q.g = 1; q.tp = 1.4; q.h = -.1; }
     const r = GESTE.etape(e, rdt, .3 * e.sc * TAILLE.deer, q), lift = run ? Math.abs(Math.sin(r.ph * .5 + .6)) * .1 : Math.abs(Math.sin(r.ph)) * .035 * r.a;
-    czBasis(e.vp, czTour(e.vp, e.head), czGr(e.vp) + lift - r.f * .235 * e.sc * TAILLE.deer, e.sc * TAILLE.deer, e.st === 'duel' ? e.lw * .5 : r.h > .8 ? .1 * (r.h - .8) : run ? .12 * Math.sin(r.ph + 1.2) : 0, Math.sin(r.ph) * .04 * r.a + e.trembler(now), 0, 1 + (rest ? .018 * Math.sin(now * 1.5 + e.ph) : 0));
+    Dessin.repereEn(e.vp, Dessin.tourDeFace(e.vp, e.head), Planete.rayonDuSol(e.vp) + lift - r.f * .235 * e.sc * TAILLE.deer, e.sc * TAILLE.deer, e.st === 'duel' ? e.lw * .5 : r.h > .8 ? .1 * (r.h - .8) : run ? .12 * Math.sin(r.ph + 1.2) : 0, Math.sin(r.ph) * .04 * r.a + e.trembler(now), 0, 1 + (rest ? .018 * Math.sin(now * 1.5 + e.ph) : 0));
     if (di < MAXWK && !HRZ.sortir(e.vp)) { GJ.poserEn(czDeerM, di, r, Math.sin(now * 14 + e.ph) * (Math.sin(now * .6 + e.ph * 2) > .7 ? .8 : 0)); if (e.stag) { GJ.poserEn(czAntM, ai, r); czAntM.setMatrixAt(ai++, _zM); } czDeerM.setMatrixAt(di++, _zM); e.porterLaNeige(.465); }
   }
   czDeerM.count = di; czAntM.count = ai; czCamelM.count = ci; for (const m of czCamLeg) m.count = ci; czPengM.count = pi;
   /* papillons (jour, printemps-été) */
   const day = vc.dot(sunDir) > .1, bfWant = day && (ECO.si <= 1 || (ECO.si === 2 && ECO.f < .4)) ? (MOBILE ? 14 : MAXBF) : 0;
-  if (this.bf.length < bfWant && Math.random() < rdt * 4) { const q = randAround(vc, .3, q => { const h = H(q); return h > LAND && h < .12 && !polar(q) && !desertAt(q) && !ilChaud(q); }, 8); if (q) this.bf.push({ p: q, h: randTangent(q), t: 0, life: rnd(25, 45), ph: rnd(0, 9), c: pick(['#ffd23f', '#ffffff', '#ff9a3c', '#7ab8ff', '#ff9ad0', '#b98cff']), k: 0 }); }
+  if (this.bf.length < bfWant && Math.random() < rdt * 4) { const q = Sphere.autourDe(vc, .3, q => { const h = Planete.altitude(q); return h > LAND && h < .12 && !Planete.estPolaire(q) && !Planete.estDesert(q) && !ilChaud(q); }, 8); if (q) this.bf.push({ p: q, h: Sphere.capAuHasard(q), t: 0, life: rnd(25, 45), ph: rnd(0, 9), c: pick(['#ffd23f', '#ffffff', '#ff9a3c', '#7ab8ff', '#ff9ad0', '#b98cff']), k: 0 }); }
   let bfi = 0;
-  for (const b of this.bf) { b.t += rdt; if (ilChaud(b.p)) { b.land = 0; b.go = null; _zp.copy(b.p).sub(IL.c); b.h.lerp(_zp.normalize(), Math.min(1, rdt * 3)); b.h.addScaledVector(b.p, -b.h.dot(b.p)).normalize(); } if (b.land > 0) b.land -= rdt; else if (b.go) fl3Seek(b, rdt); else { if (b.la < .1) b.fl = null; b.turn = (b.turn || 0) + (rnd(-1, 1) * 6 - (b.turn || 0)) * rdt; czTurn(b, b.turn * rdt); czMove(b, .02, rdt); if (Math.random() < rdt * .09 && H(b.p) > LAND && !ilChaud(b.p)) { const f = Z5.plusProche(b.p, .08, 1); if (f && !(b.fl === f)) b.go = f; else b.land = rnd(3, 7); } }
+  for (const b of this.bf) { b.t += rdt; if (ilChaud(b.p)) { b.land = 0; b.go = null; _zp.copy(b.p).sub(IL.c); b.h.lerp(_zp.normalize(), Math.min(1, rdt * 3)); b.h.addScaledVector(b.p, -b.h.dot(b.p)).normalize(); } if (b.land > 0) b.land -= rdt; else if (b.go) fl3Seek(b, rdt); else { if (b.la < .1) b.fl = null; b.turn = (b.turn || 0) + (rnd(-1, 1) * 6 - (b.turn || 0)) * rdt; Animal.faireTourner(b, b.turn * rdt); Animal.faireAvancer(b, .02, rdt); if (Math.random() < rdt * .09 && Planete.altitude(b.p) > LAND && !ilChaud(b.p)) { const f = Z5.plusProche(b.p, .08, 1); if (f && !(b.fl === f)) b.go = f; else b.land = rnd(3, 7); } }
     b.la = (b.la || 0) + ((b.land > 0 ? 1 : 0) - (b.la || 0)) * Math.min(1, rdt * 3);
-    const gone = b.t > b.life || !bfWant || b.p.dot(vc) < Math.cos(.5) || H(b.p) < 0; b.k = clamp(b.k + (gone ? -rdt : rdt), 0, 1); if (gone && b.k <= 0) b.dead = true;
-    if (bfi >= MAXBF) continue; const r = czGr(b.p) + (.14 + .09 * Math.sin(now * 1.7 + b.ph)) * (1 - b.la) + (b.fl ? flTop(b.fl) : .025) * b.la, fl = b.la > .6 ? .35 + .55 * Math.max(0, Math.sin(now * 1.6 + b.ph)) : Math.sin(now * 24 + b.ph) * 1.05 + .25;
-    czBasis(b.p, czTour(b.p, b.h), r, (2.6 - 1.2 * RS.k) * b.k, 0, Math.sin(now * 3 + b.ph) * .2); czBfM.setMatrixAt(bfi, _zM); czWing(czBfL, bfi, 1, fl, 0); czWing(czBfR, bfi, -1, fl, 0); _zc.set(b.c); czBfL.setColorAt(bfi, _zc); czBfR.setColorAt(bfi, _zc); bfi++; }
+    const gone = b.t > b.life || !bfWant || b.p.dot(vc) < Math.cos(.5) || Planete.altitude(b.p) < 0; b.k = clamp(b.k + (gone ? -rdt : rdt), 0, 1); if (gone && b.k <= 0) b.dead = true;
+    if (bfi >= MAXBF) continue; const r = Planete.rayonDuSol(b.p) + (.14 + .09 * Math.sin(now * 1.7 + b.ph)) * (1 - b.la) + (b.fl ? flTop(b.fl) : .025) * b.la, fl = b.la > .6 ? .35 + .55 * Math.max(0, Math.sin(now * 1.6 + b.ph)) : Math.sin(now * 24 + b.ph) * 1.05 + .25;
+    Dessin.repereEn(b.p, Dessin.tourDeFace(b.p, b.h), r, (2.6 - 1.2 * RS.k) * b.k, 0, Math.sin(now * 3 + b.ph) * .2); czBfM.setMatrixAt(bfi, _zM); Dessin.aile(czBfL, bfi, 1, fl, 0); Dessin.aile(czBfR, bfi, -1, fl, 0); _zc.set(b.c); czBfL.setColorAt(bfi, _zc); czBfR.setColorAt(bfi, _zc); bfi++; }
   this.bf = this.bf.filter(b => !b.dead); czBfM.count = czBfL.count = czBfR.count = bfi;
   /* lucioles (nuits douces) */
   const nightV = vc.dot(sunDir) < -.08, ffWant = nightV && ((ECO.si === 0 && ECO.f > .3) || ECO.si === 1 || (ECO.si === 2 && ECO.f < .35)) ? (MOBILE ? 34 : MAXFF) : 0;
-  if (this.ff.length < ffWant && Math.random() < rdt * 12) { const q = randAround(vc, .3, q => { const h = H(q); return h > LAND && h < .12 && !polar(q); }, 8); if (q) this.ff.push({ p: q, h: randTangent(q), t: 0, life: rnd(70, 130), ph: rnd(0, 9), alt: rnd(.08, .45), k: 0 }); }
+  if (this.ff.length < ffWant && Math.random() < rdt * 12) { const q = Sphere.autourDe(vc, .3, q => { const h = Planete.altitude(q); return h > LAND && h < .12 && !Planete.estPolaire(q); }, 8); if (q) this.ff.push({ p: q, h: Sphere.capAuHasard(q), t: 0, life: rnd(70, 130), ph: rnd(0, 9), alt: rnd(.08, .45), k: 0 }); }
   { const P = czFF.geometry.attributes.position.array, Cc = czFF.geometry.attributes.color.array; let n = 0;
     this.accorder(rdt);
-    for (const f of this.ff) { f.t += rdt; czTurn(f, rnd(-1, 1) * rdt * 3); czMove(f, .004, rdt); const gone = f.t > f.life || !ffWant || f.p.dot(vc) < Math.cos(.5); f.k = clamp(f.k + (gone ? -rdt : rdt * .5), 0, 1); if (gone && f.k <= 0) f.dead = true;
-      if (n >= MAXFF) continue; const r = czGr(f.p) + f.alt + .05 * Math.sin(now + f.ph), b = (.05 + Math.pow(f.fl || 0, 1.6)) * f.k;
+    for (const f of this.ff) { f.t += rdt; Animal.faireTourner(f, rnd(-1, 1) * rdt * 3); Animal.faireAvancer(f, .004, rdt); const gone = f.t > f.life || !ffWant || f.p.dot(vc) < Math.cos(.5); f.k = clamp(f.k + (gone ? -rdt : rdt * .5), 0, 1); if (gone && f.k <= 0) f.dead = true;
+      if (n >= MAXFF) continue; const r = Planete.rayonDuSol(f.p) + f.alt + .05 * Math.sin(now + f.ph), b = (.05 + Math.pow(f.fl || 0, 1.6)) * f.k;
       P[n * 3] = f.p.x * r; P[n * 3 + 1] = f.p.y * r; P[n * 3 + 2] = f.p.z * r; Cc[n * 3] = b * 1.4; Cc[n * 3 + 1] = b * 1.3; Cc[n * 3 + 2] = b * .4; n++; }
     this.ff = this.ff.filter(f => !f.dead); czFF.geometry.setDrawRange(0, n); czFF.geometry.attributes.position.needsUpdate = czFF.geometry.attributes.color.needsUpdate = true; }
   /* brume : la mer s'évapore au soleil (le début du cycle de l'eau) */
-  if (day && this.mist.length < (fx ? MAXMI : MAXMI / 2) && Math.random() < rdt * (ECO.si === 1 ? 6 : 4) * (this.C.aube ? 2 : 1)) { const q = randAround(vc, .4, q => H(q) < -.005 && !iced(q), 6); if (q) this.mist.push({ p: q, t: 0, life: rnd(5, 9), h0: rnd(0, .15) }); }
+  if (day && this.mist.length < (fx ? MAXMI : MAXMI / 2) && Math.random() < rdt * (ECO.si === 1 ? 6 : 4) * (this.C.aube ? 2 : 1)) { const q = Sphere.autourDe(vc, .4, q => Planete.altitude(q) < -.005 && !Planete.estGelee(q), 6); if (q) this.mist.push({ p: q, t: 0, life: rnd(5, 9), h0: rnd(0, .15) }); }
   { const P = czMist.geometry.attributes.position.array, Cc = czMist.geometry.attributes.color.array; let n = 0;
     for (const m of this.mist) { m.t += rdt; if (m.t > m.life) continue; const k = m.t / m.life, r = R + m.h0 + m.t * .16, b = Math.sin(Math.PI * k) * .16 * (RS.k > 0 ? lerp(1, clamp((_zp.copy(m.p).multiplyScalar(r).distanceTo(cam.position) - .5) / 2, 0, 1), RS.k) : 1);
       P[n * 3] = m.p.x * r; P[n * 3 + 1] = m.p.y * r; P[n * 3 + 2] = m.p.z * r; Cc[n * 3] = Cc[n * 3 + 1] = Cc[n * 3 + 2] = b; n++; }
@@ -301,7 +301,7 @@ class VueContemplation {
   this.deriver(rdt, vc, day);
   /* arc-en-ciel */
   if (this.rb) { const rb = this.rb, k = Math.min(1, rb.t / 3, (rb.life - rb.t) / 4), up = rb.p, side = _zx.copy(cam.position).normalize().cross(up).normalize(), fw = _zz.crossVectors(side, up);
-    czRain.matrix.makeBasis(side, up, fw); czRain.matrix.setPosition(_zp.copy(up).multiplyScalar(czGr(up) - .2)); czRain.matrixAutoUpdate = false; czRain.matrixWorldNeedsUpdate = true; czRain.visible = k > 0;
+    czRain.matrix.makeBasis(side, up, fw); czRain.matrix.setPosition(_zp.copy(up).multiplyScalar(Planete.rayonDuSol(up) - .2)); czRain.matrixAutoUpdate = false; czRain.matrixWorldNeedsUpdate = true; czRain.visible = k > 0;
     czRain.children.forEach(m => m.material.opacity = .55 * clamp(k, 0, 1)); } else czRain.visible = false;
   /* aurore australe */
   { const ak = czAurK(); czAur.visible = true; czAur.material.opacity = .85; const P = czAur.geometry.attributes.position.array, Cc = czAur.geometry.attributes.color.array;
@@ -316,19 +316,19 @@ class VueContemplation {
 }
 
   deriver(rdt, vc, day) {
-  const D = this.drift, cap = MOBILE ? 140 : MAXDP, snowing = ECO.snow > .25 || storms.some(s => s.raining && s.p.dot(vc) > Math.cos(.4) && (ECO.si === 3 || polar(s.p)));
+  const D = this.drift, cap = MOBILE ? 140 : MAXDP, snowing = ECO.snow > .25 || storms.some(s => s.raining && s.p.dot(vc) > Math.cos(.4) && (ECO.si === 3 || Planete.estPolaire(s.p)));
   const near = this.nearT && this.nearT.length ? this.nearT : null;
   if ((this.nearK = (this.nearK || 0) - rdt) <= 0) { this.nearK = 1; this.nearT = trees.filter(t => t.amt >= 1 && !t.sap && t.p.dot(vc) > Math.cos(.35) && clW1(t) < .5); }
-  const add = (n, p, r, o) => { if (o.snow && CLX.aleatoire(p) > .35) return; if (D.length < cap) D.push(Object.assign({ n: p.clone(), r, t: 0, wind: randTangent(p).multiplyScalar(rnd(.004, .012)), ph: rnd(0, 9), spin: rnd(1.5, 4) }, o)); };
+  const add = (n, p, r, o) => { if (o.snow && CLX.aleatoire(p) > .35) return; if (D.length < cap) D.push(Object.assign({ n: p.clone(), r, t: 0, wind: Sphere.capAuHasard(p).multiplyScalar(rnd(.004, .012)), ph: rnd(0, 9), spin: rnd(1.5, 4) }, o)); };
   const rate = (k, f) => { let n = k * rdt; while (n > 1 || Math.random() < n) { n--; f(); } };
-  if (near && ECO.aut > .05 && ECO.si !== 3) rate(ECO.aut * 9, () => { const t = pick(near); add(1, offsetDir(t.p, rnd(0, .012), rnd(0, TAU), new V3()), czGr(t.p) + rnd(.45, .8), { fall: rnd(.16, .26), size: .13, col: pick(['#e8822e', '#e0b030', '#c8552a', '#d9682a']), life: 12 }); });
-  if (near && ECO.si === 0) rate((ECO.spring + .3) * 6, () => { const t = pick(near); add(1, offsetDir(t.p, rnd(0, .014), rnd(0, TAU), new V3()), czGr(t.p) + rnd(.45, .8), { fall: rnd(.1, .16), size: .09, col: pick(['#ffc4dd', '#ffffff', '#ffb3d6']), life: 12 }); });
-  if (snowing) rate(MOBILE ? 14 : 24, () => { const q = randAround(vc, .4, () => true, 1) || vc; add(1, q, czGr(q) + rnd(1.6, 3), { fall: rnd(.22, .32), size: .075, col: '#ffffff', life: 14, snow: 1 }); });
-  if (day && ECO.si === 1) rate(4, () => { const q = randAround(vc, .3, q => H(q) > LAND, 4); if (q) add(1, q, czGr(q) + rnd(.05, .5), { fall: -.015, size: .045, col: '#ffe680', life: 7, pol: 1 }); });
+  if (near && ECO.aut > .05 && ECO.si !== 3) rate(ECO.aut * 9, () => { const t = pick(near); add(1, Sphere.decaler(t.p, rnd(0, .012), rnd(0, TAU), new V3()), Planete.rayonDuSol(t.p) + rnd(.45, .8), { fall: rnd(.16, .26), size: .13, col: pick(['#e8822e', '#e0b030', '#c8552a', '#d9682a']), life: 12 }); });
+  if (near && ECO.si === 0) rate((ECO.spring + .3) * 6, () => { const t = pick(near); add(1, Sphere.decaler(t.p, rnd(0, .014), rnd(0, TAU), new V3()), Planete.rayonDuSol(t.p) + rnd(.45, .8), { fall: rnd(.1, .16), size: .09, col: pick(['#ffc4dd', '#ffffff', '#ffb3d6']), life: 12 }); });
+  if (snowing) rate(MOBILE ? 14 : 24, () => { const q = Sphere.autourDe(vc, .4, () => true, 1) || vc; add(1, q, Planete.rayonDuSol(q) + rnd(1.6, 3), { fall: rnd(.22, .32), size: .075, col: '#ffffff', life: 14, snow: 1 }); });
+  if (day && ECO.si === 1) rate(4, () => { const q = Sphere.autourDe(vc, .3, q => Planete.altitude(q) > LAND, 4); if (q) add(1, q, Planete.rayonDuSol(q) + rnd(.05, .5), { fall: -.015, size: .045, col: '#ffe680', life: 7, pol: 1 }); });
   let k = 0;
   for (const d of D) { d.t += rdt;
-    const g = czGr(d.n) + .015; if (d.r > g) { d.r -= d.fall * rdt; d.n.addScaledVector(d.wind, rdt); d.n.addScaledVector(WX.vitesse(d.n, _wv), rdt * WX.s * .012); basis(d.n); d.n.addScaledVector(_b1, Math.sin(d.t * 1.7 + d.ph) * .006 * rdt * 10).normalize(); } else { d.r = g; d.rest = (d.rest || 0) + rdt; }
-    if (d.pol) d.n.addScaledVector(randTangent(d.n), .003 * rdt * 10).normalize();
+    const g = Planete.rayonDuSol(d.n) + .015; if (d.r > g) { d.r -= d.fall * rdt; d.n.addScaledVector(d.wind, rdt); d.n.addScaledVector(WX.vitesse(d.n, _wv), rdt * WX.s * .012); Sphere.repere(d.n); d.n.addScaledVector(_b1, Math.sin(d.t * 1.7 + d.ph) * .006 * rdt * 10).normalize(); } else { d.r = g; d.rest = (d.rest || 0) + rdt; }
+    if (d.pol) d.n.addScaledVector(Sphere.capAuHasard(d.n), .003 * rdt * 10).normalize();
     const left = d.life - d.t, sc = d.size * clamp(Math.min(left / 1.5, d.t / .4, d.rest > 3 ? Math.max(0, 1 - (d.rest - 3) / 1.5) : 1), 0, 1);
     if (left <= 0 || (d.rest > 4.5)) { d.dead = true; continue; }
     if (k >= MAXDP) continue;
@@ -345,7 +345,7 @@ class VueContemplation {
     for (const f of fire) for (const o of F) { if (o.phi <= FFS.refr || o.phi >= 1 || o.p.dot(f.p) < cs) continue; o.w += (f.w - o.w) * FFS.adapt; o.phi += FFS.eps * (.3 + o.phi); if (o.phi >= 1) { o.phi = 1; next.push(o); } } fire = next; }
   /* paramètre d'ordre de Kuramoto : 0 = chacun pour soi, 1 = à l'unisson */
   let a = 0, b = 0; for (const f of F) { a += Math.cos(f.phi * TAU); b += Math.sin(f.phi * TAU); } this.ffR = F.length ? Math.hypot(a, b) / F.length : 0;
-  if (F.length < 6) this.ffS = 0; else if (F.length > 14 && this.ffR > .85) { this.ffS = (this.ffS || 0) + dt; if (this.ffS > 4 && this.ffS < 900) { this.ffS = 1000; czSee('ffsync'); this.evenement('ffsync'); } }
+  if (F.length < 6) this.ffS = 0; else if (F.length > 14 && this.ffR > .85) { this.ffS = (this.ffS || 0) + dt; if (this.ffS > 4 && this.ffS < 900) { this.ffS = 1000; Carnet.inscrire('ffsync'); this.evenement('ffsync'); } }
 }
 
   /* --- Caméra « balade » : elle flâne d'elle-même, d'une merveille à l'autre --- */
@@ -357,7 +357,7 @@ class VueContemplation {
   for (const e of this.walkers) if (e.id === 0 && e.kind !== 'peng') L.push({ k: e.kind, p: e.p, d: 16.5, w: 1.6 });
   if (ZM.C) { const S = ZM.C.S, w = S.filter(e => e.st === 'nage' || e.st === 'bord').length, fl = S.find(e => e.st === 'file' && !e.fr); L.push(w > 1 ? { k: 'pengsea', p: ZM.C.edge, d: 14.2, w: 7 } : fl ? { k: 'pengfile', p: fl.p, d: 14.2, w: 5 } : { k: 'peng', p: ZM.C.home, d: 14.2, w: ZM.C.hud > .5 ? 3 : 2.4 }); if (ZM.seals[0]) L.push({ k: 'seal', p: ZM.seals[0].p, d: 14, w: 1.6 }); }
   for (const c of cols) L.push({ k: 'village', p: c.p, d: 18, w: 1 });
-  for (const s of storms) if (s.raining && H(s.p) > 0) L.push({ k: 'rain', p: s.p, d: 23, w: 1.5 });
+  for (const s of storms) if (s.raining && Planete.altitude(s.p) > 0) L.push({ k: 'rain', p: s.p, d: 23, w: 1.5 });
   { const t = _zt.copy(sunDir).cross(UP).normalize(); L.push({ k: 'sunset', p: t.clone().multiplyScalar(Math.random() < .5 ? 1 : -1).addScaledVector(UP, rnd(-.3, .5)).normalize(), d: 27, w: 1.6 }); }
   { const a = Math.atan2(-sunDir.z, -sunDir.x) + rnd(-.6, .6); if (GN.au < .5) L.push({ k: 'aurora', p: new V3(Math.sin(.8) * Math.cos(a), -Math.cos(.8), Math.sin(.8) * Math.sin(a)), d: 27, w: czAurK() > .5 ? 1.2 : .3 }); }
   if (BIO.des) L.push({ k: 'desert', p: BIO.des.p, d: 22, w: .8 });
@@ -375,12 +375,12 @@ class VueContemplation {
     const L = this.signaler(); let tot = 0; for (const o of L) tot += o.w; let x = Math.random() * tot; let pk = L[0]; for (const o of L) { x -= o.w; if (x <= 0) { pk = o; break; } }
     if (pk) { this.camTg = pk; this.poiK = pk.k; this.camD = pk.d; pk.fixed = ['village', 'sunset', 'aurora', 'desert'].includes(pk.k); if (pk.fixed) pk.p = pk.p.clone(); } this.camT = rnd(26, 42);
   }
-  if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles();
+  if (camS._th !== camS.th || camS._ph !== camS.ph) Regard.appliquerLesAngles();
   const tg = this.camTg && this.camTg.p; camS.tth = null; follow = false;
   if (tg) { const a = Math.acos(clamp(CF.dot(tg), -1, 1)); if (a > 1e-4) { _ca.crossVectors(CF, tg); if (_ca.lengthSq() > 1e-10) { _ca.normalize(); RGD.v += clamp(.02 + Math.min(1.6, a) * .085 - RGD.v, -rdt * .3, rdt * .05); const st = Math.min(a, rdt * RGD.v); _cqq.setFromAxisAngle(_ca, st); CF.applyQuaternion(_cqq).normalize(); CN.applyQuaternion(_cqq); } }
     if (a < .03 && this.camTg.fixed) this.camTg = null; }
   else { _ca.crossVectors(CF, CN).normalize(); const s = rdt * .014; CF.multiplyScalar(Math.cos(s)).addScaledVector(_ca, Math.sin(s)).normalize(); }
-  CN.addScaledVector(CF, -CF.dot(CN)).normalize(); camToAngles();
+  CN.addScaledVector(CF, -CF.dot(CN)).normalize(); Regard.relireLesAngles();
   camS.d += (this.camD - camS.d) * Math.min(1, rdt * .12);
 }
 
@@ -411,91 +411,82 @@ class VueContemplation {
 
   toucher(p, touch, sx, sy) {
   if (VOU.on) { VOU.taper(sx, sy); return; }
-  const sol = H(p) > LAND || iced(p); czPoke(); UA.main(); if (SV.on) SV.toucher(p); VJ.toucher(p); PM.toucher(p); EP.toucher(p); ET.toucher(p); OT.toucher(p); KN.toucher(p); OZ.toucher(p); JG.toucher(p); for (const g of RG) if (g.touch) g.touch(p); RN.toucher(p); if (sol) { ZS.taps.push({ p: p.clone(), t: .6 }); if (ZG.faireTaire(p, GRIL.tait * 1.6, 6) > 3 && isNight(p)) { this.evenement('hush', p); z2See('hush', p); } } if (!sol) Z9.taps.push({ p: p.clone(), t: .9 }); const a = touch ? .07 : .045; let best = null, bd = Math.cos(a);
+  const sol = Planete.altitude(p) > LAND || Planete.estGelee(p); czPoke(); UA.main(); if (SV.on) SV.toucher(p); VJ.toucher(p); PM.toucher(p); EP.toucher(p); ET.toucher(p); OT.toucher(p); KN.toucher(p); OZ.toucher(p); JG.toucher(p); for (const g of RG) if (g.touch) g.touch(p); RN.toucher(p); if (sol) { ZS.taps.push({ p: p.clone(), t: .6 }); if (ZG.faireTaire(p, GRIL.tait * 1.6, 6) > 3 && Horloge.faitNuit(p)) { this.evenement('hush', p); Carnet.remarquer('hush', p); } } if (!sol) Z9.taps.push({ p: p.clone(), t: .9 }); const a = touch ? .07 : .045; let best = null, bd = Math.cos(a);
   const look = this.lookAll();
   for (const e of look) { const d = e.p.dot(p); if (d > bd) { bd = d; best = e; } }
-  if (DV.on || RS.on && DV.pk) { const b = DV.pk; if (b) { czTip(b.t, sx, sy); if (!vxDit(vxDe(b.k), b.p, b.t, 1.15)) czSfx('soin', p); if (b.k) czSee(b.k); czFollow(b); } return; } if (RS.on) best = null;
-  if (ETO.k > .35 && sgCiel(sx, sy)) return; if (best) { czTip(best.t, sx, sy); if (!vxDit(vxDe(best.k), best.p, best.t, 1.15)) czSfx('chime', p); else MU.n[vxDe(best.k)] = AU.ctx.currentTime + 4; if (best.k) czSee(best.k); czFollow(best); return; }
-  czFollow(null); if (VOU.taper(sx, sy)) return;
-  if (ruWet(p, .008)) { ruTap(p); CY.puce(p, sx, sy); return; } if (!sol) CY.puce(p, sx, sy);
+  if (DV.on || RS.on && DV.pk) { const b = DV.pk; if (b) { czTip(b.t, sx, sy); if (!Sons.voix(vxDe(b.k), b.p, b.t, 1.15)) Sons.bruit('soin', p); if (b.k) Carnet.inscrire(b.k); Regard.suivre(b); } return; } if (RS.on) best = null;
+  if (ETO.k > .35 && sgCiel(sx, sy)) return; if (best) { czTip(best.t, sx, sy); if (!Sons.voix(vxDe(best.k), best.p, best.t, 1.15)) Sons.bruit('chime', p); else MU.n[vxDe(best.k)] = AU.ctx.currentTime + 4; if (best.k) Carnet.inscrire(best.k); Regard.suivre(best); return; }
+  Regard.suivre(null); if (VOU.taper(sx, sy)) return;
+  if (Planete.estMouille(p, .008)) { ruTap(p); CY.puce(p, sx, sy); return; } if (!sol) CY.puce(p, sx, sy);
   if (sol) { for (const g of grass) if (g.p.dot(p) > Math.cos(.06)) g.bloom = Math.max(g.bloom || 0, 30);
-    for (let i = 0; i < 14; i++) this.drift.push({ n: offsetDir(p, rnd(0, .02), rnd(0, TAU), new V3()), r: czGr(p) + rnd(.05, .25), t: 0, wind: randTangent(p).multiplyScalar(rnd(.004, .01)), ph: rnd(0, 9), spin: rnd(2, 4), fall: -rnd(.08, .2), size: .05, col: pick(['#ffc4dd', '#ffffff', '#fff4a8', '#ffb3d6']), life: rnd(2.5, 4) });
-    czSfx('chime', p); }
-  else { for (let i = 0; i < 3; i++) setTimeout(() => spawnPart(2, p.clone().multiplyScalar(R + .01), p, 0, 0, 1.6, .16 + i * .08, '#fff'), i * 260); czSfx('drop', p);
-    if (Math.random() < .6) setTimeout(() => { const h = randTangent(p); this.fish.push({ p: offsetDir(p, .02, rnd(0, TAU), new V3()), h, t: 0, dur: 1, hi: .4, c: pick(['#ff9a3c', '#c9d6e3', '#ffd23f']) }); }, 700); }
+    for (let i = 0; i < 14; i++) this.drift.push({ n: Sphere.decaler(p, rnd(0, .02), rnd(0, TAU), new V3()), r: Planete.rayonDuSol(p) + rnd(.05, .25), t: 0, wind: Sphere.capAuHasard(p).multiplyScalar(rnd(.004, .01)), ph: rnd(0, 9), spin: rnd(2, 4), fall: -rnd(.08, .2), size: .05, col: pick(['#ffc4dd', '#ffffff', '#fff4a8', '#ffb3d6']), life: rnd(2.5, 4) });
+    Sons.bruit('chime', p); }
+  else { for (let i = 0; i < 3; i++) setTimeout(() => spawnPart(2, p.clone().multiplyScalar(R + .01), p, 0, 0, 1.6, .16 + i * .08, '#fff'), i * 260); Sons.bruit('drop', p);
+    if (Math.random() < .6) setTimeout(() => { const h = Sphere.capAuHasard(p); this.fish.push({ p: Sphere.decaler(p, .02, rnd(0, TAU), new V3()), h, t: 0, dur: 1, hi: .4, c: pick(['#ff9a3c', '#c9d6e3', '#ffd23f']) }); }, 700); }
 }
 }
 const CZ = new VueContemplation();
 const isCozy = () => mode === 'cozy';
-const czGr = p => R * (1 + Math.max(H(p), 0)), _air = new V3();
+const _air = new V3();
 /* en vol, on survole les crêtes au lieu d'épouser la falaise */
-const czAir = p => { let h = Math.max(H(p), 0); if (!MT.on) return R * (1 + h); let m = h; for (let k = 0; k < 4; k++) { _air.copy(p); if (k < 2) _air.x += k ? .07 : -.07; else _air.z += k > 2 ? .07 : -.07; m += Math.max(0, H(_air.normalize())); } return R * (1 + Math.max(h, m / 5)); };
+const czAir = p => { let h = Math.max(Planete.altitude(p), 0); if (!MT.on) return R * (1 + h); let m = h; for (let k = 0; k < 4; k++) { _air.copy(p); if (k < 2) _air.x += k ? .07 : -.07; else _air.z += k > 2 ? .07 : -.07; m += Math.max(0, Planete.altitude(_air.normalize())); } return R * (1 + Math.max(h, m / 5)); };
 const _zM = new THREE.Matrix4(), _zR = new THREE.Matrix4(), _zW = new THREE.Matrix4(), _zE = new THREE.Euler(), _zx = new V3(), _zy = new V3(), _zz = new V3(), _zp = new V3(), _zS = new V3(), _zt = new V3(), _zb = new V3(), _zh = new V3(), _zc = new THREE.Color();
 /* le corps suit le cap à une vitesse de bête : un demi-tour prend une demi-seconde, il ne saute plus d'une image à l'autre */
 let czIm = 0, czImDt = 0; const TOUR = 7, _tr = new V3();
-function czTour(p, h) {
-  if (mode !== 'cozy') return h; let s = h._s; if (!s) { s = h._s = { v: h.clone(), f: czIm }; return h; } if (s.f === czIm) return s.v;
-  const k = czIm - s.f; s.f = czIm; if (k > 8) return s.v.copy(h); const c = clamp(s.v.dot(h), -1, 1), m = (h.tv || TOUR) * czImDt * k; if (c > Math.cos(Math.min(m, Math.PI))) return s.v.copy(h);
-  _tr.copy(h).addScaledVector(s.v, -c); if (_tr.lengthSq() < 1e-6) _tr.crossVectors(p, s.v); return s.v.multiplyScalar(Math.cos(m)).addScaledVector(_tr.normalize(), Math.sin(m)).normalize();
-}
+ 
 let _tilt = 0;
-function czBasis(p, head, r, sc, pitch = 0, roll = 0, yaw = 0, sy = 1) {
-  _zy.copy(p); _zz.copy(head).addScaledVector(p, -p.dot(head)); if (_zz.lengthSq() < 1e-9) { basis(p); _zz.copy(_b1); } _zz.normalize(); _zx.crossVectors(_zy, _zz).normalize();
-  _osV = p._v || null; if (_osV) pitch += osPiq(_osV); if (_tilt) { pitch += _tilt; _tilt = 0; } if (_roul) { roll += _roul; _roul = 0; }
-  _zM.makeBasis(_zx, _zy, _zz); if (pitch || roll || yaw) { _zE.set(pitch, yaw, roll, 'YXZ'); _zR.makeRotationFromEuler(_zE); _zM.multiply(_zR); }
-  _zM.scale(_zS.set(sc, sc * sy, sc)); _zM.setPosition(_zp.copy(p).multiplyScalar(r)); return _zM;
-}
-const czWing = (mesh, i, side, a, y, fold) => { _zW.makeTranslation(0, y, 0).multiply(_zR.makeRotationZ(side * a)); if (fold) _zW.multiply(_zR.makeScale(1 - .5 * fold, 1, 1)); mesh.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW)); };
-function czMove(e, sp, dt) { e.p.addScaledVector(e.h, sp * dt).normalize(); e.h.addScaledVector(e.p, -e.p.dot(e.h)).normalize(); }
-function czTurn(e, a) { _zt.crossVectors(e.p, e.h); e.h.multiplyScalar(Math.cos(a)).addScaledVector(_zt, Math.sin(a)).normalize(); }
+ 
+ 
+ 
+ 
 
 /* --- Modèles --- */
-const czBirdGeo = merge([[sph(.05, 8, 6), '#ffffff', M(0, 0, 0, .8, .7, 1.7)], [sph(.036, 8, 6), '#ffffff', M(0, .02, .08)], [cone(.012, .04, 5), '#f2a922', M(0, .018, .125, 1, 1, 1, Math.PI / 2)], [box(.05, .008, .07), '#ffffff', M(0, 0, -.1)],
-  [sph(.009, 5, 4), '#111111', M(.024, .03, .1)], [sph(.009, 5, 4), '#111111', M(-.024, .03, .1)]]);
-const czFishGeo = merge([[sph(.05, 8, 6), '#ffffff', M(0, 0, 0, .45, .6, 1.25)], [cone(.035, .06, 4), '#ffffff', M(0, 0, -.085, 1, 1, 1, Math.PI / 2)], [sph(.008, 5, 4), '#111111', M(.018, .01, .04)], [sph(.008, 5, 4), '#111111', M(-.018, .01, .04)]]);
+const czBirdGeo = Forme.assembler([[Forme.sphere(.05, 8, 6), '#ffffff', Forme.placeSimple(0, 0, 0, .8, .7, 1.7)], [Forme.sphere(.036, 8, 6), '#ffffff', Forme.placeSimple(0, .02, .08)], [Forme.cone(.012, .04, 5), '#f2a922', Forme.placeSimple(0, .018, .125, 1, 1, 1, Math.PI / 2)], [Forme.boite(.05, .008, .07), '#ffffff', Forme.placeSimple(0, 0, -.1)],
+  [Forme.sphere(.009, 5, 4), '#111111', Forme.placeSimple(.024, .03, .1)], [Forme.sphere(.009, 5, 4), '#111111', Forme.placeSimple(-.024, .03, .1)]]);
+const czFishGeo = Forme.assembler([[Forme.sphere(.05, 8, 6), '#ffffff', Forme.placeSimple(0, 0, 0, .45, .6, 1.25)], [Forme.cone(.035, .06, 4), '#ffffff', Forme.placeSimple(0, 0, -.085, 1, 1, 1, Math.PI / 2)], [Forme.sphere(.008, 5, 4), '#111111', Forme.placeSimple(.018, .01, .04)], [Forme.sphere(.008, 5, 4), '#111111', Forme.placeSimple(-.018, .01, .04)]]);
 const WHC = '#4d6680';
-const czWhaleGeo = merge([[sph(.5, 16, 12), WHC, M(0, 0, .08, .98, .64, 1.75)], [sph(.42, 14, 10), '#c9d6df', M(0, -.13, .2, .9, .44, 1.7)], [cone(.3, .95, 10), WHC, M(0, .02, -.78, 1, 1, .62, -Math.PI / 2)],
-  ...[1, -1].map(k => [sph(.26, 10, 6), WHC, M(k * .25, .03, -1.27, 1.12, .13, .5, 0, k * .5)]), ...[1, -1].map(k => [sph(.24, 9, 6), WHC, M(k * .56, -.15, .3, 1.25, .13, .46, 0, k * .5)]), [cone(.07, .15, 5), WHC, M(0, .3, -.38, .5, 1, 1.5, -.5)],
-  ...[-.16, -.055, .055, .16].map(x => [box(.012, .012, .62), '#9fb2bf', M(x, -.305 + Math.abs(x) * .16, .46)]), [sph(.05, 6, 5), '#111111', M(.385, .02, .56)], [sph(.05, 6, 5), '#111111', M(-.385, .02, .56)]]);
+const czWhaleGeo = Forme.assembler([[Forme.sphere(.5, 16, 12), WHC, Forme.placeSimple(0, 0, .08, .98, .64, 1.75)], [Forme.sphere(.42, 14, 10), '#c9d6df', Forme.placeSimple(0, -.13, .2, .9, .44, 1.7)], [Forme.cone(.3, .95, 10), WHC, Forme.placeSimple(0, .02, -.78, 1, 1, .62, -Math.PI / 2)],
+  ...[1, -1].map(k => [Forme.sphere(.26, 10, 6), WHC, Forme.placeSimple(k * .25, .03, -1.27, 1.12, .13, .5, 0, k * .5)]), ...[1, -1].map(k => [Forme.sphere(.24, 9, 6), WHC, Forme.placeSimple(k * .56, -.15, .3, 1.25, .13, .46, 0, k * .5)]), [Forme.cone(.07, .15, 5), WHC, Forme.placeSimple(0, .3, -.38, .5, 1, 1.5, -.5)],
+  ...[-.16, -.055, .055, .16].map(x => [Forme.boite(.012, .012, .62), '#9fb2bf', Forme.placeSimple(x, -.305 + Math.abs(x) * .16, .46)]), [Forme.sphere(.05, 6, 5), '#111111', Forme.placeSimple(.385, .02, .56)], [Forme.sphere(.05, 6, 5), '#111111', Forme.placeSimple(-.385, .02, .56)]]);
 const DEC = '#b07a45', DEB = '#f3e4cc', DED = '#5a3a20';
-const czDeerGeo = merge([[sph(.13, 10, 8), DEC, M(0, .36, 0, .85, .8, 1.6)], [sph(.08, 8, 6), DEB, M(0, .33, -.17, .8, .7, .5)], [cyl(.035, .05, .24, 6), DEC, M(0, .5, .17, 1, 1, 1, .55)],
-  [sph(.06, 8, 6), DEC, M(0, .61, .25, .8, .85, 1.35)], [sph(.018, 5, 4), '#222222', M(0, .6, .33)], [cone(.025, .07, 5), DEC, M(.045, .68, .22)], [cone(.025, .07, 5), DEC, M(-.045, .68, .22)],
-  [sph(.012, 5, 4), '#111111', M(.038, .63, .29)], [sph(.012, 5, 4), '#111111', M(-.038, .63, .29)], [sph(.025, 5, 4), DEB, M(0, .42, -.23)],
-  [cyl(.018, .013, .3, 5), DED, M(.06, .15, .13)], [cyl(.018, .013, .3, 5), DED, M(-.06, .15, .13)], [cyl(.018, .013, .3, 5), DED, M(.06, .15, -.13)], [cyl(.018, .013, .3, 5), DED, M(-.06, .15, -.13)]]);
+const czDeerGeo = Forme.assembler([[Forme.sphere(.13, 10, 8), DEC, Forme.placeSimple(0, .36, 0, .85, .8, 1.6)], [Forme.sphere(.08, 8, 6), DEB, Forme.placeSimple(0, .33, -.17, .8, .7, .5)], [Forme.cylindre(.035, .05, .24, 6), DEC, Forme.placeSimple(0, .5, .17, 1, 1, 1, .55)],
+  [Forme.sphere(.06, 8, 6), DEC, Forme.placeSimple(0, .61, .25, .8, .85, 1.35)], [Forme.sphere(.018, 5, 4), '#222222', Forme.placeSimple(0, .6, .33)], [Forme.cone(.025, .07, 5), DEC, Forme.placeSimple(.045, .68, .22)], [Forme.cone(.025, .07, 5), DEC, Forme.placeSimple(-.045, .68, .22)],
+  [Forme.sphere(.012, 5, 4), '#111111', Forme.placeSimple(.038, .63, .29)], [Forme.sphere(.012, 5, 4), '#111111', Forme.placeSimple(-.038, .63, .29)], [Forme.sphere(.025, 5, 4), DEB, Forme.placeSimple(0, .42, -.23)],
+  [Forme.cylindre(.018, .013, .3, 5), DED, Forme.placeSimple(.06, .15, .13)], [Forme.cylindre(.018, .013, .3, 5), DED, Forme.placeSimple(-.06, .15, .13)], [Forme.cylindre(.018, .013, .3, 5), DED, Forme.placeSimple(.06, .15, -.13)], [Forme.cylindre(.018, .013, .3, 5), DED, Forme.placeSimple(-.06, .15, -.13)]]);
 const ANT = '#efe1bf';
-const czAntGeo = merge([[cyl(.009, .009, .16, 4), ANT, M(.05, .74, .2, 1, 1, 1, -.35)], [cyl(.009, .009, .16, 4), ANT, M(-.05, .74, .2, 1, 1, 1, -.35)],
-  [cyl(.007, .007, .07, 4), ANT, M(.05, .76, .26, 1, 1, 1, .6)], [cyl(.007, .007, .07, 4), ANT, M(-.05, .76, .26, 1, 1, 1, .6)], [cyl(.007, .007, .07, 4), ANT, M(.05, .81, .16, 1, 1, 1, -.9)], [cyl(.007, .007, .07, 4), ANT, M(-.05, .81, .16, 1, 1, 1, -.9)]]);
+const czAntGeo = Forme.assembler([[Forme.cylindre(.009, .009, .16, 4), ANT, Forme.placeSimple(.05, .74, .2, 1, 1, 1, -.35)], [Forme.cylindre(.009, .009, .16, 4), ANT, Forme.placeSimple(-.05, .74, .2, 1, 1, 1, -.35)],
+  [Forme.cylindre(.007, .007, .07, 4), ANT, Forme.placeSimple(.05, .76, .26, 1, 1, 1, .6)], [Forme.cylindre(.007, .007, .07, 4), ANT, Forme.placeSimple(-.05, .76, .26, 1, 1, 1, .6)], [Forme.cylindre(.007, .007, .07, 4), ANT, Forme.placeSimple(.05, .81, .16, 1, 1, 1, -.9)], [Forme.cylindre(.007, .007, .07, 4), ANT, Forme.placeSimple(-.05, .81, .16, 1, 1, 1, -.9)]]);
 const CAM = '#d9a95f';
 const CAMD = '#c4904c', CAML = '#ecc98f', CAMK = '#8a6232';
 /* le dromadaire : une bosse, un long cou en S, des genoux calleux, de larges pieds ; les pattes sont à part pour l'amble */
-const czCamelGeo = merge([[sph(.15, 12, 9), CAM, M(0, .5, 0, .82, .72, 1.55)], [sph(.13, 10, 8), CAML, M(0, .45, .01, .74, .5, 1.35)],
-  [sph(.12, 12, 9), CAM, M(0, .63, -.03, .95, 1.05, 1.25)], [sph(.07, 10, 8), CAMD, M(0, .73, -.03, 1, .7, 1.3)],
-  [sph(.075, 8, 6), CAM, M(0, .5, .19, 1, 1, 1.1)], [cyl(.04, .05, .2, 7), CAM, M(0, .52, .29, 1, 1, 1, 1.15)], [cyl(.032, .04, .26, 7), CAM, M(0, .66, .4, 1, 1, 1, -.25)],
-  [sph(.03, 6, 5), CAML, M(0, .5, .34, 1.2, 1.4, 1)],
-  [sph(.06, 10, 8), CAM, M(0, .81, .45, .85, .8, 1.35)], [sph(.042, 8, 6), CAML, M(0, .785, .53, .95, .85, 1.1)], [box(.05, .012, .03), CAMK, M(0, .762, .555)],
-  [sph(.008, 5, 4), '#3a2a1a', M(.016, .8, .565)], [sph(.008, 5, 4), '#3a2a1a', M(-.016, .8, .565)],
-  [sph(.013, 6, 5), '#ffffff', M(.04, .835, .475)], [sph(.013, 6, 5), '#ffffff', M(-.04, .835, .475)], [sph(.009, 5, 4), '#111111', M(.047, .836, .484)], [sph(.009, 5, 4), '#111111', M(-.047, .836, .484)],
-  [box(.03, .008, .025), CAMD, M(.042, .85, .476, 1, 1, 1, .2)], [box(.03, .008, .025), CAMD, M(-.042, .85, .476, 1, 1, 1, .2)],
-  [cone(.014, .035, 5), CAMD, M(.04, .87, .42, 1, 1, 1, -.4)], [cone(.014, .035, 5), CAMD, M(-.04, .87, .42, 1, 1, 1, -.4)], [sph(.035, 8, 6), CAMD, M(0, .855, .43, 1, .6, 1)],
-  [cyl(.009, .006, .2, 4), CAM, M(0, .44, -.25, 1, 1, 1, -.35)], [sph(.02, 6, 5), CAMK, M(0, .335, -.212, 1, 1.6, 1)]]);
+const czCamelGeo = Forme.assembler([[Forme.sphere(.15, 12, 9), CAM, Forme.placeSimple(0, .5, 0, .82, .72, 1.55)], [Forme.sphere(.13, 10, 8), CAML, Forme.placeSimple(0, .45, .01, .74, .5, 1.35)],
+  [Forme.sphere(.12, 12, 9), CAM, Forme.placeSimple(0, .63, -.03, .95, 1.05, 1.25)], [Forme.sphere(.07, 10, 8), CAMD, Forme.placeSimple(0, .73, -.03, 1, .7, 1.3)],
+  [Forme.sphere(.075, 8, 6), CAM, Forme.placeSimple(0, .5, .19, 1, 1, 1.1)], [Forme.cylindre(.04, .05, .2, 7), CAM, Forme.placeSimple(0, .52, .29, 1, 1, 1, 1.15)], [Forme.cylindre(.032, .04, .26, 7), CAM, Forme.placeSimple(0, .66, .4, 1, 1, 1, -.25)],
+  [Forme.sphere(.03, 6, 5), CAML, Forme.placeSimple(0, .5, .34, 1.2, 1.4, 1)],
+  [Forme.sphere(.06, 10, 8), CAM, Forme.placeSimple(0, .81, .45, .85, .8, 1.35)], [Forme.sphere(.042, 8, 6), CAML, Forme.placeSimple(0, .785, .53, .95, .85, 1.1)], [Forme.boite(.05, .012, .03), CAMK, Forme.placeSimple(0, .762, .555)],
+  [Forme.sphere(.008, 5, 4), '#3a2a1a', Forme.placeSimple(.016, .8, .565)], [Forme.sphere(.008, 5, 4), '#3a2a1a', Forme.placeSimple(-.016, .8, .565)],
+  [Forme.sphere(.013, 6, 5), '#ffffff', Forme.placeSimple(.04, .835, .475)], [Forme.sphere(.013, 6, 5), '#ffffff', Forme.placeSimple(-.04, .835, .475)], [Forme.sphere(.009, 5, 4), '#111111', Forme.placeSimple(.047, .836, .484)], [Forme.sphere(.009, 5, 4), '#111111', Forme.placeSimple(-.047, .836, .484)],
+  [Forme.boite(.03, .008, .025), CAMD, Forme.placeSimple(.042, .85, .476, 1, 1, 1, .2)], [Forme.boite(.03, .008, .025), CAMD, Forme.placeSimple(-.042, .85, .476, 1, 1, 1, .2)],
+  [Forme.cone(.014, .035, 5), CAMD, Forme.placeSimple(.04, .87, .42, 1, 1, 1, -.4)], [Forme.cone(.014, .035, 5), CAMD, Forme.placeSimple(-.04, .87, .42, 1, 1, 1, -.4)], [Forme.sphere(.035, 8, 6), CAMD, Forme.placeSimple(0, .855, .43, 1, .6, 1)],
+  [Forme.cylindre(.009, .006, .2, 4), CAM, Forme.placeSimple(0, .44, -.25, 1, 1, 1, -.35)], [Forme.sphere(.02, 6, 5), CAMK, Forme.placeSimple(0, .335, -.212, 1, 1.6, 1)]]);
 /* une patte : la hanche à l'origine, le pied en bas */
-const czCamelLegGeo = merge([[cyl(.036, .028, .22, 6), CAM, M(0, -.1, 0)], [sph(.03, 6, 5), CAMD, M(0, -.215, .006, 1, 1, 1)], [cyl(.023, .02, .18, 6), CAML, M(0, -.31, 0)], [sph(.036, 8, 6), CAMK, M(0, -.4, .01, 1.1, .4, 1.35)]]);
+const czCamelLegGeo = Forme.assembler([[Forme.cylindre(.036, .028, .22, 6), CAM, Forme.placeSimple(0, -.1, 0)], [Forme.sphere(.03, 6, 5), CAMD, Forme.placeSimple(0, -.215, .006, 1, 1, 1)], [Forme.cylindre(.023, .02, .18, 6), CAML, Forme.placeSimple(0, -.31, 0)], [Forme.sphere(.036, 8, 6), CAMK, Forme.placeSimple(0, -.4, .01, 1.1, .4, 1.35)]]);
 const PGB = '#22252e', PGO = '#f2a922';
-const czPengGeo = merge([[sph(.09, 10, 8), PGB, M(0, .14, 0, .9, 1.4, .85)], [sph(.075, 10, 8), '#ffffff', M(0, .13, .028, .85, 1.25, .75)], [sph(.06, 8, 6), PGB, M(0, .29, 0)],
-  [cone(.015, .05, 5), PGO, M(0, .285, .075, 1, 1, 1, Math.PI / 2)], [sph(.011, 5, 4), '#ffffff', M(.026, .31, .045)], [sph(.011, 5, 4), '#ffffff', M(-.026, .31, .045)],
-  [box(.04, .01, .05), PGO, M(.032, .005, .03)], [box(.04, .01, .05), PGO, M(-.032, .005, .03)], [box(.015, .11, .05), PGB, M(.083, .16, 0)], [box(.015, .11, .05), PGB, M(-.083, .16, 0)]]);
-const czBfBody = merge([[cyl(.0045, .006, .062, 6), '#2b2320', M(0, 0, 0, 1, 1, 1, Math.PI / 2)], [sph(.008, 6, 5), '#2b2320', M(0, .001, .034)], [cyl(.0012, .0012, .034, 3), '#2b2320', M(.005, .011, .05, 1, 1, 1, .95)], [cyl(.0012, .0012, .034, 3), '#2b2320', M(-.005, .011, .05, 1, 1, 1, .95)]]);
+const czPengGeo = Forme.assembler([[Forme.sphere(.09, 10, 8), PGB, Forme.placeSimple(0, .14, 0, .9, 1.4, .85)], [Forme.sphere(.075, 10, 8), '#ffffff', Forme.placeSimple(0, .13, .028, .85, 1.25, .75)], [Forme.sphere(.06, 8, 6), PGB, Forme.placeSimple(0, .29, 0)],
+  [Forme.cone(.015, .05, 5), PGO, Forme.placeSimple(0, .285, .075, 1, 1, 1, Math.PI / 2)], [Forme.sphere(.011, 5, 4), '#ffffff', Forme.placeSimple(.026, .31, .045)], [Forme.sphere(.011, 5, 4), '#ffffff', Forme.placeSimple(-.026, .31, .045)],
+  [Forme.boite(.04, .01, .05), PGO, Forme.placeSimple(.032, .005, .03)], [Forme.boite(.04, .01, .05), PGO, Forme.placeSimple(-.032, .005, .03)], [Forme.boite(.015, .11, .05), PGB, Forme.placeSimple(.083, .16, 0)], [Forme.boite(.015, .11, .05), PGB, Forme.placeSimple(-.083, .16, 0)]]);
+const czBfBody = Forme.assembler([[Forme.cylindre(.0045, .006, .062, 6), '#2b2320', Forme.placeSimple(0, 0, 0, 1, 1, 1, Math.PI / 2)], [Forme.sphere(.008, 6, 5), '#2b2320', Forme.placeSimple(0, .001, .034)], [Forme.cylindre(.0012, .0012, .034, 3), '#2b2320', Forme.placeSimple(.005, .011, .05, 1, 1, 1, .95)], [Forme.cylindre(.0012, .0012, .034, 3), '#2b2320', Forme.placeSimple(-.005, .011, .05, 1, 1, 1, .95)]]);
 const MAXBI = 100, MAXFI = 10, CZWH = 2, MAXWK = 14, MAXBF = 26, MAXFF = 60, MAXDP = 220, MAXMI = 40;
-const mkIM = (g, n, m) => { const x = new THREE.InstancedMesh(g, m || lamb(1), n); for (let i = 0; i < n; i++) x.setColorAt(i, WHITE); x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.frustumCulled = false; x.count = 0; scene.add(x); return x; };
-const czBird = mkIM(czBirdGeo, MAXBI), czBWL = mkIM(merge([[box(.16, .008, .065), '#ffffff', M(.08, 0, 0)]]), MAXBI), czBWR = mkIM(merge([[box(.16, .008, .065), '#ffffff', M(-.08, 0, 0)]]), MAXBI);
-const czFishM = mkIM(czFishGeo, MAXFI), czWhaleM = mkIM(czWhaleGeo, CZWH + 1), czDeerM = mkIM(czDeerGeo, MAXWK), czAntM = mkIM(czAntGeo, MAXWK), czCamelM = mkIM(czCamelGeo, 6), czPengM = mkIM(czPengGeo, 12);
-const czBfM = mkIM(czBfBody, MAXBF), bfWing = side => merge([[cyl(.034, .034, .002, 10), '#3a2620', M(side * .035, 0, .014, 1.05, 1, .86)], [cyl(.028, .028, .0034, 10), '#ffffff', M(side * .033, 0, .013, 1.05, 1, .82)], [cyl(.006, .006, .0044, 6), '#3a2620', M(side * .044, 0, .018)], [cyl(.025, .025, .002, 10), '#3a2620', M(side * .023, 0, -.026)], [cyl(.02, .02, .0034, 10), '#ffffff', M(side * .022, 0, -.025)]]);
-const czBfL = mkIM(bfWing(1), MAXBF, toon({ vertexColors: true, side: THREE.DoubleSide })), czBfR = mkIM(bfWing(-1), MAXBF, toon({ vertexColors: true, side: THREE.DoubleSide }));
-const czDriftM = mkIM(new THREE.PlaneGeometry(1, .72), MAXDP, new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
+ 
+const czBird = Forme.enNombre(czBirdGeo, MAXBI), czBWL = Forme.enNombre(Forme.assembler([[Forme.boite(.16, .008, .065), '#ffffff', Forme.placeSimple(.08, 0, 0)]]), MAXBI), czBWR = Forme.enNombre(Forme.assembler([[Forme.boite(.16, .008, .065), '#ffffff', Forme.placeSimple(-.08, 0, 0)]]), MAXBI);
+const czFishM = Forme.enNombre(czFishGeo, MAXFI), czWhaleM = Forme.enNombre(czWhaleGeo, CZWH + 1), czDeerM = Forme.enNombre(czDeerGeo, MAXWK), czAntM = Forme.enNombre(czAntGeo, MAXWK), czCamelM = Forme.enNombre(czCamelGeo, 6), czPengM = Forme.enNombre(czPengGeo, 12);
+const czBfM = Forme.enNombre(czBfBody, MAXBF), bfWing = side => Forme.assembler([[Forme.cylindre(.034, .034, .002, 10), '#3a2620', Forme.placeSimple(side * .035, 0, .014, 1.05, 1, .86)], [Forme.cylindre(.028, .028, .0034, 10), '#ffffff', Forme.placeSimple(side * .033, 0, .013, 1.05, 1, .82)], [Forme.cylindre(.006, .006, .0044, 6), '#3a2620', Forme.placeSimple(side * .044, 0, .018)], [Forme.cylindre(.025, .025, .002, 10), '#3a2620', Forme.placeSimple(side * .023, 0, -.026)], [Forme.cylindre(.02, .02, .0034, 10), '#ffffff', Forme.placeSimple(side * .022, 0, -.025)]]);
+const czBfL = Forme.enNombre(bfWing(1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide })), czBfR = Forme.enNombre(bfWing(-1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide }));
+const czDriftM = Forme.enNombre(new THREE.PlaneGeometry(1, .72), MAXDP, new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }));
 for (const [m, n, th] of [[czBird, MAXBI, .01], [czWhaleM, CZWH, .03], [czDeerM, MAXWK, .016], [czCamelM, 6, .016], [czPengM, 12, .014], [czFishM, MAXFI, .01]]) {
-  const h = new THREE.InstancedMesh(m.geometry, hullMat(th), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
-const czCamLeg = [0, 1, 2, 3].map(() => mkIM(czCamelLegGeo, 6));
-for (const m of czCamLeg) { const h = new THREE.InstancedMesh(m.geometry, hullMat(.012), 6); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
+  const h = new THREE.InstancedMesh(m.geometry, Forme.matiereDuContour(th), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
+const czCamLeg = [0, 1, 2, 3].map(() => Forme.enNombre(czCamelLegGeo, 6));
+for (const m of czCamLeg) { const h = new THREE.InstancedMesh(m.geometry, Forme.matiereDuContour(.012), 6); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); }
 const CAMHIP = [[.075, .14], [-.075, .14], [.075, -.15], [-.075, -.15]];
  
 function czCamelLegs(ci, k, sw) {
@@ -522,7 +513,7 @@ const AUN = 110, czAur = (() => {
 const BIRDK = [{ n: 'hirondelles', c: '#3a4a7a', w: '#2c3a66' }, { n: 'mouettes', c: '#f4f4f4', w: '#d9dde4' }, { n: 'moineaux', c: '#a5754a', w: '#7f5634' }, { n: 'oies sauvages', c: '#9a958a', w: '#6f6a60' }, { n: 'flamants', c: '#f59ab5', w: '#e07090' }];
 function czFlock(p) {
   const k = pick(BIRDK), n = k.n === 'oies sauvages' ? 9 : Math.floor(rnd(5, 9));
-  return new VolDOiseaux({ p: p.clone(), h: randTangent(p), alt: rnd(1.3, 2.1), sp: rnd(.035, .05), n, k, st: 'fly', tree: null, ph: rnd(0, 9), turn: 0, birds: Array.from({ length: n }, (_, i) => { const r = .0135 * Math.sqrt(i + .4), a = i * 2.4 + rnd(-.25, .25); return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, ph: rnd(0, 9), i }; }) });
+  return new VolDOiseaux({ p: p.clone(), h: Sphere.capAuHasard(p), alt: rnd(1.3, 2.1), sp: rnd(.035, .05), n, k, st: 'fly', tree: null, ph: rnd(0, 9), turn: 0, birds: Array.from({ length: n }, (_, i) => { const r = .0135 * Math.sqrt(i + .4), a = i * 2.4 + rnd(-.25, .25); return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, ph: rnd(0, 9), i }; }) });
 }
 /* ---- Vol en groupe, d'après les « boids » de Craig Reynolds (1987) ----
    Chaque oiseau ne regarde que ses voisins (rayon rN) et additionne quelques règles pondérées :
@@ -564,8 +555,8 @@ const BOIDS = new VolGroupe();
 const _bo = new V3();
  
  
-const okDeer = q => { const h = H(q); return h > .02 && h < .12 && !polar(q) && !desertAt(q) && !(MT.on && mtNo(q)) && !cols.some(c => c.p.dot(q) > Math.cos(.28)); };
-const okCamel = q => desertAt(q) && H(q) > LAND;
+ 
+const okCamel = q => Planete.estDesert(q) && Planete.altitude(q) > LAND;
  
  
  
@@ -574,9 +565,9 @@ const okCamel = q => desertAt(q) && H(q) > LAND;
  
 function czCtx() {
   const vc = CZ.vc, d = vc.dot(sunDir), d2 = vc.dot(_zt.copy(sunAt(T + 3))), rising = d2 > d;
-  const tod = d > .2 ? 'jour' : d < -.2 ? 'nuit' : rising ? 'aube' : 'crépuscule', h = H(vc);
+  const tod = d > .2 ? 'jour' : d < -.2 ? 'nuit' : rising ? 'aube' : 'crépuscule', h = Planete.altitude(vc);
   const C = { tod, aube: tod === 'aube', jour: tod === 'jour', crep: tod === 'crépuscule', nuit: tod === 'nuit', si: ECO.si, spring: ECO.si === 0, summer: ECO.si === 1, autumn: ECO.si === 2, winter: ECO.si === 3,
-    rain: storms.some(s => s.raining && s.p.dot(vc) > Math.cos(.5)), snow: ECO.snow > .3 && CLX.aleatoire(vc) < .5, sea: h < 0, desert: desertAt(vc), polar: polar(vc), mountain: h > .12, forest: h > .02 && h < .12 && forestN(vc) > .08,
+    rain: storms.some(s => s.raining && s.p.dot(vc) > Math.cos(.5)), snow: ECO.snow > .3 && CLX.aleatoire(vc) < .5, sea: h < 0, desert: Planete.estDesert(vc), polar: Planete.estPolaire(vc), mountain: h > .12, forest: h > .02 && h < .12 && Planete.bruitDeForet(vc) > .08,
     village: cols.some(c => c.p.dot(vc) > Math.cos(.3)), mist: CZ.mist.length > 8, rainbow: !!CZ.rb, aurora: Math.max(czAurK() * (vc.y < -.6 ? 1 : 0), GN.on ? GN.auroreIci(vc) : 0), ff: CZ.ff.length > 6, bf: CZ.bf.length > 3,
     whale: CZ.whales.some(w => w.p.dot(vc) > Math.cos(.45)), birds: CZ.flocks.some(f => f.st === 'fly' && f.p.dot(vc) > Math.cos(.5)), vee: CZ.flocks.some(f => f.p.dot(vc) > Math.cos(.5) && (ECO.si === 0 || ECO.si === 2)),
     deer: CZ.walkers.some(e => e.kind === 'deer' && e.p.dot(vc) > Math.cos(.35)), peng: CZ.walkers.some(e => e.kind === 'peng' && e.p.dot(vc) > Math.cos(.4)), camel: CZ.walkers.some(e => e.kind === 'camel' && e.p.dot(vc) > Math.cos(.4)),
@@ -596,7 +587,7 @@ const FFS = { period: [1.9, 2.3], eps: .08, see: .15, refr: .5, adapt: .1 };
 function czShoot() {
   const el = $('shoot'), x0 = rnd(.1, .7) * innerWidth, y0 = rnd(.05, .35) * innerHeight, a = rnd(15, 40), L = rnd(180, 320), rad = a * Math.PI / 180;
   el.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${a}deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translate(${x0 + Math.cos(rad) * L}px,${y0 + Math.sin(rad) * L}px) rotate(${a}deg)`, opacity: 0 }], { duration: 1300, easing: 'ease-out' });
-  czSfx('shoot'); czSee('shoot'); if (Math.random() < .5) CZ.evenement('shoot');
+  Sons.bruit('shoot'); Carnet.inscrire('shoot'); if (Math.random() < .5) CZ.evenement('shoot');
 }
  
  

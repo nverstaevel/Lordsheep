@@ -17,13 +17,13 @@ class GestesJustes {
 }
 const GJ = new GestesJustes();
 const _gjV = new V3(), _gjM = new THREE.Matrix4();
-const czPal = x => { const n = Math.floor(x), k = clamp((x - n - .72) / .28, 0, 1); return n + k * k * (3 - 2 * k); };
+ 
 const gjVers = (a, b, v) => a === undefined ? b : a + (b - a) * Math.min(1, czImDt * v);
 function gjPoints(m) { const g = m.userData.lo || m.geometry, P = g.attributes.position, A = g.attributes.aRig, J = m.rigT.J, L = {}, T = []; for (let i = 0; i < P.count; i++) { const k = A.getX(i), x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (k === 1) { const c = A.getW(i).toFixed(3) + (x > 0 ? 'd' : 'g'); (L[c] = L[c] || []).push([x, y, z]); } else if (k === 3) T.push([x, y, z]); }
   const pieds = Object.values(L).map(l => { const b = Math.min(...l.map(v => v[1])), q = l.filter(v => v[1] < b + .01), n = q.length; return [q.reduce((a, v) => a + v[0], 0) / n, b, q.reduce((a, v) => a + v[2], 0) / n]; });
   /* le museau, le menton et le point le plus bas du crâne ; ni les oreilles ni les cornes */
   const nez = [[0, 1], [-1, 0], [-.7, .7]].map(([a, b]) => T.reduce((u, v) => a * v[1] + b * v[2] > a * u[1] + b * u[2] ? v : u, T[0])).filter(Boolean); return m.sol = { pieds, nez, n: [...(J.n || [0, 0]), ...(J.h || J.n || [0, 0])], hip: J.hip || .2, k: J.k ?? .45, l: J.l || 0, lv: J.lv || 0 }; }
-function gjAlt(x, y, z) { _gjV.set(x, y, z).applyMatrix4(_zM); const l = _gjV.length(); return l - czGr(_gjV.divideScalar(l)); }
+function gjAlt(x, y, z) { _gjV.set(x, y, z).applyMatrix4(_zM); const l = _gjV.length(); return l - Planete.rayonDuSol(_gjV.divideScalar(l)); }
 /* le bout du museau pour une inclinaison h et un regard yaw : la formule du nuanceur, côté calcul */
 function gjNez(S, v, h, yaw) { let [x, y, z] = v; const [n0, n1, h0, h1] = S.n; let c, s, a, b; const hp = h > 0 ? -h * S.k : h * .25; c = Math.cos(hp); s = Math.sin(hp); a = y - h0; b = z - h1; y = h0 + c * a - s * b; z = h1 + s * a + c * b; c = Math.cos(-yaw * .7); s = Math.sin(-yaw * .7); b = z - h1; a = x; x = c * a - s * b; z = h1 + s * a + c * b;
   const dy = h0 - n0 + 1e-4, dz = h1 - n1 + 1e-4, L = Math.hypot(dy, dz); c = Math.cos(h); s = Math.sin(h); a = y - n0 + dy / L * Math.max(0, h) * S.l; b = z - n1 + dz / L * Math.max(0, h) * S.l; y = n0 + c * a - s * b; z = n1 + s * a + c * b; c = Math.cos(-yaw * .4); s = Math.sin(-yaw * .4); b = z - n1; a = x; x = c * a - s * b; z = n1 + s * a + c * b; return gjAlt(x, y, z); }
@@ -32,9 +32,9 @@ function gjBas(S, h, yaw) { let m = 9; for (const v of S.nez) m = Math.min(m, gj
  
 /* on ne s'assoit pas le nez dans la descente : on se met en travers de la pente */
 const _gfA = new V3(), _gfB = new V3();
-function gjFace(p, h) { const d = .012; _gfA.copy(p).addScaledVector(h, d).normalize(); _gfB.crossVectors(p, h).normalize(); const a = (czGr(_gfA) - czGr(p)) / (d * R); if (a > -.12) return; _gfA.copy(p).addScaledVector(_gfB, d).normalize(); const c = (czGr(_gfA) - czGr(p)) / (d * R); /* pente (a devant, c à gauche) : on tourne vers le côté qui monte, jusqu'à la ligne de niveau */
+function gjFace(p, h) { const d = .012; _gfA.copy(p).addScaledVector(h, d).normalize(); _gfB.crossVectors(p, h).normalize(); const a = (Planete.rayonDuSol(_gfA) - Planete.rayonDuSol(p)) / (d * R); if (a > -.12) return; _gfA.copy(p).addScaledVector(_gfB, d).normalize(); const c = (Planete.rayonDuSol(_gfA) - Planete.rayonDuSol(p)) / (d * R); /* pente (a devant, c à gauche) : on tourne vers le côté qui monte, jusqu'à la ligne de niveau */
   const t = (c >= 0 ? 1 : -1) * Math.min(1, czImDt * 3) * Math.min(1, -a * 3); h.addScaledVector(_gfB, t).addScaledVector(p, -h.dot(p)).normalize(); }
-const rgLook = (now, ph, amp = .7) => Math.sin(czPal(now * .35 + ph) * 2.3 + ph) * amp;
+ 
 /* les tailles : la longueur à l'écran suit la taille réelle à la puissance 0,6 (un mètre d'animal fait environ 0,6), pour garder les petites bêtes lisibles sans qu'un corbeau vaille un cygne */
 const TAILLE = { deer: .82, camel: .86, sheep: 1.02, wolf: .8, fox: .98, bear: 1.72, frog: 1.35, duck: 1.75, swan: 2.05, heron: 1.12, squirrel: 1.45, hog: 1.45, boar: 1.42, piglet: .58, otter: 1.6, lizard: 1.3, crow: 1.22, eagle: 1.85, whale: 1.3, bird: 1.15, goose: 1.6, owl: 1.9, tree: 1.32 };
 

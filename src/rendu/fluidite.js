@@ -32,7 +32,7 @@ const FU = new Fluidite();
 const _fuC = [];  
  
 const FUP = [['Toute la planète', 24, 0], ['Un pays', 17, 0], ['Tout près', 12.8, 0], ['La planète, image légère', 24, 1], ['Tout près, image légère', 12.8, 1]], FUS = 12;
-function fuPart() { if (FU.on) return; if (UT.on) UT.sortir(); if (RS.on) RS.sortir(); czFollow(null); FU.sv = { d: camS.d, pr: PERF.pr, sp: speed }; PHN.commencer(); FU.on = 1; FU.i = -1; FU.R = []; $('fuR').hidden = true; $('fuB').hidden = false; czPanel(false); FU.suivre(); }
+function fuPart() { if (FU.on) return; if (UT.on) UT.sortir(); if (RS.on) RS.sortir(); Regard.suivre(null); FU.sv = { d: camS.d, pr: PERF.pr, sp: speed }; PHN.commencer(); FU.on = 1; FU.i = -1; FU.R = []; $('fuR').hidden = true; $('fuB').hidden = false; czPanel(false); FU.suivre(); }
  
 function fuRange() { FU.on = 0; PHN.finir(); PERF.pr = FU.sv.pr; renderer.setPixelRatio(PERF.pr); resize(); CF7.zd = Math.max(FU.sv.d, 13); $('fuB').hidden = true; }
  

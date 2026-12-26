@@ -12,14 +12,14 @@ class Apprivoisement extends Systeme {
   recommencer() { this.cd = 6; this.ca = 0; }
 
   vivre(dt) { if (!ME.on || MT.play || !isCozy()) return; this.cd -= dt; if ((this.t -= dt) > 0) return; this.t = .5; const d = RS.on ? 12 + RS.d : camS.d, vif = this.d - d > .9 || Math.abs(CF7.vx) + Math.abs(CF7.vy) > 1.1; this.d = d; this.ca = vif ? 0 : this.ca + .5; if (d > 14.8 || DV.on || UT.on) return;
-  let e = null, bd = .07; for (const x of ME.P.values()) { if (!x.me || x.me.mo !== undefined) continue; const a = angB(x.p, CZ.vc); if (a < bd) { bd = a; e = x; } } if (!e) return; const i = e.me, k = i.k, n = CAN[i.c], v = PRV[n] || 1, c = i.cf || 0;
+  let e = null, bd = .07; for (const x of ME.P.values()) { if (!x.me || x.me.mo !== undefined) continue; const a = Sphere.distance(x.p, CZ.vc); if (a < bd) { bd = a; e = x; } } if (!e) return; const i = e.me, k = i.k, n = CAN[i.c], v = PRV[n] || 1, c = i.cf || 0;
   if (vif) { if (v < 1 && c < .7 && priOk(k, e)) { const x = CAK[k] ? caLance(k, e, 'ecart', {}) || caLance(k, e, 'guette', {}) : cxLance(k, e, 'guette', {}); if (x) this.noter('priecart', e.p); } i.cf = Math.max(0, c - .02); return; }
   i.cf = Math.min(1, c + .5 * v / 150); if (Math.floor(i.cf * 10) !== Math.floor(c * 10)) ME.sale = 1; if (i.cf >= 1 && !i.cv) { i.cv = 1; ME.sale = 1; ME.noter('🤲', `${i.n} vous connaît, maintenant.`, i); this.noter('priconnu', e.p); }
-  if (this.ca > 7 && this.cd <= 0 && v * (.5 + i.cf) > .95 && priOk(k, e)) { /* quelques pas vers nous, et ce regard */ const cp = _pi1.copy(cam.position).normalize(); if (angB(cp, e.p) < .02) return; _pi2.copy(cp).addScaledVector(e.p, -cp.dot(e.p)).normalize(); const K = CAK[k]; let x = null; if (K) { const a = K.d + .05, q = e.p.clone().multiplyScalar(Math.cos(a)).addScaledVector(_pi2, Math.sin(a)).normalize(); x = K.ok(e)(q) ? caLance(k, e, 'approche', { o: { p: q }, d: 14 }) : null; } else { cxTour(e, _pi2.clone(), .5); x = cxLance(k, e, 'guette', {}); } this.cd = x ? 45 : 8; if (x) this.noter('privient', e.p); } }
+  if (this.ca > 7 && this.cd <= 0 && v * (.5 + i.cf) > .95 && priOk(k, e)) { /* quelques pas vers nous, et ce regard */ const cp = _pi1.copy(cam.position).normalize(); if (Sphere.distance(cp, e.p) < .02) return; _pi2.copy(cp).addScaledVector(e.p, -cp.dot(e.p)).normalize(); const K = CAK[k]; let x = null; if (K) { const a = K.d + .05, q = e.p.clone().multiplyScalar(Math.cos(a)).addScaledVector(_pi2, Math.sin(a)).normalize(); x = K.ok(e)(q) ? caLance(k, e, 'approche', { o: { p: q }, d: 14 }) : null; } else { cxTour(e, _pi2.clone(), .5); x = cxLance(k, e, 'guette', {}); } this.cd = x ? 45 : 8; if (x) this.noter('privient', e.p); } }
 
   relire(L) { for (const o of L) { const e = ME.P.get(o.p); if (e && e.me && e.me.cv && !o.t.endsWith('vous connaît')) o.t += ' · vous connaît'; } }
 
-  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); Carnet.remarquer(k, p); }
 }
 const PRI = new Apprivoisement();
 const PRV = { curieux: 2, joueur: 1.8, tendre: 1.6, bavard: 1.5, gourmand: 1.4, distrait: 1.3, calme: 1.1, patient: 1.1, matinal: 1, reveur: 1, frileux: .8, tetu: .7, solitaire: .5, prudent: .4 }, _pi1 = new V3(), _pi2 = new V3();

@@ -9,7 +9,13 @@ class Horloge {
 
   /** Hauteur du soleil au-dessus d'un lieu : 1 au zénith, 0 à l'horizon, négative la nuit. */
   static soleil(lieu) { return lieu.dot(sunDir); }
-  static estMatin(lieu) { return jrMonte({ p: lieu }) > 0; }
+  static estMatin(lieu) { return Horloge.montee({ p: lieu }) > 0; }
   /** Le soleil monte, et sa hauteur est entre ces deux bornes. */
   static matinEntre(lieu, basse, haute) { const h = Horloge.soleil(lieu); return h > basse && h < haute && Horloge.estMatin(lieu); }
+
+  static faitNuit(p) { return p.dot(sunDir) < -0.05; }
+
+  static partDeNuit(p) { return clamp((.05 - p.dot(sunDir)) / .18, 0, 1); }
+
+  static montee(e) { const a = CLK / 90 * TAU; return Math.cos(a) * e.p.z - Math.sin(a) * e.p.x; }
 }

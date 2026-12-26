@@ -17,18 +17,18 @@ class Banquise extends Systeme {
 
   vivre(dt) { if (!isCozy() || MT.play) return; this.cr -= dt; if (this.cr > 0) return; this.cr = rnd(14, 30); if (Math.abs(CZ.vc.y) < .9 || camS.d > 16) return;
     /* la glace travaille : un craquement sourd, et un peu de neige qui saute d'une crête */
-    const b = nearestIn(this.L, CZ.vc, .12, () => true); if (!b) return; czSfx('debacle', b.p); burst(0, b.p, ['#ffffff', '#dff0fb'], 7, .35, .7, 1.1, .02, -.5); this.noterVu('bqcraque', b.p); }
+    const b = Sphere.plusProche(this.L, CZ.vc, .12, () => true); if (!b) return; Sons.bruit('debacle', b.p); burst(0, b.p, ['#ffffff', '#dff0fb'], 7, .35, .7, 1.1, .02, -.5); this.noterVu('bqcraque', b.p); }
 
   dessiner(rdt, now) { bqBl.count = 0; if (!isCozy() || MT.play) return; this.t.value = now % 6283; if (capMesh) capMesh.scale.setScalar(1 + (Math.max(0, LTO.n || 0) + .013) / R); this.v.value += (clamp(.25 + .5 * WIND, .2, 1) - this.v.value) * Math.min(1, rdt * .4); if (Math.abs(CZ.vc.y) < .62) return; if (!this.ok) this.poser(); let n = 0;
-    for (const b of this.L) { if (b.p.dot(CZ.vc) < .25) continue; czBasis(b.p, b.h, R + .032, b.s * 1.5, b.t, b.r); svPose(bqBl, _zM, _bqK.setRGB(.9 + .1 * b.k, .95 + .05 * b.k, 1)); }
+    for (const b of this.L) { if (b.p.dot(CZ.vc) < .25) continue; Dessin.repereEn(b.p, b.h, R + .032, b.s * 1.5, b.t, b.r); Dessin.ajouter(bqBl, _zM, _bqK.setRGB(.9 + .1 * b.k, .95 + .05 * b.k, 1)); }
     if (bqBl.count) { bqBl.instanceMatrix.needsUpdate = true; if (bqBl.instanceColor) bqBl.instanceColor.needsUpdate = true; } }
 
-  raconter(L) { if (Math.abs(CZ.vc.y) < .9 || camS.d > 15) return; const b = nearestIn(this.L, CZ.vc, .05, () => true); if (b) L.push({ k: 'lieu', p: b.p, o: b, t: 'Deux plaques se sont poussées ici, longtemps' }); }
+  raconter(L) { if (Math.abs(CZ.vc.y) < .9 || camS.d > 15) return; const b = Sphere.plusProche(this.L, CZ.vc, .05, () => true); if (b) L.push({ k: 'lieu', p: b.p, o: b, t: 'Deux plaques se sont poussées ici, longtemps' }); }
 
-  poser() { this.ok = 1; this.L = []; const rn = meGraine((ME.m && ME.m.seed || 7) + 229); let g = 0; while (this.L.length < BQB && g++ < 60) { const s = g % 2 ? 1 : -1, a = rn() * TAU, y = lerp(POLE + .012, .992, rn()), c = Math.sqrt(1 - y * y); let p = new V3(c * Math.cos(a), s * y, c * Math.sin(a)); let h = randTangentR(p, rn); const n = 7 + Math.floor(rn() * 9), sl = .5 + rn() * .7;
-    for (let i = 0; i < n && this.L.length < BQB; i++) { if (Math.abs(p.y) > POLE + .006 && H(p) < .004) { const fo = Math.sin(Math.PI * (i + .5) / n); this.L.push({ p: p.clone(), h: h.clone().applyAxisAngle(p, 1.57 + (rn() - .5) * .8), s: (.045 + .075 * rn() * fo + .03 * fo) * sl, t: (rn() - .3) * .7, r: (rn() - .5) * .5, k: rn() }); } const q = offsetDirVers(p, h, .0075 + .004 * rn()); h.addScaledVector(q, -h.dot(q)).normalize().applyAxisAngle(q, (rn() - .5) * .6); p = q; } } }
+  poser() { this.ok = 1; this.L = []; const rn = meGraine((ME.m && ME.m.seed || 7) + 229); let g = 0; while (this.L.length < BQB && g++ < 60) { const s = g % 2 ? 1 : -1, a = rn() * TAU, y = lerp(POLE + .012, .992, rn()), c = Math.sqrt(1 - y * y); let p = new V3(c * Math.cos(a), s * y, c * Math.sin(a)); let h = Sphere.capTire(p, rn); const n = 7 + Math.floor(rn() * 9), sl = .5 + rn() * .7;
+    for (let i = 0; i < n && this.L.length < BQB; i++) { if (Math.abs(p.y) > POLE + .006 && Planete.altitude(p) < .004) { const fo = Math.sin(Math.PI * (i + .5) / n); this.L.push({ p: p.clone(), h: h.clone().applyAxisAngle(p, 1.57 + (rn() - .5) * .8), s: (.045 + .075 * rn() * fo + .03 * fo) * sl, t: (rn() - .3) * .7, r: (rn() - .5) * .5, k: rn() }); } const q = Sphere.decalerVers(p, h, .0075 + .004 * rn()); h.addScaledVector(q, -h.dot(q)).normalize().applyAxisAngle(q, (rn() - .5) * .6); p = q; } } }
 
-  noterVu(k, p) { this.st[k] = (this.st[k] || 0) + 1; if (this.vu > CAR.t) return; this.vu = CAR.t + 160; CZ.evenement(k, p); z2See(k, p); }
+  noterVu(k, p) { this.st[k] = (this.st[k] || 0) + 1; if (this.vu > CAR.t) return; this.vu = CAR.t + 160; CZ.evenement(k, p); Carnet.remarquer(k, p); }
 }
 const BQU = new Banquise();
 const _bqK = new THREE.Color(), BQB = MOBILE ? 70 : 130;
@@ -44,7 +44,7 @@ const BQGL = `{ vec3 bd = normalize(vWP); float bs = abs(bd.y) - ${(POLE - .004)
 capMat.onBeforeCompile = sh => { nightPatch(sh); sh.uniforms.uBqT = BQU.t; sh.uniforms.uBqV = BQU.v; sh.fragmentShader = sh.fragmentShader.replace('uniform vec3 uSun;', 'uniform vec3 uSun; uniform float uBqT, uBqV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + BQGL); };
 capMat.customProgramCacheKey = () => 'banquise'; capMat.color.set('#c3d6e6'); capMat.emissive.set('#27343f'); Object.assign(capMat, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, needsUpdate: true });
 /* les crêtes : des dalles qui se sont montées dessus */
-const bqBl = z3IM((() => { const g = new THREE.IcosahedronGeometry(.5, 0); return merge([[g, '#ffffff', M9(0, .06, 0, 1, .46, .62, .5, 0, .18)], [new THREE.IcosahedronGeometry(.5, 0), '#cfe6f6', M9(.3, -.02, .12, .7, .4, .6, -.4, .6, .1)]]); })(), BQB, .006);
+const bqBl = Forme.enNombreAvecContour((() => { const g = new THREE.IcosahedronGeometry(.5, 0); return Forme.assembler([[g, '#ffffff', Forme.place(0, .06, 0, 1, .46, .62, .5, 0, .18)], [new THREE.IcosahedronGeometry(.5, 0), '#cfe6f6', Forme.place(.3, -.02, .12, .7, .4, .6, -.4, .6, .1)]]); })(), BQB, .006);
  
  
 BQU.brancher();

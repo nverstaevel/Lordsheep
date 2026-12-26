@@ -1,15 +1,15 @@
 /* ---------- v24 : nouveaux gestes sur la nature, balance de la Nature, catastrophes ---------- */
 function mkZone(k, p, r, t, n) {
   const z = { k, p: p.clone(), r, cr: Math.cos(r), t, pts: [] };
-  for (let i = 0; i < n; i++) z.pts.push(i ? offsetDir(p, Math.sqrt(Math.random()) * r * .85, rnd(0, TAU), new V3()) : p.clone());
+  for (let i = 0; i < n; i++) z.pts.push(i ? Sphere.decaler(p, Math.sqrt(Math.random()) * r * .85, rnd(0, TAU), new V3()) : p.clone());
   zones.push(z); return z;
 }
-const tangentTo = (p, q) => { const v = q.clone().addScaledVector(p, -p.dot(q)); return v.lengthSq() < 1e-9 ? randTangent(p) : v.normalize(); };
+const tangentTo = (p, q) => { const v = q.clone().addScaledVector(p, -p.dot(q)); return v.lengthSq() < 1e-9 ? Sphere.capAuHasard(p) : v.normalize(); };
 function aimPreview(tool, hp, cr, env, tm, R) {
   const L = [], bolt = tool === 'bolt', ln = (i, t, c = '') => L.push(`<span class="ln ${c}">${i} ${t}</span>`);
   const W = sheep.filter(s => s.alive && s.p.dot(hp) > cr), WW = wolves.filter(w => !w.gone && w.p.dot(hp) > cr);
   if (bolt) {
-    const spared = s => s.love && !isDead(s.love) && s.love.p.dot(s.p) > Math.cos(.06);
+    const spared = s => s.love && !Animal.estMort(s.love) && s.love.p.dot(s.p) > Math.cos(.06);
     const kk = killK(R || .28), dead = W.filter(s => s.p.dot(hp) > Math.cos(.035 * kk) && !spared(s)), dw = WW.filter(w => w.p.dot(hp) > Math.cos(.06 * kk));
     const dp = pigs.filter(pg => pg.alive && !pg.in && pg.p.dot(hp) > Math.cos(.035)), dd = dogs.filter(d => !d.gone && d.p.dot(hp) > Math.cos(.05 * kk));
     const kill = [...dead, ...dw, ...dp, ...dd]; if (kill.length) ln('☠', `tue ${kill.length > 2 ? kill.length + ' animaux' : kill.map(e => esc(e.name)).join(' et ')}${dead.some(s => s === prophet) ? ' (votre prophète !)' : ''}`, 'w');
@@ -26,7 +26,7 @@ function aimPreview(tool, hp, cr, env, tm, R) {
     else if (tm) ln('🐺', `${tm} apprivoisable${tm > 1 ? 's' : ''} ♥ (bénir encore : chien de berger)`, 'g');
     else ln('🐺', hunt.length ? `${plural(WW.length, 'loup')} · il${WW.length > 1 ? 's chassent' : ' chasse'} : ça l'encourage !` : `${plural(WW.length, 'loup')} · trop affamé${WW.length > 1 ? 's' : ''} ou trop loin du troupeau pour s'apprivoiser`, hunt.length ? 'w' : 'm');
   }
-  { const seen = new Set(); for (const a of [...W, ...WW]) { const o = a.love; if (!o || isDead(o) || seen.has(a)) continue; seen.add(o); seen.add(a); if (env && env.includes(a.name)) continue;
+  { const seen = new Set(); for (const a of [...W, ...WW]) { const o = a.love; if (!o || Animal.estMort(o) || seen.has(a)) continue; seen.add(o); seen.add(a); if (env && env.includes(a.name)) continue;
       if (bolt) ln('💔', a.wolf ? `${esc(a.name)} et ${esc(o.name)} : amour interdit, pas de louveteau` : a.frus ? `${esc(a.name)} et ${esc(o.name)} vont s’enfuir ensemble !` : `${esc(a.name)} et ${esc(o.name)} : amour interdit`, a.frus ? 'w' : '');
       else { const heir = a.wolf ? '' : [...new Set([...(a.tr || []), ...(o.tr || [])])].filter(k => TRAITS[k].good).map(k => TRAITS[k].i).join('');
         ln('💞', a.wolf ? `${esc(a.name)} et ${esc(o.name)} : un louveteau` : a.elope > 0 || a.frus ? `${esc(a.name)} et ${esc(o.name)} : fin heureuse` : `${esc(a.name)} et ${esc(o.name)} : un agneau béni${heir ? ' ' + heir : ''}`, a.wolf ? '' : 'g'); } } }
@@ -41,21 +41,21 @@ function aimPreview(tool, hp, cr, env, tm, R) {
 function envAim(tool, p) {
   for (const pg of pigs) { const hs = pg.house; if (hs.prog > 0 && hs.p.dot(p) > Math.cos(.04)) { if (tool === 'bolt') return hs.t === 'brique' ? 'la brique résiste' : `détruit la maison de ${PIGT[hs.t].n}`; if (tool === 'bless') return hs.prog < 1 ? 'aide à bâtir la maison' : 'répare et rassure'; } }
   { const pg = pigs.find(x => x.alive && !x.in && x.p.dot(p) > Math.cos(.06)); if (pg) return tool === 'bless' ? `rassure ${pg.name} (méfiant, bâtit vite)` : tool === 'bolt' ? `foudroie ${pg.name}` : ''; }
-  { const lv = [...sheep, ...wolves].find(s => s.love && !isDead(s) && !isDead(s.love) && s.p.dot(p) > Math.cos(.05)); if (lv && (tool === 'bless' || tool === 'bolt')) { const o = lv.love;
+  { const lv = [...sheep, ...wolves].find(s => s.love && !Animal.estMort(s) && !Animal.estMort(s.love) && s.p.dot(p) > Math.cos(.05)); if (lv && (tool === 'bless' || tool === 'bolt')) { const o = lv.love;
     const heir = lv.wolf ? '' : [...new Set([...(lv.tr || []), ...(o.tr || [])])].filter(k => TRAITS[k].good).map(k => TRAITS[k].i).join('');
     if (tool === 'bless') return lv.elope > 0 ? `ramène ${lv.name} et ${o.name} : fin heureuse` : lv.wolf ? `bénit ${lv.name} et ${o.name} : un louveteau` : `${o.col !== lv.col ? 'unit' : 'bénit'} ${lv.name} et ${o.name} : un agneau béni${heir ? ' ' + heir : ''}`;
     if (lv.wolf) return lv.p.dot(p) > Math.cos(.06) || o.p.dot(p) > Math.cos(.06) ? `foudroie ${lv.name} (pour interdire leur amour, frappez à côté)` : `amour interdit pour ${lv.name} et ${o.name}`;
     if (!lv.wolf) return lv.elope > 0 ? 'foudroie les fugitifs…' : lv.frus ? `${lv.name} et ${o.name} vont s’enfuir ensemble !` : `amour interdit pour ${lv.name} et ${o.name}`; } }
-  const h = H(p), st = nearestIn(storms, p, .09, () => true);
+  const h = Planete.altitude(p), st = Sphere.plusProche(storms, p, .09, () => true);
   if (tool === 'bolt' && !st) { if (BEAV.site && p.dot(BEAV.site) > Math.cos(.08) && BEAV.prog > .15) return 'brise le barrage : du bois flotté, mais adieu l’étang'; if (crows.some(k => k.p.dot(p) > Math.cos(.045))) return 'foudroie les corbeaux (les autres fuient)'; if (crows.some(k => k.p.dot(p) > Math.cos(.6))) return 'effraie les corbeaux : ils fuient 40 s'; if (beavers.some(b => b.p.dot(p) > Math.cos(.06))) return 'foudroie le castor'; if (h > LAND && BIO.dessin(p) && !zoneAt('oasis', p)) return 'vitrifie le sable : de la pierre'; }
-  if (tool === 'bless' && !st) { if (crows.some(k => k.p.dot(p) > Math.cos(.12))) return 'nourrit les corbeaux : ils sèment au lieu de piller'; if (BEAV.site && (p.dot(BEAV.site) > Math.cos(.1) || p.dot(BEAV.w) > Math.cos(.1) || beavers.some(b => b.p.dot(p) > Math.cos(.08)))) return BEAV.done ? 'fait reverdir l’étang des castors' : 'les castors bâtissent deux fois plus vite'; if (h < 0 && zones.some(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15))) return 'ressoude la glace'; if (polar(p)) return BIO.aurT > 0 ? '' : 'aurore boréale : apaise la colère'; if (h > LAND && BIO.dessin(p)) return zoneAt('oasis', p) ? 'fait fleurir l’oasis' : 'fait jaillir une oasis'; }
+  if (tool === 'bless' && !st) { if (crows.some(k => k.p.dot(p) > Math.cos(.12))) return 'nourrit les corbeaux : ils sèment au lieu de piller'; if (BEAV.site && (p.dot(BEAV.site) > Math.cos(.1) || p.dot(BEAV.w) > Math.cos(.1) || beavers.some(b => b.p.dot(p) > Math.cos(.08)))) return BEAV.done ? 'fait reverdir l’étang des castors' : 'les castors bâtissent deux fois plus vite'; if (h < 0 && zones.some(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15))) return 'ressoude la glace'; if (Planete.estPolaire(p)) return BIO.aurT > 0 ? '' : 'aurore boréale : apaise la colère'; if (h > LAND && BIO.dessin(p)) return zoneAt('oasis', p) ? 'fait fleurir l’oasis' : 'fait jaillir une oasis'; }
   if (tool === 'bless' && !st && h > LAND && !BIO.dessin(p)) { const tr = trees.some(t => t.amt >= 1 && !t.burnt && !(t.fire > 0) && t.p.dot(p) > Math.cos(.07)); if (tr) return crows.length ? 'fait fructifier : attire les corbeaux, les castors l’épargnent' : 'fait fleurir l’arbre'; if (rabbits.length && grass.some(g => g.p.dot(p) > Math.cos(.08))) return 'fait fleurir le pré : attire les lapins'; }
-  if (tool === 'bolt') { if (st) return st.thunder > 0 ? 'l’orage gronde déjà' : 'déchaîne un orage (grêle !)'; if (h < 0) return iced(p) ? 'fend la glace' : 'évapore l’eau : un nuage de pluie'; if (h > SUMMIT) return 'provoque un éboulement'; }
+  if (tool === 'bolt') { if (st) return st.thunder > 0 ? 'l’orage gronde déjà' : 'déchaîne un orage (grêle !)'; if (h < 0) return Planete.estGelee(p) ? 'fend la glace' : 'évapore l’eau : un nuage de pluie'; if (h > SUMMIT) return 'provoque un éboulement'; }
   if (tool === 'bless') {
     if (CAT.blaze && p.dot(CAT.blaze.c.p) > Math.cos(.16)) return 'protège le village des flammes';
     if (flood && p.dot(flood.p) > flood.cr) return 'fait refluer la crue';
     if (st) return 'fait pleuvoir ici';
-    if (h < 0) return iced(p) ? '' : ECO.si === 3 ? 'pont de glace' : 'calme les eaux : on y nage sans danger';
+    if (h < 0) return Planete.estGelee(p) ? '' : ECO.si === 3 ? 'pont de glace' : 'calme les eaux : on y nage sans danger';
     if (h > SUMMIT) return zoneAt('spring', p) ? 'la source coule déjà' : 'fait jaillir une source';
     if (zones.length && zoneAt('desert', p)) return 'fait reculer le désert';
     if (ECO.snow > .5 && !trees.some(t => t.p.dot(p) > Math.cos(.07))) return 'fait fondre la neige';
@@ -64,7 +64,7 @@ function envAim(tool, p) {
 }
  
 function envBolt2(p) {
-  const h = H(p), st = nearestIn(storms, p, .09, () => true);
+  const h = Planete.altitude(p), st = Sphere.plusProche(storms, p, .09, () => true);
   if (!st && BEAV.site && p.dot(BEAV.site) > Math.cos(.08) && damBreak()) return true;
   if (st) {
     if (st.thunder > 0) { st.thunder += 8; return true; }
@@ -72,12 +72,12 @@ function envBolt2(p) {
     ono('GRRROOOOM !', p, '#fff27a', 1.5); log('Votre foudre déchaîne le nuage : orage, grêle et éclairs ! Les champs souffrent.'); return true;
   }
   if (h < 0) {
-    if (iced(p)) {
+    if (Planete.estGelee(p)) {
       mkZone('crack', p, .07, 60, 10); ach('glace'); ono('CRAAAC !', p, '#cfe6ff', 1.4); burst(0, p, ['#ffffff', '#bfe8ff', '#6fa8ff'], 18, 1.2, 1.4, 1, .06, 2);
       log('La glace se fend : qui marche dessus tombe à l’eau. Piège à loups… ou à moutons.'); return true;
     }
     const tg = cols.length ? cols.reduce((a, c) => c.p.dot(p) > a.p.dot(p) ? c : a) : null;
-    const s2 = makeStorm(p, { water: 1, life: 150, evap: true }); s2.v = (tg ? tangentTo(p, tg.p) : randTangent(p)).multiplyScalar(.02);
+    const s2 = makeStorm(p, { water: 1, life: 150, evap: true }); s2.v = (tg ? tangentTo(p, tg.p) : Sphere.capAuHasard(p)).multiplyScalar(.02);
     natAdd('eau', .14); ono('FSSSHHH !', p, '#e8f6ff', 1.3); for (let i = 0; i < 4; i++) burst(0, p, ['#ffffff', '#dfe9f5'], 8, .5, 2.4, 2, .1, -1.2);
     log(`La foudre fait bouillir l'eau : un nuage se forme et file pleuvoir${tg ? ` vers ${tg.name}` : ' sur les terres'}`); return true;
   }
@@ -86,7 +86,7 @@ function envBolt2(p) {
     for (const s of sheep) if (s.alive && s.p.dot(p) > Math.cos(.07)) { kill(s, 'eboulement'); k++; }
     for (const w of wolves) if (!w.gone && w.p.dot(p) > Math.cos(.07)) killWolf(w, 'eboulement');
     for (const b of rabbits) if (b.alive && b.p.dot(p) > Math.cos(.07)) b.alive = false;
-    for (let i = 0; i < 2; i++) { const q = randAround(p, .08, q => H(q) > .02, 10); if (q) addRes(rocks, MAXR, q, rnd(1.5, 3)); }
+    for (let i = 0; i < 2; i++) { const q = Sphere.autourDe(p, .08, q => Planete.altitude(q) > .02, 10); if (q) addRes(rocks, MAXR, q, rnd(1.5, 3)); }
     for (let i = 0; i < 3; i++) burst(0, p, ['#bdb6aa', '#8f887e', '#6b6458'], 12, 1.6, 1.2, 1.4, .09, 3);
     natAdd('sol', .08); ono('ÉBOULEMENT !', p, '#d8d2c8', 1.4); log(`Le sommet s'effondre${k ? ` : ${plural(k, 'mouton')} sous les pierres` : ''} — de la pierre à tailler en contrebas`);
     return false;
@@ -101,9 +101,9 @@ function thunderTick(s, dt, h) {
   for (const c of cols) if (c.field && c.field.sown && c.field.p.dot(s.p) > Math.cos(.24)) { c.field.g = Math.max(0, c.field.g - dt * .012); if (Math.random() < dt * .4) onoLite('GRÊLE !', c.field.p, '#e8f6ff', 3); }
   if (Math.random() < dt * 4) spawnPart(0, surf(s.p, 1.6 + Math.random()), s.p, .8, -.5, .7, .05, '#ffffff', 3);
   if (Math.random() < dt * .35) {
-    const q = randAround(s.p, .18, isLand, 6); if (!q) return; fxBolt(q); onoLite('BRAOUM !', q, '#fff27a', 1);
+    const q = Sphere.autourDe(s.p, .18, Planete.estTerre, 6); if (!q) return; fxBolt(q); onoLite('BRAOUM !', q, '#fff27a', 1);
     for (const x of sheep) if (x.alive && x.p.dot(q) > Math.cos(.015)) kill(x, 'foudre');
-    const t = nearestIn(trees, q, .04, t => t.amt >= 1 && !(t.fire > 0)); if (t && Math.random() < .3) { t.wet = 0; ignite(t, true); }
+    const t = Sphere.plusProche(trees, q, .04, t => t.amt >= 1 && !(t.fire > 0)); if (t && Math.random() < .3) { t.wet = 0; ignite(t, true); }
   }
 }
 
@@ -125,14 +125,14 @@ class Catastrophes {
   n = 0;
 
   bless2(p) {
-  const h = H(p);
+  const h = Planete.altitude(p);
   if (this.blaze && p.dot(this.blaze.c.p) > Math.cos(.16)) { const b = this.blaze; b.vil = 0; b.ext = 10; for (const f of fires) if (f.p.dot(b.c.p) > Math.cos(.3)) f.fire = 0; ono('SAUVÉS !', b.c.p, '#cfe6ff', 1.3); log(`Votre bénédiction protège ${b.c.name} des flammes… pour un temps`, b.c); return true; }
   if (flood && p.dot(flood.p) > flood.cr) { if ((flood.need || 0) > 1 && flood.ph !== 'down') { flood.need--; ono(`ENCORE ${flood.need} !`, p, '#9adfff', 1.2); log(`L'eau résiste : encore ${flood.need} bénédiction${flood.need > 1 ? 's' : ''}`); return true; } if (flood.ph !== 'down') { flood.ph = 'down'; flood.t = 0; } flood.k = 2.2; ono('REFLUE !', p, '#9adfff', 1.3); log('Votre bénédiction apaise les eaux : la crue reflue'); return true; }
-  const st = nearestIn(storms, p, .09, s => !(s.thunder > 0));
+  const st = Sphere.plusProche(storms, p, .09, s => !(s.thunder > 0));
   if (st) { st.god = true; st.hold = 15; st.water = Math.max(st.water, .8); natAdd('eau', .06); ono('PLIC PLOC !', p, '#9adfff', 1.2); log('Votre bénédiction fait crever le nuage : il pleut ici'); return true; }
   if (h < 0) {
     { const cz = zones.filter(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15)); if (cz.length) { zones = zones.filter(z => !cz.includes(z)); ono('LA GLACE SE RESSOUDE', p, '#e8f6ff', 1.2); burst(0, p, ['#ffffff', '#e8f6ff'], 14, .8, 1.2, 1.2, .05, .5); log('Votre bénédiction referme les crevasses : la banquise tient de nouveau'); return true; } }
-    if (iced(p)) return polar(p) ? aurora(p) : false;
+    if (Planete.estGelee(p)) return Planete.estPolaire(p) ? aurora(p) : false;
     if (ECO.si === 3) { mkZone('bridge', p, .07, 70, 9); ono('PONT DE GLACE !', p, '#e8f6ff', 1.2); log("L'eau gèle sous votre bénédiction : un pont de glace… que les loups emprunteront aussi"); }
     else { mkZone('calm', p, .09, 45, 8); ono('CALME…', p, '#bfe8ff', 1.1); log('Les eaux se calment : ici, on nage sans se noyer (un moment)'); }
     burst(0, p, ['#ffffff', '#bfe8ff'], 14, .8, 1.2, 1.2, .05, .5); return true;
@@ -143,7 +143,7 @@ class Catastrophes {
     mkZone('spring', p, .1, 1e9, 6); natAdd('eau', .05); ono('SOURCE !', p, '#6cc8ff', 1.3); burst(0, p, ['#6cc8ff', '#ffffff'], 18, .7, 2, 1.4, .05, 2);
     log('Une source jaillit du sommet : les prés en contrebas resteront verts, même l’été'); return true;
   }
-  if (h > LAND && polar(p)) return aurora(p);
+  if (h > LAND && Planete.estPolaire(p)) return aurora(p);
   if (h > LAND && BIO.dessin(p) && !zoneAt('oasis', p)) return oasis(p);
   const dz = zones.length && zoneAt('desert', p);
   if (dz) { dz.t -= 60; ono('ÇA REVERDIT ?', p, '#9be07a', 1.1); log(`Le désert recule un peu (encore ${Math.max(0, Math.round(dz.t))} s)`); }
@@ -163,27 +163,27 @@ class Catastrophes {
     ono('GRAND INCENDIE !', c.p, '#ff4a1f', 1.8); announce(`Grand incendie autour de ${c.name} !`);
     log(`GRAND INCENDIE ! Trop de feu a desséché la terre : les flammes courent vers ${c.name}. Bénissez le village pour le protéger, la pluie aide.`, { ui: '#e0602f' });
   } else if (k === 'eau') {
-    const c = cols.reduce((a, c) => (c.water ? 0 : 1) + H(c.p) * 10 < (a.water ? 0 : 1) + H(a.p) * 10 ? c : a);
-    const top = H(c.p) + .03; flood = { c, p: c.p.clone(), r: .3, cr: Math.cos(.3), lvl: 0, top, ph: 'up', t: 0, k: 1, sub: new Map() };
+    const c = cols.reduce((a, c) => (c.water ? 0 : 1) + Planete.altitude(c.p) * 10 < (a.water ? 0 : 1) + Planete.altitude(a.p) * 10 ? c : a);
+    const top = Planete.altitude(c.p) + .03; flood = { c, p: c.p.clone(), r: .3, cr: Math.cos(.3), lvl: 0, top, ph: 'up', t: 0, k: 1, sub: new Map() };
     const st = makeStorm(c.p, { water: 1, god: true, hold: 45, life: 90 }); st.thunder = 20;
     ono('DÉLUGE !', c.p, '#2f7fd8', 1.8); announce(`Déluge sur ${c.name} !`);
     log(`DÉLUGE ! Toute l'eau arrachée à la mer retombe d'un coup : la crue monte vers ${c.name}. Bénissez l'eau pour la faire refluer.`, { ui: '#2f7fd8' });
   } else if (k === 'vie') {
     this.plague = 90; let n = 0;
-    for (const c of cols) for (let i = 0; i < 10; i++) { const q = randAround(c.p, .32, q => isLand(q) && q.dot(c.p) < Math.cos(.1), 10); if (q) { const r = makeRabbit(q, 50); if (r) { r.hunger = .5; n++; } } }
+    for (const c of cols) for (let i = 0; i < 10; i++) { const q = Sphere.autourDe(c.p, .32, q => Planete.estTerre(q) && q.dot(c.p) < Math.cos(.1), 10); if (q) { const r = makeRabbit(q, 50); if (r) { r.hunger = .5; n++; } } }
     if (cols[0]) ono('PULLULATION !', cols[0].p, '#c8a27a', 1.6); announce('Pullulation de lapins !');
     log(`PULLULATION ! Trop de vie sans prédateurs : ${n} lapins surgissent et rongent prés et champs. Les loups, eux, auraient su quoi faire…`, { ui: '#3fa24a' });
   } else if (k === 'col') {
     const ci = cols.reduce((a, c, i) => (c.wrath || 0) > (cols[a].wrath || 0) ? i : a, 0), c = cols[ci];
     const adults = sheep.filter(s => s.alive && s.col === ci && s.grow >= 1 && !s.prophet && !s.exile).sort(() => Math.random() - .5), n = Math.max(c.pop >= 3 ? 1 : 0, Math.floor(c.pop / 3));
-    for (const s of adults.slice(0, n)) { s.exile = 30; s.exTg = randAround(offsetDir(c.p, 1.2, rnd(0, TAU), new V3()), .4, isLand, 30) || randAround(c.p, .9, isLand, 30) || c.p.clone(); s.tg = null; }
+    for (const s of adults.slice(0, n)) { s.exile = 30; s.exTg = Sphere.autourDe(Sphere.decaler(c.p, 1.2, rnd(0, TAU), new V3()), .4, Planete.estTerre, 30) || Sphere.autourDe(c.p, .9, Planete.estTerre, 30) || c.p.clone(); s.tg = null; }
     c.piety = Math.max(0, c.piety - .3); c.rites.clear(); c.taboos.clear(); c.wrath = 0; c.totem = null; buildHome(c);
     stats.exiles = (stats.exiles || 0) + n;
     ono('SCHISME !', c.p, '#7a4bc4', 1.8); announce(`Schisme à ${c.name} !`);
     log(`SCHISME ! Trop de colère : ${plural(n, 'mouton')} de ${c.name} renient leur dieu et s'en vont. Les rites sont oubliés, la piété s'effondre.`, { ui: '#7a4bc4' });
   } else if (k === 'sol') {
     const c = cols.reduce((a, c) => c.pop / (1 + near(c, grass, .35)) > a.pop / (1 + near(a, grass, .35)) ? c : a);
-    mkZone('desert', offsetDir(c.p, .1, rnd(0, TAU), new V3()), .26, 240, 22);
+    mkZone('desert', Sphere.decaler(c.p, .1, rnd(0, TAU), new V3()), .26, 240, 22);
     ono('DÉSERT !', c.p, '#c9a46b', 1.8); announce(`Le désert s'étend autour de ${c.name}`);
     log(`DÉSERT ! Trop de bouches pour trop peu d'herbe : le sol s'épuise autour de ${c.name}. Plus rien n'y pousse avant longtemps ; la pluie et vos bénédictions le font reculer.`, { ui: '#a0703a' });
   }
@@ -204,7 +204,7 @@ class Catastrophes {
   }
   if (flood) {
     for (const g of grass) if (inFlood(g.p)) { g.amount = Math.max(0, g.amount - .08 * dt); g.hp -= .04 * dt; }
-    for (const c of cols) { if (H(c.p) < flood.lvl && c.p.dot(flood.p) > flood.cr) { const v = (flood.sub.get(c) || 0) + dt; flood.sub.set(c, v); if (v === dt) log(`L'eau entre dans ${c.name} ! Bénissez la crue pour la faire refluer.`, c); if (v > 6 && !c.razedF) { c.razedF = 1; razeColony(c, 'eau'); } } }
+    for (const c of cols) { if (Planete.altitude(c.p) < flood.lvl && c.p.dot(flood.p) > flood.cr) { const v = (flood.sub.get(c) || 0) + dt; flood.sub.set(c, v); if (v === dt) log(`L'eau entre dans ${c.name} ! Bénissez la crue pour la faire refluer.`, c); if (v > 6 && !c.razedF) { c.razedF = 1; razeColony(c, 'eau'); } } }
   }
 }
 
@@ -216,13 +216,13 @@ class Catastrophes {
   if (f.ph === 'up') { f.lvl = Math.min(f.top, f.lvl + dt * f.top / 28); if (f.lvl >= f.top && f.t > 28) { f.ph = 'hold'; f.t = 0; } }
   else if (f.ph === 'hold') { if (f.t > 30) { f.ph = 'down'; f.t = 0; } }
   else { f.lvl -= dt * f.top / 26 * (f.k || 1); if (f.lvl <= 0) {
-      let n = 0; for (let i = 0; i < 8 && n < 3; i++) { const q = randAround(f.p, f.r * .9, q => H(q) > LAND + .004 && H(q) < f.top, 10); if (q) { addSoil(q, 1); const so = soils[soils.length - 1]; if (so) so.t = Math.max(so.t, 20); n++; } }
+      let n = 0; for (let i = 0; i < 8 && n < 3; i++) { const q = Sphere.autourDe(f.p, f.r * .9, q => Planete.altitude(q) > LAND + .004 && Planete.altitude(q) < f.top, 10); if (q) { addSoil(q, 1); const so = soils[soils.length - 1]; if (so) so.t = Math.max(so.t, 20); n++; } }
       log(`La crue se retire${n ? ' et laisse un limon fertile : du blé y poussera' : ''}.`); for (const c of cols) c.razedF = 0;
       flood = null; if (floodMesh) { scene.remove(floodMesh); floodMesh.geometry.dispose(); floodMesh = null; } return; } }
   if (!floodMesh) { const g = new THREE.SphereGeometry(1, 56, 14, 0, TAU, 0, f.r); floodMesh = new THREE.Mesh(g, floodMat); floodMesh.quaternion.setFromUnitVectors(UP, f.p); scene.add(floodMesh); }
   floodMesh.scale.setScalar(R * (1 + Math.max(0, f.lvl)) + .01); floodMesh.visible = f.lvl > .002;
   floodMat.opacity = .72 + .1 * Math.sin(T * 3);
-  if (Math.random() < dt * 3) { const q = randAround(f.p, f.r, inFlood, 4); if (q) spawnPart(0, surf(q, .05), q, .2, .5, .6, .05, '#e8f6ff', 1.5); }
+  if (Math.random() < dt * 3) { const q = Sphere.autourDe(f.p, f.r, inFlood, 4); if (q) spawnPart(0, surf(q, .05), q, .2, .5, .6, .05, '#e8f6ff', 1.5); }
 }
 }
 const CAT = new Catastrophes();
@@ -272,7 +272,7 @@ function razeColony(c, why) {
     : `${c.name} est engloutie par la crue${nb ? ` (${plural(nb, 'bâtiment')} perdu${nb > 1 ? 's' : ''})` : ''}. Leçon : l'eau que la foudre arrache à la mer retombe toujours quelque part. Les savoirs, eux, restent.`, c);
 }
  
-const floodMat = toon({ color: '#4f9be0', transparent: true, opacity: .82 });
+const floodMat = Forme.matiereBD({ color: '#4f9be0', transparent: true, opacity: .82 });
 let floodMesh = null;
  
 

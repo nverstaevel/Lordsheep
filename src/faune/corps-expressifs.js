@@ -7,7 +7,7 @@ class Humeurs {
   st = { mouches: 0, dressees: 0, essoufles: 0, queues: 0 };
 
   /* l'humeur, après la pose : r.hm_ol / r.hm_or oreilles (négatif : dressée, positif : couchée), r.hm_ef effort, r.hm_qv / r.hm_ql queue */
-  avancer(e, r, rdt, qy, q) { const P = r.hm_hu; if (!this.on || !P || !(rdt > 0) || rdt > .3) return; if (r.hm_ol === undefined) { r.hm_ol = r.hm_or = 0; r.hm_ef = 0; r.hm_bp = rnd(0, 6); r.hm_mo = rnd(2, 9); r.hm_ml = 0; r.hm_qv = r.hm_ql = 0; r.hm_hs = Math.random() * 99; } const t = SOUF.value, sp = r.sp0 || 0, court = r.g > .5 || sp > .55, dort = (r.f > .5 || r.as > .5) && isNight(e.vp), att = qy !== null && Math.abs(qy) > .02 && r.a < .3 && !!r.ra;
+  avancer(e, r, rdt, qy, q) { const P = r.hm_hu; if (!this.on || !P || !(rdt > 0) || rdt > .3) return; if (r.hm_ol === undefined) { r.hm_ol = r.hm_or = 0; r.hm_ef = 0; r.hm_bp = rnd(0, 6); r.hm_mo = rnd(2, 9); r.hm_ml = 0; r.hm_qv = r.hm_ql = 0; r.hm_hs = Math.random() * 99; } const t = SOUF.value, sp = r.sp0 || 0, court = r.g > .5 || sp > .55, dort = (r.f > .5 || r.as > .5) && Horloge.faitNuit(e.vp), att = qy !== null && Math.abs(qy) > .02 && r.a < .3 && !!r.ra;
   /* l'effort monte en courant et redescend lentement */
   const e0 = r.hm_ef; r.hm_ef = clamp(r.hm_ef + (court ? .34 : -.075 * (r.a > .15 ? .5 : 1)) * rdt, 0, 1); if (e0 < .5 && r.hm_ef >= .5) this.st.essoufles++; r.hm_bp = (r.hm_bp + rdt * TAU * (dort ? .22 : .4 + 2 * r.hm_ef)) % (TAU * 64);
   if (P.co) { let g, d; const s = Math.floor(t * .55 + r.hm_hs), s2 = Math.floor(t * .47 + r.hm_hs * 1.7), pl = r.we > .3;

@@ -28,44 +28,44 @@ class VieDesFourmis {
   foret(p, r, night) { return this.nests.find(N => N.p.dot(p) > Math.cos(r) && !(N.busy > 0) && ECO.si !== 3 && (night ? N.inn > 12 : N.A.length > 6 && !N.home)) || null; }
 }
 var Z8 = new VieDesFourmis();
-const z8Geo = merge([[sph(.013, 6, 5), '#5a2a18', M(0, .014, .024, .9, .85, 1)], [sph(.011, 6, 5), '#6e3420', M(0, .015, .004, .7, .7, 1.2)], [sph(.017, 7, 5), '#3a1a10', M(0, .017, -.024, .85, .85, 1.25)],
-  ...[-1, 0, 1].flatMap(i => [-1, 1].map(d => [box(.026, .0035, .0035), '#2a120a', MR(d * .017, .008, i * .011 + .003, 1, 1, 1, 0, -d * i * .5)])), ...[-1, 1].map(d => [box(.003, .003, .018), '#2a120a', MR(d * .007, .022, .04, 1, 1, 1, -.4, d * .45)])]);
-const z8Ant = z3IM(z8Geo, FOURMI.n * 3 + 20, .0025), z8Load = z3IM(merge([[sph(.015, 5, 4), '#ffffff', M(0, 0, 0)]]), FOURMI.n * 3 + 20, .0025);
-const z8Nest = z3IM(merge([[sph(.17, 12, 8), '#8a5c38', M(0, 0, 0, 1, .62, 1)], [sph(.1, 10, 7), '#a0703f', M(.01, .065, 0, 1, .62, 1)], [cyl(.022, .016, .02, 8), '#24130c', M(.01, .124, 0)], ...Array.from({ length: 16 }, (_, i) => [box(.05, .008, .01), i % 3 ? '#6e4527' : '#c59a5c', MR(Math.cos(i * 2.4) * (.07 + i * .006), .1 - i * .0052, Math.sin(i * 2.4) * (.07 + i * .006), 1, 1, 1, .3, i * 1.7)])]), 3, .012);
-const z8Fruit = z3IM(merge([[sph(.05, 10, 8), '#ffffff', M(0, .045, 0, 1, .92, 1)], [cyl(.004, .005, .03, 4), '#5a3a22', M(0, .1, 0)]]), 9, .008), z8Seed = z3IM(merge([0, 1, 2, 3, 4, 5].map(i => [sph(.012, 5, 4), '#ffffff', M(Math.cos(i * 1.9) * .022 * (i % 3) * .7, .008, Math.sin(i * 1.9) * .022 * (i % 3) * .7, .8, .7, 1.3)])), 9, .003);
-const z8Ph = mkIM(new THREE.CircleGeometry(.034, 8).rotateX(-Math.PI / 2), 900, new THREE.MeshBasicMaterial({ transparent: true, opacity: .34, depthWrite: false, color: '#ffffff' })); Z2M.push(z8Ph);
+const z8Geo = Forme.assembler([[Forme.sphere(.013, 6, 5), '#5a2a18', Forme.placeSimple(0, .014, .024, .9, .85, 1)], [Forme.sphere(.011, 6, 5), '#6e3420', Forme.placeSimple(0, .015, .004, .7, .7, 1.2)], [Forme.sphere(.017, 7, 5), '#3a1a10', Forme.placeSimple(0, .017, -.024, .85, .85, 1.25)],
+  ...[-1, 0, 1].flatMap(i => [-1, 1].map(d => [Forme.boite(.026, .0035, .0035), '#2a120a', MR(d * .017, .008, i * .011 + .003, 1, 1, 1, 0, -d * i * .5)])), ...[-1, 1].map(d => [Forme.boite(.003, .003, .018), '#2a120a', MR(d * .007, .022, .04, 1, 1, 1, -.4, d * .45)])]);
+const z8Ant = Forme.enNombreAvecContour(z8Geo, FOURMI.n * 3 + 20, .0025), z8Load = Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.015, 5, 4), '#ffffff', Forme.placeSimple(0, 0, 0)]]), FOURMI.n * 3 + 20, .0025);
+const z8Nest = Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.17, 12, 8), '#8a5c38', Forme.placeSimple(0, 0, 0, 1, .62, 1)], [Forme.sphere(.1, 10, 7), '#a0703f', Forme.placeSimple(.01, .065, 0, 1, .62, 1)], [Forme.cylindre(.022, .016, .02, 8), '#24130c', Forme.placeSimple(.01, .124, 0)], ...Array.from({ length: 16 }, (_, i) => [Forme.boite(.05, .008, .01), i % 3 ? '#6e4527' : '#c59a5c', MR(Math.cos(i * 2.4) * (.07 + i * .006), .1 - i * .0052, Math.sin(i * 2.4) * (.07 + i * .006), 1, 1, 1, .3, i * 1.7)])]), 3, .012);
+const z8Fruit = Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.05, 10, 8), '#ffffff', Forme.placeSimple(0, .045, 0, 1, .92, 1)], [Forme.cylindre(.004, .005, .03, 4), '#5a3a22', Forme.placeSimple(0, .1, 0)]]), 9, .008), z8Seed = Forme.enNombreAvecContour(Forme.assembler([0, 1, 2, 3, 4, 5].map(i => [Forme.sphere(.012, 5, 4), '#ffffff', Forme.placeSimple(Math.cos(i * 1.9) * .022 * (i % 3) * .7, .008, Math.sin(i * 1.9) * .022 * (i % 3) * .7, .8, .7, 1.3)])), 9, .003);
+const z8Ph = Forme.enNombre(new THREE.CircleGeometry(.034, 8).rotateX(-Math.PI / 2), 900, new THREE.MeshBasicMaterial({ transparent: true, opacity: .34, depthWrite: false, color: '#ffffff' })); Z2M.push(z8Ph);
 const z8At = (N, x, y, out) => out.copy(N.p).addScaledVector(N.u, x).addScaledVector(N.v, y).normalize();
 const z8XY = (N, p) => { const d = p.dot(N.p); return [p.dot(N.u) / d, p.dot(N.v) / d]; };
 const z8C = (x, y) => { const i = Math.floor((x + AH) / ACELL), j = Math.floor((y + AH) / ACELL); return i < 0 || j < 0 || i >= AG || j >= AG ? -1 : j * AG + i; };
 /* le plan du nid : ce qui bloque (eau, troncs, rochers), et la distance à pied jusqu'à la maison */
 function z8Bake(N) {
   N.bake = rnd(25, 35); const B = N.B, D = N.D, q = new V3(), O = [];
-  for (const t of trees) if (!t.dead && (t.amt >= 1 || t.sap) && t.p.dot(N.p) > Math.cos(.33)) O.push([...z8XY(N, t.p), (.07 * trunkS(t) + .02) / R]);
+  for (const t of trees) if (!t.dead && (t.amt >= 1 || t.sap) && t.p.dot(N.p) > Math.cos(.33)) O.push([...z8XY(N, t.p), (.07 * Dessin.hauteurDuTronc(t) + .02) / R]);
   for (const t of rocks) if (!t.dead && t.p.dot(N.p) > Math.cos(.33)) O.push([...z8XY(N, t.p), .15 * 1.6 * t.s * (t.amt < 1 ? .72 : .42 + Math.min(t.amt, 3) * .3) / R + .001]);
-  for (let j = 0, c = 0; j < AG; j++) for (let i = 0; i < AG; i++, c++) { const x = (i + .5) * ACELL - AH, y = (j + .5) * ACELL - AH; z8At(N, x, y, q); B[c] = H(q) <= LAND + .002 || polar(q) ? 1 : 0; for (const o of O) if ((o[0] - x) ** 2 + (o[1] - y) ** 2 < o[2] * o[2]) { B[c] = 1; break; } }
+  for (let j = 0, c = 0; j < AG; j++) for (let i = 0; i < AG; i++, c++) { const x = (i + .5) * ACELL - AH, y = (j + .5) * ACELL - AH; z8At(N, x, y, q); B[c] = Planete.altitude(q) <= LAND + .002 || Planete.estPolaire(q) ? 1 : 0; for (const o of O) if ((o[0] - x) ** 2 + (o[1] - y) ** 2 < o[2] * o[2]) { B[c] = 1; break; } }
   D.fill(1e9); const c0 = z8C(0, 0); B[c0] = 0; D[c0] = 0; const Q = [c0];
   for (let h = 0; h < Q.length && h < 40000; h++) { const c = Q[h], ci = c % AG, cj = c / AG | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const i = ci + a, j = cj + b; if ((!a && !b) || i < 0 || j < 0 || i >= AG || j >= AG) continue; const n = j * AG + i; if (B[n]) continue; const d = D[c] + (a && b ? 1.414 : 1); if (d < D[n] - .01) { D[n] = d; Q.push(n); } } }
 }
 function z8Start() {
-  Z8.nests = []; let cl = .085; /* une petite clairière, pour qu'on voie le nid */ const ok = q => okFl(q) && H(q) > LAND + .012 && !trees.some(t => !t.dead && t.p.dot(q) > Math.cos(cl)) && !rocks.some(t => !t.dead && t.p.dot(q) > Math.cos(.045)) && Z8.nests.every(n => n.p.dot(q) < Math.cos(.7));
-  for (let k = 0; k < FOURMI.nests; k++) { cl = .085; let p = find2(q => ok(q) && trees.filter(t => !t.dead && t.amt >= 1 && t.p.dot(q) > Math.cos(.17)).length > 1, 3000); if (!p) { cl = .05; p = find2(ok, 2000); } if (!p) continue;
-    basis(p); const N = { p, u: _b1.clone(), v: _b2.clone(), F: new Float32Array(AG * AG), B: new Uint8Array(AG * AG), D: new Float32Array(AG * AG), A: [], food: [], inn: FOURMI.n, ret: 0, fT: rnd(1, 5), ev: 0, seeds: 0, fl: 0, brood: 0, id: k, bake: 0, busy: 0 }; z8Bake(N); Z8.nests.push(N); }
+  Z8.nests = []; let cl = .085; /* une petite clairière, pour qu'on voie le nid */ const ok = q => Planete.convientAuxFleurs(q) && Planete.altitude(q) > LAND + .012 && !trees.some(t => !t.dead && t.p.dot(q) > Math.cos(cl)) && !rocks.some(t => !t.dead && t.p.dot(q) > Math.cos(.045)) && Z8.nests.every(n => n.p.dot(q) < Math.cos(.7));
+  for (let k = 0; k < FOURMI.nests; k++) { cl = .085; let p = Sphere.chercherLieu(q => ok(q) && trees.filter(t => !t.dead && t.amt >= 1 && t.p.dot(q) > Math.cos(.17)).length > 1, 3000); if (!p) { cl = .05; p = Sphere.chercherLieu(ok, 2000); } if (!p) continue;
+    Sphere.repere(p); const N = { p, u: _b1.clone(), v: _b2.clone(), F: new Float32Array(AG * AG), B: new Uint8Array(AG * AG), D: new Float32Array(AG * AG), A: [], food: [], inn: FOURMI.n, ret: 0, fT: rnd(1, 5), ev: 0, seeds: 0, fl: 0, brood: 0, id: k, bake: 0, busy: 0 }; z8Bake(N); Z8.nests.push(N); }
   /* des voisins gourmands : un pic vert et un hérisson habitent tout près */
-  Z8.nests.forEach((N, i) => { const w = Z3.wps[i], g = Z2.hogs[i]; if (w) { const t = nearestIn(trees, N.p, .4, t => !t.dead && t.amt >= 1.5 && !Z3.wps.some(o => o !== w && o.tree === t)); if (t) { w.tree = t; w.p.copy(t.p); } } if (g) { const q = find2(okDeer, 200, N.p, .18); if (q) { g.p.copy(q); g.home = q.clone(); g.vp = null; } } });
+  Z8.nests.forEach((N, i) => { const w = Z3.wps[i], g = Z2.hogs[i]; if (w) { const t = Sphere.plusProche(trees, N.p, .4, t => !t.dead && t.amt >= 1.5 && !Z3.wps.some(o => o !== w && o.tree === t)); if (t) { w.tree = t; w.p.copy(t.p); } } if (g) { const q = Sphere.chercherLieu(Planete.convientAuxCerfs, 200, N.p, .18); if (q) { g.p.copy(q); g.home = q.clone(); g.vp = null; } } });
 }
 const FRUITC = ['#e8332a', '#ff8a2a', '#c8d23a', '#d8425a'];
 function z8Food(N) {
   const f = { amt: 0, a0: 0, drop: 0 }, x = Math.random(); let p = null;
-  if (ECO.si >= 1 && x < .6) { const t = pick(trees.filter(t => !t.dead && t.amt >= 1.5 && t.p.dot(N.p) > Math.cos(.17) && t.p.dot(N.p) < Math.cos(.06))); if (t) { p = offsetDir(t.p, (.07 * trunkS(t) + .1) / R + rnd(.004, .014), rnd(0, TAU), new V3()); f.k = 'fruit'; f.c = pick(FRUITC); f.amt = 90; f.drop = 1; } }
-  if (!p) { const fl = Z5.fl.filter(f => f.b > .6 && f.p.dot(N.p) > Math.cos(.17) && f.p.dot(N.p) < Math.cos(.07)); if (fl.length) { const g = pick(fl); p = offsetDir(g.p, .004, rnd(0, TAU), new V3()); f.k = 'graine'; f.c = '#f0d890'; f.sp = g.sp; f.amt = 32; } }
-  if (!p) { p = randAround(N.p, .15, q => okFl(q) && q.dot(N.p) < Math.cos(.07), 10); f.k = 'graine'; f.c = '#d8c070'; f.amt = 32; }
+  if (ECO.si >= 1 && x < .6) { const t = pick(trees.filter(t => !t.dead && t.amt >= 1.5 && t.p.dot(N.p) > Math.cos(.17) && t.p.dot(N.p) < Math.cos(.06))); if (t) { p = Sphere.decaler(t.p, (.07 * Dessin.hauteurDuTronc(t) + .1) / R + rnd(.004, .014), rnd(0, TAU), new V3()); f.k = 'fruit'; f.c = pick(FRUITC); f.amt = 90; f.drop = 1; } }
+  if (!p) { const fl = Z5.fl.filter(f => f.b > .6 && f.p.dot(N.p) > Math.cos(.17) && f.p.dot(N.p) < Math.cos(.07)); if (fl.length) { const g = pick(fl); p = Sphere.decaler(g.p, .004, rnd(0, TAU), new V3()); f.k = 'graine'; f.c = '#f0d890'; f.sp = g.sp; f.amt = 32; } }
+  if (!p) { p = Sphere.autourDe(N.p, .15, q => Planete.convientAuxFleurs(q) && q.dot(N.p) < Math.cos(.07), 10); f.k = 'graine'; f.c = '#d8c070'; f.amt = 32; }
   if (!p) return false; const [a, b] = z8XY(N, p), c = z8C(a, b); if (c < 0 || N.B[c] || N.D[c] > 32) return false; f.p = p; f.x = a; f.y = b; f.a0 = f.amt; N.food.push(f); return true;
 }
  
 /* une bête effraie les fourmis alentour */
 function z8Panic(N, x, y, r) { for (const a of N.A) if ((a.x - x) ** 2 + (a.y - y) ** 2 < r * r) { a.pan = rnd(1, 2.4); a.a = Math.atan2(a.y - y, a.x - x) + rnd(-.8, .8); } }
 function z8Sim(dt) {
-  for (const N of Z8.nests) { if (N.p.dot(CZ.vc) < Math.cos(1)) continue; const F = N.F, B = N.B, D = N.D, rain = z3Rain(N.p), night = isNight(N.p), home = rain || night || ECO.si === 3 || ECO.snow > .3;
+  for (const N of Z8.nests) { if (N.p.dot(CZ.vc) < Math.cos(1)) continue; const F = N.F, B = N.B, D = N.D, rain = Planete.pleut(N.p), night = Horloge.faitNuit(N.p), home = rain || night || ECO.si === 3 || ECO.snow > .3;
     if ((N.bake -= dt) <= 0) z8Bake(N); N.home = home;
     if ((N.ev += dt) >= .25) { const k = Math.exp(-N.ev / FOURMI.tau - (rain ? N.ev * FOURMI.rain : 0)); N.ev = 0; let sum = 0; for (let c = 0; c < F.length; c++) if (F[c]) { F[c] = F[c] < .02 ? 0 : F[c] * k; sum += F[c]; }
       if (rain && N.sum > 25 && sum < N.sum * .5) { if (!N.wash) { N.wash = 1; CZ.evenement('antrain', N.p); } } else if (!rain) { N.wash = 0; N.sum = sum; }
@@ -97,12 +97,12 @@ function z8Sim(dt) {
       const x = a.x + Math.cos(a.a) * sp * dt, y = a.y + Math.sin(a.a) * sp * dt, c = z8C(x, y), cc = z8C(a.x, a.y);
       if (c < 0) a.a = Math.atan2(-a.y, -a.x) + rnd(-.6, .6); else if (B[c] && !(cc >= 0 && B[cc]) && !((a.jam = (a.jam || 0) + dt) > .8)) a.a += (a.ph > 4.5 ? 1 : -1) * dt * 14; else { a.x = x; a.y = y; if (!B[c]) a.jam = Math.max(0, (a.jam || 0) - dt * .5); } }
     if (N.A.some(a => a.gone)) N.A = N.A.filter(a => !a.gone); N.load = load;
-    if (load > 6) { const f = N.food.find(f => !f.told && f.amt < f.a0 - 8 && f.x * f.x + f.y * f.y > .04 * .04); if (f) { f.told = 1; CZ.evenement('anttrail', N.p); z2See('anttrail', N.p); } }
-    if (N.A.length > 4 && N.p.dot(CZ.vc) > Math.cos(.2)) czSee('ant');
+    if (load > 6) { const f = N.food.find(f => !f.told && f.amt < f.a0 - 8 && f.x * f.x + f.y * f.y > .04 * .04); if (f) { f.told = 1; CZ.evenement('anttrail', N.p); Carnet.remarquer('anttrail', N.p); } }
+    if (N.A.length > 4 && N.p.dot(CZ.vc) > Math.cos(.2)) Carnet.inscrire('ant');
     if (N.busy > 0) N.busy -= dt; }
 }
 /* des graines perdues près du nid : un petit jardin y pousse */
-function z8Plant(N, sp) { if (N.fl >= 16) return; let n = 0; for (let k = 0; k < 3; k++) { const f = Z5.fl.find(f => !f.ant && f.p.dot(CZ.vc) < Math.cos(.75)), q = randAround(N.p, .05, q => { const [x, y] = z8XY(N, q), c = z8C(x, y); return okFl(q) && c >= 0 && !N.B[c] && x * x + y * y > .022 * .022; }, 10); if (!f || !q) continue; f.p = q; f.sp = sp ?? f.sp; f.b = 0; f.ant = 1; f.col = new THREE.Color(pick(FLS[f.sp].c)); f.cc = new THREE.Color(FLS[f.sp].cc); N.fl++; n++; } if (n) { CZ.evenement('antseed', N.p); z2See('antseed', N.p); } }
+function z8Plant(N, sp) { if (N.fl >= 16) return; let n = 0; for (let k = 0; k < 3; k++) { const f = Z5.fl.find(f => !f.ant && f.p.dot(CZ.vc) < Math.cos(.75)), q = Sphere.autourDe(N.p, .05, q => { const [x, y] = z8XY(N, q), c = z8C(x, y); return Planete.convientAuxFleurs(q) && c >= 0 && !N.B[c] && x * x + y * y > .022 * .022; }, 10); if (!f || !q) continue; f.p = q; f.sp = sp ?? f.sp; f.b = 0; f.ant = 1; f.col = new THREE.Color(pick(FLS[f.sp].c)); f.cc = new THREE.Color(FLS[f.sp].cc); N.fl++; n++; } if (n) { CZ.evenement('antseed', N.p); Carnet.remarquer('antseed', N.p); } }
 /* un visiteur gourmand : pic vert le jour, hérisson la nuit */
  
 function z8Eat(N, p, dt, k) { const [x, y] = z8XY(N, p); N.busy = 60; if (Math.random() < dt * 2) z8Panic(N, x, y, .05);
@@ -111,13 +111,13 @@ function z8Eat(N, p, dt, k) { const [x, y] = z8XY(N, p); N.busy = 60; if (Math.r
  
 function z8Frame(rdt, now) {
   const cv = Math.cos(.62), q = _v5, h = _v5b; let i = 0, l = 0, n = 0, fr = 0, sd = 0, ph = 0;
-  for (const N of Z8.nests) { if (N.p.dot(CZ.vc) < cv) continue; czBasis(N.p, N.u, czGr(N.p) - .01, 1); z8Nest.setMatrixAt(n++, _zM);
-    for (const f of N.food) { if (f.k === 'reste') continue; const sc = Math.pow(Math.max(.02, f.amt / f.a0), .4), y = f.drop > 0 ? f.drop * f.drop * .55 : 0; if (f.k === 'fruit' && fr < 9) { czBasis(f.p, N.u, czGr(f.p) + y, 1.15 * sc, y * 3); z8Fruit.setMatrixAt(fr, _zM); z8Fruit.setColorAt(fr++, _zc.set(f.c)); } else if (f.k === 'graine' && sd < 9) { czBasis(f.p, N.u, czGr(f.p), 1.3 * sc); z8Seed.setMatrixAt(sd, _zM); z8Seed.setColorAt(sd++, _zc.set(f.c)); } }
+  for (const N of Z8.nests) { if (N.p.dot(CZ.vc) < cv) continue; Dessin.repereEn(N.p, N.u, Planete.rayonDuSol(N.p) - .01, 1); z8Nest.setMatrixAt(n++, _zM);
+    for (const f of N.food) { if (f.k === 'reste') continue; const sc = Math.pow(Math.max(.02, f.amt / f.a0), .4), y = f.drop > 0 ? f.drop * f.drop * .55 : 0; if (f.k === 'fruit' && fr < 9) { Dessin.repereEn(f.p, N.u, Planete.rayonDuSol(f.p) + y, 1.15 * sc, y * 3); z8Fruit.setMatrixAt(fr, _zM); z8Fruit.setColorAt(fr++, _zc.set(f.c)); } else if (f.k === 'graine' && sd < 9) { Dessin.repereEn(f.p, N.u, Planete.rayonDuSol(f.p), 1.3 * sc); z8Seed.setMatrixAt(sd, _zM); z8Seed.setColorAt(sd++, _zc.set(f.c)); } }
     for (const a of N.A) { if (i >= z8Ant.instanceMatrix.count) break; if (a.vx === undefined) { a.vx = a.x; a.vy = a.y; a.va = a.a; } const k = Math.min(1, rdt * 10); a.vx += (a.x - a.vx) * k; a.vy += (a.y - a.vy) * k; a.va += Math.atan2(Math.sin(a.a - a.va), Math.cos(a.a - a.va)) * k;
       z8At(N, a.vx, a.vy, q); h.set(0, 0, 0).addScaledVector(N.u, Math.cos(a.va)).addScaledVector(N.v, Math.sin(a.va)); const m = Math.hypot(a.vx, a.vy), up = m < .016 ? .1 * Math.sqrt(1 - (m / .016) ** 2) : 0;
-      czBasis(q, h, czGr(q) + up + .003, 1.25, 0, 0, Math.sin(now * 22 + a.ph) * .09); z8Ant.setMatrixAt(i++, _zM); if (a.c) { _zM.multiply(_zR.makeTranslation(0, .03, .036)); z8Load.setMatrixAt(l, _zM); z8Load.setColorAt(l++, _zc.set(a.c)); } }
+      Dessin.repereEn(q, h, Planete.rayonDuSol(q) + up + .003, 1.25, 0, 0, Math.sin(now * 22 + a.ph) * .09); z8Ant.setMatrixAt(i++, _zM); if (a.c) { _zM.multiply(_zR.makeTranslation(0, .03, .036)); z8Load.setMatrixAt(l, _zM); z8Load.setColorAt(l++, _zc.set(a.c)); } }
     /* l'odeur, rendue visible : une traînée ambrée */
-    for (let c = 0; c < N.F.length && ph < 900; c++) { const v = N.F[c]; if (v < .1 || N.B[c]) continue; const x = (c % AG + .5) * ACELL - AH, y = ((c / AG | 0) + .5) * ACELL - AH; if (x * x + y * y < .0003) continue; z8At(N, x, y, q); czBasis(q, N.u, czGr(q) + .012, .5 + 1 * Math.min(1, v / 1.4)); z8Ph.setMatrixAt(ph, _zM); z8Ph.setColorAt(ph++, _zc.set('#ffc45a')); } }
+    for (let c = 0; c < N.F.length && ph < 900; c++) { const v = N.F[c]; if (v < .1 || N.B[c]) continue; const x = (c % AG + .5) * ACELL - AH, y = ((c / AG | 0) + .5) * ACELL - AH; if (x * x + y * y < .0003) continue; z8At(N, x, y, q); Dessin.repereEn(q, N.u, Planete.rayonDuSol(q) + .012, .5 + 1 * Math.min(1, v / 1.4)); z8Ph.setMatrixAt(ph, _zM); z8Ph.setColorAt(ph++, _zc.set('#ffc45a')); } }
   z8Ant.count = i; z8Load.count = l; z8Nest.count = n; z8Fruit.count = fr; z8Seed.count = sd; z8Ph.count = ph; for (const m of [z8Load, z8Fruit, z8Seed, z8Ph]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } z8Ant.instanceMatrix.needsUpdate = z8Nest.instanceMatrix.needsUpdate = true;
 }
 

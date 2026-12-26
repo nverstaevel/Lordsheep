@@ -26,7 +26,7 @@ function inherit(a, b, blessed) {
 }
 const trChips = s => s.tr && s.tr.length ? `<span class="chips">${s.tr.map(k => `<span class="chip trait${TRAITS[k].good ? '' : ' bad'}" title="${esc(TRAITS[k].n + ' : ' + TRAITS[k].d)}">${TRAITS[k].i} ${TRAITS[k].n}</span>`).join('')}</span>` : '';
 function makeSheep(col, p, Q, age = 0) {
-  const s = new Mouton({ id: ++sid, na: NA, name: newName(NAMES), col, p: p.clone(), head: randTangent(p), hunger: rnd(0, .4), hp: 2, stam: 100, age, life: rnd(360, 480), cd: rnd(10, 30), grow: age > 30 ? 1 : .45,
+  const s = new Mouton({ id: ++sid, na: NA, name: newName(NAMES), col, p: p.clone(), head: Sphere.capAuHasard(p), hunger: rnd(0, .4), hp: 2, stam: 100, age, life: rnd(360, 480), cd: rnd(10, 30), grow: age > 30 ? 1 : .45,
     Q: new Float32Array(8 * NA), sk: new Float32Array(NA), mem: [], act: 0, st: 0, actT: 0, obsT: rnd(0, 1), memT: 3, glow: 0, alive: true, eaten: 0, carry: 0, cargo: null, work: 0, workT: 0 });
   if (Q) s.Q.set(Q.length === s.Q.length ? Q : s.Q); else for (let i = 0; i < s.Q.length; i++) s.Q[i] = rnd(-.1, .1);
   s.gen = 1; s.tr = []; if (Math.random() < .4) setTraits(s, [pick(Math.random() < .7 ? TGOOD : TBAD)]);
@@ -60,7 +60,7 @@ function kill(s, cause) {
 function birth(a, b, c, blessed) {
   const Q = new Float32Array(8 * NA); for (let i = 0; i < Q.length; i++) Q[i] = (a.Q[i] + b.Q[i]) / 2 + rnd(-.08, .08);
   for (const i of c.rites.keys()) Q[i] = Math.max(Q[i], .6);
-  const l = makeSheep(a.col, offsetDir(a.p, .01, rnd(0, TAU), new V3()), Q); l.grow = .4; l.hunger = .2; l.cd = 40;
+  const l = makeSheep(a.col, Sphere.decaler(a.p, .01, rnd(0, TAU), new V3()), Q); l.grow = .4; l.hunger = .2; l.cd = 40;
   l.tr = []; l.hp = 2; l.life = rnd(360, 480); setTraits(l, inherit(a, b, blessed)); l.gen = Math.max(a.gen || 1, b.gen || 1) + 1; l.par = [a.name, b.name]; if (blessed) l.blessed = 1;
   c.genMax = Math.max(c.genMax || 1, l.gen); stats.genMax = Math.max(stats.genMax || 1, l.gen); if (blessed) stats.blessBirth = (stats.blessBirth || 0) + 1;
   if (l.tr.length) setTimeout(() => onoLite(trIcons(l), l.p, '#ffffff', 3), 500);
@@ -69,7 +69,7 @@ function birth(a, b, c, blessed) {
   c.births++; log(`Naissance de ${l.name}${l.tr.length ? ' (' + l.tr.map(k => TRAITS[k].n.toLowerCase()).join(', ') + ')' : ''}`, c); ono('BÊÊÊ !', l.p, '#ffb8cf', .9);
 }
 function scare(w, from, r) {
-  w.flee = 4; w.head.copy(w.p).sub(from); w.head.addScaledVector(w.p, -w.p.dot(w.head)); if (w.head.lengthSq() < 1e-9) w.head.copy(randTangent(w.p)); w.head.normalize();
+  w.flee = 4; w.head.copy(w.p).sub(from); w.head.addScaledVector(w.p, -w.p.dot(w.head)); if (w.head.lengthSq() < 1e-9) w.head.copy(Sphere.capAuHasard(w.p)); w.head.normalize();
   signal(w, r);
   for (const o of wolves) if (o !== w && !o.gone && o.p.dot(w.p) > Math.cos(.4)) { remember(o, w.st, w.act, .6, { who: w.name, ev: 'repoussé' }); signal(o, r * .6); }
 }
@@ -95,19 +95,19 @@ function resolveCharge(s, w) {
 
 function updSheep(s, dt) {
   const c = cols[s.col];
-  if (s.exile > 0) { s.exile -= dt; s.job = 4; if (s.exile <= 0 || stepToward(s, s.exTg, .05, dt, isLand)) { s.alive = false; fxPuff(s.p, '#c3c8d2'); } return; }
+  if (s.exile > 0) { s.exile -= dt; s.job = 4; if (s.exile <= 0 || Animal.marcherVers(s, s.exTg, .05, dt, Planete.estTerre)) { s.alive = false; fxPuff(s.p, '#c3c8d2'); } return; }
   s.age += dt; s.hunger += dt / 55 * TUNE.hunger * (mode === 'cozy' ? .6 : 1) * (1 + .15 * ECO.snow) * hungerK(s); s.cd -= dt; s.glow *= Math.max(0, 1 - dt * 1.5); s.moving = 0; s.job = 0;
   if (s.grow < 1) s.grow = Math.min(1, s.grow + dt / 40);
-  const wet = (H(s.p) < 0 && !iced(s.p)) || inFlood(s.p); s.wet = wet;
+  const wet = (Planete.altitude(s.p) < 0 && !Planete.estGelee(s.p)) || inFlood(s.p); s.wet = wet;
   if (wet && s.act === 2 && !s.swum && (s.swimT += dt) > 4) { s.swum = true; c.swims++; wayXP(c, 'pac', .3); }
   if (baits.length && T - (s.baitT || -99) > 6) { const b = nearBait(s.p, .06); if (b) { s.baitT = T; b.bites--; s.hunger = Math.max(0, s.hunger - .35); signal(s, .8, true); ono('MIAM !', b.p, '#ffd23f', .9); } }
-  if (wet && s.act !== 10) { s.stam -= dt * (c.tech.has('nage') || (zones.length && zoneAt('calm', s.p)) ? 0 : H(s.p) < 0 ? 9 : 2.6) * (hasT(s, 'nageur') ? .35 : 1); if (s.stam <= 0) return kill(s, 'noyade'); } else s.stam = Math.min(100, s.stam + dt * 30);
+  if (wet && s.act !== 10) { s.stam -= dt * (c.tech.has('nage') || (zones.length && zoneAt('calm', s.p)) ? 0 : Planete.altitude(s.p) < 0 ? 9 : 2.6) * (hasT(s, 'nageur') ? .35 : 1); if (s.stam <= 0) return kill(s, 'noyade'); } else s.stam = Math.min(100, s.stam + dt * 30);
   if (s.hunger > 1.3) { s.hp -= dt * .08; if (s.hp <= 0) return kill(s, 'famine'); } else if (s.hunger < .8) s.hp = Math.min((c.bld.arene ? 3 : 2) + (hasT(s, 'costaud') ? 1 : 0), s.hp + dt * .05);
   if (s.age > s.life) return kill(s, 'vieillesse');
   if (s.love && loveMove(s, dt)) return;
   if (s.ritual > 0) {
     s.ritual -= dt; if (stateOf(s) & 2) s.ritual = 0;
-    const tp = c.totem || c.p, q = offsetDir(tp, .03 + (s.id % 3) * .008, T * 1.3 + s.id, new V3()); stepToward(s, q, .05, dt, isLand); s.job = 14;
+    const tp = c.totem || c.p, q = Sphere.decaler(tp, .03 + (s.id % 3) * .008, T * 1.3 + s.id, new V3()); Animal.marcherVers(s, q, .05, dt, Planete.estTerre); s.job = 14;
     if (s.ritual <= 0) { signal(s, .25); s.done = true; }
     return;
   }
@@ -117,70 +117,70 @@ function updSheep(s, dt) {
   if (s.actT <= 0 || s.done) choose(s);
   const sp = .045 * (.6 + .4 * s.grow) * (hasT(s, 'vif') ? 1.15 : 1), any = () => true;
   if (wet && s.act !== 2 && s.act !== 10) {
-    if (!s.land) s.land = randAround(s.p, .35, isLand, 40) || randAround(s.p, .9, isLand, 80);
-    if (s.land && stepToward(s, s.land, sp * .8, dt, any)) s.land = null;
+    if (!s.land) s.land = Sphere.autourDe(s.p, .35, Planete.estTerre, 40) || Sphere.autourDe(s.p, .9, Planete.estTerre, 80);
+    if (s.land && Animal.marcherVers(s, s.land, sp * .8, dt, any)) s.land = null;
     return;
   }
   s.land = null;
   switch (s.act) {
-    case 0: if (!s.tg) { const b = nearBait(s.p); s.tg = b ? offsetDir(b.p, rnd(0, .02), rnd(0, TAU), new V3()) : randAround(s.p, .25, isLand, 15); } if (!s.tg || stepToward(s, s.tg, sp, dt, isLand)) s.done = true; break;
+    case 0: if (!s.tg) { const b = nearBait(s.p); s.tg = b ? Sphere.decaler(b.p, rnd(0, .02), rnd(0, TAU), new V3()) : Sphere.autourDe(s.p, .25, Planete.estTerre, 15); } if (!s.tg || Animal.marcherVers(s, s.tg, sp, dt, Planete.estTerre)) s.done = true; break;
     case 1: {
-      if (!s.patch || s.patch.amount < .05 || s.patch.dead) { const b = nearBait(s.p); s.patch = (b && nearestIn(grass, b.p, .12, g => g.amount > .15 && !g.dead)) || nearestIn(grass, s.p, .45, g => (g.wheat || g.bloom > 0) && g.amount > .15 && !g.dead) || nearestIn(grass, s.p, .9, g => g.amount > .15 && !g.dead); if (!s.patch) { s.done = true; break; } }
+      if (!s.patch || s.patch.amount < .05 || s.patch.dead) { const b = nearBait(s.p); s.patch = (b && Sphere.plusProche(grass, b.p, .12, g => g.amount > .15 && !g.dead)) || Sphere.plusProche(grass, s.p, .45, g => (g.wheat || g.bloom > 0) && g.amount > .15 && !g.dead) || Sphere.plusProche(grass, s.p, .9, g => g.amount > .15 && !g.dead); if (!s.patch) { s.done = true; break; } }
       if (s.p.dot(s.patch.p) > COS_EAT) {
         const a = Math.min(s.patch.amount, .28 * dt); s.patch.amount -= a; s.hunger = Math.max(0, s.hunger - a * (c.tech.has('transhumance') ? 2.7 : 1.8) * (s.patch.bloom > 0 || s.patch.wheat ? 1.5 : 1)); s.eaten += a; s.actT = Math.max(s.actT, 1);
         s.job = 1; s.jobP = s.patch.p; if ((s.bite = (s.bite || 0) + dt) > .65) { s.bite = 0; s.patch.bite = 1; workHit(s, 'herbe'); }
         if (s.hunger < .04 || s.patch.amount < .05) { if (s.eaten > .05) { signal(s, Math.min(.5, .2 + s.eaten)); wayXP(c, 'pac', .03); if (s.patch.wheat && !c.tech.has('agri')) { c.wheatEat = (c.wheatEat || 0) + 1; onoLite('MIAM, DU BLÉ !', s.p, '#f0d26a', 4); } } s.eaten = 0; s.done = true; }
-      } else stepToward(s, s.patch.p, sp, dt, isLand);
+      } else Animal.marcherVers(s, s.patch.p, sp, dt, Planete.estTerre);
       break; }
     case 2: if (wet) s.job = 2;
-      if (!s.tg || stepToward(s, s.tg, sp * .8, dt, any)) { const b = nearBait(s.p, .6); s.tg = (b ? offsetDir(b.p, rnd(0, .015), rnd(0, TAU), new V3()) : null) || randAround(s.p, .3, q => H(q) < -.015, 30) || randAround(s.p, .6, q => H(q) < 0, 40); if (!s.tg) s.done = true; }
+      if (!s.tg || Animal.marcherVers(s, s.tg, sp * .8, dt, any)) { const b = nearBait(s.p, .6); s.tg = (b ? Sphere.decaler(b.p, rnd(0, .015), rnd(0, TAU), new V3()) : null) || Sphere.autourDe(s.p, .3, q => Planete.altitude(q) < -.015, 30) || Sphere.autourDe(s.p, .6, q => Planete.altitude(q) < 0, 40); if (!s.tg) s.done = true; }
       break;
     case 3:
-      if (s.slotOk && !isNight(s.p)) s.slotOk = 0;
+      if (s.slotOk && !Horloge.faitNuit(s.p)) s.slotOk = 0;
       if (s.p.dot(c.p) > COS_HOME) {
         if ((s.hunger > .25 || s.mgEat && s.hunger > .04) && c.res.foin >= .05 && c.manger && !s.cargo) { /* une fois à la mangeoire, on finit son repas (sinon va-et-vient autour du seuil de faim, coincé dans l'enclos) */
-          if (!s.mg) s.mg = offsetDir(c.manger, rnd(.004, .016), rnd(0, TAU), new V3());
+          if (!s.mg) s.mg = Sphere.decaler(c.manger, rnd(.004, .016), rnd(0, TAU), new V3());
           if (s.p.dot(s.mg) > Math.cos(.016)) {
             s.job = 1; s.jobP = c.manger; s.mgEat = 1; const a = Math.min(c.res.foin, .3 * dt); c.res.foin -= a; s.hunger = Math.max(0, s.hunger - a); s.eaten += a; s.actT = Math.max(s.actT, 1);
             if ((s.bite = (s.bite || 0) + dt) > .7) { s.bite = 0; workHit(s, 'paille'); }
             if (s.hunger < .04 || c.res.foin < .05) { if (s.eaten > .05) signal(s, Math.min(.55, .2 + s.eaten * .6)); s.eaten = 0; s.mg = null; s.mgEat = 0; s.hunger = Math.min(s.hunger, .24); }
-          } else stepToward(s, s.mg, sp * .7, dt, isLand);
+          } else Animal.marcherVers(s, s.mg, sp * .7, dt, Planete.estTerre);
         }
-        else if (s.hunger > .4 && c.res.foin < .05 && !s.cargo && (s.mg2 && s.mg2.amount > .05 && !s.mg2.dead || (s.mg2 = nearestIn(grass, c.p, protR(c) + .1, g => g.amount > .15 && !g.dead)))) {
-          const g = s.mg2; if (s.p.dot(g.p) > COS_EAT) { s.job = 1; s.jobP = g.p; const a = Math.min(g.amount, .22 * dt); g.amount -= a; s.hunger = Math.max(0, s.hunger - a * 1.6); s.actT = Math.max(s.actT, 1); if ((s.bite = (s.bite || 0) + dt) > .7) { s.bite = 0; g.bite = 1; workHit(s, 'herbe'); } if (s.hunger < .1) s.mg2 = null; } else stepToward(s, g.p, sp * .7, dt, isLand);
+        else if (s.hunger > .4 && c.res.foin < .05 && !s.cargo && (s.mg2 && s.mg2.amount > .05 && !s.mg2.dead || (s.mg2 = Sphere.plusProche(grass, c.p, protR(c) + .1, g => g.amount > .15 && !g.dead)))) {
+          const g = s.mg2; if (s.p.dot(g.p) > COS_EAT) { s.job = 1; s.jobP = g.p; const a = Math.min(g.amount, .22 * dt); g.amount -= a; s.hunger = Math.max(0, s.hunger - a * 1.6); s.actT = Math.max(s.actT, 1); if ((s.bite = (s.bite || 0) + dt) > .7) { s.bite = 0; g.bite = 1; workHit(s, 'herbe'); } if (s.hunger < .1) s.mg2 = null; } else Animal.marcherVers(s, g.p, sp * .7, dt, Planete.estTerre);
         }
-        else if (isNight(s.p) && !s.cargo) { s.job = 3; s.actT = Math.max(s.actT, .5); barnSettle(s, c, dt, sp); } else dayLoiter(s, c, dt, sp); }
-      else stepToward(s, c.p, sp, dt, isLand);
+        else if (Horloge.faitNuit(s.p) && !s.cargo) { s.job = 3; s.actT = Math.max(s.actT, .5); barnSettle(s, c, dt, sp); } else dayLoiter(s, c, dt, sp); }
+      else Animal.marcherVers(s, c.p, sp, dt, Planete.estTerre);
       break;
     case 4: { const w = nearestWolf(s.p, .6, c) || (fires.length && fireNear(s.p, .14)) || floodNear(s.p); if (!w) { s.done = true; break; } s.job = 4;
       _a.copy(s.p).sub(w.p); _a.addScaledVector(s.p, -s.p.dot(_a)); if (_a.lengthSq() < 1e-9) _a.copy(s.head); _a.normalize();
       s.tg = (s.tg || new V3()).copy(s.p).multiplyScalar(Math.cos(.2)).addScaledVector(_a, Math.sin(.2));
-      s._tg = null; stepToward(s, s.tg, sp * 1.6, dt, isLand); break; }
+      s._tg = null; Animal.marcherVers(s, s.tg, sp * 1.6, dt, Planete.estTerre); break; }
     case 5: { /* suivre un meneur qui fait autre chose : jamais un autre suiveur (sinon tout le troupeau s'attend et se fige, souvent dans la bergerie) */
       let o = s.lead && s.lead.alive && s.lead.act !== 5 && s.p.dot(s.lead.p) > Math.cos(.5) ? s.lead : null;
       if (!o) { let bd = Math.cos(.45); for (const x of sheep) if (x !== s && x.alive && x.act !== 5 && !x.in) { const d = s.p.dot(x.p) + (x.col === s.col ? .002 : 0); if (d > bd) { bd = d; o = x; } } }
       s.lead = o; if (!o) { s.done = true; break; }
-      if (s.p.dot(o.p) < Math.cos(.035)) { s.idleF = 0; stepToward(s, o.p, sp * 1.1, dt, isLand); }
+      if (s.p.dot(o.p) < Math.cos(.035)) { s.idleF = 0; Animal.marcherVers(s, o.p, sp * 1.1, dt, Planete.estTerre); }
       else if ((s.idleF = (s.idleF || 0) + dt) > 4) { s.idleF = 0; s.done = true; }
       break; }
-    case 6: { const w = nearestWolf(s.p, .6); if (!w) { const b = c.tech.has('cornes') && nearestIn(rabbits, s.p, .35, b => b.alive); if (!b) { s.done = true; break; } s.job = 6; if (s.p.dot(b.p) > Math.cos(.025)) { b.alive = false; ono('POC !', b.p, '#ffb13b', .9); burst(0, b.p, ['#d8cfc0', '#ffffff'], 6, .9, 1.2, .7, .05, 3); signal(s, .35); wayXP(c, 'agr', .3); s.done = true; } else stepToward(s, b.p, sp * 1.4, dt, isLand); break; } s.job = 6;
-      if (s.p.dot(w.p) > COS_HIT) resolveCharge(s, w); else stepToward(s, w.p, sp * 1.4, dt, isLand); break; }
+    case 6: { const w = nearestWolf(s.p, .6); if (!w) { const b = c.tech.has('cornes') && Sphere.plusProche(rabbits, s.p, .35, b => b.alive); if (!b) { s.done = true; break; } s.job = 6; if (s.p.dot(b.p) > Math.cos(.025)) { b.alive = false; ono('POC !', b.p, '#ffb13b', .9); burst(0, b.p, ['#d8cfc0', '#ffffff'], 6, .9, 1.2, .7, .05, 3); signal(s, .35); wayXP(c, 'agr', .3); s.done = true; } else Animal.marcherVers(s, b.p, sp * 1.4, dt, Planete.estTerre); break; } s.job = 6;
+      if (s.p.dot(w.p) > COS_HIT) resolveCharge(s, w); else Animal.marcherVers(s, w.p, sp * 1.4, dt, Planete.estTerre); break; }
     case 7: case 8: {
       const key = s.act === 7 ? 'bois' : 'pierre', list = s.act === 7 ? trees : rocks;
       s.actT = Math.max(s.actT, 2);
       if (s.carry) {
         if (s.p.dot(c.p) > COS_HOME) { const joy = clamp(1 - c.res[key] / 60, .05, 1) * .4 + (c.need[s.act] > .3 ? .2 : 0); c.res[key] += s.carry; c.dep[key] += s.carry; s.carry = 0; s.cargo = null; c.prac[s.act]++; wayXP(c, 'coo', .15); skillUp(s, s.act); signal(s, joy); s.done = true; }
-        else stepToward(s, c.p, sp, dt, isLand);
+        else Animal.marcherVers(s, c.p, sp, dt, Planete.estTerre);
         break;
       }
-      if (!s.src || s.src.amt < 1) { const b = nearBait(s.p); s.src = (b && nearestIn(list, b.p, .12, x => x.amt >= 1)) || nearestIn(list, s.p, 1.2, x => x.amt >= 1 && x.p.dot(c.p) > Math.cos(.9)); if (!s.src) { s.done = true; break; } }
+      if (!s.src || s.src.amt < 1) { const b = nearBait(s.p); s.src = (b && Sphere.plusProche(list, b.p, .12, x => x.amt >= 1)) || Sphere.plusProche(list, s.p, 1.2, x => x.amt >= 1 && x.p.dot(c.p) > Math.cos(.9)); if (!s.src) { s.done = true; break; } }
       if (s.p.dot(s.src.p) > COS_EAT) {
         const w0 = s.work; s.job = s.act; s.jobP = s.src.p;
         s.work += dt * (1 + s.sk[s.act] * .4) * (c.rites.has(s.st * NA + s.act) ? 1.3 : 1);
         if (Math.floor(s.work * 1.5) !== Math.floor(w0 * 1.5)) workHit(s, key);
         if (s.work >= 4) { s.work = 0; s.src.amt -= 1; s.carry = (c.tech.has('metiers') && s.sk[s.act] >= 2 ? 3 : 2) + (c.tech.has('entraide') ? 1 : 0); s.cargo = key;
           if (s.src.amt < 1) { if (key === 'bois') { s.src.fall = 1; s.src.vig -= 1; ono('CRAC… BOUM !', s.src.p, '#e2b07a', .8); if (s.src.vig <= 0) { stats.treesDead = (stats.treesDead || 0) + 1; onoLite('SOUCHE MORTE…', s.src.p, '#a08850', 6); } } else { burst(0, s.src.p, ['#bdb6aa', '#8f887e'], 8, 1.3, 1.4, 1, .07, 3); ono('CRAC !', s.src.p, '#d8d2c8', .8); } } }
-      } else stepToward(s, s.src.p, sp, dt, isLand);
+      } else Animal.marcherVers(s, s.src.p, sp, dt, Planete.estTerre);
       break; }
     case 9: { const site = c.site; if (!site) { s.done = true; break; }
       if (s.p.dot(site.p) > Math.cos(.04)) {
@@ -188,14 +188,14 @@ function updSheep(s, dt) {
         site.prog += dt * (1 + s.sk[9] * .3) * (c.tech.has('entraide') ? 1.5 : 1) * (c.rites.has(s.st * NA + 9) ? 1.3 : 1); s.actT = Math.max(s.actT, 2); s.workT += dt;
         if (s.workT > 5) { s.workT = 0; skillUp(s, 9); c.prac[9]++; wayXP(c, 'coo', .1); signal(s, .2); }
         if (site.prog >= BLD[site.t].work) finishSite(c);
-      } else stepToward(s, site.p, sp, dt, isLand);
+      } else Animal.marcherVers(s, site.p, sp, dt, Planete.estTerre);
       break; }
     case 10: {
       if (!s.trade && pigs.length) { const pm = pigMarket(c), r = pm && pigWantFrom(c, pm); if (r) { c.res[r] -= 3; s.trade = { pig: pm, res: r }; s.carry = 3; s.cargo = r; } }
       if (s.trade && s.trade.pig) { const pg = s.trade.pig; s.job = 10; s.actT = Math.max(s.actT, 2);
         if (!pg.alive || pg.market !== c) { c.res[s.trade.res] += 3; s.carry = 0; s.cargo = null; s.trade = null; s.done = true; break; }
         if (s.p.dot(pg.p) > Math.cos(.025)) { pigTrade(c, pg, s.trade.res, true); s.carry = 0; s.cargo = null; s.trade = null; signal(s, .8); skillUp(s, 10); c.prac[10]++; wayXP(c, 'coo', .4); s.done = true; }
-        else stepToward(s, pg.p, sp * 1.1, dt, any);
+        else Animal.marcherVers(s, pg.p, sp * 1.1, dt, any);
         break; }
       if (!s.trade) { const pt = partner(c), r = surplus(c); if (!pt || !r) { s.done = true; break; } c.res[r] -= 4; s.trade = { to: cols.indexOf(pt), res: r, back: false, got: null }; s.carry = 4; s.cargo = r; }
       const tr = s.trade, dest = tr.back ? c : cols[tr.to]; s.actT = Math.max(s.actT, 2); s.job = 10;
@@ -209,18 +209,18 @@ function updSheep(s, dt) {
           else log(`${s.name} offre du ${tr.res} à ${cols[tr.to].name}, sans retour`, c);
           s.carry = 0; s.cargo = null; s.trade = null; skillUp(s, 10); c.prac[10]++; wayXP(c, 'coo', .3); s.done = true;
         }
-      } else stepToward(s, dest.p, sp * 1.1, dt, any);
+      } else Animal.marcherVers(s, dest.p, sp * 1.1, dt, any);
       break; }
     case 12: { const f = c.field; if (!f) { s.done = true; break; }
       s.actT = Math.max(s.actT, 2);
       if (s.carry && s.cargo !== 'foin') { s.carry = 0; s.cargo = null; }
       if (s.carry) {
         if (s.p.dot(c.p) > COS_HOME) { const joy = clamp(1 - c.res.foin / 40, .1, 1) * .4 + (c.need[12] > .3 ? .2 : 0); c.res.foin += s.carry; c.dep.foin += s.carry; s.carry = 0; s.cargo = null; c.prac[12]++; wayXP(c, 'coo', .15); skillUp(s, 12); signal(s, joy); s.done = true; }
-        else stepToward(s, c.manger || c.p, sp, dt, isLand);
+        else Animal.marcherVers(s, c.manger || c.p, sp, dt, Planete.estTerre);
         break;
       }
       if (f.sown && f.g < 1 && (f.tend || 0) > 1.6) { s.done = true; break; }
-      if (!s.tg || s.tg.dot(f.p) < Math.cos(.05)) s.tg = offsetDir(f.p, rnd(0, .03), rnd(0, TAU), new V3());
+      if (!s.tg || s.tg.dot(f.p) < Math.cos(.05)) s.tg = Sphere.decaler(f.p, rnd(0, .03), rnd(0, TAU), new V3());
       if (s.p.dot(s.tg) > COS_EAT) {
         const w0 = s.work; s.jobP = s.tg; s.work += dt * (1 + s.sk[12] * .4) * (c.rites.has(s.st * NA + 12) ? 1.3 : 1); const hit = Math.floor(s.work * 1.5) !== Math.floor(w0 * 1.5);
         if (f.g >= 1 && f.stock > 0) {
@@ -233,11 +233,11 @@ function updSheep(s, dt) {
           s.job = 13; f.tend = (f.tend || 0) + dt * .3; if (hit) workHit(s, 'seme');
           if (s.work >= 4) { s.work = 0; signal(s, .15); s.tg = null; }
         }
-      } else stepToward(s, s.tg, sp, dt, isLand);
+      } else Animal.marcherVers(s, s.tg, sp, dt, Planete.estTerre);
       break; }
     case 11: { s.job = 11;
       const r = protR(c) + .025;
-      if (!s.tg || stepToward(s, s.tg, sp * .8, dt, isLand)) { s.gb = (s.gb ?? rnd(0, TAU)) + .45; const q = offsetDir(c.p, r, s.gb, new V3()); s.tg = isLand(q) ? q : null; }
+      if (!s.tg || Animal.marcherVers(s, s.tg, sp * .8, dt, Planete.estTerre)) { s.gb = (s.gb ?? rnd(0, TAU)) + .45; const q = Sphere.decaler(c.p, r, s.gb, new V3()); s.tg = Planete.estTerre(q) ? q : null; }
       s.workT += dt; if (s.workT > 8) { s.workT = 0; skillUp(s, 11); c.prac[11]++; wayXP(c, 'agr', .1); }
       break; }
   }

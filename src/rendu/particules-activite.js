@@ -1,6 +1,6 @@
 /* ---------- Particules d'activité (copeaux, brins d'herbe, éclats, poussière, Zzz, ronds dans l'eau) ---------- */
 const PMAX = 260, partMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.6, 7, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), PMAX);
-const zGeo = merge([[box(.16, .035, .02), '#ffffff', M(0, .07, 0)], [box(.16, .035, .02), '#ffffff', M(0, -.07, 0)], [box(.035, .19, .02), '#ffffff', new THREE.Matrix4().makeRotationZ(-.72)]]);
+const zGeo = Forme.assembler([[Forme.boite(.16, .035, .02), '#ffffff', Forme.placeSimple(0, .07, 0)], [Forme.boite(.16, .035, .02), '#ffffff', Forme.placeSimple(0, -.07, 0)], [Forme.boite(.035, .19, .02), '#ffffff', new THREE.Matrix4().makeRotationZ(-.72)]]);
 const zMesh = new THREE.InstancedMesh(zGeo, new THREE.MeshBasicMaterial({ color: '#2f3f9e', vertexColors: true }), 40);
 const ringGeo = new THREE.TorusGeometry(1, .06, 4, 20); ringGeo.rotateX(Math.PI / 2);
 const ringMesh = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: .8, depthWrite: false }), 40);
@@ -9,10 +9,10 @@ for (const m of [partMesh, zMesh, ringMesh]) { m.instanceMatrix.setUsage(THREE.D
 const parts = [], _pc = new THREE.Color(), _pe = new THREE.Euler(), _pn = new V3(), _pq = new THREE.Quaternion();
 function spawnPart(kind, p, n, vx, vy, life, size, color, grav = 2.2) {
   const cap = kind ? 36 : (PERF.lowFx ? 110 : PMAX); let k = 0; for (const q of parts) if (q.kind === kind) k++; if (k >= cap) return;
-  basis(n); const a = rnd(0, TAU), sp = rnd(.5, 1) * vx;
-  parts.push({ kind, p: p.clone(), v: new V3().copy(n).multiplyScalar(vy * rnd(.7, 1.2)).addScaledVector(_b1, Math.cos(a) * sp).addScaledVector(_b2, Math.sin(a) * sp), n: n.clone(), t: 0, life, size, col: color, g: grav, gr: R * (1 + Math.max(H(n), 0)) + .02, sp: rnd(4, 12) });
+  Sphere.repere(n); const a = rnd(0, TAU), sp = rnd(.5, 1) * vx;
+  parts.push({ kind, p: p.clone(), v: new V3().copy(n).multiplyScalar(vy * rnd(.7, 1.2)).addScaledVector(_b1, Math.cos(a) * sp).addScaledVector(_b2, Math.sin(a) * sp), n: n.clone(), t: 0, life, size, col: color, g: grav, gr: R * (1 + Math.max(Planete.altitude(n), 0)) + .02, sp: rnd(4, 12) });
 }
-const surf = (p, lift = 0) => new V3().copy(p).multiplyScalar(R * (1 + Math.max(H(p), 0)) + lift);
+const surf = (p, lift = 0) => new V3().copy(p).multiplyScalar(R * (1 + Math.max(Planete.altitude(p), 0)) + lift);
 const onoLast = {};
 function onoLite(txt, p, color, gap = 1.6) { const now = performance.now(); if (now - (onoLast[txt] || 0) < gap * 1000) return; onoLast[txt] = now; ono(txt, p, color, .62); }
 function burst(kind, p, cols, n, vx, vy, life, size, grav) { const w = surf(p, .12); for (let i = 0; i < n; i++) spawnPart(kind, w, p, vx, vy, life, size * rnd(.7, 1.2), cols[i % cols.length], grav); }
@@ -37,7 +37,7 @@ function updParts(pdt) {
       const sc = q.size * (1 - k * k * k); _pe.set(q.t * q.sp, q.t * q.sp * .7, 0); _pq.setFromEuler(_pe);
       m4.compose(q.p, _pq, _sc.set(sc, sc, sc)); partMesh.setMatrixAt(pi, m4); partMesh.setColorAt(pi, _pc.set(q.col)); pi++;
     } else if (q.kind === 1) {
-      basis(q.n); _pn.copy(q.p).addScaledVector(q.n, q.t * .45).addScaledVector(_b1, Math.sin(q.t * 3) * .08);
+      Sphere.repere(q.n); _pn.copy(q.p).addScaledVector(q.n, q.t * .45).addScaledVector(_b1, Math.sin(q.t * 3) * .08);
       const sc = (.45 + k * .7) * (k > .8 ? (1 - k) / .2 : 1) * q.size; m4.compose(_pn, cq, _sc.set(sc, sc, sc)); zMesh.setMatrixAt(zi++, m4);
     } else {
       _pq.setFromUnitVectors(UP, q.n); const sc = q.size * (.3 + k * 1.2); m4.compose(q.p, _pq, _sc.set(sc, sc * (1 - k), sc)); ringMesh.setMatrixAt(ri++, m4);
@@ -64,7 +64,7 @@ function orient(p, head, pos, sc) { sc *= CHS; vy.copy(p); vz.copy(head); vx.cro
 function upright(p, r, sx, sy, sz, spin) { _qt.setFromUnitVectors(UP, p); m4.makeRotationFromQuaternion(_qt); if (spin) m4.multiply(new THREE.Matrix4().makeRotationY(spin)); m4.scale(_sc.set(sx, sy, sz)); m4.setPosition(vp.copy(p).multiplyScalar(r)); }
 function ringLine(n, color) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: .9, depthTest: false })); l.renderOrder = 2; l.visible = false; l.userData.n = n; scene.add(l); return l; }
 const _rp = new V3();
-function setRing(l, p, a) { const n = l.userData.n, arr = l.geometry.attributes.position.array; for (let i = 0; i < n; i++) { offsetDir(p, a, i / n * TAU, _rp); const r = R * (1 + Math.max(H(_rp), 0)) + .06; arr[i * 3] = _rp.x * r; arr[i * 3 + 1] = _rp.y * r; arr[i * 3 + 2] = _rp.z * r; } l.geometry.attributes.position.needsUpdate = true; l.visible = true; }
+function setRing(l, p, a) { const n = l.userData.n, arr = l.geometry.attributes.position.array; for (let i = 0; i < n; i++) { Sphere.decaler(p, a, i / n * TAU, _rp); const r = R * (1 + Math.max(Planete.altitude(_rp), 0)) + .06; arr[i * 3] = _rp.x * r; arr[i * 3 + 1] = _rp.y * r; arr[i * 3 + 2] = _rp.z * r; } l.geometry.attributes.position.needsUpdate = true; l.visible = true; }
 const cursor = ringLine(72, '#ffffff'), selRing = ringLine(28, '#ff5a3c'), tgtRing = ringLine(28, '#ffd23f');
 /* anneau épais + disque translucide pour Bénir / Punir (les lignes WebGL ne font qu'un pixel) */
 const BANDN = 72, _bp = new V3();
@@ -80,9 +80,9 @@ const band = mkBand();
 function setBand(p, a, w, fillOp, color) {
   const arr = band.geometry.attributes.position.array, c0 = BANDN * 2;
   for (let i = 0; i < BANDN; i++) { const ang = i / BANDN * TAU;
-    for (let k = 0; k < 2; k++) { offsetDir(p, a - k * w, ang, _bp); const r = R * (1 + Math.max(H(_bp), 0)) + .07; arr[(i * 2 + k) * 3] = _bp.x * r; arr[(i * 2 + k) * 3 + 1] = _bp.y * r; arr[(i * 2 + k) * 3 + 2] = _bp.z * r; }
-    offsetDir(p, a - w, ang, _bp); const r = R * (1 + Math.max(H(_bp), 0)) + .065; arr[(c0 + i) * 3] = _bp.x * r; arr[(c0 + i) * 3 + 1] = _bp.y * r; arr[(c0 + i) * 3 + 2] = _bp.z * r; }
-  { const r = R * (1 + Math.max(H(p), 0)) + .065; arr[(c0 + BANDN) * 3] = p.x * r; arr[(c0 + BANDN) * 3 + 1] = p.y * r; arr[(c0 + BANDN) * 3 + 2] = p.z * r; }
+    for (let k = 0; k < 2; k++) { Sphere.decaler(p, a - k * w, ang, _bp); const r = R * (1 + Math.max(Planete.altitude(_bp), 0)) + .07; arr[(i * 2 + k) * 3] = _bp.x * r; arr[(i * 2 + k) * 3 + 1] = _bp.y * r; arr[(i * 2 + k) * 3 + 2] = _bp.z * r; }
+    Sphere.decaler(p, a - w, ang, _bp); const r = R * (1 + Math.max(Planete.altitude(_bp), 0)) + .065; arr[(c0 + i) * 3] = _bp.x * r; arr[(c0 + i) * 3 + 1] = _bp.y * r; arr[(c0 + i) * 3 + 2] = _bp.z * r; }
+  { const r = R * (1 + Math.max(Planete.altitude(p), 0)) + .065; arr[(c0 + BANDN) * 3] = p.x * r; arr[(c0 + BANDN) * 3 + 1] = p.y * r; arr[(c0 + BANDN) * 3 + 2] = p.z * r; }
   band.geometry.attributes.position.needsUpdate = true; band.geometry.computeBoundingSphere();
   band.material[0].color.set(color); band.material[1].color.set(color); band.material[1].opacity = fillOp; band.visible = true;
 }
@@ -92,7 +92,7 @@ const obsL = segs('#1b1410', .55), proL = segs('#e0a400', .95), _ra = new V3();
 function obsLines() {
   const A = obsL.geometry.attributes.position.array, B = proL.geometry.attributes.position.array; let na = 0, nb = 0;
   camN.copy(cam.position).normalize();
-  const hp = e => _ra.copy(e.p).multiplyScalar((e.wet ? R - .1 : R * (1 + Math.max(H(e.p), 0))) + .35);
+  const hp = e => _ra.copy(e.p).multiplyScalar((e.wet ? R - .1 : R * (1 + Math.max(Planete.altitude(e.p), 0))) + .35);
   for (const s of sheep) {
     if (s.p.dot(camN) < .3) continue;
     for (const m of s.mem) {
@@ -139,7 +139,7 @@ function draw(rdt) {
     }
     if (s.hop > 0) { s.hop -= pdt; if (!s.wet) { const k = Math.abs(Math.sin(s.hop * 7.5)); lift += k * .2; pitch -= k * .3; roll += Math.sin(s.hop * 3.7) * .12; } }
     if (s.wet) { roll = Math.sin(va * 3) * .16; pitch = -.18; lift = Math.sin(va * 2.2) * .03; if (fx && Math.random() < pdt * 1.4) spawnPart(2, _lv.copy(Pv).multiplyScalar(R + .01), Pv, 0, 0, 1.4, .32, '#fff'); }
-    const h = H(Pv), r = s.wet ? R - .2 : R * (1 + Math.max(h, 0)), sc = 1.7 * s.grow;
+    const h = Planete.altitude(Pv), r = s.wet ? R - .2 : R * (1 + Math.max(h, 0)), sc = 1.7 * s.grow;
     vp.copy(Pv).multiplyScalar(r + lift); orient(Pv, _hd, vp, sc);
     pose(pitch, yaw, roll, sy, 0);
     sheepMesh.setMatrixAt(i, m4);
@@ -154,7 +154,7 @@ function draw(rdt) {
   sheepMesh.instanceMatrix.needsUpdate = true; if (sheepMesh.instanceColor) sheepMesh.instanceColor.needsUpdate = true;
   wolfMesh.count = wolves.length;
   wolves.forEach((w, i) => {
-    if (!w.vp || w.vp.dot(w.p) < .998) w.vp = w.p.clone(); else gsVp(w.vp, w.p, Math.min(1, rdt * 10));
+    if (!w.vp || w.vp.dot(w.p) < .998) w.vp = w.p.clone(); else Dessin.suivreLeSol(w.vp, w.p, Math.min(1, rdt * 10));
     if (!w.vh) w.vh = w.head.clone(); else { w.vh.lerp(w.head, Math.min(1, rdt * 5)); w.vh.addScaledVector(w.vp, -w.vp.dot(w.vh)); if (w.vh.lengthSq() < 1e-6) w.vh.copy(w.head); w.vh.normalize(); }
     const job = w.job || 0, va = vanim + w.id * 1.3, run = w.moving && !w.hidden; let pitch = 0, yaw = 0, roll = 0, lift = 0, sy = 1, fz = 0;
     if (run) { const g = Math.sin(va * 13); lift = Math.abs(g) * .035; roll = g * .06; }
@@ -170,13 +170,13 @@ function draw(rdt) {
       case 10: pitch = -.12; yaw = Math.sin(va * .9) * .5; break;
     }
     if (w.biteT > 0) { w.biteT -= pdt; const k = Math.sin(Math.max(0, w.biteT) / .4 * Math.PI); fz += k * .14; pitch += k * .3; }
-    vp.copy(w.vp).multiplyScalar(R * (1 + Math.max(H(w.vp), 0)) + lift); orient(w.vp, czTour(w.vp, w.vh), vp, 1.5); pose(pitch, yaw, roll, sy, fz);
+    vp.copy(w.vp).multiplyScalar(R * (1 + Math.max(Planete.altitude(w.vp), 0)) + lift); orient(w.vp, Dessin.tourDeFace(w.vp, w.vh), vp, 1.5); pose(pitch, yaw, roll, sy, fz);
     wolfMesh.setMatrixAt(i, m4);
     col.copy(WHITE); if (w.disg > 0) col.set('#e3c4f2'); if (w.glow > .02) col.lerp(GOLD, w.glow); else if (w.glow < -.02) col.lerp(RED, -w.glow); if (w.hidden) col.multiplyScalar(.7); wolfMesh.setColorAt(i, col);
   });
   wolfMesh.instanceMatrix.needsUpdate = true; if (wolfMesh.instanceColor) wolfMesh.instanceColor.needsUpdate = true;
   dogMesh.count = Math.min(MAXD, dogs.length);
-  dogs.forEach((d, i) => { if (i >= MAXD) return; const bob = d.moving ? Math.abs(Math.sin(anim * 16 + d.id)) * .04 : 0; vp.copy(d.p).multiplyScalar(R * (1 + Math.max(H(d.p), 0)) + bob); orient(d.p, czTour(d.p, d.head), vp, 1.35); dogMesh.setMatrixAt(i, m4);
+  dogs.forEach((d, i) => { if (i >= MAXD) return; const bob = d.moving ? Math.abs(Math.sin(anim * 16 + d.id)) * .04 : 0; vp.copy(d.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(d.p), 0)) + bob); orient(d.p, Dessin.tourDeFace(d.p, d.head), vp, 1.35); dogMesh.setMatrixAt(i, m4);
     col.copy(WHITE); if (d.glow > .02) col.lerp(GOLD, d.glow); else if (d.glow < -.02) col.lerp(RED, -d.glow); dogMesh.setColorAt(i, col); });
   dogMesh.instanceMatrix.needsUpdate = true; if (dogMesh.instanceColor) dogMesh.instanceColor.needsUpdate = true;
   { let pi = 0; for (const pg of pigs) {
@@ -197,12 +197,12 @@ function draw(rdt) {
       else if (pg.job === 10) { roll = Math.sin(va * 5) * .12; yaw = Math.sin(va * 1.3) * .5; lift = Math.abs(Math.sin(va * 5)) * .02; tw = 18; }
       else if (pg.moving) { const w = Math.sin(va * 15); lift = Math.abs(w) * .05; roll = w * .07; tw = 10; }
       else { pitch = .06 * Math.sin(va * .7); sy = 1 + .025 * Math.sin(va * 2.5); tw = 3; }
-      vp.copy(P).multiplyScalar(R * (1 + Math.max(H(P), 0)) + lift); orient(P, pg.head, vp, sc); pose(pitch, yaw, roll, sy, 0);
+      vp.copy(P).multiplyScalar(R * (1 + Math.max(Planete.altitude(P), 0)) + lift); orient(P, pg.head, vp, sc); pose(pitch, yaw, roll, sy, 0);
       pigMesh.setMatrixAt(pi, m4); pigCap.setMatrixAt(pi, m4); pigCap.setColorAt(pi, CAPC[pg.t]); col.set(PIGC[pg.t]); if (pg.wary > 0) col.lerp(GOLD, .25); pigMesh.setColorAt(pi, col);
       _tm.makeTranslation(0, .27 * sy, -.205); _tm2.makeRotationZ(Math.sin(va * tw) * .7); m4.multiply(_tm).multiply(_tm2); pigTail.setMatrixAt(pi++, m4); }
     pigMesh.count = pigTail.count = pigCap.count = pi; pigMesh.instanceMatrix.needsUpdate = pigTail.instanceMatrix.needsUpdate = pigCap.instanceMatrix.needsUpdate = true; if (pigCap.instanceColor) pigCap.instanceColor.needsUpdate = true; if (pigMesh.instanceColor) pigMesh.instanceColor.needsUpdate = true; }
   for (const b of baits) { b.k.rotation.y += rdt * 2; b.k.position.y = .12 + Math.sin(anim * 4) * .05; const k = Math.min(1, b.t / 2) * (.8 + b.bites * .08); b.k.scale.setScalar(k); }
-  for (const d of decoys) { vp.copy(d.p).multiplyScalar(R * (1 + Math.max(H(d.p), 0))); orient(d.p, czTour(d.p, d.head), vp, 1.5); d.m.matrix.copy(m4); d.m.matrixWorldNeedsUpdate = true; }
+  for (const d of decoys) { vp.copy(d.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(d.p), 0))); orient(d.p, Dessin.tourDeFace(d.p, d.head), vp, 1.5); d.m.matrix.copy(m4); d.m.matrixWorldNeedsUpdate = true; }
   decoyMat.opacity = .55 + .25 * Math.sin(anim * 6);
   if (prophet && prophet.alive) { halo.visible = true; place(halo, prophet.p, (prophet.wet ? -.2 : 0) + .9 * prophet.grow); halo.rotateY(anim % TAU); } else halo.visible = false;
   let gi = 0;
@@ -212,22 +212,22 @@ function draw(rdt) {
   { const op = RS.k > .3 ? 1 : clamp((camS.d - 15) / 13, .32, 1); stormMat.opacity = op; stormInk.opacity = op; stormMat.depthWrite = op > .95; }
   for (const st of storms) {
     const k = .65 + st.water * .55; place(st.g, st.p, 2.7); st.g.scale.setScalar(1); st.body.scale.setScalar(k); st.body.position.y = Math.sin(anim * .8 + st.t) * .06;
-    const sn = CY.on ? !!st.sn : (ECO.si === 3 && ECO.f > .08) || polar(st.p); st.rain.visible = !!st.raining && !sn; st.snow.visible = !!st.raining && sn; if (MTO.on && isCozy() && !MT.play) st.rain.visible = st.snow.visible = false;
+    const sn = CY.on ? !!st.sn : (ECO.si === 3 && ECO.f > .08) || Planete.estPolaire(st.p); st.rain.visible = !!st.raining && !sn; st.snow.visible = !!st.raining && sn; if (MTO.on && isCozy() && !MT.play) st.rain.visible = st.snow.visible = false;
     const off = sn ? (anim * .9) % .8 : (anim * 7) % .76; st.rain.position.y = -off; st.snow.position.y = -off; st.snow.position.x = Math.sin(anim * 1.3) * .05;
   }
   { let ri = 0; for (const b of rabbits) { if (ri >= MAXRB) break;
-      if (!b.vp || b.vp.dot(b.p) < .998) b.vp = b.p.clone(); else gsVp(b.vp, b.p, Math.min(1, rdt * 10));
+      if (!b.vp || b.vp.dot(b.p) < .998) b.vp = b.p.clone(); else Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 10));
       if (!b.vh) b.vh = b.head.clone(); else { b.vh.lerp(b.head, Math.min(1, rdt * 7)); b.vh.addScaledVector(b.vp, -b.vp.dot(b.vh)); if (b.vh.lengthSq() < 1e-8) b.vh.copy(b.head); b.vh.normalize(); }
       const va = vanim + b.id * 1.7; let lift = 0, pitch = 0, sy = 1, yaw = 0;
       if (b.moving || b.hp > 0 && b.hp < .72 && b.job !== 6) { b.hp = ((b.hp || 0) + pdt * (b.job === 4 ? 2.6 : 1.9)) % 1; const ph = b.hp, k = Math.min(1, ph / .72); lift = Math.sin(k * Math.PI) * (b.job === 4 ? .13 : .08); pitch = -.22 * Math.sin(k * 2 * Math.PI); if (ph > .72) sy = 1 - .1 * Math.sin((ph - .72) / .28 * Math.PI); }
       else if (b.job === 1) { b.hp = 0; pitch = .36 + .03 * Math.sin(anim * 9 + b.id); }
       else if (b.job === 6) { b.hp = 0; sy = .84 + .025 * Math.sin(anim * 2.2 + b.id); yaw = Math.sin(anim * .35 + b.id) * .3; }
       else { b.hp = 0; yaw = Math.sin(anim * .9 + b.id) * .3; pitch = -.1 + .04 * Math.sin(anim * 3.1 + b.id); }
-      const av = isCozy() ? b.bondir(pdt) : 0, bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp; vp.copy(bp).multiplyScalar(R * (1 + Math.max(H(bp), 0)) + lift); orient(bp, czTour(b.vp, b.vh), vp, 1.25); pose(pitch, yaw, 0, sy, 0); rabbitMesh.setMatrixAt(ri++, m4); }
+      const av = isCozy() ? b.bondir(pdt) : 0, bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp; vp.copy(bp).multiplyScalar(R * (1 + Math.max(Planete.altitude(bp), 0)) + lift); orient(bp, Dessin.tourDeFace(b.vp, b.vh), vp, 1.25); pose(pitch, yaw, 0, sy, 0); rabbitMesh.setMatrixAt(ri++, m4); }
     rabbitMesh.count = ri; rabbitMesh.instanceMatrix.needsUpdate = true; }
   BEAV.dessinerFaune(rdt); loveFx(rdt);
-  { let oi = 0; for (const so of soils) { const f = soilFert(so); _pc.copy(_ashC).lerp(_fertC, f); for (const q of so.pts) { if (oi >= MAXSO) break; const sc = so.r * R * .62; upright(q, R * (1 + Math.max(H(q), 0)) + .012, sc, 1, sc, 0); soilMesh.setMatrixAt(oi, m4); soilMesh.setColorAt(oi++, _pc); } }
-    { let zi = 0; for (const z of zones) { const fade = Math.min(1, z.t / 4); for (const q of z.pts) { if (zi >= MAXZO) break; const sc = z.r * R * (z.k === 'desert' ? .42 : z.k === 'spring' ? .22 : z.k === 'pond' || z.k === 'oasis' ? .5 : .34) * (z.k === 'calm' ? (.8 + .2 * Math.sin(T * 2 + zi)) : 1) * fade; upright(q, R * (1 + Math.max(H(q), 0)) + (H(q) < 0 ? .03 : .014), sc, 1, sc, zi); zoneMesh.setMatrixAt(zi, m4); zoneMesh.setColorAt(zi++, ZCOL[z.k]); } }
+  { let oi = 0; for (const so of soils) { const f = soilFert(so); _pc.copy(_ashC).lerp(_fertC, f); for (const q of so.pts) { if (oi >= MAXSO) break; const sc = so.r * R * .62; upright(q, R * (1 + Math.max(Planete.altitude(q), 0)) + .012, sc, 1, sc, 0); soilMesh.setMatrixAt(oi, m4); soilMesh.setColorAt(oi++, _pc); } }
+    { let zi = 0; for (const z of zones) { const fade = Math.min(1, z.t / 4); for (const q of z.pts) { if (zi >= MAXZO) break; const sc = z.r * R * (z.k === 'desert' ? .42 : z.k === 'spring' ? .22 : z.k === 'pond' || z.k === 'oasis' ? .5 : .34) * (z.k === 'calm' ? (.8 + .2 * Math.sin(T * 2 + zi)) : 1) * fade; upright(q, R * (1 + Math.max(Planete.altitude(q), 0)) + (Planete.altitude(q) < 0 ? .03 : .014), sc, 1, sc, zi); zoneMesh.setMatrixAt(zi, m4); zoneMesh.setColorAt(zi++, ZCOL[z.k]); } }
       zoneMesh.count = zi; zoneMesh.instanceMatrix.needsUpdate = true; if (zoneMesh.instanceColor) zoneMesh.instanceColor.needsUpdate = true; }
     soilMesh.count = oi; soilMesh.instanceMatrix.needsUpdate = true; if (soilMesh.instanceColor) soilMesh.instanceColor.needsUpdate = true; }
   const gcol = (g, k) => { _pc.copy(grassBase[k] || WHITE); const cw = clW1(g), cf = 1 - cw, dk = (cw > .05 ? ECO.dry * cf + Math.max(0, CLX.surfaceUn(g)) * cw : ECO.dry) * (g.wet > 0 || g.nw ? .15 : 1);
@@ -238,11 +238,11 @@ function draw(rdt) {
   if (grassMesh.instanceColor) grassMesh.instanceColor.needsUpdate = true;
   grassMesh.count = gi; grassMesh.instanceMatrix.needsUpdate = true;
   for (const b of mills) b.rotation.z += pdt * 1.4;
-  { let fi = 0; for (const f of fires) { const tree = f.amt !== undefined && f.vig !== undefined, n = tree ? 3 : 2, base = tree ? .5 : .18; for (let k = 0; k < n && fi < MAXFL; k++) { const fl = .75 + .35 * Math.sin(anim * (17 + k * 5) + f.p.x * 50 + k), sc = (tree ? .13 : .07) * (1 - k * .22); upright(f.p, R * (1 + Math.max(H(f.p), 0)) + base * (tree ? Math.min(1, (f.amt || 1) * .5 + .5) : 1) - k * .05, sc * (1 + .2 * k), sc * fl * (1 + k * .3), sc * (1 + .2 * k), anim * 2 + k); m4.multiply(_lm.makeTranslation((k - 1) * .4, 0, (k % 2) * .3)); flameMesh.setMatrixAt(fi, m4); flameMesh.setColorAt(fi++, _flC[k % 3]); } }
+  { let fi = 0; for (const f of fires) { const tree = f.amt !== undefined && f.vig !== undefined, n = tree ? 3 : 2, base = tree ? .5 : .18; for (let k = 0; k < n && fi < MAXFL; k++) { const fl = .75 + .35 * Math.sin(anim * (17 + k * 5) + f.p.x * 50 + k), sc = (tree ? .13 : .07) * (1 - k * .22); upright(f.p, R * (1 + Math.max(Planete.altitude(f.p), 0)) + base * (tree ? Math.min(1, (f.amt || 1) * .5 + .5) : 1) - k * .05, sc * (1 + .2 * k), sc * fl * (1 + k * .3), sc * (1 + .2 * k), anim * 2 + k); m4.multiply(_lm.makeTranslation((k - 1) * .4, 0, (k % 2) * .3)); flameMesh.setMatrixAt(fi, m4); flameMesh.setColorAt(fi++, _flC[k % 3]); } }
     flameMesh.count = fi; flameMesh.instanceMatrix.needsUpdate = true; if (flameMesh.instanceColor) flameMesh.instanceColor.needsUpdate = true; }
   HRZ.mettreAJour(); cfHide(); let ti = 0, si = 0;
   for (const t of trees) {
-    if (t.shk) t.shk = Math.max(0, t.shk - pdt * 3.5); if (t.fall > 0) t.fall = Math.max(0, t.fall - pdt * .9); if (HRZ.sortir(t.p) || cfHid(t.p)) continue;
+    if (t.shk) t.shk = Math.max(0, t.shk - pdt * 3.5); if (t.fall > 0) t.fall = Math.max(0, t.fall - pdt * .9); if (HRZ.sortir(t.p) || Regard.estCache(t.p)) continue;
     if (t.amt < 1 && !t.sap) { upright(t.p, R * (1 + t.h), 1.2 * t.s, 1.2 * t.s * (t.vig <= 0 ? .6 : 1), 1.2 * t.s, t.r); stumpMesh.setMatrixAt(si++, m4); if (!(t.fall > 0)) continue; }
     const k = t.sap ? .18 + t.amt * .45 : t.amt < 1 ? 1 : .45 + Math.min(t.amt, 3) * .28; { const tk = 1.05 * t.s * k * arbK(); upright(t.p, R * (1 + t.h), tk, tk, tk, t.r); }
     if (t.shk) m4.multiply(_lm.makeRotationZ(Math.sin(anim * 38) * .1 * t.shk));
@@ -263,7 +263,7 @@ function draw(rdt) {
       const f = c.field; if (!f || !f.pts || !f.sown) continue;
       const n = f.g >= 1 ? Math.ceil(f.pts.length * f.stock / (f.full || 10)) : f.pts.length, hh = .12 + .95 * Math.min(1, f.g);
       _pc.set('#6fbf4f').lerp(_wg, f.g >= 1 ? 1 : f.g * f.g * .7);
-      for (let k = 0; k < n && wi < MAXWH; k++) { const q = f.pts[k]; upright(q, R * (1 + Math.max(H(q), 0)), 1.9, 1.7 * hh, 1.9, k * 1.7); m4.multiply(_lm.makeRotationZ(Math.sin(anim * 1.6 + k * .7) * .08)); wheatMesh.setMatrixAt(wi, m4); wheatMesh.setColorAt(wi, _pc); wi++; }
+      for (let k = 0; k < n && wi < MAXWH; k++) { const q = f.pts[k]; upright(q, R * (1 + Math.max(Planete.altitude(q), 0)), 1.9, 1.7 * hh, 1.9, k * 1.7); m4.multiply(_lm.makeRotationZ(Math.sin(anim * 1.6 + k * .7) * .08)); wheatMesh.setMatrixAt(wi, m4); wheatMesh.setColorAt(wi, _pc); wi++; }
     }
     wheatMesh.count = wi; wheatMesh.instanceMatrix.needsUpdate = true; if (wheatMesh.instanceColor) wheatMesh.instanceColor.needsUpdate = true; }
   for (const c of cols) if (c.site && c.siteMesh) c.siteMesh.scale.set(1.6, .1 + 1.4 * c.site.prog / BLD[c.site.t].work, 1.6);
@@ -280,7 +280,7 @@ function draw(rdt) {
       let tm = 0; if (tool === 'bless') for (const w of wolves) if (w.p.dot(hp) > cr && tameable(w)) tm++;
       let env = '';
       if (tool === 'bless') { const bt = trees.filter(t => t.p.dot(hp) > Math.cos(.07) && !t.burnt).length, fz = fires.some(f => f.p.dot(hp) > Math.cos(.08)), so = soils.some(o => o.p.dot(hp) > Math.cos(.1)); env = fz ? 'éteint le feu' : bt ? 'fait fleurir' : so ? 'fait pousser le blé' : grass.some(g => g.p.dot(hp) > Math.cos(.08)) ? 'fleurit le pré' : ''; }
-      if (tool === 'bolt') { const tt = nearestIn(trees, hp, .06, t => t.amt >= .3 && !(t.fire > 0)); env = ECO.snow > .5 && (tt || nearestIn(grass, hp, .05, () => true)) ? 'trop de neige pour brûler' : tt ? 'met le feu au bois' : nearestIn(grass, hp, .05, g => !(g.fire > 0)) ? "met le feu à l'herbe" : rocks.some(r => r.p.dot(hp) > Math.cos(.05)) ? 'fend le rocher' : ''; }
+      if (tool === 'bolt') { const tt = Sphere.plusProche(trees, hp, .06, t => t.amt >= .3 && !(t.fire > 0)); env = ECO.snow > .5 && (tt || Sphere.plusProche(grass, hp, .05, () => true)) ? 'trop de neige pour brûler' : tt ? 'met le feu au bois' : Sphere.plusProche(grass, hp, .05, g => !(g.fire > 0)) ? "met le feu à l'herbe" : rocks.some(r => r.p.dot(hp) > Math.cos(.05)) ? 'fend le rocher' : ''; }
       { const e2 = envAim(tool, hp); if (e2) env = e2; }
       if (tool === 'bless' || tool === 'bolt') { const pv = aimPreview(tool, hp, cr, env, tm, curR(t)); card = pv.html; ko = pv.ko; txt = 'card'; } else
       txt = tool === 'bait' ? `attire ${plural(n, 'mouton')}` : tool === 'decoy' ? `${plural(n, 'mouton')} y croiront` : [n || nw ? `${plural(n, 'témoin')}${nw ? ` + ${plural(nw, 'loup')}` : ''}` : '', tm ? `${tm} apprivoisable${tm > 1 ? 's' : ''} ♥` : '', env].filter(Boolean).join(' · ') || 'personne, rien';
@@ -288,13 +288,13 @@ function draw(rdt) {
     } else if (tool === 'look' || tool === 'prophet') {
       const e = aimTarget(hp, x, y, touchAim);
       if (e !== aimLast) { aimLast = e; if (e) uiSnd('lock', tool === 'prophet'); }
-      if (e) { setRing(tgtRing, e.vp || e.p, .04); tgtRing.material.color.set(tool === 'prophet' ? '#ffd23f' : '#ffffff'); txt = tool === 'prophet' ? (e.prophet ? `${e.name} est déjà prophète` : `oindre ${e.name}`) : `${e.name}${!e.wolf && !e.kind && !e.house && !e.dog ? ' ' + trIcons(e) : ''} · ${e.kind || e.house ? animalDoing(e) : e.wolf ? (WJOB[e.job || 0] ? WJOB[e.job].l : 'loup') : e.dog ? 'chien' : NOW[e.act]}${e.love && !isDead(e.love) ? (e.frus ? ' 💔' : ' ♥') : ''}`; }
+      if (e) { setRing(tgtRing, e.vp || e.p, .04); tgtRing.material.color.set(tool === 'prophet' ? '#ffd23f' : '#ffffff'); txt = tool === 'prophet' ? (e.prophet ? `${e.name} est déjà prophète` : `oindre ${e.name}`) : `${e.name}${!e.wolf && !e.kind && !e.house && !e.dog ? ' ' + trIcons(e) : ''} · ${e.kind || e.house ? animalDoing(e) : e.wolf ? (WJOB[e.job || 0] ? WJOB[e.job].l : 'loup') : e.dog ? 'chien' : NOW[e.act]}${e.love && !Animal.estMort(e.love) ? (e.frus ? ' 💔' : ' ♥') : ''}`; }
       else if (tool === 'prophet') { txt = 'visez un mouton'; ko = true; }
     } else if (tool === 'hay') {
       let best = null, bd = Math.cos(.3); for (const c of cols) if (c.p.dot(hp) > bd) { bd = c.p.dot(hp); best = c; }
       if (best !== aimLast) { aimLast = best; if (best) uiSnd('lock', 1); }
       if (best) { setRing(tgtRing, best.p, .09); tgtRing.material.color.set('#ffd23f'); txt = `râtelier de ${best.name} · foin ${Math.floor(best.res.foin)}`; } else { txt = 'visez une bergerie'; ko = true; }
-    } else if (tool === 'grass') { const near = grass.filter(g => g.p.dot(hp) > Math.cos(.07)); txt = okGrass(hp) || near.length ? (near.length ? `fait reverdir ${plural(near.length, 'touffe')}` : "fait pousser de l'herbe") : 'rien ne pousse ici'; ko = !okGrass(hp) && !near.length; }
+    } else if (tool === 'grass') { const near = grass.filter(g => g.p.dot(hp) > Math.cos(.07)); txt = Planete.convientALHerbe(hp) || near.length ? (near.length ? `fait reverdir ${plural(near.length, 'touffe')}` : "fait pousser de l'herbe") : 'rien ne pousse ici'; ko = !Planete.convientALHerbe(hp) && !near.length; }
     else if (tool === 'rain') { let n = 0; for (const g of grass) if (g.p.dot(hp) > cr) n++; const f = cols.some(c => c.field && c.field.p.dot(hp) > cr); txt = `arrose ${plural(n, 'touffe')}${f ? ' + le champ' : ''}`; }
     else if (tool === 'raise' || tool === 'lower') txt = tool === 'raise' ? 'soulever la terre' : 'creuser la terre';
     if (t.c && mana < gestCost(t, curR(t))) { if (card) card += '<span class="ln w">⛔ pas assez de foi</span>'; else txt = (txt ? txt + ' · ' : '') + 'pas assez de foi'; ko = true; }
@@ -315,9 +315,9 @@ function draw(rdt) {
   amb.intensity += (AMB * (1 + .8 * RS.k * clamp(-CF.dot(sunDir) * 5, 0, 1)) - amb.intensity) * Math.min(1, rdt * 6);
   sun.position.copy(sunDir).multiplyScalar(50); sunBall.position.copy(sunDir).multiplyScalar(120);
   moonBall.position.copy(sunDir).multiplyScalar(-110).setY(30); moonBall.lookAt(0, 0, 0);
-  for (const c of cols) { if (!c.glow) c.glow = glowSprite('#ffb347'); const k = nightK(c.p); c.glow.visible = k > .01; if (k > .01) { c.glow.position.copy(c.p).multiplyScalar(R * (1 + Math.max(H(c.p), 0)) + .35); const sc = 3.2 + .25 * c.era + .15 * Math.sin(performance.now() / 330); c.glow.scale.set(sc, sc, 1); c.glow.material.opacity = .55 * k; } }
-  for (const d of dens) { if (!d.glow) d.glow = glowSprite('#ff3b2a'); const k = nightK(d.p); d.glow.visible = k > .01; if (k > .01) { d.glow.position.copy(d.p).multiplyScalar(R * (1 + Math.max(H(d.p), 0)) + .25); const sc = 1.6 + .3 * d.stage; d.glow.scale.set(sc, sc, 1); d.glow.material.opacity = .45 * k * (.8 + .2 * Math.sin(performance.now() / 200)); } }
-  { camN.copy(cam.position).normalize(); const vn = nightK(camN), cls = vn > .6 ? 'night' : vn > .15 || camN.dot(sunDir) < .2 ? 'dusk' : ''; if (cls !== skyCls) { document.body.classList.remove('night', 'dusk'); if (cls) document.body.classList.add(cls); skyCls = cls; } }
+  for (const c of cols) { if (!c.glow) c.glow = glowSprite('#ffb347'); const k = Horloge.partDeNuit(c.p); c.glow.visible = k > .01; if (k > .01) { c.glow.position.copy(c.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(c.p), 0)) + .35); const sc = 3.2 + .25 * c.era + .15 * Math.sin(performance.now() / 330); c.glow.scale.set(sc, sc, 1); c.glow.material.opacity = .55 * k; } }
+  for (const d of dens) { if (!d.glow) d.glow = glowSprite('#ff3b2a'); const k = Horloge.partDeNuit(d.p); d.glow.visible = k > .01; if (k > .01) { d.glow.position.copy(d.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(d.p), 0)) + .25); const sc = 1.6 + .3 * d.stage; d.glow.scale.set(sc, sc, 1); d.glow.material.opacity = .45 * k * (.8 + .2 * Math.sin(performance.now() / 200)); } }
+  { camN.copy(cam.position).normalize(); const vn = Horloge.partDeNuit(camN), cls = vn > .6 ? 'night' : vn > .15 || camN.dot(sunDir) < .2 ? 'dusk' : ''; if (cls !== skyCls) { document.body.classList.remove('night', 'dusk'); if (cls) document.body.classList.add(cls); skyCls = cls; } }
   syncHulls();
   for (const c of clouds) c.piv.rotateOnWorldAxis(c.ax, c.sp * rdt);
   /* un nuage ne passe jamais devant l'objectif : il s'efface en approchant de la caméra */

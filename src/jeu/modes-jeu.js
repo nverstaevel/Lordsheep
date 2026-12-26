@@ -20,17 +20,17 @@ function resetWorld() {
 function makeIsland(c) {
   let best = null;
   for (let k = 0; k < 24; k++) {
-    const I = offsetDir(c.p, .36, k / 24 * TAU, new V3()); let mx = -1;
-    for (let j = 0; j < 12; j++) mx = Math.max(mx, H(offsetDir(I, .11, j / 12 * TAU, new V3())));
-    const sc = mx + Math.abs(H(I) - .04); if (!best || sc < best.sc) best = { I, sc };
+    const I = Sphere.decaler(c.p, .36, k / 24 * TAU, new V3()); let mx = -1;
+    for (let j = 0; j < 12; j++) mx = Math.max(mx, Planete.altitude(Sphere.decaler(I, .11, j / 12 * TAU, new V3())));
+    const sc = mx + Math.abs(Planete.altitude(I) - .04); if (!best || sc < best.sc) best = { I, sc };
   }
   const I = best.I, plan = [];
-  for (let j = 0; j < 12; j++) { const q = offsetDir(I, .11, j / 12 * TAU, new V3()); plan.push([q, -(Math.max(H(q), 0) + .07), .06]); }
-  plan.push([I, Math.max(0, .06 - H(I)), .055]);
+  for (let j = 0; j < 12; j++) { const q = Sphere.decaler(I, .11, j / 12 * TAU, new V3()); plan.push([q, -(Math.max(Planete.altitude(q), 0) + .07), .06]); }
+  plan.push([I, Math.max(0, .06 - Planete.altitude(I)), .055]);
   for (const [q, a, r] of plan) { const b = { x: q.x, y: q.y, z: q.z, a, c: Math.cos(r) }; bumps.push(b); for (let i = 0; i < NV; i++) hv[i] += bumpAt(b, dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]); }
   refresh(); afterTerrain(I); buildHome(c);
-  for (let i = 0; i < 6; i++) { const q = randAround(I, .045, okGrass, 40); if (q) NTG.herbe(q, 1); }
-  const m = ink(new THREE.Mesh(baitGeo, toon({ vertexColors: true })), 1.12); const g = new THREE.Group(); g.add(m); m.scale.setScalar(2.2); place(g, I, .05); coloniesGroup.add(g); scenMarks.push(g);
+  for (let i = 0; i < 6; i++) { const q = Sphere.autourDe(I, .045, Planete.convientALHerbe, 40); if (q) NTG.herbe(q, 1); }
+  const m = Forme.contour(new THREE.Mesh(baitGeo, Forme.matiereBD({ vertexColors: true })), 1.12); const g = new THREE.Group(); g.add(m); m.scale.setScalar(2.2); place(g, I, .05); coloniesGroup.add(g); scenMarks.push(g);
   return I;
 }
 const SCEN = {
@@ -53,7 +53,7 @@ const SCEN = {
       if (this.hit) { for (const w of wolves) if (w.horde && !w.gone && !(w.flee > 0) && !(w.eatT > 0) && w.act !== 4) { w.act = 4; w.actT = 30; w.done = false; } }
       if (this.hit || T < 240) return; this.hit = true; const d = dens[0];
       d.kills = 15; d.food = 0; d.spawnT = T + 50; for (let st = 0; st < 8; st++) { d.q[st * WNA + 1] = .4; d.q[st * WNA + 2] = .7; d.q[st * WNA + 4] = .9; }
-      const nW = Math.min(6 + Math.floor(cols[0].pop / 3), MAXW - wolves.length); this.p0 = cols[0].pop; for (let i = 0; i < nW; i++) { const c0 = cols[0], q = randAround(offsetDir(c0.p, protR(c0) + .14, rnd(0, TAU), new V3()), .06, q => isLand(q) && q.dot(c0.p) < Math.cos(protR(c0) + .06), 30) || randAround(d.p, .05, isLand, 20) || d.p; const w = makeWolf(d, q); w.hunger = .6; w.horde = 1; fxPuff(q, '#8a8f98'); }
+      const nW = Math.min(6 + Math.floor(cols[0].pop / 3), MAXW - wolves.length); this.p0 = cols[0].pop; for (let i = 0; i < nW; i++) { const c0 = cols[0], q = Sphere.autourDe(Sphere.decaler(c0.p, protR(c0) + .14, rnd(0, TAU), new V3()), .06, q => Planete.estTerre(q) && q.dot(c0.p) < Math.cos(protR(c0) + .06), 30) || Sphere.autourDe(d.p, .05, Planete.estTerre, 20) || d.p; const w = makeWolf(d, q); w.hunger = .6; w.horde = 1; fxPuff(q, '#8a8f98'); }
       rival.foi = 40; rival.cd = 20; log('La horde surgit de la forêt, aux portes du village !', { ui: '#8a8f98' }); ono('AOUUUH !', d.p, '#ff5a3c', 1.6); announce('La horde attaque !');
     },
     prog() { return T < 240 ? [0, 1] : [Math.floor(T - 240), 180]; },
@@ -66,9 +66,9 @@ const SCEN = {
     brief: "Chaque soir, les loups de la Combe rôdent autour de Prés-Salés : la palissade protège le troupeau, mais pas les égarés. Et si l'un d'eux devenait votre allié ? Bénissez un loup quand il rôde près du troupeau SANS chasser : au bout de quatre bénédictions, il devient chien de berger. Obtenez 2 chiens en 8 minutes. Attention : bénir un loup en pleine chasse lui apprend à chasser, et la nuit le Grand Loup rappelle ses enfants (bénissez vos chiens pour les garder).",
     tools: null,
     setup() { newWorld({ cols: 1, dens: 1, sheep: 12 }); mana = 80; const c = cols[0]; let d = dens[0];
-      for (let k = 0; k < 24; k++) { const q = offsetDir(c.p, .7, k / 24 * TAU, new V3()); if (isLand(q) && H(q) > .03) { coloniesGroup.remove(d.g); dens[0] = d = mkDen(0, q); break; } }
+      for (let k = 0; k < 24; k++) { const q = Sphere.decaler(c.p, .7, k / 24 * TAU, new V3()); if (Planete.estTerre(q) && Planete.altitude(q) > .03) { coloniesGroup.remove(d.g); dens[0] = d = mkDen(0, q); break; } }
       c.tech.add('charpente'); c.way.coo = 8; c.bld.palissade = 1; c.palHp = 100; buildHome(c);
-      d.stage = 1; d.kills = 3; d.food = 4; buildDen(d); d.spawnT = T + 120; for (let i = 0; i < 2; i++) { const w = makeWolf(d, randAround(d.p, .05, isLand, 20) || d.p); w.hunger = rnd(.2, .5); } rival.foi = 20; },
+      d.stage = 1; d.kills = 3; d.food = 4; buildDen(d); d.spawnT = T + 120; for (let i = 0; i < 2; i++) { const w = makeWolf(d, Sphere.autourDe(d.p, .05, Planete.estTerre, 20) || d.p); w.hunger = rnd(.2, .5); } rival.foi = 20; },
     prog() { return [Math.min(2, stats.dogs), 2]; },
     label(v, n) { return `Chiens de berger : ${v}/${n} · dévorés : ${deaths.loup || 0}`; },
     fail() { return cols[0].pop < 4 ? 'Le troupeau a été décimé.' : null; },
@@ -88,7 +88,7 @@ const SCEN = {
     stars() { const f = (cols[0].piety + cols[1].piety) / 2; return f >= .6 ? 3 : f >= .35 ? 2 : 1; }
   }
 };
-const nearSpot = (p, a, ok) => { for (let r = a; r < a + .5; r += .05) for (let k = 0; k < 24; k++) { const q = offsetDir(p, r, k / 24 * TAU, new V3()); if (ok(q)) return q; } return null; };
+const nearSpot = (p, a, ok) => { for (let r = a; r < a + .5; r += .05) for (let k = 0; k < 24; k++) { const q = Sphere.decaler(p, r, k / 24 * TAU, new V3()); if (ok(q)) return q; } return null; };
 const denAt = (q) => { let d = dens[0]; if (d) coloniesGroup.remove(d.g); dens[0] = d = mkDen(0, q); buildDen(d); return d; };
 const housesUp = () => pigs.filter(pg => pg.alive && houseUp(pg.house)).length;
 const builtPigs = () => { for (const pg of pigs) { const h = pg.house; h.prog = 1; h.hp = PIGT[pg.t].hp; buildPigHouse(h); } };
@@ -99,7 +99,7 @@ Object.assign(SCEN, {
     brief: "Il était une fois six moutons perdus sur une planète trop grande. Ils ne savent rien faire, sauf brouter… et encore. Apprenez-leur l'essentiel : bénissez 5 fois des moutons en train de brouter (au Ralenti, les bulles « ? » aident à viser), et faites grandir Prés-Salés jusqu'à 14 moutons. La nuit, les moutons bien nourris font des agneaux.",
     moral: "Morale : on n'ordonne rien à un troupeau. On récompense ce qui marche, et le troupeau l'apprend… et le transmet à ses agneaux.",
     tools: null,
-    setup() { newWorld({ cols: 1, dens: 0, sheep: 6 }); mana = 90; const c = cols[0]; for (let i = 0; i < 8; i++) { const q = randAround(c.p, .22, okGrass, 30); if (q) NTG.herbe(q, 1); } this.gz = 0; this.b = 0; },
+    setup() { newWorld({ cols: 1, dens: 0, sheep: 6 }); mana = 90; const c = cols[0]; for (let i = 0; i < 8; i++) { const q = Sphere.autourDe(c.p, .22, Planete.convientALHerbe, 30); if (q) NTG.herbe(q, 1); } this.gz = 0; this.b = 0; },
     tick() { const g = stats.grazeBless || 0; if (g > this.gz) { this.gz = g; if (g <= 5) ono(`BROUTER ${g}/5`, cols[0].p, '#9be07a', 1); } },
     prog() { return [(this.gz >= 5 ? 1 : 0) + (cols[0].pop >= 14 ? 1 : 0), 2]; },
     label() { return `Brouteurs bénis : ${Math.min(5, this.gz)}/5 · moutons : ${Math.min(14, cols[0].pop)}/14`; },
@@ -113,7 +113,7 @@ Object.assign(SCEN, {
     tools: null,
     setup() {
       newWorld({ cols: 1, dens: 0, sheep: 8 }); mana = 90; const c = cols[0];
-      const q0 = offsetDir(c.p, .24, c.rot + 1.2, new V3()); for (let i = 0; i < 5; i++) { const q = randAround(q0, .04, q => H(q) > .015, 20); if (q) addRes(trees, MAXT, q, 2.5); }
+      const q0 = Sphere.decaler(c.p, .24, c.rot + 1.2, new V3()); for (let i = 0; i < 5; i++) { const q = Sphere.autourDe(q0, .04, q => Planete.altitude(q) > .015, 20); if (q) addRes(trees, MAXT, q, 2.5); }
     },
     prog() { const c = cols[0]; return [(c.tech.has('agri') ? 1 : 0) + (c.prac[12] > 0 ? 1 : 0), 2]; },
     label() { const c = cols[0], f = c.field; return (c.tech.has('agri') ? `Agriculture ✓ · champ : ${!f ? 'à tracer' : f.g >= 1 ? 'mûr, à faucher' : f.sown ? `pousse ${Math.round(f.g * 100)} %` : 'à semer'}` : `Bouchées de blé sauvage : ${Math.min(5, c.wheatEat || 0)}/5`) + ` · feux allumés : ${stats.fires || 0}`; },
@@ -128,7 +128,7 @@ Object.assign(SCEN, {
     setup() {
       newWorld({ cols: 1, dens: 0, sheep: 10 }); mana = 90; T = 2 * SEASON + 10; this.t0 = T; ecoState(); const c = cols[0];
       c.tech.add('agri'); c.res.foin = 8; c.res.bois = 4;
-      const q = nearSpot(c.p, .2, q => okGrass(q)) || offsetDir(c.p, .2, 0, new V3()); addSoil(q, 1); for (const so of soils) so.t = Math.max(so.t, 40);
+      const q = nearSpot(c.p, .2, q => Planete.convientALHerbe(q)) || Sphere.decaler(c.p, .2, 0, new V3()); addSoil(q, 1); for (const so of soils) so.t = Math.max(so.t, 40);
       ensureField(c); buildHome(c);
     },
     prog() { return [Math.max(0, Math.floor(T - this.t0)), 4 * SEASON - this.t0]; },
@@ -169,9 +169,9 @@ Object.assign(SCEN, {
     tools: null,
     setup() {
       newWorld({ cols: 1, dens: 1, sheep: 10 }); mana = 100; const c = cols[0]; c.res.bois = 10; c.res.pierre = 6; spawnPigs(); builtPigs();
-      const d = denAt(nearSpot(PIG.camp, .35, q => isLand(q) && H(q) > .02 && q.dot(c.p) < Math.cos(.4)) || offsetDir(PIG.camp, .35, 0, new V3()));
+      const d = denAt(nearSpot(PIG.camp, .35, q => Planete.estTerre(q) && Planete.altitude(q) > .02 && q.dot(c.p) < Math.cos(.4)) || Sphere.decaler(PIG.camp, .35, 0, new V3()));
       d.stage = 1; d.food = 0; d.kills = 4; d.know.add('souffle'); d.spawnT = T + 80;
-      for (let i = 0; i < 3; i++) { const w = makeWolf(d, randAround(d.p, .05, isLand, 20) || d.p); w.hunger = 1; }
+      for (let i = 0; i < 3; i++) { const w = makeWolf(d, Sphere.autourDe(d.p, .05, Planete.estTerre, 20) || d.p); w.hunger = 1; }
     },
     prog() { return [Math.min(300, Math.floor(T)), 300]; },
     label() { return `Tenez ${fmtT(Math.max(0, 300 - T))} · cochons vivants : ${pigs.filter(pg => pg.alive).length}/3 · maisons : ${housesUp()}/3`; },
@@ -185,9 +185,9 @@ Object.assign(SCEN, {
     tools: null,
     setup() {
       newWorld({ cols: 1, dens: 1, sheep: 12 }); mana = 100; const c = cols[0]; spawnPigs(); builtPigs(); for (const pg of pigs) pg.wary = 0; this.nx = T + 50;
-      const mid = PIG.camp.clone().lerp(c.p, .15).normalize(), d = denAt(nearSpot(mid, 0, q => isLand(q) && H(q) > .02 && q.dot(c.p) < Math.cos(.3)) || mid);
+      const mid = PIG.camp.clone().lerp(c.p, .15).normalize(), d = denAt(nearSpot(mid, 0, q => Planete.estTerre(q) && Planete.altitude(q) > .02 && q.dot(c.p) < Math.cos(.3)) || mid);
       d.stage = 1; d.food = 0; d.kills = 8; for (const k of ['souffle', 'enfonce', 'deguise']) d.know.add(k); d.spawnT = T + 70;
-      for (let i = 0; i < 3; i++) { const w = makeWolf(d, randAround(d.p, .05, isLand, 20) || d.p); w.hunger = .25 + i * .1; w.pgCd = 45 + i * 25; }
+      for (let i = 0; i < 3; i++) { const w = makeWolf(d, Sphere.autourDe(d.p, .05, Planete.estTerre, 20) || d.p); w.hunger = .25 + i * .1; w.pgCd = 45 + i * 25; }
     },
     tick() {
       const m = pigs.find(pg => pg.t === 'brique' && pg.alive); if (!m || T < this.nx) return;
@@ -237,7 +237,7 @@ Object.assign(SCEN, {
     setup() {
       newWorld({ cols: 1, dens: 0, sheep: 10 }); mana = 90; const c = cols[0]; c.tech.add('agri'); c.res.foin = 6;
       const ax = new V3(0, 1, 0).cross(c.p).normalize(); let fp = null;
-      for (let k = 0; k < 16 && !fp; k++) { const q = c.p.clone().applyAxisAngle(ax.clone().applyAxisAngle(c.p, k / 16 * TAU), .16).normalize(); if (H(q) > LAND + .01 && !trees.some(t => t.p.dot(q) > Math.cos(.05))) fp = q; }
+      for (let k = 0; k < 16 && !fp; k++) { const q = c.p.clone().applyAxisAngle(ax.clone().applyAxisAngle(c.p, k / 16 * TAU), .16).normalize(); if (Planete.altitude(q) > LAND + .01 && !trees.some(t => t.p.dot(q) > Math.cos(.05))) fp = q; }
       fp = fp || c.p.clone().applyAxisAngle(ax, .16).normalize(); trees = trees.filter(t => t.p.dot(fp) < Math.cos(.1));
       c.field = { p: fp, g: .35, sown: true, stock: 0, tend: 0 };
       for (let i = crows.length; i < 6; i++) { const t = pick(trees.filter(t => roostOk(t) && t.p.dot(fp) > Math.cos(.7))) || pick(trees.filter(roostOk)); if (t) makeCrow(t); }
@@ -260,13 +260,13 @@ Object.assign(SCEN, {
       const mk = (s, tr, nm) => { s.tr = []; s.hp = 2; setTraits(s, tr); s.age = Math.max(s.age, 40); s.grow = 1; s.cd = 0; s.hunger = .1; if (nm) s.name = nm; };
       mk(A[0], ['nageur', 'vif']); mk(A[1], ['nageur']); pairUp(A[0], A[1]);
       mk(A[2], ['gourmand']); mk(A[3], ['fragile', 'gourmand']); pairUp(A[2], A[3]);
-      mk(A[4], ['nageur', 'sobre'], 'Roméo'); mk(B[0], ['pieux'], 'Juliette'); B[0].p.copy(offsetDir(A[4].p, .012, 0, new V3())); pairUp(A[4], B[0]);
+      mk(A[4], ['nageur', 'sobre'], 'Roméo'); mk(B[0], ['pieux'], 'Juliette'); B[0].p.copy(Sphere.decaler(A[4].p, .012, 0, new V3())); pairUp(A[4], B[0]);
       for (const s of [A[5], ...B.slice(1)]) if (s) mk(s, s.tr || []);
       this.t0 = T; this.bb0 = stats.blessBirth || 0; this.un0 = stats.unions || 0; this.el0 = stats.elopeN || 0; this.romeo = A[4]; this.juliette = B[0];
     },
     prog() { return [Math.min(4, (stats.blessBirth || 0) - this.bb0) + Math.min(1, (stats.unions || 0) - this.un0), 5]; },
     label() { return `Agneaux bénis : ${Math.min(4, (stats.blessBirth || 0) - this.bb0)}/4 · Roméo et Juliette unis : ${(stats.unions || 0) - this.un0 ? 'oui' : 'non'} · nageurs nés : ${sheep.filter(s => s.blessed && hasT(s, 'nageur')).length}`; },
-    fail() { const el = (stats.elopeN || 0) - this.el0; return el >= 2 ? 'Deux couples se sont enfuis : l’amour ne se commande pas.' : (isDead(this.romeo) || isDead(this.juliette)) && !((stats.unions || 0) - this.un0) ? 'Roméo et Juliette ne seront jamais réunis.' : cols[0].pop < 3 ? 'Le village s’est vidé.' : null; },
+    fail() { const el = (stats.elopeN || 0) - this.el0; return el >= 2 ? 'Deux couples se sont enfuis : l’amour ne se commande pas.' : (Animal.estMort(this.romeo) || Animal.estMort(this.juliette)) && !((stats.unions || 0) - this.un0) ? 'Roméo et Juliette ne seront jamais réunis.' : cols[0].pop < 3 ? 'Le village s’est vidé.' : null; },
     stars() { const el = (stats.elopeN || 0) - this.el0, nag = sheep.filter(s => s.blessed && hasT(s, 'nageur')).length; return !el && nag >= 2 ? 3 : !el ? 2 : 1; }
   },
   doctrine: {
@@ -274,7 +274,7 @@ Object.assign(SCEN, {
     brief: "Prés-Salés hésite entre trois chemins : le Bélier (charger, garder), la Laine (brouter, apprivoiser) et le Troupeau (bâtir, échanger). Menez le village à une doctrine (palier 3 d'une voie), puis tenez 3 minutes. Mais la planète vous regarde : feu, eau, vie, colonie, sol. Chaque doctrine a ses conséquences : le Bélier chasse les loups (et les lapins pullulent), la Cité dévore les forêts… Gardez l'équilibre.",
     moral: "Morale : chaque voie peut réussir, mais aucune ne vit hors de la nature. Le meilleur berger est celui qui garde l'équilibre.",
     tools: null,
-    setup() { newWorld({ cols: 1, dens: 1, sheep: 12 }); mana = 90; const c = cols[0]; c.res.bois = 12; buildHome(c); this.mx = 0; this.dT = 0; const d = dens[0]; const w = makeWolf(d, randAround(d.p, .05, isLand, 20) || d.p); w.hunger = .2; },
+    setup() { newWorld({ cols: 1, dens: 1, sheep: 12 }); mana = 90; const c = cols[0]; c.res.bois = 12; buildHome(c); this.mx = 0; this.dT = 0; const d = dens[0]; const w = makeWolf(d, Sphere.autourDe(d.p, .05, Planete.estTerre, 20) || d.p); w.hunger = .2; },
     tick() { this.mx = Math.max(this.mx, natMax()); if (cols[0].doct && !this.dT) { this.dT = T; announce('Doctrine atteinte : tenez 3 minutes'); } },
     prog() { return [this.dT ? 1 + Math.floor(Math.min(180, T - this.dT) / 60) : 0, 4]; },
     label() { const c = cols[0]; if (this.dT) return `Doctrine ${WAYS[c.doct].n} ✓ · tenez ${fmtT(Math.max(0, 180 - (T - this.dT)))} · nature max ${Math.round(this.mx * 100)} %`; return `Bélier ${Math.floor(c.way.agr)} · Laine ${Math.floor(c.way.pac)} · Troupeau ${Math.floor(c.way.coo)} (doctrine à 35) · nature max ${Math.round(this.mx * 100)} %`; },

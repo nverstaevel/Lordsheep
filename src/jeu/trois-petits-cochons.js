@@ -47,20 +47,20 @@ function pigRefuge(pg) {
 function pigCampSpot() {
   let best = null, bs = -1e9;
   for (let i = 0; i < 400; i++) {
-    const q = randDir(), h = H(q); if (h < .025 || h > .1) continue;
-    let ok = true; for (const k of [0, 2.1, 4.2]) { const r = offsetDir(q, .05, k + .3, new V3()), hr = H(r); if (hr < .02 || hr > .12) ok = false; } if (!ok) continue;
+    const q = Sphere.lieuAuHasard(), h = Planete.altitude(q); if (h < .025 || h > .1) continue;
+    let ok = true; for (const k of [0, 2.1, 4.2]) { const r = Sphere.decaler(q, .05, k + .3, new V3()), hr = Planete.altitude(r); if (hr < .02 || hr > .12) ok = false; } if (!ok) continue;
     const dc = Math.min(...cols.map(c => Math.acos(clamp(c.p.dot(q), -1, 1)))), dd = dens.length ? Math.min(...dens.map(d => Math.acos(clamp(d.p.dot(q), -1, 1)))) : 9;
     if (dc < .42 || dd < .3) continue;
     const sc = -Math.abs(dc - .65) * 2 - Math.abs(dd - .6) + trees.filter(t => t.p.dot(q) > Math.cos(.3)).length * .02 + rocks.filter(t => t.p.dot(q) > Math.cos(.4)).length * .02;
     if (sc > bs) { bs = sc; best = q; }
   }
-  return best || cols[0] && randAround(cols[0].p, 1.2, q => H(q) > .03 && H(q) < .1, 300) || randDir();
+  return best || cols[0] && Sphere.autourDe(cols[0].p, 1.2, q => Planete.altitude(q) > .03 && Planete.altitude(q) < .1, 300) || Sphere.lieuAuHasard();
 }
 function spawnPigs() {
   PIG.arrived = true; PIG.gen++; PIG.backT = 0; const camp = PIG.camp = PIG.camp || pigCampSpot();
   ['paille', 'bois', 'brique'].forEach((t, i) => {
-    const old = pigs.find(x => x.t === t), house = old ? old.house : { t, p: offsetDir(camp, .05, i * 2.1 + .3, new V3()), prog: 0, hp: 0, ruin: false, g: null };
-    const np = new Cochon({ id: ++sid, name: PIGN[t] + (PIG.gen > 1 ? ` ${PIG.gen}` : ''), t, p: offsetDir(camp, .015, i * 2.1, new V3()), head: randTangent(camp), alive: true, house, stock: { foin: 0, bois: 0, pierre: 0, laine: 0 }, in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 12 + i * 14, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 });
+    const old = pigs.find(x => x.t === t), house = old ? old.house : { t, p: Sphere.decaler(camp, .05, i * 2.1 + .3, new V3()), prog: 0, hp: 0, ruin: false, g: null };
+    const np = new Cochon({ id: ++sid, name: PIGN[t] + (PIG.gen > 1 ? ` ${PIG.gen}` : ''), t, p: Sphere.decaler(camp, .015, i * 2.1, new V3()), head: Sphere.capAuHasard(camp), alive: true, house, stock: { foin: 0, bois: 0, pierre: 0, laine: 0 }, in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 12 + i * 14, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 });
     if (old) Object.assign(old, np); else pigs.push(np);
     buildPigHouse(house);
   });
@@ -107,7 +107,7 @@ function wreck(h, how) {
   for (let i = 0; i < 3; i++) burst(0, h.p, cl, 14, 1.6, 1.6, 1.4, .08, 2);
   ono(how === 'souffle' ? 'PFFFOUUUUU !' : how === 'enfonce' ? 'CRAAAC !' : 'FLAMBÉE !', h.p, '#ff8a6a', 1.5);
   log(how === 'souffle' ? `Le loup souffle, souffle… et la maison de paille s'envole !` : how === 'enfonce' ? 'À trois, les loups enfoncent la maison de bois !' : `La foudre réduit la maison de ${PIGT[h.t].n} en cendres.`, { ui: '#e0788e' });
-  for (const pg of pigs) if (pg.alive && pg.in === h) { pg.in = null; pg.p.copy(offsetDir(h.p, .018, rnd(0, TAU), new V3())); pg.flee = 4; pg.outT = .3; }
+  for (const pg of pigs) if (pg.alive && pg.in === h) { pg.in = null; pg.p.copy(Sphere.decaler(h.p, .018, rnd(0, TAU), new V3())); pg.flee = 4; pg.outT = .3; }
 }
 function learnWolf(d, k, dt, w) {
   if (d.know.has(k)) return; d.pk[k] = (d.pk[k] || 0) + dt;
@@ -128,15 +128,15 @@ function pigWolf(w, dt) {
   }
   const g = w.pg, pg = g.pig; g.t += dt; w.hidden = false;
   if (!pg.alive || g.t > 45) { w.pg = null; w.pgCd = 25; w.done = true; return false; }
-  const sp = (isNight(w.p) ? .062 : .05) * 1.05;
+  const sp = (Horloge.faitNuit(w.p) ? .062 : .05) * 1.05;
   if (!pg.in) {
     if (!wolfCanEnter(w, pg.p)) { w.pg = null; w.pgCd = 10; return false; }
-    w.job = 1; stepToward(w, pg.p, sp, dt, q => isLand(q) && wolfCanEnter(w, q));
+    w.job = 1; Animal.marcherVers(w, pg.p, sp, dt, q => Planete.estTerre(q) && wolfCanEnter(w, q));
     if (w.p.dot(pg.p) > Math.cos(.016)) eatPig(w, pg);
     return true;
   }
   const h = pg.in;
-  if (w.p.dot(h.p) < Math.cos(.03)) { w.job = 1; stepToward(w, h.p, sp, dt, isLand); return true; }
+  if (w.p.dot(h.p) < Math.cos(.03)) { w.job = 1; Animal.marcherVers(w, h.p, sp, dt, Planete.estTerre); return true; }
   w.job = 8; g.at += dt; h.shake = Math.max(h.shake || 0, .3);
   const here = wolves.filter(o => !o.gone && o.pg && o.pg.pig.alive && o.pg.pig.in === h && o.p.dot(h.p) > Math.cos(.045)).length;
   if (h.t === 'paille') {
@@ -162,10 +162,10 @@ function pigWolf(w, dt) {
   }
   return true;
 }
-function pigGo(pg, q, spd, dt) { return stepToward(pg, q, spd, dt, isLand); }
+function pigGo(pg, q, spd, dt) { return Animal.marcherVers(pg, q, spd, dt, Planete.estTerre); }
 function updPig(pg, dt) {
   pg.moving = 0; pg.job = 0; if (pg.wary > 0) pg.wary -= dt;
-  const h = pg.house, P = PIGT[pg.t], night = isNight(pg.p);
+  const h = pg.house, P = PIGT[pg.t], night = Horloge.faitNuit(pg.p);
   if (pg.in) {
     const ih = pg.in; pg.p.copy(ih.p);
     if (!houseUp(ih)) { pg.in = null; pg.flee = 3; }
@@ -192,7 +192,7 @@ function updPig(pg, dt) {
     const live = cols.filter(c => c.pop > 0); if (live.length) {
       const c = live.reduce((a, c) => c.p.dot(pg.p) > a.p.dot(pg.p) ? c : a), dd = protR(c) + .035;
       pg.market = c; pg.mktWait = 22; pg.called = 0; pg.auto = 0; pg.mktP = c.p.clone().multiplyScalar(Math.cos(dd)).addScaledVector(tangentTo(c.p, pg.p), Math.sin(dd)).normalize();
-      if (!isLand(pg.mktP)) pg.mktP = randAround(c.p, dd + .03, q => isLand(q) && q.dot(c.p) < Math.cos(dd - .01), 20) || c.p.clone();
+      if (!Planete.estTerre(pg.mktP)) pg.mktP = Sphere.autourDe(c.p, dd + .03, q => Planete.estTerre(q) && q.dot(c.p) < Math.cos(dd - .01), 20) || c.p.clone();
       if ((c.pigTrades || 0) < 4) log(`${pg.name} part vendre ses pommes à ${c.name} : il veut ${RESL[pigWantFrom(c, pg) || pigNeed(pg)]}`, c);
       return;
     } else pg.mktT = 20;
@@ -207,26 +207,26 @@ function updPig(pg, dt) {
   }
   if (h.prog < 1 || (P.hp < 99 && h.hp < P.hp)) {
     const list = pg.t === 'paille' ? grass : pg.t === 'bois' ? trees : rocks;
-    if (!pg.src || (pg.t === 'paille' ? pg.src.amount < .3 : pg.src.amt < .6) || !list.includes(pg.src)) pg.src = nearestIn(list, h.p, .4, o => pg.t === 'paille' ? o.amount > .5 && !o.wheat : (o.amt >= 1 && !(o.fire > 0)));
+    if (!pg.src || (pg.t === 'paille' ? pg.src.amount < .3 : pg.src.amt < .6) || !list.includes(pg.src)) pg.src = Sphere.plusProche(list, h.p, .4, o => pg.t === 'paille' ? o.amount > .5 && !o.wheat : (o.amt >= 1 && !(o.fire > 0)));
     if (pg.src) { if (pigGo(pg, pg.src.p, .035, dt) || pg.p.dot(pg.src.p) > Math.cos(.02)) { pg.job = 7; pg.workT += dt; if (pg.workT > 3) { pg.workT = 0; pg.stock[P.need]++; if (pg.t === 'paille') pg.src.amount -= .3; else pg.src.amt -= .35; pg.src = null; } } return; }
   }
-  if (!pg.tg || pigGo(pg, pg.tg, .025, dt)) pg.tg = randAround(h.p, .06, isLand, 8);
+  if (!pg.tg || pigGo(pg, pg.tg, .025, dt)) pg.tg = Sphere.autourDe(h.p, .06, Planete.estTerre, 8);
 }
 const _hc = { paille: ['#e8c65a', '#d4a93a'], bois: ['#a8743f', '#6b4423'], brique: ['#b5483a', '#7a2e26'] };
 function buildPigHouse(h) {
   if (h.g) pigGroup.remove(h.g);
   const g = new THREE.Group(), [wc, rc] = _hc[h.t];
   if (h.prog <= 0) {
-    if (h.ruin) for (let i = 0; i < 6; i++) { const m = ink(part(box(.16, .03, .06), i % 2 ? wc : rc, Math.cos(i * 1.7) * .22, .02, Math.sin(i * 1.7) * .22), 1.1); m.rotation.y = i; g.add(m); }
-    else for (let i = 0; i < 4; i++) g.add(ink(part(cyl(.015, .015, .14, 5), '#8b5a2b', Math.cos(i * 1.57 + .78) * .2, .07, Math.sin(i * 1.57 + .78) * .2), 1.15));
+    if (h.ruin) for (let i = 0; i < 6; i++) { const m = Forme.contour(part(Forme.boite(.16, .03, .06), i % 2 ? wc : rc, Math.cos(i * 1.7) * .22, .02, Math.sin(i * 1.7) * .22), 1.1); m.rotation.y = i; g.add(m); }
+    else for (let i = 0; i < 4; i++) g.add(Forme.contour(part(Forme.cylindre(.015, .015, .14, 5), '#8b5a2b', Math.cos(i * 1.57 + .78) * .2, .07, Math.sin(i * 1.57 + .78) * .2), 1.15));
   } else {
     const k = h.prog >= 1 ? 1 : .25 + .75 * h.prog, b = new THREE.Group();
-    if (h.t === 'paille') { b.add(ink(part(cyl(.2, .24, .22, 12), wc, 0, .11, 0), 1.06)); b.add(ink(part(cone(.3, .32, 12), rc, 0, .38, 0), 1.06)); }
-    else if (h.t === 'bois') { b.add(ink(part(box(.38, .26, .32), wc, 0, .13, 0), 1.05)); const r = ink(part(cone(.33, .24, 4), rc, 0, .38, 0), 1.06); r.rotation.y = Math.PI / 4; b.add(r); for (let i = -1; i <= 1; i++) b.add(part(box(.39, .015, .33), '#6b4423', 0, .13 + i * .07, 0)); }
-    else { b.add(ink(part(box(.4, .28, .34), wc, 0, .14, 0), 1.05)); const r = ink(part(cone(.34, .24, 4), rc, 0, .4, 0), 1.06); r.rotation.y = Math.PI / 4; b.add(r); b.add(ink(part(box(.06, .16, .06), '#8f3a30', .1, .44, 0), 1.1)); }
-    b.add(part(box(.08, .13, .03), '#4a2f18', 0, .07, h.t === 'paille' ? .22 : h.t === 'bois' ? .17 : .18));
+    if (h.t === 'paille') { b.add(Forme.contour(part(Forme.cylindre(.2, .24, .22, 12), wc, 0, .11, 0), 1.06)); b.add(Forme.contour(part(Forme.cone(.3, .32, 12), rc, 0, .38, 0), 1.06)); }
+    else if (h.t === 'bois') { b.add(Forme.contour(part(Forme.boite(.38, .26, .32), wc, 0, .13, 0), 1.05)); const r = Forme.contour(part(Forme.cone(.33, .24, 4), rc, 0, .38, 0), 1.06); r.rotation.y = Math.PI / 4; b.add(r); for (let i = -1; i <= 1; i++) b.add(part(Forme.boite(.39, .015, .33), '#6b4423', 0, .13 + i * .07, 0)); }
+    else { b.add(Forme.contour(part(Forme.boite(.4, .28, .34), wc, 0, .14, 0), 1.05)); const r = Forme.contour(part(Forme.cone(.34, .24, 4), rc, 0, .4, 0), 1.06); r.rotation.y = Math.PI / 4; b.add(r); b.add(Forme.contour(part(Forme.boite(.06, .16, .06), '#8f3a30', .1, .44, 0), 1.1)); }
+    b.add(part(Forme.boite(.08, .13, .03), '#4a2f18', 0, .07, h.t === 'paille' ? .22 : h.t === 'bois' ? .17 : .18));
     b.scale.set(1, k, 1); g.add(b);
-    if (h.prog < 1) for (let i = 0; i < 4; i++) g.add(ink(part(cyl(.012, .012, .5, 5), '#8b5a2b', Math.cos(i * 1.57 + .78) * .25, .25, Math.sin(i * 1.57 + .78) * .25), 1.15));
+    if (h.prog < 1) for (let i = 0; i < 4; i++) g.add(Forme.contour(part(Forme.cylindre(.012, .012, .5, 5), '#8b5a2b', Math.cos(i * 1.57 + .78) * .25, .25, Math.sin(i * 1.57 + .78) * .25), 1.15));
   }
   place(g, h.p); g.scale.multiplyScalar(1.35); pigGroup.add(g); h.g = g;
 }
@@ -300,18 +300,18 @@ function applyPow(id, p) {
     fxBolt(p); ono('BRAOUM !', p, '#fff27a', 1.5); mana -= tc; log(`Foudre : ${plural(n, 'mouton')} témoin${n > 1 ? 's' : ''}${nw ? `, ${plural(nw, 'loup')}` : ''}${k ? `, ${plural(k, 'mort')}` : ''}`);
   } else if (id === 'bait') {
     if (baits.length >= 3) { const o = baits.shift(); scene.remove(o.m); }
-    const m = ink(new THREE.Mesh(baitGeo, toon({ vertexColors: true, emissive: '#5a4200' })), 1.15), g = new THREE.Group(); g.add(m); place(g, p, .05); scene.add(g);
+    const m = Forme.contour(new THREE.Mesh(baitGeo, Forme.matiereBD({ vertexColors: true, emissive: '#5a4200' })), 1.15), g = new THREE.Group(); g.add(m); place(g, p, .05); scene.add(g);
     baits.push({ p: p.clone(), t: 30, bites: 5, m: g, k: m }); mana -= t.c; ono('TING !', p, '#ffd23f');
   } else if (id === 'decoy') {
     if (decoys.length >= 2) { const o = decoys.shift(); scene.remove(o.m); }
-    if (!isLand(p)) { log('Le leurre doit apparaître sur la terre ferme.'); return; }
-    const m = ink(new THREE.Mesh(wolfGeo, decoyMat), 1.06); m.matrixAutoUpdate = false; scene.add(m);
-    decoys.push({ p: p.clone(), head: randTangent(p), t: 18, fake: true, name: 'un leurre', flee: 0, gone: false, st: 0, act: 0, hp: 1, m });
+    if (!Planete.estTerre(p)) { log('Le leurre doit apparaître sur la terre ferme.'); return; }
+    const m = Forme.contour(new THREE.Mesh(wolfGeo, decoyMat), 1.06); m.matrixAutoUpdate = false; scene.add(m);
+    decoys.push({ p: p.clone(), head: Sphere.capAuHasard(p), t: 18, fake: true, name: 'un leurre', flee: 0, gone: false, st: 0, act: 0, hp: 1, m });
     mana -= t.c; fxPuff(p, '#b9a0ff'); ono('POUF !', p, '#d9ccff');
   } else if (id === 'rain') {
     const st = makeStorm(p, { water: 1, hold: 20, god: true, life: 45, v: new V3() }); stats.rain = (stats.rain || 0) + 1; mana -= t.c;
-    const sn = ECO.si === 3 && ECO.f > .08; ono(H(p) < 0 ? 'PLOUF… (sur la mer)' : sn ? 'FLOCONS !' : 'PLIC PLOC !', p, '#9fd0ff', 1.1);
-    log(H(p) < 0 ? 'Il pleut sur la mer : le nuage se recharge.' : sn ? 'Il neige : la neige fondra au printemps.' : 'Une bonne pluie : l’herbe et les arbres en profitent.');
+    const sn = ECO.si === 3 && ECO.f > .08; ono(Planete.altitude(p) < 0 ? 'PLOUF… (sur la mer)' : sn ? 'FLOCONS !' : 'PLIC PLOC !', p, '#9fd0ff', 1.1);
+    log(Planete.altitude(p) < 0 ? 'Il pleut sur la mer : le nuage se recharge.' : sn ? 'Il neige : la neige fondra au printemps.' : 'Une bonne pluie : l’herbe et les arbres en profitent.');
   } else if (id === 'hay') {
     let best = null, bd = Math.cos(.3); for (const c of cols) if (c.p.dot(p) > bd) { bd = c.p.dot(p); best = c; }
     if (!best) { log('Visez une bergerie pour remplir son râtelier.'); return; }
@@ -322,11 +322,11 @@ function applyPow(id, p) {
     let made = 0;
     for (const g of grass) if (g.p.dot(p) > Math.cos(.07)) { if (g.amount < .9 || g.hp < .95) made++; g.amount = 1; g.hp = 1; g.low = 0; g.wet = Math.max(g.wet, 20); }
     if (grass.length > MAXG - 4) { const far = grass.filter(g => g.p.dot(p) < Math.cos(.4)).sort((a, b) => (a.amount + a.hp) - (b.amount + b.hp)).slice(0, grass.length - (MAXG - 4)); for (const g of far) g.dead = true; grass = grass.filter(g => !g.dead); }
-    for (let i = 0; i < 4; i++) { const q = randAround(p, .05, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.02)), 14); if (q && NTG.herbe(q, 1)) made++; }
-    if (!made) { log(okGrass(p) ? "L'herbe est déjà drue ici." : "Rien ne pousse ici : visez la terre ferme (ni l'eau, ni les sommets, ni le champ)."); return; }
+    for (let i = 0; i < 4; i++) { const q = Sphere.autourDe(p, .05, q => Planete.convientALHerbe(q) && !grass.some(o => o.p.dot(q) > Math.cos(.02)), 14); if (q && NTG.herbe(q, 1)) made++; }
+    if (!made) { log(Planete.convientALHerbe(p) ? "L'herbe est déjà drue ici." : "Rien ne pousse ici : visez la terre ferme (ni l'eau, ni les sommets, ni le champ)."); return; }
     stats.grassUses++;
     mana -= t.c; fxPuff(p, '#9be07a'); ono('POP !', p, '#9be07a');
   } else if (terraform(p, id === 'raise' ? .035 : -.035)) { mana -= t.c; fxPuff(p, '#c9b48a'); ono(id === 'raise' ? 'BROUMM !' : 'CRAC !', p, '#f0c27a');
-    if (id === 'raise') for (let k = 0; k < 2; k++) { const q = randAround(p, .1, okRock, 12); if (q && Math.random() < .55 && !rocks.some(r => r.p.dot(q) > Math.cos(.04))) addRes(rocks, MAXR, q, 3); } }
+    if (id === 'raise') for (let k = 0; k < 2; k++) { const q = Sphere.autourDe(p, .1, okRock, 12); if (q && Math.random() < .55 && !rocks.some(r => r.p.dot(q) > Math.cos(.04))) addRes(rocks, MAXR, q, 3); } }
 }
 

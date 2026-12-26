@@ -21,21 +21,21 @@ class Climats extends Systeme {
 
   vivre(dt) { if (this.nu < 0) this.poser(); this.vivreCl(dt); }
 
-  dessiner() { clFl.count = 0; if (!isCozy() || MT.play || !this.F.length) return; const vc = CZ.vc; let n = 0; for (const f of this.F) { if (n >= 150 || f.t <= 0 || f.t > f.l || f.p.dot(vc) < .8) continue; const k = clamp(Math.min(f.t / 9, (f.l - f.t) / 14), .01, 1); czBasis(f.p, f.h, czGr(f.p), f.s * (.35 + .65 * k) * 2.3, 0, .06 * WIND * Math.sin(anim * 1.6 + f.s * 40), 0, k); clFl.setMatrixAt(n, _zM); clFl.setColorAt(n++, f.c); } clFl.count = n; if (n) { clFl.instanceMatrix.needsUpdate = true; if (clFl.instanceColor) clFl.instanceColor.needsUpdate = true; } }
+  dessiner() { clFl.count = 0; if (!isCozy() || MT.play || !this.F.length) return; const vc = CZ.vc; let n = 0; for (const f of this.F) { if (n >= 150 || f.t <= 0 || f.t > f.l || f.p.dot(vc) < .8) continue; const k = clamp(Math.min(f.t / 9, (f.l - f.t) / 14), .01, 1); Dessin.repereEn(f.p, f.h, Planete.rayonDuSol(f.p), f.s * (.35 + .65 * k) * 2.3, 0, .06 * WIND * Math.sin(anim * 1.6 + f.s * 40), 0, k); clFl.setMatrixAt(n, _zM); clFl.setColorAt(n++, f.c); } clFl.count = n; if (n) { clFl.instanceMatrix.needsUpdate = true; if (clFl.instanceColor) clFl.instanceColor.needsUpdate = true; } }
 
   poser() { const L = [['savane', SV.on && SV.G && (SV.G.c0 || SV.G.c), .25], ['bush', OZ.on && OZ.c, .27], ['jungle', JG.on && JG.c, .24], ['desert', BIO.des && BIO.des.p, BIO.des ? BIO.des.r + .02 : 0], ['mangrove', MG.on && MG.c, .19]]; this.Z = L.filter(l => l[1]).map(([k, p, r]) => ({ k, i: CLK9[k], p: p.clone().normalize(), c0: Math.cos(r + .17) }));
   for (const v of uCl.value) v.set(0, 0, 0, 2); for (const z of this.Z) uCl.value[z.i].set(z.p.x, z.p.y, z.p.z, z.c0); for (const t of trees) t.cl_w = undefined; for (const g of grass) g.cl_w = undefined; this.nu = trees.length; }
 
   /* à quel point un endroit est chaud toute l'année ; en haut des montagnes, l'hiver reprend ses droits */
-  aleatoire(q) { let w = 0; for (const z of this.Z) { const d = q.dot(z.p); if (d > z.c0) w = Math.max(w, clSs(z.c0, z.c0 + .064, d + _clN(q))); } return w > 0 ? w * (1 - clSs(.1, .17, H(q))) : 0; }
+  aleatoire(q) { let w = 0; for (const z of this.Z) { const d = q.dot(z.p); if (d > z.c0) w = Math.max(w, clSs(z.c0, z.c0 + .064, d + _clN(q))); } return w > 0 ? w * (1 - clSs(.1, .17, Planete.altitude(q))) : 0; }
 
   hauteurZ(q) { let b = null, bd = 0; for (const z of this.Z) { const d = q.dot(z.p) - z.c0; if (d > bd) { bd = d; b = z; } } return b; }
 
   surfaceUn(o) { if (o.cl_s === undefined) { const z = this.hauteurZ(o.p); o.cl_s = z ? z.i : 3; } return this.S[o.cl_s]; }
 
-  fleurir(p) { if (this.F.length > 100) return; for (let i = 0; i < 46; i++) { const q = randAround(p, .17, q => this.aleatoire(q) > .3 && H(q) > LAND + .003, 8); if (q) this.F.push({ p: q, h: randTangent(q), t: -rnd(4, 22), l: rnd(70, 120), s: rnd(.8, 1.5), c: CLFC[i % 5] }); } this.noterVu('fleurs', p); }
+  fleurir(p) { if (this.F.length > 100) return; for (let i = 0; i < 46; i++) { const q = Sphere.autourDe(p, .17, q => this.aleatoire(q) > .3 && Planete.altitude(q) > LAND + .003, 8); if (q) this.F.push({ p: q, h: Sphere.capAuHasard(q), t: -rnd(4, 22), l: rnd(70, 120), s: rnd(.8, 1.5), c: CLFC[i % 5] }); } this.noterVu('fleurs', p); }
 
-  noterVu(k, p) { this.st['cl' + k] = (this.st['cl' + k] || 0) + 1; CZ.evenement('cl' + k, p); z2See('cl' + k, p); }
+  noterVu(k, p) { this.st['cl' + k] = (this.st['cl' + k] || 0) + 1; CZ.evenement('cl' + k, p); Carnet.remarquer('cl' + k, p); }
 
   vivreCl(dt) { if (!this.on || !isCozy()) return; if (Math.abs(trees.length - this.nu) > 6) this.nu = trees.length;
   if ((this.u -= dt) <= 0) { this.u = 1; for (const z of this.Z) { this.S[z.i] = clSec(z.k); uCs.value[z.i] = this.S[z.i]; }
@@ -44,12 +44,12 @@ class Climats extends Systeme {
     /* sur la jungle, il pleut presque chaque après-midi */
     const J = this.Z.find(z => z.k === 'jungle'); if (J && CZ.vc.dot(J.p) > .95 && !WX.ev) { const e = J.p.dot(sunDir), d = e < this.je; this.je = e; const j = Math.floor(CLK / 90); if (d && e > .15 && e < .55 && this.jp !== j) { this.jp = j; if (Math.random() < .75 && mtoPart('averse', J.p)) this.noterVu('aprem', J.p); } } else if (J) this.je = J.p.dot(sunDir);
     for (const c of storms) if (c.raining && !c.sn) { const z = this.hauteurZ(c.p); if (z && (z.k === 'desert' || z.k === 'bush') && this.aleatoire(c.p) > .5) { c.cl_p = (c.cl_p || 0) + 1; if (c.cl_p === 5 && this.fl0 < CLK) { this.fl0 = CLK + 130; this.fleurir(c.p); } } } }
-  const E = WX.ev; if (E && E.k === 'orsec') { if (E.t > 5 && E.t < E.life - 5 && (E.bT -= dt) <= 0) { E.bT = rnd(4, 9); const q = randAround(E.p, .2, isLand, 10); if (q) { MTO.eclair(q); const a = angB(q, CZ.vc); if (a < .6) WX.flash = mtoCalme ? .1 : .3; WX.th.push({ t: .6 + a * 7, p: q.clone() }); this.noterVu('sec', q); } } }
+  const E = WX.ev; if (E && E.k === 'orsec') { if (E.t > 5 && E.t < E.life - 5 && (E.bT -= dt) <= 0) { E.bT = rnd(4, 9); const q = Sphere.autourDe(E.p, .2, Planete.estTerre, 10); if (q) { MTO.eclair(q); const a = Sphere.distance(q, CZ.vc); if (a < .6) WX.flash = mtoCalme ? .1 : .3; WX.th.push({ t: .6 + a * 7, p: q.clone() }); this.noterVu('sec', q); } } }
   if (this.F.length) { for (const f of this.F) f.t += dt; if (this.F[0].t > this.F[0].l + 30) this.F = this.F.filter(f => f.t < f.l); } }
 
   ligne(tod) { if (!this.on || !this.Z.length || camS.d > 19 || DV.on) return ''; const k = clA(CZ.vc), D = CLD[k]; return `${D[1]} · ${clSais(k)} · ${tod}`; }
 
-  emplacement(k) { const z = this.Z.find(z => z.k === k); if (z) return z.p; if (k === 'montagne') { const m = MT.L.find(m => m.top); return m ? m.top : null; } if (this.ou && this.ou[k]) return this.ou[k]; const q = find2(q => clA(q) === k && (k !== 'mer' || H(q) < -.03), 900); if (q) (this.ou = this.ou || {})[k] = q.clone(); return q; }
+  emplacement(k) { const z = this.Z.find(z => z.k === k); if (z) return z.p; if (k === 'montagne') { const m = MT.L.find(m => m.top); return m ? m.top : null; } if (this.ou && this.ou[k]) return this.ou[k]; const q = Sphere.chercherLieu(q => clA(q) === k && (k !== 'mer' || Planete.altitude(q) < -.03), 900); if (q) (this.ou = this.ou || {})[k] = q.clone(); return q; }
 }
 const CLX = new Climats();
 const CLK9 = { savane: 0, bush: 1, jungle: 2, desert: 3, mangrove: 4 };
@@ -59,7 +59,7 @@ const clSs = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t *
  
  
 /* le nom du climat, là où l'on est */
-function clA(q) { const h = H(q); if (polar(q)) return 'polaire'; if (h > .13) return 'montagne'; const z = CLX.hauteurZ(q); if (z && CLX.aleatoire(q) > .4) return z.k; if (h < -.01) return 'mer'; let m = 0; for (let k = 0; k < 6; k++) if (H(offsetDir(q, .09, k * 1.047, _clv)) < -.004) m++; return m > 1 ? 'cote' : 'tempere'; }
+function clA(q) { const h = Planete.altitude(q); if (Planete.estPolaire(q)) return 'polaire'; if (h > .13) return 'montagne'; const z = CLX.hauteurZ(q); if (z && CLX.aleatoire(q) > .4) return z.k; if (h < -.01) return 'mer'; let m = 0; for (let k = 0; k < 6; k++) if (Planete.altitude(Sphere.decaler(q, .09, k * 1.047, _clv)) < -.004) m++; return m > 1 ? 'cote' : 'tempere'; }
 const _clv = new V3(), _clN = q => .012 * Math.sin(q.x * 17 + 3 * Math.sin(q.z * 11)) * Math.sin(q.y * 15 + 2 * Math.sin(q.x * 9)), clY = () => (ECO.si + ECO.f) / 4;
 /* la sécheresse de chaque pays, de -1 (tout est vert) à 1 (tout craque) : la savane a ses pluies en été, le bush en hiver */
 function clSec(k) { const s = Math.cos((clY() - .375) * TAU), an = -.4 * LKD.centre(); return clamp(an * (k === 'jungle' || k === 'mangrove' ? .5 : 1) + clSec0(k, s), -1, 1); }
@@ -80,9 +80,9 @@ function clSel(k) { const s = ECO.si, sec = clSec(k); switch (k) {
 /* les événements qui n'existent que là-bas : une brume, une lumière, un vent */
 const CLE = { harmattan: [80, 110, .5], poussiere: [38, 55, .34], canopee: [55, 80, .34], entree: [60, 90, .45], mirage: [50, 80, .4], blanc: [50, 75, .5], orsec: [48, 66, .34] };
 Object.assign(MTOVO, { harmattan: 'linear-gradient(180deg,rgba(238,206,150,.86),rgba(232,196,138,.3) 70%,rgba(226,184,122,.55))', poussiere: 'radial-gradient(ellipse at 50% 60%,rgba(206,104,58,.35),rgba(168,72,38,.92))', canopee: 'linear-gradient(180deg,rgba(214,232,214,.25),rgba(196,220,200,.75) 60%,rgba(188,214,192,.5))', entree: 'linear-gradient(90deg,rgba(226,234,240,.85),rgba(214,226,234,.35) 60%,rgba(210,222,232,.6))', mirage: 'linear-gradient(180deg,rgba(255,240,206,.1),rgba(255,232,180,.6))', blanc: 'radial-gradient(ellipse at 50% 55%,rgba(250,252,255,.35),rgba(240,246,254,.96))', orsec: 'linear-gradient(180deg,rgba(62,40,74,.86),rgba(150,84,64,.45) 70%,rgba(196,120,66,.35))' });
-function clPart(k, vc) { const E = CLE[k]; let q = randAround(vc, .12, q => H(q) > LAND || k === 'entree', 30) || vc.clone(); WX.ev = { k, p: q.clone(), t: 0, life: rnd(E[0], E[1]), r: E[2], bT: 5 }; CZ.evenement(k + 'Start', q); WX.n[k] = (WX.n[k] || 0) + 1; if (BOOKK['s_cl' + k]) z2See('cl' + k, q); }
+function clPart(k, vc) { const E = CLE[k]; let q = Sphere.autourDe(vc, .12, q => Planete.altitude(q) > LAND || k === 'entree', 30) || vc.clone(); WX.ev = { k, p: q.clone(), t: 0, life: rnd(E[0], E[1]), r: E[2], bT: 5 }; CZ.evenement(k + 'Start', q); WX.n[k] = (WX.n[k] || 0) + 1; if (BOOKK['s_cl' + k]) Carnet.remarquer('cl' + k, q); }
 /* ---------- le désert qui fleurit, quand la pluie s'est trompée de chemin ---------- */
-const clFl = z3IM(merge([[cyl(.0011, .0014, .022, 4), '#7f9a5a', M9(0, .011, 0)], ...[0, 1, 2, 3, 4].map(i => [sph(.0046, 5, 4), '#ffffff', M9(Math.cos(i * 1.257) * .0062, .0225, Math.sin(i * 1.257) * .0062, 1, .45, 1)]), [sph(.0034, 5, 4), '#ffd76a', M9(0, .0245, 0)]]), 150, 0);
+const clFl = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(.0011, .0014, .022, 4), '#7f9a5a', Forme.place(0, .011, 0)], ...[0, 1, 2, 3, 4].map(i => [Forme.sphere(.0046, 5, 4), '#ffffff', Forme.place(Math.cos(i * 1.257) * .0062, .0225, Math.sin(i * 1.257) * .0062, 1, .45, 1)]), [Forme.sphere(.0034, 5, 4), '#ffd76a', Forme.place(0, .0245, 0)]]), 150, 0);
 const CLFC = ['#ff9ec4', '#ffffff', '#c9a2ff', '#ffc46b', '#ff7d7d'].map(c => new THREE.Color(c)); const _clm = new THREE.Matrix4();
  
  
@@ -109,6 +109,6 @@ function clOuvre() { const ici = clA(CZ.vc), S = ['Print.', 'Été', 'Aut.', 'Hi
   $('clL').innerHTML = K.map(k => { const D = CLD[k], r = (n, a, c, t) => `<b>${n}</b>` + a.map((v, i) => `<i class="${c}" style="--h:${2 + v * 7}px" role="img" aria-label="${n}, ${S[i]} : ${t[v]}" title="${t[v]}"></i>`).join(''); return `<div class="cll"><h3>${D[0]} ${D[1]}${k === ici ? '<small>vous êtes ici</small>' : ''}</h3><p>${D[2]}</p><div class="clg">${r('Chaleur', D[3], 'c', T)}${r('Pluie', D[4], 'p', N)}<b></b>${S.map((s, i) => `<span${i === ECO.si ? ' class="n"' : ''}>${s}</span>`).join('')}</div><p class="e">${D[5]}</p>${k !== ici && CLX.emplacement(k) ? `<button class="czb" data-k="${k}">Aller voir</button>` : ''}</div>`; }).join('') + '<div class="cll"><h3>🔎 Tout près, déjà un autre temps</h3><p>La neige fond d’abord du côté du soleil, et reste plus longtemps à l’ombre des collines. Au bord de la mer, elle tient mal. En haut, elle tient toujours.</p></div>'; $('clP').hidden = false; $('clX').focus(); }
 function clFerme() { $('clP').hidden = true; }
  
-$('clX').addEventListener('click', clFerme); $('clP').addEventListener('click', e => { if (e.target === $('clP')) return clFerme(); const b = e.target.closest('[data-k]'); if (!b) return; const p = CLX.emplacement(b.dataset.k); clFerme(); if (!p) return; if (DV.on) dvOut(); if (RS.on) RS.sortir(); czFollow(null); CZ.idle = 0; aim(p); CF7.zd = 17; }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clP').hidden) { clFerme(); e.stopImmediatePropagation(); } }, true);
+$('clX').addEventListener('click', clFerme); $('clP').addEventListener('click', e => { if (e.target === $('clP')) return clFerme(); const b = e.target.closest('[data-k]'); if (!b) return; const p = CLX.emplacement(b.dataset.k); clFerme(); if (!p) return; if (DV.on) dvOut(); if (RS.on) RS.sortir(); Regard.suivre(null); CZ.idle = 0; Regard.viser(p); CF7.zd = 17; }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clP').hidden) { clFerme(); e.stopImmediatePropagation(); } }, true);
 $('czpCy').insertAdjacentHTML('afterend', '<button id="czpCl">🌡️ Les climats</button>'); $('czpCl').addEventListener('click', () => { czPanel(false); clOuvre(); });
 CLX.brancher();

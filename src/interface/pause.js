@@ -1,13 +1,10 @@
 const BOOKK = Object.fromEntries(BOOK.map(b => [b[0], b]));
 CZ.book = {}; CZ.bookC = {}; CZ.noteQ = []; CZ.noteQ.push = clmPush; CZ.noteT = 0;
-function czSee(k) {
-  if (!isCozy() || !BOOKK[k] || CZ.book[k]) return; CZ.book[k] = Date.now(); store.set('carnet', CZ.book); ME.page(BOOKK[k][2]);
-  CLM.page(BOOKK[k][2]);
-}
+ 
 function czBookTick(C) {
   for (const k of ['sheep', 'wolf', 'rabbit', 'deer', 'fox', 'bear', 'camel', 'peng', 'frog', 'duck', 'swan', 'whale', 'dolph', 'birds', 'owl', 'bat', 'crow', 'beaver', 'eagle', 'heron', 'squirrel', 'hog', 'boar', 'woodpecker', 'otter', 'lizard', 'vole', 'bf', 'bee', 'ff', 'bio', 'fog', 'rainbow', 'saumon', 'truite', 'martin', 'ibex', 'vautour', 'gypaete', 'bousier', 'necro', 'merle', 'ver', 'pissenlit', 'ronce', 'geai', 'lynx', 'marmotte', 'blaireau', 'coucou', 'tortue', 'crabe', 'coccinelle', 'puceron', 'corail', 'clown', 'labre', 'perroquet', 'merou', 'gobie', 'pagure', 'manta', 'requin', 'orque', 'thon', 'barracuda', 'poulpe', 'anguille', 'langouste', 'laminaire', 'fumeur', 'eleph', 'gardeboeuf', 'drongo', 'cobra', 'flamant', 'fou', 'monarque', 'araignee', 'escargot', 'chenille', 'lucane', 'verluisant', 'belledenuit', 'sphinx', 'grandpaon', 'crapaud', 'rondsorciere'])
-    if (C[k]) { if ((CZ.bookC[k] = (CZ.bookC[k] || 0) + 1) >= 3) czSee(k); } else CZ.bookC[k] = 0;
-  if (C.aurora > .45 && CZ.vc.y < 0) czSee('aurora'); czSee(['spring', 'summer', 'autumn', 'winter'][ECO.si]);
+    if (C[k]) { if ((CZ.bookC[k] = (CZ.bookC[k] || 0) + 1) >= 3) Carnet.inscrire(k); } else CZ.bookC[k] = 0;
+  if (C.aurora > .45 && CZ.vc.y < 0) Carnet.inscrire('aurora'); Carnet.inscrire(['spring', 'summer', 'autumn', 'winter'][ECO.si]);
 }
 function czNotes(rdt) {
   const el = $('czNote'); if ((CZ.noteT -= rdt) > 0) { if (CZ.noteT < .9) el.classList.remove('on'); return; }

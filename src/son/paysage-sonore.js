@@ -20,8 +20,8 @@ class PaysageSonore extends Systeme {
   toucher() { return false; }
 
   /* on tend l'oreille dans vingt directions, sur quatre distances */
-  ecouter() { const M = {}, vc = CZ.vc; _psR.setFromMatrixColumn(cam.matrixWorld, 0); let N = 0; for (const [r, w, n] of [[0, 1.6, 1], [.13, .55, 6], [.27, .3, 7], [.45, .14, 7]]) for (let i = 0; i < n; i++) { const q = r ? offsetDir(vc, r, i * TAU / n + r * 3, _psA) : _psA.copy(vc), k = psPays(q), m = M[k] || (M[k] = { g: 0, x: 0, d: 9, q: null }), c = r ? _psB.copy(q).addScaledVector(vc, -q.dot(vc)).normalize().dot(_psR) : 0; m.g += w; m.x += w * c; if (r < m.d) { m.d = r; m.q = q.clone(); } if (r >= .27 && Math.random() < .4) m.l = q.clone(); }
-  for (const k in M) { M[k].x = clamp(M[k].x / M[k].g, -.85, .85); M[k].g = Math.min(1, M[k].g / 3.2); } this.m = M; this.la = psPays(vc); }
+  ecouter() { const M = {}, vc = CZ.vc; _psR.setFromMatrixColumn(cam.matrixWorld, 0); let N = 0; for (const [r, w, n] of [[0, 1.6, 1], [.13, .55, 6], [.27, .3, 7], [.45, .14, 7]]) for (let i = 0; i < n; i++) { const q = r ? Sphere.decaler(vc, r, i * TAU / n + r * 3, _psA) : _psA.copy(vc), k = Planete.pays(q), m = M[k] || (M[k] = { g: 0, x: 0, d: 9, q: null }), c = r ? _psB.copy(q).addScaledVector(vc, -q.dot(vc)).normalize().dot(_psR) : 0; m.g += w; m.x += w * c; if (r < m.d) { m.d = r; m.q = q.clone(); } if (r >= .27 && Math.random() < .4) m.l = q.clone(); }
+  for (const k in M) { M[k].x = clamp(M[k].x / M[k].g, -.85, .85); M[k].g = Math.min(1, M[k].g / 3.2); } this.m = M; this.la = Planete.pays(vc); }
 
   dessinerFonds(now) { if (!this.B || this.ctx !== AU.ctx) { this.ctx = AU.ctx; this.B = { mer: psBed('lowpass', 620, .5), foret: psBed('bandpass', 2300, .5), jungle: psBed('bandpass', 4700, 5), herbe: psBed('bandpass', 1500, .4) }; const c = AU.ctx, l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 1300; l.connect(AU.czF); this.F = l; }
   const M = this.m, C = CZ.C, z = 1 - .7 * clamp((camS.d - 13) / 22, 0, 1), on = DV.on || !started || LOAD.on ? 0 : 1, ne = 1 - .72 * this.n, V = .55 + WX.s * .6 + WX.gust * .5, G = { mer: .062 * (.72 + .28 * Math.sin(now * .52) * Math.sin(now * .19 + 2)), foret: C.winter ? .005 : .014 * V, jungle: .012 * (C.nuit ? 1.5 : 1) * (.75 + .25 * Math.sin(now * 9)), herbe: .011 * V };
@@ -32,13 +32,13 @@ class PaysageSonore extends Systeme {
   air() { return UT && UT.on ? 520 : 20000 * Math.pow(.15, this.n); }
 
   /* une voix d'au-delà de la colline */
-  estLoin() { const L = Object.keys(this.m).filter(k => k !== this.la && PSV[k] && (this.m[k].l || this.m[k].q) && this.m[k].d > .1); if (!L.length || !this.F) return 0; const k = pick(L), m = this.m[k], q = m.l || m.q, n = isNight(q) ? 1 : 0; let v = pick(PSV[k][n]); if (v === 'coucou' && ECO.si !== 0 || v === 'merle' && ECO.si > 1) v = 'woodpecker'; if (ECO.si === 3 && ['frog', 'dendrobate', 'marmotte', 'hog'].includes(v) && k !== 'jungle') return 0; if (!VX[v]) return 0;
-  const o = AU.czF, d = angB(q, CZ.vc); this.F.frequency.value = clamp(2600 - d * 3600, 750, 2600); AU.czF = this.F; try { vxDit(v, q, '', (.3 + .25 * this.si) * clamp(1.25 - d * 1.4, .4, 1)); } finally { AU.czF = o; } this.dit = v; this.nl = (this.nl || 0) + 1; return 1; }
+  estLoin() { const L = Object.keys(this.m).filter(k => k !== this.la && PSV[k] && (this.m[k].l || this.m[k].q) && this.m[k].d > .1); if (!L.length || !this.F) return 0; const k = pick(L), m = this.m[k], q = m.l || m.q, n = Horloge.faitNuit(q) ? 1 : 0; let v = pick(PSV[k][n]); if (v === 'coucou' && ECO.si !== 0 || v === 'merle' && ECO.si > 1) v = 'woodpecker'; if (ECO.si === 3 && ['frog', 'dendrobate', 'marmotte', 'hog'].includes(v) && k !== 'jungle') return 0; if (!VX[v]) return 0;
+  const o = AU.czF, d = Sphere.distance(q, CZ.vc); this.F.frequency.value = clamp(2600 - d * 3600, 750, 2600); AU.czF = this.F; try { Sons.voix(v, q, '', (.3 + .25 * this.si) * clamp(1.25 - d * 1.4, .4, 1)); } finally { AU.czF = o; } this.dit = v; this.nl = (this.nl || 0) + 1; return 1; }
 
   aube(d, now) { const s = CZ.vc.dot(sunDir), m = s > this.s0; this.s0 = s; const C = CZ.C, ok = m && s > -.42 && s < .34 && ECO.si < 2 && !C.rain && !DV.on && ['foret', 'herbe', 'eau'].includes(this.la) && !LOAD.on; if (!ok) { this.ca = Math.max(0, this.ca - d * .4); if (this.ca <= 0) this.A = []; return; }
-  this.ca = Math.min(1, this.ca + d * .3); if (!this.A.length) { this.vu = 0; this.A = PSO6.map(([h, k], i) => ({ h: h + rnd(-.02, .02), k, p: offsetDir(CZ.vc, rnd(.05, .24), i * 2.4 + rnd(0, 1), new V3()), f: rnd(1750, 2250), m: psMotif(), t: rnd(0, .8), n: 0 })); }
-  const fin = s > .14 ? 1 + (s - .14) * 16 : 1; for (const o of this.A) { if (s < o.h || (o.t -= d) > 0) continue; o.t = rnd(2.2, 4.6) * fin; o.n++; const a = angB(o.p, CZ.vc); if (a > .5) { o.p = offsetDir(CZ.vc, rnd(.05, .24), rnd(0, TAU), new V3()); } const c = AU.ctx, g = c.createGain(); g.gain.value = clamp(1.15 - a * 3, .3, 1) * (1 - .5 * clamp((camS.d - 14) / 20, 0, 1)) * (1 - .6 * this.n); g.connect(muPan(o.p, AU.czF)); PSCH[o.k](g, now + .03, o); setTimeout(() => g.disconnect(), 5000); }
-  MU.tais = Math.max(MU.tais || 0, now + 1.5); if (!this.vu && this.A.filter(o => o.n).length >= 5) { this.vu = 1; CZ.evenement('choeuraube', this.A[1].p); z2See('choeuraube', this.A[1].p); } }
+  this.ca = Math.min(1, this.ca + d * .3); if (!this.A.length) { this.vu = 0; this.A = PSO6.map(([h, k], i) => ({ h: h + rnd(-.02, .02), k, p: Sphere.decaler(CZ.vc, rnd(.05, .24), i * 2.4 + rnd(0, 1), new V3()), f: rnd(1750, 2250), m: psMotif(), t: rnd(0, .8), n: 0 })); }
+  const fin = s > .14 ? 1 + (s - .14) * 16 : 1; for (const o of this.A) { if (s < o.h || (o.t -= d) > 0) continue; o.t = rnd(2.2, 4.6) * fin; o.n++; const a = Sphere.distance(o.p, CZ.vc); if (a > .5) { o.p = Sphere.decaler(CZ.vc, rnd(.05, .24), rnd(0, TAU), new V3()); } const c = AU.ctx, g = c.createGain(); g.gain.value = clamp(1.15 - a * 3, .3, 1) * (1 - .5 * clamp((camS.d - 14) / 20, 0, 1)) * (1 - .6 * this.n); g.connect(muPan(o.p, AU.czF)); PSCH[o.k](g, now + .03, o); setTimeout(() => g.disconnect(), 5000); }
+  MU.tais = Math.max(MU.tais || 0, now + 1.5); if (!this.vu && this.A.filter(o => o.n).length >= 5) { this.vu = 1; CZ.evenement('choeuraube', this.A[1].p); Carnet.remarquer('choeuraube', this.A[1].p); } }
 
   /* la musique se retire : dix mesures sur quarante-huit, on n'entend plus que la planète */
   taire(bar) { const b = bar % 48, q = MU.ch === 'auto' && !LOAD.on && !DV.on && bar > 48 && b >= 40; this.sq = q; return q; }
@@ -49,8 +49,7 @@ class PaysageSonore extends Systeme {
 const PSG = new PaysageSonore();
 const _psA = new V3(), _psB = new V3(), _psR = new V3();
 const PSV = { mer: [['mouette', 'goeland'], ['whale']], foret: [['coucou', 'woodpecker', 'merle', 'geai'], ['owl', 'fox']], jungle: [['toucan', 'aras', 'sapajou'], ['dendrobate', 'frog']], savane: [['eleph', 'zebre', 'gnou'], ['eleph']], glace: [['peng', 'seal'], ['loupblanc', 'seal']], herbe: [['sheep', 'birds'], ['wolf', 'hog']], mont: [['marmotte', 'choucas', 'ibex'], ['wolf']], eau: [['duck', 'heron'], ['frog']] };
-/* quel pays est-ce, là-bas ? */
-function psPays(q) { if (JG.on && angB(q, JG.c) < .2) return 'jungle'; if (polar(q)) return H(q) < 0 && ECO.freeze < .3 ? 'mer' : 'glace'; if (H(q) < -.004) return 'mer'; if (RU.on && ruLake(q)) return 'eau'; if (H(q) > .13) return 'mont'; if (SV.on && SV.G && SV.G.c && angB(q, SV.G.c) < .24) return 'savane'; if (desertAt(q)) return 'sable'; return forestN(q) > .08 ? 'foret' : 'herbe'; }
+ 
  
 /* un fond qui vient d'un côté */
 function psBed(ty, f, q) { const c = AU.ctx, b = bed(ty, f, q), p = c.createStereoPanner ? c.createStereoPanner() : null; if (p) { b.g.disconnect(); b.g.connect(p); p.connect(AU.amb); b.p = p; } return b; }

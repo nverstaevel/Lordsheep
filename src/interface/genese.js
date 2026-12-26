@@ -13,7 +13,7 @@ function* czGenese0() {
   const L = LOAD.q || [], M = [[0, 'Les abeilles et les fourmis se mettent au travail…'], [8, 'Les ruisseaux trouvent la mer…'], [13, 'Les oiseaux cherchent une branche…'], [16, 'Le récif ouvre ses fleurs…']];
   for (let i = 0; i < L.length; i++) { const m = M.find(m => m[0] === i); yield [.58 + .2 * i / L.length, m && m[1]]; L[i](); }
   rfGen = 0; if (rfDu) refresh();
-  LOAD.q = null; colonyTick && traditions(); aim(Z2.herds[0] ? Z2.herds[0].c : UP); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 22;
+  LOAD.q = null; colonyTick && traditions(); Regard.viser(Z2.herds[0] ? Z2.herds[0].c : UP); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 22;
   if (!LOAD.chaud) { LOAD.chaud = 1; yield [.8, 'La lumière se lève…']; for (const k of czLumiere()) yield [.8 + .19 * k]; }
 }
 /* chaque matière est préparée ici, plutôt qu'à la première apparition d'une bête, où l'image aurait hoqueté */
@@ -39,7 +39,7 @@ muEcoute();
 for (const k of ['keydown', 'keyup']) addEventListener(k, e => { if (LOAD.on) e.stopImmediatePropagation(); }, true);
 function czBoot() { $('intro').hidden = true; czCharge(czOuvre); }
 function czOuvre() {
-  { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = randDir(); if (d.dot(sunDir) > .55 && H(d) > LAND && !polar(d)) q = d; } if (q) { aim(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 34; } } play(); OUV.partir(); CZ.idle = 99; CZ.camT = 2; czBarSync();
+  { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = Sphere.lieuAuHasard(); if (d.dot(sunDir) > .55 && Planete.altitude(d) > LAND && !Planete.estPolaire(d)) q = d; } if (q) { Regard.viser(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 34; } } play(); OUV.partir(); CZ.idle = 99; CZ.camT = 2; czBarSync();
   if (!CLM.peu || !ME.m || ME.m.vis <= 1) Array.prototype.push.call(CZ.noteQ, ...(matchMedia('(pointer:coarse)').matches ? ['Glissez pour voyager, pincez pour approcher', 'Touchez une bête, un arbre, l’eau : le monde répond'] : ['Glissez pour voyager, molette pour approcher, clic droit pour tourner', 'Touchez le monde, il répond · Échap : pause']));
   store.get('carnet').then(v => { CZ.book = Object.assign(v || {}, CZ.book); }); store.get('czDay').then(v => { if (v) czSetDay(v); }); cfInit();
 }

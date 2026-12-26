@@ -1,11 +1,11 @@
 /* ================= v274 : le paradisier =================
    À l'aube, il balaie sa scène, feuille après feuille. Elle arrive, se pose sur une branche. Alors il ouvre sa cape : il n'y a plus d'oiseau, seulement un ovale noir avec un sourire bleu, qui saute autour d'elle. */
 const MODELES_PARADISIER = {
-  male: z3IM(merge([[sph(.04, 10, 7), '#17161d', M9(0, .055, 0, .9, .95, 1.3)], [sph(.026, 8, 6), '#1e1c26', M9(0, .1, .042)], [cone(.006, .026, 5), '#0c0c10', M9(0, .1, .074, 1, 1, 1, Math.PI / 2)], [sph(.018, 7, 5), '#28d0c8', M9(0, .078, .046, 1.3, .6, .5)], [sph(.004, 4, 3), '#f6e27a', M9(.02, .108, .056)], [sph(.004, 4, 3), '#f6e27a', M9(-.02, .108, .056)], [box(.02, .006, .05), '#17161d', M9(0, .05, -.065)], [cyl(.003, .003, .03, 4), '#50484a', M9(.013, .012, 0)], [cyl(.003, .003, .03, 4), '#50484a', M9(-.013, .012, 0)]]), 1, .003),
-  femelle: z3IM(merge([[sph(.034, 9, 7), '#8a5f3e', M9(0, .05, 0, .9, .95, 1.25)], [sph(.03, 8, 6), '#d9c2a0', M9(0, .043, .008, .85, .8, 1.1)], [sph(.022, 8, 6), '#6a4a34', M9(0, .09, .034)], [cone(.005, .022, 5), '#2a2018', M9(0, .089, .06, 1, 1, 1, Math.PI / 2)], [sph(.004, 4, 3), '#fff', M9(.016, .096, .046)], [sph(.004, 4, 3), '#fff', M9(-.016, .096, .046)], [box(.018, .005, .045), '#6a4a34', M9(0, .045, -.055)]]), 1, .003),
-  cape: z3IM(merge([[sph(.1, 22, 12), '#0d0c12', M9(0, .1, .02, 1.25, .95, .16)], ...Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4; return [sph(.014, 7, 5), i % 2 ? '#3ce6ea' : '#1fb4e8', M9(.074 * u, .062 + .036 * u * u, .036, 1, .75, .4)]; }), [sph(.013, 8, 6), '#6ff4f0', M9(.03, .142, .036, 1, 1, .4)], [sph(.013, 8, 6), '#6ff4f0', M9(-.03, .142, .036, 1, 1, .4)]]), 1, .004),
-  scene: z3IM(merge([[cyl(.13, .14, .012, 16), '#9a7850', M9(0, .004, 0)], mgSeg(ntV(-.15, .0, -.12), ntV(.13, .1, -.15), .013, .009, '#6a5038'), mgSeg(ntV(.02, .06, -.138), ntV(.05, .16, -.15), .006, .003, '#6a5038')]), 1, .004),
-  feuille: z3IM(merge([[sph(.018, 6, 3), '#b98a4a', M9(0, .004, 0, 1.2, .14, .7)]]), 9, 0) };
+  male: Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.04, 10, 7), '#17161d', Forme.place(0, .055, 0, .9, .95, 1.3)], [Forme.sphere(.026, 8, 6), '#1e1c26', Forme.place(0, .1, .042)], [Forme.cone(.006, .026, 5), '#0c0c10', Forme.place(0, .1, .074, 1, 1, 1, Math.PI / 2)], [Forme.sphere(.018, 7, 5), '#28d0c8', Forme.place(0, .078, .046, 1.3, .6, .5)], [Forme.sphere(.004, 4, 3), '#f6e27a', Forme.place(.02, .108, .056)], [Forme.sphere(.004, 4, 3), '#f6e27a', Forme.place(-.02, .108, .056)], [Forme.boite(.02, .006, .05), '#17161d', Forme.place(0, .05, -.065)], [Forme.cylindre(.003, .003, .03, 4), '#50484a', Forme.place(.013, .012, 0)], [Forme.cylindre(.003, .003, .03, 4), '#50484a', Forme.place(-.013, .012, 0)]]), 1, .003),
+  femelle: Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.034, 9, 7), '#8a5f3e', Forme.place(0, .05, 0, .9, .95, 1.25)], [Forme.sphere(.03, 8, 6), '#d9c2a0', Forme.place(0, .043, .008, .85, .8, 1.1)], [Forme.sphere(.022, 8, 6), '#6a4a34', Forme.place(0, .09, .034)], [Forme.cone(.005, .022, 5), '#2a2018', Forme.place(0, .089, .06, 1, 1, 1, Math.PI / 2)], [Forme.sphere(.004, 4, 3), '#fff', Forme.place(.016, .096, .046)], [Forme.sphere(.004, 4, 3), '#fff', Forme.place(-.016, .096, .046)], [Forme.boite(.018, .005, .045), '#6a4a34', Forme.place(0, .045, -.055)]]), 1, .003),
+  cape: Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.1, 22, 12), '#0d0c12', Forme.place(0, .1, .02, 1.25, .95, .16)], ...Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4; return [Forme.sphere(.014, 7, 5), i % 2 ? '#3ce6ea' : '#1fb4e8', Forme.place(.074 * u, .062 + .036 * u * u, .036, 1, .75, .4)]; }), [Forme.sphere(.013, 8, 6), '#6ff4f0', Forme.place(.03, .142, .036, 1, 1, .4)], [Forme.sphere(.013, 8, 6), '#6ff4f0', Forme.place(-.03, .142, .036, 1, 1, .4)]]), 1, .004),
+  scene: Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(.13, .14, .012, 16), '#9a7850', Forme.place(0, .004, 0)], Forme.branche(Forme.point(-.15, .0, -.12), Forme.point(.13, .1, -.15), .013, .009, '#6a5038'), Forme.branche(Forme.point(.02, .06, -.138), Forme.point(.05, .16, -.15), .006, .003, '#6a5038')]), 1, .004),
+  feuille: Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(.018, 6, 3), '#b98a4a', Forme.place(0, .004, 0, 1.2, .14, .7)]]), 9, 0) };
 
 class Paradisier extends OiseauDeScene {
   static FEUILLES = 9;
@@ -24,8 +24,8 @@ class Paradisier extends OiseauDeScene {
   get paysPret() { return JG.on && JG.c; }
   get interet() { return this.etat.est('danse') ? 8 : this.etat.est('rien') ? .6 : 4; }
 
-  chercherScene() { return randAround(JG.c, .1, q => plSol(q) && plNu(q, .02) && angB(q, JG.c) > .035, 30); }
-  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, -.08, .55) && !z3Rain(lieu); }
+  chercherScene() { return Sphere.autourDe(JG.c, .1, q => Planete.convientAuxArbres(q) && Planete.estDegage(q, .02) && Sphere.distance(q, JG.c) > .035, 30); }
+  estSonHeure() { const { lieu } = this.scene; return Horloge.matinEntre(lieu, -.08, .55) && !Planete.pleut(lieu); }
 
   jouer(dt) {
     const { etat } = this, { lieu } = this.scene;
@@ -33,7 +33,7 @@ class Paradisier extends OiseauDeScene {
     else if (!this.estSonHeure()) { if (!etat.est('rien')) etat.passer('part'); }
     else if (etat.est('rien')) { this.balayees = 0; for (const f of this.feuilles) f.la = true; etat.passer('balaie'); }
     else if (etat.est('balaie')) this.balayer();
-    else if (etat.est('appelle')) { if (etat.duree > Paradisier.APPELER) { etat.passer('danse'); czSfx('flap', lieu); } }
+    else if (etat.est('appelle')) { if (etat.duree > Paradisier.APPELER) { etat.passer('danse'); Sons.bruit('flap', lieu); } }
     else if (etat.est('danse')) { if (etat.duree > 3) PLB.noter('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
     else if (etat.duree > Paradisier.SALUER) etat.passer('appelle');
     if (etat.est('danse')) this.pas += dt * .55;
@@ -53,8 +53,8 @@ class Paradisier extends OiseauDeScene {
   }
 
   poser(dtReel, maintenant) {
-    const { scene, etat, modeles } = this, X = OiseauDeScene.ECHELLE, sol = czGr(scene.lieu);
-    czBasis(scene.lieu, scene.cap, sol, X); svPose(modeles.scene, _zM);
+    const { scene, etat, modeles } = this, X = OiseauDeScene.ECHELLE, sol = Planete.rayonDuSol(scene.lieu);
+    Dessin.repereEn(scene.lieu, scene.cap, sol, X); Dessin.ajouter(modeles.scene, _zM);
     if (etat.est('rien')) return;
     this.poserFeuilles(sol);
     this.poserFemelle(sol, maintenant);
@@ -65,7 +65,7 @@ class Paradisier extends OiseauDeScene {
   poserFeuilles(sol) {
     for (const f of this.feuilles) if (f.la) {
       this.point(Math.cos(f.angle) * f.rayon * .11, Math.sin(f.angle) * f.rayon * .11, _pl1);
-      czBasis(_pl1, this.scene.cap, sol + .016, OiseauDeScene.ECHELLE); svPose(this.modeles.feuille, _zM);
+      Dessin.repereEn(_pl1, this.scene.cap, sol + .016, OiseauDeScene.ECHELLE); Dessin.ajouter(this.modeles.feuille, _zM);
     }
   }
 
@@ -74,7 +74,7 @@ class Paradisier extends OiseauDeScene {
     if (!etat.est('danse', 'salue') && !sEnVa) return;
     const vol = sEnVa ? etat.duree / 1.5 : etat.est('danse') ? Math.max(0, 1 - etat.duree / 1.4) : 0;
     this.point(B.x + vol * .5, B.z, _pl1);
-    czBasis(_pl1, this.scene.cap, sol + (B.y + .5 * vol) * OiseauDeScene.ECHELLE, OiseauDeScene.ECHELLE, 0, .1 * Math.sin(maintenant * 1.2)); svPose(this.modeles.femelle, _zM);
+    Dessin.repereEn(_pl1, this.scene.cap, sol + (B.y + .5 * vol) * OiseauDeScene.ECHELLE, OiseauDeScene.ECHELLE, 0, .1 * Math.sin(maintenant * 1.2)); Dessin.ajouter(this.modeles.femelle, _zM);
   }
 
   /** Où il est sur sa scène, vers où il se tourne, et comment il se penche. */
@@ -92,7 +92,7 @@ class Paradisier extends OiseauDeScene {
   }
 
   allureBalayeur() {
-    const t = this.etat.duree, f = this.feuilles[this.balayees], avant = this.feuilles[this.balayees - 1], u = smS(0, 1, Math.min(1, t));
+    const t = this.etat.duree, f = this.feuilles[this.balayees], avant = this.feuilles[this.balayees - 1], u = Sphere.adoucir(0, 1, Math.min(1, t));
     if (!f) return { x: 0, z: .02, capX: 0, capZ: -1, haut: 0, penche: 0 };
     const ax = avant ? Math.cos(avant.angle) * avant.rayon * .1 : 0, az = avant ? Math.sin(avant.angle) * avant.rayon * .1 : 0, bx = Math.cos(f.angle) * f.rayon * .1, bz = Math.sin(f.angle) * f.rayon * .1;
     return { x: lerp(ax, bx, u), z: lerp(az, bz, u), capX: bx - ax, capZ: bz - az, haut: .02 * Math.abs(Math.sin(u * 9.4)), penche: t > 1 ? .7 * Math.sin((t - 1) / .7 * Math.PI) : 0 };
@@ -104,10 +104,10 @@ class Paradisier extends OiseauDeScene {
     const cap = _pl2.set(0, 0, 0).addScaledVector(_pl3, A.capX).addScaledVector(scene.cap, A.capZ);
     if (cap.lengthSq() < 1e-6) cap.copy(scene.cap);
     cap.addScaledVector(lieu, -cap.dot(lieu)).normalize();
-    czBasis(lieu, cap, sol + (.012 + A.haut) * X, X, A.penche, .08 * ouverture * Math.sin(maintenant * 6.5));
+    Dessin.repereEn(lieu, cap, sol + (.012 + A.haut) * X, X, A.penche, .08 * ouverture * Math.sin(maintenant * 6.5));
     const corps = _fdA.copy(_zM);
-    if (ouverture < .92) svPose(modeles.male, corps);
-    if (ouverture > .06) svPose(modeles.cape, _fdB.copy(corps).scale(_pl2.set(.35 + .65 * ouverture, .5 + .5 * ouverture, 1)));
+    if (ouverture < .92) Dessin.ajouter(modeles.male, corps);
+    if (ouverture > .06) Dessin.ajouter(modeles.cape, _fdB.copy(corps).scale(_pl2.set(.35 + .65 * ouverture, .5 + .5 * ouverture, 1)));
   }
 
   raconter(liste) {

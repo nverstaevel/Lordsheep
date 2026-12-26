@@ -31,7 +31,7 @@ class OiseauDeScene extends Systeme {
   sInstaller() {
     if (this.recherches++ > this.essais) return;
     const lieu = this.chercherScene();
-    if (lieu) this.scene = { lieu, cap: randTangent(lieu) };
+    if (lieu) this.scene = { lieu, cap: Sphere.capAuHasard(lieu) };
   }
 
   dessiner(dtReel, maintenant) {

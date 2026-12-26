@@ -9,7 +9,7 @@ class AirEntreNous extends Systeme {
 
   recommencer() { this.n = [0, 0, 0]; }
 
-  parent(p, F) { if (!p || !AU || F !== AU.czF || !CZ.vc || DV.on || UT.on) return F; if (this.ctx !== AU.ctx) { this.ctx = AU.ctx; this.L = [[5200, .95], [2100, .85]].map(([f, g]) => { const b = AU.ctx.createBiquadFilter(), k = AU.ctx.createGain(); b.type = 'lowpass'; b.frequency.value = f; b.Q.value = .4; k.gain.value = g; b.connect(k); k.connect(F); return b; }); this.F = F; } if (this.F !== F) return F; const d = angB(p, CZ.vc) + .005 * Math.max(0, camS.d - 16), i = d < .13 ? 0 : d < .28 ? 1 : 2; this.n[i]++; return i ? this.L[i - 1] : F; }
+  parent(p, F) { if (!p || !AU || F !== AU.czF || !CZ.vc || DV.on || UT.on) return F; if (this.ctx !== AU.ctx) { this.ctx = AU.ctx; this.L = [[5200, .95], [2100, .85]].map(([f, g]) => { const b = AU.ctx.createBiquadFilter(), k = AU.ctx.createGain(); b.type = 'lowpass'; b.frequency.value = f; b.Q.value = .4; k.gain.value = g; b.connect(k); k.connect(F); return b; }); this.F = F; } if (this.F !== F) return F; const d = Sphere.distance(p, CZ.vc) + .005 * Math.max(0, camS.d - 16), i = d < .13 ? 0 : d < .28 ? 1 : 2; this.n[i]++; return i ? this.L[i - 1] : F; }
 }
 const AIR = new AirEntreNous();
  

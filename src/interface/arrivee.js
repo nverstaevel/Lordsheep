@@ -6,7 +6,7 @@ class Arrivee {
   d0 = 34;
   D = 9;
 
-  partir() { const e = $('ouN'); if (matchMedia('(prefers-reduced-motion:reduce)').matches || UA.on || MT.play) return; const a = innerWidth / innerHeight, w = Math.tan(cam.fov * Math.PI / 360) * Math.min(1, a) * .8; this.on = 1; this.t = 0; this.d0 = clamp(R * 1.18 / Math.sin(Math.atan(w)), 36, 78); this.d1 = camS.d; camS.d = this.d0; CZ.idle = 0; CF7.zd = null; camFromAngles(); this.q = CF.clone(); camRot(-.27, 0); document.body.classList.add('ouv'); e.textContent = ME.m && ME.m.nom || 'Contemplation'; e.className = 'on'; }
+  partir() { const e = $('ouN'); if (matchMedia('(prefers-reduced-motion:reduce)').matches || UA.on || MT.play) return; const a = innerWidth / innerHeight, w = Math.tan(cam.fov * Math.PI / 360) * Math.min(1, a) * .8; this.on = 1; this.t = 0; this.d0 = clamp(R * 1.18 / Math.sin(Math.atan(w)), 36, 78); this.d1 = camS.d; camS.d = this.d0; CZ.idle = 0; CF7.zd = null; Regard.appliquerLesAngles(); this.q = CF.clone(); camRot(-.27, 0); document.body.classList.add('ouv'); e.textContent = ME.m && ME.m.nom || 'Contemplation'; e.className = 'on'; }
 
   finir() { if (!this.on) return; this.on = 0; document.body.classList.remove('ouv'); $('ouN').className = ''; CZ.camT = 5; }
 

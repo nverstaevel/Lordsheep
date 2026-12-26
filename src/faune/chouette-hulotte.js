@@ -1,39 +1,39 @@
 /* ================= La chouette hulotte : guet, chasse au mulot, duo nocturne, sommeil du jour ================= */
-const owlTop = t => czGr(t.p) + treeTop(t), angB = (a, b) => Math.acos(clamp(a.dot(b), -1, 1));
+const owlTop = t => Planete.rayonDuSol(t.p) + Dessin.cime(t);
  
 function z2Owls(dt) {
   for (const o of Z2.owls) {
-    const night = isNight(o.p), t = o.tree; if (!t) continue;
+    const night = Horloge.faitNuit(o.p), t = o.tree; if (!t) continue;
     o.hoot = Math.max(0, (o.hoot || 0) - dt); o.kew = Math.max(0, (o.kew || 0) - dt); o.awake = Math.max(0, (o.awake || 0) - dt);
     if (o.st === 'perch') {
       o.p.copy(t.p); o.r = owlTop(t);
-      if (o.reply > 0 && (o.reply -= dt) <= 0) { o.kew = .7; o.yt = clamp(o.angleDeLaTete(), -1.7, 1.7); czSfx('kewick', o.p); z2See('duet', o.p); CZ.evenement('duet', o.p); }
+      if (o.reply > 0 && (o.reply -= dt) <= 0) { o.kew = .7; o.yt = clamp(o.angleDeLaTete(), -1.7, 1.7); Sons.bruit('kewick', o.p); Carnet.remarquer('duet', o.p); CZ.evenement('duet', o.p); }
       if (o.eat > 0) { if ((o.eat -= dt) <= 0) { o.prey = 0; o.gulp = .5; CZ.evenement('owlgulp', o.p); } continue; }
       if (night) {
-        if ((o.hootT = (o.hootT ?? rnd(4, 12)) - dt) <= 0 && !o.hoot) { o.hoot = 2.6; o.hootT = rnd(28, 55); czSfx('hoot', o.p); CZ.evenement('hoot', o.p);
+        if ((o.hootT = (o.hootT ?? rnd(4, 12)) - dt) <= 0 && !o.hoot) { o.hoot = 2.6; o.hootT = rnd(28, 55); Sons.bruit('hoot', o.p); CZ.evenement('hoot', o.p);
           const m = Z2.owls.find(q => q !== o && q.st !== 'swoop' && q.st !== 'pounce'); if (m && Math.random() < .85) m.reply = rnd(2.8, 3.6); }
         if (!o.hoot && (o.huntCd = (o.huntCd ?? rnd(6, 14)) - dt) <= 0) { o.huntCd = rnd(4, 8);
-          const v = nearestIn(Z3.voles || [], o.p, .3, v => (v.st === 'out' || v.st === 'up') && !v.sub);
+          const v = Sphere.plusProche(Z3.voles || [], o.p, .3, v => (v.st === 'out' || v.st === 'up') && !v.sub);
           if (v) { o.look = v; o.lookT = rnd(1.6, 2.6); } }
         if (o.look) { if (!(o.look.st === 'out' || o.look.st === 'up')) o.look = null; else if ((o.lookT -= dt) <= 0) { const v = o.look; o.look = null;
-          o.st = 'swoop'; o.tgt = v; o.from = t; o.r0 = o.r; o.k = 0; o.d0 = Math.max(.004, angB(o.p, v.p)); o.h.copy(_zt.copy(v.p).addScaledVector(o.p, -o.p.dot(v.p)).normalize()); v.owl = o; CZ.evenement('owlswoop', o.p); continue; } }
+          o.st = 'swoop'; o.tgt = v; o.from = t; o.r0 = o.r; o.k = 0; o.d0 = Math.max(.004, Sphere.distance(o.p, v.p)); o.h.copy(_zt.copy(v.p).addScaledVector(o.p, -o.p.dot(v.p)).normalize()); v.owl = o; CZ.evenement('owlswoop', o.p); continue; } }
       }
-      if ((o.t -= dt * (night ? 1 : .15)) <= 0) { const n = nearestIn(trees, o.p, .35, q => q !== t && q.amt >= 1.5 && q.p.dot(o.p) < Math.cos(.06)); if (n) o.volerVersLArbre(n, .7); else o.t = 5; }
+      if ((o.t -= dt * (night ? 1 : .15)) <= 0) { const n = Sphere.plusProche(trees, o.p, .35, q => q !== t && q.amt >= 1.5 && q.p.dot(o.p) < Math.cos(.06)); if (n) o.volerVersLArbre(n, .7); else o.t = 5; }
       continue;
     }
     if (o.st === 'swoop') { const v = o.tgt;
       if (!v || v.st === 'hide') { o.tgt = null; if (v) CZ.evenement('owlmiss', o.p); o.volerVersLArbre(t, .3); continue; }
       _zt.copy(v.p).addScaledVector(o.p, -o.p.dot(v.p)); if (_zt.lengthSq() > 1e-12) o.h.copy(_zt.normalize());
-      const left = angB(o.p, v.p); czMove(o, Math.min(.07, left / dt), dt); o.k = clamp(1 - left / o.d0, 0, 1);
-      const g = czGr(o.p) + .015; o.r = g + (o.r0 - g) * Math.pow(1 - o.k, 1.7);
+      const left = Sphere.distance(o.p, v.p); Animal.faireAvancer(o, Math.min(.07, left / dt), dt); o.k = clamp(1 - left / o.d0, 0, 1);
+      const g = Planete.rayonDuSol(o.p) + .015; o.r = g + (o.r0 - g) * Math.pow(1 - o.k, 1.7);
       if (o.k > .7 && !v.heard) { v.heard = 1; if (Math.random() < .4) { v.st = 'flee'; v.mv = 0; } }
       if (left < .004 || o.k >= 1) { o.st = 'pounce'; o.t = 1.6; o.r = g; const got = v.st !== 'flee' && Math.random() < .55; o.got = got; burst(0, o.p, ECO.si === 3 ? ['#ffffff', '#e8f2ff'] : ['#8fbf5a', '#c9d98a'], 7, .5, .9, .7, .04, 3);
-        if (got) { v.finirSaVie(); CZ.evenement('owlhunt', o.p); z2See('owlhunt', o.p); } else { v.owl = null; CZ.evenement('owlmiss', o.p); } }
+        if (got) { v.finirSaVie(); CZ.evenement('owlhunt', o.p); Carnet.remarquer('owlhunt', o.p); } else { v.owl = null; CZ.evenement('owlmiss', o.p); } }
       continue; }
-    if (o.st === 'pounce') { o.r = czGr(o.p) + .012; if ((o.t -= dt) <= 0) { o.prey = o.got ? 1 : 0; o.volerVersLArbre(t, .25); } continue; }
+    if (o.st === 'pounce') { o.r = Planete.rayonDuSol(o.p) + .012; if ((o.t -= dt) <= 0) { o.prey = o.got ? 1 : 0; o.volerVersLArbre(t, .25); } continue; }
     /* vol d'arbre en arbre (ou retour au perchoir) */
     const tp = t.p; _zt.copy(tp).addScaledVector(o.p, -o.p.dot(tp)); if (_zt.lengthSq() > 1e-12) o.h.copy(_zt.normalize());
-    const left = angB(o.p, tp); czMove(o, Math.min(.045, left / dt), dt); o.k = clamp(1 - left / o.d0, 0, 1);
+    const left = Sphere.distance(o.p, tp); Animal.faireAvancer(o, Math.min(.045, left / dt), dt); o.k = clamp(1 - left / o.d0, 0, 1);
     o.r = (o.r0 ?? owlTop(t)) * (1 - o.k) + owlTop(t) * o.k + Math.sin(Math.PI * o.k) * (o.arc ?? .7);
     if (left < .004) { o.st = 'perch'; o.t = rnd(12, 26); o.from = t; if (o.prey) { o.eat = rnd(6, 9); o.huntCd = rnd(40, 80); CZ.evenement('owleat', o.p); } }
   }
@@ -41,7 +41,7 @@ function z2Owls(dt) {
  
 function z2OwlFrame(rdt, now) {
   let i = 0;
-  for (const o of Z2.owls) { const t = o.tree; if (!t || i >= 3) continue; const perch = o.st === 'perch', nt = isNight(o.p), tr = o.r ?? owlTop(t);
+  for (const o of Z2.owls) { const t = o.tree; if (!t || i >= 3) continue; const perch = o.st === 'perch', nt = Horloge.faitNuit(o.p), tr = o.r ?? owlTop(t);
     o.vr = o.vr == null ? tr : o.vr + (tr - o.vr) * Math.min(1, rdt * 12);
     /* regard : la tête tourne, le corps presque pas */
     if (perch) { if ((o.lt = (o.lt ?? 0) - rdt) <= 0) { o.lt = nt ? rnd(1, 2.8) : rnd(4, 9); const x = Math.random();
@@ -60,7 +60,7 @@ function z2OwlFrame(rdt, now) {
     else if (o.st === 'swoop') { pitch = o.k > .75 ? -.15 - (o.k - .75) * 3 : .25; }
     else if (o.st === 'pounce') { pitch = .5 + .08 * Math.sin(now * 9); sy = .9; }
     else pitch = -.08;
-    czBasis(o.p, czTour(o.p, o.h), o.vr, sc, pitch, roll, perch ? o.yw * .12 : 0, sy); z2Owl.setMatrixAt(i, _zM);
+    Dessin.repereEn(o.p, Dessin.tourDeFace(o.p, o.h), o.vr, sc, pitch, roll, perch ? o.yw * .12 : 0, sy); z2Owl.setMatrixAt(i, _zM);
     /* ailes */
     const sk = o.str > 0 ? Math.sin(o.str / 1.5 * Math.PI) : 0;
     let aL, aR, fL = 1, fR = 1;
@@ -71,7 +71,7 @@ function z2OwlFrame(rdt, now) {
     z2OwlWing(z2OwlL, i, 1, aL, clamp(fL, 0, 1)); z2OwlWing(z2OwlR, i, -1, aR, clamp(fR, 0, 1));
     /* tête */
     const hy = perch ? o.yw * .88 : 0, hp = (o.eat > 0 ? .55 + .25 * Math.max(0, Math.sin(now * 5)) : o.look && perch ? .35 + .04 * Math.sin(now * 3) : sleep ? .22 : o.st === 'swoop' ? .5 : o.st === 'pounce' ? .6 : 0) + note * .28 - kw * .3 - (o.gulp > 0 ? Math.sin(o.gulp / .5 * Math.PI) * .5 : 0),
-      ht = bob * .4 * Math.sin(o.bob * 7) + (o.look && perch ? .25 * Math.sin(now * 2.2) : 0) + (perch && nt && !o.look && !o.hoot ? .18 * Math.sin(czPal(now * .5 + o.id) * 2.1) : 0);
+      ht = bob * .4 * Math.sin(o.bob * 7) + (o.look && perch ? .25 * Math.sin(now * 2.2) : 0) + (perch && nt && !o.look && !o.hoot ? .18 * Math.sin(Dessin.parPaliers(now * .5 + o.id) * 2.1) : 0);
     _zE.set(hp, hy, ht, 'YXZ'); _oA.makeTranslation(0, .14 + bob * .012 * Math.sin(o.bob * 14), .006).multiply(_oB.makeRotationFromEuler(_zE)); _oB.multiplyMatrices(_zM, _oA); z2OwlH.setMatrixAt(i, _oB);
     /* paupières : fermées le jour, clignent la nuit, s'ouvrent à moitié pour lorgner */
     let lid = sleep ? (o.peek > 0 ? .45 : 1) : o.blk > 0 ? 1 : o.eat > 0 ? .3 : o.hoot > 0 ? .25 : 0; if (o.st !== 'perch') lid = o.st === 'pounce' ? .5 : 0;

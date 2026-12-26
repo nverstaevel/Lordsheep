@@ -1,7 +1,6 @@
 /* ================= v120 : les pattes au sol =================
    Ce qui avance pousse sur le sol ; ce qui se pose, freine d'abord. */
-/* l'image suit la bête ; si elle a trop de retard (on regardait ailleurs), elle la rejoint d'un coup, sans glisser */
-function gsVp(vp, p, k, m) { const d = vp.dot(p); if (d < .9992) vp.copy(p); else { vp.lerp(p, k).normalize(); if (m && m.moving === 0 && !(m.u < 1) && d < 1 - 3e-7) m.moving = 1; } return vp; }
+ 
 /* ---------- le vol : on se jette, on plane, on freine ---------- */
 var _osV = null;
 function osTag(o) { o.p._v = o; if (o.vp) o.vp._v = o; if (o.u >= 1) o.uT = GSG.t; }

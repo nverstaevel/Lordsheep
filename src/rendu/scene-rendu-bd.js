@@ -75,21 +75,17 @@ function nightPatch(sh) {
     if (uEc.w > .001) { float ec = uEc.w * smoothstep(.9, .985, dot(normalize(vWP), uEc.xyz)); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.3, .34, .6) * (1. - .2 * dotm), ec * .88); }
     if (vOe > .5) gl_FragColor.rgb = max(gl_FragColor.rgb, vec3(.84, .74, .34) * smoothstep(.35, .9, nt));`);
 }
-const toon = (o = {}) => { const m = new THREE.MeshToonMaterial(Object.assign({ gradientMap: GM }, o)); m.onBeforeCompile = nightPatch; m.customProgramCacheKey = () => 'night'; return m; };
-const nightK = p => clamp((.05 - p.dot(sunDir)) / .18, 0, 1);
+ 
+ 
 const INK = '#1b1410';
 /* lueurs : on ajoute de la lumière sans toucher à la transparence du fond (sinon elles font des taches sombres sur le ciel) */
 const LUEUR = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 const rsK = { value: 0 }, HULLK = '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));', hkSh = sh => { sh.uniforms.uRs = rsK; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uRs;').replace('#include <begin_vertex>', HULLK); };
-function hullMat(th, extra) {
-  const m = new THREE.MeshBasicMaterial(Object.assign({ color: INK, side: THREE.BackSide }, extra));
-  m.onBeforeCompile = sh => { hkSh(sh); sh.vertexShader = sh.vertexShader.replace(HULLK, HULLK + '\ntransformed += normalize(normal) * hk * ' + th.toFixed(4) + '; if (aO.y < -1.5 && aO.y > -5. && (aO.y < -3.4 || aO.y > -3.1)) transformed = vec3(0.);'); SOUF.nuancer(sh); };
-  m.customProgramCacheKey = () => 'hull' + th; m.userData.th = th; return m;
-}
+ 
 const inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
-function ink(m, k = 1.08) { const o = new THREE.Mesh(m.geometry, inkMat); o.scale.setScalar(k); m.add(o); return m; }
-const sunBall = ink(new THREE.Mesh(new THREE.SphereGeometry(4, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd84a' })), 1.12); scene.add(sunBall);
-const moonBall = ink(new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 14), new THREE.MeshBasicMaterial({ color: '#eef1fb' })), 1.12); scene.add(moonBall);
+ 
+const sunBall = Forme.contour(new THREE.Mesh(new THREE.SphereGeometry(4, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd84a' })), 1.12); scene.add(sunBall);
+const moonBall = Forme.contour(new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 14), new THREE.MeshBasicMaterial({ color: '#eef1fb' })), 1.12); scene.add(moonBall);
 for (const [x, y, z, r] of [[.9, .9, 2.2, .7], [-1, -.4, 2.3, .5], [.2, -1.3, 2.25, .4]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: '#c7cde0' })); k.position.set(x, y, z); moonBall.add(k); }
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 function glowSprite(color) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, ...LUEUR, depthWrite: false })); scene.add(s); return s; }
@@ -171,9 +167,9 @@ const AUGL = `uniform vec2 uAu; vec2 auB(vec3 d) { float t = uAu.y, a = atan(d.z
 const SEAS_U = { value: new THREE.Vector4(0, 0, 0, 0) };
 const vgTex = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.LuminanceFormat); vgTex.wrapS = THREE.RepeatWrapping; vgTex.magFilter = vgTex.minFilter = THREE.LinearFilter; vgTex.unpackAlignment = 1; vgTex.needsUpdate = true;
  
-const planetMat = toon({ vertexColors: true }); planetMat.onBeforeCompile = sh => { MTSL.adapterDessin(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() { if (uTr.w > .001 && dot(vWP, uTr.xyz) > 0. && length(cross(vWP, uTr.xyz)) < uTr.w) discard;'); }; planetMat.extensions = { derivatives: true }; planetMat.customProgramCacheKey = () => 'planet';
+const planetMat = Forme.matiereBD({ vertexColors: true }); planetMat.onBeforeCompile = sh => { MTSL.adapterDessin(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() { if (uTr.w > .001 && dot(vWP, uTr.xyz) > 0. && length(cross(vWP, uTr.xyz)) < uTr.w) discard;'); }; planetMat.extensions = { derivatives: true }; planetMat.customProgramCacheKey = () => 'planet';
 const planet = new THREE.Mesh(pgeo, planetMat); scene.add(planet);
-const planetHull = new THREE.Mesh(pgeo, hullMat(.05)); scene.add(planetHull);
+const planetHull = new THREE.Mesh(pgeo, Forme.matiereDuContour(.05)); scene.add(planetHull);
 class CartesDeTeintes {
   deep = new THREE.Color('#2f86ad');
   sand = new THREE.Color('#f6dc8e');
@@ -275,8 +271,8 @@ float wvH(vec3 d) { return sin(dot(d, vec3(23., 7., -11.)) + uWt * 1.1) * .5 + s
 vec3 wvG(vec3 d) { return cos(dot(d, vec3(23., 7., -11.)) + uWt * 1.1) * .5 * vec3(23., 7., -11.) + cos(dot(d, vec3(-9., 19., 15.)) - uWt * 1.5) * .33 * vec3(-9., 19., 15.) + cos(dot(d, vec3(41., -29., 13.)) + uWt * 2.3) * .17 * vec3(41., -29., 13.); }`;
 const wvAmp = 'uWa * aSh.y * (1.0 + 0.8 * smoothstep(-0.05, -0.005, aSh.x))';
  
-const waterMat = toon({ color: '#3d9be0', transparent: true, opacity: .86 }); waterMat.onBeforeCompile = sh => { nightPatch(sh); WV.adapterDessin(sh); AUU.nuancer(sh, 1); luEau(sh); sh.uniforms.uTr = TRU; sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute vec3 aFd; varying vec3 vFd; void main() { vFd = aFd;'); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vFd; void main() {').replace('float shal = smoothstep(-0.07, 0.0, s) * uWf;', 'float shal = smoothstep(-0.07, 0.0, s) * uWf; vec3 fdE = vFd;').replace('float band = smoothstep(', 'diffuseColor.rgb *= fdE; float band = smoothstep('); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec4 uTr; void main() { if (uTr.w > .001 && dot(vWP, uTr.xyz) > 0. && length(cross(vWP, uTr.xyz)) < uTr.w) discard;'); }; waterMat.customProgramCacheKey = () => 'water';
+const waterMat = Forme.matiereBD({ color: '#3d9be0', transparent: true, opacity: .86 }); waterMat.onBeforeCompile = sh => { nightPatch(sh); WV.adapterDessin(sh); AUU.nuancer(sh, 1); luEau(sh); sh.uniforms.uTr = TRU; sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute vec3 aFd; varying vec3 vFd; void main() { vFd = aFd;'); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vFd; void main() {').replace('float shal = smoothstep(-0.07, 0.0, s) * uWf;', 'float shal = smoothstep(-0.07, 0.0, s) * uWf; vec3 fdE = vFd;').replace('float band = smoothstep(', 'diffuseColor.rgb *= fdE; float band = smoothstep('); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec4 uTr; void main() { if (uTr.w > .001 && dot(vWP, uTr.xyz) > 0. && length(cross(vWP, uTr.xyz)) < uTr.w) discard;'); }; waterMat.customProgramCacheKey = () => 'water';
 scene.add(new THREE.Mesh(waterGeo, waterMat));
-{ const hm = hullMat(.05); const ob = hm.onBeforeCompile; hm.onBeforeCompile = sh => { ob(sh); WV.adapterDessin(sh, 1); sh.uniforms.uSs = WV.s; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = normalize(position);'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSs, uWt; varying vec3 vUp;').replace('#include <color_fragment>', '#include <color_fragment>\nif (uSs > .5) { vec3 g = normalize(vUp) * 74.0; float ca = 1.0 - abs(sin(g.x + sin(g.y * 1.3 + uWt * .8) * 1.2 + uWt * .5) * .5 + sin(g.z * 1.1 - g.y + sin(g.x * .9 - uWt * .7) * 1.3) * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(.8, 1.0, ca) * .55); }'); }; WV.hm = hm; WV.ph = planetHull; hm.customProgramCacheKey = () => 'whull'; scene.add(new THREE.Mesh(waterGeo, hm)); }
+{ const hm = Forme.matiereDuContour(.05); const ob = hm.onBeforeCompile; hm.onBeforeCompile = sh => { ob(sh); WV.adapterDessin(sh, 1); sh.uniforms.uSs = WV.s; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = normalize(position);'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSs, uWt; varying vec3 vUp;').replace('#include <color_fragment>', '#include <color_fragment>\nif (uSs > .5) { vec3 g = normalize(vUp) * 74.0; float ca = 1.0 - abs(sin(g.x + sin(g.y * 1.3 + uWt * .8) * 1.2 + uWt * .5) * .5 + sin(g.z * 1.1 - g.y + sin(g.x * .9 - uWt * .7) * 1.3) * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(.8, 1.0, ca) * .55); }'); }; WV.hm = hm; WV.ph = planetHull; hm.customProgramCacheKey = () => 'whull'; scene.add(new THREE.Mesh(waterGeo, hm)); }
 wvBake();
 

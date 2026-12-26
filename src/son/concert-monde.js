@@ -16,14 +16,14 @@ class ConcertDuMonde extends Systeme {
 
   recommencer() { this.Q.length = 0; this.st = {}; this.bar = -1; }
 
-  dessiner() { if (!this.Q.length || !AU) return; const n = AU.ctx.currentTime; if (AU.ctx.state !== 'running') { this.Q.length = 0; return; } for (let i = this.Q.length - 1; i >= 0; i--) { const [t, p, c] = this.Q[i]; if (t > n) continue; this.Q.splice(i, 1); if (n - t < .5) { this.L++; spawnPart(2, p.clone().multiplyScalar(czGr(p) + .22), p, 0, .28, 1.3, .055, c, -.05); } } }
+  dessiner() { if (!this.Q.length || !AU) return; const n = AU.ctx.currentTime; if (AU.ctx.state !== 'running') { this.Q.length = 0; return; } for (let i = this.Q.length - 1; i >= 0; i--) { const [t, p, c] = this.Q[i]; if (t > n) continue; this.Q.splice(i, 1); if (n - t < .5) { this.L++; spawnPart(2, p.clone().multiplyScalar(Planete.rayonDuSol(p) + .22), p, 0, .28, 1.3, .055, c, -.05); } } }
 
   /* une petite lumière monte de celui qui joue */
   lueur(p, t, c) { if (p && camS.d < 19 && this.Q.length < 24) this.Q.push([t, p, c]); }
 
   /* le chef d'orchestre : appelé à chaque pas par la musique ; rend 1 si le monde joue */
   avancer(A, t, s, c, F, b, ph, bar, T) { if (s === 0) PMD.battement(bar, T); if (LOAD.on || MU.cur === 'orage' || GU.on) return this.on = 0; const sec = Math.floor(bar / 8);
-  if (s === 0 && this.bar !== bar) { this.bar = bar; const E = this.E = CCR.orchestre(), n = ccRole(E), was = this.on; this.on = this.f || MU.ch === 'auto' && camS.d < 21 && n >= 2 && (sec % 4 === 1 || sec % 4 === 2 || !!E.s) ? 1 : 0; this.n = this.on ? (was ? this.n + 1 : 0) : 0; this.noter(E); if (this.on && this.n === 3) { const C = CZ.C || {}, k = E.s ? 'ccsolo' : E.b && E.b[0] === 'mer' ? 'ccmer' : C.nuit ? 'ccnuit' : E.m.length > 1 ? 'ccreponse' : 'cctempo'; if (!this.st[k] || this.st[k] < CLK - 90) { this.st[k] = CLK; const p = (E.s || E.m[0] || E.t || E.a || E.b || [])[1] || CZ.vc; CZ.evenement(k, p); z2See(k, p); } } }
+  if (s === 0 && this.bar !== bar) { this.bar = bar; const E = this.E = CCR.orchestre(), n = ccRole(E), was = this.on; this.on = this.f || MU.ch === 'auto' && camS.d < 21 && n >= 2 && (sec % 4 === 1 || sec % 4 === 2 || !!E.s) ? 1 : 0; this.n = this.on ? (was ? this.n + 1 : 0) : 0; this.noter(E); if (this.on && this.n === 3) { const C = CZ.C || {}, k = E.s ? 'ccsolo' : E.b && E.b[0] === 'mer' ? 'ccmer' : C.nuit ? 'ccnuit' : E.m.length > 1 ? 'ccreponse' : 'cctempo'; if (!this.st[k] || this.st[k] < CLK - 90) { this.st[k] = CLK; const p = (E.s || E.m[0] || E.t || E.a || E.b || [])[1] || CZ.vc; CZ.evenement(k, p); Carnet.remarquer(k, p); } } }
   if (!this.on) return 0; const E = this.E, M = MU.bus, g = camS.d > 21 && !this.f ? .85 : 1.2, en = Math.min(1, .45 + this.n * .3); if (F[0] < .6 && !this.f) return 1;
   if (E.t) ccBat(E.t[0], E.t[1], A, t, s, c, M, g * en);
   /* la basse : la houle, ou un géant */

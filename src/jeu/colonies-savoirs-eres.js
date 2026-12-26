@@ -60,11 +60,11 @@ function plan(c) {
 function startSite(c, t) {
   pay(c, BLD[t].cost);
   let p;
-  if (t === 'maison') { for (let i = 0; i < 30 && !p; i++) { const q = offsetDir(c.p, rnd(.13, .16), rnd(0, TAU), new V3()); if (isLand(q) && !c.blds.some(b => b.p.dot(q) > Math.cos(.035))) p = q; } }
-  else if (t === 'tour') p = randAround(c.p, .16, q => isLand(q) && q.dot(c.p) < Math.cos(.13), 30);
-  else if (t === 'marche') p = randAround(c.p, .08, q => isLand(q) && q.dot(c.p) < Math.cos(.05), 30);
-  else if (!RING_BLD.includes(t)) { for (let i = 0; i < 40 && !p; i++) { const q = offsetDir(c.p, rnd(.075, .13), rnd(0, TAU), new V3()); if (isLand(q) && !c.blds.some(b => b.p.dot(q) > Math.cos(.04)) && !(c.field && c.field.p.dot(q) > Math.cos(.1)) && q.dot(c.manger || c.p) < Math.cos(.04)) p = q; } }
-  p = p || offsetDir(c.p, .06, rnd(0, TAU), new V3());
+  if (t === 'maison') { for (let i = 0; i < 30 && !p; i++) { const q = Sphere.decaler(c.p, rnd(.13, .16), rnd(0, TAU), new V3()); if (Planete.estTerre(q) && !c.blds.some(b => b.p.dot(q) > Math.cos(.035))) p = q; } }
+  else if (t === 'tour') p = Sphere.autourDe(c.p, .16, q => Planete.estTerre(q) && q.dot(c.p) < Math.cos(.13), 30);
+  else if (t === 'marche') p = Sphere.autourDe(c.p, .08, q => Planete.estTerre(q) && q.dot(c.p) < Math.cos(.05), 30);
+  else if (!RING_BLD.includes(t)) { for (let i = 0; i < 40 && !p; i++) { const q = Sphere.decaler(c.p, rnd(.075, .13), rnd(0, TAU), new V3()); if (Planete.estTerre(q) && !c.blds.some(b => b.p.dot(q) > Math.cos(.04)) && !(c.field && c.field.p.dot(q) > Math.cos(.1)) && q.dot(c.manger || c.p) < Math.cos(.04)) p = q; } }
+  p = p || Sphere.decaler(c.p, .06, rnd(0, TAU), new V3());
   c.site = { t, p, prog: 0 };
   log(`${c.name} commence : ${BLD[t].n}`, c); buildHome(c);
 }
@@ -77,6 +77,6 @@ function finishSite(c) {
 }
 
 function dayTick() {
-  for (const c of cols) { const n = isNight(c.p); if (c.wasN !== undefined && n !== c.wasN) ono(n ? 'BONNE NUIT… ZZZ' : 'COCORICO !', c.p, n ? '#b9c6ff' : '#ffd23f', .9); c.wasN = n; }
+  for (const c of cols) { const n = Horloge.faitNuit(c.p); if (c.wasN !== undefined && n !== c.wasN) ono(n ? 'BONNE NUIT… ZZZ' : 'COCORICO !', c.p, n ? '#b9c6ff' : '#ffd23f', .9); c.wasN = n; }
 }
 

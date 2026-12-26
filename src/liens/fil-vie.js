@@ -18,22 +18,22 @@ class FilDUneVie extends Systeme {
   recommencer() { this.id = null; this.at = 0; this.he = null; this.cd = 25; }
 
   vivre(dt) { if (!ME.on || MT.play || !isCozy()) return; this.cd -= dt; if (this.at > 0 && (this.at -= dt) <= 0) { const h = this.he; this.he = null; if (h && h.me && !CF7.fol && CZ.idle > 2) { filVa(h); this.noter('filrelais', h.p); } } if ((this.t -= dt) > 0) return; this.t = .6;
-  const e = CF7.fol && ME.P.get(CF7.fol.p), v = this.id !== null ? vlVia(this.id) : null; if (v && v.mo !== undefined && this.p) { this.he = filHeritier(v); this.id = null; this.at = 11; if (CF7.fol) czFollow(null); aim(this.p); CF7.zd = 14; CZ.idle = 3; burst(0, this.p, ['#ffffff', '#fff6dc'], 9, .3, .8, 2.4, .016, -.08); return; }
+  const e = CF7.fol && ME.P.get(CF7.fol.p), v = this.id !== null ? vlVia(this.id) : null; if (v && v.mo !== undefined && this.p) { this.he = filHeritier(v); this.id = null; this.at = 11; if (CF7.fol) Regard.suivre(null); Regard.viser(this.p); CF7.zd = 14; CZ.idle = 3; burst(0, this.p, ['#ffffff', '#fff6dc'], 9, .3, .8, 2.4, .016, -.08); return; }
   if (!CF7.fol) { this.id = null; return; } if (!e || !e.me || e.me.mo !== undefined) return; if (this.id !== e.me.id) { this.id = e.me.id; this.an = ECO.year; store.set('czFil', this.id); } this.p = (this.p || new V3()).copy(e.p); if (ECO.year > this.an + (ECO.si === 0 && ECO.f < .1 ? 0 : -1) && ECO.year !== this.an) { this.an = ECO.year; this.noter('filan', e.p); } if (this.cd <= 0) this.cd = this.soir(e) ? 38 : 5; }
 
   /* la visite d'après : on la retrouve là où elle est */
-  dessiner(rdt) { if (this.re === null || !started || LOAD.on || !ME.on || !isCozy() || MT.play) return; if (CF7.fol || CZ.idle < 5 && this.lu > 2 || RS.on || DV.on || UT.on) { this.re = null; return; } if ((this.lu += rdt) < 12) return; const e = filEnt(this.re); this.re = null; if (e && camS.d > 13) { aim(e.p); CF7.zd = 14.2; this.noter('filretour', e.p); } }
+  dessiner(rdt) { if (this.re === null || !started || LOAD.on || !ME.on || !isCozy() || MT.play) return; if (CF7.fol || CZ.idle < 5 && this.lu > 2 || RS.on || DV.on || UT.on) { this.re = null; return; } if ((this.lu += rdt) < 12) return; const e = filEnt(this.re); this.re = null; if (e && camS.d > 13) { Regard.viser(e.p); CF7.zd = 14.2; this.noter('filretour', e.p); } }
 
-  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); Carnet.remarquer(k, p); }
 
   /* le soir, les siens se rapprochent */
-  soir(e) { const i = e.me, k = i.k, s = e.p.dot(sunDir); if (s < .03 || s > .42) return 0; let b = null, bs = 0; for (const x of ME.P.values()) { if (!x.me || x === e || angB(x.p, e.p) > .2) continue; const q = filProche(i, x.me) || (x.me.k === k && x.me.mo === undefined ? .6 - angB(x.p, e.p) : 0); if (q > bs) { bs = q; b = x; } } if (!b) return 0; const q = pick(['ami', 'blotti']); let c = null; if (CAK[k]) { if (!b.cra && !e.cra && caLibre(k, b) && caLibre(k, e)) c = caLance(k, b, q, { o: e }); } else if (CXK[k]) { if (cxLib(k, b, 2) && cxLib(k, e, 2)) c = cxLance(k, b, q, { o: e }); } if (c) { this.n++; this.noter('filsoir', e.p); } return c ? 1 : 0; }
+  soir(e) { const i = e.me, k = i.k, s = e.p.dot(sunDir); if (s < .03 || s > .42) return 0; let b = null, bs = 0; for (const x of ME.P.values()) { if (!x.me || x === e || Sphere.distance(x.p, e.p) > .2) continue; const q = filProche(i, x.me) || (x.me.k === k && x.me.mo === undefined ? .6 - Sphere.distance(x.p, e.p) : 0); if (q > bs) { bs = q; b = x; } } if (!b) return 0; const q = pick(['ami', 'blotti']); let c = null; if (CAK[k]) { if (!b.cra && !e.cra && caLibre(k, b) && caLibre(k, e)) c = caLance(k, b, q, { o: e }); } else if (CXK[k]) { if (cxLib(k, b, 2) && cxLib(k, e, 2)) c = cxLance(k, b, q, { o: e }); } if (c) { this.n++; this.noter('filsoir', e.p); } return c ? 1 : 0; }
 }
 const FIL = new FilDUneVie();
 const filEnt = id => { for (const e of ME.P.values()) if (e.me && e.me.id === id && isFinite(e.p.x)) return e; return null; };
 const filProche = (i, j) => i !== j && i.k === j.k && j.mo === undefined && (j.me === i.id || j.pa === i.id ? 4 : i.me === j.id || i.pa === j.id ? 3 : i.me !== undefined && i.me === j.me ? 2 : i.am && i.am.includes(j.id) ? 1 : 0);
 function filHeritier(i) { let b = null, bs = 0; for (const e of ME.P.values()) { if (!e.me || !isFinite(e.p.x)) continue; const s = filProche(i, e.me) || (e.me.k === i.k && e.me.mo === undefined ? .5 : 0); if (s > bs) { bs = s; b = e; } } return b; }
-function filVa(e) { aim(e.p); const o = CZ.lookAll().find(o => o.p === e.p) || { k: e.me.k, p: e.p, o: e, t: e.me.n }; czFollow(o); }
+function filVa(e) { Regard.viser(e.p); const o = CZ.lookAll().find(o => o.p === e.p) || { k: e.me.k, p: e.p, o: e, t: e.me.n }; Regard.suivre(o); }
  
  
  

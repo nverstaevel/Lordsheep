@@ -8,8 +8,8 @@ function snap() {
     cols: cols.map(c => ({ p: r3(c.p), rot: c.rot, era: c.era, res: c.res, bld: c.bld, blds: c.blds.map(b => [b.t, ...r3(b.p)]), tech: [...c.tech], prac: c.prac, trades: c.trades, repel: c.repel, we: c.wheatEat || 0, pt: c.pigTrades || 0, dk: c.disgK || 0, wy: c.way, dc: c.doct, palHp: c.palHp, site: c.site && { t: c.site.t, p: r3(c.site.p), prog: c.site.prog }, tr: [...c.tr], pi: c.piety, ri: [...c.rites.keys()], tb: [...c.taboos], ck: c.crowK || 0, dm: Math.round(c.damT || 0), fd: c.field && [...r3(c.field.p), +c.field.g.toFixed(3), c.field.sown ? 1 : 0, c.field.stock] })),
     dens: dens.map(d => ({ pk: d.pk, kn: [...(d.know || [])], p: r3(d.p), food: d.food, kills: d.kills, stage: d.stage, q: rq(d.q), spawnT: Math.min(d.spawnT, 1e6) })),
     na: NA,
-    sheep: sheep.map(s => ({ n: s.name, c: s.col, p: r3(s.p), h: s.hunger, hp: s.hp, a: s.age, l: s.life, cd: s.cd, g: s.grow, Q: rq(s.Q), sk: rq(s.sk), pr: s.prophet ? 1 : 0, tr: s.tr && s.tr.length ? s.tr : undefined, gn: s.gen > 1 ? s.gen : undefined, pa: s.par, lv: s.love && !isDead(s.love) ? sheep.indexOf(s.love) : undefined, fr: s.frus || undefined })),
-    wolves: wolves.map(w => ({ n: w.name, d: w.den, p: r3(w.p), h: w.hunger, hp: w.hp, Q: rq(w.Q), tm: w.tame || 0, lv: w.love && !isDead(w.love) ? wolves.indexOf(w.love) : undefined, fr: w.frus || undefined })),
+    sheep: sheep.map(s => ({ n: s.name, c: s.col, p: r3(s.p), h: s.hunger, hp: s.hp, a: s.age, l: s.life, cd: s.cd, g: s.grow, Q: rq(s.Q), sk: rq(s.sk), pr: s.prophet ? 1 : 0, tr: s.tr && s.tr.length ? s.tr : undefined, gn: s.gen > 1 ? s.gen : undefined, pa: s.par, lv: s.love && !Animal.estMort(s.love) ? sheep.indexOf(s.love) : undefined, fr: s.frus || undefined })),
+    wolves: wolves.map(w => ({ n: w.name, d: w.den, p: r3(w.p), h: w.hunger, hp: w.hp, Q: rq(w.Q), tm: w.tame || 0, lv: w.love && !Animal.estMort(w.love) ? wolves.indexOf(w.love) : undefined, fr: w.frus || undefined })),
     dogs: dogs.map(d => ({ n: d.name, c: d.col, p: r3(d.p), hp: d.hp, l: d.loyal, Q: rq(d.Q), wn: d.wolfName || '' })),
     rabbits: rabbits.map(b => [...r3(b.p), Math.round(b.age)]),
     trees: trees.map(t => [...r3(t.p), +t.amt.toFixed(2), t.vig, t.sap ? 1 : 0]), rocks: rocks.map(t => [...r3(t.p), +t.amt.toFixed(2)]),
@@ -33,7 +33,7 @@ function load(d) {
   for (const t of d.rocks) addRes(rocks, MAXR, v3(t), t[3]);
   if (d.nat) NATK.forEach((k, i) => { NAT[k] = d.nat[i] || 0; });
   if (d.pig) { PIG.arrived = true; PIG.camp = v3(d.pig.camp); PIG.gen = d.pig.gen || 1; PIG.backT = d.pig.back || 0;
-    pigs = d.pig.l.map((x, i) => (new Cochon({ id: ++sid, name: x.n, t: x.t, p: v3(x.p), head: randTangent(v3(x.p)), alive: !!x.a, house: { t: x.t, p: v3(x.h), prog: x.h[3], hp: x.h[4], ruin: !!x.h[5], g: null }, stock: Object.assign({ foin: 0, bois: 0, pierre: 0, laine: 0 }, x.st), in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 10 + i * 10, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 })));
+    pigs = d.pig.l.map((x, i) => (new Cochon({ id: ++sid, name: x.n, t: x.t, p: v3(x.p), head: Sphere.capAuHasard(v3(x.p)), alive: !!x.a, house: { t: x.t, p: v3(x.h), prog: x.h[3], hp: x.h[4], ruin: !!x.h[5], g: null }, stock: Object.assign({ foin: 0, bois: 0, pierre: 0, laine: 0 }, x.st), in: null, inT: 0, tg: null, src: null, workT: 0, mktT: 10 + i * 10, market: null, mktWait: 0, wary: 0, flee: 0, moving: 0, trades: 0 })));
     pigs.forEach(pg => buildPigHouse(pg.house)); }
   if (d.cat) { CAT.drought = d.cat[0]; CAT.plague = d.cat[1]; CAT.cdT = d.cat[2]; }
   for (const z of d.zones || []) mkZone(z[0], v3(z.slice(1)), z[4], z[5], z[0] === 'desert' ? 22 : 6);
@@ -53,7 +53,7 @@ function reset() { BEAV.vider(); pigs.forEach(pg => pg.house.g && pigGroup.remov
 function start(d) {
   if (PAGE === 'cozy') { window.claude?.hot?.snapshot?.(snap); setTool('look'); setHint(); czBoot(); return boucle(); }
   try { if (d && d.v === 3) load(d); else newWorld(); } catch (err) { console.error(err); reset(); newWorld(); }
-  aim(cols[0].p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null;
+  Regard.viser(cols[0].p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null;
   setTool('look'); setHint();
   window.claude?.hot?.snapshot?.(snap);
   for (const b of $('menu').querySelectorAll('.mbtn')) b.disabled = false;

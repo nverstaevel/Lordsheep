@@ -155,13 +155,13 @@ function bed(type, freq, q) { const c = AU.ctx, src = c.createBufferSource(), f 
 function initBeds() { AU.beds = { wind: bed('lowpass', 420, .7), sea: bed('lowpass', 700, .5), rain: bed('bandpass', 2600, .6), rain2: bed('highpass', 6000, .4), ruis: bed('bandpass', 1250, .8), casc: bed('lowpass', 1500, .4) }; }
 function audioState() {
   camN.copy(cam.position).normalize();
-  const vc = pickDir(innerWidth / 2, innerHeight / 2) || camN, night = isNight(vc);
+  const vc = pickDir(innerWidth / 2, innerHeight / 2) || camN, night = Horloge.faitNuit(vc);
   let dk = 0; for (const w of wolves) { if (w.gone) continue; const d = w.p.dot(vc); if (d < Math.cos(.55)) continue; const hunt = w.job === 2 || w.job === 4 || w.job === 5 ? 1 : w.job === 3 || w.job === 10 ? .5 : 0; dk = Math.max(dk, hunt * clamp((d - Math.cos(.55)) / (1 - Math.cos(.55)) * 1.6, .35, 1)); }
   if (cols.some(c => c.alertT > 0)) dk = Math.max(dk, .5);
   let n = 0, hu = 0, busy = 0; for (const s of sheep) if (s.alive && s.p.dot(vc) > Math.cos(.5)) { n++; hu += s.hunger; if (s.act >= 7) busy++; }
   const hungry = n ? hu / n : 0, late = cols.some(c => c.prayer && c.prayer.left < 20);
   let rain = 0; for (const st of storms) if (st.raining) rain = Math.max(rain, clamp((st.p.dot(camN) - .88) / .12, 0, 1));
-  const zoom = clamp((camS.d - 14) / 28, 0, 1), sea = H(vc) < 0 ? 1 : 0;
+  const zoom = clamp((camS.d - 14) / 28, 0, 1), sea = Planete.altitude(vc) < 0 ? 1 : 0;
   const theme = dk > .3 ? 'danger' : night ? 'night' : hungry > 1.1 && n > 2 ? 'sad' : 'calm';
   return { theme, dangerK: dk, night, late, busy: n ? clamp(busy / n * 2.5, 0, 1) : 0, rain, zoom, sea, n, vc };
 }

@@ -18,13 +18,13 @@ function ono(txt, p, color = '#ffd23f', big = 1) {
 function updOnos(rdt) {
   const W = innerWidth, Hh = innerHeight;
   for (const o of onos) {
-    o.t += rdt; pv.copy(o.p).multiplyScalar(R * (1 + Math.max(H(o.p), 0)) + 1.1 + o.t * .5).project(cam);
+    o.t += rdt; pv.copy(o.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(o.p), 0)) + 1.1 + o.t * .5).project(cam);
     o.el.style.transform = `translate(${((pv.x + 1) / 2 * W).toFixed(1)}px,${((1 - pv.y) / 2 * Hh).toFixed(1)}px) translate(-50%,-50%) rotate(${o.r}deg)`;
     o.el.style.opacity = o.t > 1.1 ? Math.max(0, 1 - (o.t - 1.1) / .4) : 1;
   }
   while (onos.length && onos[0].t > 1.5) { onos[0].el.remove(); onos.shift(); }
   for (const o of cards) {
-    o.t += rdt; pv.copy(o.p).multiplyScalar(R * (1 + Math.max(H(o.p), 0)) + .6).project(cam);
+    o.t += rdt; pv.copy(o.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(o.p), 0)) + .6).project(cam);
     o.el.style.transform = `translate(${((pv.x + 1) / 2 * W).toFixed(1)}px,${((1 - pv.y) / 2 * Hh).toFixed(1)}px) translate(-50%,10px)`;
     o.el.style.opacity = o.t > 3.6 ? Math.max(0, 1 - (o.t - 3.6) / .5) : 1;
   }
@@ -34,7 +34,7 @@ function updOnos(rdt) {
   for (const c of cols) {
     const pr = c.prayer; if (!c.prEl) { c.prEl = document.createElement('div'); c.prEl.className = 'pray'; fxEl.appendChild(c.prEl); }
     const el = c.prEl; if (!pr || c.p.dot(camN) < .3) { el.style.display = 'none'; continue; }
-    pv.copy(c.p).multiplyScalar(R * (1 + Math.max(H(c.p), 0)) + 1.4).project(cam);
+    pv.copy(c.p).multiplyScalar(R * (1 + Math.max(Planete.altitude(c.p), 0)) + 1.4).project(cam);
     const h = `<b>« ${esc(pr.txt)} »</b><small>${esc(c.name)} · ${Math.max(0, Math.min(pr.v, pr.n))}/${pr.n}${PRAYERS[pr.k].unit} · ${Math.ceil(Math.max(0, pr.left))} s</small><i class="pt"><u style="width:${clamp(pr.left / pr.dur, 0, 1) * 100}%"></u></i>`;
     if (el._h !== h) { el.innerHTML = h; el._h = h; }
     el.classList.toggle('late', pr.left < 15);

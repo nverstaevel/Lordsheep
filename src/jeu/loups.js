@@ -1,7 +1,7 @@
 /* ---------- Loups ---------- */
 class LoupDuVillage extends Animal {}
 function makeWolf(d, p, Q) {
-  const w = new LoupDuVillage({ id: ++sid, na: WNA, wolf: true, name: newName(WNAMES), den: dens.indexOf(d), p: p.clone(), head: randTangent(p), hunger: .6, hp: 3, cd: 0, flee: 0,
+  const w = new LoupDuVillage({ id: ++sid, na: WNA, wolf: true, name: newName(WNAMES), den: dens.indexOf(d), p: p.clone(), head: Sphere.capAuHasard(p), hunger: .6, hp: 3, cd: 0, flee: 0,
     Q: new Float32Array(8 * WNA), mem: [], act: 0, st: 0, actT: 0, obsT: 1, memT: 3, glow: 0, gone: false });
   if (Q && Q.length === w.Q.length) w.Q.set(Q); else for (let i = 0; i < w.Q.length; i++) w.Q[i] = d.q[i] + rnd(-.08, .08);
   wolves.push(w); chooseWolf(w); return w;
@@ -12,7 +12,7 @@ function findPrey(w, maxA) {
   return best;
 }
 const smell = w => (w.hunger > .5 ? 1 : .7) * TUNE.smell;
-function wstate(w) { return (w.hunger > .5 ? 1 : 0) | (findPrey(w, (w.hunger > .5 ? .8 : .6) * TUNE.smell) ? 2 : 0) | (isNight(w.p) ? 4 : 0); }
+function wstate(w) { return (w.hunger > .5 ? 1 : 0) | (findPrey(w, (w.hunger > .5 ? .8 : .6) * TUNE.smell) ? 2 : 0) | (Horloge.faitNuit(w.p) ? 4 : 0); }
 function chooseWolf(w) {
   const st = wstate(w), d = dens[w.den];
   const a = softPick(w, st, a => d.stage >= WACT_ST[a], a => winst(st, a));
@@ -39,65 +39,65 @@ function bite(w, prey) {
 function rabbitNear(w, r) { let best = null, bd = Math.cos(r); for (const b of rabbits) if (b.alive && !(w.unreach === b.p && T - w.unreachT < 8)) { const d = w.p.dot(b.p); if (d > bd) { bd = d; best = b; } } return best; }
 function chaseRabbit(w, b, sp, dt, ok) {
   if (w.p.dot(b.p) > Math.cos(.022)) { b.alive = false; w.hunger = Math.max(0, w.hunger - .8); w.eatT = 2.2; w.biteT = .4; ono('CROC !', b.p, '#ff8a6a', .8); signal(w, .5); stats.rabbitsEaten = (stats.rabbitsEaten || 0) + 1; }
-  else stepToward(w, b.p, sp * 1.05, dt, ok);
+  else Animal.marcherVers(w, b.p, sp * 1.05, dt, ok);
 }
-function hunt(w, prey, sp, dt, ok) { if (w.p.dot(prey.p) > Math.cos(.025)) { if (w.cd <= 0) bite(w, prey); } else stepToward(w, prey.p, sp, dt, ok); }
+function hunt(w, prey, sp, dt, ok) { if (w.p.dot(prey.p) > Math.cos(.025)) { if (w.cd <= 0) bite(w, prey); } else Animal.marcherVers(w, prey.p, sp, dt, ok); }
 function ambushSpot(w) {
   let best = null, bs = -9;
   for (const x of [...trees, ...rocks]) {
-    if (w.p.dot(x.p) < Math.cos(1.2) || !isLand(x.p)) continue;
+    if (w.p.dot(x.p) < Math.cos(1.2) || !Planete.estTerre(x.p)) continue;
     let near = -9; for (const c of cols) { const d = x.p.dot(c.p); if (d > Math.cos(protR(c) + .02)) { near = -9; break; } if (d > Math.cos(.9)) near = Math.max(near, d); }
     if (near > bs) { bs = near; best = x; }
   }
-  return best ? offsetDir(best.p, .03, rnd(0, TAU), new V3()) : null;
+  return best ? Sphere.decaler(best.p, .03, rnd(0, TAU), new V3()) : null;
 }
 function updWolf(w, dt) {
   const d = dens[w.den];
   w.hunger += dt / 70 * (1 + Math.max(0, wolves.length - sheep.length / 4) * .12); w.cd -= dt; w.moving = 0; w.glow *= Math.max(0, 1 - dt * 1.5); w.job = 0;
   if (w.hunger > 2.6) return killWolf(w, 'famine');
   if (w.disg > 0 && (w.disg -= dt) <= 0) onoLite('…ET LE CHÂLE TOMBE', w.p, '#c9a0dc', 2);
-  if (inFlood(w.p) || (zones.length && H(w.p) < 0 && zoneAt('crack', w.p))) { w.hp -= dt * .6; if (Math.random() < dt) onoLite('GLOUB !', w.p, '#9adfff', 2); if (w.hp <= 0) return killWolf(w, 'noyade'); }
-  const ok = q => isLand(q) && wolfCanEnter(w, q);
+  if (inFlood(w.p) || (zones.length && Planete.altitude(w.p) < 0 && zoneAt('crack', w.p))) { w.hp -= dt * .6; if (Math.random() < dt) onoLite('GLOUB !', w.p, '#9adfff', 2); if (w.hp <= 0) return killWolf(w, 'noyade'); }
+  const ok = q => Planete.estTerre(q) && wolfCanEnter(w, q);
   if (w.eatT > 0) { w.eatT -= dt; w.job = 7; w.hidden = false; if (Math.random() < dt * 2.5) burst(0, w.p, ['#ffffff', '#f4ecd8'], 1, .35, .7, .7, .05, 2.2); if (Math.random() < dt * .4) onoLite('GNAC GNAC', w.p, '#ff8a6a', 2.5); return; }
-  if (w.flee > 0) { w.job = 9; w.flee -= dt; w.hidden = false; const tg = new V3().copy(w.p).multiplyScalar(Math.cos(.3)).addScaledVector(w.head, Math.sin(.3)).normalize(); stepToward(w, tg, .1, dt, ok); if (w.flee <= 0) w.done = true; return; }
+  if (w.flee > 0) { w.job = 9; w.flee -= dt; w.hidden = false; const tg = new V3().copy(w.p).multiplyScalar(Math.cos(.3)).addScaledVector(w.head, Math.sin(.3)).normalize(); Animal.marcherVers(w, tg, .1, dt, ok); if (w.flee <= 0) w.done = true; return; }
   if (pigs.length && pigWolf(w, dt)) return;
   if (w.love && loveMove(w, dt)) return;
   w.actT -= dt; w.obsT -= dt; w.memT -= dt;
   if (w.obsT <= 0) { w.obsT = rnd(.8, 1.2); observe(w, wolves); }
   if (w.memT <= 0) { w.memT = 3; w.st = wstate(w); remember(w, w.st, w.act, 1, { self: 1 }); }
   if (w.actT <= 0 || w.done) chooseWolf(w);
-  const night = isNight(w.p), sp = night ? .062 : .05;
+  const night = Horloge.faitNuit(w.p), sp = night ? .062 : .05;
   if (w.howl > 0) { w.howl -= dt; w.job = 8; return; }
   if (w.act !== 2) w.called = 0;
   switch (w.act) {
     case 0: { w.job = 1;
       const hungry = w.hunger > 1;
       if (w.hunger > .7) { const rb = rabbitNear(w, .22); if (rb) { w.job = 2; chaseRabbit(w, rb, sp, dt, ok); break; } }
-      if (!w.tg || stepToward(w, w.tg, hungry ? .045 : .03, dt, ok)) {
+      if (!w.tg || Animal.marcherVers(w, w.tg, hungry ? .045 : .03, dt, ok)) {
         w.tg = null;
         if (hungry) { let c = null; for (const x of cols) if (x.pop > 0 && (!c || x.p.dot(w.p) > c.p.dot(w.p))) c = x;
           if (c) { const q = toward(w.p, c.p, Math.min(.35, Math.max(.05, Math.acos(clamp(w.p.dot(c.p), -1, 1)) - protR(c) - .2))); if (ok(q)) w.tg = q; } }
-        if (!w.tg) w.tg = randAround(w.p, .35, ok, 10);
+        if (!w.tg) w.tg = Sphere.autourDe(w.p, .35, ok, 10);
       }
       if (!w.tg) w.done = true; break; }
     case 1: { const prey = findPrey(w, smell(w)); if (!prey) { const rb = w.hunger > .4 && rabbitNear(w, smell(w) * .8); if (rb) { w.job = 2; chaseRabbit(w, rb, sp, dt, ok); break; } w.done = true; break; } w.job = 2; hunt(w, prey, sp, dt, ok); break; }
-    case 2: { const mate = nearestIn(wolves, w.p, .8, o => o !== w && !o.gone && !o.flee);
-      if (mate && w.p.dot(mate.p) < Math.cos(.07)) { w.job = 1; stepToward(w, mate.p, sp * 1.2, dt, ok); break; }
+    case 2: { const mate = Sphere.plusProche(wolves, w.p, .8, o => o !== w && !o.gone && !o.flee);
+      if (mate && w.p.dot(mate.p) < Math.cos(.07)) { w.job = 1; Animal.marcherVers(w, mate.p, sp * 1.2, dt, ok); break; }
       const prey = findPrey(w, smell(w) + .1); if (!prey) { const rb = w.hunger > .4 && rabbitNear(w, smell(w)); if (rb) { w.job = 2; chaseRabbit(w, rb, sp, dt, ok); break; } w.done = true; break; }
       if (!w.called && mate) { w.called = 1; w.howl = 1.3; onoLite('AOUUUH !', w.p, '#c9d2ff', 5); break; }
       w.job = 2; hunt(w, prey, sp * 1.1, dt, ok); break; }
     case 3: {
       if (!w.spot) { w.spot = ambushSpot(w); if (!w.spot) { w.done = true; break; } }
-      if (w.p.dot(w.spot) < Math.cos(.015)) { w.job = 1; w.hidden = false; stepToward(w, w.spot, sp, dt, ok); break; }
+      if (w.p.dot(w.spot) < Math.cos(.015)) { w.job = 1; w.hidden = false; Animal.marcherVers(w, w.spot, sp, dt, ok); break; }
       w.hidden = true; w.job = 3; const prey = findPrey(w, .16); if (prey) { if (!w.pounced) { w.pounced = 1; onoLite('HOP !', w.p, '#ff8a6a', 2); } w.hidden = false; w.job = 4; hunt(w, prey, .09, dt, ok); } else w.pounced = 0;
       break; }
     case 4: {
       let c = cols[0]; for (const x of cols) if (x.p.dot(w.p) > c.p.dot(w.p)) c = x;
       const r = protR(c), edge = toward(c.p, w.p, r + .025);
-      if (w.p.dot(c.p) < Math.cos(r + .045)) { const prey = findPrey(w, .2); w.job = prey ? 2 : 1; if (prey) hunt(w, prey, sp, dt, ok); else stepToward(w, edge, sp, dt, ok); break; }
+      if (w.p.dot(c.p) < Math.cos(r + .045)) { const prey = findPrey(w, .2); w.job = prey ? 2 : 1; if (prey) hunt(w, prey, sp, dt, ok); else Animal.marcherVers(w, edge, sp, dt, ok); break; }
       const prey = findPrey(w, .3);
       if (prey) { w.job = 2; hunt(w, prey, sp, dt, ok); break; }
-      w.job = 10; if (!w.sideH) w.sideH = toward(w.p, c.p, .01); w.head.copy(w.sideH).sub(w.p).addScaledVector(w.p, -w.p.dot(w.sideH)); if (w.head.lengthSq() < 1e-9) w.head.copy(randTangent(w.p)); w.head.normalize(); w.sideH = null;
+      w.job = 10; if (!w.sideH) w.sideH = toward(w.p, c.p, .01); w.head.copy(w.sideH).sub(w.p).addScaledVector(w.p, -w.p.dot(w.sideH)); if (w.head.lengthSq() < 1e-9) w.head.copy(Sphere.capAuHasard(w.p)); w.head.normalize(); w.sideH = null;
       if (night && Math.random() < dt * .05) { w.howl = 1.8; onoLite('AOUUUH !', w.p, '#c9d2ff', 6); }
       if (c.bld.palissade && !c.bld.muraille && ((night && denTech(d, 2)) || w.horde)) {
         w.job = 5; if ((w.gn = (w.gn || 0) + dt) > .45) { w.gn = 0; burst(0, toward(w.p, c.p, .02), ['#a8743f', '#c89660'], 2, .7, 1, .7, .06, 3); onoLite('CRAC !', w.p, '#e2b07a', 2.5); }
@@ -107,7 +107,7 @@ function updWolf(w, dt) {
       break; }
     case 5:
       if (w.p.dot(d.p) > Math.cos(.04)) { w.job = 6; if (w.hunger > .5 && d.food >= 1) { d.food -= 1; w.hunger = 0; w.eatT = 2.5; signal(w, .3); w.done = true; } else if (w.hunger > .5) { signal(w, -.2); w.done = true; } else if ((w.rest += dt) > 6) w.done = true; }
-      else { w.job = 1; stepToward(w, d.p, sp, dt, ok); }
+      else { w.job = 1; Animal.marcherVers(w, d.p, sp, dt, ok); }
       break;
   }
 }

@@ -29,7 +29,7 @@ function drawThoughts() {
       if (!t) continue;
       if (e.wolf) t.cls += ' w';
       if (e.prophet) { t = { ...t, pri: Math.max(t.pri, 2.5) }; t.cls += ' pro'; }
-      const r = e.wolf ? R * (1 + Math.max(H(e.p), 0)) + .9 * CHS : (e.wet ? R - .2 : R * (1 + H(e.p))) + (e.cargo ? 1 : .8) * CHS * e.grow;
+      const r = e.wolf ? R * (1 + Math.max(Planete.altitude(e.p), 0)) + .9 * CHS : (e.wet ? R - .2 : R * (1 + Planete.altitude(e.p))) + (e.cargo ? 1 : .8) * CHS * e.grow;
       pv.copy(e.p).multiplyScalar(r).project(cam);
       if (pv.z > 1) continue;
       const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * Hh;

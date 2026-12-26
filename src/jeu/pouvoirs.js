@@ -1,8 +1,8 @@
 /* ---------- Pouvoirs ---------- */
-const baitGeo = merge([[sph(.07, 10, 8), '#ffd23f', M(.06, .1, 0)], [sph(.07, 10, 8), '#ffd23f', M(-.04, .1, .05)], [sph(.07, 10, 8), '#ffd23f', M(-.04, .1, -.05)], [cyl(.012, .012, .12, 6), '#3f9a3c', M(0, .03, 0)]]);
-const decoyMat = toon({ vertexColors: true, color: '#b9a0ff', transparent: true, opacity: .8 });
+const baitGeo = Forme.assembler([[Forme.sphere(.07, 10, 8), '#ffd23f', Forme.placeSimple(.06, .1, 0)], [Forme.sphere(.07, 10, 8), '#ffd23f', Forme.placeSimple(-.04, .1, .05)], [Forme.sphere(.07, 10, 8), '#ffd23f', Forme.placeSimple(-.04, .1, -.05)], [Forme.cylindre(.012, .012, .12, 6), '#3f9a3c', Forme.placeSimple(0, .03, 0)]]);
+const decoyMat = Forme.matiereBD({ vertexColors: true, color: '#b9a0ff', transparent: true, opacity: .8 });
 const haloGeo = new THREE.TorusGeometry(.17, .035, 8, 24); haloGeo.rotateX(Math.PI / 2);
-const halo = ink(new THREE.Mesh(haloGeo, toon({ color: '#ffd23f' })), 1.25); halo.visible = false; scene.add(halo);
+const halo = Forme.contour(new THREE.Mesh(haloGeo, Forme.matiereBD({ color: '#ffd23f' })), 1.25); halo.visible = false; scene.add(halo);
 function popDecoy(d) { if (d.t <= 0) return; d.t = 0; fxPuff(d.p, '#b9a0ff'); }
 function gainFaith(d) {
   const m0 = mana; mana = clamp(mana + d, 0, 100); if (mana > m0) stats.gain += mana - m0; const k = Math.round(mana - m0); if (!k) return;
@@ -26,10 +26,10 @@ function envBless(p) {
   let tf = 0, gf = 0, ext = 0, sf = 0;
   for (const t of trees) if (t.p.dot(p) > Math.cos(.07)) { if (t.fire > 0) { t.fire = 0; ext++; continue; } if (t.burnt) continue; t.bloom = 45; t.amt = Math.min(3, Math.max(t.amt, 1) + .8); t.vig = Math.min(4, t.vig + 1); t.deadT = 0; tf++; }
   for (const g of grass) if (g.p.dot(p) > Math.cos(.08)) { if (g.fire > 0) { g.fire = 0; ext++; continue; } g.bloom = 60; g.amount = 1; g.hp = 1; g.low = 0; gf++; }
-  for (const so of soils) if (so.p.dot(p) > Math.cos(.1)) { so.t = Math.max(so.t, 30); for (let i = 0; i < 3; i++) { const q = pick(so.pts); if (okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.016))) { const g = NTG.herbe(q, .9); if (g) g.wheat = so; } } sf++; }
+  for (const so of soils) if (so.p.dot(p) > Math.cos(.1)) { so.t = Math.max(so.t, 30); for (let i = 0; i < 3; i++) { const q = pick(so.pts); if (Planete.convientALHerbe(q) && !grass.some(g => g.p.dot(q) > Math.cos(.016))) { const g = NTG.herbe(q, .9); if (g) g.wheat = so; } } sf++; }
   for (const c of cols) if (c.field && c.field.sown && c.field.g < 1 && c.field.p.dot(p) > Math.cos(.12)) { c.field.g = Math.min(.99, c.field.g + .3); sf++; }
-  if (tf && trees.length < MAXT) for (let i = 0; i < 2; i++) { const q = randAround(p, .06, q => okTree(q) || (H(q) > .03 && H(q) < .12 && !polar(q) && !desertAt(q)), 12); if (q && !trees.some(o => o.p.dot(q) > Math.cos(.028)) && !safeFromFire(q)) { addRes(trees, MAXT, q, .15); trees[trees.length - 1].sap = true; } }
-  if (gf) for (let i = 0; i < 2; i++) { const q = randAround(p, .06, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.03)), 12); if (q) { const g = NTG.herbe(q, .8); if (g) g.bloom = 40; } }
+  if (tf && trees.length < MAXT) for (let i = 0; i < 2; i++) { const q = Sphere.autourDe(p, .06, q => okTree(q) || (Planete.altitude(q) > .03 && Planete.altitude(q) < .12 && !Planete.estPolaire(q) && !Planete.estDesert(q)), 12); if (q && !trees.some(o => o.p.dot(q) > Math.cos(.028)) && !safeFromFire(q)) { addRes(trees, MAXT, q, .15); trees[trees.length - 1].sap = true; } }
+  if (gf) for (let i = 0; i < 2; i++) { const q = Sphere.autourDe(p, .06, q => Planete.convientALHerbe(q) && !grass.some(o => o.p.dot(q) > Math.cos(.03)), 12); if (q) { const g = NTG.herbe(q, .8); if (g) g.bloom = 40; } }
   for (const s of sheep) if (s.alive && s.job === 1 && s.patch && s.patch.wheat && s.p.dot(p) > Math.cos(.28) && !cols[s.col].tech.has('agri')) { const c = cols[s.col]; c.wheatEat = (c.wheatEat || 0) + 1.5; }
   if (ext) { stats.ext = (stats.ext || 0) + 1; natAdd('feu', -.04); ono('PSCHHH !', p, '#cfe6ff', 1.1); log(`Votre bénédiction éteint ${plural(ext, 'foyer')}`); }
   if (tf + gf) natAdd('vie', .02); if (gf) natAdd('sol', -.05);
@@ -39,8 +39,8 @@ function envBless(p) {
 function envBolt(p) {
   if (envBolt2(p)) return;
   let lit = 0, rk = 0;
-  const t0 = nearestIn(trees, p, .06, t => t.amt >= .3 && !(t.fire > 0)); if (t0 && ignite(t0, true)) lit++;
-  if (!lit) { const g0 = nearestIn(grass, p, .05, g => !(g.fire > 0)); if (g0 && ignite(g0)) lit++; }
+  const t0 = Sphere.plusProche(trees, p, .06, t => t.amt >= .3 && !(t.fire > 0)); if (t0 && ignite(t0, true)) lit++;
+  if (!lit) { const g0 = Sphere.plusProche(grass, p, .05, g => !(g.fire > 0)); if (g0 && ignite(g0)) lit++; }
   for (const r of rocks) if (r.p.dot(p) > Math.cos(.05)) { r.amt += 3; rk++; burst(0, r.p, ['#bdb6aa', '#8f887e'], 10, 1.3, 1.4, 1, .07, 3); }
   for (const c of cols) if (c.field && c.field.p.dot(p) > Math.cos(.09) && (c.field.sown || c.field.g)) { c.field.sown = false; c.field.g = 0; c.field.stock = 0; log(`La foudre ravage le champ de ${c.name}`, c); }
   if (lit) { natAdd('feu', t0 ? .1 : .05); ono('AU FEU !', p, '#ff6a1f', 1.3); log(t0 ? 'La foudre embrase un arbre : le feu va se propager' : "La foudre embrase l'herbe"); }

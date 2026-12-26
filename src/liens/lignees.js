@@ -9,7 +9,7 @@ class Lignees extends Systeme {
 
   recommencer() { this.st = {}; this.t = 6; }
 
-  vivre(dt) { if (!this.on || !ME.on || MT.play || (this.t -= dt) > 0) return; this.t = 4; lnAccorde(); const o = CF7.fol && ME.P.get(CF7.fol.p); if (o && o.me) { const P = lnPar(o.me).map(p => vlVif(p.id)).filter(Boolean); if (P.some(e => angB(e.p, o.p) < .12)) { this.st.famille = (this.st.famille || 0) + 1; cxVu('lnfamille', o); } } }
+  vivre(dt) { if (!this.on || !ME.on || MT.play || (this.t -= dt) > 0) return; this.t = 4; lnAccorde(); const o = CF7.fol && ME.P.get(CF7.fol.p); if (o && o.me) { const P = lnPar(o.me).map(p => vlVif(p.id)).filter(Boolean); if (P.some(e => Sphere.distance(e.p, o.p) < .12)) { this.st.famille = (this.st.famille || 0) + 1; cxVu('lnfamille', o); } } }
 
   /* ce qu'on tient des siens */
   heriter(i, me) { if (!me || !this.on) return i; const pe = me.co !== undefined ? lnQ(me.co) : null; if (pe) i.pe = pe.id; const g = pe ? (me.g + pe.g) / 2 : me.g * .75, t = pe ? (me.t + pe.t) / 2 : me.t; i.g = +clamp(g + (Math.random() - .5) * .6, -1, 1).toFixed(2); i.t = +clamp(1 + (t - 1) * .8 + (Math.random() - .5) * .05, .92, 1.08).toFixed(3); const r = Math.random(); if (r < .3) i.c = me.c; else if (pe && r < .5) i.c = pe.c; else { const gm = lnQ(me.me); if (gm && r < .62) i.c = gm.c; } return i; }

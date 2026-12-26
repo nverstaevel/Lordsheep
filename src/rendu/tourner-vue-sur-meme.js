@@ -31,9 +31,9 @@ class PriseDeVue {
 }
 const BS = new PriseDeVue();
 const _bsA = new V3(), _bsB = new V3();
-function camTw(a) { if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles(); CN.applyAxisAngle(CF, a).addScaledVector(CF, -CF.dot(CN)).normalize(); }
+function camTw(a) { if (camS._th !== camS.th || camS._ph !== camS.ph) Regard.appliquerLesAngles(); CN.applyAxisAngle(CF, a).addScaledVector(CF, -CF.dot(CN)).normalize(); }
 /* l'angle du nord à l'écran, dans le sens des aiguilles d'une montre depuis le haut ; null juste au-dessus d'un pôle */
-function bsAngle() { if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles(); _bsA.set(0, 1, 0).addScaledVector(CF, -CF.y); if (_bsA.lengthSq() < 1e-6) return null; _bsB.crossVectors(CN, CF); return Math.atan2(_bsA.dot(_bsB), _bsA.dot(CN)); }
+function bsAngle() { if (camS._th !== camS.th || camS._ph !== camS.ph) Regard.appliquerLesAngles(); _bsA.set(0, 1, 0).addScaledVector(CF, -CF.y); if (_bsA.lengthSq() < 1e-6) return null; _bsB.crossVectors(CN, CF); return Math.atan2(_bsA.dot(_bsB), _bsA.dot(CN)); }
  
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches, bsD = a => Math.atan2(Math.sin(a), Math.cos(a));
  
@@ -54,7 +54,7 @@ addEventListener('keydown', e => { if (DO.fin || cine || !started || e.ctrlKey |
 function pickEnt(sx, sy, list, px) {
   camN.copy(cam.position).normalize(); let best = null, bd = px * px;
   for (const e of list) { if (e.alive === false || e.gone) continue; const q = e.vp || e.p; if (q.dot(camN) < .15) continue;
-    pv.copy(q).multiplyScalar(R * (1 + Math.max(H(q), 0)) + .12 + (e.va || 0)).project(cam); if (pv.z > 1) continue;
+    pv.copy(q).multiplyScalar(R * (1 + Math.max(Planete.altitude(q), 0)) + .12 + (e.va || 0)).project(cam); if (pv.z > 1) continue;
     const x = (pv.x + 1) / 2 * innerWidth, y = (1 - pv.y) / 2 * innerHeight, d = (x - sx) ** 2 + (y - sy) ** 2; if (d < bd) { bd = d; best = e; } }
   return best;
 }

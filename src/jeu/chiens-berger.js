@@ -14,7 +14,7 @@ function tameBless(w) {
 }
 function makeDog(o) {
   const d = Object.assign({ id: ++sid, dog: true, name: newName(DNAMES), col: 0, hp: 3, loyal: 1, cd: 0, tg: null, glow: 0, moving: 0, gone: false, bark: 0, herdT: 0, ang: rnd(0, TAU), state: 'patrouille' }, o);
-  d.p = d.p.clone(); d.head = d.head ? d.head.clone() : randTangent(d.p); if (!d.Q) d.Q = new Float32Array(8 * WNA);
+  d.p = d.p.clone(); d.head = d.head ? d.head.clone() : Sphere.capAuHasard(d.p); if (!d.Q) d.Q = new Float32Array(8 * WNA);
   dogs.push(d); return d;
 }
 function makeDogFrom(w) {
@@ -43,7 +43,7 @@ function dogRevert(d) {
 function updDog(d, dt) {
   const c = cols[d.col]; if (!c) { d.gone = true; return; }
   d.cd -= dt; d.bark -= dt; d.herdT -= dt; d.moving = 0; d.glow *= Math.max(0, 1 - dt * 1.5);
-  const ok = isLand, r = protR(c), guard = Math.cos(Math.max(.36, r + .2));
+  const ok = Planete.estTerre, r = protR(c), guard = Math.cos(Math.max(.36, r + .2));
   let w = null, bd = -2;
   for (const o of wolves) if (!o.gone && !o.flee) { const k = o.p.dot(d.p); if ((o.p.dot(c.p) > guard || (k > Math.cos(.15) && o.act >= 1 && o.act <= 4)) && k > bd) { bd = k; w = o; } }
   if (w) {
@@ -56,12 +56,12 @@ function updDog(d, dt) {
         if (w.hp <= 0) killWolf(w, 'chien');
         else if (w.hunger > .8 && Math.random() < .35) { d.hp -= 1; ono('KAÏ !', d.p, '#ff5a3c'); if (d.hp <= 0) return dogDie(d, 'tué par les loups'); }
       }
-    } else stepToward(d, w.p, .085, dt, ok);
+    } else Animal.marcherVers(d, w.p, .085, dt, ok);
     return;
   }
   if (d.herd && (!d.herd.alive || d.herd.wet || d.herd.act === 3 || d.herd.p.dot(c.p) > Math.cos(.2))) d.herd = null;
   if (!d.herd && d.herdT <= 0) {
-    for (const s of sheep) if (s.alive && s.col === d.col && !s.wet && s.act !== 3 && s.act !== 6 && s.act !== 11 && (s.act === 0 || isNight(s.p)) && s.p.dot(c.p) < Math.cos(.26) && s.p.dot(c.p) > Math.cos(.8) && (!d.herd || s.p.dot(d.p) > d.herd.p.dot(d.p))) d.herd = s;
+    for (const s of sheep) if (s.alive && s.col === d.col && !s.wet && s.act !== 3 && s.act !== 6 && s.act !== 11 && (s.act === 0 || Horloge.faitNuit(s.p)) && s.p.dot(c.p) < Math.cos(.26) && s.p.dot(c.p) > Math.cos(.8) && (!d.herd || s.p.dot(d.p) > d.herd.p.dot(d.p))) d.herd = s;
     d.herdT = 2;
   }
   if (d.herd) {
@@ -69,11 +69,11 @@ function updDog(d, dt) {
     if (d.p.dot(s.p) > Math.cos(.03)) {
       Object.assign(s, { act: 3, st: stateOf(s), actT: 8, done: false, tg: null }); remember(s, s.st, 3, .7, { who: d.name });
       ono('OUAF !', d.p, '#e8b070', .8); d.herd = null; d.herdT = 5;
-    } else stepToward(d, s.p, .07, dt, ok);
+    } else Animal.marcherVers(d, s.p, .07, dt, ok);
     return;
   }
   d.state = 'patrouille';
-  if (!d.tg || stepToward(d, d.tg, .035, dt, ok)) { d.ang += rnd(.5, 1.2); const q = offsetDir(c.p, r + .04, d.ang, new V3()); d.tg = ok(q) ? q : randAround(c.p, r, ok, 10); }
+  if (!d.tg || Animal.marcherVers(d, d.tg, .035, dt, ok)) { d.ang += rnd(.5, 1.2); const q = Sphere.decaler(c.p, r + .04, d.ang, new V3()); d.tg = ok(q) ? q : Sphere.autourDe(c.p, r, ok, 10); }
 }
 function dogBless(d) { d.loyal = Math.min(1, d.loyal + .35); d.glow = 1; ono('♥ OUAF !', d.p, '#ffd23f', .9); }
 

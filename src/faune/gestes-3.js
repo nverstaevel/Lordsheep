@@ -11,7 +11,7 @@ class GestesFins extends Systeme {
   /* poussé de côté : on pivote vers son chemin */
   if (!r.gp) r.gp = e.vp.clone(); if (sp > .3 * leg && r.f < .3 && !e.cax && !e.cra && !e.duel && !(e.ram > 0) && !(e.k >= 0)) { _gn1.copy(e.vp).sub(r.gp); _gn1.addScaledVector(e.vp, -_gn1.dot(e.vp)); if (_gn1.lengthSq() > 1e-12 && _gn1.normalize().dot(e.head) < .55) { gfVire(e.head, _gn1, e.p, rdt * 2.6); this.st.vire++; } } r.gp.copy(e.vp);
   /* une patte en suspens */
-  if (r.sus > 0) { r.sus -= rdt; if (sp > .006) r.sus = 0; } else if (sp < .006 && r.gfs > .006 && r.a > .2 && r.f < .2 && leg > .1 && leg < .45 && !e.cax && !e.cra && !(e.run > 0)) { const w = r.ra && r.ra.f ? r.ra.f.w : 0; if (Math.random() < (w > .3 ? .8 : .16)) { r.sus = rnd(.9, 2.2); this.st.sus++; if (e.vp.dot(CZ.vc) > .985 && camS.d < 15 && !(CAR.vus.gfsus > CAR.t - 150)) { CAR.vus.gfsus = CAR.t; CZ.evenement('gfsus', e.vp); z2See('gfsus', e.vp); } } } r.gfs = sp; }
+  if (r.sus > 0) { r.sus -= rdt; if (sp > .006) r.sus = 0; } else if (sp < .006 && r.gfs > .006 && r.a > .2 && r.f < .2 && leg > .1 && leg < .45 && !e.cax && !e.cra && !(e.run > 0)) { const w = r.ra && r.ra.f ? r.ra.f.w : 0; if (Math.random() < (w > .3 ? .8 : .16)) { r.sus = rnd(.9, 2.2); this.st.sus++; if (e.vp.dot(CZ.vc) > .985 && camS.d < 15 && !(CAR.vus.gfsus > CAR.t - 150)) { CAR.vus.gfsus = CAR.t; CZ.evenement('gfsus', e.vp); Carnet.remarquer('gfsus', e.vp); } } } r.gfs = sp; }
 }
 const GFN = new GestesFins();
 const _gn1 = new V3(), _gn2 = new V3();
@@ -28,4 +28,4 @@ GFN.brancher();
  
  
 /* pour tout ce qui vole : près du sol, le vrai sol ; plus haut, un sol adouci */
-function gfHaut(o, y) { const g = czGr(o.p); if (!(y > .15)) { o.gs = undefined; return g + y; } if (o.gs === undefined || Math.abs(o.gs - g) > 3) { o.gs = g; o.gf = czIm; } if (o.gf !== czIm) { const n = czIm - o.gf; o.gf = czIm; if (n > 30) o.gs = g; else o.gs += (g - o.gs) * Math.min(1, czImDt * n * 1.4); } return Math.max(g + (o.gs - g) * smS(.15, .55, y), g - y * .6) + y; }
+function gfHaut(o, y) { const g = Planete.rayonDuSol(o.p); if (!(y > .15)) { o.gs = undefined; return g + y; } if (o.gs === undefined || Math.abs(o.gs - g) > 3) { o.gs = g; o.gf = czIm; } if (o.gf !== czIm) { const n = czIm - o.gf; o.gf = czIm; if (n > 30) o.gs = g; else o.gs += (g - o.gs) * Math.min(1, czImDt * n * 1.4); } return Math.max(g + (o.gs - g) * Sphere.adoucir(.15, .55, y), g - y * .6) + y; }

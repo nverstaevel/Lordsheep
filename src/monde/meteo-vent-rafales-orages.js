@@ -16,18 +16,18 @@ class Orages {
   n = {};
 
   /* le vent tourne autour d'un axe qui se promène : partout un souffle tangent à la planète */
-  vitesse(p, out) { out.crossVectors(this.ax, p); const l = out.length(); if (l < 1e-4) return out.copy(randTangent(p)).multiplyScalar(.35); return out.multiplyScalar(Math.max(l, .35) / l); }
+  vitesse(p, out) { out.crossVectors(this.ax, p); const l = out.length(); if (l < 1e-4) return out.copy(Sphere.capAuHasard(p)).multiplyScalar(.35); return out.multiplyScalar(Math.max(l, .35) / l); }
 
   entrer(p, k) { const E = this.ev; return !!E && E.k === k && E.t > 4 && E.t < E.life - 3 && p.dot(E.p) > Math.cos(E.r); }
 
   commencer() {
   const vc = CZ.vc, L = [];
   L.push(...clSel(clA(vc))); if (!L.length) return; let k = pick(L); if (k === MTO.der) k = pick(L); MTO.der = k; if (CLE[k]) { clPart(k, vc); return; } if (MTOE[k]) { mtoPart(k, vc); return; }
-  if (k === 'orage') { let st = storms.find(s => s.raining && H(s.p) > 0 && s.p.dot(vc) > Math.cos(.8)); if (!st) { const q = randAround(vc, .35, q => H(q) > LAND && !polar(q), 40); if (!q) return; st = makeStorm(q, { water: 1, life: 120 }); st.m = 0; }
+  if (k === 'orage') { let st = storms.find(s => s.raining && Planete.altitude(s.p) > 0 && s.p.dot(vc) > Math.cos(.8)); if (!st) { const q = Sphere.autourDe(vc, .35, q => Planete.altitude(q) > LAND && !Planete.estPolaire(q), 40); if (!q) return; st = makeStorm(q, { water: 1, life: 120 }); st.m = 0; }
     st.orage = 1; if (CY.on) CY.remplir(st, 1); else st.water = 1; st.life = Math.max(st.life, st.t + 80); this.ev = { k, st, p: st.p, t: 0, life: rnd(50, 75), r: .32, bT: 3 }; }
-  else if (k === 'blizzard') { const q = ZM.C && ZM.C.home.dot(vc) > Math.cos(1.1) && Math.random() < .6 ? ZM.C.home.clone() : randAround(vc, .3, q => H(q) > LAND, 40) || vc.clone(); this.ev = { k, p: q.clone(), t: 0, life: rnd(55, 85), r: .5 }; }
-  else if (k === 'sable') { const q = find2(q => desertAt(q) && H(q) > LAND, 300, vc, .6) || find2(q => desertAt(q) && H(q) > LAND, 600); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(50, 75), r: .4 }; }
-  else { const ok = q => H(q) > LAND && !polar(q) && (desertAt(q) || CLX.aleatoire(q) > .4 || ECO.si === 2 || ECO.dry > .2 || ECO.si === 1); const q = find2(q => ok(q) && (desertAt(q) || ECO.si !== 1 || forestN(q) < .1), 200, vc, .3); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(22, 34), r: .06, sand: desertAt(q) || CLX.aleatoire(q) > .5, h: randTangent(q) }; }
+  else if (k === 'blizzard') { const q = ZM.C && ZM.C.home.dot(vc) > Math.cos(1.1) && Math.random() < .6 ? ZM.C.home.clone() : Sphere.autourDe(vc, .3, q => Planete.altitude(q) > LAND, 40) || vc.clone(); this.ev = { k, p: q.clone(), t: 0, life: rnd(55, 85), r: .5 }; }
+  else if (k === 'sable') { const q = Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > LAND, 300, vc, .6) || Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > LAND, 600); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(50, 75), r: .4 }; }
+  else { const ok = q => Planete.altitude(q) > LAND && !Planete.estPolaire(q) && (Planete.estDesert(q) || CLX.aleatoire(q) > .4 || ECO.si === 2 || ECO.dry > .2 || ECO.si === 1); const q = Sphere.chercherLieu(q => ok(q) && (Planete.estDesert(q) || ECO.si !== 1 || Planete.bruitDeForet(q) < .1), 200, vc, .3); if (!q) return; this.ev = { k, p: q.clone(), t: 0, life: rnd(22, 34), r: .06, sand: Planete.estDesert(q) || CLX.aleatoire(q) > .5, h: Sphere.capAuHasard(q) }; }
   CZ.evenement(k + 'Start', this.ev.p); this.n[k] = (this.n[k] || 0) + 1;
 }
 
@@ -35,7 +35,7 @@ class Orages {
   wxDom(); const vc = CZ.vc, E = this.ev, cozy = isCozy();
   let vis = 0; if (cozy && E && E.k !== 'tourbillon' && E.k !== 'trombe') { const ek = clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1), a = Math.acos(clamp(vc.dot(E.p), -1, 1)); vis = ek * clamp(1 - (a - E.r * .55) / (E.r * .9), 0, 1); if (E.k === 'neige' || E.k === 'blizzard') vis *= 1 - CLX.aleatoire(vc); }
   this.vis += (vis - this.vis) * Math.min(1, rdt * 1.5); const V = this.vis;
-  if (E && V > .45) czSee(E.k);
+  if (E && V > .45) Carnet.inscrire(E.k);
   /* voile */
   const col = !E ? '' : E.k === 'blizzard' ? 'radial-gradient(ellipse at 50% 55%,rgba(240,245,252,.25),rgba(228,236,248,.92))' : E.k === 'sable' ? 'radial-gradient(ellipse at 50% 55%,rgba(226,170,98,.3),rgba(196,128,60,.9))' : E.k === 'orage' ? 'radial-gradient(ellipse at 50% 40%,rgba(30,34,58,.2),rgba(14,16,30,.75))' : MTOVO[E.k] || '';
   if (col && wxEl.dataset.k !== E.k) { wxEl.style.background = col; wxEl.dataset.k = E.k; }
@@ -46,22 +46,22 @@ class Orages {
   wxPts.material.color.set(sand ? '#d9a35e' : '#ffffff'); wxPts.material.size = sand ? .06 : .1;
   const sp = (sand ? .085 : .075) * (.6 + this.s * .5), rr = .32;
   for (let i = 0; i < want; i++) { const q = wxP[i];
-    if (!q.on || q.p.dot(vc) < Math.cos(rr) || q.h < 0) { q.on = 1; q.p.copy(offsetDir(vc, Math.sqrt(Math.random()) * rr, Math.random() * TAU, _wv2)); q.g = czGr(q.p); q.h = sand ? Math.random() * .55 : Math.random() * 1.3; }
-    this.vitesse(q.p, _wv); q.p.addScaledVector(_wv, sp * rdt).normalize(); if ((i + Math.floor(now * 30)) % 40 === 0) q.g = czGr(q.p);
+    if (!q.on || q.p.dot(vc) < Math.cos(rr) || q.h < 0) { q.on = 1; q.p.copy(Sphere.decaler(vc, Math.sqrt(Math.random()) * rr, Math.random() * TAU, _wv2)); q.g = Planete.rayonDuSol(q.p); q.h = sand ? Math.random() * .55 : Math.random() * 1.3; }
+    this.vitesse(q.p, _wv); q.p.addScaledVector(_wv, sp * rdt).normalize(); if ((i + Math.floor(now * 30)) % 40 === 0) q.g = Planete.rayonDuSol(q.p);
     q.h += (sand ? Math.sin(now * 3 + q.ph) * .12 : -.18 + Math.sin(now * 4 + q.ph) * .15) * rdt;
     const r = q.g + q.h + (sand ? .01 : .02); pos[i * 3] = q.p.x * r; pos[i * 3 + 1] = q.p.y * r; pos[i * 3 + 2] = q.p.z * r; }
   for (let i = want; i < WXN; i++) wxP[i].on = 0;
   wxPts.geometry.setDrawRange(0, want); wxPts.geometry.attributes.position.needsUpdate = true; wxPts.visible = want > 0;
   /* tourbillon de poussière ou de feuilles */
-  let wn = 0; if (cozy && E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.6)) { const ek = clamp(Math.min(E.t / 4, (E.life - E.t) / 4), 0, 1), wp = wxWhirl.geometry.attributes.position.array, wc = wxWhirl.geometry.attributes.color.array, g0 = czGr(E.p);
+  let wn = 0; if (cozy && E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.6)) { const ek = clamp(Math.min(E.t / 4, (E.life - E.t) / 4), 0, 1), wp = wxWhirl.geometry.attributes.position.array, wc = wxWhirl.geometry.attributes.color.array, g0 = Planete.rayonDuSol(E.p);
     const C3 = E.sand ? ['#e0b070', '#c99550', '#f0d29a'] : ECO.si === 2 ? ['#e0782e', '#c94f2a', '#f2b632'] : ['#d8c49a', '#a8c46a', '#efe3b8'];
     for (const w of wxW) { const hh = w.h * .75 * ek; w.a += rdt * (7 - w.h * 3.5); w.h += rdt * .12; if (w.h > 1) w.h = 0; const rad = (.012 + hh * .09) * (1 + .2 * Math.sin(now * 3 + w.ph));
-      const q = offsetDir(E.p, rad / R, w.a, _wv2), r = g0 + hh + .02; wp[wn * 3] = q.x * r; wp[wn * 3 + 1] = q.y * r; wp[wn * 3 + 2] = q.z * r; _zc.set(C3[w.c]); wc[wn * 3] = _zc.r; wc[wn * 3 + 1] = _zc.g; wc[wn * 3 + 2] = _zc.b; wn++; }
-    wxWhirl.geometry.attributes.position.needsUpdate = true; wxWhirl.geometry.attributes.color.needsUpdate = true; if (ek > .5 && E.p.dot(vc) > Math.cos(.3)) czSee('tourbillon'); }
+      const q = Sphere.decaler(E.p, rad / R, w.a, _wv2), r = g0 + hh + .02; wp[wn * 3] = q.x * r; wp[wn * 3 + 1] = q.y * r; wp[wn * 3 + 2] = q.z * r; _zc.set(C3[w.c]); wc[wn * 3] = _zc.r; wc[wn * 3 + 1] = _zc.g; wc[wn * 3 + 2] = _zc.b; wn++; }
+    wxWhirl.geometry.attributes.position.needsUpdate = true; wxWhirl.geometry.attributes.color.needsUpdate = true; if (ek > .5 && E.p.dot(vc) > Math.cos(.3)) Carnet.inscrire('tourbillon'); }
   wxWhirl.geometry.setDrawRange(0, wn); wxWhirl.visible = wn > 0;
   /* filets de vent : de petites lignes blanches qui ondulent et bouclent dans les rafales */
   const L = this.lines, wantL = cozy && this.s > .8 && !(E && V > .5 && E.k !== 'orage') ? Math.min(WXL, Math.floor((this.s - .8) * 14)) : 0;
-  if (L.length < wantL && Math.random() < rdt * 9) { this.vitesse(vc, _wv).normalize(); _wv2.crossVectors(vc, _wv); const p0 = vc.clone().addScaledVector(_wv, -rnd(0, .22)).addScaledVector(_wv2, rnd(-.2, .2)).normalize(); L.push({ p: p0, g: czGr(p0), h: rnd(.15, .7), t: 0, life: rnd(2.8, 4.5), tr: [], loop: Math.random() < .35 ? rnd(.6, 1.6) : 0, ph: rnd(0, 9) }); }
+  if (L.length < wantL && Math.random() < rdt * 9) { this.vitesse(vc, _wv).normalize(); _wv2.crossVectors(vc, _wv); const p0 = vc.clone().addScaledVector(_wv, -rnd(0, .22)).addScaledVector(_wv2, rnd(-.2, .2)).normalize(); L.push({ p: p0, g: Planete.rayonDuSol(p0), h: rnd(.15, .7), t: 0, life: rnd(2.8, 4.5), tr: [], loop: Math.random() < .35 ? rnd(.6, 1.6) : 0, ph: rnd(0, 9) }); }
   const lp = wxLine.geometry.attributes.position.array; let li = 0;
   for (const l of L) { l.t += rdt; this.vitesse(l.p, _wv); l.p.addScaledVector(_wv, (.03 + this.s * .016) * rdt).normalize();
     let hh = l.h + Math.sin(l.t * 2.4 + l.ph) * .05; if (l.loop && Math.abs(l.t - l.loop) < .35) { const k = (l.t - l.loop + .35) / .7 * TAU; hh += (1 - Math.cos(k)) * .06; l.p.addScaledVector(_wv, -Math.sin(k) * .05 * rdt); }
@@ -73,10 +73,10 @@ class Orages {
       const P = [[a, wa, 1], [a, wa, -1], [b, wb, 1], [b, wb, -1]].map(([v, w, sg]) => [v.x + (_wv2.x + _wv.x * .35) * w * sg, v.y + (_wv2.y + _wv.y * .35) * w * sg, v.z + (_wv2.z + _wv.z * .35) * w * sg]);
       for (const k of [0, 1, 2, 2, 1, 3]) { lp[li++] = P[k][0]; lp[li++] = P[k][1]; lp[li++] = P[k][2]; } } }
   this.lines = L.filter(l => l.t < l.life); wxLine.geometry.setDrawRange(0, li / 3); wxLine.geometry.attributes.position.needsUpdate = true; wxLine.visible = li > 0; wxLine.material.opacity = clamp((this.s - .7) * .8, .15, .55);
-  if (li > 0 && this.s > 1.2) czSee('vent');
+  if (li > 0 && this.s > 1.2) Carnet.inscrire('vent');
 }
 
-  contexteVoisin(C, vc) { const E = this.ev; Object.assign(C, { wind: this.s > 1.05, orage: !!E && E.k === 'orage' && this.vis > .3, blizzard: !!E && E.k === 'blizzard' && this.vis > .3, sable: !!E && E.k === 'sable' && this.vis > .3, tourbillon: !!E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.35) }); Z5.contexteProche(C, vc); if (C.waves) czSee('waves'); }
+  contexteVoisin(C, vc) { const E = this.ev; Object.assign(C, { wind: this.s > 1.05, orage: !!E && E.k === 'orage' && this.vis > .3, blizzard: !!E && E.k === 'blizzard' && this.vis > .3, sable: !!E && E.k === 'sable' && this.vis > .3, tourbillon: !!E && E.k === 'tourbillon' && E.p.dot(vc) > Math.cos(.35) }); Z5.contexteProche(C, vc); if (C.waves) Carnet.inscrire('waves'); }
 
   signaler(L) { const E = this.ev; if (E && E.t > 5 && E.t < E.life - 8) L.push({ k: 'wx_' + E.k, p: E.p, d: E.k === 'tourbillon' ? 14.5 : 17, w: E.k === 'tourbillon' ? 6 : 5 }); Z5.signaler(L); }
 }
@@ -86,21 +86,21 @@ const _wv = new V3(), _wv2 = new V3();
  
  
 function wxSim(dt) {
-  if ((WX.axC -= dt) <= 0) { WX.axC = rnd(70, 140); WX.axT = randDir(); if (KL && KL.on) WX.axT.multiplyScalar(.28).add(KL.ax).normalize(); } WX.ax.lerp(WX.axT, Math.min(1, dt * .008)).normalize();
+  if ((WX.axC -= dt) <= 0) { WX.axC = rnd(70, 140); WX.axT = Sphere.lieuAuHasard(); if (KL && KL.on) WX.axT.multiplyScalar(.28).add(KL.ax).normalize(); } WX.ax.lerp(WX.axT, Math.min(1, dt * .008)).normalize();
   const base = [.55, .4, .85, .75][ECO.si] + .2 * Math.sin(T * .013);
   if ((WX.gT -= dt) <= 0) { WX.gT = rnd(7, 22) / (.4 + base); WX.gust = rnd(.35, 1); if (WX.gust > .8) CZ.evenement('gust', CZ.vc); }
   WX.gust = Math.max(0, WX.gust - dt * .16);
   const E = WX.ev, ek = E ? clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1) : 0, add = E ? { orage: .7, blizzard: 1.5, sable: 1.3, tourbillon: .2, deluge: .5, averse: .3, giboulee: .45, bruine: -.15, neige: -.35, trombe: .4 }[E.k] || 0 : 0;
   WX.s += (base + WX.gust + ek * add - WX.s) * Math.min(1, dt * .7);
   for (const s of storms) if (!s.god) s.p.addScaledVector(WX.vitesse(s.p, _wv), dt * WX.s * .004).normalize();
-  for (const x of WX.th) x.t -= dt; for (const x of WX.th) if (x.t <= 0) czSfx('thunder', x.p); WX.th = WX.th.filter(x => x.t > 0);
+  for (const x of WX.th) x.t -= dt; for (const x of WX.th) if (x.t <= 0) Sons.bruit('thunder', x.p); WX.th = WX.th.filter(x => x.t > 0);
   if (!E) { if ((WX.evT -= dt) <= 0) { WX.evT = rnd(55, 120) * (1 - .3 * LKD.centre()); WX.commencer(); } return; }
   E.t += dt; if (!E.st) E.p.addScaledVector(WX.vitesse(E.p, _wv), dt * (E.k === 'tourbillon' ? .012 : .004) * WX.s).normalize();
-  if (E.k === 'tourbillon') { E.h.addScaledVector(randTangent(E.p), dt * .8).addScaledVector(E.p, -E.p.dot(E.h)).normalize(); E.p.addScaledVector(E.h, dt * .01).normalize(); if (H(E.p) < 0) E.t = Math.max(E.t, E.life - 3); }
+  if (E.k === 'tourbillon') { E.h.addScaledVector(Sphere.capAuHasard(E.p), dt * .8).addScaledVector(E.p, -E.p.dot(E.h)).normalize(); E.p.addScaledVector(E.h, dt * .01).normalize(); if (Planete.altitude(E.p) < 0) E.t = Math.max(E.t, E.life - 3); }
   if (E.k === 'orage') { const st = E.st; if (!st || st.dead) { WX.ev = null; return; } E.p = st.p; if (CY.on) CY.remplir(st, .6); else st.water = Math.max(st.water, .7);
-    if (E.t > 4 && E.t < E.life - 4 && (E.bT -= dt) <= 0) { E.bT = rnd(2.2, 6.5); const q = randAround(st.p, .14, isLand, 8);
-      if (q) { MTO.eclair(q); const cn = _wv2.copy(cam.position).normalize(), a = Math.acos(clamp(q.dot(cn), -1, 1)); if (a < .7) WX.flash = mtoCalme ? .15 : .5; WX.th.push({ t: .3 + a * 6, p: q.clone() }); CZ.evenement('thunder', q); if (a < .6) czSee('orage');
-        for (const e of CZ.walkers) if (e.kind === 'deer' && e.p.dot(q) > Math.cos(.1)) { e.run = rnd(2, 3.5); e.z3 = null; e.tg = randAround(e.hc, .16, e.ok, 15); }
+    if (E.t > 4 && E.t < E.life - 4 && (E.bT -= dt) <= 0) { E.bT = rnd(2.2, 6.5); const q = Sphere.autourDe(st.p, .14, Planete.estTerre, 8);
+      if (q) { MTO.eclair(q); const cn = _wv2.copy(cam.position).normalize(), a = Math.acos(clamp(q.dot(cn), -1, 1)); if (a < .7) WX.flash = mtoCalme ? .15 : .5; WX.th.push({ t: .3 + a * 6, p: q.clone() }); CZ.evenement('thunder', q); if (a < .6) Carnet.inscrire('orage');
+        for (const e of CZ.walkers) if (e.kind === 'deer' && e.p.dot(q) > Math.cos(.1)) { e.run = rnd(2, 3.5); e.z3 = null; e.tg = Sphere.autourDe(e.hc, .16, e.ok, 15); }
         for (const b of Z2.flock) if (b.p.dot(q) > Math.cos(.08) && b.st !== 'flee') { b.st = 'idle'; b.t = 2; } } } }
   if (E.t > E.life) { CZ.evenement(E.k + 'End', E.p); if (E.st) E.st.orage = E.st.kd = 0; WX.ev = null; }
 }

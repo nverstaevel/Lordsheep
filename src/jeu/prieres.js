@@ -61,7 +61,7 @@ function stockTick(c, ci, mem) {
   for (const r of RES) { const k = capR(c, r); if (c.res[r] > k) { c.res[r] -= Math.max(.2, (c.res[r] - k) * .08); if (!c.spillT || T - c.spillT > 40) { c.spillT = T; log(`${c.name} n'a plus de place pour ${r === 'foin' ? 'le foin' : r === 'laine' ? 'la laine' : 'le ' + r} : il se perd`, c); onoLite('PLUS DE PLACE !', c.p, '#e0a050', 8); } } }
   if (!c.bld.grenier && c.res.foin > 6) c.res.foin -= .006;
   c.cold = false;
-  if (ECO.si === 3 && isNight(c.p) && c.pop) {
+  if (ECO.si === 3 && Horloge.faitNuit(c.p) && c.pop) {
     const burn = .012 * c.pop;
     if (c.res.bois >= burn) { c.res.bois -= burn; if (Math.random() < .06) onoLite('CRÉPITE…', c.p, '#ffb13b', 12); }
     else { c.cold = true; for (const s of mem) s.hunger += .006; if (!c.coldT || T - c.coldT > 45) { c.coldT = T; log(`On gèle à ${c.name} : plus de bois pour le feu !`, c); ono('BRRR !', c.p, '#b9e4ff', 1.2); } }
@@ -89,8 +89,8 @@ function wayTick(c, ci, dt) {
 function colonyTick(c, ci, dt) {
   c.alertT -= dt;
   const mem = sheep.filter(s => s.col === ci); c.pop = mem.length;
-  if (!c.pop && dt) { c.emptyT = (c.emptyT || 0) + dt; if (c.emptyT === dt) log(`${c.name} est déserte…`, c); if (c.emptyT > 60) { c.emptyT = 0; for (let i = 0; i < 3; i++) makeSheep(ci, randAround(c.p, HOMER, isLand, 20) || c.p, c.q, 30); log(`Des moutons errants s'installent à ${c.name}`, c); } } else c.emptyT = 0;
-  if (c.site && dt) { const st = c.site; if (st.prog > (st.last || 0)) { st.last = st.prog; st.idle = 0; } else if ((st.idle = (st.idle || 0) + dt) > 90) { st.idle = 0; st.p = randAround(c.p, .07, isLand, 30) || c.p.clone(); buildHome(c); } }
+  if (!c.pop && dt) { c.emptyT = (c.emptyT || 0) + dt; if (c.emptyT === dt) log(`${c.name} est déserte…`, c); if (c.emptyT > 60) { c.emptyT = 0; for (let i = 0; i < 3; i++) makeSheep(ci, Sphere.autourDe(c.p, HOMER, Planete.estTerre, 20) || c.p, c.q, 30); log(`Des moutons errants s'installent à ${c.name}`, c); } } else c.emptyT = 0;
+  if (c.site && dt) { const st = c.site; if (st.prog > (st.last || 0)) { st.last = st.prog; st.idle = 0; } else if ((st.idle = (st.idle || 0) + dt) > 90) { st.idle = 0; st.p = Sphere.autourDe(c.p, .07, Planete.estTerre, 30) || c.p.clone(); buildHome(c); } }
   plan(c); if (dt) { prayTick(c, dt); riteTick(c, mem, dt); }
   for (const d of decoys) {
     if (d.t <= 0 || d.p.dot(c.p) < Math.cos(protR(c) + .3)) continue;
@@ -115,7 +115,7 @@ function colonyTick(c, ci, dt) {
 }
 function breed() {
   cols.forEach((c, ci) => {
-    if (c.pop >= capOf(c) || sheep.length >= MAXS || !isNight(c.p)) return;
+    if (c.pop >= capOf(c) || sheep.length >= MAXS || !Horloge.faitNuit(c.p)) return;
     const ready = sheep.filter(s => s.col === ci && s.cd <= 0 && s.age > 25 && s.hunger < .7 && !s.wet && !(s.frus > 0) && s.p.dot(c.p) > Math.cos(protR(c)));
     if (ready.length < 2 || Math.random() > .4) return;
     { const cp = ready.find(s => s.love && s.love.col === ci && ready.includes(s.love)); if (cp && Math.random() < .7) { birth(cp, cp.love, c); return; } }
@@ -136,7 +136,7 @@ function rivalTick(dt) {
   if (!TUNE.rival || mode === 'tuto' || mode === 'cine' || (!wolves.length && !dogs.length) || (mode === 'sandbox' && T < 180)) return;
   rival.foi = Math.min(100, rival.foi + dt * (.4 + .15 * dens.reduce((k, d) => k + d.stage, 0)) * TUNE.rival);
   if (dogs.length && dens.length && rival.foi >= 25 && (rival.dcd = (rival.dcd ?? 20) - dt) <= 0) {
-    const d = dogs.find(d => !d.gone && isNight(d.p));
+    const d = dogs.find(d => !d.gone && Horloge.faitNuit(d.p));
     if (d) { rival.dcd = rnd(28, 45) / TUNE.rival; rival.foi -= 25; d.loyal -= .45; d.glow = -1; fxBeam(d.p, '#ff3b2f'); ono('VIENS, MON FILS…', d.p, '#ff5a3c', 1.1); log(`Le Grand Loup appelle ${d.name} (fidélité ${Math.max(0, Math.round(d.loyal * 100))} %) : bénissez-le !`, cols[d.col]); announce(`Le Grand Loup appelle ${d.name}`); if (d.loyal <= 0) dogRevert(d); return; }
   }
   if ((rival.cd -= dt) > 0 || rival.foi < 20) return;
@@ -171,7 +171,7 @@ let skyCls = ''; const deaths = {};
 function sim(dt) {
   T += dt; CLK += dt * czDayK * JRN.ralentir(); { const rg = dt * (.3 + cols.reduce((k, c) => k + c.pop * .03 * (.4 + c.piety), 0)); stats.gain += Math.max(0, Math.min(rg, 100 - mana)); mana = Math.min(100, mana + rg); }
   for (const b of baits) b.t -= dt;
-  for (const d of decoys) { d.t -= dt; d.moving = 0; let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; if (c && d.p.dot(c.p) < Math.cos(protR(c) + .05)) stepToward(d, toward(c.p, d.p, protR(c) + .04), .018, dt, isLand); }
+  for (const d of decoys) { d.t -= dt; d.moving = 0; let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; if (c && d.p.dot(c.p) < Math.cos(protR(c) + .05)) Animal.marcherVers(d, toward(c.p, d.p, protR(c) + .04), .018, dt, Planete.estTerre); }
   if (baits.some(b => b.t <= 0 || b.bites <= 0)) baits = baits.filter(b => { if (b.t > 0 && b.bites > 0) return true; scene.remove(b.m); fxPuff(b.p, '#ffd25a'); return false; });
   if (decoys.some(d => d.t <= 0)) decoys = decoys.filter(d => { if (d.t > 0) return true; scene.remove(d.m); return false; });
   if (prophet && (preachT -= dt) <= 0) { preachT = 12; preach(prophet); }
@@ -188,10 +188,10 @@ function sim(dt) {
   for (const r of rabbits) if (r.alive) r.vivreSaJournee(dt); if (rabbits.some(r => !r.alive)) rabbits = rabbits.filter(r => r.alive); faunaTick(dt);
   for (const c of cols) { const f = c.field; if (!f) continue; if (f.tend > 0) f.tend = Math.max(0, f.tend - dt / 25);
     if (f.wet > 0) f.wet -= dt;
-    if (f.sown && f.g < 1) { f.g = Math.min(1, f.g + dt / 75 * (1 + Math.min(f.tend || 0, 1.6)) * Math.min(1.3, ECO.grow + .15) * (f.wet > 0 ? 1.6 : 1) * (c.tech.has('irrig') ? 1.4 : 1) * (desertAt(f.p) ? .1 : 1)); if (f.g >= 1) { f.stock = f.full = Math.round((10 + 4 * c.era) * (c.bld.moulin ? 1.5 : 1)); ono('C’EST MÛR !', f.p, '#ffd23f', .8); } } }
+    if (f.sown && f.g < 1) { f.g = Math.min(1, f.g + dt / 75 * (1 + Math.min(f.tend || 0, 1.6)) * Math.min(1.3, ECO.grow + .15) * (f.wet > 0 ? 1.6 : 1) * (c.tech.has('irrig') ? 1.4 : 1) * (Planete.estDesert(f.p) ? .1 : 1)); if (f.g >= 1) { f.stock = f.full = Math.round((10 + 4 * c.era) * (c.bld.moulin ? 1.5 : 1)); ono('C’EST MÛR !', f.p, '#ffd23f', .8); } } }
   treeTick(dt); CAT.dessiner(dt);
-  cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && isNight(s.p)) c.res.laine += dt * .012 * (hasT(s, 'laineux') ? 2 : 1); });
-  if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) NTG.herbe(p, .3); } }
+  cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && Horloge.faitNuit(s.p)) c.res.laine += dt * .012 * (hasT(s, 'laineux') ? 2 : 1); });
+  if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = Sphere.lieuAuHasard(); if (Planete.convientALHerbe(p)) NTG.herbe(p, .3); } }
   if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); BEAV.battreUneFois(); loveTick1(); dayTick(); achTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
   if ((slow -= dt) <= 0) { slow = 2; traditions(); }
   if (mode === 'cozy') CZ.vivre(dt);

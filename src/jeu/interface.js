@@ -53,7 +53,7 @@ addEventListener('keydown', e => {
   else if (k === 'j' || k === 'J') toggleJrn($('jrn').hidden);
   else if (k === 'k' || k === 'K') toggleAch($('achP').hidden);
   else if (k === 'v' || k === 'V') { const t = $('tree'); t.hidden = !t.hidden; if (!t.hidden) renderTree(); }
-  else if (k === 'c' || k === 'C') { follow = false; colCycle = (colCycle + 1) % cols.length; aim(cols[colCycle].p); announce(`Vue sur ${cols[colCycle].name}`); }
+  else if (k === 'c' || k === 'C') { follow = false; colCycle = (colCycle + 1) % cols.length; Regard.viser(cols[colCycle].p); announce(`Vue sur ${cols[colCycle].name}`); }
   else if (k.startsWith('Arrow')) {
     e.preventDefault(); if (!kbdMode) setKbd(true);
     const st = .07 * camS.d / 26; camS.tth = null; follow = false;
@@ -63,13 +63,13 @@ addEventListener('keydown', e => {
   else if (k === '-' || k === '_') zoomBy(1.1);
   else if (k === 'Enter' && !onBtn && started) { e.preventDefault(); if (!kbdMode) setKbd(true); act(pickDir(innerWidth / 2, innerHeight / 2)); }
 });
-$('cols').addEventListener('pointerdown', e => { const tb = e.target.closest('[data-tool]'); if (!tb) return; e.preventDefault(); setTool(tb.dataset.tool); follow = false; const ci = tb.dataset.c; aim(ci === 'w' ? (wolves.find(w => !w.gone && tameable(w)) || dens[0] || cols[0]).p : cols[+ci].p); camS.d = Math.min(camS.d, 22); });
-$('cols').addEventListener('click', e => { if (e.target.closest('[data-tool]')) return; const b = e.target.closest('[data-c]'); if (b) { follow = false; const k = b.dataset.c; aim(k === 'w' ? (dens[0] || cols[0]).p : k === 'p' ? (pigs.find(p => p.alive) || pigs[0]).p : cols[+k].p); } });
+$('cols').addEventListener('pointerdown', e => { const tb = e.target.closest('[data-tool]'); if (!tb) return; e.preventDefault(); setTool(tb.dataset.tool); follow = false; const ci = tb.dataset.c; Regard.viser(ci === 'w' ? (wolves.find(w => !w.gone && tameable(w)) || dens[0] || cols[0]).p : cols[+ci].p); camS.d = Math.min(camS.d, 22); });
+$('cols').addEventListener('click', e => { if (e.target.closest('[data-tool]')) return; const b = e.target.closest('[data-c]'); if (b) { follow = false; const k = b.dataset.c; Regard.viser(k === 'w' ? (dens[0] || cols[0]).p : k === 'p' ? (pigs.find(p => p.alive) || pigs[0]).p : cols[+k].p); } });
 $('insp').addEventListener('click', e => { const bi = e.target.closest('[data-bi]'); if (bi) { const [k, i] = bi.dataset.bi.split(':'); toggleMap(true, { i: +i, wolf: k === 'w' }); return; } const b = e.target.closest('button'); if (!b) return; if (b.id === 'fol') follow = !follow; if (b.id === 'cls') { selected = null; follow = false; } uiTick(); });
 $('treeBtn').addEventListener('click', () => { $('tree').hidden = false; renderTree(); });
 const toggleJrn = on => { $('jrn').hidden = !on; if (on) renderJrn(); };
 $('jrnBtn').addEventListener('click', () => toggleJrn($('jrn').hidden)); $('achBtn').addEventListener('click', () => toggleAch($('achP').hidden)); $('achClose').addEventListener('click', () => toggleAch(false)); $('jrnClose').addEventListener('click', () => toggleJrn(false));
-$('jrnList').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; const l = logs[+b.dataset.j]; if (l && l.p) { follow = false; aim(l.ent && !isDead(l.ent) ? l.ent.p : l.p); camS.d = Math.min(camS.d, 20); } });
+$('jrnList').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; const l = logs[+b.dataset.j]; if (l && l.p) { follow = false; Regard.viser(l.ent && !Animal.estMort(l.ent) ? l.ent.p : l.p); camS.d = Math.min(camS.d, 20); } });
 $('treeClose').addEventListener('click', () => { $('tree').hidden = true; });
 $('tree').addEventListener('click', e => { if (e.target.id === 'tree') $('tree').hidden = true; const b = e.target.closest('[data-tab]'); if (b) { treeTab = +b.dataset.tab; renderTree(); } });
 function log(txt, c, at) {
@@ -81,7 +81,7 @@ const nameEnd = (t, i) => { const ch = t[i]; return !ch || !/[0-9A-Za-zÀ-ÿ’'
 function logAnchor(txt) {
   let best = null, bl = 0;
   for (const L of [sheep, wolves, dogs, pigs, crows, beavers, rabbits]) for (const e of L) {
-    const n = e.name; if (!n || n.length <= bl || isDead(e) || e.dead) continue; const i = txt.indexOf(n);
+    const n = e.name; if (!n || n.length <= bl || Animal.estMort(e) || e.dead) continue; const i = txt.indexOf(n);
     if (i >= 0 && nameEnd(txt, i + n.length) && (i === 0 || nameEnd(txt, i - 1))) { best = e; bl = n.length; }
   }
   return best;
@@ -116,10 +116,10 @@ function updNews(rdt, W, Hh) {
   camN.copy(cam.position).normalize(); const stackAt = [];
   for (let i = news.length - 1; i >= 0; i--) {
     const o = news[i]; o.t += rdt; const el = o.el, fade = o.t > o.dur - .4 ? Math.max(0, (o.dur - o.t) / .4) : Math.min(1, o.t / .2);
-    if (o.L.ent && !isDead(o.L.ent) && !o.L.ent.dead) o.L.p.copy(o.L.ent.p);
+    if (o.L.ent && !Animal.estMort(o.L.ent) && !o.L.ent.dead) o.L.p.copy(o.L.ent.p);
     if (!o.L.p) { el.style.opacity = fade; continue; }
     const vis = o.L.p.dot(camN), q = vis < .25 ? _nq.copy(o.L.p).addScaledVector(camN, .25 - vis).normalize() : o.L.p;
-    pv.copy(q).multiplyScalar(R * (1 + Math.max(H(q), 0)) + (o.L.ent ? .35 : 1.0)).project(cam);
+    pv.copy(q).multiplyScalar(R * (1 + Math.max(Planete.altitude(q), 0)) + (o.L.ent ? .35 : 1.0)).project(cam);
     let x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * Hh;
     let k = 0; for (const p2 of stackAt) if (Math.abs(p2[0] - x) < 120 && Math.abs(p2[1] - y) < 34) k++; stackAt.push([x, y]); y -= k * 40;
     const off = vis < .25 || x < 110 || x > W - 300 || y < 110 || y > Hh - 130;
@@ -141,7 +141,7 @@ function uiTick() {
   $('manaBar').style.width = mana + '%'; $('manaTxt').textContent = Math.floor(mana);
   for (const b of $('tools').querySelectorAll('button[data-t]')) { const t = TOOLS.find(x => x.id === b.dataset.t); b.classList.toggle('poor', mana < t.c); }
   if (!$('tools').matches(':hover') && !$('tools').contains(document.activeElement)) setHint();
-  { const vp = pickDir(innerWidth / 2, innerHeight / 2) || camN.copy(cam.position).normalize().clone(), nt = isNight(vp), left = flipIn(vp), len = nt ? nightLen(vp) : DAY - nightLen(vp);
+  { const vp = pickDir(innerWidth / 2, innerHeight / 2) || camN.copy(cam.position).normalize().clone(), nt = Horloge.faitNuit(vp), left = flipIn(vp), len = nt ? nightLen(vp) : DAY - nightLen(vp);
     const h = `<span class="dn${nt ? ' nt' : ''}" title="Jour ${Math.floor(T / DAY) + 1} · ${nt ? `Nuit ici : l’aube dans ${fmtT(left)}. Loups plus rapides, moutons à la bergerie` : `Jour ici : la nuit dans ${fmtT(left)}`}">${svg(nt ? 'moon' : 'sun')}${fmtT(left)}<i><u style="width:${Math.round(clamp(1 - left / Math.max(1, len), 0, 1) * 100)}%"></u></i></span><span class="sz s${ECO.si}" title="${esc(SEAS_TXT[ECO.si] + ' · an ' + ECO.year)}">${svg('s' + ECO.si)}${SEAS[ECO.si]}</span><span class="pop"><span title="Moutons">${svg('sheep')}${sheep.length}</span><span title="Loups">${svg('wolf')}${wolves.length}</span>${dogs.length ? `<span title="Chiens de berger">${svg('paw')}${dogs.length}</span>` : ''}<span title="Lapins">🐇${rabbits.length}</span></span>`;
     const h2 = h + natHtml(), ck = $('clock'); if (ck._h !== h2) { ck.innerHTML = h2; ck._h = h2; } }
   const colHtml = cols.map((c, ci) => colCard(c, ci)).join('');
@@ -154,7 +154,7 @@ function uiTick() {
   const el = $('insp'); $('side').classList.toggle('sel', !!selected);
   if (!$('tree').hidden && Math.random() < .5) renderTree();
   if (!selected) { el.hidden = true; return; }
-  if (isDead(selected) || selected.dead || selected.in) { selected = null; follow = false; el.hidden = true; return; }
+  if (Animal.estMort(selected) || selected.dead || selected.in) { selected = null; follow = false; el.hidden = true; return; }
   if (selected.kind || selected.house) { el.hidden = false; setHTML(el, animalInsp(selected)); return; }
   if (selected.dog) { el.hidden = false; setHTML(el, dogInsp(selected)); return; }
   const s = selected, wolf = !!s.wolf, na = s.na; el.hidden = false;
@@ -182,7 +182,7 @@ function uiTick() {
 const RESI = { bois: 'log', pierre: 'stone', laine: 'wool', foin: 'hay' };
 const PR_TOOLS = { feu: ['bless'], faim: ['bless'], res: ['bless'], loup: ['bolt', 'bless'], garde: ['bless'], chantier: ['bless'], agneaux: ['bless'], nage: ['bless'] };
 function colTodo(c, ci) {
-  const night = isNight(c.p);
+  const night = Horloge.faitNuit(c.p);
   if (c.prayer) { const pr = c.prayer, v = Math.max(0, Math.min(pr.v, pr.n)); return { cls: 'prr', ic: 'ask', t: `<b>Prière</b> « ${esc(pr.txt)} »`, sub: pr.hint, prog: v / pr.n, ptxt: `${v}/${pr.n}${PRAYERS[pr.k].unit}`, left: pr.left, tools: PR_TOOLS[pr.k] || ['bless'] }; }
   if (c.alertT > 0 || wolves.some(w => !w.gone && w.p.dot(c.p) > Math.cos(.3))) return { cls: 'danger', ic: 'wolf', t: '<b>Loup près du village !</b>', sub: 'Punissez-le, ou bénissez ceux qui le chargent : ils gagnent en Bélier.', tools: ['bolt', 'bless'] };
   const sa = sated(c); if (sa < .55) return { cls: 'warn', ic: 'bowl', t: '<b>Le troupeau a faim</b>', sub: night ? 'La nuit, ils mangent le foin récolté : bénissez les faneurs demain.' : 'Bénissez ceux qui broutent, punissez ceux qui traînent loin des prés.', prog: sa, ptxt: `${Math.round(sa * 100)} % rassasiés`, tools: ['bless'] };
@@ -210,7 +210,7 @@ function colLine(c, ci) {
   return top.length || (c.genMax || 1) > 1 ? `<span class="lin" title="Lignée : génération la plus avancée et traits les plus répandus">Gén. ${c.genMax || 1}${top.map(([k, v]) => ` <span class="${TRAITS[k].good ? '' : 'bad'}" title="${esc(TRAITS[k].n + ' : ' + v + ' moutons')}">${TRAITS[k].i}${v}</span>`).join('')}</span>` : '';
 }
 function colCard(c, ci) {
-  const night = isNight(c.p), sa = sated(c), wn = wolves.some(w => !w.gone && w.p.dot(c.p) > Math.cos(.3)), dg = dogs.filter(d => !d.gone && d.col === ci);
+  const night = Horloge.faitNuit(c.p), sa = sated(c), wn = wolves.some(w => !w.gone && w.p.dot(c.p) > Math.cos(.3)), dg = dogs.filter(d => !d.gone && d.col === ci);
   const tr = [...c.tr].filter(i => !c.rites.has(i)).sort((a, b) => c.q[b] - c.q[a]).slice(0, 2), td = colTodo(c, ci);
   return `<div class="col panel${!td || td.cls === 'goal' ? ' calm' : ''}" data-c="${ci}" role="group" aria-label="${esc(c.name)}"><span class="nm"><i class="dot" style="background:${c.ui}"></i>${esc(c.name)}<em>${esc(eraName(c))}</em></span>
     <span class="kp"><span class="k" title="Moutons / places à la bergerie">${svg('sheep')}<b>${c.pop}</b><small>/${capOf(c)}</small></span><span class="k" title="${night ? 'Nuit : ils rentrent à la bergerie' : 'Jour : ils sortent travailler et brouter'}">${svg(night ? 'moon' : 'sun')}</span>${wn ? `<span class="k bad" title="Loup tout près">${svg('wolf')}</span>` : ''}${prophet && prophet.col === ci ? `<span class="k" title="Prophète : ${esc(prophet.name)}">${svg('t_prophet')}</span>` : ''}${dg.length ? `<span class="k" title="Chien${dg.length > 1 ? 's' : ''} de berger : ${esc(dg.map(d => d.name).join(', '))}">${svg('paw')}<b>${dg.length}</b></span>` : ''}</span>

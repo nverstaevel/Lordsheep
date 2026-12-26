@@ -11,9 +11,9 @@ class Petits extends Systeme {
 
   plus(e, d) { const a = ptSait(e), b = clamp(a + d, 0, 1); if (e.me) { e.me.ap = Math.round(b * 100) / 100; ME.sale = 1; } else e.ap = b; if (a < 1 && b >= 1) { this.st.sait = (this.st.sait || 0) + 1; cxVu('ptsait', e); if (e.me) ME.noter('🌱', `${e.me.n} sait faire comme les grands`, e.me); } }
 
-  imiter(k, e, c, dt, q) { const m = c.m; if (!m || m.dead || m.moving && angB(e.p, m.p) > .11) return cxFin(e); const K = CXK[k], t = c.t, s = ptSait(e); if (c.et === undefined) { c.et = 0; c.te = 0; } c.te += dt;
+  imiter(k, e, c, dt, q) { const m = c.m; if (!m || m.dead || m.moving && Sphere.distance(e.p, m.p) > .11) return cxFin(e); const K = CXK[k], t = c.t, s = ptSait(e); if (c.et === undefined) { c.et = 0; c.te = 0; } c.te += dt;
   /* 0 : venir tout près ; 1 : bien regarder ; 2 : essayer ; 3 : le résultat */
-  if (c.et === 0) { const w = cxW(k, e, 0) + cxW(k, m, 0) * (m.sc || 1 ? 1 : 1) + .012; if (angB(e.p, m.p) > w * 1.45 && c.te < 9) { if (!e.marcherVers(c, m.p, K.v * 1.5, dt) || !c.mur) { q.hd = -.05; return; } } c.et = 1; c.te = 0; e.moving = 0; c.ph = 1; c.le = m.teinterLePetit(); }
+  if (c.et === 0) { const w = cxW(k, e, 0) + cxW(k, m, 0) * (m.sc || 1 ? 1 : 1) + .012; if (Sphere.distance(e.p, m.p) > w * 1.45 && c.te < 9) { if (!e.marcherVers(c, m.p, K.v * 1.5, dt) || !c.mur) { q.hd = -.05; return; } } c.et = 1; c.te = 0; e.moving = 0; c.ph = 1; c.le = m.teinterLePetit(); }
   if (c.et === 1) { cxTour(e, m.p, dt * 3); q.hd = -.12 + .12 * Math.sin(t * 2.2); q.ny = .15 * Math.sin(t * 3.1); q.rl = .1 * Math.sin(t * 1.3); if (c.te > 2.2) { c.et = 2; c.te = 0; c.r = Math.random() < .12 + .85 * s; } return; }
   if (c.et === 2) { const u = c.te, f = 1 - s; /* le geste : juste quand il sait, trop grand et de travers quand il ne sait pas */ _cxB.copy(cxTete(m)); cxTour(e, _cxB.clone(), dt * 2);
     if (c.le === 'regarde') { q.hd = -.3 - .35 * f * Math.sin(u * 2.4); q.ny = .7 * Math.sin(u * 1.1) * (1 + .6 * f) + f * .3 * Math.sin(u * 7); q.rl = f * .09 * Math.sin(u * 2.4); }
@@ -25,9 +25,9 @@ class Petits extends Systeme {
   if (c.r) { q.g = 1; q.hd = -.3 + .3 * Math.sin(t * 9); if (k === 'agneau' && !(e.hop > 0)) e.hop = 1; } else { q.rl = .12 * Math.sin(c.te * 34) * Math.max(0, 1 - c.te); q.hd = -.1; q.ny = .8 * c.s; } if (c.te > 1.8) cxFin(e); }
 }
 const PTI = new Petits();
-Object.assign(CXK, { agneau: { j: 1, es: 'sheep', L: () => Z2.flock.filter(s => s.lamb && s.mom && !s.broute), v: .011, w: () => [.21, .36], ok: q => okRun(q) }, faon: { j: 1, es: 'deer', L: () => CZ.walkers.filter(e => e.fa && e.mom), v: .013, w: () => [.09, .29], ok: q => okDeer(q) } });
+Object.assign(CXK, { agneau: { j: 1, es: 'sheep', L: () => Z2.flock.filter(s => s.lamb && s.mom && !s.broute), v: .011, w: () => [.21, .36], ok: q => Planete.convientALaCourse(q) }, faon: { j: 1, es: 'deer', L: () => CZ.walkers.filter(e => e.fa && e.mom), v: .013, w: () => [.09, .29], ok: q => Planete.convientAuxCerfs(q) } });
 Object.assign(CXD, { imite: 11, chute: 3.4 }); Object.assign(CADIT, { imite: 'regarde un grand, et essaie', chute: 's’est emmêlé les pattes' });
-const ptPar = (k, e) => { const m = e.mom && e.mom.p ? e.mom : e.mere && e.mere.p ? e.mere : null; if (m) return m; const K = CXK[k]; return nearestIn(K.L().filter(x => x !== e && !x.petit), e.p, .2, () => true); };
+const ptPar = (k, e) => { const m = e.mom && e.mom.p ? e.mom : e.mere && e.mere.p ? e.mere : null; if (m) return m; const K = CXK[k]; return Sphere.plusProche(K.L().filter(x => x !== e && !x.petit), e.p, .2, () => true); };
 /* ce qu'il a compris : 0 rien, 1 tout ; un petit qui porte un nom le garde en mémoire */
 const ptSait = e => e.me ? e.me.ap || 0 : e.ap || 0;
  

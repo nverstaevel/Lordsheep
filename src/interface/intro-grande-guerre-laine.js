@@ -5,9 +5,9 @@ const cineWolf = () => { const c = cols[0]; let b = null, bd = -2; for (const w 
 const CINE = [
   { d: 6.5, th: 'calm', txt: "Il était une fois une petite planète ronde, verte et… <b>laineuse</b>.", shot: { tg: () => cols[0].p, r: 40, tilt: .05, orb: .12 } },
   { d: 8, th: 'calm', txt: "Là vivaient les moutons. Ils broutaient. Puis ils broutaient encore. C'était, en gros, <b>tout leur programme</b>.", shot: { tg: () => (cineSheep() || cols[0]).p, follow: 1, r: 13.4, tilt: .62, orb: .12 },
-    on() { const c = cols[0]; for (const s of sheep) { s.hunger = Math.max(s.hunger, .7); } for (let i = 0; i < 6; i++) { const q = randAround(c.p, .2, okGrass, 20); if (q) NTG.herbe(q, 1); } } },
+    on() { const c = cols[0]; for (const s of sheep) { s.hunger = Math.max(s.hunger, .7); } for (let i = 0; i < 6; i++) { const q = Sphere.autourDe(c.p, .2, Planete.convientALHerbe, 20); if (q) NTG.herbe(q, 1); } } },
   { d: 7.5, th: 'danger', txt: "Un beau matin arrivèrent les loups. Eux aussi aimaient brouter… <b>mais pas de l'herbe</b>.", shot: { tg: () => (cineWolf() || cols[0]).p, follow: 1, r: 13.6, tilt: .6, orb: -.1 },
-    on() { const c = cols[0], d = dens[0]; for (let i = 0; i < 3; i++) { const q = randAround(offsetDir(c.p, .3, 1.3 + i * .35, new V3()), .05, isLand, 30) || offsetDir(c.p, .3, i, new V3()); const w = makeWolf(d, q); w.hunger = 2.2; w.cd = 0; } const w = cineWolf(); if (w) ono('GRRR !', w.p, '#ff8a6a', 1.2); } },
+    on() { const c = cols[0], d = dens[0]; for (let i = 0; i < 3; i++) { const q = Sphere.autourDe(Sphere.decaler(c.p, .3, 1.3 + i * .35, new V3()), .05, Planete.estTerre, 30) || Sphere.decaler(c.p, .3, i, new V3()); const w = makeWolf(d, q); w.hunger = 2.2; w.cd = 0; } const w = cineWolf(); if (w) ono('GRRR !', w.p, '#ff8a6a', 1.2); } },
   { d: 8.5, th: 'danger', txt: "Ce fut la <b>Grande Guerre de la Laine</b>. Score provisoire : Loups 37, Moutons 0. Les moutons contestent l'arbitrage.", shot: { tg: () => cols[0].p, r: 17.5, tilt: .75, orb: .22 },
     on() { for (const w of wolves) w.hunger = Math.max(w.hunger, 2); }, at: [[2.5, () => { const s = cineSheep(); if (s) ono('BÊÊÊ !', s.p, '#ffffff', 1.1); }], [5, () => { const w = cineWolf(); if (w) ono('CROC !', w.p, '#ff8a6a', 1.2); }]] },
   { d: 8, th: 'sad', txt: "Désespérés, les moutons prièrent. Très fort. En bêlant. <i>(Ce qui ressemble beaucoup à leurs autres activités.)</i>", shot: { tg: () => cols[0].p, r: 14.6, tilt: .78, orb: .16 },
@@ -60,7 +60,7 @@ function cineCam(rdt) {
   const th = cine.orb0 + sh.orb * cine.bt, st = Math.sin(sh.tilt), ct = Math.cos(sh.tilt);
   cu.copy(n).multiplyScalar(ct).addScaledVector(ca, Math.cos(th) * st).addScaledVector(cb, Math.sin(th) * st).normalize().multiplyScalar(sh.r);
   const k = 1 - Math.exp(-(sh.k || 1.6) * rdt);
-  { const r0 = cine.cp.length(), r1 = cu.length(), dn = cine.cp.clone().normalize().lerp(cu.normalize(), k).normalize(); let rr = r0 + (r1 - r0) * k; rr = Math.max(rr, R * (1 + Math.max(H(dn), 0)) + 2.4); cine.cp.copy(dn).multiplyScalar(rr); } cine.cl.lerp(n.clone().multiplyScalar(R * (1 + Math.max(H(n), 0))), Math.min(1, k * (sh.follow ? 2.5 : 1.4))); cine.up.lerp(n, k).normalize();
+  { const r0 = cine.cp.length(), r1 = cu.length(), dn = cine.cp.clone().normalize().lerp(cu.normalize(), k).normalize(); let rr = r0 + (r1 - r0) * k; rr = Math.max(rr, R * (1 + Math.max(Planete.altitude(dn), 0)) + 2.4); cine.cp.copy(dn).multiplyScalar(rr); } cine.cl.lerp(n.clone().multiplyScalar(R * (1 + Math.max(Planete.altitude(n), 0))), Math.min(1, k * (sh.follow ? 2.5 : 1.4))); cine.up.lerp(n, k).normalize();
   cam.position.copy(cine.cp); cam.up.copy(cine.up); cam.lookAt(cine.cl);
 }
 function endCine() {
@@ -70,7 +70,7 @@ function endCine() {
   document.body.classList.remove('cine', 'cineth'); $('cine').hidden = true; $('cineTitle').classList.remove('on');
   resetWorld(); mode = 'sandbox'; newWorld(); bgFresh = true; started = false; paused = true; selected = null;
   cols.forEach((c, ci) => colonyTick(c, ci, 0)); traditions();
-  aim(cols[0].p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 20; applySnd(); uiTick();
+  Regard.viser(cols[0].p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 20; applySnd(); uiTick();
   $('menu').querySelector('[data-m=resume]').hidden = true; $('intro').hidden = false; ($('menu').querySelector('.mbtn:not([hidden])') || $('go')).focus();
 }
 $('cineSkip').addEventListener('click', endCine);
@@ -114,7 +114,7 @@ $('moreBtn').addEventListener('click', () => { const on = document.body.classLis
 for (const b of $('moreMenu').querySelectorAll('button')) b.addEventListener('click', () => { if (b.id !== 'thBtn' && b.id !== 'sndBtn') { document.body.classList.remove('more'); $('moreBtn').setAttribute('aria-expanded', 'false'); } });
 addEventListener('pointerdown', e => { if (document.body.classList.contains('more') && !e.target.closest('#moreMenu,#moreBtn')) { document.body.classList.remove('more'); $('moreBtn').setAttribute('aria-expanded', 'false'); } });
 const setColMin = on => { document.body.classList.toggle('colmin', on); $('colTog').setAttribute('aria-expanded', !on); $('colTog').textContent = on ? '▾' : '▴'; $('colTog').title = on ? 'Afficher toutes les fiches des colonies' : 'Ne montrer que les colonies qui ont besoin de vous'; };
-$('colChips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; follow = false; const k = b.dataset.c; aim(k === 'w' ? (dens[0] || cols[0]).p : k === 'p' ? (pigs.find(p => p.alive) || pigs[0]).p : cols[+k].p); camS.d = Math.min(camS.d, 24); });
+$('colChips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; follow = false; const k = b.dataset.c; Regard.viser(k === 'w' ? (dens[0] || cols[0]).p : k === 'p' ? (pigs.find(p => p.alive) || pigs[0]).p : cols[+k].p); camS.d = Math.min(camS.d, 24); });
 $('colTog').addEventListener('click', () => setColMin(!document.body.classList.contains('colmin')));
 setColMin(true);
 $('mapBtn').addEventListener('click', () => toggleMap(!bmap.on));
@@ -123,7 +123,7 @@ $('bmClose').addEventListener('click', () => toggleMap(false));
 $('bmRules').addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (!b) return; const [k, i] = b.dataset.bm.split(':'); setMapRule({ i: +i, wolf: k === 'w' }); });
 $('zIn').addEventListener('click', () => { zoomBy(.85); });
 $('zOut').addEventListener('click', () => { zoomBy(1.18); });
-$('cNext').addEventListener('click', () => { if (!cols.length) return; follow = false; colCycle = (colCycle + 1) % cols.length; aim(cols[colCycle].p); announce(`Vue sur ${cols[colCycle].name}`); });
+$('cNext').addEventListener('click', () => { if (!cols.length) return; follow = false; colCycle = (colCycle + 1) % cols.length; Regard.viser(cols[colCycle].p); announce(`Vue sur ${cols[colCycle].name}`); });
 
 /* Stockage : base de l'artifact si disponible, sinon stockage du navigateur */
 const store = (() => {
@@ -155,7 +155,7 @@ function showCont(v) {
 function continueGame() {
   if (!savedGame) return; resetWorld(); mode = 'sandbox';
   try { load(savedGame.s); } catch (e) { console.error(e); resetWorld(); newWorld(); }
-  cols.forEach((c, ci) => colonyTick(c, ci, 0)); traditions(); aim(cols[0].p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null;
+  cols.forEach((c, ci) => colonyTick(c, ci, 0)); traditions(); Regard.viser(cols[0].p); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null;
   log('Partie reprise.'); play();
 }
 addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });

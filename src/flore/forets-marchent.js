@@ -14,28 +14,28 @@ class ForetsEnMarche extends Systeme {
   recommencer() { this.st = {}; this.pose = 0; this.D = null; }
 
   vivre(dt) { if (!this.on || !isCozy() || !ME.on || !ME.m) return; if (!this.pose) { this.pose = 1; frPose(); } if ((this.u -= dt) > 0) return; this.u = .5;
-  for (const t of trees) if (t.fr_d === 1 && !t.dead && (t.fr_t -= .5) <= 0) { t.fr_d = 2; if (t.fire > 0 || ZA.pris(t) || z7Big(t) || Z2.squirrels.some(s => s.tree === t)) { t.fr_d = 1; t.fr_t = 20; continue; } t.amt = 0; t.vig = 0; t.fall = 1; t.deadT = 0; if (CE.on) ceTronc(t); if (t.p.dot(CZ.vc) > .92) czSfx('crac', t.p); this.st.frtombe = (this.st.frtombe || 0) + 1; CZ.evenement('frtombe', t.p); z2See('frtombe', t.p);
-    for (let i = 0; i < 4; i++) { const q = randAround(t.p, .024, okGrass, 6); if (q && grass.length < 78) { NTG.herbe(q, .4); grass[grass.length - 1].bloom = 70; } } }
-  const g = trees.find(t => t.fr_m && t.sap && !t.fr_v && t.amt > .35 && t.p.dot(CZ.vc) > .95); if (g) { g.fr_v = 1; this.st.frseme = (this.st.frseme || 0) + 1; CZ.evenement('frseme', g.p); z2See('frseme', g.p); } }
+  for (const t of trees) if (t.fr_d === 1 && !t.dead && (t.fr_t -= .5) <= 0) { t.fr_d = 2; if (t.fire > 0 || ZA.pris(t) || z7Big(t) || Z2.squirrels.some(s => s.tree === t)) { t.fr_d = 1; t.fr_t = 20; continue; } t.amt = 0; t.vig = 0; t.fall = 1; t.deadT = 0; if (CE.on) ceTronc(t); if (t.p.dot(CZ.vc) > .92) Sons.bruit('crac', t.p); this.st.frtombe = (this.st.frtombe || 0) + 1; CZ.evenement('frtombe', t.p); Carnet.remarquer('frtombe', t.p);
+    for (let i = 0; i < 4; i++) { const q = Sphere.autourDe(t.p, .024, Planete.convientALHerbe, 6); if (q && grass.length < 78) { NTG.herbe(q, .4); grass[grass.length - 1].bloom = 70; } } }
+  const g = trees.find(t => t.fr_m && t.sap && !t.fr_v && t.amt > .35 && t.p.dot(CZ.vc) > .95); if (g) { g.fr_v = 1; this.st.frseme = (this.st.frseme || 0) + 1; CZ.evenement('frseme', g.p); Carnet.remarquer('frseme', g.p); } }
 
   /* de quel côté cette forêt-là s'en va : le vent porte les graines, toujours un peu du même côté */
   sens(p, v) { if (!this.D) { const r = meGraine((ME.m.seed || 7) * 31 | 0); this.D = new V3(r() - .5, r() - .5, r() - .5).normalize(); } return v.copy(this.D).addScaledVector(p, -this.D.dot(p)).normalize(); }
 
   annee(silence) { const m = ME.m; if (!m || !this.on || !isCozy()) return; if (!this.pose) { this.pose = 1; frPose(); } const F = m.FR || (m.FR = { P: [], R: [], a: 0, r: 0 }), c = LKD.centre(), L = frBord(), av = L.filter(x => x.k > .1).sort((a, b) => b.k + Math.random() - a.k - Math.random()), ar = L.filter(x => x.k < -.1).sort((a, b) => a.k + Math.random() - b.k - Math.random()); let n = c > .4 ? 3 : c < -.4 ? 1 : 2, d = c > .4 ? 1 : c < -.4 ? 3 : 2, a = 0, r = 0;
   for (const x of av) { if (a >= n || trees.length >= MAXT) break; const q = x.t.p.clone().addScaledVector(x.o, rnd(.036, .06)).normalize(); if (!frBon(q)) continue; addRes(trees, MAXT, q, silence ? 3 : .1); const t = trees[trees.length - 1]; if (!silence) t.sap = true; t.fr_m = 1; F.P.push(fr3(q)); a++; }
-  for (const x of ar) { if (r >= d) break; const t = x.t, i = F.P.findIndex(p => angB(frV(p), t.p) < .004); if (i >= 0) F.P.splice(i, 1); else F.R.push(fr3(t.p)); SOU.plus(t.p); r++; if (silence) { t.dead = true; t.deadT = 91; } else { t.fr_d = 1; t.fr_t = rnd(5, 60); } }
+  for (const x of ar) { if (r >= d) break; const t = x.t, i = F.P.findIndex(p => Sphere.distance(frV(p), t.p) < .004); if (i >= 0) F.P.splice(i, 1); else F.R.push(fr3(t.p)); SOU.plus(t.p); r++; if (silence) { t.dead = true; t.deadT = 91; } else { t.fr_d = 1; t.fr_t = rnd(5, 60); } }
   while (F.P.length > 90) F.P.shift(); while (F.R.length > 140) F.R.shift(); F.a += a; F.r += r; if (silence) trees = trees.filter(t => !(t.deadT > 90)); ME.sale = 1; this.n = a;
   if (!silence && m.an % 4 === 0 && F.a + F.r > 5) { ME.noter('🌲', F.a > F.r + 2 ? `La forêt a gagné ${F.a - F.r} arbres en quelques années. Elle marche ${frOu()}.` : F.r > F.a + 2 ? `La forêt a perdu ${F.r - F.a} arbres. Il a fait trop sec.` : `La forêt s’est déplacée d’un pas, ${frOu()}. Personne ne l’a vue faire.`); F.a = F.r = 0; } }
 }
 const FRT = new ForetsEnMarche();
 const fr3 = p => [Math.round(p.x * 1e4), Math.round(p.y * 1e4), Math.round(p.z * 1e4)], frV = a => new V3(a[0], a[1], a[2]).normalize();
-const frBon = q => { const h = H(q); return h > .022 && h < .13 && !ruWet(q, .012) && !polar(q) && !desertAt(q) && CLX.aleatoire(q) < .5 && !(MT.on && mtNo(q)) && !trees.some(o => !o.dead && o.p.dot(q) > Math.cos(.028)) && vgFree(q); };
+const frBon = q => { const h = Planete.altitude(q); return h > .022 && h < .13 && !Planete.estMouille(q, .012) && !Planete.estPolaire(q) && !Planete.estDesert(q) && CLX.aleatoire(q) < .5 && !(MT.on && Planete.estTropRaide(q)) && !trees.some(o => !o.dead && o.p.dot(q) > Math.cos(.028)) && Planete.estLibrePourPousser(q); };
  
 /* les arbres de lisière, et vers où elle regarde */
-function frBord() { const L = [], T = trees.filter(t => !t.dead && t.amt >= 1.5 && !t.doy && clW1(t) < .5 && H(t.p) > .02 && !t.fr_d), v = new V3(), s = new V3(); for (const t of T) { let n = 0; v.set(0, 0, 0); for (const o of T) if (o !== t && o.p.dot(t.p) > .9928) { n++; v.add(o.p).sub(t.p); } if (n < 2 || n > 7) continue; const a = v.length() / n; if (a < .035) continue; v.negate().addScaledVector(t.p, -v.dot(t.p)).normalize(); L.push({ t, o: v.clone(), k: v.dot(FRT.sens(t.p, s)) }); } return L; }
+function frBord() { const L = [], T = trees.filter(t => !t.dead && t.amt >= 1.5 && !t.doy && clW1(t) < .5 && Planete.altitude(t.p) > .02 && !t.fr_d), v = new V3(), s = new V3(); for (const t of T) { let n = 0; v.set(0, 0, 0); for (const o of T) if (o !== t && o.p.dot(t.p) > .9928) { n++; v.add(o.p).sub(t.p); } if (n < 2 || n > 7) continue; const a = v.length() / n; if (a < .035) continue; v.negate().addScaledVector(t.p, -v.dot(t.p)).normalize(); L.push({ t, o: v.clone(), k: v.dot(FRT.sens(t.p, s)) }); } return L; }
  
 const frOu = () => { FRT.sens(CZ.vc, _clv); return Math.abs(_clv.y) > .6 ? _clv.y > 0 ? 'vers le nord' : 'vers le sud' : 'vers l’océan'.replace('l’océan', _clv.dot(new V3(0, 1, 0).cross(CZ.vc)) > 0 ? 'l’est' : 'l’ouest'); };
 /* en revenant : la forêt est là où on l'a laissée */
-function frPose() { const F = ME.m && ME.m.FR; if (!F) return; for (const a of F.R) { const q = frV(a), t = nearestIn(trees, q, .005, t => !t.dead && !t.doy); if (t) { t.dead = true; t.deadT = 91; } } trees = trees.filter(t => !(t.deadT > 90)); for (const a of F.P) { const q = frV(a); if (trees.length < MAXT && !trees.some(t => angB(t.p, q) < .012)) { addRes(trees, MAXT, q, 3); trees[trees.length - 1].fr_m = 1; } } }
+function frPose() { const F = ME.m && ME.m.FR; if (!F) return; for (const a of F.R) { const q = frV(a), t = Sphere.plusProche(trees, q, .005, t => !t.dead && !t.doy); if (t) { t.dead = true; t.deadT = 91; } } trees = trees.filter(t => !(t.deadT > 90)); for (const a of F.P) { const q = frV(a); if (trees.length < MAXT && !trees.some(t => Sphere.distance(t.p, q) < .012)) { addRes(trees, MAXT, q, 3); trees[trees.length - 1].fr_m = 1; } } }
  
 FRT.brancher();

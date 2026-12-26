@@ -36,12 +36,12 @@ class Ciel extends Systeme {
 
   recommencer() { this.u = -1; this.w = this.v = 0; this.y = 0; this.c = null; this.pn = this.pt = 0; }
 
-  vivre(dt) { if (MT.play || !isCozy()) return; const y = ECO.year; if (this.u < 0) { if (y % 2 === 0 && this.y !== y && ECO.si === 1 + (y >> 1) % 2 && ECO.f > .2 && ECO.f < .85 && CZ.vc.dot(sunDir) > .55 && !UT.on && !DV.on && !z3Rain(CZ.vc)) { this.y = y; this.ecart(); } return; }
+  vivre(dt) { if (MT.play || !isCozy()) return; const y = ECO.year; if (this.u < 0) { if (y % 2 === 0 && this.y !== y && ECO.si === 1 + (y >> 1) % 2 && ECO.f > .2 && ECO.f < .85 && CZ.vc.dot(sunDir) > .55 && !UT.on && !DV.on && !Planete.pleut(CZ.vc)) { this.y = y; this.ecart(); } return; }
   this.u += dt / 52; const u = this.u; if (u >= 1) { this.u = -1; this.w = 0; return; } this.w = Math.sin(Math.PI * clamp(u * 1.04 - .02, 0, 1)) > 0 ? clamp(Math.min(u, 1 - u) * 9, 0, 1) : 0; const a = (u - .5) * 2.5; this.q.copy(this.a).multiplyScalar(Math.cos(a)).addScaledVector(this.h, Math.sin(a)).normalize();
-  if (this.v > .8 && !this.dt) { this.dt = 1; this.noter('eclipse', CZ.vc.clone()); ME.noter('🌑', 'La lune est passée devant le soleil. Tout s’est tu, puis tout a recommencé.'); vxDit('owl', CZ.vc, '', 1); czSfx('chime', CZ.vc); } if (u > .9) this.dt = 0; }
+  if (this.v > .8 && !this.dt) { this.dt = 1; this.noter('eclipse', CZ.vc.clone()); ME.noter('🌑', 'La lune est passée devant le soleil. Tout s’est tu, puis tout a recommencé.'); Sons.voix('owl', CZ.vc, '', 1); Sons.bruit('chime', CZ.vc); } if (u > .9) this.dt = 0; }
 
   dessiner(rdt, now) { const co = isCozy() && !MT.play; this.v += ((this.u >= 0 ? this.ombre(CZ.vc) : 0) - this.v) * Math.min(1, rdt * 3); if (this.v < .002) this.v = 0; LUEC.value.set(this.q.x, this.q.y, this.q.z, this.u >= 0 ? this.w : 0);
-  _ci3.copy(cam.position).normalize(); const ni = co ? Math.max(nightK(_ci3), this.v > .6 ? (this.v - .6) * 2 : 0) : 0, sol = RS.k > .5 ? 1 : 0; this.k += (ni - this.k) * Math.min(1, rdt * 1.5); document.body.classList.toggle('ciel', co); const ev = (this.v * .88).toFixed(2); if (ev !== this.ev) { this.ev = ev; $('sky').style.setProperty('--ecl', ev); } ciDome.visible = this.k > .02 && !DV.on;
+  _ci3.copy(cam.position).normalize(); const ni = co ? Math.max(Horloge.partDeNuit(_ci3), this.v > .6 ? (this.v - .6) * 2 : 0) : 0, sol = RS.k > .5 ? 1 : 0; this.k += (ni - this.k) * Math.min(1, rdt * 1.5); document.body.classList.toggle('ciel', co); const ev = (this.v * .88).toFixed(2); if (ev !== this.ev) { this.ev = ev; $('sky').style.setProperty('--ecl', ev); } ciDome.visible = this.k > .02 && !DV.on;
   if (moonBall.material.color) moonBall.material.color.set(this.u >= 0 ? '#1a1e30' : '#eef1fb'); ciCour.visible = this.v > .3; if (ciCour.visible) { ciCour.position.copy(sunBall.position).multiplyScalar(1.02); const s = 34 * this.v * (1 + .05 * Math.sin(now * 1.3)); ciCour.scale.set(s, s, 1); ciCour.material.opacity = .85 * (this.v - .3) / .7; }
   if (ciDome.visible) { ciDome.position.copy(cam.position); const as = ((ECO.si + ECO.f) / 4) * TAU; ciDome.rotation.y = -(Math.atan2(sunDir.z, sunDir.x) + as); ciDome.updateMatrixWorld(); ciU.uT.value = now; ciU.uK.value = this.k * (sol ? 1 : .8); ciU.uR.value = renderer.getPixelRatio() * (innerHeight > 900 ? 1.6 : 1.45); for (const A of this.A) A.d.copy(A.c).applyQuaternion(ciDome.quaternion); }
   /* de temps en temps, une constellation se dessine */
@@ -49,16 +49,16 @@ class Ciel extends Systeme {
   if (this.nt > 0 && this.c && (this.nt -= rdt) <= 0) this.nommerCi();
   for (const A of this.A) { A.o += ((A === this.c ? .62 : 0) - A.o) * Math.min(1, rdt * 1.6); A.l.visible = A.o > .01; A.l.material.opacity = A.o * this.k; } { const ec = this.u >= 0 && this.v > .15, b = ec ? _ci2.copy(sunBall.position).sub(cam.position).normalize() : this.c ? this.c.d : null; if (b) (this.b = this.b || new V3()).copy(b); this.lv += ((b && sol && CZ.idle > 3 && CZ.balade && !CF7.fol && !UT.on ? .92 : 0) - this.lv) * Math.min(1, rdt * .7); if (!sol || CF7.fol || UT.on) this.pn = 0; this.pt += (this.pn - this.pt) * Math.min(1, rdt * 2.2); if (sol && this.k > .7 && !this.av && !UT.on) { this.av = 1; CZ.noteQ.push('Touchez le ciel pour lever les yeux'); } }
   /* la mer qui monte : un souffle blanc sous les nuages qui boivent */
-  let n = 0; if (co && camS.d < 24 && !(UT.k >= 1)) for (const c of storms) { if (n >= 16) break; if (c.raining || H(c.p) > -.01 || c.p.dot(sunDir) < .1 || c.p.dot(CZ.vc) < .6) continue; for (let i = 0; i < 4 && n < 16; i++) { const u = (now * .11 + i * .25 + (c.t0 || (c.t0 = Math.random()))) % 1; offsetDir(c.p, .05 * (1 - .5 * u), i * 1.9 + now * .1, _ci1); czBasis(_ci1, tgFixe(_ci1), R + .06 + u * 1.7, (.5 + 1.1 * u) * Math.sin(Math.PI * u)); ciVap.setMatrixAt(n++, _zM); } } ciVap.count = n; ciVap.instanceMatrix.needsUpdate = true; if (n && camS.d < 17 && !this.vp) { this.vp = 1; this.noter('vapeurmer', CZ.vc.clone()); } }
+  let n = 0; if (co && camS.d < 24 && !(UT.k >= 1)) for (const c of storms) { if (n >= 16) break; if (c.raining || Planete.altitude(c.p) > -.01 || c.p.dot(sunDir) < .1 || c.p.dot(CZ.vc) < .6) continue; for (let i = 0; i < 4 && n < 16; i++) { const u = (now * .11 + i * .25 + (c.t0 || (c.t0 = Math.random()))) % 1; Sphere.decaler(c.p, .05 * (1 - .5 * u), i * 1.9 + now * .1, _ci1); Dessin.repereEn(_ci1, tgFixe(_ci1), R + .06 + u * 1.7, (.5 + 1.1 * u) * Math.sin(Math.PI * u)); ciVap.setMatrixAt(n++, _zM); } } ciVap.count = n; ciVap.instanceMatrix.needsUpdate = true; if (n && camS.d < 17 && !this.vp) { this.vp = 1; this.noter('vapeurmer', CZ.vc.clone()); } }
 
-  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); Carnet.remarquer(k, p); }
 
-  ecart(p) { this.u = 0; this.a.copy(p || CZ.vc); this.h.copy(sunDir).cross(_ci1.set(0, 1, 0)); if (this.h.lengthSq() < .01) this.h.copy(randTangent(this.a)); this.h.addScaledVector(this.a, -this.h.dot(this.a)).normalize(); CZ.noteQ.unshift('La lumière change. Regardez le soleil'); }
+  ecart(p) { this.u = 0; this.a.copy(p || CZ.vc); this.h.copy(sunDir).cross(_ci1.set(0, 1, 0)); if (this.h.lengthSq() < .01) this.h.copy(Sphere.capAuHasard(this.a)); this.h.addScaledVector(this.a, -this.h.dot(this.a)).normalize(); CZ.noteQ.unshift('La lumière change. Regardez le soleil'); }
 
-  ombre(p) { return this.w * (1 - clamp((angB(p, this.q) - .14) / .3, 0, 1)); }
+  ombre(p) { return this.w * (1 - clamp((Sphere.distance(p, this.q) - .14) / .3, 0, 1)); }
 
   /* la lune, posée entre l'œil et le soleil */
-  lune() { const s = _ci1.copy(sunBall.position).sub(cam.position).normalize(), a = angB(CZ.vc, this.q) * Math.sign(this.u - .5 || 1), o = clamp(a / .3, -3, 3) * .062; _ci2.copy(this.h).addScaledVector(s, -this.h.dot(s)).normalize(); moonBall.position.copy(cam.position).addScaledVector(s, 70 * Math.cos(o)).addScaledVector(_ci2, -70 * Math.sin(o)); }
+  lune() { const s = _ci1.copy(sunBall.position).sub(cam.position).normalize(), a = Sphere.distance(CZ.vc, this.q) * Math.sign(this.u - .5 || 1), o = clamp(a / .3, -3, 3) * .062; _ci2.copy(this.h).addScaledVector(s, -this.h.dot(s)).normalize(); moonBall.position.copy(cam.position).addScaledVector(s, 70 * Math.cos(o)).addScaledVector(_ci2, -70 * Math.sin(o)); }
 
   nommer(A) { this.c = A; this.nt = 1.9; }
 
@@ -86,7 +86,7 @@ const ciDome = new THREE.Group(), _ci1 = new V3(), _ci2 = new V3(), _ci3 = new V
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: ciU, transparent: true, depthWrite: false, vertexShader: 'attribute vec3 aC; attribute float aS; uniform float uT, uK, uR; varying vec4 vC; void main() { float t = .78 + .22 * sin(uT * (1.4 + fract(aS * 7.3) * 2.2) + position.x * 3.7 + position.z * 5.1); vC = vec4(aC, uK * t * clamp(aS * .45, .5, 1.)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * uR; }', fragmentShader: 'varying vec4 vC; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .25, d); if (a * vC.a < .01) discard; gl_FragColor = vec4(vC.rgb, a * vC.a); }' })); m.frustumCulled = false; m.renderOrder = -5; ciDome.add(m);
   for (const k in ciAst) { const [n, E, L] = ciAst[k], g = new THREE.BufferGeometry(), Q = [], c = new V3(); for (const i of L) { const p = ciP(E[i][0], E[i][1]); Q.push(p.x, p.y, p.z); } for (const e of E) c.add(ciP(e[0], e[1], 1)); g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#bcd4ff', transparent: true, opacity: 0, depthWrite: false })); l.frustumCulled = false; l.renderOrder = -4; l.visible = false; ciDome.add(l); CIE.A.push({ k, n, l, c: c.normalize(), o: 0, d: new V3() }); } }
 const ciCour = glowSprite('#fff0d0'); ciCour.visible = false; if (!ciCour.parent) scene.add(ciCour);
-const ciVap = mkIM(sph(.05, 7, 5), 16, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .3, depthWrite: false }));
+const ciVap = Forme.enNombre(Forme.sphere(.05, 7, 5), 16, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .3, depthWrite: false }));
 
 /* ---------- l'éclipse ---------- */
  

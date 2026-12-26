@@ -1,6 +1,6 @@
 /* ---------- v27 : les chapitres racontés par Bélisaire ---------- */
 const P = f => () => { try { const v = f(); return (v && v.p) || v || cols[0].p; } catch (e) { return cols[0].p; } };
-const seaNear = () => (cine && cine.sea) || (cine && (cine.sea = nearSpot(cols[0].p, .3, q => H(q) < -.03))) || cols[0].p;
+const seaNear = () => (cine && cine.sea) || (cine && (cine.sea = nearSpot(cols[0].p, .3, q => Planete.altitude(q) < -.03))) || cols[0].p;
 const pigOf = t => pigs.find(pg => pg.t === t);
 const VIL = (r = 15, tilt = .7, orb = .15) => ({ tg: () => cols[0].p, r, tilt, orb });
 const STORY = {
@@ -13,14 +13,14 @@ const STORY = {
     beats: [
       { w: d => T > 25 && !d.gz, t: "Regardez ceux qui broutent, là, dans l'herbe : un coup de <b>Bénir</b>, et ils comprendront que c'est bien." },
       { w: d => d.gz >= 1, t: "Vous voyez ? Ils retiennent. Encore quatre fois, qu'ils n'aient plus le moindre doute." },
-      { w: () => isNight(cols[0].p), t: "La nuit tombe : les moutons rassasiés rentrent… et font des agneaux. Ne me demandez pas comment." },
+      { w: () => Horloge.faitNuit(cols[0].p), t: "La nuit tombe : les moutons rassasiés rentrent… et font des agneaux. Ne me demandez pas comment." },
       { w: d => d.gz >= 5, t: "Ils broutent comme des chefs. Reste à grossir le troupeau : 14, c'est un vrai village." }
     ],
     epi: "Et c'est ainsi que Prés-Salés devint un village : non parce qu'on le lui avait ordonné, mais parce qu'on avait applaudi au bon moment." },
   feu1: { ico: ['fire', 'wheat', 'hay'],
     open: [
       { d: 6.5, th: 'calm', title: 1, txt: "L'herbe ne suffisait plus. Il fallait du <b>blé</b>. Personne n'en avait jamais vu.", shot: VIL(28, .25, .1) },
-      { d: 7, th: 'calm', txt: "Le blé, dit la légende, pousse sur la cendre. Et la cendre… vient du <b>feu</b>.", shot: { tg: P(() => nearestIn(trees, cols[0].p, .5, t => t.amt >= 1 && t.p.dot(cols[0].p) < Math.cos(.16))), r: 13, tilt: .6, orb: .14 }, at: [[2.4, () => ono('HUM…', cols[0].p, '#ffffff', 1)]] },
+      { d: 7, th: 'calm', txt: "Le blé, dit la légende, pousse sur la cendre. Et la cendre… vient du <b>feu</b>.", shot: { tg: P(() => Sphere.plusProche(trees, cols[0].p, .5, t => t.amt >= 1 && t.p.dot(cols[0].p) < Math.cos(.16))), r: 13, tilt: .6, orb: .14 }, at: [[2.4, () => ono('HUM…', cols[0].p, '#ffffff', 1)]] },
       { d: 7.5, th: 'danger', txt: "Un dieu qui met le feu à une forêt, ça s'est déjà vu. Un dieu qui sait <b>s'arrêter</b>, beaucoup moins.", shot: VIL(16, .7, .18) }
     ],
     beats: [
@@ -127,7 +127,7 @@ const STORY = {
     beats: [
       { w: () => stats.dogs >= 1, t: "Un chien de berger ! Bénissez-le de temps en temps, sinon le Grand Loup le rappellera." },
       { w: () => (deaths.loup || 0) >= 2, t: "Ils ont dévoré un mouton… Ne bénissez jamais un loup qui chasse !" },
-      { w: () => isNight(cols[0].p), t: "La nuit, le Grand Loup appelle ses enfants. Gardez vos chiens près de vous." }
+      { w: () => Horloge.faitNuit(cols[0].p), t: "La nuit, le Grand Loup appelle ses enfants. Gardez vos chiens près de vous." }
     ],
     epi: "Et c'est ainsi que les loups de la Combe devinrent des chiens. Ils aboient encore un peu « aou », par habitude." },
   deluge: { ico: ['storm', 'swim', 'hut'],
@@ -283,10 +283,10 @@ const TUTO = [
   { t: "Bêêê ! Je suis <b>Bélisaire</b>, le doyen. Ici, personne ne vous obéit. Vous n'avez que <b>deux gestes</b> : <b>Bénir</b> ce qui vous plaît, <b>Punir</b> ce qui vous déplaît. Tout le reste vit sa vie.", next: 1 },
   { t: "Tournez la planète en glissant (ou avec les flèches), zoomez à la molette ou en pinçant.", on() { Object.assign(tutoS, { th0: camS.th, ph0: camS.ph, d0: camS.d }); }, ok: () => Math.abs(camS.th - tutoS.th0) + Math.abs(camS.ph - tutoS.ph0) + Math.abs(camS.d - tutoS.d0) / 10 > .35, hint: "Maintenez le clic sur la planète et déplacez la souris, ou appuyez sur les flèches." },
   { t: "<b>Observer</b> (touche 1) : cliquez un mouton. Sa fiche dit ce qu'il fait, ce qu'il veut et ce qu'il croit.", ok: () => !!selected && !selected.wolf && !selected.kind && !selected.house && !selected.dog, hint: "L'œil en bas est déjà choisi : cliquez directement sur un mouton." },
-  { t: "Choisissez <b>Bénir</b> (touche 2) et <b>{hov}</b> : l'aperçu annonce ce qui arrivera. Quand il montre des moutons qui <b>broutent</b>, cliquez : ils brouteront plus souvent.", on() { const c = cols[0]; for (const s of sheep) s.hunger = Math.max(s.hunger, .75); for (let i = 0; i < 5; i++) { const q = randAround(c.p, .2, okGrass, 20); if (q) NTG.herbe(q, 1); } tutoS.gz0 = stats.grazeBless || 0; tutoS.ll0 = stats.lastLesson; }, ok: () => (stats.grazeBless || 0) > tutoS.gz0 || (stats.lastLesson !== tutoS.ll0 && stats.lastLesson != null && stats.lastLesson % NA === 1), hint: "Visez un groupe de moutons dans l'herbe. L'aperçu doit dire « surtout : brouter ».", soft: 90 },
-  { t: "<b>Punir</b> (touche 3) fait regretter aux témoins ce qu'ils faisaient… et la foudre touche aussi la nature. {Hov} un bosquet <b>loin des moutons</b> : l'aperçu annonce « met le feu au bois ». Frappez !", on() { tutoS.f0 = stats.fires || 0; const c = cols[0]; if (!trees.some(t => t.amt >= 1 && t.p.dot(c.p) > Math.cos(.35) && t.p.dot(c.p) < Math.cos(.16))) { const q0 = offsetDir(c.p, .24, c.rot + 1.2, new V3()); for (let i = 0; i < 4; i++) { const q = randAround(q0, .04, q => H(q) > .015, 20); if (q) addRes(trees, MAXT, q, 2.5); } } const t = nearestIn(trees, c.p, .35, t => t.amt >= 1 && t.p.dot(c.p) < Math.cos(.16)); if (t) aim(t.p); }, ok: () => (stats.fires || 0) > tutoS.f0, hint: "Choisissez Punir et visez un arbre. Si l'aperçu affiche ☠, des moutons mourraient : visez à côté.", soft: 60 },
+  { t: "Choisissez <b>Bénir</b> (touche 2) et <b>{hov}</b> : l'aperçu annonce ce qui arrivera. Quand il montre des moutons qui <b>broutent</b>, cliquez : ils brouteront plus souvent.", on() { const c = cols[0]; for (const s of sheep) s.hunger = Math.max(s.hunger, .75); for (let i = 0; i < 5; i++) { const q = Sphere.autourDe(c.p, .2, Planete.convientALHerbe, 20); if (q) NTG.herbe(q, 1); } tutoS.gz0 = stats.grazeBless || 0; tutoS.ll0 = stats.lastLesson; }, ok: () => (stats.grazeBless || 0) > tutoS.gz0 || (stats.lastLesson !== tutoS.ll0 && stats.lastLesson != null && stats.lastLesson % NA === 1), hint: "Visez un groupe de moutons dans l'herbe. L'aperçu doit dire « surtout : brouter ».", soft: 90 },
+  { t: "<b>Punir</b> (touche 3) fait regretter aux témoins ce qu'ils faisaient… et la foudre touche aussi la nature. {Hov} un bosquet <b>loin des moutons</b> : l'aperçu annonce « met le feu au bois ». Frappez !", on() { tutoS.f0 = stats.fires || 0; const c = cols[0]; if (!trees.some(t => t.amt >= 1 && t.p.dot(c.p) > Math.cos(.35) && t.p.dot(c.p) < Math.cos(.16))) { const q0 = Sphere.decaler(c.p, .24, c.rot + 1.2, new V3()); for (let i = 0; i < 4; i++) { const q = Sphere.autourDe(q0, .04, q => Planete.altitude(q) > .015, 20); if (q) addRes(trees, MAXT, q, 2.5); } } const t = Sphere.plusProche(trees, c.p, .35, t => t.amt >= 1 && t.p.dot(c.p) < Math.cos(.16)); if (t) Regard.viser(t.p); }, ok: () => (stats.fires || 0) > tutoS.f0, hint: "Choisissez Punir et visez un arbre. Si l'aperçu affiche ☠, des moutons mourraient : visez à côté.", soft: 60 },
   { t: "Le feu se propage ! Une bénédiction <b>éteint</b> les flammes. {Hov} le feu avec <b>Bénir</b> : l'aperçu dit « éteint le feu ».", on() { tutoS.e0 = stats.ext || 0; setTool('bless'); }, ok: () => (stats.ext || 0) > tutoS.e0 || !fires.some(f => f.fire > 0), hint: "Visez les arbres en flammes. La cendre qui reste sera fertile : du blé sauvage y poussera.", soft: 45 },
-  { t: "Deux moutons s'aiment ♥. {Hov} le couple avec <b>Bénir</b> : l'aperçu promet un agneau béni, qui hérite des <b>qualités</b> de ses parents. (Les punir rendrait leur amour interdit… jusqu'à la fugue.)", on() { tutoS.l0 = stats.loveBless || 0; tutoLove(); setTool('bless'); }, tick() { if (!sheep.some(s => s.love && !isDead(s) && !isDead(s.love))) tutoLove(); }, ok: () => (stats.loveBless || 0) > tutoS.l0, hint: "Les amoureux font des cœurs au-dessus du village. Visez l'un des deux.", soft: 60 },
+  { t: "Deux moutons s'aiment ♥. {Hov} le couple avec <b>Bénir</b> : l'aperçu promet un agneau béni, qui hérite des <b>qualités</b> de ses parents. (Les punir rendrait leur amour interdit… jusqu'à la fugue.)", on() { tutoS.l0 = stats.loveBless || 0; tutoLove(); setTool('bless'); }, tick() { if (!sheep.some(s => s.love && !Animal.estMort(s) && !Animal.estMort(s.love))) tutoLove(); }, ok: () => (stats.loveBless || 0) > tutoS.l0, hint: "Les amoureux font des cœurs au-dessus du village. Visez l'un des deux.", soft: 60 },
   { t: "Écoutez ! Le village vous <b>prie</b>. Exaucez-le avant la fin du compte à rebours : sa bulle et sa fiche donnent un indice, l'aperçu vous dit qui vous bénissez.", on() { tutoS.p0 = stats.prayOk; forcePrayer(cols[0]); }, ok: () => stats.prayOk > tutoS.p0, hint: "Lisez l'indice dans la fiche du village, à droite.", soft: 90, pray: 1 },
   { t: "Un loup rôde, le ventre plein. Un loup <b>calme près du troupeau</b> peut changer de camp : bénissez-le trois ou quatre fois et il deviendra <b>chien de berger</b>. L'aperçu affiche « apprivoisable ♥ » au bon moment.", on() { tutoS.g0 = stats.dogs; tutoWolf(); setTool('bless'); }, tick: tutoWolfTick, ok: () => stats.dogs > tutoS.g0, hint: "Si l'aperçu dit « il chasse », attendez : bénir un chasseur l'encourage à chasser !", soft: 120 },
   { t: "La planète cache des surprises : la foudre sur la mer ? Bénir la banquise ? Un nuage ? Chaque découverte rigolote débloque un <b>haut fait</b>. Ouvrez-les : menu ☰ → Hauts faits (touche K).", ok: () => !$('achP').hidden, hint: "Le bouton ☰ en haut à droite de la barre, puis « Hauts faits ».", soft: 30, done() { setTimeout(() => { if (tutoS) toggleAch(false); }, 3000); } },
@@ -295,16 +295,16 @@ const TUTO = [
 function tutoLove() {
   const c = cols[0]; if (!c) return; const ad = sheep.filter(s => s.alive && !s.prophet && s.col === 0 && !s.love).sort((a, b) => a.p.dot(c.p) < b.p.dot(c.p) ? 1 : -1);
   if (ad.length < 2) return; const [a, b] = ad; for (const s of [a, b]) { s.age = Math.max(s.age, 40); s.grow = 1; s.hunger = Math.min(s.hunger, .3); s.grief = 0; }
-  b.p.copy(offsetDir(a.p, .02, rnd(0, TAU), new V3())); pairUp(a, b); ono('♥', a.p, '#ff5d8f', 1.2); aim(a.p);
+  b.p.copy(Sphere.decaler(a.p, .02, rnd(0, TAU), new V3())); pairUp(a, b); ono('♥', a.p, '#ff5d8f', 1.2); Regard.viser(a.p);
 }
 function tutoWolf() {
   const c = cols[0]; if (!c) return;
-  if (!dens.length) { let q = null; for (let k = 0; k < 24 && !q; k++) { const x = offsetDir(c.p, .65, k / 24 * TAU, new V3()); if (isLand(x)) q = x; } const d = mkDen(0, q || offsetDir(c.p, .65, 0, new V3())); d.spawnT = 1e9; dens.push(d); buildDen(d); }
-  if (!wolves.some(w => !w.gone)) { const w = makeWolf(dens[0], randAround(c.p, .22, q => isLand(q) && q.dot(c.p) < Math.cos(.16), 40) || offsetDir(c.p, .22, 1, new V3())); w.hunger = .1; w.name = 'Brume'; ono('AOU ?', w.p, '#cfd2d8', 1); }
+  if (!dens.length) { let q = null; for (let k = 0; k < 24 && !q; k++) { const x = Sphere.decaler(c.p, .65, k / 24 * TAU, new V3()); if (Planete.estTerre(x)) q = x; } const d = mkDen(0, q || Sphere.decaler(c.p, .65, 0, new V3())); d.spawnT = 1e9; dens.push(d); buildDen(d); }
+  if (!wolves.some(w => !w.gone)) { const w = makeWolf(dens[0], Sphere.autourDe(c.p, .22, q => Planete.estTerre(q) && q.dot(c.p) < Math.cos(.16), 40) || Sphere.decaler(c.p, .22, 1, new V3())); w.hunger = .1; w.name = 'Brume'; ono('AOU ?', w.p, '#cfd2d8', 1); }
 }
 function tutoWolfTick() {
   const c = cols[0]; if (!c) return; if (!wolves.some(w => !w.gone) && !tutoS.ok && stats.dogs === tutoS.g0) tutoWolf();
-  for (const w of wolves) { w.hunger = Math.min(w.hunger, .15); if (w.p.dot(c.p) < Math.cos(.32) && w.act !== 0) { w.act = 0; w.actT = 12; w.tg = randAround(c.p, .2, q => isLand(q) && q.dot(c.p) < Math.cos(.15), 20); w.done = false; } }
+  for (const w of wolves) { w.hunger = Math.min(w.hunger, .15); if (w.p.dot(c.p) < Math.cos(.32) && w.act !== 0) { w.act = 0; w.actT = 12; w.tg = Sphere.autourDe(c.p, .2, q => Planete.estTerre(q) && q.dot(c.p) < Math.cos(.15), 20); w.done = false; } }
 }
 function forcePrayer(c) {
   const k = sated(c) < .7 ? 'faim' : 'res', pr = Object.assign({ k, v: 0, n: 1 }, PRAYERS[k].make(c));
@@ -352,7 +352,7 @@ function startMode(m, noPlay) {
   else if (m === 'tuto') { newWorld({ cols: 1, dens: 0, sheep: 7 }); mana = 100; cols[0].prayT = 1e9; tutoS = { i: 0 }; document.body.classList.add('tuto'); setColMin(false); }
   else { const d = SCEN[m]; d.setup(); scen = { k: m, d, done: false }; setAllowed(d.tools); $('obj').classList.add('on'); }
   cols.forEach((c, ci) => colonyTick(c, ci, 0)); traditions();
-  aim(cols[0] ? cols[0].p : Z2.herds[0] ? Z2.herds[0].c : UP); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 22;
+  Regard.viser(cols[0] ? cols[0].p : Z2.herds[0] ? Z2.herds[0].c : UP); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 22;
   if (scen) { renderObj(); $('intro').hidden = true; started = true; paused = true; setSpeed(0); brief(m); log(`Scénario : ${scen.d.n}`); }
   else if (!noPlay) { play(); if (m === 'tuto') tutoGo(0); }
 }

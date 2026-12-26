@@ -77,7 +77,7 @@ function drawBadges() {
   for (const w of wolves) {
     const j = WJOB[w.job || 0]; const q = w.vp || w.p;
     if (!j || q.dot(camN) < .2) continue;
-    pv.copy(q).multiplyScalar(R * (1 + Math.max(H(q), 0)) + .5).project(cam);
+    pv.copy(q).multiplyScalar(R * (1 + Math.max(Planete.altitude(q), 0)) + .5).project(cam);
     if (pv.z > 1) continue;
     const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * Hh; if (x < -20 || x > W + 20 || y < -20 || y > Hh + 20) continue;
     let el = wbPool[used]; if (!el) { el = document.createElement('div'); box.appendChild(el); wbPool.push(el); }

@@ -3,7 +3,7 @@ const CROWN = ['Croassine', 'Plume-Noire', 'Bec-d’Or', 'Grappille', 'Noiraude'
 const BEAVN = ['Ronge-Bouleau', 'Queue-Plate', 'Dent-Dure', 'Copeline', 'Brindille', 'Grignotin'];
 const RABN = ['Pompon', 'Grignote', 'Trottinette', 'Câlin', 'Moustache', 'Noisette', 'Gambette', 'Flocon', 'Pâquerette', 'Carotte', 'Frimousse', 'Bouton'];
 const nameFor = (L, id) => L[id % L.length] + (id % (L.length * 2) >= L.length ? ' ' + (Math.floor(id / L.length) % 9 + 2) : '');
-const isDead = x => !x || x.alive === false || x.gone;
+ 
 const ownerOf = s => s.wolf ? { ui: '#8a8f98', name: dens[s.den] ? 'Tanière ' + dens[s.den].name : 'la meute' } : cols[s.col];
 function canLove(s) { return s.alive && !s.love && !(s.grief > 0) && s.age > 25 && s.grow >= 1 && s.hunger < .8 && !(s.exile > 0) && !s.prophet; }
 function pairUp(a, b) { a.love = b; b.love = a; a.frus = b.frus = 0; a.elope = b.elope = 0; a.date = b.date = 0; a.heartT = rnd(0, 1); b.heartT = 9; }
@@ -11,7 +11,7 @@ function loveTick1() {
   const sc = sheep.filter(s => s.love).length / 2;
   if (sc < Math.max(1, sheep.length * .12) && Math.random() < .25) {
     const a = pick(sheep.filter(canLove));
-    const b = a && nearestIn(sheep, a.p, .1, o => o !== a && canLove(o) && (o.col === a.col || Math.random() < .2));
+    const b = a && Sphere.plusProche(sheep, a.p, .1, o => o !== a && canLove(o) && (o.col === a.col || Math.random() < .2));
     if (b) { pairUp(a, b); ono('♥', a.p, '#ff5d8f', 1.2);
       if (a.col !== b.col) log(`Amour impossible : ${a.name} de ${cols[a.col].name} et ${b.name} de ${cols[b.col].name} s’aiment ! Seule une bénédiction peut les unir.`, cols[a.col]);
       else log(`${a.name} et ${b.name} sont amoureux ♥ — bénissez-les : un agneau`, cols[a.col]); }
@@ -19,7 +19,7 @@ function loveTick1() {
   const wl = wolves.filter(w => !w.gone), wc = wl.filter(w => w.love).length / 2;
   if (wc < 1 + wl.length / 8 && Math.random() < .1) {
     const ok = w => !w.gone && !w.love && !(w.grief > 0) && !(w.tame > .3) && !(w.disg > 0) && !w.horde;
-    const a = pick(wl.filter(ok)), b = a && nearestIn(wolves, a.p, .14, o => o !== a && ok(o) && o.den === a.den);
+    const a = pick(wl.filter(ok)), b = a && Sphere.plusProche(wolves, a.p, .14, o => o !== a && ok(o) && o.den === a.den);
     if (b) { pairUp(a, b); ono('♥', a.p, '#ff8fa8', 1.1); log(`Les loups ${a.name} et ${b.name} s’aiment : bientôt des louveteaux… à moins que vous ne vous en mêliez`, { ui: '#8a8f98' }); }
   }
   for (const s of [...sheep, ...wolves]) {
@@ -28,20 +28,20 @@ function loveTick1() {
   }
   for (const s of [...sheep, ...wolves]) {
     if (s.grief > 0) s.grief--;
-    if (s.love && !isDead(s) && isDead(s.love)) { const was = s.love; s.love = null; s.frus = 0; s.elope = 0; s.date = 0; s.grief = 45; ono('💔', s.p, '#9a6fb0', 1.1); log(`${s.name} pleure ${was.name}…`, ownerOf(s)); }
+    if (s.love && !Animal.estMort(s) && Animal.estMort(s.love)) { const was = s.love; s.love = null; s.frus = 0; s.elope = 0; s.date = 0; s.grief = 45; ono('💔', s.p, '#9a6fb0', 1.1); log(`${s.name} pleure ${was.name}…`, ownerOf(s)); }
   }
 }
 function elopeTarget(s) {
   const home = s.wolf ? (dens[s.den] || dens[0]).p : cols[s.col].p, dir = tangentTo(home, s.p);
   const tg = home.clone().multiplyScalar(Math.cos(.75)).addScaledVector(dir, Math.sin(.75)).normalize();
-  return randAround(tg, .2, q => isLand(q) && !polar(q), 30) || tg;
+  return Sphere.autourDe(tg, .2, q => Planete.estTerre(q) && !Planete.estPolaire(q), 30) || tg;
 }
 function loveMove(s, dt) {
   const o = s.love;
   if (s.elope > 0) {
-    s.job = 5; s.hunger = Math.min(s.hunger, s.wolf ? 1.2 : .8); stepToward(s, s.elTg, s.wolf ? .055 : .05, dt, isLand); return true;
+    s.job = 5; s.hunger = Math.min(s.hunger, s.wolf ? 1.2 : .8); Animal.marcherVers(s, s.elTg, s.wolf ? .055 : .05, dt, Planete.estTerre); return true;
   }
-  if (s.date > 0) { s.date -= dt; s.job = 5; if (s.p.dot(o.p) < Math.cos(.022)) stepToward(s, o.p, s.wolf ? .05 : .045, dt, isLand); return true; }
+  if (s.date > 0) { s.date -= dt; s.job = 5; if (s.p.dot(o.p) < Math.cos(.022)) Animal.marcherVers(s, o.p, s.wolf ? .05 : .045, dt, Planete.estTerre); return true; }
   const calm = s.wolf ? !(s.hunger > 1.4) : !(stateOf(s) & 2);
   if (calm && s.id < o.id && Math.random() < dt * (s.frus ? 1 / 22 : 1 / 80) && s.p.dot(o.p) > Math.cos(.5)) { s.date = o.date = s.frus ? 10 : 6; if (s.frus) onoLite('EN CACHETTE…', s.p, '#b07ad8', 2.2); }
   return false;
@@ -49,12 +49,12 @@ function loveMove(s, dt) {
 function loveBless(p, cr) {
   const seen = new Set();
   for (const s of [...sheep, ...wolves]) {
-    if (!s.love || isDead(s) || seen.has(s)) continue; const o = s.love; if (isDead(o) || !(s.p.dot(p) > cr || o.p.dot(p) > cr)) continue; seen.add(s); seen.add(o);
+    if (!s.love || Animal.estMort(s) || seen.has(s)) continue; const o = s.love; if (Animal.estMort(o) || !(s.p.dot(p) > cr || o.p.dot(p) > cr)) continue; seen.add(s); seen.add(o);
     const happy = s.elope > 0 || o.elope > 0 || s.frus > 0;
     s.elope = o.elope = 0; s.frus = o.frus = 0; s.date = o.date = 0; stats.loveBless = (stats.loveBless || 0) + 1;
     if (s.wolf) {
       const d = dens[s.den]; if (!d || wolves.length >= MAXW) { log(`${s.name} et ${o.name} sont bénis, mais la meute est déjà trop nombreuse`, ownerOf(s)); continue; }
-      const cub = makeWolf(d, offsetDir(s.p, .012, rnd(0, TAU), new V3())); cub.hunger = .3; cub.tame = .3; ono('UN LOUVETEAU !', s.p, '#ffb8cf', 1.2);
+      const cub = makeWolf(d, Sphere.decaler(s.p, .012, rnd(0, TAU), new V3())); cub.hunger = .3; cub.tame = .3; ono('UN LOUVETEAU !', s.p, '#ffb8cf', 1.2);
       log(`Béni, le couple ${s.name} et ${o.name} met au monde ${cub.name}. Un loup de plus… mais celui-là vous doit la vie (déjà un peu apprivoisé).`, ownerOf(s)); continue;
     }
     if (o.col !== s.col) { stats.unions = (stats.unions || 0) + 1; const c0 = cols[s.col]; log(`Votre bénédiction unit ${s.name} et ${o.name} : ${o.name} quitte ${cols[o.col].name} pour rejoindre ${c0.name} par amour !`, c0); o.col = s.col; ono('UNIS !', o.p, '#ff8fb0', 1.2); }
@@ -69,7 +69,7 @@ function loveBless(p, cr) {
 function lovePunish(p, cr) {
   const seen = new Set(), spare = new Set();
   for (const s of [...sheep, ...wolves]) {
-    if (!s.love || isDead(s) || seen.has(s)) continue; const o = s.love; if (isDead(o) || !(s.p.dot(p) > cr || o.p.dot(p) > cr)) continue; seen.add(s); seen.add(o);
+    if (!s.love || Animal.estMort(s) || seen.has(s)) continue; const o = s.love; if (Animal.estMort(o) || !(s.p.dot(p) > cr || o.p.dot(p) > cr)) continue; seen.add(s); seen.add(o);
     if (s.elope > 0) continue; if (s.p.dot(p) > Math.cos(.06) || o.p.dot(p) > Math.cos(.06)) { if (!s.wolf) { spare.add(s); spare.add(o); } }
     s.frus = o.frus = Math.max(s.frus || 0, o.frus || 0) + 1; s.date = o.date = 0; stats.lovePunish = (stats.lovePunish || 0) + 1;
     const own = ownerOf(s);
@@ -83,7 +83,7 @@ function lovePunish(p, cr) {
 function loveFx(rdt) {
   for (const s of [...sheep, ...wolves]) {
     if (s.grief > 0 && Math.random() < rdt * .35) onoLite('💧', s.vp || s.p, '#7fb8ff', 3);
-    const o = s.love; if (!o || isDead(s) || isDead(o) || s.id > o.id) continue;
+    const o = s.love; if (!o || Animal.estMort(s) || Animal.estMort(o) || s.id > o.id) continue;
     if ((s.heartT = (s.heartT || 0) - rdt) > 0) continue;
     const near = s.p.dot(o.p) > Math.cos(.12); s.heartT = s.elope > 0 ? 1.4 : s.frus ? 3.2 : near ? (s.date > 0 ? 1.1 : 2.6) : 5;
     const at = near ? s.p.clone().add(o.p).normalize() : s.p;

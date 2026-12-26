@@ -4,145 +4,145 @@ class Marcassin extends Animal {}
 class Pic extends Animal {
   cueillirDesFourmis(dt) { /* le pic vert descend au nid, pioche, puis remonte ; true tant qu'il s'en occupe */
   const t = this.tree;
-  if (this.st === 'gfly' || this.st === 'gback') { this.k += dt / this.dur; const k = Math.min(1, this.k), a = this.st === 'gfly' ? t.p : this.g, b = this.st === 'gfly' ? this.g : t.p; this.p.copy(a).lerp(b, k).normalize(); z2Head(this, b, 1); if (k >= 1) { if (this.st === 'gfly') { this.st = 'ant'; this.t = rnd(12, 18); CZ.evenement('antpic', this.g); z2See('antpic', this.g); } else { this.st = 'peck'; this.t = rnd(18, 35); } } return true; }
-  if (this.st === 'ant') { this.p.copy(this.g); z2Head(this, this.nest.p, 1); z8Eat(this.nest, this.g, dt, 1.1); if ((this.t -= dt) <= 0 || this.nest.home) { this.st = 'gback'; this.k = 0; } return true; }
-  this.antCd = (this.antCd ?? rnd(5, 25)) - dt; if (this.st !== 'peck' || this.antCd > 0 || isNight(this.p)) return false; this.antCd = 8; const N = Z8.foret(this.p, .5, false); if (!N) return false;
-  this.antCd = rnd(70, 120); this.nest = N; N.busy = 60; this.g = offsetDir(N.p, .023, rnd(0, TAU), new V3()); this.drum = 0; this.st = 'gfly'; this.k = 0; this.dur = angB(t.p, this.g) / .05 + 1; return true;
+  if (this.st === 'gfly' || this.st === 'gback') { this.k += dt / this.dur; const k = Math.min(1, this.k), a = this.st === 'gfly' ? t.p : this.g, b = this.st === 'gfly' ? this.g : t.p; this.p.copy(a).lerp(b, k).normalize(); Animal.orienter(this, b, 1); if (k >= 1) { if (this.st === 'gfly') { this.st = 'ant'; this.t = rnd(12, 18); CZ.evenement('antpic', this.g); Carnet.remarquer('antpic', this.g); } else { this.st = 'peck'; this.t = rnd(18, 35); } } return true; }
+  if (this.st === 'ant') { this.p.copy(this.g); Animal.orienter(this, this.nest.p, 1); z8Eat(this.nest, this.g, dt, 1.1); if ((this.t -= dt) <= 0 || this.nest.home) { this.st = 'gback'; this.k = 0; } return true; }
+  this.antCd = (this.antCd ?? rnd(5, 25)) - dt; if (this.st !== 'peck' || this.antCd > 0 || Horloge.faitNuit(this.p)) return false; this.antCd = 8; const N = Z8.foret(this.p, .5, false); if (!N) return false;
+  this.antCd = rnd(70, 120); this.nest = N; N.busy = 60; this.g = Sphere.decaler(N.p, .023, rnd(0, TAU), new V3()); this.drum = 0; this.st = 'gfly'; this.k = 0; this.dur = Sphere.distance(t.p, this.g) / .05 + 1; return true;
 }
 }
 class Loutre extends Animal {}
 class Lezard extends Animal {}
 var Z3 = { prints: [], puds: [], digs: [], boars: [], kids: [], wps: [], otters: [], lizards: [], voles: [], holes: [], pudT: 0 };
-const z3IM = (geo, n, th = .012) => { const m = mkIM(geo, n); if (th) { const h = new THREE.InstancedMesh(m.geometry, hullMat(th), n); h.instanceMatrix = m.instanceMatrix; h.frustumCulled = false; h.count = 0; scene.add(h); hulls.push([m, h]); } Z2M.push(m); return m; };
+ 
 const BOC = '#4b3a2f', BOD = '#2f241d';
-const z3BoarGeo = (c1, c2, stripes) => merge([[sph(.13, 10, 8), c1, M(0, .2, 0, .85, .85, 1.45)], [sph(.1, 8, 6), c2, M(0, .25, .1, .9, 1, 1)], [box(.03, .06, .26), c2, M(0, .31, .02)],
-  [cone(.075, .16, 7), c1, M(0, .19, .24, 1, 1, 1, Math.PI / 2)], [cyl(.03, .03, .02, 8), '#d9a5a0', M(0, .19, .325, 1, 1, 1, Math.PI / 2)], ...eyes2(.035, .23, .24, .009),
-  [cone(.025, .05, 4), c2, M(.045, .28, .17)], [cone(.025, .05, 4), c2, M(-.045, .28, .17)], ...(stripes ? [-.05, -.017, .017, .05].map(x => [box(.012, .006, .26), '#e2cfa3', M(x, .285 - Math.abs(x) * .6, 0)]) : [[cone(.008, .04, 4), '#f2ede2', M(.03, .17, .3, 1, 1, 1, -.6)], [cone(.008, .04, 4), '#f2ede2', M(-.03, .17, .3, 1, 1, 1, -.6)]]),
-  ...[[.06, .1], [-.06, .1], [.06, -.1], [-.06, -.1]].map(([x, z]) => [box(.035, .12, .035), c2, M(x, .06, z)]), [cyl(.006, .004, .08, 4), c2, M(0, .24, -.19, 1, 1, 1, -.6)]]);
+const z3BoarGeo = (c1, c2, stripes) => Forme.assembler([[Forme.sphere(.13, 10, 8), c1, Forme.placeSimple(0, .2, 0, .85, .85, 1.45)], [Forme.sphere(.1, 8, 6), c2, Forme.placeSimple(0, .25, .1, .9, 1, 1)], [Forme.boite(.03, .06, .26), c2, Forme.placeSimple(0, .31, .02)],
+  [Forme.cone(.075, .16, 7), c1, Forme.placeSimple(0, .19, .24, 1, 1, 1, Math.PI / 2)], [Forme.cylindre(.03, .03, .02, 8), '#d9a5a0', Forme.placeSimple(0, .19, .325, 1, 1, 1, Math.PI / 2)], ...Forme.yeux(.035, .23, .24, .009),
+  [Forme.cone(.025, .05, 4), c2, Forme.placeSimple(.045, .28, .17)], [Forme.cone(.025, .05, 4), c2, Forme.placeSimple(-.045, .28, .17)], ...(stripes ? [-.05, -.017, .017, .05].map(x => [Forme.boite(.012, .006, .26), '#e2cfa3', Forme.placeSimple(x, .285 - Math.abs(x) * .6, 0)]) : [[Forme.cone(.008, .04, 4), '#f2ede2', Forme.placeSimple(.03, .17, .3, 1, 1, 1, -.6)], [Forme.cone(.008, .04, 4), '#f2ede2', Forme.placeSimple(-.03, .17, .3, 1, 1, 1, -.6)]]),
+  ...[[.06, .1], [-.06, .1], [.06, -.1], [-.06, -.1]].map(([x, z]) => [Forme.boite(.035, .12, .035), c2, Forme.placeSimple(x, .06, z)]), [Forme.cylindre(.006, .004, .08, 4), c2, Forme.placeSimple(0, .24, -.19, 1, 1, 1, -.6)]]);
 const WPG = '#6f9e3c';
-const z3WpGeo = merge([[sph(.04, 8, 6), WPG, M(0, 0, 0, .85, 1.3, .85)], [sph(.03, 8, 6), '#e9e2a0', M(0, -.005, .02, .8, 1.1, .6)], [sph(.028, 8, 6), WPG, M(0, .055, .01)], [sph(.02, 6, 5), '#d8302a', M(0, .074, .003, 1, .7, 1.25)],
-  [box(.034, .012, .012), '#222222', M(0, .052, .026)], [cone(.008, .045, 4), '#6a6a6a', M(0, .053, .056, 1, 1, 1, Math.PI / 2)], ...eyes2(.016, .061, .03, .005), [box(.025, .07, .008), '#3f5a22', M(0, -.065, -.022, 1, 1, 1, .25)]]);
-const z3WpW = side => merge([[box(.07, .006, .05), '#577f2e', M(side * .035, 0, 0)]]);
+const z3WpGeo = Forme.assembler([[Forme.sphere(.04, 8, 6), WPG, Forme.placeSimple(0, 0, 0, .85, 1.3, .85)], [Forme.sphere(.03, 8, 6), '#e9e2a0', Forme.placeSimple(0, -.005, .02, .8, 1.1, .6)], [Forme.sphere(.028, 8, 6), WPG, Forme.placeSimple(0, .055, .01)], [Forme.sphere(.02, 6, 5), '#d8302a', Forme.placeSimple(0, .074, .003, 1, .7, 1.25)],
+  [Forme.boite(.034, .012, .012), '#222222', Forme.placeSimple(0, .052, .026)], [Forme.cone(.008, .045, 4), '#6a6a6a', Forme.placeSimple(0, .053, .056, 1, 1, 1, Math.PI / 2)], ...Forme.yeux(.016, .061, .03, .005), [Forme.boite(.025, .07, .008), '#3f5a22', Forme.placeSimple(0, -.065, -.022, 1, 1, 1, .25)]]);
+const z3WpW = side => Forme.assembler([[Forme.boite(.07, .006, .05), '#577f2e', Forme.placeSimple(side * .035, 0, 0)]]);
 const OTC = '#5b3f2b';
-const z3OtterGeo = merge([[sph(.05, 10, 8), OTC, M(0, .03, 0, .85, .7, 2.2)], [sph(.036, 8, 6), OTC, M(0, .05, .11, 1, .9, 1.1)], [sph(.026, 8, 6), '#c9a77f', M(0, .04, .137, 1, .8, 1)], [sph(.007, 5, 4), '#111111', M(0, .05, .162)],
-  ...eyes2(.018, .066, .132, .006), [sph(.01, 5, 4), OTC, M(.026, .08, .1)], [sph(.01, 5, 4), OTC, M(-.026, .08, .1)], [cone(.024, .17, 6), OTC, M(0, .025, -.18, 1, .7, 1, -Math.PI / 2)],
-  [sph(.012, 5, 4), '#3f2b1d', M(.035, .0, .07)], [sph(.012, 5, 4), '#3f2b1d', M(-.035, .0, .07)], [sph(.03, 8, 6), '#c9a77f', M(0, .005, .04, .9, .5, 1.6)]]);
+const z3OtterGeo = Forme.assembler([[Forme.sphere(.05, 10, 8), OTC, Forme.placeSimple(0, .03, 0, .85, .7, 2.2)], [Forme.sphere(.036, 8, 6), OTC, Forme.placeSimple(0, .05, .11, 1, .9, 1.1)], [Forme.sphere(.026, 8, 6), '#c9a77f', Forme.placeSimple(0, .04, .137, 1, .8, 1)], [Forme.sphere(.007, 5, 4), '#111111', Forme.placeSimple(0, .05, .162)],
+  ...Forme.yeux(.018, .066, .132, .006), [Forme.sphere(.01, 5, 4), OTC, Forme.placeSimple(.026, .08, .1)], [Forme.sphere(.01, 5, 4), OTC, Forme.placeSimple(-.026, .08, .1)], [Forme.cone(.024, .17, 6), OTC, Forme.placeSimple(0, .025, -.18, 1, .7, 1, -Math.PI / 2)],
+  [Forme.sphere(.012, 5, 4), '#3f2b1d', Forme.placeSimple(.035, .0, .07)], [Forme.sphere(.012, 5, 4), '#3f2b1d', Forme.placeSimple(-.035, .0, .07)], [Forme.sphere(.03, 8, 6), '#c9a77f', Forme.placeSimple(0, .005, .04, .9, .5, 1.6)]]);
 const LZC = '#a9a24a', LZD = '#6d6a2c';
-const z3LizGeo = merge([[sph(.02, 8, 6), LZC, M(0, .012, 0, .9, .5, 2.2)], [sph(.014, 6, 5), LZC, M(0, .016, .05, 1, .7, 1.4)], ...eyes2(.009, .022, .058, .0035), [cone(.009, .09, 5), LZC, M(0, .01, -.08, 1, .5, 1, -Math.PI / 2)],
-  [box(.04, .005, .006), LZD, M(0, .005, .026)], [box(.04, .005, .006), LZD, M(0, .005, -.024)], [sph(.006, 4, 3), LZD, M(.008, .021, .01)], [sph(.006, 4, 3), LZD, M(-.006, .021, -.012)]]);
-const z3Sow = z3IM(z3BoarGeo(BOC, BOD), 2, .02), z3Piglet = z3IM(z3BoarGeo('#9a7552', '#6e5038', 1), 8, .016), z3Wp = z3IM(z3WpGeo, 3, .01), z3WpL = z3IM(z3WpW(1), 3, 0), z3WpR = z3IM(z3WpW(-1), 3, 0);
-const z3Otter = z3IM(z3OtterGeo, 3, .012), z3Liz = z3IM(z3LizGeo, 4, .008);
-const z3Print = z3IM(merge([[cyl(.02, .02, .004, 7), '#ffffff', M(0, 0, 0, 1, 1, 1.4)]]), 160, 0), z3Pud = z3IM(merge([[cyl(.1, .1, .006, 14), '#ffffff', M(0, 0, 0)]]), 14, 0);
-const z3Dig = z3IM(merge([[cyl(.05, .06, .008, 9), '#ffffff', M(0, 0, 0, 1, 1, 1.3)], [sph(.02, 5, 4), '#ffffff', M(.035, .004, .03)], [sph(.016, 5, 4), '#ffffff', M(-.03, .004, -.035)]]), 24, 0);
-const okOt = q => { const h = H(q); return h < -.004 && h > -.04 && !polar(q); };
-const z3Rain = p => storms.some(s => s.raining && s.p.dot(p) > Math.cos(.17)) || WX.entrer(p, 'blizzard') || WX.entrer(p, 'orage') || WX.entrer(p, 'bruine') || WX.entrer(p, 'neige');
+const z3LizGeo = Forme.assembler([[Forme.sphere(.02, 8, 6), LZC, Forme.placeSimple(0, .012, 0, .9, .5, 2.2)], [Forme.sphere(.014, 6, 5), LZC, Forme.placeSimple(0, .016, .05, 1, .7, 1.4)], ...Forme.yeux(.009, .022, .058, .0035), [Forme.cone(.009, .09, 5), LZC, Forme.placeSimple(0, .01, -.08, 1, .5, 1, -Math.PI / 2)],
+  [Forme.boite(.04, .005, .006), LZD, Forme.placeSimple(0, .005, .026)], [Forme.boite(.04, .005, .006), LZD, Forme.placeSimple(0, .005, -.024)], [Forme.sphere(.006, 4, 3), LZD, Forme.placeSimple(.008, .021, .01)], [Forme.sphere(.006, 4, 3), LZD, Forme.placeSimple(-.006, .021, -.012)]]);
+const z3Sow = Forme.enNombreAvecContour(z3BoarGeo(BOC, BOD), 2, .02), z3Piglet = Forme.enNombreAvecContour(z3BoarGeo('#9a7552', '#6e5038', 1), 8, .016), z3Wp = Forme.enNombreAvecContour(z3WpGeo, 3, .01), z3WpL = Forme.enNombreAvecContour(z3WpW(1), 3, 0), z3WpR = Forme.enNombreAvecContour(z3WpW(-1), 3, 0);
+const z3Otter = Forme.enNombreAvecContour(z3OtterGeo, 3, .012), z3Liz = Forme.enNombreAvecContour(z3LizGeo, 4, .008);
+const z3Print = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(.02, .02, .004, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 1, 1.4)]]), 160, 0), z3Pud = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(.1, .1, .006, 14), '#ffffff', Forme.placeSimple(0, 0, 0)]]), 14, 0);
+const z3Dig = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(.05, .06, .008, 9), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 1, 1.3)], [Forme.sphere(.02, 5, 4), '#ffffff', Forme.placeSimple(.035, .004, .03)], [Forme.sphere(.016, 5, 4), '#ffffff', Forme.placeSimple(-.03, .004, -.035)]]), 24, 0);
+const okOt = q => { const h = Planete.altitude(q); return h < -.004 && h > -.04 && !Planete.estPolaire(q); };
+ 
 function z3Shore(c, r) {
-  for (let i = 0; i < 300; i++) { const q = randAround(c, r, q => { const h = H(q); return h > .0 && h < .014 && !polar(q) && !desertAt(q); }, 1); if (!q) continue;
-    for (let a = 0; a < 8; a++) { const w = offsetDir(q, .016, a * TAU / 8, new V3()); if (H(w) < -.006 && !iced(w)) return { p: q, w }; } }
+  for (let i = 0; i < 300; i++) { const q = Sphere.autourDe(c, r, q => { const h = Planete.altitude(q); return h > .0 && h < .014 && !Planete.estPolaire(q) && !Planete.estDesert(q); }, 1); if (!q) continue;
+    for (let a = 0; a < 8; a++) { const w = Sphere.decaler(q, .016, a * TAU / 8, new V3()); if (Planete.altitude(w) < -.006 && !Planete.estGelee(w)) return { p: q, w }; } }
   return null;
 }
 function czStart5() {
-  { const c = find2(q => okDeer(q) && forestN(q) > .05 && (!Z2.pack || Z2.pack.home.dot(q) < Math.cos(.3))) || find2(okDeer);
-    if (c) { const S = new Laie({ p: c.clone(), head: randTangent(c), home: c.clone(), st: 'forage', t: 2, ph: rnd(0, 9), sc: TAILLE.boar }); Z3.boars.push(S); for (let i = 0; i < 4; i++) Z3.kids.push(new Marcassin({ p: randAround(c, .01, okDeer, 10) || c.clone(), head: randTangent(c), mom: S, i, ph: rnd(0, 9), sc: TAILLE.piglet })); } }
-  for (let i = 0; i < 2; i++) { const t = pick(trees.filter(t => t.amt >= 1.5 && forestN(t.p) > .05 && !polar(t.p))); if (t) Z3.wps.push(new Pic({ tree: t, ang: rnd(0, TAU), st: 'peck', t: rnd(15, 30), drum: 0, dT: rnd(2, 5), ph: rnd(0, 9), p: t.p.clone(), head: randTangent(t.p), k: 0 })); }
-  { const c = find2(q => okOt(q) && H(q) > -.02); if (c) for (let i = 0; i < 2; i++) { const p = randAround(c, .02, okOt, 20) || c.clone(); Z3.otters.push(new Loutre({ p, h: randTangent(p), head: null, st: 'swim', t: rnd(4, 9), home: c.clone(), id: i, ph: rnd(0, 9), k: 0 })); } }
-  if (BIO.des) { const rk = rocks.filter(r => desertAt(r.p)); for (let i = 0; i < 3; i++) { const r = pick(rk), c = r ? r.p : find2(q => desertAt(q) && H(q) > LAND); if (!c) break; const p = randAround(c, .02, q => desertAt(q) && H(q) > LAND, 20) || c.clone(); Z3.lizards.push(new Lezard({ p, head: randTangent(p), rock: c.clone(), st: 'bask', t: rnd(3, 8), ph: rnd(0, 9), pu: 0 })); } }
+  { const c = Sphere.chercherLieu(q => Planete.convientAuxCerfs(q) && Planete.bruitDeForet(q) > .05 && (!Z2.pack || Z2.pack.home.dot(q) < Math.cos(.3))) || Sphere.chercherLieu(Planete.convientAuxCerfs);
+    if (c) { const S = new Laie({ p: c.clone(), head: Sphere.capAuHasard(c), home: c.clone(), st: 'forage', t: 2, ph: rnd(0, 9), sc: TAILLE.boar }); Z3.boars.push(S); for (let i = 0; i < 4; i++) Z3.kids.push(new Marcassin({ p: Sphere.autourDe(c, .01, Planete.convientAuxCerfs, 10) || c.clone(), head: Sphere.capAuHasard(c), mom: S, i, ph: rnd(0, 9), sc: TAILLE.piglet })); } }
+  for (let i = 0; i < 2; i++) { const t = pick(trees.filter(t => t.amt >= 1.5 && Planete.bruitDeForet(t.p) > .05 && !Planete.estPolaire(t.p))); if (t) Z3.wps.push(new Pic({ tree: t, ang: rnd(0, TAU), st: 'peck', t: rnd(15, 30), drum: 0, dT: rnd(2, 5), ph: rnd(0, 9), p: t.p.clone(), head: Sphere.capAuHasard(t.p), k: 0 })); }
+  { const c = Sphere.chercherLieu(q => okOt(q) && Planete.altitude(q) > -.02); if (c) for (let i = 0; i < 2; i++) { const p = Sphere.autourDe(c, .02, okOt, 20) || c.clone(); Z3.otters.push(new Loutre({ p, h: Sphere.capAuHasard(p), head: null, st: 'swim', t: rnd(4, 9), home: c.clone(), id: i, ph: rnd(0, 9), k: 0 })); } }
+  if (BIO.des) { const rk = rocks.filter(r => Planete.estDesert(r.p)); for (let i = 0; i < 3; i++) { const r = pick(rk), c = r ? r.p : Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > LAND); if (!c) break; const p = Sphere.autourDe(c, .02, q => Planete.estDesert(q) && Planete.altitude(q) > LAND, 20) || c.clone(); Z3.lizards.push(new Lezard({ p, head: Sphere.capAuHasard(p), rock: c.clone(), st: 'bask', t: rnd(3, 8), ph: rnd(0, 9), pu: 0 })); } }
   for (const o of Z3.otters) o.head = o.h;
-  const L = [z3VoleStart, fl3Start, z8Start, z9Start, zaStart, vgStart, zsStart, zgStart, rvStart, cfFade, () => czFollow(null), cyStart, wvBake, eaStart, ceStart, alStart, rcStart, ocStart, svStart, vjStart, pmStart, () => { Z5.duelT = rnd(30, 70); }];
+  const L = [z3VoleStart, fl3Start, z8Start, z9Start, zaStart, vgStart, zsStart, zgStart, rvStart, cfFade, () => Regard.suivre(null), cyStart, wvBake, eaStart, ceStart, alStart, rcStart, ocStart, svStart, vjStart, pmStart, () => { Z5.duelT = rnd(30, 70); }];
   if (LOAD.on) LOAD.q = L; else for (const f of L) f();
 }
 /* le tronc d'un arbre : échelle et rayon à une hauteur donnée (pour s'y accrocher) */
-const trunkS = t => 1.05 * t.s * (t.sap ? .18 + t.amt * .45 : .45 + Math.min(t.amt, 3) * .28) * arbK();
-const trunkOff = (t, y) => { const S = trunkS(t); return ((.07 - .02 * Math.min(1, y / (.32 * S))) * S + .022) / R; };
+ 
+ 
 function z3Reset() { if (ZM && !CZ.walkers.some(e => e.kind === 'peng')) ZM.C = null; if (ZS) ZS.C = null; if (ZG) { ZG.P = []; ZG.rings = []; } VG.arreter(); if (Z8) Z8.nests = []; if (ZA) ZA.H = []; if (Z9) Z9.S = []; for (const p of Z2.dolph) p.hunt = null; Z5.duel = null; Z5.jelly = []; Z5.motes = []; Z5.fl = []; for (const w of CZ.walkers) { w.duel = null; } if (typeof z5Mote !== 'undefined') z5Mote.geometry.setDrawRange(0, 0); if (grEl) for (const e of grEl) { e.style.opacity = 0; e.dataset.o = 0; } WX.ev = null; WX.lines = []; WX.vis = 0; if (wxEl) wxEl.style.opacity = wxFl.style.opacity = 0; wxPts.visible = wxWhirl.visible = wxLine.visible = false; for (const k of ['prints', 'puds', 'digs', 'boars', 'kids', 'wps', 'otters', 'lizards', 'voles', 'holes']) Z3[k] = []; }
 /* --- boire, s'abriter, chercher l'ombre --- */
-const z3OkWalk = q => H(q) > -.003 && !polar(q) && !(MT.on && mtNo(q));
+ 
  
 function z3Herd(members, lead, dt) {
-  if (!lead || members.some(m => m.z3) || isNight(lead.p) || members.some(m => m.st === 'flee' || m.run > 0)) return;
+  if (!lead || members.some(m => m.z3) || Horloge.faitNuit(lead.p) || members.some(m => m.st === 'flee' || m.run > 0)) return;
   lead.th3 = (lead.th3 || rnd(0, 120)) + dt * (ECO.si === 1 ? 1.7 : 1);
   let k = null, base = null;
-  if (z3Rain(lead.p) && ECO.si !== 3) { const t = LMR.arbre(lead, .12); if (t) { k = 'shelter'; base = t; } }
+  if (Planete.pleut(lead.p) && ECO.si !== 3) { const t = LMR.arbre(lead, .12); if (t) { k = 'shelter'; base = t; } }
   else if (ECO.si === 1 && lead.p.dot(sunDir) > (ECO.dry > .4 ? .76 : .9) && Math.random() < dt * .1) { const t = LMR.arbre(lead, .12); if (t) { k = 'shade'; base = t; } }
   else if (lead.th3 > 170 && Math.random() < dt * .2) { const sp = VG.on ? VG.gue(lead.p) : ruGue(lead.p) || z3Shore(lead.p, .3); if (sp) { k = 'drink'; base = sp; } else lead.th3 = 100; }
   if (!k) return;
-  const libre = q => !nearestIn(trees, q, .03, t => !t.dead) && !nearestIn(rocks, q, .055, t => !t.dead);
-  const taken = []; members.forEach((m, i) => { const p = k === 'drink' ? (i ? spotFree(base.p, base.ru ? .16 : .07, q => base.ru ? ruD(q) > .002 && ruD(q) < .019 && !mtNo(q) && libre(q) : H(q) > -.002 && H(q) < .03 && libre(q), taken, base.ru ? .062 : .05, base.ru ? 220 : 60) || base.p.clone() : base.p.clone()) : spotFree(base.p, .13, q => q.dot(base.p) < Math.cos(.026) && H(q) > LAND && !mtNo(q) && !ruWet(q, .012) && libre(q), taken, .062, 160) || m.p.clone(); taken.push(p);
-    m.z3 = { k, p, w: k === 'drink' ? base.ru ? ruClose(p) || base.w : offsetDir(base.w, .004 * (i % 3), i * 2, new V3()) : null, lead: i === 0 }; });
+  const libre = q => !Sphere.plusProche(trees, q, .03, t => !t.dead) && !Sphere.plusProche(rocks, q, .055, t => !t.dead);
+  const taken = []; members.forEach((m, i) => { const p = k === 'drink' ? (i ? Sphere.placeLibre(base.p, base.ru ? .16 : .07, q => base.ru ? Planete.distanceAuRuisseau(q) > .002 && Planete.distanceAuRuisseau(q) < .019 && !Planete.estTropRaide(q) && libre(q) : Planete.altitude(q) > -.002 && Planete.altitude(q) < .03 && libre(q), taken, base.ru ? .062 : .05, base.ru ? 220 : 60) || base.p.clone() : base.p.clone()) : Sphere.placeLibre(base.p, .13, q => q.dot(base.p) < Math.cos(.026) && Planete.altitude(q) > LAND && !Planete.estTropRaide(q) && !Planete.estMouille(q, .012) && libre(q), taken, .062, 160) || m.p.clone(); taken.push(p);
+    m.z3 = { k, p, w: k === 'drink' ? base.ru ? ruClose(p) || base.w : Sphere.decaler(base.w, .004 * (i % 3), i * 2, new V3()) : null, lead: i === 0 }; });
 }
 /* --- sangliers --- */
 function z3Boars(dt) {
-  for (const S of Z3.boars) { if (S.et && ET.bete(S, S.et, dt)) continue; const kids = Z3.kids.filter(k => k.mom === S), night = isNight(S.p);
+  for (const S of Z3.boars) { if (S.et && ET.bete(S, S.et, dt)) continue; const kids = Z3.kids.filter(k => k.mom === S), night = Horloge.faitNuit(S.p);
     const fox = Z2.foxes.find(f => f.st !== 'sleep' && kids.some(k => k.p.dot(f.p) > Math.cos(.04)));
-    S.cc = Math.max(0, (S.cc || 0) - dt); if (fox && S.st !== 'charge' && !(S.cc > 0)) { S.cc = 90; S.st = 'charge'; S.t = 2.5; S.fox = fox; czSfx('grunt', S.p); CZ.evenement('charge', S.p); z2See('charge', S.p); }
-    if (S.st === 'charge') { stepToward(S, S.fox.p, .03, dt, okRun); if (S.fox.st !== 'pounce') { S.fox.st = 'walk'; S.fox.tg = z2Away(S.fox, S, .15); S.fox.cd = 30; } if ((S.t -= dt) <= 0) { S.st = 'forage'; S.t = 2; } }
+    S.cc = Math.max(0, (S.cc || 0) - dt); if (fox && S.st !== 'charge' && !(S.cc > 0)) { S.cc = 90; S.st = 'charge'; S.t = 2.5; S.fox = fox; Sons.bruit('grunt', S.p); CZ.evenement('charge', S.p); Carnet.remarquer('charge', S.p); }
+    if (S.st === 'charge') { Animal.marcherVers(S, S.fox.p, .03, dt, Planete.convientALaCourse); if (S.fox.st !== 'pounce') { S.fox.st = 'walk'; S.fox.tg = z2Away(S.fox, S, .15); S.fox.cd = 30; } if ((S.t -= dt) <= 0) { S.st = 'forage'; S.t = 2; } }
     else if (night) { S.st = 'sleep'; S.moving = 0; }
     else if (S.st === 'wallow') { S.moving = 0; if (Math.random() < dt * 1.5) burst(0, S.p, ['#7a5a3a', '#bfe6ff'], 2, .3, .8, .6, .04, 3); if ((S.t -= dt) <= 0) { S.st = 'forage'; S.t = 2; } }
-    else if (S.st === 'toPud') { if (!S.pud || S.pud.t > S.pud.life) S.st = 'forage'; else if (stepToward(S, S.pud.p, .009, dt, z3OkWalk) || S.done) { S.done = false; S.st = 'wallow'; S.t = rnd(9, 14); czSfx('splash', S.p); CZ.evenement('wallow', S.p); z2See('wallow', S.p); } }
+    else if (S.st === 'toPud') { if (!S.pud || S.pud.t > S.pud.life) S.st = 'forage'; else if (Animal.marcherVers(S, S.pud.p, .009, dt, Planete.convientALaMarche) || S.done) { S.done = false; S.st = 'wallow'; S.t = rnd(9, 14); Sons.bruit('splash', S.p); CZ.evenement('wallow', S.p); Carnet.remarquer('wallow', S.p); } }
     else if (S.st === 'root') { S.moving = 0; if ((S.t -= dt) <= 0) { S.st = 'forage'; S.t = 0; } }
     else { if (S.st === 'sleep') S.st = 'forage';
-      if (!S.tg) { const acorn = ECO.si === 2 && Math.random() < .6 && nearestIn(trees, S.home, .12, t => t.amt >= 1.5); S.tg = acorn ? offsetDir(acorn.p, .007, rnd(0, TAU), new V3()) : randAround(S.home, .1, okDeer, 15) || S.home.clone(); }
-      if (stepToward(S, S.tg, .0065, dt, okDeer) || S.done) { S.done = false; S.tg = null; S.st = 'root'; S.t = rnd(5, 9); czSfx('grunt', S.p);
+      if (!S.tg) { const acorn = ECO.si === 2 && Math.random() < .6 && Sphere.plusProche(trees, S.home, .12, t => t.amt >= 1.5); S.tg = acorn ? Sphere.decaler(acorn.p, .007, rnd(0, TAU), new V3()) : Sphere.autourDe(S.home, .1, Planete.convientAuxCerfs, 15) || S.home.clone(); }
+      if (Animal.marcherVers(S, S.tg, .0065, dt, Planete.convientAuxCerfs) || S.done) { S.done = false; S.tg = null; S.st = 'root'; S.t = rnd(5, 9); Sons.bruit('grunt', S.p);
         const dp = S.p.clone().addScaledVector(S.head, .008).normalize(); Z3.digs.push({ p: dp, h: S.head.clone(), t: 0, life: 160 }); if (Z3.digs.length > 24) Z3.digs.shift(); }
-      const pd = Math.random() < dt * .14 && z2Near(Z3.puds.filter(p => p.t < p.life * .7), S.p, .4); if (pd) { S.st = 'toPud'; S.pud = pd; }
+      const pd = Math.random() < dt * .14 && Sphere.plusProcheParmi(Z3.puds.filter(p => p.t < p.life * .7), S.p, .4); if (pd) { S.st = 'toPud'; S.pud = pd; }
       /* pas de flaque : elle creuse sa souille */
-      else if (ECO.si !== 3 && Math.random() < dt / 200) { const q = randAround(S.p, .05, q => { const h = H(q); return h > LAND + .004 && h < .1 && okDeer(q) && !trees.some(t => t.p.dot(q) > Math.cos(.022)); }, 12); if (q) { const p = { p: q, t: 0, life: 170, s: .9 }; Z3.puds.push(p); S.st = 'toPud'; S.pud = p; } } }
+      else if (ECO.si !== 3 && Math.random() < dt / 200) { const q = Sphere.autourDe(S.p, .05, q => { const h = Planete.altitude(q); return h > LAND + .004 && h < .1 && Planete.convientAuxCerfs(q) && !trees.some(t => t.p.dot(q) > Math.cos(.022)); }, 12); if (q) { const p = { p: q, t: 0, life: 170, s: .9 }; Z3.puds.push(p); S.st = 'toPud'; S.pud = p; } } }
     for (const k of kids) { const lead = k.i ? kids[k.i - 1] : S; k.hop = Math.max(0, (k.hop || 0) - dt);
-      if (S.st === 'sleep') { const sp = offsetDir(S.p, .008, k.i * 1.6, _zb); if (k.p.dot(sp) < Math.cos(.004)) stepToward(k, sp.clone(), .008, dt, () => true); else { k.moving = 0; k.st = 'sleep'; } continue; }
+      if (S.st === 'sleep') { const sp = Sphere.decaler(S.p, .008, k.i * 1.6, _zb); if (k.p.dot(sp) < Math.cos(.004)) Animal.marcherVers(k, sp.clone(), .008, dt, () => true); else { k.moving = 0; k.st = 'sleep'; } continue; }
       if (S.st === 'wallow' || S.st === 'root') { if (k.p.dot(S.p) > Math.cos(.025)) { k.moving = 0; k.st = S.st === 'root' ? 'root' : 'play'; if (Math.random() < dt * .3) k.hop = 1; continue; } }
-      if (k.p.dot(lead.p) < Math.cos(k.i ? .034 : .05)) { k.st = 'walk'; stepToward(k, lead.p, S.st === 'charge' ? .02 : .009, dt, () => true); } else { k.moving = 0; k.st = 'idle'; if (Math.random() < dt * .08) k.hop = 1; } }
+      if (k.p.dot(lead.p) < Math.cos(k.i ? .034 : .05)) { k.st = 'walk'; Animal.marcherVers(k, lead.p, S.st === 'charge' ? .02 : .009, dt, () => true); } else { k.moving = 0; k.st = 'idle'; if (Math.random() < dt * .08) k.hop = 1; } }
   }
 }
 /* --- pic vert, loutres, lézards --- */
 function z3Wps(dt) {
   for (const w of Z3.wps) { const t = w.tree; if (!t) continue; if (w.cueillirDesFourmis(dt)) continue;
-    if (w.st === 'fly') { w.k += dt / w.dur; const k = Math.min(1, w.k); w.p.copy(w.from.p).lerp(t.p, k).normalize(); z2Head(w, t.p, 1); if (k >= 1) { w.st = 'peck'; w.t = rnd(18, 35); } continue; }
-    w.p.copy(t.p); if (isNight(t.p)) { w.drum = 0; continue; }
+    if (w.st === 'fly') { w.k += dt / w.dur; const k = Math.min(1, w.k); w.p.copy(w.from.p).lerp(t.p, k).normalize(); Animal.orienter(w, t.p, 1); if (k >= 1) { w.st = 'peck'; w.t = rnd(18, 35); } continue; }
+    w.p.copy(t.p); if (Horloge.faitNuit(t.p)) { w.drum = 0; continue; }
     if (w.drum > 0) { w.drum -= dt; if (Math.random() < dt * 4) burst(0, t.p, ['#c8a070', '#8a6232'], 1, .2, .5, .6, .03, 2); }
-    else if ((w.dT -= dt) <= 0) { w.dT = rnd(3, 7); w.drum = rnd(.9, 1.5); czSfx('drum', t.p); if (Math.random() < .3) { CZ.evenement('drum', t.p); z2See('drum', t.p); } }
-    if ((w.t -= dt) <= 0 || t.amt < 1) { const n = nearestIn(trees, t.p, .16, x => x !== t && x.amt >= 1.5 && x.p.dot(t.p) < Math.cos(.03)); if (n) { w.from = t; w.tree = n; w.st = 'fly'; w.k = 0; w.dur = Math.acos(clamp(t.p.dot(n.p), -1, 1)) / .05 + 1; w.ang = rnd(0, TAU); } else w.t = 10; }
+    else if ((w.dT -= dt) <= 0) { w.dT = rnd(3, 7); w.drum = rnd(.9, 1.5); Sons.bruit('drum', t.p); if (Math.random() < .3) { CZ.evenement('drum', t.p); Carnet.remarquer('drum', t.p); } }
+    if ((w.t -= dt) <= 0 || t.amt < 1) { const n = Sphere.plusProche(trees, t.p, .16, x => x !== t && x.amt >= 1.5 && x.p.dot(t.p) < Math.cos(.03)); if (n) { w.from = t; w.tree = n; w.st = 'fly'; w.k = 0; w.dur = Math.acos(clamp(t.p.dot(n.p), -1, 1)) / .05 + 1; w.ang = rnd(0, TAU); } else w.t = 10; }
   }
 }
 function z3Otters(dt) {
-  for (const o of Z3.otters) { const ice = iced(o.p), night = isNight(o.p);
-    if (o.st === 'bank') { o.k += dt / 2.2; o.p.copy(o.from).lerp(o.bank, Math.min(1, o.k)).normalize(); z2Head(o, o.bank, 1); if (o.k >= 1) { o.st = 'slide'; o.k = 0; o.from = o.bank; } continue; }
-    if (o.st === 'slide') { o.k += dt / .9; o.p.copy(o.from).lerp(o.to, Math.min(1, o.k)).normalize(); z2Head(o, o.to, 1); if (o.k >= 1) { burst(0, o.p, ['#ffffff', '#bfe6ff'], 8, .35, 1.6, .7, .05, 3); spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, 1.3, .16, '#fff'); czSfx('splash', o.p); if (o.rep-- > 0) { o.st = 'bank'; o.k = 0; o.from = o.p.clone(); } else { o.st = 'swim'; o.t = rnd(5, 9); } } continue; }
-    if (o.st === 'dive') { if ((o.t -= dt) <= 0) { const fish = Math.random() < .5; spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, 1, .12, '#fff'); o.st = fish ? 'float' : 'swim'; o.t = fish ? rnd(8, 12) : rnd(4, 8); o.fish = fish; if (fish) { CZ.evenement('otter', o.p); z2See('otter', o.p); } } else czMove(o, .01, dt); continue; }
-    if (o.st === 'float') { o.p.addScaledVector(randTangent(o.p), dt * .0006).normalize(); if ((o.t -= dt) <= 0 && !night) { o.st = 'swim'; o.t = rnd(4, 8); o.fish = 0; } continue; }
-    if (night && !ice) { o.st = 'float'; o.t = 5; o.fish = 0; const mate = Z3.otters.find(x => x !== o); if (mate && mate.p.dot(o.p) < Math.cos(.006)) stepToward(o, mate.p, .004, dt, () => true); continue; }
-    const ahead = _zt.copy(o.p).addScaledVector(o.h, .03).normalize(); if (!okOt(ahead) || ahead.dot(o.home) < Math.cos(.12)) czTurn(o, dt * 2.2); else czTurn(o, Math.sin(T * .9 + o.ph) * dt * .7);
-    czMove(o, ice ? .02 : .012, dt); if (!ice && Math.random() < dt * 1.2) spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, .9, .07, '#fff');
+  for (const o of Z3.otters) { const ice = Planete.estGelee(o.p), night = Horloge.faitNuit(o.p);
+    if (o.st === 'bank') { o.k += dt / 2.2; o.p.copy(o.from).lerp(o.bank, Math.min(1, o.k)).normalize(); Animal.orienter(o, o.bank, 1); if (o.k >= 1) { o.st = 'slide'; o.k = 0; o.from = o.bank; } continue; }
+    if (o.st === 'slide') { o.k += dt / .9; o.p.copy(o.from).lerp(o.to, Math.min(1, o.k)).normalize(); Animal.orienter(o, o.to, 1); if (o.k >= 1) { burst(0, o.p, ['#ffffff', '#bfe6ff'], 8, .35, 1.6, .7, .05, 3); spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, 1.3, .16, '#fff'); Sons.bruit('splash', o.p); if (o.rep-- > 0) { o.st = 'bank'; o.k = 0; o.from = o.p.clone(); } else { o.st = 'swim'; o.t = rnd(5, 9); } } continue; }
+    if (o.st === 'dive') { if ((o.t -= dt) <= 0) { const fish = Math.random() < .5; spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, 1, .12, '#fff'); o.st = fish ? 'float' : 'swim'; o.t = fish ? rnd(8, 12) : rnd(4, 8); o.fish = fish; if (fish) { CZ.evenement('otter', o.p); Carnet.remarquer('otter', o.p); } } else Animal.faireAvancer(o, .01, dt); continue; }
+    if (o.st === 'float') { o.p.addScaledVector(Sphere.capAuHasard(o.p), dt * .0006).normalize(); if ((o.t -= dt) <= 0 && !night) { o.st = 'swim'; o.t = rnd(4, 8); o.fish = 0; } continue; }
+    if (night && !ice) { o.st = 'float'; o.t = 5; o.fish = 0; const mate = Z3.otters.find(x => x !== o); if (mate && mate.p.dot(o.p) < Math.cos(.006)) Animal.marcherVers(o, mate.p, .004, dt, () => true); continue; }
+    const ahead = _zt.copy(o.p).addScaledVector(o.h, .03).normalize(); if (!okOt(ahead) || ahead.dot(o.home) < Math.cos(.12)) Animal.faireTourner(o, dt * 2.2); else Animal.faireTourner(o, Math.sin(T * .9 + o.ph) * dt * .7);
+    Animal.faireAvancer(o, ice ? .02 : .012, dt); if (!ice && Math.random() < dt * 1.2) spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, .9, .07, '#fff');
     if ((o.t -= dt) <= 0) { const x = Math.random();
-      if (ice) { o.t = rnd(3, 6); CZ.evenement('slide', o.p); z2See('slide', o.p); }
-      else if (x < .3) { const b = find2(q => { const h = H(q); return h > .004 && h < .03 && !desertAt(q); }, 300, o.p, .04); if (b) { o.st = 'bank'; o.bank = b; o.from = o.p.clone(); o.to = o.p.clone(); o.k = 0; o.rep = 1 + Math.floor(rnd(0, 2)); CZ.evenement('slide', o.p); z2See('slide', o.p); } else o.t = 3; }
+      if (ice) { o.t = rnd(3, 6); CZ.evenement('slide', o.p); Carnet.remarquer('slide', o.p); }
+      else if (x < .3) { const b = Sphere.chercherLieu(q => { const h = Planete.altitude(q); return h > .004 && h < .03 && !Planete.estDesert(q); }, 300, o.p, .04); if (b) { o.st = 'bank'; o.bank = b; o.from = o.p.clone(); o.to = o.p.clone(); o.k = 0; o.rep = 1 + Math.floor(rnd(0, 2)); CZ.evenement('slide', o.p); Carnet.remarquer('slide', o.p); } else o.t = 3; }
       else if (x < .7) { o.st = 'dive'; o.t = rnd(2.5, 4); spawnPart(2, o.p.clone().multiplyScalar(R + .01), o.p, 0, 0, 1, .12, '#fff'); }
       else { o.st = 'float'; o.t = rnd(6, 10); o.fish = 0; } }
   }
 }
 function z3Lizards(dt) {
   const E = Z2.eagle;
-  for (const l of Z3.lizards) { const night = isNight(l.p) || l.p.dot(sunDir) < .15;
+  for (const l of Z3.lizards) { const night = Horloge.faitNuit(l.p) || l.p.dot(sunDir) < .15;
     if (night || WX.entrer(l.p, 'sable')) { l.st = 'hide'; l.t = 3; continue; }
     const th = (E && E.alt > .5 && ['soar', 'dive', 'climb'].includes(E.st) && E.p.dot(l.p) > Math.cos(.12)) || CZ.walkers.some(e => e.kind === 'camel' && e.moving && e.p.dot(l.p) > Math.cos(.02));
-    if (th && l.st !== 'hide' && l.st !== 'run') { l.st = 'run'; CZ.evenement('lizard', l.p); z2See('lizard', l.p); }
-    if (l.st === 'run') { if (stepToward(l, l.rock, .04, dt, () => true) || l.done) { l.done = false; l.st = 'hide'; l.t = rnd(8, 14); } continue; }
-    if (l.st === 'hide') { if ((l.t -= dt) <= 0 && !th) { l.st = 'bask'; l.t = rnd(4, 9); l.p.copy(randAround(l.rock, .014, q => H(q) > LAND, 10) || l.rock); } continue; }
-    if (l.st === 'dart') { if (stepToward(l, l.tg, .035, dt, q => H(q) > LAND) || l.done) { l.done = false; l.st = 'bask'; l.t = rnd(4, 10); } continue; }
+    if (th && l.st !== 'hide' && l.st !== 'run') { l.st = 'run'; CZ.evenement('lizard', l.p); Carnet.remarquer('lizard', l.p); }
+    if (l.st === 'run') { if (Animal.marcherVers(l, l.rock, .04, dt, () => true) || l.done) { l.done = false; l.st = 'hide'; l.t = rnd(8, 14); } continue; }
+    if (l.st === 'hide') { if ((l.t -= dt) <= 0 && !th) { l.st = 'bask'; l.t = rnd(4, 9); l.p.copy(Sphere.autourDe(l.rock, .014, q => Planete.altitude(q) > LAND, 10) || l.rock); } continue; }
+    if (l.st === 'dart') { if (Animal.marcherVers(l, l.tg, .035, dt, q => Planete.altitude(q) > LAND) || l.done) { l.done = false; l.st = 'bask'; l.t = rnd(4, 10); } continue; }
     l.moving = 0; l.pu = Math.max(0, l.pu - dt); if (Math.random() < dt * .15) l.pu = .8;
-    if ((l.t -= dt) <= 0) { l.st = 'dart'; l.tg = randAround(l.rock, .025, q => desertAt(q) && H(q) > LAND, 10) || l.rock.clone(); }
+    if ((l.t -= dt) <= 0) { l.st = 'dart'; l.tg = Sphere.autourDe(l.rock, .025, q => Planete.estDesert(q) && Planete.altitude(q) > LAND, 10) || l.rock.clone(); }
   }
 }
 /* --- traces, souffle, flaques --- */
 function z3Ground(dt) {
   const vc = CZ.vc, cv = Math.cos(.45), snow = ECO.snow > .35; plTraces(dt);
   /* le souffle des bêtes, les matins d'hiver */
-  if ((ECO.si === 3 || polar(vc)) && vc.dot(sunDir) < .35) for (const [L, hh] of [[CZ.walkers, .75], [Z2.flock, .45], [Z2.wolves, .45], [Z3.boars, .3]]) for (const e of L) {
+  if ((ECO.si === 3 || Planete.estPolaire(vc)) && vc.dot(sunDir) < .35) for (const [L, hh] of [[CZ.walkers, .75], [Z2.flock, .45], [Z2.wolves, .45], [Z3.boars, .3]]) for (const e of L) {
     if (e.p.dot(vc) < Math.cos(.3) || Math.random() > dt * .35) continue; const hd = e.head || e.h, q = e.p.clone().addScaledVector(hd, .02 * (e.sc || 1)).normalize();
-    spawnPart(0, q.clone().multiplyScalar(czGr(q) + hh * (e.sc || 1) * (e.st === 'rest' ? .5 : 1)), q, .08, .12, 1.4, .06, '#ffffff', -.2); z2See('breath', q); }
+    spawnPart(0, q.clone().multiplyScalar(Planete.rayonDuSol(q) + hh * (e.sc || 1) * (e.st === 'rest' ? .5 : 1)), q, .08, .12, 1.4, .06, '#ffffff', -.2); Carnet.remarquer('breath', q); }
   /* flaques sous l'averse */
   if ((Z3.pudT -= dt) <= 0) { Z3.pudT = 2.5; for (const s of storms) { if (!s.raining || s.p.dot(vc) < Math.cos(.5) || Z3.puds.length >= 14) continue;
-      const q = randAround(s.p, .13, q => { const h = H(q); return h > LAND + .004 && h < .1 && !desertAt(q) && !polar(q); }, 6); if (q && !NT.champ(q) && !Z3.puds.some(p => p.p.dot(q) > Math.cos(.025))) Z3.puds.push({ p: q, t: 0, life: rnd(120, 200) * (ECO.si === 1 ? .55 : 1), s: rnd(.6, 1.1) }); } }
-  for (const p of Z3.puds) { const rain = z3Rain(p.p); if (rain) { p.t = Math.min(p.t, p.life * .4); if (Math.random() < dt * 1.5) spawnPart(2, offsetDir(p.p, rnd(0, .006), rnd(0, TAU), new V3()).multiplyScalar(czGr(p.p) + .01), p.p, 0, 0, .7, .05, '#fff'); } p.t += dt; }
+      const q = Sphere.autourDe(s.p, .13, q => { const h = Planete.altitude(q); return h > LAND + .004 && h < .1 && !Planete.estDesert(q) && !Planete.estPolaire(q); }, 6); if (q && !NT.champ(q) && !Z3.puds.some(p => p.p.dot(q) > Math.cos(.025))) Z3.puds.push({ p: q, t: 0, life: rnd(120, 200) * (ECO.si === 1 ? .55 : 1), s: rnd(.6, 1.1) }); } }
+  for (const p of Z3.puds) { const rain = Planete.pleut(p.p); if (rain) { p.t = Math.min(p.t, p.life * .4); if (Math.random() < dt * 1.5) spawnPart(2, Sphere.decaler(p.p, rnd(0, .006), rnd(0, TAU), new V3()).multiplyScalar(Planete.rayonDuSol(p.p) + .01), p.p, 0, 0, .7, .05, '#fff'); } p.t += dt; }
   if (Z3.puds.some(p => p.t > p.life)) Z3.puds = Z3.puds.filter(p => p.t <= p.life);
   for (const d of Z3.digs) d.t += dt; if (Z3.digs.some(d => d.t > d.life)) Z3.digs = Z3.digs.filter(d => d.t <= d.life);
 }
@@ -156,7 +156,7 @@ class Collisions {
 
   obstacles() {
   const vc = CZ.vc, cv = Math.cos(.9), O = [];
-  for (const t of trees) { if (t.dead || !(t.amt >= 1 || t.sap) || t.p.dot(vc) < cv) continue; O.push({ p: t.p, r: (.07 * trunkS(t) + .006) / R, k: 't', o: t }); }
+  for (const t of trees) { if (t.dead || !(t.amt >= 1 || t.sap) || t.p.dot(vc) < cv) continue; O.push({ p: t.p, r: (.07 * Dessin.hauteurDuTronc(t) + .006) / R, k: 't', o: t }); }
   for (const t of rocks) { if (t.dead || t.p.dot(vc) < cv) continue; const k = t.amt < 1 ? .55 * 1.3 : .42 + Math.min(t.amt, 3) * .3; O.push({ p: t.p, r: .15 * 1.6 * t.s * k / R, k: 'r', o: t }); }
   for (const c of CACTI) if (c.p.dot(vc) > cv) O.push({ p: c.p, r: c.r, k: 'c', o: c });
   for (const c of MT.S) if (c.p.dot(vc) > cv) O.push({ p: c.p, r: .009 * c.s, k: 'c', o: c });
@@ -166,7 +166,7 @@ class Collisions {
   if (AL.on) { if (AL.B && AL.B.home.dot(vc) > cv) O.push({ p: AL.B.home, r: .012, k: 'n', o: AL.B }); }
   if (KN.on) { for (const A of KN.A) if (A.p.dot(vc) > cv) O.push({ p: A.p, r: .0065, k: 'c', o: A }); if (KN.F) O.push({ p: KN.F.nid, r: .024, k: 'n', o: KN.F }); }
   for (const g of RG) if (g.obs) g.obs(O, vc, cv);
-  if (JG.on && JG.c.dot(vc) > cv - .2) { for (const E of JG.E) O.push({ p: E.p, r: .0092 * E.s, k: 'c', o: E }); for (const f of JG.H) O.push({ p: f.p, r: .0045, k: 'c', o: f }); if (JG.A) O.push({ p: offsetDirVers(JG.A.p, JG.A.h, -.016), r: .034, k: 'c', o: JG.A }); if (JG.N) O.push({ p: JG.N.p, r: .011, k: 'c', o: JG.N }); if (JG.en) O.push({ p: JG.en.p, r: .0055, k: 'c', o: JG.en }); if (JG.br) O.push({ p: JG.br.p, r: .004, k: 'c', o: JG.br }); O.push({ p: JG.B, r: JGE - .004, k: 'n', o: JG }); }
+  if (JG.on && JG.c.dot(vc) > cv - .2) { for (const E of JG.E) O.push({ p: E.p, r: .0092 * E.s, k: 'c', o: E }); for (const f of JG.H) O.push({ p: f.p, r: .0045, k: 'c', o: f }); if (JG.A) O.push({ p: Sphere.decalerVers(JG.A.p, JG.A.h, -.016), r: .034, k: 'c', o: JG.A }); if (JG.N) O.push({ p: JG.N.p, r: .011, k: 'c', o: JG.N }); if (JG.en) O.push({ p: JG.en.p, r: .0055, k: 'c', o: JG.en }); if (JG.br) O.push({ p: JG.br.p, r: .004, k: 'c', o: JG.br }); O.push({ p: JG.B, r: JGE - .004, k: 'n', o: JG }); }
   if (OZ.on && OZ.c.dot(vc) > cv - .2) { for (const E of OZ.E) O.push({ p: E.p, r: .006 * E.s, k: 'c', o: E }); for (const T of OZ.T) O.push({ p: T.p, r: .0075 * T.s, k: 'c', o: T }); for (const N of OZ.N) O.push({ p: N.p, r: .012 * N.s, k: 'c', o: N }); if (OZ.R) O.push({ p: OZ.R.p, r: .05 * OZ.R.s, k: 'c', o: OZ.R }); if (OZ.J) O.push({ p: OZ.J.nid, r: .019, k: 'c', o: OZ.J }); O.push({ p: OZ.B, r: OZE - .004, k: 'n', o: OZ }); }
   for (const n of Z8.nests) if (n.p.dot(vc) > cv) O.push({ p: n.p, r: .012, k: 'n', o: n });
   this.O = O; this.v = (this.v || 0) + 1;
@@ -175,26 +175,26 @@ class Collisions {
   propager(dt) {
   const A = [], vc = CZ.vc, cv = Math.cos(1);
   const add = (x, r, ok, cls, no) => { if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no]); };
-  const fr = x => x.cra && x.cra.k === 'frotte' ? 't' : 0; for (const x of Z2.flock) add(x, .036 * (.25 + .75 * x.sc), okRun, 0, fr(x));
-  for (const w of Z2.wolves) add(w, .023 * (w.sc || 1), okRun, 'wolf', fr(w));
+  const fr = x => x.cra && x.cra.k === 'frotte' ? 't' : 0; for (const x of Z2.flock) add(x, .036 * (.25 + .75 * x.sc), Planete.convientALaCourse, 0, fr(x));
+  for (const w of Z2.wolves) add(w, .023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
   const pr = Z2.pack && Z2.pack.st === 'hunt' ? Z2.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
-  for (const e of CZ.walkers) if (e.kind !== 'peng') add(e, (SPR[e.kind] || .02) * Math.min(1, (e.sc || 1.45) / 1.45 + .2), e.ok || okRun, 0, fr(e));
-  if (SV.on && SV.G) for (const e of SV.G.M) add(e, e.petit ? .02 : .036 * e.sc / 1.2, okEl);
+  for (const e of CZ.walkers) if (e.kind !== 'peng') add(e, (SPR[e.kind] || .02) * Math.min(1, (e.sc || 1.45) / 1.45 + .2), e.ok || Planete.convientALaCourse, 0, fr(e));
+  if (SV.on && SV.G) for (const e of SV.G.M) add(e, e.petit ? .02 : .036 * e.sc / 1.2, Planete.convientAuxElephants);
   for (const g of RG) if (g.spread) g.spread(add);
-  if (JG.on) { for (const m of JG.C.M) if (m.eau < .1 && !['bain', 'plonge', 'cache'].includes(JG.C.st)) add(m, m.petit ? .008 : .0125, jgOk, 0, 'n'); else if (m.eau >= .1 && JG.C.st === 'bain') add(m, m.petit ? .0062 : .0098, q => H(q) < LAND + .02, 0, 'trcn'); if (['marche', 'guette', 'assis', 'face'].includes(JG.J.st)) add(JG.J, .02, jgOk, 0, 'n'); add(JG.X, .021, jgOk, 0, 'nc'); if (JG.G) add(JG.G, .007, jgOk, 0, 'nc'); if (JG.W && JG.W.M.eau < .1 && JG.W.st !== 'nage') add(JG.W.M, .021, jgOk, 0, 'n'); }
+  if (JG.on) { for (const m of JG.C.M) if (m.eau < .1 && !['bain', 'plonge', 'cache'].includes(JG.C.st)) add(m, m.petit ? .008 : .0125, jgOk, 0, 'n'); else if (m.eau >= .1 && JG.C.st === 'bain') add(m, m.petit ? .0062 : .0098, q => Planete.altitude(q) < LAND + .02, 0, 'trcn'); if (['marche', 'guette', 'assis', 'face'].includes(JG.J.st)) add(JG.J, .02, jgOk, 0, 'n'); add(JG.X, .021, jgOk, 0, 'nc'); if (JG.G) add(JG.G, .007, jgOk, 0, 'nc'); if (JG.W && JG.W.M.eau < .1 && JG.W.st !== 'nage') add(JG.W.M, .021, jgOk, 0, 'n'); }
   if (OZ.on) { for (const m of OZ.K.M) add(m, .0215, ozOk, 0, 'n'); add(OZ.M, .014, ozOk, 0, 'n'); if (OZ.W && OZ.W.st !== 'dort') add(OZ.W, .011, ozOk, 0, 'n'); if (OZ.H[0].st !== 'abri') add(OZ.H[0], .007, ozOk, 0, 'nc'); }
-  if (KN.on) { for (const m of KN.G.M) if (KN.G.st !== 'duel') add(m, m.petit ? .013 : .021, okEl, 0, 'n'); if (KN.F && KN.F.st !== 'dort') add(KN.F, .009, okEl, 'pred', 'n'); if (KN.M && !['ruche', 'festin'].includes(KN.M.st)) add(KN.M.R, .013, okEl); }
-  if (AL.on) { if (AL.L && AL.L.st !== 'bond') add(AL.L, .022, okRun, 'pred'); if (AL.B && AL.B.st !== 'in') add(AL.B, .018, okRun, 'pred'); }
-  for (const f of Z2.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, .017, okRun, 'pred', fr(f));
-  for (const b of Z2.bears) add(b, .04, okRun, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0);
-  for (const b of Z3.boars) add(b, .032, okRun); for (const k of Z3.kids) add(k, .018, okRun);
-  for (const r of rabbits) if (r.alive && !r.held) add(r, .02, okRun, 'prey');
-  for (const g of Z2.hogs) add(g, .016, okRun, 'prey');
-  for (const q of Z2.squirrels) if (q.st === 'ground' || q.st === 'run') add(q, .011, okRun, 'prey', 't');
+  if (KN.on) { for (const m of KN.G.M) if (KN.G.st !== 'duel') add(m, m.petit ? .013 : .021, Planete.convientAuxElephants, 0, 'n'); if (KN.F && KN.F.st !== 'dort') add(KN.F, .009, Planete.convientAuxElephants, 'pred', 'n'); if (KN.M && !['ruche', 'festin'].includes(KN.M.st)) add(KN.M.R, .013, Planete.convientAuxElephants); }
+  if (AL.on) { if (AL.L && AL.L.st !== 'bond') add(AL.L, .022, Planete.convientALaCourse, 'pred'); if (AL.B && AL.B.st !== 'in') add(AL.B, .018, Planete.convientALaCourse, 'pred'); }
+  for (const f of Z2.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, .017, Planete.convientALaCourse, 'pred', fr(f));
+  for (const b of Z2.bears) add(b, .04, Planete.convientALaCourse, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0);
+  for (const b of Z3.boars) add(b, .032, Planete.convientALaCourse); for (const k of Z3.kids) add(k, .018, Planete.convientALaCourse);
+  for (const r of rabbits) if (r.alive && !r.held) add(r, .02, Planete.convientALaCourse, 'prey');
+  for (const g of Z2.hogs) add(g, .016, Planete.convientALaCourse, 'prey');
+  for (const q of Z2.squirrels) if (q.st === 'ground' || q.st === 'run') add(q, .011, Planete.convientALaCourse, 'prey', 't');
   for (const h of Z2.herons) add(h, .025, () => true, 0, 'trc');
   for (const f of Z2.frogs) add(f, .011, () => true, 'prey', 'trc');
-  for (const l of Z3.lizards) if (l.st !== 'hide') add(l, .012, okRun, 'prey', 'r');
-  for (const v of Z3.voles) if (v.st !== 'hide' && !v.sub) add(v, .009, okRun, 'prey');
+  for (const l of Z3.lizards) if (l.st !== 'hide') add(l, .012, Planete.convientALaCourse, 'prey', 'r');
+  for (const v of Z3.voles) if (v.st !== 'hide' && !v.sub) add(v, .009, Planete.convientALaCourse, 'prey');
   for (const f of Z2.ducks) for (const e of [f.mom, ...f.kids]) add(e, f.kind === 'swan' ? .026 : e === f.mom ? .0165 : ECO.si > 1 ? .0155 : .0105, () => true, 0, 'trcn');
   const k = Math.min(1, dt * 5);
   for (let i = 0; i < A.length; i++) { const [x, rx, okx, cx] = A[i];
@@ -202,19 +202,19 @@ class Collisions {
       if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue; if (x.duel && x.duel === y.duel) continue;
       if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
       let m = rx + ry; if (x.st === 'rest' && y.st === 'rest') m *= .94; if (x.lamb && x.mom === y || y.lamb && y.mom === x) m *= .8; if (x.cax && (x.cax.o === y || x.cax.o2) || y.cax && (y.cax.o === x || y.cax.o2)) m *= .2; else if (x.cra && x.cra.o === y || y.cra && y.cra.o === x) m *= x.cra && x.cra.ph && y.cra && y.cra.ph ? .2 : .5; else if (x.cra && !x.cra.ph || y.cra && !y.cra.ph) m *= .62; if (d < Math.cos(m)) continue;
-      const a = Math.acos(clamp(d, -1, 1)), push = (m - a) * .5 * k; _zt.copy(x.p).sub(y.p); if (_zt.lengthSq() < 1e-12) _zt.copy(randTangent(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+      const a = Math.acos(clamp(d, -1, 1)), push = (m - a) * .5 * k; _zt.copy(x.p).sub(y.p); if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
       _zb.copy(x.p).addScaledVector(_zt, push).normalize(); if (okx(_zb)) x.p.copy(_zb);
       _zb.copy(y.p).addScaledVector(_zt, -push).normalize(); if (oky(_zb)) y.p.copy(_zb); } }
   /* les corbeaux au sol s'écartent des bêtes (c'est le corbeau qui bouge) */
   for (const c of crows) { const j = c.cz; if (!j || !j.on || !['forage', 'scav', 'bath'].includes(j.job) || c.p.dot(vc) < cv) continue;
-    for (const [x, rx] of A) { const m = rx * .8 + .01, d = c.p.dot(x.p); if (d > Math.cos(m)) { _zt.copy(c.p).sub(x.p).addScaledVector(c.p, -c.p.dot(_zt)); if (_zt.lengthSq() < 1e-12) _zt.copy(randTangent(c.p)); _zt.normalize(); _zb.copy(c.p).addScaledVector(_zt, m - Math.acos(clamp(d, -1, 1))).normalize(); if (H(_zb) > LAND) c.p.copy(_zb); } } }
+    for (const [x, rx] of A) { const m = rx * .8 + .01, d = c.p.dot(x.p); if (d > Math.cos(m)) { _zt.copy(c.p).sub(x.p).addScaledVector(c.p, -c.p.dot(_zt)); if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(c.p)); _zt.normalize(); _zb.copy(c.p).addScaledVector(_zt, m - Math.acos(clamp(d, -1, 1))).normalize(); if (Planete.altitude(_zb) > LAND) c.p.copy(_zb); } } }
   /* le décor : on ne traverse plus les troncs, les rochers ni les cactus */
   if ((this.oT -= dt) <= 0) { this.oT = .5; this.obstacles(); }
   const O = this.O, ko = Math.min(1, dt * 8);
   for (const [x, rx, okx, , no] of A) { const ra = rx * .7;
     if (x.obv !== this.v) { x.obv = this.v; x.obl = O.filter(o => { const m = o.r + ra + .05; return x.p.dot(o.p) > 1 - m * m * .5; }); }
     for (const o of x.obl) { if (no && no.includes(o.k)) continue; const m = o.r + ra, d = x.p.dot(o.p); if (d < 1 - m * m * .5 || d < Math.cos(m)) continue;
-      const a = Math.acos(clamp(d, -1, 1)); _zt.copy(x.p).sub(o.p); if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || randTangent(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+      const a = Math.acos(clamp(d, -1, 1)); _zt.copy(x.p).sub(o.p); if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || Sphere.capAuHasard(x.p)); _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
       _zb.copy(x.p).addScaledVector(_zt, (m - a) * ko).normalize(); if (okx(_zb)) x.p.copy(_zb);
       /* une destination dans l'obstacle : on la tient pour atteinte */
       if (x.tg && x.tg.dot(o.p) > Math.cos(m)) x.done = true; } }
@@ -237,8 +237,8 @@ class Cadence {
   for (const [m, a] of this.H) z3Herd(m, a, dt);
   this.n++; this.L = this.L || [z3Boars, z3Wps, z3Otters, z3Lizards, z3Voles, z3Ground, wxSim, fl3Sim, z5Duel, z5Sim, z8Sim, z9Sim, zaSim, vgSim, zsSim, pgSim, rvSim, ruSim, cySim, eaSim, ceSim, alSim, rcSim, ocSim, svSim, vjSim, pmSim, jdSim, plSim, pfSim, gnSim, epSim, etSim, otSim, knSim, ozSim, jgSim, ...RG.map(g => g.sim)]; if (!this.lx) { this.lx = []; for (const g of RG) if (g.lieu) this.lx[this.L.indexOf(g.sim)] = g.lieu; } const lent = PERF.demi && dt < .034; for (let i = 0; i < this.L.length; i++) { const d = dt + (this.r[i] || 0); if (lent && (this.n + i & 1)) { this.r[i] = d; continue; } if (this.lx[i] && d < .19 && (this.n + i & 3)) { const c = this.lx[i](); if (c && c.dot(CZ.vc) < .55) { this.r[i] = d; continue; } } this.r[i] = 0; this.L[i](d); } RN.vivre(dt); cxGarde(1); COL.propager(dt); cxGarde(0);
   /* corbeaux : bain dans les flaques */
-  for (const k of crows) { const c = k.cz; if (!c || isNight(k.p) || !['forage', 'roost'].includes(c.job) || Math.random() > dt * .03) continue;
-    const pd = z2Near(Z3.puds.filter(p => p.t < p.life * .6 && !z3Rain(p.p)), k.p, .35); if (pd) { c.job = 'bath'; c.on = 0; c.pd = pd; c.spot = offsetDir(pd.p, rnd(0, .004), rnd(0, TAU), new V3()); c.t = rnd(8, 14); } }
+  for (const k of crows) { const c = k.cz; if (!c || Horloge.faitNuit(k.p) || !['forage', 'roost'].includes(c.job) || Math.random() > dt * .03) continue;
+    const pd = Sphere.plusProcheParmi(Z3.puds.filter(p => p.t < p.life * .6 && !Planete.pleut(p.p)), k.p, .35); if (pd) { c.job = 'bath'; c.on = 0; c.pd = pd; c.spot = Sphere.decaler(pd.p, rnd(0, .004), rnd(0, TAU), new V3()); c.t = rnd(8, 14); } }
 }
 }
 const CAD = new Cadence();
@@ -246,39 +246,39 @@ const CAD = new Cadence();
 function czFrame5(rdt, now) {
   SOM.mesurerSysteme(z3VoleFrame, rdt, now); WX.dessiner(rdt, now); Z5.dessiner(rdt, now); SOM.mesurerSysteme(z5Frame, rdt, now); SOM.mesurerSysteme(z8Frame, rdt, now); SOM.mesurerSysteme(z9Frame, rdt, now); SOM.mesurerSysteme(zaFrame, rdt, now); VG.dessiner(); SOM.mesurerSysteme(zsFrame, rdt, now); SOM.mesurerSysteme(pgFrame, rdt, now); RV.dessiner(rdt, now); mtFrame(rdt, now); ruFrame(rdt, now); CY.dessiner(rdt, now); SOM.mesurerSysteme(eaFrame, rdt, now); SOM.mesurerSysteme(ceFrame, rdt, now); SOM.mesurerSysteme(alFrame, rdt, now); SOM.mesurerSysteme(rcFrame, rdt, now); SOM.mesurerSysteme(ocFrame, rdt, now); SOM.mesurerSysteme(svFrame, rdt, now); SOM.mesurerSysteme(vjFrame, rdt, now); SOM.mesurerSysteme(pmFrame, rdt, now); JD.dessiner(rdt, now); plFrame(); SOM.mesurerSysteme(pfFrame, rdt, now); GN.dessiner(rdt, now); SOM.mesurerSysteme(epFrame, rdt, now); ET.dessiner(rdt, now); SOM.mesurerSysteme(otFrame, rdt, now); SOM.mesurerSysteme(knFrame, rdt, now); OZ.dessiner(rdt, now); SOM.mesurerSysteme(jgFrame, rdt, now); for (const g of RG) if (SOM.ok.has(g.k)) SOM.mesurerSysteme(g.frame, rdt, now); else g.frame(rdt, now); SOM.n++; SOM.tour = VUE.tour; LU.dessiner(rdt, now); RN.dessiner(rdt, now); HD.battre(rdt); ZG.dessiner(rdt, now);
   let i = 0; const va = vanim;
-  for (const S of Z3.boars) { if (!S.vp) S.vp = S.p.clone(); else gsVp(S.vp, S.p, Math.min(1, rdt * 6)); const root = S.st === 'root', r = GESTE.etape(S, rdt, .12 * S.sc, { f: S.st === 'sleep' ? 1 : 0, h: root ? .75 + .2 * Math.sin(now * 9) : S.st === 'charge' ? .35 : S.st === 'sleep' ? .3 : .12, y: root ? .45 * Math.sin(now * 4) : S.moving ? 0 : rgLook(now, S.ph, .5), g: S.st === 'charge' ? 1 : 0, tp: S.st === 'charge' ? 1.2 : 0 }), sl = S.st === 'sleep', wal = S.st === 'wallow'; r.mg = root;
-    czBasis(S.vp, czTour(S.vp, S.head), czGr(S.vp) + Math.abs(Math.sin(r.ph)) * .03 * r.a - (wal ? .05 : 0) - r.f * .09 * S.sc, S.sc, root ? .12 : S.st === 'charge' ? .06 * Math.sin(r.ph) : 0, wal ? Math.sin(now * 2.2 + S.ph) * 1.2 : sl ? .35 : Math.sin(r.ph) * .05 * r.a, 0, sl ? 1 + .03 * Math.sin(now * 1.3 + S.ph) : 1); GJ.poserEn(z3Sow, i, r, .6 * Math.sin(now * 6 + S.ph)); z3Sow.setMatrixAt(i++, _zM); }
+  for (const S of Z3.boars) { if (!S.vp) S.vp = S.p.clone(); else Dessin.suivreLeSol(S.vp, S.p, Math.min(1, rdt * 6)); const root = S.st === 'root', r = GESTE.etape(S, rdt, .12 * S.sc, { f: S.st === 'sleep' ? 1 : 0, h: root ? .75 + .2 * Math.sin(now * 9) : S.st === 'charge' ? .35 : S.st === 'sleep' ? .3 : .12, y: root ? .45 * Math.sin(now * 4) : S.moving ? 0 : Dessin.regardVague(now, S.ph, .5), g: S.st === 'charge' ? 1 : 0, tp: S.st === 'charge' ? 1.2 : 0 }), sl = S.st === 'sleep', wal = S.st === 'wallow'; r.mg = root;
+    Dessin.repereEn(S.vp, Dessin.tourDeFace(S.vp, S.head), Planete.rayonDuSol(S.vp) + Math.abs(Math.sin(r.ph)) * .03 * r.a - (wal ? .05 : 0) - r.f * .09 * S.sc, S.sc, root ? .12 : S.st === 'charge' ? .06 * Math.sin(r.ph) : 0, wal ? Math.sin(now * 2.2 + S.ph) * 1.2 : sl ? .35 : Math.sin(r.ph) * .05 * r.a, 0, sl ? 1 + .03 * Math.sin(now * 1.3 + S.ph) : 1); GJ.poserEn(z3Sow, i, r, .6 * Math.sin(now * 6 + S.ph)); z3Sow.setMatrixAt(i++, _zM); }
   z3Sow.count = i; i = 0;
-  for (const k of Z3.kids) { if (!k.vp) k.vp = k.p.clone(); else gsVp(k.vp, k.p, Math.min(1, rdt * 7)); const r = GESTE.etape(k, rdt, .12 * k.sc, { f: k.st === 'sleep' ? 1 : 0, h: k.st === 'root' ? .7 + .2 * Math.sin(now * 10 + k.ph) : .1, y: k.moving ? 0 : rgLook(now, k.ph, .7), g: k.hop > 0 ? 1 : 0, tp: k.hop > 0 ? 1.3 : .3 }), hp = k.hop > 0 ? Math.abs(Math.sin(k.hop * 9)) * .09 : 0;
-    czBasis(k.vp, czTour(k.vp, k.head), czGr(k.vp) + Math.abs(Math.sin(r.ph)) * .02 * r.a + hp - r.f * .09 * k.sc, k.sc, -hp * 2, k.st === 'sleep' ? .5 : k.st === 'play' ? Math.sin(now * 3 + k.ph) * .5 : 0, 0, 1); GJ.poserEn(z3Piglet, i, r, .9 * Math.sin(now * 9 + k.ph)); z3Piglet.setMatrixAt(i++, _zM); }
+  for (const k of Z3.kids) { if (!k.vp) k.vp = k.p.clone(); else Dessin.suivreLeSol(k.vp, k.p, Math.min(1, rdt * 7)); const r = GESTE.etape(k, rdt, .12 * k.sc, { f: k.st === 'sleep' ? 1 : 0, h: k.st === 'root' ? .7 + .2 * Math.sin(now * 10 + k.ph) : .1, y: k.moving ? 0 : Dessin.regardVague(now, k.ph, .7), g: k.hop > 0 ? 1 : 0, tp: k.hop > 0 ? 1.3 : .3 }), hp = k.hop > 0 ? Math.abs(Math.sin(k.hop * 9)) * .09 : 0;
+    Dessin.repereEn(k.vp, Dessin.tourDeFace(k.vp, k.head), Planete.rayonDuSol(k.vp) + Math.abs(Math.sin(r.ph)) * .02 * r.a + hp - r.f * .09 * k.sc, k.sc, -hp * 2, k.st === 'sleep' ? .5 : k.st === 'play' ? Math.sin(now * 3 + k.ph) * .5 : 0, 0, 1); GJ.poserEn(z3Piglet, i, r, .9 * Math.sin(now * 9 + k.ph)); z3Piglet.setMatrixAt(i++, _zM); }
   z3Piglet.count = i; i = 0;
   for (const w of Z3.wps) { const t = w.tree; if (!t) continue; const fl = w.st === 'fly';
-    if (w.st === 'gfly' || w.st === 'gback') { const k = Math.min(1, w.k), d = w.st === 'gfly' ? 1 - k : k, alt = treeTop(t) * .5 * d + Math.sin(Math.PI * k) * .4; czBasis(w.p, czTour(w.p, w.head), czGr(w.p) + alt, 1.7, 1.2 - .6 * (1 - d) * (1 - d), 0, 0); z3Wp.setMatrixAt(i, _zM); const a = Math.sin(now * 30) * .8; czWing(z3WpL, i, 1, a, 0, false); czWing(z3WpR, i, -1, a, 0, false); i++; continue; }
-    if (w.st === 'ant') { const c = (now * .55 + w.ph) % 1, pk = c < .7 ? Math.max(0, Math.sin(now * 13)) : -.25; czBasis(w.p, czTour(w.p, w.head), czGr(w.p) + .02, 1.5, .55 + .55 * pk, 0, c < .7 ? 0 : Math.sin(now * 2) * .5); z3Wp.setMatrixAt(i, _zM); _zW.makeScale(0, 0, 0); z3WpL.setMatrixAt(i, _zW); z3WpR.setMatrixAt(i, _zW); i++; continue; }
-    if (fl) { const k = Math.min(1, w.k), alt = treeTop(t) * .5 + Math.sin(Math.PI * k) * .5 + Math.abs(Math.sin(k * 14)) * .08; czBasis(w.p, czTour(w.p, w.head), czGr(w.p) + alt, 1.7, 1.2, 0, 0); z3Wp.setMatrixAt(i, _zM); const a = Math.sin(k * 14) > 0 ? Math.sin(now * 30) * .8 : -.2; czWing(z3WpL, i, 1, a, 0, false); czWing(z3WpR, i, -1, a, 0, false); i++; continue; }
-    const wy = .2 * trunkS(t), p = w.wp = offsetDir(t.p, trunkOff(t, wy), w.ang, _zb).clone(); _zt.copy(t.p).addScaledVector(p, -p.dot(t.p)).normalize(); w.head.copy(_zt);
-    const drum = w.drum > 0 ? Math.max(0, Math.sin(now * 55)) * .45 : 0, sleep = isNight(t.p);
-    czBasis(p, w.head, czGr(t.p) + wy + Math.sin(now * .3 + w.ph) * .02, 1.4, drum + (sleep ? .15 : 0), 0, w.drum > 0 ? 0 : Math.sin(czPal(now * .8 + w.ph) * 2.3) * .35, sleep ? .9 : 1); z3Wp.setMatrixAt(i, _zM);
+    if (w.st === 'gfly' || w.st === 'gback') { const k = Math.min(1, w.k), d = w.st === 'gfly' ? 1 - k : k, alt = Dessin.cime(t) * .5 * d + Math.sin(Math.PI * k) * .4; Dessin.repereEn(w.p, Dessin.tourDeFace(w.p, w.head), Planete.rayonDuSol(w.p) + alt, 1.7, 1.2 - .6 * (1 - d) * (1 - d), 0, 0); z3Wp.setMatrixAt(i, _zM); const a = Math.sin(now * 30) * .8; Dessin.aile(z3WpL, i, 1, a, 0, false); Dessin.aile(z3WpR, i, -1, a, 0, false); i++; continue; }
+    if (w.st === 'ant') { const c = (now * .55 + w.ph) % 1, pk = c < .7 ? Math.max(0, Math.sin(now * 13)) : -.25; Dessin.repereEn(w.p, Dessin.tourDeFace(w.p, w.head), Planete.rayonDuSol(w.p) + .02, 1.5, .55 + .55 * pk, 0, c < .7 ? 0 : Math.sin(now * 2) * .5); z3Wp.setMatrixAt(i, _zM); _zW.makeScale(0, 0, 0); z3WpL.setMatrixAt(i, _zW); z3WpR.setMatrixAt(i, _zW); i++; continue; }
+    if (fl) { const k = Math.min(1, w.k), alt = Dessin.cime(t) * .5 + Math.sin(Math.PI * k) * .5 + Math.abs(Math.sin(k * 14)) * .08; Dessin.repereEn(w.p, Dessin.tourDeFace(w.p, w.head), Planete.rayonDuSol(w.p) + alt, 1.7, 1.2, 0, 0); z3Wp.setMatrixAt(i, _zM); const a = Math.sin(k * 14) > 0 ? Math.sin(now * 30) * .8 : -.2; Dessin.aile(z3WpL, i, 1, a, 0, false); Dessin.aile(z3WpR, i, -1, a, 0, false); i++; continue; }
+    const wy = .2 * Dessin.hauteurDuTronc(t), p = w.wp = Sphere.decaler(t.p, Dessin.rayonDuTronc(t, wy), w.ang, _zb).clone(); _zt.copy(t.p).addScaledVector(p, -p.dot(t.p)).normalize(); w.head.copy(_zt);
+    const drum = w.drum > 0 ? Math.max(0, Math.sin(now * 55)) * .45 : 0, sleep = Horloge.faitNuit(t.p);
+    Dessin.repereEn(p, w.head, Planete.rayonDuSol(t.p) + wy + Math.sin(now * .3 + w.ph) * .02, 1.4, drum + (sleep ? .15 : 0), 0, w.drum > 0 ? 0 : Math.sin(Dessin.parPaliers(now * .8 + w.ph) * 2.3) * .35, sleep ? .9 : 1); z3Wp.setMatrixAt(i, _zM);
     _zW.makeScale(0, 0, 0); z3WpL.setMatrixAt(i, _zW); z3WpR.setMatrixAt(i, _zW); i++; }
   z3Wp.count = z3WpL.count = z3WpR.count = i; i = 0;
-  for (const o of Z3.otters) { if (o.st === 'dive') continue; if (!o.vp) o.vp = o.p.clone(); else gsVp(o.vp, o.p, Math.min(1, rdt * 8)); const fl = o.st === 'float', land = o.st === 'bank' || o.st === 'slide', ice = iced(o.vp);
-    const r = land || ice ? czGr(o.vp) + (o.st === 'slide' ? .01 : 0) : R - (fl ? .01 : .028) + Math.sin(now * 2 + o.ph) * .006;
-    rgSet(z3Otter, i, now * (o.st === 'float' ? 1 : 7) + o.ph, o.st === 'float' ? .012 : .035, 0, 0); czBasis(o.vp, czTour(o.vp, o.h), r, TAILLE.otter, o.st === 'slide' ? .25 : fl ? 0 : o.st === 'bank' ? -.2 : -.08, fl ? Math.PI + Math.sin(now * .8 + o.ph) * .15 : ice ? Math.sin(now * 3) * .1 : Math.sin(now * 3 + o.ph) * .08, fl && o.fish ? Math.sin(now * 6) * .15 : 0); z3Otter.setMatrixAt(i++, _zM); }
+  for (const o of Z3.otters) { if (o.st === 'dive') continue; if (!o.vp) o.vp = o.p.clone(); else Dessin.suivreLeSol(o.vp, o.p, Math.min(1, rdt * 8)); const fl = o.st === 'float', land = o.st === 'bank' || o.st === 'slide', ice = Planete.estGelee(o.vp);
+    const r = land || ice ? Planete.rayonDuSol(o.vp) + (o.st === 'slide' ? .01 : 0) : R - (fl ? .01 : .028) + Math.sin(now * 2 + o.ph) * .006;
+    rgSet(z3Otter, i, now * (o.st === 'float' ? 1 : 7) + o.ph, o.st === 'float' ? .012 : .035, 0, 0); Dessin.repereEn(o.vp, Dessin.tourDeFace(o.vp, o.h), r, TAILLE.otter, o.st === 'slide' ? .25 : fl ? 0 : o.st === 'bank' ? -.2 : -.08, fl ? Math.PI + Math.sin(now * .8 + o.ph) * .15 : ice ? Math.sin(now * 3) * .1 : Math.sin(now * 3 + o.ph) * .08, fl && o.fish ? Math.sin(now * 6) * .15 : 0); z3Otter.setMatrixAt(i++, _zM); }
   z3Otter.count = i; i = 0;
-  for (const l of Z3.lizards) { if (l.st === 'hide') continue; if (!l.vp || l.st === 'run' || l.st === 'dart') l.vp = l.p.clone(); else gsVp(l.vp, l.p, Math.min(1, rdt * 10));
-    rgSet(z3Liz, i, now * 22, l.moving ? .022 : .003, 0, 0); czBasis(l.vp, czTour(l.vp, l.head), czGr(l.vp) + (l.pu > 0 ? Math.abs(Math.sin(l.pu * 12)) * .012 : 0), TAILLE.lizard, l.st === 'bask' ? -.2 : 0, l.moving ? Math.sin(now * 40) * .2 : 0, l.st === 'bask' ? Math.sin(czPal(now * .6 + l.ph) * 1.7) * .4 : 0); z3Liz.setMatrixAt(i++, _zM); }
+  for (const l of Z3.lizards) { if (l.st === 'hide') continue; if (!l.vp || l.st === 'run' || l.st === 'dart') l.vp = l.p.clone(); else Dessin.suivreLeSol(l.vp, l.p, Math.min(1, rdt * 10));
+    rgSet(z3Liz, i, now * 22, l.moving ? .022 : .003, 0, 0); Dessin.repereEn(l.vp, Dessin.tourDeFace(l.vp, l.head), Planete.rayonDuSol(l.vp) + (l.pu > 0 ? Math.abs(Math.sin(l.pu * 12)) * .012 : 0), TAILLE.lizard, l.st === 'bask' ? -.2 : 0, l.moving ? Math.sin(now * 40) * .2 : 0, l.st === 'bask' ? Math.sin(Dessin.parPaliers(now * .6 + l.ph) * 1.7) * .4 : 0); z3Liz.setMatrixAt(i++, _zM); }
   z3Liz.count = i; i = 0;
   i = 0;
   z3Print.count = i; i = 0;
-  for (const p of Z3.puds) { const k = p.t / p.life, s = p.s * Math.min(1, p.t / 4 + .3) * (k > .6 ? 1 - (k - .6) / .4 * .9 : 1); _zt.copy(p.p).cross(UP); czBasis(p.p, _zt.lengthSq() > 1e-6 ? _zt.normalize() : tgFixe(p.p), czGr(p.p) + .002, s); z3Pud.setMatrixAt(i, _zM); z3Pud.setColorAt(i, _zc.set(ECO.si === 3 ? '#dff1ff' : '#7fc4ef')); i++; }
+  for (const p of Z3.puds) { const k = p.t / p.life, s = p.s * Math.min(1, p.t / 4 + .3) * (k > .6 ? 1 - (k - .6) / .4 * .9 : 1); _zt.copy(p.p).cross(UP); Dessin.repereEn(p.p, _zt.lengthSq() > 1e-6 ? _zt.normalize() : tgFixe(p.p), Planete.rayonDuSol(p.p) + .002, s); z3Pud.setMatrixAt(i, _zM); z3Pud.setColorAt(i, _zc.set(ECO.si === 3 ? '#dff1ff' : '#7fc4ef')); i++; }
   z3Pud.count = i; i = 0;
-  for (const d of Z3.digs) { const k = d.t / d.life; czBasis(d.p, czTour(d.p, d.h), czGr(d.p) + .002, k > .7 ? 1 - (k - .7) / .3 : 1); z3Dig.setMatrixAt(i, _zM); z3Dig.setColorAt(i, _zc.set('#5a4030')); i++; }
+  for (const d of Z3.digs) { const k = d.t / d.life; Dessin.repereEn(d.p, Dessin.tourDeFace(d.p, d.h), Planete.rayonDuSol(d.p) + .002, k > .7 ? 1 - (k - .7) / .3 : 1); z3Dig.setMatrixAt(i, _zM); z3Dig.setColorAt(i, _zc.set('#5a4030')); i++; }
   z3Dig.count = i;
 }
 function czCtx5(C, vc) {
   const nr = (L, a) => L.some(e => e.p.dot(vc) > Math.cos(a));
-  Object.assign(C, { boar: nr(Z3.boars, .3), woodpecker: Z3.wps.some(w => w.tree && w.tree.p.dot(vc) > Math.cos(.25) && !isNight(w.tree.p)), otter: nr(Z3.otters.filter(o => o.st !== 'dive'), .3), lizard: nr(Z3.lizards.filter(l => l.st !== 'hide'), .25), vole: nr(Z3.voles.filter(v => v.st !== 'hide' && !v.sub), .22), owl: C.owl || Z2.owls.some(o => o.p.dot(vc) > Math.cos(.3) && isNight(o.p)), camelK: CZ.walkers.some(e => e.kind === 'camel' && e.st === 'rest' && e.p.dot(vc) > Math.cos(.3)) });
-  if (C.camelK) czSee('s_kneel'); WX.contexteVoisin(C, vc);
+  Object.assign(C, { boar: nr(Z3.boars, .3), woodpecker: Z3.wps.some(w => w.tree && w.tree.p.dot(vc) > Math.cos(.25) && !Horloge.faitNuit(w.tree.p)), otter: nr(Z3.otters.filter(o => o.st !== 'dive'), .3), lizard: nr(Z3.lizards.filter(l => l.st !== 'hide'), .25), vole: nr(Z3.voles.filter(v => v.st !== 'hide' && !v.sub), .22), owl: C.owl || Z2.owls.some(o => o.p.dot(vc) > Math.cos(.3) && Horloge.faitNuit(o.p)), camelK: CZ.walkers.some(e => e.kind === 'camel' && e.st === 'rest' && e.p.dot(vc) > Math.cos(.3)) });
+  if (C.camelK) Carnet.inscrire('s_kneel'); WX.contexteVoisin(C, vc);
 }
 function czPOIs5(L) {
   WX.signaler(L);
@@ -286,7 +286,7 @@ function czPOIs5(L) {
   for (const w of Z3.wps) if (w.tree) L.push({ k: 'woodpecker', p: w.p, d: 14.5, w: w.drum > 0 ? 2.5 : 1 });
   for (const o of Z3.otters) L.push({ k: 'otter', p: o.p, d: 14.5, w: o.st === 'bank' || o.st === 'slide' ? 7 : o.fish ? 4 : 1.6 });
   for (const l of Z3.lizards) if (l.st !== 'hide') L.push({ k: 'lizard', p: l.p, d: 14, w: 1.2 });
-  for (const o of Z2.owls) if (o.st === 'perch' && isNight(o.p)) L.push({ k: 'owl', p: o.p, d: 14.5, w: o.look ? 8 : o.hoot > 0 || o.reply > 0 ? 5 : o.eat > 0 ? 4 : 1.2 }); else if (o.st === 'swoop' || o.st === 'pounce') L.push({ k: 'owl', p: o.p, d: 14.5, w: 12 });
+  for (const o of Z2.owls) if (o.st === 'perch' && Horloge.faitNuit(o.p)) L.push({ k: 'owl', p: o.p, d: 14.5, w: o.look ? 8 : o.hoot > 0 || o.reply > 0 ? 5 : o.eat > 0 ? 4 : 1.2 }); else if (o.st === 'swoop' || o.st === 'pounce') L.push({ k: 'owl', p: o.p, d: 14.5, w: 12 });
   for (const f of Z2.foxes) if (f.st === 'stalk' || f.st === 'listen' || f.mouse) L.push({ k: 'fox', p: f.p, d: 14.5, w: 7 });
   for (const v of Z3.voles) if (v.st === 'out' || v.st === 'up') L.push({ k: 'vole', p: v.p, d: 14, w: .7 });
   for (const e of [...CZ.walkers, ...Z2.flock]) if (e.z3 && e.z3.on && e.z3.lead) L.push({ k: e.z3.k, p: e.p, d: 15, w: e.z3.k === 'drink' ? 4.5 : 3.5 });
@@ -298,7 +298,7 @@ function czLook5() {
   return [...Z3.boars.map(S => ({ k: 'boar', p: S.p, t: ({ root: ECO.si === 2 ? 'Une laie cherche des glands' : 'Une laie retourne la terre', wallow: 'Une laie se roule dans la boue, ravie', charge: 'La laie charge : on ne touche pas à ses petits !', sleep: 'Une laie dort, ses petits contre elle' })[S.st] || 'Une laie et ses marcassins' })),
     ...Z3.kids.map(k => ({ k: 'boar', p: k.p, t: k.st === 'sleep' ? 'Un marcassin dort, en pyjama rayé' : 'Un marcassin, en pyjama rayé' })),
     ...Z3.wps.filter(w => w.tree).map(w => ({ k: 'woodpecker', p: w.p, t: w.st === 'ant' ? 'Le pic vert pioche dans la fourmilière' : w.st === 'gfly' ? 'Le pic vert a repéré une fourmilière' : w.st === 'fly' ? 'Un pic vert vole en festons' : w.drum > 0 ? 'Un pic vert tambourine' : 'Un pic vert colle son oreille à l’écorce' })),
-    ...Z3.otters.filter(o => o.st !== 'dive').map(o => ({ k: 'otter', p: o.p, t: o.fish ? 'Une loutre déguste son poisson, sur le dos' : iced(o.p) ? 'Une loutre glisse sur la glace' : OST[o.st] || 'Une loutre' })),
+    ...Z3.otters.filter(o => o.st !== 'dive').map(o => ({ k: 'otter', p: o.p, t: o.fish ? 'Une loutre déguste son poisson, sur le dos' : Planete.estGelee(o.p) ? 'Une loutre glisse sur la glace' : OST[o.st] || 'Une loutre' })),
     ...Z3.voles.filter(v => v.st !== 'hide' && !v.sub).map(v => ({ k: 'vole', p: v.p, t: v.st === 'up' ? 'Un mulot se dresse, aux aguets' : v.st === 'flee' ? 'Un mulot file à son trou !' : 'Un mulot grignote des graines' })),
     ...Z3.lizards.filter(l => l.st !== 'hide').map(l => ({ k: 'lizard', p: l.p, t: l.st === 'bask' ? 'Un lézard prend le soleil' : 'Un lézard file' })),
     ...[...CZ.walkers, ...Z2.flock].filter(e => e.z3 && e.z3.on).map(e => ({ k: e.kind || 'sheep', p: e.p, t: ({ drink: 'Il boit, tranquille', shelter: 'Il attend sous l’arbre que la pluie passe', shade: 'Il fait la sieste à l’ombre' })[e.z3.k] })), ...Z5.raconter()];
