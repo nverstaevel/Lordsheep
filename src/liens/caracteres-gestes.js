@@ -315,6 +315,10 @@ caracteres.brancher();
 function caFiche(i) {
   const a = i.am && memoireDePlanete.m.A.find(x => i.am.includes(x.id) && x.mo === undefined);
   return (
-    mnFiche(i) + lzFiche(i) + retrouvailles.fiche(i) + (a ? ` Inséparable ${/^[AEIOUYÉÈÊHaeiouyéè]/.test(a.n) ? 'd’' : 'de '}${a.n}.` : '')
+    mnFiche(i) +
+    lzFiche(i) +
+    retrouvailles.fiche(i) +
+    blessures.fiche(i) +
+    (a ? ` Inséparable ${/^[AEIOUYÉÈÊHaeiouyéè]/.test(a.n) ? 'd’' : 'de '}${a.n}.` : '')
   );
 }

@@ -125,7 +125,7 @@ class Rencontres extends Systeme {
     const V = this.R.slice().sort(() => Math.random() - 0.5);
     for (const k of V) {
       for (const e of lzTous(k)) {
-        if (e.p.dot(contemplation.vc) < 0.85 || e.vag > 0.5) continue;
+        if (e.p.dot(contemplation.vc) < 0.85 || e.vag > 0.5 || Blessures.mal(e) > 0.2) continue;
         const lib = x => (MOUVEMENTS[k] ? !x.cra && caLibre(k, x) && !x.mom : cxLib(k, x, 2));
         if (!lib(e)) continue;
         const o = lzRival(k, e);

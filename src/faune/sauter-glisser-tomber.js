@@ -51,6 +51,7 @@ gxPlus = (e, r, rdt, leg) => {
   if (libre && sp > 0.03 && ecosysteme.frozen && !r.gl && Planete.estGelee(p) && Math.random() < rdt * 0.3) {
     r.gl = 1.5;
     sautsEtGlissades.st.glisse++;
+    if (Math.random() < 0.05) blessures.blesser(e, rnd(0.3, 0.6));
     regarderEnsemble.noterVu('gxglisse', p);
     Sons.bruit('pas', p);
   }

@@ -23,6 +23,7 @@ class Chasses extends Systeme {
       las = e.stam !== undefined ? 0.1 * (1 - clamp(e.stam / 3, 0, 1)) : 0;
     return clamp(
       0.06 +
+        0.12 * Blessures.mal(e) +
         vieux +
         jeune +
         las +
@@ -122,6 +123,8 @@ class Chasses extends Systeme {
         e.rg.eb = 1.3;
         s.fini = 1;
         this.st.sauves++;
+        /* on n'en sort pas toujours indemne */
+        if (Math.random() < 0.4) blessures.blesser(e, rnd(0.5, 1));
       }
     }
     if (this.S.some(s => s.fini)) this.S = this.S.filter(s => !s.fini);

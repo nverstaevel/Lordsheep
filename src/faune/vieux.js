@@ -24,12 +24,12 @@ class AncienDuGroupe extends Systeme {
     if ((this.t -= dt) > 0) return;
     this.t = 2;
     for (const e of [...betes.flock, ...contemplation.walkers, ...betes.wolves, ...betes.foxes])
-      e.vag = e.lamb || e.fa || e.pup || e.kind === 'peng' ? 0 : vgAgeDe(e);
+      e.vag = e.lamb || e.fa || e.pup || e.kind === 'peng' ? 0 : Math.max(vgAgeDe(e), 0.52 * Blessures.mal(e));
     for (const k in MOUVEMENTS_DE_TOUS)
       if (!MOUVEMENTS_DE_TOUS[k].j)
         for (const e of MOUVEMENTS_DE_TOUS[k].L()) {
-          e.vag = e.petit ? 0 : vgAgeDe(e);
-          if (e.vag > 0.5 && Math.abs(e.p.dot(contemplation.vc)) > 0.95) cxVu('vgvieux', e);
+          e.vag = e.petit ? 0 : Math.max(vgAgeDe(e), 0.52 * Blessures.mal(e));
+          if (vgAgeDe(e) > 0.5 && Math.abs(e.p.dot(contemplation.vc)) > 0.95) cxVu('vgvieux', e);
         }
     if (this.cd <= 0) this.cd = vgChefs() ? 40 : 6;
     if (this.ca <= 0) this.ca = vgAttendre() ? 25 : 4;
@@ -118,7 +118,7 @@ function vgAttendre() {
       .map(k => [k, MOUVEMENTS_DE_TOUS[k].L(), 1])
   ])
     for (const o of M) {
-      if (!(o.vag > 0.45) || o.lamb || o.fa || o.p.dot(contemplation.vc) < 0.8 || o.sEndormir()) continue;
+      if (!(o.vag > 0.2) || o.lamb || o.fa || o.p.dot(contemplation.vc) < 0.8 || o.sEndormir()) continue;
       const G = M.filter(x => x !== o && x.hd === o.hd && x.hc === o.hc && !x.lamb && !x.fa && !x.petit);
       if (G.length < 2) continue;
       const n = Sphere.plusProche(G, o.p, 0.3, () => true);

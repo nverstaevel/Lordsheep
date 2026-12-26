@@ -361,6 +361,7 @@ class Gestes {
       gestesDuQuotidien.corps(e, r, rdt, leg, q);
       demarches.avancer(e, r, rdt, leg);
       lePoids.avancer(e, r, rdt, leg);
+      blessures.boiter(e, r, rdt, leg);
     }
     pattesDansLaPente.avancer(e, r, rdt);
     if (!enPause) e.poserLeCorps(r, rdt, leg);
