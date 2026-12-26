@@ -8,7 +8,8 @@ class Membres {
     bain: () => boireEtSeBaigner,
     egare: () => petitPerdu,
     doute: () => passerLaMain,
-    exil: () => exil
+    exil: () => exil,
+    voisin: () => voisins
   };
 
   static duMarcheur(k, e, dt, q, K, ok, tourner) {

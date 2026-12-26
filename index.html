@@ -72920,7 +72920,7 @@ class ReconnaissanceAnimaux extends Systeme {
     if (en.length) L.push(`${en.length > 1 ? 'Ses petits' : 'Son petit'} : ${en.map(lien).join(', ')}.`);
     if (am.length) L.push(`Souvent vu${meE(i)} avec ${am.map(j => lien(j) + ' ' + MEI[j.k].e).join(' et ')}.`);
     if (i.vu) L.push(`Vous l’avez suivi${meE(i)} ${i.vu} fois.`);
-    $('czvL').innerHTML = lnHtml(i) + crHtml(i) + L.map(x => `<p>${x}</p>`).join('');
+    $('czvL').innerHTML = lnHtml(i) + uneFamille.page(i) + crHtml(i) + L.map(x => `<p>${x}</p>`).join('');
     if (i.ne > 0) H.push([i.ne, -1, '🌱', pa ? 'Naissance, un matin' : 'Arrivée sur la planète', 1]);
     for (const h of i.H || []) {
       const B = PAGES_DU_CARNET['s_' + h.k];
@@ -83694,7 +83694,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v340',
+      'Lordsheep v342',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -120164,7 +120164,8 @@ class ScenesQuiCommencent extends Systeme {
     'averse',
     'bain',
     'egare',
-    'exil'
+    'exil',
+    'voisin'
   ]);
 
   relever() {
@@ -120724,7 +120725,8 @@ class Membres {
     bain: () => boireEtSeBaigner,
     egare: () => petitPerdu,
     doute: () => passerLaMain,
-    exil: () => exil
+    exil: () => exil,
+    voisin: () => voisins
   };
 
   static duMarcheur(k, e, dt, q, K, ok, tourner) {
@@ -121963,6 +121965,344 @@ Object.assign(CAD_, { exil: 200 });
 Object.assign(CXD, { exil: 200 });
 Object.assign(CADIT, { exil: 'cherche d’autres épaules' });
 exil.brancher();
+/* ================= v341 : les voisins =================
+   À force de se croiser on finit par se connaître, d'une espèce à l'autre. Avec certains on broute côte à côte sans même lever la tête ; avec d'autres on s'arrête, on se toise, et l'on fait un détour.
+   Un matin tranquille rapproche un peu, une dispute éloigne pour longtemps. La planète garde ces comptes d'une année à l'autre. */
+class Voisins extends Systeme {
+  t = 4;
+  cd = 10;
+  st = { paix: 0, toises: 0, rancunes: 0 };
+  /* ce que chacun pense de l'autre avant de se connaître, de -1 à 1 */
+  static AVANT = {
+    'bear|wolf': -0.7,
+    'fox|wolf': -0.6,
+    'bear|deer': -0.35,
+    'bear|sheep': -0.35,
+    'deer|sheep': 0.2,
+    'eleph|girafe': 0.3,
+    'boeufmusque|loupblanc': -0.6
+  };
+  static CHASSEURS = new Set(['wolf', 'fox', 'bear', 'loupblanc']);
+
+  constructor() {
+    super('VSN');
+  }
+
+  recommencer() {
+    this.t = 4;
+    this.cd = 10;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  static cle(a, b) {
+    return a < b ? a + '|' + b : b + '|' + a;
+  }
+
+  avis(a, b) {
+    const c = Voisins.cle(a, b),
+      V = memoireDePlanete.m.vs || {};
+    return V[c] ?? Voisins.AVANT[c] ?? 0;
+  }
+
+  noterAvis(a, b, d) {
+    const V = memoireDePlanete.m.vs || (memoireDePlanete.m.vs = {});
+    V[Voisins.cle(a, b)] = Math.round(1000 * clamp(this.avis(a, b) + d, -1, 1)) / 1000;
+    memoireDePlanete.sale = 1;
+  }
+
+  vivre(dt) {
+    if (relief.play || !memoireDePlanete.on) return;
+    this.cd -= dt;
+    if ((this.t -= dt) > 0) return;
+    this.t = 2.5;
+    /* tous ceux que l'on voit, une seule fois */
+    const L = [];
+    for (const e of betes.toutesLesBetes()) {
+      if (!e || !e.p || e.dead || e.p.dot(contemplation.vc) < 0.93 || e.lamb || e.fa || e.petit || e.pup) continue;
+      const k = Retrouvailles.espece(e);
+      if (k) L.push([k, e]);
+    }
+    const vus = new Set();
+    for (let i = 0; i < L.length; i++)
+      for (let j = i + 1; j < L.length; j++) {
+        const [a, x] = L[i],
+          [b, y] = L[j];
+        if (a === b) continue;
+        const c = Voisins.cle(a, b);
+        if (vus.has(c) || Sphere.distance(x.p, y.p) > 0.13) continue;
+        vus.add(c);
+        this.croiser(a, x, b, y);
+      }
+  }
+
+  croiser(a, x, b, y) {
+    const alerte = x.al > 0 || y.al > 0 || x.run > 0 || y.run > 0,
+      n = this.avis(a, b);
+    if (alerte) {
+      /* qui chasse n'est pas pardonné */
+      if (Voisins.CHASSEURS.has(a) !== Voisins.CHASSEURS.has(b)) this.noterAvis(a, b, -0.03);
+      return;
+    }
+    /* le temps passé en paix ; les vieilles rancunes s'usent moins vite */
+    this.noterAvis(a, b, n < 0 ? 0.0015 : 0.004);
+    if (this.cd > 0) return;
+    if (!Retrouvailles.libre(a, x) || !Retrouvailles.libre(b, y) || x.cra || x.cax || y.cra || y.cax) return;
+    const hu = n > 0.3 ? 'paix' : n < -0.25 ? 'rancune' : 'toise';
+    if (this.lancer(a, x, y, hu, 0) && this.lancer(b, y, x, hu, 1)) {
+      this.cd = rnd(26, 50);
+      this.st[hu === 'paix' ? 'paix' : hu === 'toise' ? 'toises' : 'rancunes']++;
+    }
+  }
+
+  lancer(k, e, o, hu, sec) {
+    const c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, 'voisin', { o, hu, sec, te: 0, d: 40 });
+    if (c) {
+      c.d = 40;
+      /* le plus léger des deux s'écarte */
+      c.cede = Voisins.poids(e, k) < Voisins.poids(o, Retrouvailles.espece(o)) + (sec ? 0.001 : 0);
+    }
+    return c;
+  }
+
+  static poids(e, k) {
+    return (
+      ({ fox: 0.2, sheep: 0.4, wolf: 0.7, loupblanc: 0.6, deer: 0.8, bear: 2, boeufmusque: 2.2, girafe: 3, eleph: 5 }[k] ?? 0.5) *
+      (e.sc || 1)
+    );
+  }
+
+  tenir(k, e, c, dt, { aller, tourner, poser, v }) {
+    const o = c.o;
+    if (!o || o.dead || o.adieu) return false;
+    c.ph = 1;
+    c.te += dt;
+    const t = c.te,
+      d = Sphere.distance(e.p, o.p);
+    if (d > 0.3) return false;
+    if (c.hu === 'paix') {
+      /* un regard, et l'on se remet à manger, un pas plus près */
+      if (t < 1.4) {
+        tourner(o.p);
+        poser(-0.15, 0, 0);
+      } else if (c.sec || d < 0.075 || t > 9) poser(Voisins.CHASSEURS.has(k) ? 0.1 : 0.98, 0.15 * Math.sin(t * 0.8), 0);
+      else {
+        poser(0.4, 0, 0);
+        aller(o.p, v * 0.6);
+      }
+      return t < 15;
+    }
+    if (t < (c.hu === 'rancune' ? 5 : 3)) {
+      tourner(o.p);
+      /* la rancune tient la tête basse et le corps raide ; la méfiance la tient haute */
+      poser(c.hu === 'rancune' ? 0.22 + 0.03 * Math.sin(t * 9) : -0.36, 0, 0);
+      if (c.hu === 'rancune' && !c.cri && t > 1.2 && !c.sec) {
+        c.cri = 1;
+        Retrouvailles.crier(k, e, 0.45);
+      }
+      return true;
+    }
+    if (!c.cede) {
+      tourner(o.p);
+      poser(-0.2, 0, 0);
+      return t < 9;
+    }
+    /* le détour : on s'en va de côté, sans quitter l'autre des yeux */
+    if (!c.p) {
+      const ok = MOUVEMENTS[k] ? MOUVEMENTS[k].ok(e) : MOUVEMENTS_DE_TOUS[k].ok;
+      c.p = Sphere.autourDe(e.p, 0.13, q => ok(q) && Sphere.distance(q, o.p) > d + 0.04, 25);
+      if (!c.p) return false;
+    }
+    poser(-0.12, 0.6 * c.s, 0);
+    return !aller(c.p, v * 1.1) && t < 20;
+  }
+
+  relire(L) {
+    for (const o of L) {
+      const c = o.o && (o.o.cra || o.o.cax);
+      if (!c || c.k !== 'voisin') continue;
+      o.t =
+        c.hu === 'paix'
+          ? 'Se connaissent. Chacun mange de son côté'
+          : c.hu === 'toise'
+            ? 'Se regardent, sans savoir encore'
+            : c.cede && c.te > 5
+              ? 'Préfère faire le tour'
+              : 'Vieille rancune. Personne n’a oublié';
+    }
+  }
+}
+const voisins = new Voisins();
+Object.assign(CAD_, { voisin: 40 });
+Object.assign(CXD, { voisin: 40 });
+Object.assign(CADIT, { voisin: 'croise un voisin' });
+voisins.brancher();
+/* ================= v342 : une famille, d'année en année =================
+   Il y a une famille que la planète regarde un peu plus que les autres. À chaque saison elle en retient une phrase : qui est né, qui boite, qui mène, qui n'est plus là.
+   On y revient de loin en loin pendant la balade, et la page d'une vie raconte leurs années. Quand la mère s'endort, l'histoire continue avec sa fille. */
+class UneFamille extends Systeme {
+  t = 5;
+  st = { lignes: 0, reunions: 0, relais: 0 };
+
+  constructor() {
+    super('FAM');
+  }
+
+  recommencer() {
+    this.t = 5;
+    this.sa = null;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* la mère dont on suit les années */
+  ancre() {
+    const m = memoireDePlanete.m,
+      F = m.fml,
+      i = F && lnQ(F.id);
+    if (i && i.mo === undefined) return i;
+    if (i) {
+      const S = lnEnf(i).filter(j => j.mo === undefined),
+        h = S.find(j => j.s === 'f') || S[0];
+      if (h) {
+        F.id = h.id;
+        this.st.relais++;
+        this.ecrire(`${i.n} n’est plus là. ${h.n} connaît ses chemins.`);
+        return h;
+      }
+    }
+    /* celle qui a déjà la plus grande famille, de préférence chez les bêtes que l'on croise souvent */
+    let b = null,
+      bn = -1;
+    for (const k of ['sheep', 'deer', 'eleph', 'wolf', 'fox'])
+      for (const j of memoireDePlanete.vivants(k)) {
+        const n =
+          lnEnf(j).filter(x => x.mo === undefined).length * 2 +
+          lnPar(j).length +
+          (j.s === 'f' ? 1.5 : 0) +
+          (j.vu ? 1 : 0) -
+          /* une histoire qui commence, pas une qui finit */
+          4 * Sphere.adoucir(0.45, 0.8, memoireDePlanete.vieillir(j) / MEI[k].v) +
+          (k === 'sheep' || k === 'deer' ? 1 : 0);
+        if (n > bn) {
+          bn = n;
+          b = j;
+        }
+      }
+    if (!b) return null;
+    m.fml = { id: b.id, de: m.an, L: i && F ? F.L.slice(-4) : [] };
+    memoireDePlanete.sale = 1;
+    return b;
+  }
+
+  /* elle, son compagnon, ses petits, et les petits de ses filles */
+  siens(i) {
+    const E = lnEnf(i);
+    return [i, lnQ(i.co), ...E, ...E.flatMap(lnEnf)].filter((j, n, L) => j && j.mo === undefined && L.indexOf(j) === n);
+  }
+
+  ecrire(t) {
+    const F = memoireDePlanete.m.fml;
+    if (!F || (F.L.length && F.L[F.L.length - 1].t === t)) return;
+    F.L.push({ a: memoireDePlanete.m.an, s: ecosysteme.si, t });
+    if (F.L.length > 24) F.L.splice(0, F.L.length - 24);
+    memoireDePlanete.sale = 1;
+    this.st.lignes++;
+  }
+
+  vivre(dt) {
+    if (relief.play || !memoireDePlanete.on || (this.t -= dt) > 0) return;
+    this.t = 5;
+    const i = this.ancre();
+    if (!i) return;
+    const cle = memoireDePlanete.m.an * 4 + ecosysteme.si;
+    if (this.sa === null || this.sa === undefined) this.sa = cle;
+    else if (this.sa !== cle) {
+      this.sa = cle;
+      this.raconterSaison(i);
+    }
+    this.reunir(i);
+  }
+
+  /* une seule phrase par saison, la plus vraie */
+  raconterSaison(i) {
+    const S = this.siens(i),
+      an = memoireDePlanete.m.an,
+      ne = S.filter(j => j !== i && an - j.ne < 1),
+      bl = S.find(j => j.bl),
+      nb = S.length,
+      e = this.corps(i.id),
+      T = [];
+    if (ne.length) T.push(ne.length > 1 ? `${ne[0].n} et ${ne[1].n} apprennent à suivre.` : `${ne[0].n} apprend à suivre.`);
+    if (bl) T.push(`${bl.n} boite. On marche au pas de ${bl.n}.`);
+    if (e && e.vag > 0.5) T.push(`${i.n} se couche plus souvent. Les autres attendent.`);
+    if (!T.length)
+      T.push(
+        pick(
+          [
+            [`L’herbe est haute. ${i.n} ne lève plus la tête.`, `${i.n} montre l’endroit où elle est la plus tendre.`],
+            [`Trop chaud. ${i.n} connaît une ombre.`, `L’été passe, ${nb > 1 ? 'tous couchés' : 'couché' + meE(i)} dans la même ombre.`],
+            [`Les feuilles tombent sur ${nb > 1 ? 'leurs' : 'son'} dos.`, `${i.n} écoute la forêt changer.`],
+            [
+              `Il neige. ${nb > 1 ? 'Ils dorment serrés.' : i.n + ' dort au bord des autres.'}`,
+              `${i.n} gratte la neige. En dessous, c’est encore vert.`
+            ]
+          ][ecosysteme.si]
+        )
+      );
+    this.ecrire(T[0]);
+  }
+
+  corps(id) {
+    for (const e of memoireDePlanete.P.values()) if (e && e.me && e.me.id === id) return e;
+    return null;
+  }
+
+  /* le soir, ceux de la famille se rapprochent */
+  reunir(i) {
+    this.cd = (this.cd ?? 30) - 5;
+    if (this.cd > 0) return;
+    const e = this.corps(i.id),
+      k = e && Retrouvailles.espece(e);
+    if (!k || e.p.dot(contemplation.vc) < 0.75 || !Retrouvailles.libre(k, e)) return;
+    const o = this.siens(i)
+      .map(j => j !== i && this.corps(j.id))
+      .find(
+        x =>
+          x && !x.lamb && !x.fa && !x.petit && Sphere.distance(x.p, e.p) < 0.3 && Retrouvailles.espece(x) === k && Retrouvailles.libre(k, x)
+      );
+    if (!o) return;
+    const soir = e.p.dot(directionDuSoleil) < 0.4,
+      c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, soir && k !== 'fox' ? 'blotti' : 'ami', { o });
+    if (!c) return;
+    c.fam = 1;
+    this.cd = rnd(60, 110);
+    this.st.reunions++;
+  }
+
+  /* dans la page d'une vie, pour tous ceux de la famille */
+  page(i) {
+    const F = memoireDePlanete.m.fml,
+      a = F && lnQ(F.id);
+    if (!a || !F.L.length || !this.siens(a).includes(i)) return '';
+    let an = null,
+      h = '<h4 class="bkh">Leurs années</h4>';
+    for (const l of F.L.slice(-12)) {
+      if (l.a !== an) h += `${an === null ? '' : '</p>'}<p><small>An ${l.a}</small><br>`;
+      else h += ' ';
+      an = l.a;
+      h += meH(l.t);
+    }
+    return h + '</p>';
+  }
+
+  /* la balade repasse les voir */
+  signaler(L) {
+    const F = memoireDePlanete.on && memoireDePlanete.m.fml,
+      e = F && this.corps(F.id);
+    if (e && e.p.dot(directionDuSoleil) > 0) L.push({ k: e.me.k, p: e.p, d: 14, w: 2.6 });
+  }
+}
+const uneFamille = new UneFamille();
+uneFamille.brancher();
 /* ================= v334 : boire et se baigner =================
    Le mouton, le cerf et le dromadaire aspirent, le museau posé sur l'eau, sans bouger ; le loup, le renard et l'ours lapent. Puis la tête se relève, et le menton goutte.
    Quand il fait bon, on entre dans le lac : on frappe l'eau de la patte, on s'y assoit un moment, et l'on s'ébroue en sortant. */

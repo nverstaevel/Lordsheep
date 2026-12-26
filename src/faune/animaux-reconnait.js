@@ -153,7 +153,7 @@ class ReconnaissanceAnimaux extends Systeme {
     if (en.length) L.push(`${en.length > 1 ? 'Ses petits' : 'Son petit'} : ${en.map(lien).join(', ')}.`);
     if (am.length) L.push(`Souvent vu${meE(i)} avec ${am.map(j => lien(j) + ' ' + MEI[j.k].e).join(' et ')}.`);
     if (i.vu) L.push(`Vous l’avez suivi${meE(i)} ${i.vu} fois.`);
-    $('czvL').innerHTML = lnHtml(i) + crHtml(i) + L.map(x => `<p>${x}</p>`).join('');
+    $('czvL').innerHTML = lnHtml(i) + uneFamille.page(i) + crHtml(i) + L.map(x => `<p>${x}</p>`).join('');
     if (i.ne > 0) H.push([i.ne, -1, '🌱', pa ? 'Naissance, un matin' : 'Arrivée sur la planète', 1]);
     for (const h of i.H || []) {
       const B = PAGES_DU_CARNET['s_' + h.k];

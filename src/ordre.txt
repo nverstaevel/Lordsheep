@@ -371,6 +371,8 @@ liens/blessures.js
 liens/petit-perdu.js
 liens/passer-la-main.js
 liens/exil.js
+liens/voisins.js
+liens/une-famille.js
 faune/boire-et-se-baigner.js
 faune/batisseurs.js
 pays/autruche.js
