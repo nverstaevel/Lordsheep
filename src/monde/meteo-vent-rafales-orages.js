@@ -47,7 +47,7 @@ class Orages {
     if (k === 'orage') {
       let st = averses.find(s => s.raining && Planete.altitude(s.p) > 0 && s.p.dot(vc) > Math.cos(0.8));
       if (!st) {
-        const q = Sphere.autourDe(vc, 0.35, q => Planete.altitude(q) > NIVEAU_DES_TERRES && !Planete.estPolaire(q), 40);
+        const q = Sphere.autourDe(vc, 0.35, Planete.estUneTerreDouce, 40);
         if (!q) return;
         st = makeStorm(q, { water: 1, life: 120 });
         st.m = 0;
@@ -64,9 +64,7 @@ class Orages {
           : Sphere.autourDe(vc, 0.3, q => Planete.altitude(q) > NIVEAU_DES_TERRES, 40) || vc.clone();
       this.ev = { k, p: q.clone(), t: 0, life: rnd(55, 85), r: 0.5 };
     } else if (k === 'sable') {
-      const q =
-        Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES, 300, vc, 0.6) ||
-        Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES, 600);
+      const q = Sphere.chercherLieu(Planete.estUnDesertASec, 300, vc, 0.6) || Sphere.chercherLieu(Planete.estUnDesertASec, 600);
       if (!q) return;
       this.ev = { k, p: q.clone(), t: 0, life: rnd(50, 75), r: 0.4 };
     } else {

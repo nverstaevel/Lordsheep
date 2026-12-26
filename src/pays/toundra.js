@@ -516,12 +516,6 @@ class Toundra extends Systeme {
     if (this.F.st !== 'saute') add(this.F, 0.009, tuOk);
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   zone(r, p, m = 0.05) {
     return (
       Sphere.autourDe(

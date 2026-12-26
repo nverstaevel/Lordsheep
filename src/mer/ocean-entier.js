@@ -426,9 +426,9 @@ function ocStart() {
     let p = pl(-0.05, 0.5);
     if (vieDesManchots.C) {
       /* les orques vivent dans la mer des phoques, si elle est assez grande */ const Q = ocean.bassin(vieDesManchots.C.sea, -0.014),
-        F = Q.filter(i => Planete.altitude(ocean.vitesse(i, _oa)) < -0.038);
+        F = Q.filter(i => Planete.altitude(Planete.directionDuPoint(i, _oa)) < -0.038);
       if (Q.length > 24 && F.length > 3) {
-        p = ocean.vitesse(pick(F), new V3());
+        p = Planete.directionDuPoint(pick(F), new V3());
       }
     }
     if (p) {

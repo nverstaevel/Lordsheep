@@ -85,7 +85,7 @@ function vjChemin(a, b) {
     for (let k = 0; k < 6; k++) {
       const j = mtNb[u * 6 + k];
       if (j < 0 || pa[j] >= 0) continue;
-      if (j !== s && !Planete.convientAuxElephants(ocean.vitesse(j, _vd))) continue;
+      if (j !== s && !Planete.convientAuxElephants(Planete.directionDuPoint(j, _vd))) continue;
       pa[j] = u;
       Q[n++] = j;
     }
@@ -95,7 +95,7 @@ function vjChemin(a, b) {
   let l = a.clone(),
     t = 0;
   for (let u = pa[s], g = 0; g < 4000; g++) {
-    const v = ocean.vitesse(u, new V3());
+    const v = Planete.directionDuPoint(u, new V3());
     if (Sphere.distance(l, v) > 0.12 || u === z) {
       P.push(v);
       l = v;

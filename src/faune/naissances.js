@@ -359,7 +359,7 @@ class Naissances {
           P = q && Sphere.distance(q, w.p) > 0.25 && ocean.eviterLaCote(w, q, -0.036);
         if (P) {
           w.mg = [];
-          for (let i = 2; i < P.length; i += 3) w.mg.push(ocean.vitesse(P[i], new V3()));
+          for (let i = 2; i < P.length; i += 3) w.mg.push(Planete.directionDuPoint(P[i], new V3()));
           w.mg.push(q);
           w.vers = wa;
           if (!w.id)

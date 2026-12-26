@@ -314,9 +314,9 @@ function animalDoing(e) {
             : 'renifle les alentours';
   return '';
 }
+const jauge = (l, cls, v) =>
+  `<div class="meter"><span>${l}</span><div class="bar ${cls}"><i style="width:${clamp(v, 0, 1) * 100}%"></i></div></div>`;
 function animalInsp(e) {
-  const meter = (l, cls, v) =>
-    `<div class="meter"><span>${l}</span><div class="bar ${cls}"><i style="width:${clamp(v, 0, 1) * 100}%"></i></div></div>`;
   let sub,
     want,
     meters = '',
@@ -336,7 +336,7 @@ function animalInsp(e) {
     if (e.market)
       want += ` En ce moment, il propose des pommes à ${esc(e.market.name)} contre <b>${RESL[pigWantFrom(e.market, e) || need]}</b>.`;
     if (e.wary > 0) want += ' Béni récemment : il n’ouvrira à personne.';
-    meters = meter('Maison', 'st', h.prog) + (P.hp < 99 ? meter('Solidité', 'hp', h.hp / P.hp) : '');
+    meters = jauge('Maison', 'st', h.prog) + (P.hp < 99 ? jauge('Solidité', 'hp', h.hp / P.hp) : '');
     bless = 'le rassure : sa maison avance, il n’ouvre plus aux inconnus (Mère-Grand comprise).';
     bolt = e.t === 'brique' ? 'le foudroie ; la brique, elle, résiste.' : 'le foudroie, ou démolit sa maison.';
   } else if (e.kind === 'crow') {
@@ -349,7 +349,7 @@ function animalInsp(e) {
           : e.hunger > 0.5
             ? 'A faim : il cherche des fruits, un champ semé, du blé sauvage ou le foin en trop d’une bergerie.'
             : 'Repu : il se repose et croasse.';
-    meters = meter('Faim', 'hu', e.hunger);
+    meters = jauge('Faim', 'hu', e.hunger);
     bless = 'le rassasie 60 s : il sème herbe et arbrisseaux. Bénir un arbre l’attire (fruits).';
     bolt = 'le tue à l’impact, effraie les autres 40 s.';
   } else if (e.kind === 'beaver') {
@@ -362,7 +362,7 @@ function animalInsp(e) {
           ? 'Entretenir l’étang : il ronge un arbre de temps en temps.'
           : `Finir le barrage (${Math.round(S.prog * 100)} %) : il ronge les arbres autour de la hutte.`;
     if (S.boost > 0) want += ` Béni : il travaille deux fois plus vite (${Math.ceil(S.boost)} s).`;
-    meters = meter('Barrage', 'st', S.prog);
+    meters = jauge('Barrage', 'st', S.prog);
     bless = 'bâtit deux fois plus vite 60 s. Bénir un arbre le protège de ses dents.';
     bolt = 'le tue. Punir le barrage le brise (bois flotté pour le village voisin).';
   } else {
@@ -375,7 +375,7 @@ function animalInsp(e) {
           : e.fert > 0
             ? `Béni : il fait des petits (${Math.ceil(e.fert)} s).`
             : 'Rien : il digère au soleil.';
-    meters = meter('Faim', 'hu', e.hunger / 1.6) + meter('Âge', 'st', e.age / e.life);
+    meters = jauge('Faim', 'hu', e.hunger / 1.6) + jauge('Âge', 'st', e.age / e.life);
     bless = 'le rend fertile (attention à la pullulation, jauge Vie). Bénir un pré attire les lapins.';
     bolt = 'le tue.';
   }

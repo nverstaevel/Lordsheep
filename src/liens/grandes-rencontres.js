@@ -58,12 +58,6 @@ class GrandesRencontres extends Systeme {
     else this.t = 8;
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   lancer(k, a, b, x, y) {
     const P = [
         [a, x, y, b],

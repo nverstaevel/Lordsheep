@@ -1,7 +1,7 @@
 /* ================= v83 : la grande scène du printemps =================
    Se plaire, chacun à sa façon : la danse des grèbes, la boxe des lièvres, l'arène des tétras-lyres, le concert alterné des grenouilles, le cadeau de la pisaure. */
 
-class GrandPrintemps {
+class GrandPrintemps extends Chronique {
   on = 0;
   st = {};
   G = null;
@@ -11,12 +11,6 @@ class GrandPrintemps {
   ch = -1;
   vt = 0;
   tp = null;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   grebesAuDepart() {
     const libre = (q, r) => {

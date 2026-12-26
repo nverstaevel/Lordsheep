@@ -132,12 +132,6 @@ class DansLesNuages extends Systeme {
     }
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   estLibre() {
     return (
       enContemplation() &&

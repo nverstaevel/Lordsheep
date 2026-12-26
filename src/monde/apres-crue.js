@@ -35,7 +35,7 @@ class ApresLaCrue extends Systeme {
               n++;
             }
           for (; n < 3 && this.W.length < 24; n++) this.lancer(r);
-          if (r.P.length > 14) this.noterVu('rxcrue', r.P[r.P.length >> 1].p);
+          if (r.P.length > 14) this.noter('rxcrue', r.P[r.P.length >> 1].p);
         } else if (ov < 0.06) r.rx_c = 0;
       }
       for (const m of rivieresVivantes.M) {
@@ -76,7 +76,7 @@ class ApresLaCrue extends Systeme {
           w.e = w.e < 0 ? -1 : 1;
           w.b = 0;
           rxOu(w, rxA);
-          if (rxA.dot(contemplation.vc) > 0.97) this.noterVu('rxbois', rxA);
+          if (rxA.dot(contemplation.vc) > 0.97) this.noter('rxbois', rxA);
         }
       } else w.b = Math.min(1, w.b + dt / 200);
       w.k = (w.k ?? 0) + (1 - (w.k ?? 0)) * Math.min(1, dt);
@@ -90,12 +90,12 @@ class ApresLaCrue extends Systeme {
       if (f.i < 4) f.d = 1;
       if (f.t > 6 && f.m.c.dot(contemplation.vc) > 0.985 && positionDeVue.d < 15 && !f.vu) {
         f.vu = 1;
-        this.noterVu('rxpris', f.m.c);
+        this.noter('rxpris', f.m.c);
       }
     }
     if (this.F.some(f => f.va && f.k <= 0)) {
       const g = this.F.find(f => f.va && f.k <= 0);
-      this.noterVu('rxlibre', g.m.c);
+      this.noter('rxlibre', g.m.c);
       this.F = this.F.filter(f => !(f.va && f.k <= 0));
     }
   }
@@ -171,12 +171,6 @@ class ApresLaCrue extends Systeme {
       b: 0,
       l: rnd(P.length * 0.6, P.length - 4)
     });
-  }
-
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 }
 const apresLaCrue = new ApresLaCrue();

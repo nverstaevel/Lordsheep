@@ -39,7 +39,6 @@ function resetWorld() {
   sec = 0;
   slow = 0;
   preachT = 12;
-  wolfQ = null;
   for (const k in deaths) delete deaths[k];
   Object.assign(compteurs, freshStats());
   rival.foi = 0;

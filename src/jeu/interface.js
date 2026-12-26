@@ -506,8 +506,6 @@ function uiTick() {
               : m.self
                 ? `Moi : ${verbs[m.a]}`
                 : `Vu ${m.who} ${verbs[m.a]}`;
-  const meter = (l, cls, v) =>
-    `<div class="meter"><span>${l}</span><div class="bar ${cls}"><i style="width:${clamp(v, 0, 1) * 100}%"></i></div></div>`;
   const owner = wolf ? { name: `Tanière ${tanieres[s.den].name}`, ui: '#8a8f98' } : colonies[s.col];
   const role = wolf ? null : roleOf(s);
   const skills = wolf
@@ -527,7 +525,7 @@ function uiTick() {
     `<h2>${esc(s.name)}</h2>
     <div class="doing">${doing}</div>${loveTxt(s)}${wolf ? '' : `<p class="sub gen">Génération ${s.gen || 1}${s.par ? ` · enfant de ${esc(s.par[0])} et ${esc(s.par[1])}` : ' · fondateur'}${s.blessed ? ' · <b>né béni</b>' : ''}</p>${trChips(s)}`}
     <p class="sub"><i class="dot" style="background:${owner.ui}"></i>${esc(owner.name)}${wolf ? '' : ` · ${Math.floor(s.age)} s`}${s.prophet ? ' · <b>prophète</b>' : ''} · <span class="now">${wolf ? (WJOB[s.job || 0] ? `<b>${WJOB[s.job].l}</b> · ` : '') + WACTS[s.act] : NOW[s.act]}</span> <span>${esc(ctx(wolf ? wstate(s) : stateOf(s)))}</span></p>
-    ${wolf ? meter('Santé', 'hp', s.hp / 3) + meter('Satiété', 'hu', 1 - s.hunger / 2.6) + (s.tame ? meter('Apprivoisé', 'st', s.tame) : '') + `<p class="sub">${tameable(s) ? '<b>Il est calme près du troupeau : bénissez-le pour l’apprivoiser.</b>' : 'Bénissez-le quand il rôde près des moutons sans chasser, ou quand il est repu : il deviendra chien de berger.'}</p>` : meter('Santé', 'hp', s.hp / 2) + meter('Satiété', 'hu', 1 - s.hunger / 1.3) + (s.stam < 100 ? meter('Souffle', 'st', s.stam / 100) : '')}
+    ${wolf ? jauge('Santé', 'hp', s.hp / 3) + jauge('Satiété', 'hu', 1 - s.hunger / 2.6) + (s.tame ? jauge('Apprivoisé', 'st', s.tame) : '') + `<p class="sub">${tameable(s) ? '<b>Il est calme près du troupeau : bénissez-le pour l’apprivoiser.</b>' : 'Bénissez-le quand il rôde près des moutons sans chasser, ou quand il est repu : il deviendra chien de berger.'}</p>` : jauge('Santé', 'hp', s.hp / 2) + jauge('Satiété', 'hu', 1 - s.hunger / 1.3) + (s.stam < 100 ? jauge('Souffle', 'st', s.stam / 100) : '')}
     ${wolf ? '' : `<p class="sub">Métier : <b>${role || 'aucun'}</b>${s.carry ? ` · porte ${s.carry} ${s.cargo}` : ''}</p>${skills ? `<div class="chips">${skills}</div>` : ''}`}
     <h3>Croyances apprises <small style="font-weight:400;font-size:13px">(cliquez : voir sur la carte)</small></h3>
     ${
@@ -735,12 +733,10 @@ function setHTML(el, h) {
   }
 }
 function dogInsp(d) {
-  const c = colonies[d.col],
-    meter = (l, cls, v) =>
-      `<div class="meter"><span>${l}</span><div class="bar ${cls}"><i style="width:${clamp(v, 0, 1) * 100}%"></i></div></div>`;
+  const c = colonies[d.col];
   return `<h2>${esc(d.name)}</h2>
     <p class="sub"><i class="dot" style="background:${c ? c.ui : '#999'}"></i>Chien de berger${c ? ' de ' + esc(c.name) : ''}${d.wolfName ? ` · autrefois le loup ${esc(d.wolfName)}` : ''} · <span class="now">${esc(d.state)}</span></p>
-    ${meter('Santé', 'hp', d.hp / 3)}${meter('Fidélité', 'st', d.loyal)}
+    ${jauge('Santé', 'hp', d.hp / 3)}${jauge('Fidélité', 'st', d.loyal)}
     <p class="sub">Il chasse les loups qui approchent et ramène à la bergerie les moutons égarés. La nuit, le Grand Loup tente de le rappeler : bénissez-le pour raffermir sa fidélité. La foudre le blesse et le trouble.</p>
     <div class="row"><button id="fol" class="btn${follow ? ' on' : ''}">${follow ? 'Caméra liée' : 'Suivre'}</button><button id="cls" class="btn">Fermer</button></div>`;
 }

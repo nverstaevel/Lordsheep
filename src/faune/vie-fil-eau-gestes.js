@@ -39,13 +39,13 @@ function eaReset() {
 /* en haut de chaque chute, une petite vasque de gravier : c'est là que les saumons fraient */
 function eaVasque(h, top, dn, net) {
   const a = new V3(),
-    b = ruisseaux.vitesse(top, new V3()),
-    z = ruisseaux.vitesse(dn, new V3()),
+    b = Planete.directionDuPoint(top, new V3()),
+    z = Planete.directionDuPoint(dn, new V3()),
     q = new V3(),
     r = 0.038;
   q.copy(b).addScaledVector(z.sub(b).normalize(), -0.012).normalize();
   for (let u = 0; u < NU; u++) {
-    ruisseaux.vitesse(u, a);
+    Planete.directionDuPoint(u, a);
     const d = a.distanceTo(q) / r;
     if (d > 1 || u === dn || (net.has(u) && h[u] < h[top])) continue;
     const w = d < 0.7 ? 1 : (1 - d) / 0.3;
@@ -237,13 +237,13 @@ function eaRoute() {
     if (ruisseauxVivants.spot) {
       for (let u = 0; u < NU; u += 3)
         if (ruisseauxVivants.nx[u] >= 0) {
-          ruisseaux.vitesse(u, q);
+          Planete.directionDuPoint(u, q);
           const d = q.distanceTo(ruisseauxVivants.spot.p);
           if (d < 0.5 && Planete.convientAuxCerfs(q)) V.push([Math.abs(d - 0.3) + rnd(0, 0.05), u]);
         }
       V.sort((x, y) => x[0] - y[0]);
       if (V.length) {
-        ruisseaux.vitesse(V[0][1], b.p);
+        Planete.directionDuPoint(V[0][1], b.p);
         b.hc = b.p.clone();
         b.vp = null;
         b.tg = null;
@@ -265,7 +265,7 @@ function eaBfs(p) {
     for (let n = 0; n < 6; n++) {
       const j = mtNb[u * 6 + n];
       if (j < 0 || S[j] >= 0) continue;
-      ruisseaux.vitesse(j, q);
+      Planete.directionDuPoint(j, q);
       const h = relief.h[j];
       if (h < -0.01 || (h > 0.03 && (h > 0.23 || relief.sl[j] > 0.8)) || Planete.lacEn(q) || Planete.estPolaire(q) || Planete.estDesert(q))
         continue;

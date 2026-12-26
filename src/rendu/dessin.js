@@ -103,4 +103,14 @@ class Dessin {
       k = clamp((x - n - 0.72) / 0.28, 0, 1);
     return n + k * k * (3 - 2 * k);
   }
+
+  /** Pose une copie de plus s'il reste de la place ; rend son numéro, ou -1. */
+  static ajouterSiPlace(m, c) {
+    const i = m.count;
+    if (i >= m.instanceMatrix.count) return -1;
+    m.setMatrixAt(i, _zM);
+    if (c) m.setColorAt(i, c);
+    m.count++;
+    return i;
+  }
 }

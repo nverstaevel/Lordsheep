@@ -510,8 +510,6 @@ function traditions() {
       }
     }
   });
-  const wq = loups.length ? avgQ(loups, 8 * WNA) : null;
-  wolfQ = wq;
 }
 let skyCls = '';
 const deaths = {};

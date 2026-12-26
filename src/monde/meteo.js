@@ -708,7 +708,7 @@ const mtoSel = () =>
 function mtoPart(k, vc) {
   const n = MTOE[k];
   if (n === 1) {
-    const q = Sphere.autourDe(vc, 0.26, q => Planete.altitude(q) > NIVEAU_DES_TERRES && !Planete.estPolaire(q), 40);
+    const q = Sphere.autourDe(vc, 0.26, Planete.estUneTerreDouce, 40);
     if (!q) return 0;
     let st = averses.find(s => !s.dead && !s.orage && !s.kd && s.p.dot(vc) > Math.cos(0.35) && !(eauDuMonde.G && eauDuMonde.G.c === s));
     if (!st) {

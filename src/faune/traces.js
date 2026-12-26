@@ -131,12 +131,6 @@ class Pistes extends Systeme {
     if (b.e) this.va = { e: b.e, t: 2.6 };
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   poser(k, c, e, qui, q, det) {
     if (Planete.altitude(q) < NIVEAU_DES_TERRES + 0.004 || Planete.estGelee(q) || Planete.estMouille(q, 0.004)) return 0;
     const P = this.L,

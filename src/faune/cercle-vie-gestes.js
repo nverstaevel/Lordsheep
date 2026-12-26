@@ -437,14 +437,7 @@ function ceFrame(rdt, now) {
   const vc = contemplation.vc,
     cv = Math.cos(0.8),
     see = p => p.dot(vc) > cv && !Regard.estCache(p),
-    put = (m, c) => {
-      const i = m.count;
-      if (i >= m.instanceMatrix.count) return -1;
-      m.setMatrixAt(i, _zM);
-      if (c) m.setColorAt(i, c);
-      m.count++;
-      return i;
-    },
+    put = Dessin.ajouterSiPlace,
     loc = (x, y, z, s, c, m, ry = 0, rx = 0) => {
       const i = m.count;
       if (i >= m.instanceMatrix.count) return;

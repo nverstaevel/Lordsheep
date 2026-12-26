@@ -18,7 +18,7 @@ class VieAuFilDeLEau {
       bs = 0;
     for (const u of net) {
       if (h[u] < 0.016 || h[u] > 0.075) continue;
-      ruisseaux.vitesse(u, a);
+      Planete.directionDuPoint(u, a);
       if (Math.abs(a.y) > 0.8 || ruisseaux.L.some(l => l.c.dot(a) > Math.cos(l.r + 0.13))) continue;
       let mn = 9,
         mx = -9;
@@ -36,12 +36,12 @@ class VieAuFilDeLEau {
       }
     }
     if (best < 0) return;
-    const c = ruisseaux.vitesse(best, new V3()),
+    const c = Planete.directionDuPoint(best, new V3()),
       r = this.r,
       h0 = h[best];
     Object.assign(ruisseauxVivants, { c, r, h0, ax: Sphere.capAuHasard(c) });
     for (let u = 0; u < NU; u++) {
-      ruisseaux.vitesse(u, a);
+      Planete.directionDuPoint(u, a);
       if (a.dot(c) < Math.cos(r * 1.8)) continue;
       const d = a.distanceTo(c) / r;
       if (d < 1) h[u] = net.has(u) ? Math.min(h[u], h0 + 0.001 * d) : h0 + 0.0028 + 0.0042 * d * d;

@@ -109,12 +109,6 @@ class VieEntiere extends Systeme {
         L.push({ k: 'vtfleurs', p: o.p, o, t: `Des fleurs blanches. ${o.i.n} s’est endormi${meE(o.i)} ici, la ${meOrd(o.i.mo)} année` });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   film(id) {
     const i = vlVia(id),
       L = i && vtPlans(i);

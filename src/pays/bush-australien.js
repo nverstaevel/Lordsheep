@@ -1,12 +1,7 @@
-class BushAustralien {
+class BushAustralien extends Chronique {
   constructor() {
+    super();
     Object.assign(this, OZV());
-  }
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 
   /* le billabong : une boue rousse, une eau de thé, un reflet */

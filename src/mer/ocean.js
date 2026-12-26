@@ -94,10 +94,6 @@ class Ocean {
     return b;
   }
 
-  vitesse(i, o) {
-    return o.set(mtDir[i * 3], mtDir[i * 3 + 1], mtDir[i * 3 + 2]).normalize();
-  }
-
   ligne(a, b, hm) {
     for (let i = 1; i < 9; i++)
       if (
@@ -133,7 +129,7 @@ class Ocean {
       for (let k = 0; k < 6; k++) {
         const j = mtNb[u * 6 + k];
         if (j < 0 || pa[j] >= 0) continue;
-        if (j !== a && !okOc(this.vitesse(j, _oc), hm)) continue;
+        if (j !== a && !okOc(Planete.directionDuPoint(j, _oc), hm)) continue;
         pa[j] = u;
         Q[n++] = j;
       }
@@ -154,7 +150,7 @@ class Ocean {
     for (let h = 0; h < Q.length; h++)
       for (let k = 0; k < 6; k++) {
         const j = mtNb[Q[h] * 6 + k];
-        if (j < 0 || vu[j] || !okOc(this.vitesse(j, _oc), hm)) continue;
+        if (j < 0 || vu[j] || !okOc(Planete.directionDuPoint(j, _oc), hm)) continue;
         vu[j] = 1;
         Q.push(j);
       }
@@ -187,9 +183,10 @@ class Ocean {
     const R0 = e.rt;
     let i = R0.i;
     for (let j = i; j < Math.min(R0.P.length, i + 7); j++)
-      if (Sphere.distance(this.vitesse(R0.P[j], _ob), e.p) < Sphere.distance(this.vitesse(R0.P[i], _oa), e.p)) i = j;
+      if (Sphere.distance(Planete.directionDuPoint(R0.P[j], _ob), e.p) < Sphere.distance(Planete.directionDuPoint(R0.P[i], _oa), e.p))
+        i = j;
     R0.i = i;
-    return this.vitesse(R0.P[Math.min(R0.P.length - 1, i + 2)], e.rv || (e.rv = new V3()));
+    return Planete.directionDuPoint(R0.P[Math.min(R0.P.length - 1, i + 2)], e.rv || (e.rv = new V3()));
   }
 
   /* nager : cap vers tx, en regardant devant ; la côte se contourne d'un seul côté */

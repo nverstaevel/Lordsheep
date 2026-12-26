@@ -1,4 +1,4 @@
-class PetitsMondesDeNuit {
+class PetitsMondesDeNuit extends Chronique {
   on = 0;
   W = [];
   S = [];
@@ -12,12 +12,6 @@ class PetitsMondesDeNuit {
   tr = [];
   st = {};
   c = 0;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   vivreToiles(dt) {
     for (const W of this.W) {

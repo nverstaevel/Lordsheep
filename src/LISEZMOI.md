@@ -11,7 +11,7 @@ python3 tools/assembler.py --verifier   # dit si elles sont à jour
 
 | Dossier | Ce qu’il contient |
 |---|---|
-| `noyau` | les briques communes : `Sphere`, `Systeme`, `Etat`, `Regard`, `OiseauDeScene` |
+| `noyau` | les briques communes : `Sphere`, `Chronique`, `Systeme`, `Etat`, `Regard`, `OiseauDeScene` |
 | `monde` | `Planete`, `Horloge`, le relief, l’eau, le temps qu’il fait, les climats |
 | `especes` | `Animal`, puis une classe par espèce avec ses gestes : `Ours`, `Renard`, `Manchot`… |
 | `faune` | les groupes et les grandes scènes : ruche, fourmilière, meute, printemps, hiver |

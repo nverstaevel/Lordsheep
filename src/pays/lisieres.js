@@ -264,12 +264,6 @@ class Lisieres extends Systeme {
     if (this.on) for (const v of this.V) if (v.p.dot(vc) > cv && v.k > 0.5) O.push({ p: v.p, r: LIBOIS[v.i] * v.s, k: 'c', o: v });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   mix(q) {
     const x = q.x,
       y = q.y,

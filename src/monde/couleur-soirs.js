@@ -34,8 +34,8 @@ class CouleursDuSoir extends Systeme {
     }
     if (!this.vu && Math.abs(e) < 0.07 && positionDeVue.d < 26 && !Planete.pleut(contemplation.vc)) {
       this.vu = 1;
-      if (this.ty === 'braise' || this.ty === 'rose' || this.ty === 'pastel') this.noterVu('cl' + this.ty, contemplation.vc);
-      else if (this.ty === 'framboise' || this.ty === 'givre') this.noterVu('cl' + this.ty, contemplation.vc);
+      if (this.ty === 'braise' || this.ty === 'rose' || this.ty === 'pastel') this.noter('cl' + this.ty, contemplation.vc);
+      else if (this.ty === 'framboise' || this.ty === 'givre') this.noter('cl' + this.ty, contemplation.vc);
     }
   }
 
@@ -66,7 +66,7 @@ class CouleursDuSoir extends Systeme {
         const s = plA.copy(sunBall.position).project(camera);
         if (s.z < 1 && Math.abs(s.x) < 0.8 && Math.abs(s.y) < 0.9) {
           this.hv = 1;
-          this.noterVu('clanneau', vc);
+          this.noter('clanneau', vc);
         }
       }
     }
@@ -94,12 +94,6 @@ class CouleursDuSoir extends Systeme {
     if (k === 'jungle' || k === 'mangrove') return 'miel';
     if (ecosysteme.si === 3) return r < 0.5 ? 'pastel' : 'lilas';
     return r < 0.34 ? 'or' : r < 0.6 ? 'rose' : r < 0.8 ? 'lilas' : 'miel';
-  }
-
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 
   /* i : horizon, milieu, haut. La teinte du soir n'entre que quand le soleil est bas */

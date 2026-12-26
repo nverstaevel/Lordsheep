@@ -126,12 +126,6 @@ class SouvenirsDeLaForet extends Systeme {
     }
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   plus(p) {
     const S = memoireDePlanete.m.SO || (memoireDePlanete.m.SO = []),
       h = Sphere.capAuHasard(p);

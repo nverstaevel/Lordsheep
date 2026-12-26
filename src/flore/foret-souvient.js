@@ -370,12 +370,6 @@ class ForetQuiSeSouvient extends Systeme {
     if (a < 6) for (const o of L.T) O.push({ p: o.p, r: 0.011, k: 'c', o });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   pointEn(r, a, o = new V3()) {
     return o
       .copy(this.c)

@@ -134,7 +134,7 @@ class NatureDesPays extends Systeme {
     }
     if (biomes.des) {
       const c = biomes.des.p,
-        ok = q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES;
+        ok = Planete.estUnDesertASec;
       this.D = { c, k: 0, F: [], on: 0 };
       const ta = Array.from({ length: 11 }, () => [
         Sphere.autourDe(c, 0.22, ok, 30) || c,
@@ -511,12 +511,6 @@ class NatureDesPays extends Systeme {
 
   compterVies(a) {
     if (this.K[0]) a('macaque', this.K[0].p, 9, this.K[0]);
-  }
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 
   annee(k, p) {

@@ -69,7 +69,7 @@ class GrandLarge extends Systeme {
     }
     if (F.k > 0.5 && !F.v1) {
       F.v1 = 1;
-      this.noterVu('lrfleur', F.p);
+      this.noter('lrfleur', F.p);
     }
     if (F.k > 0.7) {
       if (!this.B.length)
@@ -91,7 +91,7 @@ class GrandLarge extends Systeme {
           );
       if (this.B.length && !F.v2 && F.t > 60) {
         F.v2 = 1;
-        this.noterVu('lrfete', F.p);
+        this.noter('lrfete', F.p);
       }
     }
     if ((this.gt -= dt) <= 0 && F.k > 0.6) {
@@ -120,7 +120,7 @@ class GrandLarge extends Systeme {
           .normalize();
       } else if (d < 0.14 && !F.v3 && w.st === 'surface') {
         F.v3 = 1;
-        this.noterVu('lrbaleine', w.p);
+        this.noter('lrbaleine', w.p);
       }
     }
     for (const b of this.B) {
@@ -181,7 +181,7 @@ class GrandLarge extends Systeme {
       }
       if (a.p.dot(vc) > 0.985 && positionDeVue.d < 17 && !a.v) {
         a.v = 1;
-        this.noterVu('lrradeau', a.p);
+        this.noter('lrradeau', a.p);
       }
     }
     lrRa.count = n;
@@ -298,12 +298,6 @@ class GrandLarge extends Systeme {
         const q = Sphere.autourDe(g.c, g.r * 0.8, q => lrMer(q, 0.02), 20);
         if (q) this.A.push({ p: q, h: Sphere.capAuHasard(q), s: rnd(0.8, 1.35), ph: rnd(0, 9), g, hab: i % 3 });
       }
-  }
-
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 }
 const grandLarge = new GrandLarge();

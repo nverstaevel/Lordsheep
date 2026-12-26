@@ -235,7 +235,7 @@ class Tourbiere extends Systeme {
           g.t0 = rnd(0, 6);
         }
         if (pres) {
-          this.noterVu('tbdanse', L[0].p);
+          this.noter('tbdanse', L[0].p);
           Sons.voix('grue', L[0].p, '', 0.7);
         }
       }
@@ -246,7 +246,7 @@ class Tourbiere extends Systeme {
       if (froid && g.st !== 'loin' && g.st !== 'part') {
         g.st = 'part';
         g.h1 = Sphere.decalerVers(g.p, _tb1.copy(directionDuSoleil).cross(Y0), 0.3);
-        if (!g.id && pres) this.noterVu('tbpart', g.p);
+        if (!g.id && pres) this.noter('tbpart', g.p);
       } else if (g.st === 'part') {
         g.y += dt * 0.5;
         _tb1.copy(g.h1).addScaledVector(g.p, -g.p.dot(g.h1)).normalize();
@@ -259,7 +259,7 @@ class Tourbiere extends Systeme {
           g.y = 3.4;
           g.to = this.lieu();
           g.p.copy(Sphere.decaler(g.to, 0.26, 2 + g.id * 0.12, new V3()));
-          if (!g.id && pres) this.noterVu('tbrevient', this.c);
+          if (!g.id && pres) this.noter('tbrevient', this.c);
         }
       } else if (g.st === 'vient') {
         const d = Sphere.distance(g.p, g.to);
@@ -286,7 +286,7 @@ class Tourbiere extends Systeme {
           }
           if (Animal.allerA(g, g.lit, 0.014, dt, 3, tbOk) || Sphere.distance(g.p, g.lit) < 0.004) {
             g.st = 'dort';
-            if (!g.id && pres) this.noterVu('tbdort', g.p);
+            if (!g.id && pres) this.noter('tbdort', g.p);
           }
         }
       } else if (g.st === 'dort') {
@@ -368,7 +368,7 @@ class Tourbiere extends Systeme {
           f.t = 26;
           f.D.fe = 1;
           f.D.i = f.i;
-          if (Regard.estAutour(f.p, 0.1) && positionDeVue.d < 14.5) this.noterVu('tbdrosera', f.D.p);
+          if (Regard.estAutour(f.p, 0.1) && positionDeVue.d < 14.5) this.noter('tbdrosera', f.D.p);
         }
       } else if (f.st === 'colle') {
         f.D.k = Math.min(1, f.D.k + dt / 11);
@@ -575,12 +575,6 @@ class Tourbiere extends Systeme {
     if (this.da > 4) L.push({ k: 'grue', p: g.p, d: 12.4, w: 45 });
   }
 
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   entrer(q, k = 1) {
     return this.on && Sphere.distance(q, this.c) < this.r * k;
   }
@@ -654,12 +648,12 @@ class Tourbiere extends Systeme {
     }
     if (this.kb > 0.5 && !this.vb) {
       this.vb = 1;
-      this.noterVu('tbbrume', this.c);
+      this.noter('tbbrume', this.c);
     }
     if (this.kb < 0.1) this.vb = 0;
     if (this.kf > 0.5 && !this.vf) {
       this.vf = 1;
-      this.noterVu('tbfollet', this.c);
+      this.noter('tbfollet', this.c);
     }
     if (this.kf < 0.1) this.vf = 0;
   }

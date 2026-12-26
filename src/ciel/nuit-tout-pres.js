@@ -52,7 +52,7 @@ class NuitToutPres extends Systeme {
     }
     if (this.k > 0.9 && !this.vu && positionDeVue.d < 22) {
       this.vu = 1;
-      this.noterVu('nlnuage', vc);
+      this.noter('nlnuage', vc);
     }
   }
 
@@ -84,23 +84,16 @@ class NuitToutPres extends Systeme {
     this.lu += (lu - this.lu) * Math.min(1, rdt * 0.4);
     if (lu > 0.85 && this.lu > 0.8 && !this.lv && positionDeVue.d < 20) {
       this.lv = 1;
-      this.noterVu('nlneige', vc);
+      this.noter('nlneige', vc);
     }
     if (!lu) this.lv = 0;
     if (!this.ye && positionDeVue.d < 14 && Horloge.faitNuit(vc)) {
       const e = [...betes.wolves, ...betes.foxes].find(e => e.p.dot(vc) > 0.992 && e.st !== 'sleep' && e.st !== 'rest');
       if (e) {
         this.ye = 1;
-        this.noterVu('nlyeux', e.p);
+        this.noter('nlyeux', e.p);
       }
     }
-  }
-
-  /* les yeux qui luisent sont dans le dessin des bêtes elles-mêmes (vOe) : un œil fermé ne brille pas */
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 }
 const nuitToutPres = new NuitToutPres();

@@ -256,9 +256,9 @@ class MenagerieDesPays {
       const rk = rochers.filter(r => Planete.estDesert(r.p));
       for (let i = 0; i < 3; i++) {
         const r = pick(rk),
-          c = r ? r.p : Sphere.chercherLieu(q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES);
+          c = r ? r.p : Sphere.chercherLieu(Planete.estUnDesertASec);
         if (!c) break;
-        const p = Sphere.autourDe(c, 0.02, q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES, 20) || c.clone();
+        const p = Sphere.autourDe(c, 0.02, Planete.estUnDesertASec, 20) || c.clone();
         this.lizards.push(new Lezard({ p, head: Sphere.capAuHasard(p), rock: c.clone(), st: 'bask', t: rnd(3, 8), ph: rnd(0, 9), pu: 0 }));
       }
     }

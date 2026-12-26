@@ -85,12 +85,6 @@ class FilDUneVie extends Systeme {
     }
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   /* le soir, les siens se rapprochent */
   soir(e) {
     const i = e.me,

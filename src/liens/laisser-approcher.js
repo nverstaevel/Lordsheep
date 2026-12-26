@@ -83,12 +83,6 @@ class Apprivoisement extends Systeme {
       if (e && e.me && e.me.cv && !o.t.endsWith('vous connaît')) o.t += ' · vous connaît';
     }
   }
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 }
 const apprivoisement = new Apprivoisement();
 const PRV = {

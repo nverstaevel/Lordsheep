@@ -1,17 +1,11 @@
 /* ================= Les petites familles =================
    Les jeunes regardent, essaient, ratent, recommencent. Chacun garde un petit apprentissage (app, de 0 à 1) qui monte à chaque essai. */
 
-class PetitesFamilles {
+class PetitesFamilles extends Chronique {
   st = {};
   O = [];
   on = 0;
   an = -1;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   vivreOurse(dt) {
     const m = betes.bears.find(b => !b.mere);

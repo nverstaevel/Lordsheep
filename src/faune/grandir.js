@@ -56,12 +56,6 @@ class Grandir extends Systeme {
       for (const e of M) if (e.gr_g || e.gr_l) a(k, e.p, e.gr_g ? 14 : 9, e);
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   finirLutte(u) {
     for (const e of [u.a, u.b]) {
       e.gr_l = null;

@@ -2,7 +2,7 @@
    Les étourneaux dansent puis tombent dans les roseaux ; les champignons naissent en une nuit ; les petites araignées partent sur un fil ;
    le hamster remplit son grenier ; le renard finit le saumon de l'ours ; la brume du matin remplit les creux. */
 
-class GrandAutomne {
+class GrandAutomne extends Chronique {
   on = 0;
   st = {};
   D = null;
@@ -16,12 +16,6 @@ class GrandAutomne {
   ch = -1;
   vt = 0;
   t = 0;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   dortoirAuDepart() {
     this.D = null;

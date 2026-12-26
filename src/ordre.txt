@@ -40,6 +40,7 @@ souvenirs/vu.js
 rendu/dessin.js
 rendu/forme.js
 noyau/sphere.js
+noyau/chronique.js
 monde/planete.js
 noyau/bruit-relief.js
 monde/saisons-ecosysteme.js
@@ -82,6 +83,7 @@ jeu/chapitres-racontes-belisaire.js
 interface/mode-contemplation-modeles.js
 interface/vue-contemplation.js
 interface/mode-contemplation-gestes.js
+son/sortie-contemplation.js
 son/musique-voix.js
 son/ambiance-musicale.js
 faune/squelette-pour-betes.js

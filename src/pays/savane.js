@@ -1,4 +1,4 @@
-class Savane {
+class Savane extends Chronique {
   on = 0;
   st = {};
   c = null;
@@ -9,12 +9,6 @@ class Savane {
   J = [];
   M = null;
   vt = 0;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   vivreGirafes(dt) {
     const G = this.G;

@@ -1,12 +1,7 @@
-class Jungle {
+class Jungle extends Chronique {
   constructor() {
+    super();
     Object.assign(this, JGV());
-  }
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 
   /* le bras mort : une berge d'argile, une eau d'ambre verte */

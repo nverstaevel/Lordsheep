@@ -137,12 +137,6 @@ class SousLaTerre extends Systeme {
     this.K = null;
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   sol(x) {
     return 0.028 * Math.sin(x * 3.1 + this.ph) + 0.016 * Math.sin(x * 7.7 + this.ph * 2) + (this.rv ? ssRive(x) : 0);
   }

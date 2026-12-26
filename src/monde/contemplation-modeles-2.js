@@ -406,7 +406,7 @@ function z3Lizards(dt) {
     if (Math.random() < dt * 0.15) l.pu = 0.8;
     if ((l.t -= dt) <= 0) {
       l.st = 'dart';
-      l.tg = Sphere.autourDe(l.rock, 0.025, q => Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES, 10) || l.rock.clone();
+      l.tg = Sphere.autourDe(l.rock, 0.025, Planete.estUnDesertASec, 10) || l.rock.clone();
     }
   }
 }

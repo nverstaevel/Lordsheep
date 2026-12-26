@@ -522,12 +522,6 @@ class IleVolcan extends Systeme {
     }
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   unAUn(k, p) {
     if (this.x[k]) return;
     this.x[k] = 1;

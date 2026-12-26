@@ -610,12 +610,6 @@ class PetitsMondes extends Systeme {
     }
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   rouler(x) {
     x.st = 'boule';
     x.moving = 0;

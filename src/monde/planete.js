@@ -171,4 +171,17 @@ class Planete {
       !rochers.some(r => !r.dead && r.p.dot(q) > Math.cos(0.03))
     );
   }
+
+  /** Où pointe le i-ème point de la grille du relief. */
+  static directionDuPoint(i, o) {
+    return o.set(mtDir[i * 3], mtDir[i * 3 + 1], mtDir[i * 3 + 2]).normalize();
+  }
+
+  static estUnDesertASec(q) {
+    return Planete.estDesert(q) && Planete.altitude(q) > NIVEAU_DES_TERRES;
+  }
+
+  static estUneTerreDouce(q) {
+    return Planete.altitude(q) > NIVEAU_DES_TERRES && !Planete.estPolaire(q);
+  }
 }

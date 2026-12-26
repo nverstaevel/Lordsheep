@@ -80,7 +80,7 @@ class Equilibres extends Systeme {
     const f = this.n;
     if (f && f.p.dot(contemplation.vc) > 0.95) {
       this.n = null;
-      this.noterVu('eqrenard', f.p);
+      this.noter('eqrenard', f.p);
     }
     /* l'herbe garde la trace : rase là où ils sont nombreux, en fleurs là où ils manquent */
     if (ecosysteme.si < 2) {
@@ -91,7 +91,7 @@ class Equilibres extends Systeme {
         if (r && k > 1.1 && g.amount > 0.45) g.amount -= 0.02 * k;
         else if (!r && k < 0.55 && !(g.bloom > 0) && g.amount > 0.5 && Math.random() < 0.035) {
           g.bloom = 60;
-          if (g.p.dot(contemplation.vc) > 0.96) this.noterVu('eqfleurs', g.p);
+          if (g.p.dot(contemplation.vc) > 0.96) this.noter('eqfleurs', g.p);
         }
       }
     }
@@ -99,15 +99,9 @@ class Equilibres extends Systeme {
       const r = lapins.find(r => r.alive && r.p.dot(contemplation.vc) > 0.96);
       if (r) {
         this.b = 1;
-        this.noterVu('eqlapins', r.p);
+        this.noter('eqlapins', r.p);
       }
     } else if (n < 18) this.b = 0;
-  }
-
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
   }
 }
 const equilibres = new Equilibres();

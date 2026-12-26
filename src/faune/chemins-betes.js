@@ -305,12 +305,6 @@ class CheminsDesBetes extends Systeme {
     if (this.on && this.C.st !== 'fuite') for (const m of this.C.M) add(m, m.petit ? 0.011 : 0.0165, Planete.convientAuxElephants, 0, 'n');
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   partir(C) {
     const L = this.A.filter(A => A.a === C.e || A.b === C.e);
     if (!L.length) {

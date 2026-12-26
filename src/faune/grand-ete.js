@@ -1,7 +1,7 @@
 /* ================= v84 : les grandes chaleurs d'été =================
    La mare rétrécit, on s'y serre sans se battre ; les cigales chantent et se taisent ensemble ; on se baigne dans la poussière ; et puis l'orage. */
 
-class GrandEte {
+class GrandEte extends Chronique {
   on = 0;
   st = {};
   c = null;
@@ -18,12 +18,6 @@ class GrandEte {
   vt = 0;
   tp = 0;
   ta = 0;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   estSec() {
     return this.on && !!this.c && ecosysteme.si === 1 && ecosysteme.f < 0.62;

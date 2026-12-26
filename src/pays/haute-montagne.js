@@ -152,7 +152,7 @@ class HauteMontagne extends Systeme {
     }
     if (!C.pose && Regard.estAutour(t, 0.16) && positionDeVue.d < 17 && !C.vu) {
       C.vu = 1;
-      this.noterVu('chocardjeu', C.c);
+      this.noter('chocardjeu', C.c);
     }
     if (C.pose) C.vu = 0;
     const T = this.T;
@@ -196,7 +196,7 @@ class HauteMontagne extends Systeme {
     if (this.x) {
       this.xt -= dt;
       if (Sphere.distance(this.x.p, this.S) < 0.034) {
-        this.noterVu('paroi', this.x.p);
+        this.noter('paroi', this.x.p);
         this.x.st = 'look';
         this.x.t = 12;
         this.x.sel = 12;
@@ -226,7 +226,7 @@ class HauteMontagne extends Systeme {
         if (ecosysteme.si === 1 && this.N.length) Carnet.inscrire('neve');
         if (this.kb > 0.55 && !this.vb) {
           this.vb = 1;
-          this.noterVu('merdenuages', t);
+          this.noter('merdenuages', t);
         }
         if (this.kb < 0.1) this.vb = 0;
       }
@@ -423,12 +423,6 @@ class HauteMontagne extends Systeme {
     if (this.kf > 0.6 && this.F.length) L.push({ k: 'edelweiss', p: this.F[0].p, d: 12.6, w: 8 });
   }
 
-  noterVu(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   nappe() {
     const A = haNap.geometry.attributes,
       t = this.m.top;
@@ -540,7 +534,7 @@ class HauteMontagne extends Systeme {
       if (!P) return;
       o.A = { P, t: 0, T: 1.8 * P.length, d: 0 };
       Sons.bruit('grondement', P[0]);
-      this.noterVu('avalanche', P[Math.floor(P.length / 2)]);
+      this.noter('avalanche', P[Math.floor(P.length / 2)]);
       apresLaVie.marquer('avalanche', P[P.length - 1]);
       for (const x of ruisseauxVivants.X)
         if (x.k < 0 && x.st !== 'fuite') {
@@ -660,15 +654,8 @@ const HAV = 14,
 haNev.frustumCulled = false;
 haNev.visible = false;
 scene.add(haNev);
-const haSpr = (n, o) =>
-    Array.from({ length: n }, () => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tbBruT, transparent: true, opacity: 0, depthWrite: false }));
-      s.visible = false;
-      scene.add(s);
-      return s;
-    }),
-  haBru = haSpr(HAN.w),
-  haPou = haSpr(HAN.a);
+const haBru = nappesDeBrume(HAN.w),
+  haPou = nappesDeBrume(HAN.a);
 /* la nappe : une calotte à altitude constante ; c'est la montagne qui la découpe */
 const haNaG = { r: 13, a: 44, d: 0.5 },
   haNap = (() => {

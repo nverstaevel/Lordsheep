@@ -353,12 +353,6 @@ class FilsDuMonde extends Systeme {
     if (this.C) for (const P of this.C.P) if (P.p.dot(vc) > cv) O.push({ p: P.p, r: 0.007, k: 'c', o: P });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   vivreGuepards(dt) {
     const G = this.B;
     if (!G) return;

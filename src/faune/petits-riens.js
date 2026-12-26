@@ -1,7 +1,7 @@
 /* ================= v87 : les petits riens =================
    Entre les grandes scènes, une vie discrète : on bâille, on éternue, on se gratte, on suit un papillon des yeux.
    Un geste s'ajoute à la pose (rgStep), il se dessine avec la bête (rgPut) et s'efface dès qu'elle s'en va. */
-class PetitsRiens {
+class PetitsRiens extends Chronique {
   on = 0;
   L = [];
   cd = 4;
@@ -11,12 +11,6 @@ class PetitsRiens {
   ch = 0;
   att = null;
   file = [];
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   partir(k, e, g, o) {
     if (!e.rg || e.rg.rn || e.rnj) return null;

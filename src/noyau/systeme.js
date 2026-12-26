@@ -3,8 +3,9 @@
  * se dessine et se raconte. On hérite, on redéfinit ce dont on a besoin, on branche.
  * Seules les méthodes redéfinies sont appelées : ne rien faire ne coûte rien.
  */
-class Systeme {
+class Systeme extends Chronique {
   constructor(nom) {
+    super();
     this.nom = nom;
   }
 

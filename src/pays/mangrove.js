@@ -501,12 +501,6 @@ class Mangrove extends Systeme {
     }
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   pointEn(s, l, o = new V3()) {
     return o
       .copy(this.c)

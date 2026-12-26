@@ -559,12 +559,6 @@ class FeuEtRepousse extends Systeme {
     if (this.e === 'feu') O.push({ p: this.c, r: 0.09, k: 'n', o: this });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   venter() {
     orages.vitesse(this.c, _fe1);
     return _fe1.lengthSq() < 1e-9 ? _fe1.copy(Sphere.capAuHasard(this.c)) : _fe1.normalize();

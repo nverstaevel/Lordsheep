@@ -60,7 +60,7 @@ function cyStart() {
   }
   for (let u = 0; u < NU; u++)
     if (B[u] < 0) {
-      const q = ruisseaux.vitesse(u, _ch);
+      const q = Planete.directionDuPoint(u, _ch);
       if (Planete.altitude(q) <= 0) continue;
       let bd = 0.24,
         bi = -1;
@@ -325,7 +325,7 @@ function cySim(dt) {
         const W = [];
         while (n++ < 60) {
           if (ruisseaux.net.has(i)) {
-            W.push(ruisseaux.vitesse(i, new V3()));
+            W.push(Planete.directionDuPoint(i, new V3()));
             break;
           }
           if (ruisseaux.rec0[i] === i) {
@@ -334,10 +334,10 @@ function cySim(dt) {
               W.length = 0;
               const o = rb.P.reduce((a, b) => (b.p.distanceTo(G.p) < a.p.distanceTo(G.p) ? b : a));
               W.push(o.p);
-            } else W.push(ruisseaux.vitesse(i, new V3()));
+            } else W.push(Planete.directionDuPoint(i, new V3()));
             break;
           }
-          W.push(ruisseaux.vitesse(i, new V3()));
+          W.push(Planete.directionDuPoint(i, new V3()));
           i = ruisseaux.rec0[i];
         }
         G.way = W;

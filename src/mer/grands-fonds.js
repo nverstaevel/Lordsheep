@@ -534,12 +534,6 @@ class GrandsFonds extends Systeme {
     if (this.R.st !== 'loin') a('requinbaleine', this.R, 18);
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   estLoin(a, m = 0.1) {
     for (let i = 0; i < 24; i++) {
       const q = Sphere.decaler(this.c, rnd(0, 0.19), rnd(0, TAU), _d3);

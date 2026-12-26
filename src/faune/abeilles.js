@@ -310,8 +310,7 @@ function zaSim(dt) {
             b.wp =
               swarm && Math.random() < 0.6
                 ? pick(h.pat).c
-                : Sphere.autourDe(h.p, ruche.range * 0.95, q => Planete.altitude(q) > NIVEAU_DES_TERRES && !Planete.estPolaire(q), 8) ||
-                  h.p.clone();
+                : Sphere.autourDe(h.p, ruche.range * 0.95, Planete.estUneTerreDouce, 8) || h.p.clone();
           if (zaFly(b, b.wp, 0.3, ruche.v, dt)) b.wp = null;
           const g = h.pat.find(g => g.c.dot(b.p) > Math.cos(0.045) && (swarm || g.bl > 1));
           if (g) {

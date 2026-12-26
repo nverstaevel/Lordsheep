@@ -286,12 +286,6 @@ class CielDesClimats extends Systeme {
     if (C) L.push({ k: C.k > 0.5 ? 'nuagechapeau' : 'choucas', p: C.p, d: 16, w: C.k > 0.5 ? 14 : 5 });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   calculer() {
     Object.assign(this, KLV());
     const J = jungle.on && jungle.c,

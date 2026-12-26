@@ -469,12 +469,6 @@ class SousLaSurface extends Systeme {
     if (this.G) L.push({ k: 'gorette', p: this.G.M[0].p, d: 12.5, w: /aller|retour/.test(this.G.st) ? 15 : 4, dv: 1 });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   semer() {
     this.on = 1;
     for (let i = 0; i < FOND_MARIN.fl * 9 && ocean.fl.length < FOND_MARIN.fl; i++) {

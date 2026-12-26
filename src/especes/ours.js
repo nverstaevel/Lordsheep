@@ -28,12 +28,12 @@ class Ours extends Animal {
       return true;
     }
     /* on garde l'étape en cours : au départ, la case praticable la plus proche, puis de case en case */
-    if (this.wn !== nx || this.p.distanceTo(ruisseaux.vitesse(this.wv, _ec)) > 0.12) {
+    if (this.wn !== nx || this.p.distanceTo(Planete.directionDuPoint(this.wv, _ec)) > 0.12) {
       let bu = -1,
         bd = 9;
       for (let v = 0; v < NU; v++)
         if (nx[v] >= 0) {
-          const e = this.p.distanceTo(ruisseaux.vitesse(v, _eb));
+          const e = this.p.distanceTo(Planete.directionDuPoint(v, _eb));
           if (e < bd) {
             bd = e;
             bu = v;
@@ -43,8 +43,8 @@ class Ours extends Animal {
       this.wn = nx;
       this.wv = nx[bu];
     }
-    while (nx[this.wv] !== this.wv && this.p.distanceTo(ruisseaux.vitesse(this.wv, _ec)) < 0.012) this.wv = nx[this.wv];
-    if (nx[this.wv] === this.wv && this.p.distanceTo(ruisseaux.vitesse(this.wv, _ec)) < 0.03) _ec.copy(p);
+    while (nx[this.wv] !== this.wv && this.p.distanceTo(Planete.directionDuPoint(this.wv, _ec)) < 0.012) this.wv = nx[this.wv];
+    if (nx[this.wv] === this.wv && this.p.distanceTo(Planete.directionDuPoint(this.wv, _ec)) < 0.03) _ec.copy(p);
     _ea.copy(_ec).addScaledVector(this.p, -this.p.dot(_ec));
     if (_ea.lengthSq() < 1e-12) return true;
     _ea.normalize();

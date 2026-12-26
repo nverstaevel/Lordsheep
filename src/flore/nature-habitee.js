@@ -425,12 +425,6 @@ class NatureHabitee extends Systeme {
     if (this.D[0] && this.D[0].k > 0.5) a('belledame', this.D[0].p, this.ds === 'route' ? 14.6 : 12.9, this.ds === 'route' ? 24 : 16);
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   vivreAbeilles(dt) {
     if (!this.A.length) return;
     const act = ecosysteme.si === 1 && Horloge.soleil(natureDesPays.cl) > 0.05 && !Planete.pleut(natureDesPays.cl),

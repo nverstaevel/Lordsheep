@@ -241,12 +241,15 @@ const tbBruT = (() => {
   x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 })();
-const tbBru = Array.from({ length: SUR_TELEPHONE ? 7 : 11 }, () => {
+/** n nappes de brume, encore invisibles. */
+const nappesDeBrume = n =>
+  Array.from({ length: n }, () => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tbBruT, transparent: true, opacity: 0, depthWrite: false }));
     s.visible = false;
     scene.add(s);
     return s;
-  }),
+  });
+const tbBru = nappesDeBrume(SUR_TELEPHONE ? 7 : 11),
   tbFf = Array.from({ length: TBN.w }, () => {
     const s = glowSprite('#a8dcff');
     if (!s.parent) scene.add(s);

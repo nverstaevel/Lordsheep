@@ -577,12 +577,6 @@ class BordDeMer extends Systeme {
     if (this.oe) O.push({ p: this.gn, r: 0.006, k: 'n', o: this.gn });
   }
 
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
-
   pointEn(s, l, o = new V3()) {
     return o
       .copy(this.c)

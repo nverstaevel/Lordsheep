@@ -1,6 +1,6 @@
 /* ================= v82 : la grande nuit d'hiver =================
    L'aurore du nord et son reflet sur la glace, les terriers ouverts en coupe, les bêtes qui se serrent, le renard qui plonge dans la neige, puis le dégel. */
-class GrandeNuitDHiver {
+class GrandeNuitDHiver extends Chronique {
   on = 0;
   st = {};
   D = [];
@@ -13,12 +13,6 @@ class GrandeNuitDHiver {
   gt = 0;
   ch = -1;
   coeur = 0;
-
-  noter(k, p) {
-    this.st[k] = (this.st[k] || 0) + 1;
-    contemplation.evenement(k, p);
-    Carnet.remarquer(k, p);
-  }
 
   auroreIci(p) {
     return (

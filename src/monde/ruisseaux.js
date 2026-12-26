@@ -35,10 +35,6 @@ class Ruisseaux {
     if (this.m) this.m.visible = false;
   }
 
-  vitesse(i, o) {
-    return o.set(mtDir[i * 3], mtDir[i * 3 + 1], mtDir[i * 3 + 2]).normalize();
-  }
-
   /* --- le tracé : on choisit les sources, on creuse un lac et une chute par massif --- */
   creuserLit(h, rec, A, W, L) {
     this.recommencer();
@@ -98,15 +94,15 @@ class Ruisseaux {
     for (const m of L) {
       const C = [];
       for (let u = 0; u < NU; u++)
-        if (W[u] > 0.6 && h[u] > 0.09 && h[u] < 0.27 && this.vitesse(u, a).dot(m.c) > Math.cos(0.42))
+        if (W[u] > 0.6 && h[u] > 0.09 && h[u] < 0.27 && Planete.directionDuPoint(u, a).dot(m.c) > Math.cos(0.42))
           C.push([A[u] * rnd(0.5, 1.5) * (h[u] > 0.15 ? 1 : 0.4), u]);
       C.sort((x, y) => y[0] - x[0]);
       let n = 0;
       for (const pass of [0, 1, 2])
         for (const [, u] of C) {
           if (n >= [2, RUI.tetes, RUI.tetes - 1][pass]) break;
-          this.vitesse(u, a);
-          if (heads.some(o => this.vitesse(o, b).dot(a) > Math.cos(0.06)) || net.has(u)) continue;
+          Planete.directionDuPoint(u, a);
+          if (heads.some(o => Planete.directionDuPoint(o, b).dot(a) > Math.cos(0.06)) || net.has(u)) continue;
           const p = path(u);
           if (p.length < 10 || Math.abs(a.y) > 0.85) continue;
           if (pass === 1) {
@@ -125,7 +121,7 @@ class Ruisseaux {
       let best = -1,
         bs = 0;
       for (const u of net) {
-        if (h[u] < 0.035 || h[u] > 0.13 || this.vitesse(u, a).dot(m.c) < Math.cos(0.5) || Math.abs(a.y) > 0.8) continue;
+        if (h[u] < 0.035 || h[u] > 0.13 || Planete.directionDuPoint(u, a).dot(m.c) < Math.cos(0.5) || Math.abs(a.y) > 0.8) continue;
         let mn = 9,
           mx = -9,
           wet = 0;
@@ -143,13 +139,13 @@ class Ruisseaux {
         }
       }
       if (best >= 0) {
-        const c = this.vitesse(best, new V3()),
+        const c = Planete.directionDuPoint(best, new V3()),
           r = rnd(...RUI.lacR),
           lv = h[best] + 0.002;
         this.L.push({ c, r, lv, k: 1, m, ph: rnd(0, 9), el: rnd(0.1, 0.3), ax: Sphere.capAuHasard(c) });
         const l = this.L[this.L.length - 1];
         for (let u = 0; u < NU; u++) {
-          this.vitesse(u, a);
+          Planete.directionDuPoint(u, a);
           const d = this.distanceAuLac(l, a);
           if (d > 1.9) continue;
           if (d < 1) {
@@ -169,7 +165,7 @@ class Ruisseaux {
         bk = 0,
         bs = 0;
       for (const u of heads) {
-        if (this.vitesse(u, a).dot(m.c) < Math.cos(0.45)) continue;
+        if (Planete.directionDuPoint(u, a).dot(m.c) < Math.cos(0.45)) continue;
         const p = path(u);
         for (let k = 1; k < p.length - 5; k++) {
           const v = p[k];
@@ -268,7 +264,7 @@ class Ruisseaux {
     this.R.sort((x, y) => x.area - y.area);
     let ri = 0;
     for (const r of this.R) {
-      let Q = r.V.map(i => this.vitesse(i, new V3()));
+      let Q = r.V.map(i => Planete.directionDuPoint(i, new V3()));
       for (let k = 0; k < sm; k++) {
         const N = Q.map(q => q.clone());
         for (let i = 1; i < Q.length - 1; i++)
@@ -348,8 +344,8 @@ class Ruisseaux {
       for (const u of seen) (this.nb[u] || (this.nb[u] = [])).push(o);
     }
     for (const f of this.F) {
-      const A0 = this.vitesse(f.a, new V3()),
-        B0 = this.vitesse(f.b, a),
+      const A0 = Planete.directionDuPoint(f.a, new V3()),
+        B0 = Planete.directionDuPoint(f.b, a),
         m = A0.add(B0).normalize(),
         c = this.P.filter(o => o.p.dot(m) > Math.cos(0.035)).sort((x, y) => y.s - x.s)[0];
       if (!c) {
