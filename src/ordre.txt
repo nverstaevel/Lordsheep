@@ -328,6 +328,7 @@ rendu/vue-degagee-2.js
 liens/chacun-tour-pour-vrai.js
 liens/partage-eau.js
 faune/pattes-dans-pente.js
+faune/le-poids.js
 faune/chacun-corps.js
 rendu/ouvrir-plus-vite.js
 son/musique-prepare-cote.js

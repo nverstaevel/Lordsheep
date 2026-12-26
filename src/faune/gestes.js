@@ -31,10 +31,11 @@ class GestesDuQuotidien extends Systeme {
   /* un pas vers un but : on se tourne d'abord, on prend de l'élan, on ralentit en arrivant */
   avancer(m, dir, d, v, dt) {
     if (m.vag > 0) v = m.pasDuVieux(v);
+    v = LePoids.cote(m, v);
     if (!this.on || !m.h) return v;
     if (this.t - (m.gsT ?? -9) > 0.3) m.gsA = 0.15;
     m.gsT = this.t;
-    m.gsA = Math.min(1, m.gsA + dt * 2.6);
+    m.gsA = Math.min(1, m.gsA + dt * LePoids.elan(m));
     const c = m.h.dot(dir);
     return v * m.gsA * (c < 0.2 ? 0.16 : 0.16 + 0.84 * Math.min(1, (c - 0.2) / 0.6)) * clamp(0.35 + d / (v * 0.8), 0, 1);
   }
