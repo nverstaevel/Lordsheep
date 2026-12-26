@@ -236,7 +236,8 @@ class Ciel extends Systeme {
       ciDome.rotation.y = -(Math.atan2(directionDuSoleil.z, directionDuSoleil.x) + as);
       ciDome.updateMatrixWorld();
       ciU.uT.value = now;
-      ciU.uK.value = this.k * (sol ? 1 : 0.8);
+      /* la pleine lune efface les petites étoiles */
+      ciU.uK.value = this.k * (sol ? 1 : 0.8) * (1.1 - 0.5 * Horloge.lune());
       ciU.uR.value = renderer.getPixelRatio() * (innerHeight > 900 ? 1.6 : 1.45);
       for (const A of this.A) A.d.copy(A.c).applyQuaternion(ciDome.quaternion);
     }

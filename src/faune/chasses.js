@@ -21,7 +21,18 @@ class Chasses extends Systeme {
       vieux = e.life && e.ag > e.life * 0.8 ? 0.18 : 0,
       jeune = e.lamb || e.fa ? 0.1 : 0,
       las = e.stam !== undefined ? 0.1 * (1 - clamp(e.stam / 3, 0, 1)) : 0;
-    return clamp(0.06 + vieux + jeune + las + 0.14 * loin + 0.02 * n + (Planete.estEnneige(e.p) ? 0.05 : 0), 0.08, 0.5);
+    return clamp(
+      0.06 +
+        vieux +
+        jeune +
+        las +
+        0.14 * loin +
+        0.02 * n +
+        (Planete.estEnneige(e.p) ? 0.05 : 0) +
+        (Horloge.faitNuit(e.p) ? 0.06 * (1 - Horloge.lune()) : 0),
+      0.08,
+      0.5
+    );
   }
 
   /* autour de la proie, personne ne bouge. Vrai : on y va ; faux : on attend encore ; null : on renonce */

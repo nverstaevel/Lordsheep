@@ -24,6 +24,11 @@ class Horloge {
     return h > basse && h < haute && Horloge.estMatin(lieu);
   }
 
+  /** La lune cette nuit : 1 pleine, 0 nouvelle ; huit nuits pour un tour. */
+  static lune() {
+    return 0.5 + 0.5 * Math.cos((heureDuMonde / Horloge.DUREE_JOUR / 8) * TAU);
+  }
+
   static faitNuit(p) {
     return p.dot(directionDuSoleil) < -0.05;
   }

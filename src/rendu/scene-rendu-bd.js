@@ -78,7 +78,7 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
       float om = 0., lwb = .014 * sin(vWP.x * 4.3 + vWP.z * 3.1) + .011 * sin(vWP.y * 6.1 - vWP.x * 2.7); for (int i = 0; i < ${LUN}; i++) if (uNu[i].w > 0.) om = max(om, smoothstep(uNu[i].w, uNu[i].w * .72, distance(lw, uNu[i].xyz) + lwb)); if (length(vWP) < 12.2) gl_FragColor.rgb *= mix(vec3(1.), vec3(.66, .72, .86), om * smoothstep(.0, .2, nd) * min(lk, 1.2));
       float go = smoothstep(.46, .16, nd) * smoothstep(-.03, .1, nd), ro = smoothstep(.12, .0, nd) * smoothstep(-.12, -.01, nd), bl = smoothstep(.0, -.09, nd) * smoothstep(-.3, -.13, nd);
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.05, .28, .9) * bl * lk;
-      float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * uLu.y * lk * (.1 + .36 * lu); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
+      float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
       { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk; }
 #endif
@@ -122,7 +122,13 @@ function nightPatch(sh) {
         LUGL +
         `
     if (uEc.w > .001) { float ec = uEc.w * smoothstep(.9, .985, dot(normalize(vWP), uEc.xyz)); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.3, .34, .6) * (1. - .2 * dotm), ec * .88); }
-    if (vOe > .5) gl_FragColor.rgb = max(gl_FragColor.rgb, vec3(.84, .74, .34) * smoothstep(.35, .9, nt));`
+
+    if (vOe > .5) { /* le fond de l'œil renvoie la lumière à qui le regarde en face */
+      float re = .55;
+#ifdef TOON
+      re = .45 + .85 * smoothstep(.45, .95, dot(normal, normalize(vViewPosition)));
+#endif
+      gl_FragColor.rgb = max(gl_FragColor.rgb, mix(vec3(.84, .74, .34), vec3(.78, .95, .52), .4 * re) * re * smoothstep(.35, .9, nt)); }`
     );
 }
 
