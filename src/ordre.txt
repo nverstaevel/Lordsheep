@@ -329,6 +329,7 @@ liens/chacun-tour-pour-vrai.js
 liens/partage-eau.js
 faune/pattes-dans-pente.js
 faune/le-poids.js
+faune/se-poser.js
 faune/avant-de-se-coucher.js
 faune/manger-pour-de-vrai.js
 faune/chacun-corps.js

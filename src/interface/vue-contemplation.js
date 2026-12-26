@@ -275,7 +275,10 @@ class VueContemplation {
       naissances.vitesse(f, dt);
       Animal.faireAvancer(f, f.sp, dt);
     }
-    for (const f of this.flocks) volGroupe.volGroupe(f, dt);
+    for (const f of this.flocks) {
+      volGroupe.volGroupe(f, dt);
+      sePoser.faceAuVent(f, dt);
+    }
     this.vivreMurmuration(dt);
     for (const w of this.whales) {
       if (w.mere) {
@@ -581,28 +584,34 @@ class VueContemplation {
         }
         const pch = roost && f.tree && !f.murm ? f.chercherOuSePercher(b, rdt, now) : 0;
         if (pch) pos.copy(_plB);
-        const r = pch
+        let r = pch
           ? pch
           : roost && f.tree
             ? Planete.rayonDuSol(f.tree.p) + Dessin.cime(f.tree) * 0.82 + (b.i % 3) * 0.05
             : (gnd ? Planete.rayonDuSol(pos) : volSol(b, czAir(pos), rdt)) +
               (sit ? 0.04 : Math.max(0.12, f.a + ((b.z || 0) + (f.murm ? 0 : b.vu || 0)) * Math.min(1, f.a / 0.5))) * (1 - dv * dv) +
               (dv ? 0.02 : 0);
-        const ferme = roost || sit || (dv > 0.3 && b.dk < 0.5),
+        r = sePoser.passer(f, b, !!pch, pos, r, rdt) + sePoser.sautiller(f, b, sit, rdt, pos);
+        const route = SePoser.enRoute(b),
+          ferme = (roost && !route) || sit || (dv > 0.3 && b.dk < 0.5),
           flap = f.murm ? (ferme ? -0.2 : Math.sin(now * 13 + b.ph * 3) * 0.85) : f.battreDesAiles(b, rdt, ferme, bas),
           fold = f.murm ? +ferme : b.vf,
           peck = sit && !(b === f.ngu && f.nts < 4.5) ? Math.pow(Math.max(0, Math.sin(now * 2.2 + b.ph * 3)), 3) * 0.7 : 0;
         Dessin.repereEn(
           pos,
-          pch
+          pch && !route
             ? _zh.crossVectors(f.tree.p, _plA).applyAxisAngle(f.tree.p, 0.3 * Math.sin(now * 0.5 + b.ph))
             : sit
               ? _zh.copy(f.h).addScaledVector(_zt, Math.sin(b.ph * 5) * 1.2)
-              : _zh
-                  .copy(f.h)
-                  .multiplyScalar(f.sp * R + 0.12)
-                  .addScaledVector(f.h, roost ? 0 : b.vx || 0)
-                  .addScaledVector(_zt, roost ? 0 : b.vy || 0),
+              : sePoser.corriger(
+                  f,
+                  pos,
+                  _zh
+                    .copy(f.h)
+                    .multiplyScalar(f.sp * R + 0.12)
+                    .addScaledVector(f.h, roost ? 0 : b.vx || 0)
+                    .addScaledVector(_zt, roost ? 0 : b.vy || 0)
+                ),
           r,
           sB,
           roost ? 0 : sit ? peck : dv ? (b.dk < 0.5 ? 1.1 * dv : -0.5 * dv) : -0.05 - (b.vz || 0) * 0.9 + (f.murm ? 0 : b.vt),
