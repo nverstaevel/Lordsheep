@@ -8534,7 +8534,7 @@ class VueContemplation {
         Animal.faireTourner(b, b.turn * rdt);
         Animal.faireAvancer(b, 0.02, rdt);
         if (Math.random() < rdt * 0.09 && Planete.altitude(b.p) > NIVEAU_DES_TERRES && !ilChaud(b.p)) {
-          const f = reveries.plusProche(b.p, 0.08, 1);
+          const f = chacunSaFleur.duPapillon(b);
           if (f && !(b.fl === f)) b.go = f;
           else b.land = rnd(3, 7);
         }
@@ -19522,7 +19522,7 @@ class Reveries {
       const ws = leVent,
         g = czGustAt(f.p),
         sw = Math.sin(now * (1.8 + ws * 0.9) + f.ph - f.p.dot(WVD) * 22);
-      const bend = f.lean + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
+      const bend = f.lean + ChacunSaFleur.plier(f, rdt) + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
         sc = f.sc * Math.min(1, f.b * 1.3);
       Dessin.repereEn(
         f.p,
@@ -19903,6 +19903,14 @@ function fl3Seek(b, rdt) {
       .normalize();
   Animal.faireAvancer(b, 0.024, rdt);
   if (b.p.dot(f.p) > Math.cos(0.004)) {
+    /* quelqu'un est déjà passé : on repart sans se poser */
+    if (ChacunSaFleur.fraiche(f)) {
+      b.fl = f;
+      b.go = null;
+      b.goT = 0;
+      return;
+    }
+    chacunSaFleur.prendre(f);
     b.p.copy(f.p);
     b.fl = f;
     b.go = null;
@@ -43972,8 +43980,8 @@ class PetitsMondesDeNuit extends Chronique {
         W.st = 'tisse';
         W.u = 0;
       }
-      if (W.st === 'guet' && W.u > 0.9 && el < -0.12 && !pmLeve(W.p) && W.nu !== ecosysteme.year * 4 + ecosysteme.si) {
-        /* chaque soir elle mange sa vieille toile et la refait */ W.nu = ecosysteme.year * 4 + ecosysteme.si;
+      if (W.st === 'guet' && W.u > 0.9 && el < -0.12 && !pmLeve(W.p) && W.nu !== ToilesDesHeures.jour()) {
+        /* chaque soir elle mange sa vieille toile et la refait */ W.nu = ToilesDesHeures.jour();
         W.st = 'mange';
       }
       if (W.st === 'mange') {
@@ -43981,6 +43989,7 @@ class PetitsMondesDeNuit extends Chronique {
         if (W.u <= 0) {
           W.u = 0;
           W.st = 'tisse';
+          toilesDesHeures.refaire(W);
         }
         W.x += -W.x * dt;
         W.y += -W.y * dt;
@@ -44003,10 +44012,11 @@ class PetitsMondesDeNuit extends Chronique {
         continue;
       }
       if (W.st === 'guet') {
-        const k = Math.min(1, dt * 2);
-        W.x += -W.x * k;
-        W.y += -W.y * k;
-        W.a += (-1.57 - W.a) * k;
+        const k = Math.min(1, dt * 0.8),
+          [ax, ay] = toilesDesHeures.abri(W);
+        W.x += (ax - W.x) * k;
+        W.y += (ay - W.y) * k;
+        W.a += ((ax ? 0.8 : -1.57) - W.a) * k;
         if (pmRosee(W.p) > 0.6 && !W.vr) {
           W.vr = 1;
           this.noter('rosee', W.p);
@@ -44140,19 +44150,41 @@ class PetitsMondesDeNuit extends Chronique {
       P.t += dt;
       if (P.st === 'oeuf') {
         P.f = P.f.map(f => Math.min(1, f + dt * 0.02));
+        if (!P.oe) P.oe = 1;
         if (beau && P.t > 25 && (si || ecosysteme.f > 0.2)) {
           P.st = 'mange';
           P.t = 0;
           P.g = 0.3;
           P.y = 0.08;
-          P.nf = 0;
+          P.nf = P.mu = 0;
+          P.oe = P.peau = 0;
+        }
+      } else if (P.st === 'vide') {
+        /* la plante refait ses feuilles ; par un beau jour quelqu'un vient la goûter */
+        P.f = P.f.map(f => Math.min(1, f + dt * 0.02));
+        if (si === 3) P.st = 'oeuf';
+        else if (beau && jour && P.t > 30 && P.f[0] > 0.8 && !Planete.pleut(P.p)) {
+          P.st = 'pond';
+          P.t = 0;
+          P.v = null;
+        }
+      } else if (P.st === 'pond') {
+        if (deLaChenilleAuPapillon.pondre(P, dt)) {
+          P.st = 'oeuf';
+          P.t = 0;
+        }
+      } else if (P.st === 'envol') {
+        if (deLaChenilleAuPapillon.envol(P, dt)) {
+          P.st = 'vide';
+          P.t = 0;
         }
       } else if (P.st === 'mange') {
         if (si === 3) {
           P.st = 'oeuf';
-          P.t = 0;
+          P.t = P.oe = 0;
           continue;
         }
+        if (deLaChenilleAuPapillon.muer(P, dt)) continue;
         const nf = P.nf || 0,
           by = 0.07 + nf * 0.055;
         P.moving = Math.abs(P.y - by) > 0.003;
@@ -44183,10 +44215,9 @@ class PetitsMondesDeNuit extends Chronique {
         }
       } else if (P.st === 'eclot') {
         if (P.t > 24) {
-          P.st = 'oeuf';
-          P.t = si ? -40 : 0;
-          if (contemplation.bf.length < MAXBF)
-            contemplation.bf.push({ p: P.p.clone(), h: Sphere.capAuHasard(P.p), t: 0, life: 45, ph: rnd(0, 9), c: '#ff9a3c', k: 1 });
+          P.st = 'envol';
+          P.t = P.mur = 0;
+          P.v = null;
           this.noter('envolpap', P.p);
         }
       }
@@ -44706,7 +44737,13 @@ class PetitsMondesDeNuit extends Chronique {
                       ? 'Le repas, au milieu de la toile'
                       : pmRosee(W.p) > 0.5
                         ? 'La rosée a compté tous les fils'
-                        : 'Une épeire attend au centre de sa toile'
+                        : W.cas
+                          ? 'Quelqu’un est passé au travers. Elle refera tout ce soir'
+                          : W.fe
+                            ? 'Une feuille s’est prise dans la toile. Elle attend qu’elle bouge toute seule'
+                            : W.x > 0.09
+                              ? 'L’épeire s’est mise à l’abri, un fil dans la patte'
+                              : 'Une épeire attend au centre de sa toile'
         );
     for (const s of this.S)
       at(
@@ -44726,14 +44763,24 @@ class PetitsMondesDeNuit extends Chronique {
           'chenille',
           P,
           P.st === 'mange'
-            ? 'Une chenille mange, mange, et mange encore'
-            : P.st === 'pend'
-              ? 'La chenille s’est accrochée, la tête en bas'
-              : P.st === 'chrys'
-                ? P.mur > 0.7
-                  ? 'On voit déjà les ailes à travers'
-                  : 'Une chrysalide. Dedans, tout recommence'
-                : 'Il attend que ses ailes sèchent'
+            ? P.mue > 0
+              ? 'Sa peau est devenue trop petite. Elle en change'
+              : 'Une chenille mange, mange, et mange encore'
+            : P.st === 'vide'
+              ? 'La plante refait ses feuilles. Quelqu’un viendra'
+              : P.st === 'pond'
+                ? P.v && P.v.pose
+                  ? 'Elle goûte la feuille avec ses pattes, puis elle y colle un œuf'
+                  : 'Un papillon cherche la bonne plante, et pas une autre'
+                : P.st === 'envol'
+                  ? 'Le premier vol. Il fait le tour de sa plante'
+                  : P.st === 'pend'
+                    ? 'La chenille s’est accrochée, la tête en bas'
+                    : P.st === 'chrys'
+                      ? P.mur > 0.7
+                        ? 'On voit déjà les ailes à travers'
+                        : 'Une chrysalide. Dedans, tout recommence'
+                      : 'Il attend que ses ailes sèchent'
         );
     for (const l of this.L)
       for (const m of l.M)
@@ -45573,18 +45620,19 @@ function pmFrame(rdt, now) {
         );
         Dessin.ajouter(pmTige, _zM);
       }
-      Dessin.repereEn(W.p, W.h, g + 0.17, 1, br + tr);
+      Dessin.repereEn(W.p, W.h, g + 0.17 - 0.004 * (W.mou || 0), 1, br + tr, 0, 0, 1 - 0.05 * (W.mou || 0));
       _g7M.copy(_zM);
       const n = Math.floor(W.u * PMT.length),
-        ros = pmRosee(W.p),
+        ros = Math.max(pmRosee(W.p), 0.9 * (W.mou || 0)),
         ep = vieNocturne.k > 0.5 ? 0.0011 : 0.0022;
       for (let i = 0; i < n; i++) {
+        if (W.trou && W.trou.has(i)) continue;
         const s = PMT[i];
         _sE.set(0, 0, s.a);
         _sC.makeRotationFromEuler(_sE).setPosition(s.x, s.y, 0);
         _sA.multiplyMatrices(_g7M, _sC);
         pmSc(_sA, s.l, ep * (s.t ? 1.3 : 1), ep);
-        Dessin.ajouter(pmFil, _sA, _g7K.setScalar(s.t ? 0.95 : 0.8));
+        Dessin.ajouter(pmFil, _sA, toilesDesHeures.couleur(W, s, i, now, _g7K));
         if (ros > 0.15 && !s.t) {
           _sA.copy(_g7M).multiply(_g7N.makeTranslation(s.x, s.y - 0.001, 0.001));
           const z = ros * (0.55 + 0.45 * Math.sin(i * 7.3));
@@ -83694,7 +83742,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v342',
+      'Lordsheep v348',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -112116,6 +112164,1587 @@ const souMot = o => {
           : 'Le vieux tronc a disparu. Ces arbres poussent en ligne, et l’on devine où il était';
 };
 souvenirsDeLaForet.brancher();
+/* ================= v343 : la vie d'une souche =================
+   Un arbre coupé par le vent laisse une souche, et la souche devient une maison. Au printemps elle repousse un peu ; l'été un lézard s'y chauffe et les fourmis y font leur route ;
+   l'automne un mulot y casse ses noisettes, les coccinelles se serrent sous l'écorce ; l'hiver quelqu'un dort au pied, sous un tas de feuilles qui respire. */
+class VieDeSouche extends Systeme {
+  L = [];
+  ok = 0;
+  t = 3;
+  st = { lezard: 0, mulot: 0, fuites: 0, coccinelles: 0 };
+
+  constructor() {
+    super('VSO');
+  }
+
+  recommencer() {
+    this.L = [];
+    this.ok = 0;
+    this.t = 3;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* les mêmes souches d'une visite à l'autre */
+  poser() {
+    const m = memoireDePlanete.m,
+      S = m.SCH || (m.SCH = []);
+    for (let i = S.length; i < SCHN; i++) {
+      const q = Sphere.chercherLieu(
+        q =>
+          souBon(q) &&
+          Planete.bruitDeForet(q) > 0.05 &&
+          !Planete.estTropRaide(q) &&
+          S.every(o => Sphere.distance(tlV(o.q), q) > 0.35) &&
+          !arbres.some(t => Sphere.distance(t.p, q) < 0.03) &&
+          !rochers.some(r => Sphere.distance(r.p, q) < 0.035),
+        120
+      );
+      if (!q) break;
+      S.push({ q: tl3(q), h: tl3(Sphere.capAuHasard(q)), a: +(souAn() - rnd(0.2, 8)).toFixed(2) });
+      memoireDePlanete.sale = 1;
+    }
+    this.L = S.map((s, i) => ({ s, i, p: tlV(s.q), h: tlV(s.h), lz: 0, mu: 0, co: 0, pe: 0, te: rnd(0, 9) }));
+    this.ok = 1;
+  }
+
+  static age(o) {
+    return Math.max(0, souAn() - o.s.a);
+  }
+
+  vivre(dt) {
+    if (!memoireDePlanete.on || !memoireDePlanete.m || relief.play || !foretsEnMarche.pose) return;
+    if (!this.ok) {
+      if ((this.t -= dt) <= 0) this.poser();
+      return;
+    }
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.96) continue;
+      const si = ecosysteme.si,
+        el = o.p.dot(directionDuSoleil),
+        pl = Planete.pleut(o.p),
+        nei = Planete.estEnneige(o.p);
+      o.te += dt;
+      o.pe = Math.max(0, o.pe - dt);
+      /* une grande bête passe : plus personne */
+      if (!o.pe && (o.vt = (o.vt || 0) - dt) <= 0) {
+        o.vt = 0.5;
+        if ((o.lz > 0.5 || o.mu > 0.5) && this.passe(o)) this.effrayer(o);
+      }
+      const v = o.pe > 0 ? 3 : 0.45,
+        lz = (si === 1 || (si === 0 && ecosysteme.f > 0.4)) && el > 0.35 && !pl && !o.pe,
+        mu = si === 2 && el < 0.25 && el > -0.45 && !pl && !o.pe,
+        co = si === 2 ? Sphere.adoucir(0.35, 0.9, ecosysteme.f) : si === 3 ? 1 : si === 0 ? 1 - Sphere.adoucir(0.1, 0.4, ecosysteme.f) : 0;
+      if (lz && o.lz < 0.02) this.st.lezard++;
+      if (mu && o.mu < 0.02) this.st.mulot++;
+      o.lz = clamp(o.lz + (lz ? 1 : -1) * dt * v, 0, 1);
+      o.mu = clamp(o.mu + (mu ? 1 : -1) * dt * v, 0, 1);
+      if (co > 0.5 && o.co <= 0.5) this.st.coccinelles++;
+      o.co += (co - o.co) * Math.min(1, dt * 0.3);
+      o.nei = nei;
+    }
+  }
+
+  passe(o) {
+    for (const e of betes.toutesLesBetes()) if (e && e.p && e.moving && Sphere.distance(e.p, o.p) < 0.04) return true;
+    return false;
+  }
+
+  effrayer(o) {
+    o.pe = rnd(12, 25);
+    this.st.fuites++;
+  }
+
+  toucher(p) {
+    for (const o of this.L) if (Sphere.distance(o.p, p) < 0.02 && (o.lz > 0.3 || o.mu > 0.3)) this.effrayer(o);
+  }
+
+  /* un point de la souche, en morceaux de souche */
+  static sur(o, x, z, out) {
+    return souPt(o, x, z, out);
+  }
+
+  dessiner(rdt, now) {
+    for (const m of schAll) m.count = 0;
+    if (!this.ok || relief.play || positionDeVue.d > 23) return;
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.75 || Regard.estCache(o.p)) continue;
+      const a = VieDeSouche.age(o),
+        si = ecosysteme.si,
+        nei = Planete.estEnneige(o.p) ? 1 : 0,
+        vert = Sphere.adoucir(0.8, 4, a),
+        creux = Sphere.adoucir(5, 11, a),
+        g = Planete.rayonDuSol(o.p) - 0.01,
+        ht = 1 - 0.45 * creux,
+        haut = g + 0.092 * ht;
+      Dessin.repereEn(o.p, o.h, g, 1, 0, 0, 0, ht);
+      Dessin.ajouter(
+        schB,
+        _zM,
+        _souK
+          .set('#ffffff')
+          .lerp(_soV, vert * 0.4)
+          .lerp(_snowC, nei * 0.55)
+      );
+      if (vert > 0.05 && !nei) {
+        Dessin.repereEn(o.p, o.h, g, 0.8 + 0.2 * vert, 0, 0, 0, ht * vert);
+        Dessin.ajouter(schM, _zM);
+      }
+      /* les rejets du printemps, qui jaunissent puis tombent */
+      const rj = nei
+        ? 0
+        : (1 - creux) *
+          (si === 0 ? Sphere.adoucir(0.2, 0.8, ecosysteme.f) : si === 1 ? 1 : si === 2 ? 1 - Sphere.adoucir(0.4, 0.9, ecosysteme.f) : 0);
+      if (rj > 0.05)
+        for (const [x, z, y] of SCHR) {
+          VieDeSouche.sur(o, x, z, _so2);
+          Dessin.repereEn(_so2, o.h, g + 0.02, 0.9 * rj, 0.06 * leVent * Math.sin(now * 2 + y), 0, y);
+          Dessin.ajouter(schR, _zM, _souK.set(si === 2 ? '#e8b050' : '#ffffff'));
+        }
+      if (positionDeVue.d < 17) this.habitants(o, g, haut, now, si, nei);
+    }
+    for (const m of schAll) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  }
+
+  habitants(o, g, haut, now, si, nei) {
+    if (o.lz > 0.02) {
+      /* il monte par le bord, et se pose au soleil ; de temps en temps il tourne la tête, il fait deux pompes */
+      const k = Sphere.adoucir(0, 1, o.lz),
+        po = Math.max(0, Math.sin(o.te * 0.45) - 0.86) * 7;
+      VieDeSouche.sur(o, 0.07 * (1 - k) + 0.008, 0.012, _so2);
+      Dessin.repereEn(
+        _so2,
+        o.h,
+        haut - 0.07 * (1 - k) + 0.004 * po * Math.abs(Math.sin(now * 9)),
+        0.95,
+        -0.9 * (1 - k) * (k < 0.98 ? 1 : 0),
+        0,
+        0.5 + 0.35 * Math.round(Math.sin(o.te * 0.13) * 2)
+      );
+      Dessin.ajouter(schL, _zM, _souK.set('#ffffff'));
+    }
+    if (o.mu > 0.02) {
+      const k = Sphere.adoucir(0, 1, o.mu),
+        gr = Math.sin(o.te * 0.7) > -0.3;
+      VieDeSouche.sur(o, -0.01 - 0.09 * (1 - k), 0, _so2);
+      Dessin.repereEn(
+        _so2,
+        o.h,
+        haut - 0.09 * (1 - k),
+        1,
+        gr ? -0.42 + 0.05 * Math.sin(now * 22) : 0,
+        0,
+        0.8 * Math.sin(Math.floor(o.te / 5) * 2.4)
+      );
+      Dessin.ajouter(schU, _zM);
+    }
+    if (si === 1 && o.p.dot(directionDuSoleil) > 0 && !Planete.pleut(o.p))
+      for (let i = 0; i < 9; i++) {
+        /* deux files sur la même route : celles qui montent, celles qui redescendent */
+        const s = i % 2 ? 1 : -1,
+          u = (((now * 0.05 * s + i / 9) % 1) + 1) % 1,
+          y = Math.min(1, u * 1.8),
+          r = u < 0.55 ? 0.069 - 0.007 * y : 0.062 - (u - 0.55) * 0.1;
+        VieDeSouche.sur(o, Math.sin(2.3 + 0.05 * s) * r, Math.cos(2.3 + 0.05 * s) * r, _so2);
+        Dessin.repereEn(_so2, o.h, g + 0.012 + (haut - g - 0.01) * y, 1, 0, 0, 2.3);
+        Dessin.ajouter(schF, _zM);
+      }
+    if (o.co > 0.04)
+      for (let i = 0; i < 11; i++) {
+        const w = 0.5 + ((i * 0.618) % 1) * 0.75,
+          y = 0.02 + ((i * 0.753) % 1) * 0.055,
+          k = clamp(o.co * 1.4 - i * 0.04, 0, 1);
+        if (k <= 0) continue;
+        VieDeSouche.sur(o, Math.sin(w) * 0.068, Math.cos(w) * 0.068, _so2);
+        Dessin.repereEn(_so2, o.h, g + y * (haut - g) * 11, 0.9 * k, 0, 0, w);
+        Dessin.ajouter(schC, _zM);
+      }
+    if (si === 3) {
+      const b = 1 + 0.035 * Math.sin(now * 0.9 + o.i);
+      VieDeSouche.sur(o, -0.075, -0.035, _so2);
+      Dessin.repereEn(_so2, o.h, Planete.rayonDuSol(_so2) - 0.004, 1, 0, 0, 0, b);
+      Dessin.ajouter(schT, _zM, _souK.set('#ffffff').lerp(_snowC, nei * 0.7));
+    }
+  }
+
+  raconter(L) {
+    if (!this.ok) return;
+    for (const o of this.L) {
+      const a = VieDeSouche.age(o),
+        si = ecosysteme.si;
+      L.push({
+        k: 'souche',
+        p: o.p,
+        o,
+        t:
+          o.lz > 0.5
+            ? 'Sur la souche tiède, un lézard ne fait rien, avec application'
+            : o.mu > 0.5
+              ? 'Un mulot a choisi cette table pour ses noisettes'
+              : si === 3
+                ? 'Au pied de la souche, un tas de feuilles respire'
+                : o.co > 0.5
+                  ? 'Des coccinelles se serrent sous l’écorce, avant le froid'
+                  : si === 0 && a < 8
+                    ? 'La souche a encore de la sève : elle essaie de redevenir un arbre'
+                    : a > 7
+                      ? 'Une très vieille souche. Le milieu est déjà de la terre'
+                      : 'Une souche. Quelqu’un y habite, toujours'
+      });
+    }
+  }
+
+  encombrer(O, vc, cv) {
+    for (const o of this.L) if (o.p.dot(vc) >= cv) O.push({ p: o.p, r: 0.013, k: 'c', o });
+  }
+}
+const vieDeSouche = new VieDeSouche();
+const SCHN = SUR_TELEPHONE ? 6 : 8,
+  SCHR = [
+    [0.05, 0.05, 0.4],
+    [-0.045, 0.055, 2],
+    [0.068, -0.02, 4]
+  ];
+const schB = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.cylindre(0.06, 0.072, 0.09, 11), '#7a5a40', Forme.place(0, 0.045, 0)],
+    [Forme.cylindre(0.056, 0.056, 0.006, 11), '#d9b98a', Forme.place(0, 0.09, 0)],
+    [Forme.cylindre(0.042, 0.042, 0.006, 11), '#b98f5e', Forme.place(0.002, 0.0912, 0.001)],
+    [Forme.cylindre(0.037, 0.037, 0.006, 11), '#d6b483', Forme.place(0.002, 0.0922, 0.001)],
+    [Forme.cylindre(0.022, 0.022, 0.006, 9), '#b98f5e', Forme.place(0.004, 0.0932, 0.002)],
+    [Forme.cylindre(0.017, 0.017, 0.006, 9), '#cfa977', Forme.place(0.004, 0.0942, 0.002)],
+    [Forme.cone(0.016, 0.05, 5), '#8a6748', Forme.place(-0.045, 0.1, -0.025, 1, 1, 0.5, 0.1, 0.6, 0.1)],
+    ...[0.3, 1.5, 2.6, 3.9, 5.1].map((a, i) =>
+      Forme.branche(
+        Forme.point(Math.sin(a) * 0.045, 0.034, Math.cos(a) * 0.045),
+        Forme.point(Math.sin(a) * (0.115 + 0.012 * (i % 3)), 0.002, Math.cos(a) * (0.115 + 0.012 * (i % 3))),
+        0.024,
+        0.007,
+        '#6e5038'
+      )
+    )
+  ]),
+  SCHN,
+  0.007
+);
+const schM = Forme.enNombreAvecContour(
+  Forme.assembler(
+    [
+      [2.6, 0.03, 0.03],
+      [3.2, 0.055, 0.034],
+      [3.8, 0.025, 0.028],
+      [4.3, 0.05, 0.022],
+      [3.4, 0.09, 0.026]
+    ].map(([a, y, r], i) => [
+      Forme.sphere(r, 8, 6),
+      i % 2 ? '#79a84a' : '#648f3c',
+      Forme.place(Math.sin(a) * (y > 0.08 ? 0.035 : 0.052), y, Math.cos(a) * (y > 0.08 ? 0.035 : 0.052), 1, y > 0.08 ? 0.35 : 0.8, 1)
+    ])
+  ),
+  SCHN,
+  0
+);
+const schR = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.cylindre(0.002, 0.003, 0.07, 4), '#8a9a4a', Forme.place(0, 0.035, 0)],
+    ...[0, 1, 2, 3, 4].map(i => [
+      Forme.sphere(0.013, 6, 4),
+      i % 2 ? '#8ac45a' : '#74b04a',
+      Forme.place(0.012 * Math.sin(i * 2.2), 0.028 + i * 0.012, 0.012 * Math.cos(i * 2.2), 1, 0.25, 0.65, 0.4, i * 2.2, 0)
+    ])
+  ]),
+  SCHN * 3,
+  0.002
+);
+const schL = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.008, 8, 6), '#7f8f4c', Forme.place(0, 0.006, 0, 0.8, 0.6, 2)],
+    [Forme.sphere(0.0062, 8, 6), '#8c9c56', Forme.place(0, 0.0085, 0.019, 0.85, 0.7, 1.3)],
+    [Forme.cone(0.005, 0.045, 6), '#75844a', Forme.place(0.004, 0.0045, -0.034, 1, 1, 0.8, -Math.PI / 2, 0.2, 0)],
+    ...[
+      [1, 0.011],
+      [-1, 0.011],
+      [1, -0.01],
+      [-1, -0.01]
+    ].map(([s, z]) => [Forme.boite(0.012, 0.0025, 0.0035), '#6f7d42', Forme.place(s * 0.01, 0.003, z, 1, 1, 1, 0, s * 0.4, 0)]),
+    ...Forme.yeux(0.0045, 0.0105, 0.022, 0.0014)
+  ]),
+  SCHN,
+  0.0015
+);
+const schU = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.014, 9, 7), '#a8764a', Forme.place(0, 0.013, -0.003, 0.9, 0.95, 1.2)],
+    [Forme.sphere(0.0095, 8, 6), '#b5835a', Forme.place(0, 0.021, 0.014, 0.9, 0.9, 1.15)],
+    [Forme.sphere(0.0055, 7, 5), '#d9a88a', Forme.place(0.0075, 0.03, 0.01, 1, 1, 0.35)],
+    [Forme.sphere(0.0055, 7, 5), '#d9a88a', Forme.place(-0.0075, 0.03, 0.01, 1, 1, 0.35)],
+    [Forme.sphere(0.0042, 6, 5), '#7a4a26', Forme.place(0, 0.0135, 0.0225)],
+    [Forme.sphere(0.002, 5, 4), '#e6b8a0', Forme.place(0.0035, 0.013, 0.02)],
+    [Forme.sphere(0.002, 5, 4), '#e6b8a0', Forme.place(-0.0035, 0.013, 0.02)],
+    [Forme.cylindre(0.0008, 0.0016, 0.045, 4), '#c99a86', Forme.place(0.006, 0.005, -0.036, 1, 1, 1, -Math.PI / 2, 0.35, 0)],
+    ...Forme.yeux(0.0068, 0.0235, 0.0195, 0.0018)
+  ]),
+  SCHN,
+  0.002
+);
+const schF = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.0016, 5, 4), '#2a1a14', Forme.place(0, 0.0015, 0.002)],
+    [Forme.sphere(0.0021, 5, 4), '#2a1a14', Forme.place(0, 0.0015, -0.002)]
+  ]),
+  SCHN * 9,
+  0
+);
+const schC = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.0042, 7, 5), '#d8392b', Forme.place(0, 0, 0, 1, 1, 0.75)],
+    [Forme.sphere(0.0022, 5, 4), '#1c1412', Forme.place(0, 0.004, 0.0005)],
+    [Forme.sphere(0.0009, 4, 3), '#1c1412', Forme.place(0.002, 0.0005, 0.003)],
+    [Forme.sphere(0.0009, 4, 3), '#1c1412', Forme.place(-0.002, -0.0005, 0.003)]
+  ]),
+  SCHN * 11,
+  0
+);
+const schT = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.042, 9, 6), '#8a5a30', Forme.place(0, 0.006, 0, 1.15, 0.6, 1)],
+    ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [
+      Forme.sphere(0.013, 6, 4),
+      ['#b8742e', '#9a5a2a', '#c98a3c'][i % 3],
+      Forme.place(
+        Math.sin(i * 2.4) * 0.032,
+        0.012 + 0.004 * (i % 4),
+        Math.cos(i * 2.4) * 0.028,
+        1,
+        0.22,
+        0.7,
+        0.5 * Math.sin(i),
+        i * 1.3,
+        0.3
+      )
+    ])
+  ]),
+  SCHN,
+  0.003
+);
+const schAll = [schB, schM, schR, schL, schU, schF, schC, schT];
+vieDeSouche.brancher();
+/* ================= v344 : chacun sa fleur =================
+   Les bourdons sont dehors avant tout le monde ; ils aiment les bleuets et les coquelicots, se posent lourdement, et la tige plie. Les syrphes, immobiles en l'air, préfèrent les fleurs ouvertes du plein midi.
+   Chaque papillon a sa couleur, et sa fleur. Celui qui s'approche d'une corolle déjà visitée le sent, hésite, et repart sans se poser. */
+class ChacunSaFleur extends Systeme {
+  L = [];
+  t = 0;
+  st = { visites: 0, refus: 0, papillons: 0 };
+  /* le goût de chacun, dans l'ordre des fleurs : pâquerette, bouton d'or, coquelicot, bleuet, primevère, aster */
+  static GOUTS = {
+    bourdon: [0.1, 0.2, 0.9, 1, 0.6, 0.7],
+    roux: [0, 0.1, 0.3, 1, 1, 0.9],
+    syrphe: [1, 1, 0.2, 0, 0.2, 0.6]
+  };
+  /* le papillon et sa fleur, par la couleur de ses ailes */
+  static PAPILLONS = { '#ffd23f': [1, 0], '#ffffff': [0, 4], '#ff9a3c': [2, 1], '#7ab8ff': [3, 5], '#ff9ad0': [4, 2], '#b98cff': [5, 3] };
+
+  constructor() {
+    super('CSF');
+  }
+
+  recommencer() {
+    this.L = [];
+    this.t = 0;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* une corolle vidée le reste un moment ; ceux qui passent le sentent */
+  static fraiche(f) {
+    return f.vis !== undefined && f.vis > heureDuMonde - 6;
+  }
+
+  prendre(f) {
+    f.vis = heureDuMonde;
+    this.st.visites++;
+  }
+
+  choisir(p, r, gout, sauf) {
+    let b = null,
+      m = 0;
+    const cr = Math.cos(r);
+    for (const f of reveries.fl) {
+      if (f.b < 0.6 || f.o < 0.5 || f === sauf || f.pris) continue;
+      const d = f.p.dot(p);
+      if (d < cr) continue;
+      const n = (gout[f.sp] + 0.03) * (1 - (0.7 * Math.acos(Math.min(1, d))) / r) * (0.7 + 0.3 * Math.random());
+      if (n > m) {
+        m = n;
+        b = f;
+      }
+    }
+    return b;
+  }
+
+  /* pour les papillons : leur fleur d'abord, l'autre faute de mieux */
+  duPapillon(b) {
+    const P = ChacunSaFleur.PAPILLONS[b.c];
+    if (!P) return reveries.plusProche(b.p, 0.08, 1);
+    const g = [0, 0, 0, 0, 0, 0];
+    g[P[0]] = 1;
+    g[P[1]] = 0.25;
+    const f = this.choisir(b.p, 0.14, g, b.fl);
+    if (f && g[f.sp] > 0) this.st.papillons++;
+    return f;
+  }
+
+  dehors(k, p) {
+    const el = p.dot(directionDuSoleil);
+    if (ecosysteme.si === 3 || ecosysteme.snow > 0.2) return false;
+    /* le bourdon a un manteau : l'aube et la bruine ne l'arrêtent pas */
+    return k === 'syrphe' ? el > 0.3 && !Planete.pleut(p) : el > -0.02 && !(Planete.pleut(p) && leVent > 1);
+  }
+
+  vivre(dt) {
+    if (relief.play || positionDeVue.d > 19) {
+      if (this.L.length) this.liberer();
+      return;
+    }
+    const vc = contemplation.vc;
+    if ((this.t -= dt) <= 0) {
+      this.t = 1.1;
+      if (this.L.length < CSFN) {
+        const k = Math.random() < 0.6 ? (Math.random() < 0.6 ? 'bourdon' : 'roux') : 'syrphe',
+          f = this.dehors(k, vc) && this.choisir(vc, 0.16, ChacunSaFleur.GOUTS[k]);
+        if (f) {
+          const p = Sphere.decaler(f.p, 0.09, rnd(0, TAU), new V3());
+          this.L.push({ k, p, h: Sphere.capAuHasard(p), y: 0.5, f, et: 'va', t: 0, ph: rnd(0, 9), k0: 0, n: 0 });
+          f.pris = 1;
+        }
+      }
+    }
+    for (const b of this.L) this.voler(b, dt, vc);
+    if (this.L.some(b => b.fin)) this.L = this.L.filter(b => !b.fin);
+  }
+
+  liberer() {
+    for (const b of this.L) if (b.f) b.f.pris = b.f.pli = 0;
+    this.L = [];
+  }
+
+  quitter(b) {
+    if (b.f) {
+      b.f.pris = 0;
+      b.der = b.f;
+    }
+    b.f = null;
+  }
+
+  voler(b, dt, vc) {
+    b.t += dt;
+    const dehors = this.dehors(b.k, b.p) && b.p.dot(vc) > Math.cos(0.3) && b.n < 14;
+    if (!dehors || b.et === 'part') {
+      if (b.et !== 'part') {
+        this.quitter(b);
+        b.et = 'part';
+        b.t = 0;
+      }
+      Animal.faireAvancer(b, 0.04, dt);
+      b.y += dt * 0.3;
+      b.k0 = Math.max(0, b.k0 - dt * 0.6);
+      if (b.k0 <= 0 || b.t > 6) b.fin = 1;
+      return;
+    }
+    b.k0 = Math.min(1, b.k0 + dt);
+    if (!b.f) {
+      b.f = this.choisir(b.p, 0.13, ChacunSaFleur.GOUTS[b.k], b.der);
+      if (!b.f) {
+        b.n = 99;
+        return;
+      }
+      b.f.pris = 1;
+      b.et = 'va';
+      b.t = 0;
+    }
+    const f = b.f,
+      top = flTop(f),
+      d = Sphere.distance(b.p, f.p);
+    if (f.b < 0.4) return this.quitter(b);
+    if (b.et === 'va') {
+      _csA.copy(f.p).sub(b.p).addScaledVector(b.p, -b.p.dot(_csA));
+      /* le bourdon zigzague, le syrphe file droit et s'arrête net */
+      if (b.k !== 'syrphe' && d > 0.012) _csA.addScaledVector(_csB.crossVectors(b.p, _csA), 0.6 * Math.sin(b.t * 5 + b.ph));
+      if (_csA.lengthSq() > 1e-12) {
+        _csA.normalize();
+        b.h
+          .lerp(_csA, Math.min(1, dt * 8))
+          .addScaledVector(b.p, -b.p.dot(b.h))
+          .normalize();
+        b.p.addScaledVector(_csA, Math.min(d, (b.k === 'syrphe' ? 0.06 : 0.03) * dt)).normalize();
+      }
+      b.y += (top + (d > 0.02 ? 0.1 : 0.05) - b.y) * Math.min(1, dt * 4);
+      if (d < 0.0025) {
+        b.et = 'sent';
+        b.t = 0;
+      }
+    } else if (b.et === 'sent') {
+      /* le nez au-dessus, sans toucher */
+      b.y += (top + 0.035 - b.y) * Math.min(1, dt * 6);
+      if (b.t > (b.k === 'syrphe' ? 2.4 : 0.7)) {
+        if (ChacunSaFleur.fraiche(f)) {
+          this.st.refus++;
+          this.quitter(b);
+        } else {
+          b.et = 'boit';
+          b.d = rnd(2.5, 5.5);
+        }
+        b.t = 0;
+      }
+    } else {
+      b.p.lerp(f.p, Math.min(1, dt * 5)).normalize();
+      f.pli = Math.min(1, (f.pli || 0) + dt * 4) * 1;
+      const pli = (b.k === 'syrphe' ? 0.08 : b.k === 'roux' ? 0.24 : 0.36) * f.pli;
+      f.plie = pli + 0.03 * Math.sin(b.t * 9);
+      b.y += (top * (1 - 0.35 * pli) + 0.004 - b.y) * Math.min(1, dt * 9);
+      Animal.faireTourner(b, dt * 0.9 * Math.sin(b.t * 1.7 + b.ph));
+      if (b.t > b.d) {
+        f.pli = 0;
+        this.prendre(f);
+        b.n++;
+        if (b.k !== 'syrphe' && positionDeVue.d < 15) lancerGerbe(0, f.p, ['#ffe27a'], 1, 0.1, 0.2, 0.5, 0.008, 0.4);
+        this.quitter(b);
+        b.t = 0;
+      }
+    }
+  }
+
+  /* la tige se relève en tremblant */
+  static plier(f, rdt) {
+    if (!f.plie) return 0;
+    if (!f.pli) {
+      f.plt = (f.plt || 0) + rdt;
+      const x = f.plie * Math.exp(-f.plt * 2.6) * Math.cos(f.plt * 11);
+      if (f.plt > 1.8) f.plie = f.plt = 0;
+      return x;
+    }
+    f.plt = 0;
+    return f.plie;
+  }
+
+  dessiner(rdt, now) {
+    csCorps.count = csRoux.count = csSyr.count = csAile.count = 0;
+    if (relief.play) return;
+    for (const b of this.L) {
+      const pose = b.et === 'boit',
+        m = b.k === 'bourdon' ? csCorps : b.k === 'roux' ? csRoux : csSyr;
+      Dessin.repereEn(
+        b.p,
+        Dessin.tourDeFace(b.p, b.h),
+        Planete.rayonDuSol(b.p) + b.y + (pose || b.k === 'syrphe' ? 0 : 0.006 * Math.sin(now * 5 + b.ph)),
+        1.05 * b.k0 || 1e-4,
+        pose ? 0.35 : b.et === 'sent' ? 0.12 : -0.05,
+        pose ? 0 : 0.12 * Math.sin(now * 3 + b.ph)
+      );
+      if (Dessin.ajouter(m, _zM) < 0) continue;
+      const bat = pose ? 0.5 + 0.1 * Math.sin(now * 3) : Math.sin(now * 75 + b.ph) * 0.8;
+      for (const s of [1, -1]) {
+        Dessin.attacher(_csM, _zM, 0, 0.009, 0.002, pose ? -0.3 : 0, pose ? s * 0.9 : 0, s * bat);
+        if (s < 0) _csM.multiply(_csG);
+        Dessin.ajouter(csAile, _csM);
+      }
+    }
+    for (const m of [csCorps, csRoux, csSyr, csAile]) m.instanceMatrix.needsUpdate = true;
+  }
+
+  raconter(L) {
+    for (const b of this.L)
+      if (b.k0 > 0.5)
+        L.push({
+          k: b.k === 'syrphe' ? 'syrphe' : 'bourdon',
+          p: b.p,
+          o: b,
+          t:
+            b.k === 'syrphe'
+              ? b.et === 'boit'
+                ? 'Un syrphe : le costume d’une guêpe, le cœur d’une mouche'
+                : 'Un syrphe tient en l’air, comme cousu là'
+              : b.et === 'boit'
+                ? `Un bourdon pèse sur ${b.f ? jdUne(FLS[b.f.sp].n) : 'sa fleur'}`
+                : b.et === 'sent'
+                  ? 'Il sent si quelqu’un est déjà passé'
+                  : 'Un bourdon, levé avant les abeilles'
+        });
+  }
+}
+const jdUne = n => (/^(pâquerette|primevère)/.test(n) ? 'une ' : 'un ') + n;
+const CSFN = SUR_TELEPHONE ? 7 : 11;
+const _csA = new V3(),
+  _csB = new V3(),
+  _csM = new THREE.Matrix4(),
+  _csG = new THREE.Matrix4().makeScale(-1, 1, 1);
+const chacunSaFleur = new ChacunSaFleur();
+const csGros = (poil, bande, cul) =>
+  Forme.assembler([
+    [Forme.sphere(0.0125, 9, 7), '#241b17', Forme.placeSimple(0, 0, -0.007, 1, 0.95, 1.25)],
+    [Forme.sphere(0.0127, 9, 6), bande, Forme.placeSimple(0, 0, -0.008, 1.01, 0.96, 0.32)],
+    [Forme.sphere(0.0098, 8, 6), cul, Forme.placeSimple(0, -0.0005, -0.0155, 0.95, 0.9, 0.85)],
+    [Forme.sphere(0.0108, 8, 6), poil, Forme.placeSimple(0, 0.002, 0.007, 1, 0.95, 0.9)],
+    [Forme.sphere(0.0066, 7, 5), '#241b17', Forme.placeSimple(0, -0.001, 0.017)],
+    [Forme.cylindre(0.0006, 0.0006, 0.009, 4), '#241b17', Forme.place(0.003, 0.005, 0.022, 1, 1, 1, 1, 0.4, 0)],
+    [Forme.cylindre(0.0006, 0.0006, 0.009, 4), '#241b17', Forme.place(-0.003, 0.005, 0.022, 1, 1, 1, 1, -0.4, 0)]
+  ]);
+const csCorps = Forme.enNombreAvecContour(csGros('#f2b92c', '#f2b92c', '#f6efe2'), CSFN, 0.0011),
+  csRoux = Forme.enNombreAvecContour(csGros('#c8702c', '#8f5a34', '#b8622a'), CSFN, 0.0011),
+  csSyr = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.0068, 8, 6), '#f5c730', Forme.placeSimple(0, 0, -0.008, 0.9, 0.62, 1.7)],
+      ...[-0.004, -0.009, -0.014].map(z => [Forme.sphere(0.007, 8, 5), '#2b2118', Forme.placeSimple(0, 0, z, 0.9, 0.62, 0.16)]),
+      [Forme.sphere(0.0058, 7, 5), '#6b5a2e', Forme.placeSimple(0, 0.001, 0.005)],
+      [Forme.sphere(0.0056, 7, 5), '#8a2f22', Forme.placeSimple(0, 0.001, 0.012, 1.15, 0.9, 0.7)]
+    ]),
+    CSFN,
+    0.0008
+  ),
+  csAile = Forme.enNombre(
+    Forme.assembler([[Forme.sphere(0.009, 7, 4), '#ffffff', Forme.place(0.0115, 0, -0.003, 1.25, 0.05, 0.62, 0, 0.3, 0)]]),
+    CSFN * 2,
+    Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false })
+  );
+Z2M.push(csAile);
+chacunSaFleur.brancher();
+/* ================= v347 : sous une pierre =================
+   Une pierre plate dans l'herbe. Touchez-la, ou laissez passer l'ours : elle se soulève, et dessous il y avait tout un monde, qui n'aime pas la lumière.
+   Les cloportes courent, le ver rentre, les fourmis descendent leurs œufs. Puis la pierre retombe, doucement, et chacun revient. */
+class SousUnePierre extends Systeme {
+  L = [];
+  ok = 0;
+  t = 4;
+  st = { levees: 0, ours: 0 };
+
+  constructor() {
+    super('SUP');
+  }
+
+  recommencer() {
+    this.L = [];
+    this.ok = 0;
+    this.t = 4;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  poser() {
+    const m = memoireDePlanete.m,
+      S = m.PIE || (m.PIE = []);
+    for (let i = S.length; i < SPN; i++) {
+      const q = Sphere.chercherLieu(
+        q =>
+          pmBas(q) &&
+          !Planete.estTropRaide(q) &&
+          S.every(o => Sphere.distance(tlV(o.q), q) > 0.32) &&
+          !arbres.some(t => Sphere.distance(t.p, q) < 0.03) &&
+          !rochers.some(r => Sphere.distance(r.p, q) < 0.035),
+        120
+      );
+      if (!q) break;
+      S.push({ q: tl3(q), h: tl3(Sphere.capAuHasard(q)) });
+      memoireDePlanete.sale = 1;
+    }
+    this.L = S.map((s, i) => ({ s, i, p: tlV(s.q), h: tlV(s.h), k: 0, o: 0, n: 0, te: 0, col: 0.85 + 0.15 * Math.sin(i * 5) }));
+    for (const o of this.L) SousUnePierre.pencher(o);
+    this.ok = 1;
+  }
+
+  /* la pierre et la terre épousent la pente */
+  static pencher(o) {
+    const d = 0.035,
+      y = (x, z) => Planete.rayonDuSol(SousUnePierre.la(o, x, z, _spA1));
+    o.pi = -Math.atan((y(0, d) - y(0, -d)) / (2 * d));
+    o.ro = Math.atan((y(-d, 0) - y(d, 0)) / (2 * d));
+  }
+
+  vivre(dt) {
+    if (!memoireDePlanete.on || !memoireDePlanete.m || relief.play || !foretsEnMarche.pose) return;
+    if (!this.ok) {
+      if ((this.t -= dt) <= 0) this.poser();
+      return;
+    }
+    for (const o of this.L) {
+      if (o.o > 0) o.o -= dt;
+      const but = o.o > 0 ? 1 : 0;
+      if (but || o.k > 0) {
+        o.te += dt;
+        /* elle se lève d'un coup, elle retombe lentement et finit par un petit choc */
+        o.v = (o.v || 0) + ((but ? 16 : -2.4 - 5 * (1 - o.k)) * (but ? 1 - o.k : 1) - (o.v || 0) * (but ? 5 : 1.4)) * dt;
+        o.k += o.v * dt;
+        if (o.k <= 0) {
+          o.k = 0;
+          o.v = 0;
+          if (o.p.dot(contemplation.vc) > 0.985) {
+            Sons.bruit('pas', o.p);
+            lancerGerbe(0, o.p, LePoids.cequiVole(o.p), 3, 0.3, 0.3, 0.5, 0.016, 1.5);
+          }
+        }
+      }
+      if ((o.vt = (o.vt || rnd(0, 1)) - dt) <= 0 && !(o.o > 0) && !o.k && o.p.dot(contemplation.vc) > 0.95) {
+        o.vt = 0.8;
+        this.visite(o);
+      }
+    }
+  }
+
+  /* l'ours et le sanglier savent ce qu'il y a dessous */
+  visite(o) {
+    if (o.re > heureDuMonde) return;
+    for (const e of [...betes.bears, ...betesDesPays.boars])
+      if (e && e.p && !e.petit && Sphere.distance(e.p, o.p) < 0.036) {
+        o.re = heureDuMonde + 40;
+        this.st.ours++;
+        this.lever(o);
+        return;
+      }
+  }
+
+  lever(o) {
+    if (o.o > 0) return;
+    o.o = 15;
+    o.te = 0;
+    o.n++;
+    this.st.levees++;
+    Sons.bruit('pas', o.p);
+  }
+
+  toucher(p) {
+    if (!this.ok || positionDeVue.d > 18) return;
+    for (const o of this.L)
+      if (Sphere.distance(o.p, p) < 0.014) {
+        if (o.o > 0) o.o = 0.01;
+        else this.lever(o);
+        return;
+      }
+  }
+
+  /* un point au sol sous la pierre */
+  static la(o, x, z, out) {
+    return souPt(o, x, z, out);
+  }
+
+  dessiner(rdt, now) {
+    for (const m of spAll) m.count = 0;
+    if (!this.ok || relief.play || positionDeVue.d > 21) return;
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.8 || Regard.estCache(o.p)) continue;
+      const g = Planete.rayonDuSol(o.p),
+        nei = Planete.estEnneige(o.p) ? 1 : 0;
+      /* la charnière est au fond : la pierre se dresse et montre son dessous */
+      SousUnePierre.la(o, 0, -0.05, _spA1);
+      Dessin.repereEn(_spA1, o.h, Planete.rayonDuSol(_spA1) + 0.001, 1, o.pi - 1.35 * clamp(o.k, 0, 1.05), o.ro * (1 - o.k));
+      Dessin.ajouter(spPierre, _zM, _souK.setScalar(o.col).lerp(_snowC, nei * 0.6 * (1 - o.k)));
+      if (o.k > 0.03) this.dessous(o, g, now);
+    }
+    for (const m of spAll) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  }
+
+  dessous(o, g, now) {
+    const t = o.te,
+      si = ecosysteme.si,
+      /* au retour de l'ombre, on revient */
+      rev = o.o > 0 ? 0 : 1 - clamp(o.k * 1.3, 0, 1);
+    Dessin.repereEn(o.p, o.h, g + 0.0035, 1, o.pi, o.ro);
+    Dessin.ajouter(spTerre, _zM);
+    if (si === 3) {
+      /* l'hiver, un crapaud y dort ; on ne le réveille pas */
+      SousUnePierre.la(o, 0.012, 0.006, _spA1);
+      Dessin.repereEn(_spA1, o.h, SousUnePierre.sol(o, _spA1) + 0.001, 1, 0, 0, 0.7, 1 + 0.03 * Math.sin(now * 0.8));
+      Dessin.ajouter(spCrapaud, _zM);
+      return;
+    }
+    for (let i = 0; i < 9; i++) {
+      /* chacun attend un peu, puis file vers le bord le plus proche */
+      const a = i * 2.4 + o.i,
+        r0 = 0.008 + 0.024 * ((i * 0.618) % 1),
+        dep = 0.5 + ((i * 0.37) % 1) * 1.4,
+        c = Math.max(0, t - dep),
+        r = Math.min(0.062, r0 + c * 0.0105) * (1 - rev) + r0 * rev,
+        w = a + 0.35 * Math.sin(c * 2.2 + i) * Math.min(1, c),
+        z = 1 - Sphere.adoucir(0.054, 0.062, r);
+      if (z < 0.05) continue;
+      SousUnePierre.la(o, Math.sin(w) * r, Math.cos(w) * r, _spA1);
+      Dessin.repereEn(_spA1, o.h, SousUnePierre.sol(o, _spA1) + 0.002, z, 0, 0, w + (rev > 0.3 ? Math.PI : 0));
+      Dessin.ajouter(spClo, _zM, _souK.set(i % 3 ? '#ffffff' : '#c9b49a'));
+    }
+    /* le ver : il glisse dans son trou, anneau après anneau */
+    const ver = clamp((t - 0.8) / 6, 0, 1) * (1 - rev);
+    for (let i = 0; i < 9; i++) {
+      const u = i / 8 + ver * 1.15;
+      if (u > 1.02) continue;
+      const x = -0.034 + 0.05 * u,
+        zz = -0.012 + 0.009 * Math.sin(u * 7 + t * 0.6 * (1 - ver));
+      SousUnePierre.la(o, x, zz, _spA1);
+      Dessin.repereEn(_spA1, o.h, SousUnePierre.sol(o, _spA1) + 0.0025, 0.9 + 0.25 * Math.sin(now * 3 - i * 0.9), 0, 0, 1.2);
+      Dessin.ajouter(spVer, _zM, _souK.set(i === 3 || i === 4 ? '#e8a08a' : '#c87866'));
+    }
+    /* les fourmis emportent leurs œufs, à la file, vers l'entrée */
+    for (let i = 0; i < 8; i++) {
+      const u = (((t * 0.16 + i / 8) % 1) + 1) % 1,
+        v = Math.max(0, 1 - Math.max(0, t - 9) / 4) * (1 - rev);
+      if (v < 0.05) continue;
+      SousUnePierre.la(o, 0.03 - 0.028 * u + 0.004 * Math.sin(u * 9 + i), 0.028 - 0.05 * u, _spA1);
+      Dessin.repereEn(_spA1, o.h, SousUnePierre.sol(o, _spA1) + 0.002, v, 0, 0, 3.6);
+      Dessin.ajouter(spFourmi, _zM);
+    }
+    /* et le mille-pattes, le seul qui n'ait peur de rien */
+    if (o.i % 2 === 0) {
+      const s = Math.min(1.2, t * 0.12) * (1 - rev);
+      for (let i = 0; i < 12; i++) {
+        const u = s * 0.09 - i * 0.0036,
+          w = u * 34;
+        SousUnePierre.la(o, -0.02 + 0.007 * Math.sin(w), -0.03 + u, _spA1);
+        Dessin.repereEn(_spA1, o.h, SousUnePierre.sol(o, _spA1) + 0.003, 0.8, 0, 0, 0.5 * Math.cos(w) + 0.2 * Math.sin(now * 16 - i));
+        Dessin.ajouter(spMille, _zM);
+      }
+    }
+  }
+
+  /* le plan de terre nue, sous chaque petite bête */
+  static sol(o, p) {
+    return (
+      Planete.rayonDuSol(o.p) +
+      0.0015 +
+      _spB1.copy(p).sub(o.p).dot(o.h) * R * -Math.tan(o.pi) +
+      _spB1.dot(_spC1.crossVectors(o.p, o.h)) * R * Math.tan(o.ro)
+    );
+  }
+
+  raconter(L) {
+    if (!this.ok) return;
+    for (const o of this.L)
+      L.push({
+        k: 'cailloux',
+        p: o.p,
+        o,
+        t:
+          o.k > 0.2
+            ? ecosysteme.si === 3
+              ? 'Un crapaud dort. On repose la pierre tout doucement'
+              : 'Trop de lumière. Chacun cherche un autre dessous'
+            : 'Une pierre plate. Dessous, quelqu’un'
+      });
+  }
+}
+const sousUnePierre = new SousUnePierre();
+const SPN = SUR_TELEPHONE ? 6 : 9,
+  _spA1 = new V3(),
+  _spB1 = new V3(),
+  _spC1 = new V3();
+const spPierre = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.05, 10, 6), '#a39d92', Forme.place(0, 0.008, 0.05, 1.05, 0.26, 0.98)],
+    [Forme.sphere(0.034, 9, 5), '#b3ada1', Forme.place(0.008, 0.015, 0.046, 1.05, 0.2, 0.9)],
+    [Forme.sphere(0.046, 9, 5), '#5a4636', Forme.place(0, 0.002, 0.05, 1.02, 0.16, 0.96)],
+    [Forme.sphere(0.012, 7, 4), '#8fa66a', Forme.place(-0.024, 0.017, 0.062, 1.2, 0.25, 0.9)],
+    [Forme.sphere(0.008, 7, 4), '#d8c46a', Forme.place(0.026, 0.0165, 0.034, 1.1, 0.22, 1)]
+  ]),
+  SPN,
+  0.004
+);
+const spTerre = Forme.enNombre(
+  Forme.assembler([
+    [Forme.cylindre(0.048, 0.052, 0.002, 14), '#4a3626', Forme.place(0, 0, 0)],
+    [Forme.cylindre(0.004, 0.004, 0.0025, 8), '#1d130c', Forme.place(0.018, 0.0005, -0.01)],
+    [Forme.cylindre(0.003, 0.003, 0.0025, 8), '#1d130c', Forme.place(0.002, 0.0005, -0.024)]
+  ]),
+  SPN
+);
+const spClo = Forme.enNombre(
+  Forme.assembler([
+    [Forme.sphere(0.0042, 7, 5), '#7a7f88', Forme.place(0, 0.0014, 0, 0.8, 0.5, 1.3)],
+    ...[-0.003, -0.001, 0.001, 0.003].map(z => [
+      Forme.boite(0.0066, 0.0008, 0.0006),
+      '#4e525a',
+      Forme.place(0, 0.0032 - Math.abs(z) * 0.25, z)
+    ])
+  ]),
+  SPN * 9
+);
+const spVer = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0036, 6, 5), '#ffffff', Forme.place(0, 0, 0, 0.8, 0.7, 1.5)]]), SPN * 9);
+const spFourmi = Forme.enNombre(
+  Forme.assembler([
+    [Forme.sphere(0.0014, 5, 4), '#2a1a14', Forme.place(0, 0.001, 0.002)],
+    [Forme.sphere(0.0018, 5, 4), '#2a1a14', Forme.place(0, 0.001, -0.002)],
+    [Forme.sphere(0.0019, 5, 4), '#fbf4e2', Forme.place(0, 0.003, 0.004, 0.8, 0.8, 1.3)]
+  ]),
+  SPN * 8
+);
+const spMille = Forme.enNombre(
+  Forme.assembler([
+    [Forme.sphere(0.0026, 6, 4), '#a8552a', Forme.place(0, 0.001, 0, 1, 0.5, 0.9)],
+    [Forme.boite(0.011, 0.0006, 0.0008), '#d08a4a', Forme.place(0, 0.0004, 0)]
+  ]),
+  SPN * 12
+);
+const spCrapaud = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.014, 9, 6), '#8a7048', Forme.place(0, 0.006, 0, 1.1, 0.62, 1.2)],
+    [Forme.sphere(0.0095, 8, 5), '#94794f', Forme.place(0, 0.008, 0.012, 1.15, 0.7, 0.8)],
+    [Forme.sphere(0.0062, 7, 5), '#7c6440', Forme.place(0.013, 0.004, -0.006, 0.8, 0.6, 1.3)],
+    [Forme.sphere(0.0062, 7, 5), '#7c6440', Forme.place(-0.013, 0.004, -0.006, 0.8, 0.6, 1.3)],
+    [Forme.boite(0.004, 0.0008, 0.001), '#4a3a24', Forme.place(0.0062, 0.0135, 0.015)],
+    [Forme.boite(0.004, 0.0008, 0.001), '#4a3a24', Forme.place(-0.0062, 0.0135, 0.015)]
+  ]),
+  SPN,
+  0.0018
+);
+const spAll = [spPierre, spTerre, spClo, spVer, spFourmi, spMille, spCrapaud];
+for (const m of [spTerre, spClo, spVer, spFourmi, spMille]) Z2M.push(m);
+sousUnePierre.brancher();
+/* ================= v345 : de la chenille au papillon =================
+   Le tour complet, et personne n'en manque un morceau : un papillon goûte la feuille du bout des pattes, y colle ses œufs ; la chenille mange, change de peau deux fois, se pend ;
+   puis des ailes froissées se déplient, un premier vol maladroit autour de la plante, et l'on s'en va. L'été d'après, il en revient un. */
+class DeLaChenilleAuPapillon extends Systeme {
+  st = { mues: 0, envols: 0, pontes: 0 };
+
+  constructor() {
+    super('CPA');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* la peau devient trop petite : un arrêt, une déchirure, et l'on sort plus grand. Vrai pendant la mue */
+  muer(P, dt) {
+    const pas = P.g > 0.82 ? 2 : P.g > 0.55 ? 1 : 0;
+    if (pas > (P.mu || 0)) {
+      P.mu = pas;
+      P.mue = 6;
+    }
+    if (!(P.mue > 0)) return false;
+    P.mue -= dt;
+    P.moving = false;
+    if (P.mue <= 0) {
+      P.peau = P.y - 0.02;
+      this.st.mues++;
+    }
+    return true;
+  }
+
+  static papillon(P, d) {
+    const p = Sphere.decaler(P.p, d, rnd(0, TAU), new V3());
+    return { p, h: Sphere.capAuHasard(p), y: d > 0 ? 0.5 : 0.2, t: 0, bat: 0, ph: rnd(0, 9), a: rnd(0, TAU) };
+  }
+
+  /* le premier vol : en rond, de plus en plus large ; il touche presque la fleur, il recommence */
+  envol(P, dt) {
+    const v = P.v || (P.v = DeLaChenilleAuPapillon.papillon(P, 0));
+    v.t += dt;
+    v.a += dt * (1.9 - v.t * 0.06);
+    const r = 0.004 + 0.0016 * v.t;
+    _cpA.copy(v.p);
+    Sphere.decaler(P.p, r, v.a, v.p);
+    v.h.copy(v.p).sub(_cpA).addScaledVector(v.p, -v.p.dot(v.h));
+    if (v.h.lengthSq() < 1e-12) v.h.copy(P.h);
+    v.h.normalize();
+    v.y = 0.2 + 0.012 * v.t + 0.05 * Math.sin(v.t * 1.9) - 0.05 * Math.exp(-((v.t - 2) ** 2));
+    if (v.t < 15) return false;
+    if (contemplation.bf.length < MAXBF)
+      contemplation.bf.push({ p: v.p.clone(), h: v.h.clone(), t: 0, life: 45, ph: v.ph, c: '#ff9a3c', k: 1 });
+    P.v = null;
+    this.st.envols++;
+    return true;
+  }
+
+  /* une mère cherche la bonne plante, elle la goûte avec ses pattes avant de pondre */
+  pondre(P, dt) {
+    const v = P.v || (P.v = DeLaChenilleAuPapillon.papillon(P, 0.12));
+    v.t += dt;
+    const d = Sphere.distance(v.p, P.p);
+    if (!v.pose) {
+      _cpA.copy(P.p).sub(v.p).normalize();
+      _cpA.addScaledVector(_cpB.crossVectors(v.p, _cpA), 0.8 * Math.sin(v.t * 2.6 + v.ph) * Math.min(1, d * 25));
+      v.h
+        .lerp(_cpA, Math.min(1, dt * 5))
+        .addScaledVector(v.p, -v.p.dot(v.h))
+        .normalize();
+      v.p.addScaledVector(_cpA, Math.min(d, 0.013 * dt)).normalize();
+      v.y += (0.15 + 0.03 * Math.sin(v.t * 2.2) + Math.min(0.25, d * 4) - v.y) * Math.min(1, dt * 2);
+      if (d < 0.0035 || v.t > 40) {
+        v.pose = 0.001;
+        v.oe = 0;
+      }
+      return false;
+    }
+    v.pose += dt;
+    if (v.pose < 9) {
+      v.y += (0.152 - v.y) * Math.min(1, dt * 5);
+      /* trois petits coups d'abdomen, trois œufs */
+      const n = Math.min(3, Math.floor(Math.max(0, v.pose - 3) / 1.8));
+      if (n > v.oe) {
+        v.oe = n;
+        P.oe = n;
+        this.st.pontes++;
+      }
+      return false;
+    }
+    v.y += dt * 0.09;
+    Animal.faireAvancer(v, 0.014, dt);
+    if (v.pose < 14) return false;
+    P.v = null;
+    return true;
+  }
+
+  dessiner(rdt, now) {
+    for (const m of cpAll) m.count = 0;
+    if (!petitsMondesDeNuit.on || relief.play || positionDeVue.d > 17) return;
+    for (const P of petitsMondesDeNuit.P) {
+      if (P.p.dot(contemplation.vc) < 0.9) continue;
+      const ve = 0.05 * leVent * Math.sin(now * 1.5 + P.ph);
+      if (ecosysteme.si !== 3) {
+        Dessin.repereEn(P.p, P.h, Planete.rayonDuSol(P.p) - 0.006, 1, ve, ve);
+        _cpM.copy(_zM);
+        if (P.oe && (P.st === 'oeuf' || P.st === 'pond'))
+          for (let i = 0; i < P.oe; i++) {
+            /* sous la deuxième feuille, à l'abri */
+            Dessin.attacher(_cpN, _cpM, 0.034 * Math.cos(2.2) + 0.006 * (i - 1), 0.124, -0.03 * Math.sin(2.2) + 0.004 * (i % 2));
+            Dessin.ajouter(cpOeuf, _cpN);
+          }
+        if (P.peau && (P.st === 'mange' || P.st === 'pend')) {
+          Dessin.attacher(_cpN, _cpM, 0, P.peau, 0.008, 0.2);
+          Dessin.ajouter(cpPeau, _cpN);
+        }
+      }
+      const v = P.v;
+      if (v) {
+        const pose = v.pose > 0 && v.pose < 9,
+          s = v.t < 1 && P.st === 'pond' ? v.t : 1;
+        Dessin.repereEn(
+          v.p,
+          Dessin.tourDeFace(v.p, v.h),
+          Planete.rayonDuSol(v.p) + v.y,
+          0.95 * s || 1e-4,
+          pose ? -0.25 - 0.25 * Math.max(0, Math.sin((v.pose - 3) * 3.5)) : 0.1,
+          0.12 * Math.sin(now * 2 + v.ph)
+        );
+        _cpM.copy(_zM);
+        Dessin.ajouter(cpCorps, _cpM);
+        const b = pose ? 1.15 + 0.25 * Math.sin(now * 2.2) : 0.35 + 0.95 * Math.sin(now * (P.st === 'envol' ? 13 : 16) + v.ph);
+        for (const i of [0, 1]) {
+          Dessin.attacher(_cpN, _cpM, 0, 0.002, 0, 0, 0, (i ? -1 : 1) * b);
+          Dessin.ajouter(cpAiles[i], _cpN);
+        }
+      }
+    }
+    for (const m of cpAll) m.instanceMatrix.needsUpdate = true;
+  }
+}
+const deLaChenilleAuPapillon = new DeLaChenilleAuPapillon();
+const _cpA = new V3(),
+  _cpB = new V3(),
+  _cpM = new THREE.Matrix4(),
+  _cpN = new THREE.Matrix4();
+const cpOeuf = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0034, 7, 6), '#fbf6d8', Forme.place(0, 0, 0, 1, 1.25, 1)]]), PMC.che * 3),
+  cpPeau = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.006, 6, 5), '#d8d4c4', Forme.place(0, 0, 0, 0.8, 1.5, 0.5)],
+      [Forme.sphere(0.0045, 6, 4), '#3a3530', Forme.place(0, 0.01, 0.001)]
+    ]),
+    PMC.che
+  ),
+  cpCorps = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.005, 7, 5), '#1d1512', Forme.place(0, 0, -0.008, 0.8, 0.8, 3.4)],
+      [Forme.sphere(0.0048, 6, 5), '#1d1512', Forme.place(0, 0.001, 0.016)],
+      [Forme.cylindre(0.0006, 0.0006, 0.022, 4), '#1d1512', Forme.place(0.005, 0.007, 0.026, 1, 1, 1, 1, 0.4, 0)],
+      [Forme.cylindre(0.0006, 0.0006, 0.022, 4), '#1d1512', Forme.place(-0.005, 0.007, 0.026, 1, 1, 1, 1, -0.4, 0)]
+    ]),
+    PMC.che
+  ),
+  cpAiles = pmPap.map(m => Forme.enNombre(m.geometry, PMC.che)),
+  cpAll = [cpOeuf, cpPeau, cpCorps, ...cpAiles];
+Z2M.push(...cpAll);
+deLaChenilleAuPapillon.brancher();
+/* ================= v346 : les toiles, au fil des heures =================
+   Neuve à l'aube et couverte d'eau ; à midi l'épeire se met à l'ombre, un fil dans la patte. Le vent casse un rayon, un renard emporte la moitié sans le savoir, une feuille s'y pose et tourne.
+   Le soir elle décroche la feuille, mange ce qui reste, et recommence. */
+class ToilesDesHeures extends Systeme {
+  st = { fils: 0, dechirures: 0, feuilles: 0, refaites: 0 };
+
+  constructor() {
+    super('TDH');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  static jour() {
+    return Math.floor(heureDuMonde / Horloge.DUREE_JOUR);
+  }
+
+  /* refaire la toile : tout ce qui manquait est oublié */
+  refaire(W) {
+    W.trou = null;
+    W.fe = null;
+    W.cas = 0;
+    this.st.refaites++;
+  }
+
+  casser(W, i) {
+    (W.trou = W.trou || new Set()).add(i);
+    this.st.fils++;
+  }
+
+  vivre(dt) {
+    if (relief.play || !petitsMondesDeNuit.on) return;
+    for (const W of petitsMondesDeNuit.W) {
+      if (W.p.dot(contemplation.vc) < 0.93) continue;
+      const pl = Planete.pleut(W.p);
+      /* après l'averse les fils restent lourds */
+      W.mou = clamp((W.mou || 0) + (pl ? dt * 0.5 : -dt / 26), 0, 1);
+      if (W.u < 1 || W.st === 'nid') continue;
+      W.fil = (W.fil ?? rnd(4, 20)) - dt * (0.5 + Math.max(0, leVent - 0.7) * 3 + (pl ? 0.8 : 0));
+      if (W.fil <= 0) {
+        W.fil = rnd(9, 26);
+        if ((W.trou ? W.trou.size : 0) < 16) this.casser(W, 15 + Math.floor(Math.random() * (PMT.length - 15)));
+      }
+      this.dechirer(W, dt);
+      if (!W.fe && ecosysteme.si === 2 && Math.random() < dt * 0.012 * (0.5 + leVent)) {
+        const a = rnd(0, TAU),
+          r = rnd(0.03, 0.085);
+        W.fe = { x: Math.cos(a) * r, y: Math.sin(a) * r, a: rnd(0, TAU), c: pick(['#e0a030', '#c85a28', '#d8c04a']), t: 0 };
+        W.sec = 1.2;
+        this.st.feuilles++;
+      }
+      if (W.fe) W.fe.t += dt;
+    }
+  }
+
+  /* une bête passe au travers : tout un côté s'en va avec elle */
+  dechirer(W, dt) {
+    W.vt = (W.vt || 0) - dt;
+    if (W.vt > 0) return;
+    W.vt = 0.4;
+    if (W.cas) return;
+    for (const e of betes.toutesLesBetes()) {
+      if (!e || !e.p || !e.moving || Sphere.distance(e.p, W.p) > 0.016) continue;
+      W.cas = 1;
+      W.sec = 2;
+      const a = rnd(0, TAU),
+        x = Math.cos(a),
+        y = Math.sin(a);
+      PMT.forEach((s, i) => {
+        if (i > 3 && s.x * x + s.y * y > 0.02 + 0.03 * Math.sin(i * 3.1) ** 2) this.casser(W, i);
+      });
+      this.st.dechirures++;
+      return;
+    }
+  }
+
+  /* où se tient l'épeire : au milieu, ou sous un coin de feuille quand il pleut ou qu'il fait trop chaud */
+  abri(W) {
+    if (Planete.pleut(W.p) || W.mou > 0.6 || (ecosysteme.si === 1 && pmEl(W.p) > 0.72)) return [0.118, 0.122];
+    return [0, 0];
+  }
+
+  /* les fils au soleil rasant : un peu d'arc-en-ciel, selon l'angle */
+  couleur(W, s, i, now, out) {
+    const el = pmEl(W.p),
+      k = el > 0 ? 1 - Sphere.adoucir(0.12, 0.55, el) : 0;
+    if (k < 0.02) return out.setScalar(s.t ? 0.95 : 0.8);
+    const h = (s.a * 0.22 + i * 0.011 + 0.03 * leVent * Math.sin(now * 1.3 + W.pt)) % 1;
+    return out.setHSL(h < 0 ? h + 1 : h, 0.75 * k, 0.8 + 0.08 * k);
+  }
+
+  dessiner(rdt, now) {
+    tdFeuille.count = 0;
+    if (!petitsMondesDeNuit.on || relief.play || positionDeVue.d > 17) return;
+    for (const W of petitsMondesDeNuit.W) {
+      const f = W.fe;
+      if (!f || W.p.dot(contemplation.vc) < 0.9) continue;
+      Dessin.repereEn(W.p, W.h, Planete.rayonDuSol(W.p) + 0.17, 1, 0.05 * leVent * Math.sin(now * 1.3 + W.pt));
+      const k = Math.min(1, f.t * 3);
+      /* elle tient par un fil, et tourne */
+      Dessin.attacher(_tdM, _zM, f.x, f.y - 0.01, 0.004, 0, Math.sin(now * (0.7 + leVent)) * 1.2 * leVent, f.a);
+      _tdM.scale(_zS.set(k, k, k));
+      Dessin.ajouter(tdFeuille, _tdM, _souK.set(f.c));
+    }
+    tdFeuille.instanceMatrix.needsUpdate = true;
+    if (tdFeuille.instanceColor) tdFeuille.instanceColor.needsUpdate = true;
+  }
+}
+const toilesDesHeures = new ToilesDesHeures();
+const _tdM = new THREE.Matrix4();
+const tdFeuille = Forme.enNombreAvecContour(
+  Forme.assembler([
+    [Forme.sphere(0.014, 7, 5), '#ffffff', Forme.place(0, -0.012, 0, 0.72, 1.2, 0.08)],
+    [Forme.cylindre(0.0009, 0.0009, 0.016, 4), '#8a5a30', Forme.place(0, 0.008, 0)]
+  ]),
+  PMC.web,
+  0.0012
+);
+toilesDesHeures.brancher();
+/* ================= v348 : la mare en une saison =================
+   En mars, des paquets d'œufs clairs, chacun avec son point noir. Puis des virgules qui frétillent, en nuage ; des pattes derrière, des pattes devant, une queue qui s'en va.
+   En juin, des grenouilles pas plus grosses qu'un ongle quittent l'eau toutes ensemble, un jour de pluie. Et un matin, une bête du fond grimpe au roseau, se fend le dos, et s'envole. */
+class MareEnUneSaison extends Systeme {
+  L = [];
+  ok = 0;
+  t = 2;
+  st = { mares: 0, sorties: 0, mues: 0, envols: 0 };
+
+  constructor() {
+    super('MUS');
+  }
+
+  recommencer() {
+    this.L = [];
+    this.ok = 0;
+    this.t = 2;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* une mare par famille de grenouilles : une anse peu profonde, et le roseau le plus proche */
+  poser() {
+    this.ok = 1;
+    for (const f of betes.frogs) {
+      const c = f.home;
+      if (!c || this.L.length >= 5 || this.L.some(o => Sphere.distance(o.c, c) < 0.12)) continue;
+      const p = Sphere.autourDe(c, 0.07, q => Planete.altitude(q) < -0.017 && Planete.altitude(q) > -0.05, 40);
+      if (!p) continue;
+      const bord = Sphere.autourDe(p, 0.07, q => Planete.altitude(q) > 0.004 && Planete.altitude(q) < 0.03, 40);
+      let r = null,
+        a = 0.09;
+      for (const x of sousBois.R) {
+        const d = Sphere.distance(x.p, p);
+        if (d < a) {
+          a = d;
+          r = x;
+        }
+      }
+      this.L.push({
+        c,
+        p,
+        bord,
+        r,
+        h: Sphere.capAuHasard(p),
+        i: this.L.length,
+        T: Array.from({ length: MUSN }, (_, i) => ({ a: i * 2.4, r: 0.004 + 0.013 * Math.sqrt((i + 0.5) / MUSN), ph: rnd(0, 9), k: 0 })),
+        G: [],
+        n: null,
+        pe: 0
+      });
+    }
+    this.st.mares = this.L.length;
+  }
+
+  /* l'âge des petits : 0 la ponte, 1 l'éclosion, 2 les pattes de derrière, 3 le départ */
+  static age() {
+    const s = ecosysteme.si + ecosysteme.f;
+    return s < 0.12 || s > 1.75 ? -1 : s < 0.4 ? (s - 0.12) / 0.28 : s < 1 ? 1 + (s - 0.4) / 0.6 : 2 + Math.min(1, (s - 1) / 0.5);
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    if (!this.ok) {
+      if ((this.t -= dt) <= 0) this.poser();
+      return;
+    }
+    const a = MareEnUneSaison.age();
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.95) continue;
+      o.pe = Math.max(0, o.pe - dt);
+      this.partir(o, a, dt);
+      this.nymphe(o, dt);
+    }
+  }
+
+  /* la pluie les décide, tous le même jour */
+  partir(o, a, dt) {
+    if (a >= 2.7 && o.bord && o.an !== ecosysteme.year && (Planete.pleut(o.p) || a >= 2.98)) {
+      o.an = ecosysteme.year;
+      this.st.sorties++;
+      for (let i = 0; i < 9; i++) {
+        const p = Sphere.decaler(o.p, 0.006, i * 0.7, new V3());
+        o.G.push({
+          p,
+          h: Sphere.capAuHasard(p),
+          b: Sphere.decaler(o.bord, rnd(0.01, 0.05), rnd(0, TAU), new V3()),
+          s: rnd(0, 6),
+          y: 0,
+          sa: 0,
+          k: 1
+        });
+      }
+    }
+    for (const g of o.G) {
+      if (g.sa > 0) {
+        g.sa -= dt;
+        const d = Sphere.distance(g.p, g.b);
+        g.p.addScaledVector(_muA.copy(g.b).sub(g.p).normalize(), Math.min(d, 0.012 * dt)).normalize();
+        g.y = 0.02 * Math.sin(Math.PI * clamp(g.sa / 0.35, 0, 1));
+        if (d < 0.002) g.la = 1;
+      } else if (g.la) g.k -= dt / 12;
+      else if ((g.s -= dt) <= 0) {
+        g.s = rnd(0.6, 2.6);
+        g.sa = 0.35;
+        Animal.orienter(g, g.b, 1);
+      }
+    }
+    if (o.G.length) o.G = o.G.filter(g => g.k > 0);
+  }
+
+  /* la larve de libellule : l'aube, un roseau, une heure pour changer de vie */
+  nymphe(o, dt) {
+    const n = o.n;
+    if (!n) {
+      const el = o.p.dot(directionDuSoleil);
+      if (
+        o.r &&
+        o.ny !== ecosysteme.year &&
+        ecosysteme.si === (o.i % 2 ? 1 : 0) &&
+        ecosysteme.f > 0.3 &&
+        el > -0.05 &&
+        el < 0.5 &&
+        !Planete.pleut(o.p)
+      ) {
+        o.ny = ecosysteme.year;
+        o.n = { t: 0, et: 'monte' };
+      }
+      return;
+    }
+    n.t += dt;
+    if (n.et === 'monte' && n.t > 14) {
+      n.et = 'fend';
+      n.t = 0;
+      this.st.mues++;
+    } else if (n.et === 'fend' && n.t > 16) {
+      n.et = 'seche';
+      n.t = 0;
+    } else if (n.et === 'seche' && n.t > 20) {
+      n.et = 'vide';
+      n.t = 0;
+      this.st.envols++;
+      if (sousBois.D.length < 14)
+        sousBois.D.push(
+          new Libellule({
+            p: o.r.p.clone(),
+            head: Sphere.capAuHasard(o.r.p),
+            c: o.r.c,
+            st: 'vole',
+            t: rnd(1, 3),
+            a: 0.2,
+            ta: 0.4,
+            tg: null,
+            ph: rnd(0, 9),
+            gone: 0
+          })
+        );
+    } else if (n.et === 'vide' && n.t > 90) o.n = null;
+  }
+
+  toucher(p) {
+    for (const o of this.L) if (Sphere.distance(o.p, p) < 0.03) o.pe = 4;
+  }
+
+  dessiner(rdt, now) {
+    for (const m of muAll) m.count = 0;
+    if (!this.ok || relief.play || positionDeVue.d > 18) return;
+    const a = MareEnUneSaison.age();
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.9) continue;
+      const gel = Planete.estGelee(o.p);
+      if (a >= 0 && a < 1.15 && !gel) this.oeufs(o, a, now);
+      if (a > 0.85 && a < 3 && !gel && !(o.an === ecosysteme.year)) this.tetards(o, a, rdt, now);
+      for (const g of o.G) {
+        Dessin.repereEn(g.p, g.h, Math.max(R, Planete.rayonDuSol(g.p)) + g.y, 0.9 * Math.min(1, g.k * 2), g.sa > 0 ? -0.35 : 0);
+        Dessin.ajouter(muGre, _zM);
+      }
+      if (o.n) this.surLeRoseau(o, now);
+    }
+    for (const m of muAll) m.instanceMatrix.needsUpdate = true;
+  }
+
+  oeufs(o, a, now) {
+    const s = Math.min(1, a * 5) * (1 - Sphere.adoucir(0.95, 1.15, a));
+    for (let i = 0; i < 22; i++) {
+      const w = i * 2.4,
+        r = (0.0037 * Math.sqrt(i)) / R;
+      Sphere.decaler(o.p, r, w, _muA);
+      Dessin.repereEn(_muA, o.h, R + 0.023 + 0.0015 * Math.sin(now * 1.2 + i) - 0.0006 * (i % 3), s || 1e-4);
+      Dessin.ajouter(muGel, _zM);
+      /* le point noir s'allonge, jour après jour */
+      _zM.multiply(_muN.makeScale(0.8, 0.8, 0.8 + 1.1 * a));
+      Dessin.ajouter(muPoint, _zM);
+    }
+  }
+
+  tetards(o, a, rdt, now) {
+    const g = Math.min(1, (a - 0.85) * 5),
+      z = (0.55 + 0.5 * Sphere.adoucir(1, 2.4, a)) * g,
+      queue = 1 - 0.75 * Sphere.adoucir(2.35, 3, a),
+      fuit = o.pe > 0 ? 1 : 0;
+    /* le nuage dérive ; une ombre, et il éclate */
+    Sphere.decaler(o.p, 0.005 * Math.sin(now * 0.11 + o.i), now * 0.07, _muB);
+    for (const t of o.T) {
+      t.k += (fuit - t.k) * Math.min(1, rdt * (fuit ? 7 : 0.6));
+      const w = t.a + 0.5 * Math.sin(now * 0.4 + t.ph) + now * 0.05,
+        r = t.r * (1 + 0.25 * Math.sin(now * 0.7 + t.ph)) * (1 + 1.1 * t.k);
+      Sphere.decaler(_muB, r, w, _muA);
+      if (Planete.altitude(_muA) > -0.011) continue;
+      const cap = w + 1.6 + 0.8 * Math.sin(now * 0.6 + t.ph * 2) - 1.4 * t.k;
+      Dessin.repereEn(_muA, o.h, R + 0.0115, z || 1e-4, 0, 0, cap);
+      Dessin.ajouter(muTet, _zM);
+      _muM.copy(_zM);
+      const b = 0.55 * Math.sin(now * (9 + 9 * t.k) + t.ph);
+      Dessin.attacher(_muN, _muM, 0, 0, -0.003, 0, b, 0);
+      _muN.scale(_zS.set(1, 1, queue));
+      Dessin.ajouter(muQue, _muN);
+      if (a > 1.8)
+        for (const s of a > 2.35 ? [1, -1, 2, -2] : [1, -1]) {
+          const av = Math.abs(s) > 1;
+          Dessin.attacher(_muN, _muM, 0.0028 * Math.sign(s), 0, av ? 0.002 : -0.002, 0, Math.sign(s) * (av ? 0.7 : 1.9 + 0.3 * b), 0);
+          _muN.scale(_zS.setScalar(av ? 0.6 : 0.8));
+          Dessin.ajouter(muPat, _muN);
+        }
+    }
+  }
+
+  surLeRoseau(o, now) {
+    const n = o.n,
+      r = o.r,
+      y = n.et === 'monte' ? 0.02 + 0.1 * Math.min(1, n.t / 12) : 0.12;
+    Dessin.repereEn(r.p, r.h, Math.max(Planete.rayonDuSol(r.p), R - 0.02), 1, 0.05 * leVent * Math.sin(now * 1.7 + r.ph), 0);
+    _muM.copy(_zM);
+    Dessin.attacher(_muN, _muM, 0, y, 0.008, -1.45 + (n.et === 'monte' && n.t < 12 ? 0.08 * Math.sin(now * 6) : 0));
+    Dessin.ajouter(muLar, _muN);
+    if (n.et === 'fend' || n.et === 'seche') {
+      const k = n.et === 'fend' ? n.t / 16 : 1,
+        /* elle sort la tête en arrière, se repose, puis se retourne et tire le reste */
+        ren = n.et === 'fend' ? 1.1 * Math.sin(Math.PI * Math.min(1, k * 1.15)) : 0,
+        d = n.et === 'fend' ? Sphere.adoucir(0.45, 1, k) : Math.min(1, n.t / 12);
+      Dessin.attacher(_muN, _muM, 0, y + 0.012 + 0.014 * k, 0.014 + 0.01 * k, -1.45 - ren);
+      _muN.scale(_zS.set(1, 1, 0.35 + 0.65 * k));
+      Dessin.ajouter(muAdu, _muN);
+      if (d > 0.02)
+        for (const s of [1, -1]) {
+          Dessin.attacher(
+            _muL,
+            _muN,
+            0,
+            0.002,
+            0.006,
+            0,
+            0,
+            s * (n.et === 'seche' ? 0.1 + 1.1 * (1 - Sphere.adoucir(9, 13, n.t)) + (n.t > 15 ? 0.2 * Math.sin(now * 40) : 0) : 1.2)
+          );
+          _muL.scale(_zS.set(s * (0.25 + 0.75 * d), 1, 0.5 + 0.5 * d));
+          Dessin.ajouter(muAile, _muL);
+        }
+    }
+  }
+
+  raconter(L) {
+    const a = MareEnUneSaison.age();
+    for (const o of this.L) {
+      if (o.n && o.n.et !== 'vide')
+        L.push({
+          k: 'libellule',
+          p: o.r.p,
+          o: o.n,
+          t:
+            o.n.et === 'monte'
+              ? 'Une bête du fond grimpe au roseau. Elle a rendez-vous avec l’air'
+              : o.n.et === 'fend'
+                ? 'Son dos s’est ouvert. Quelqu’un d’autre en sort'
+                : 'Une libellule toute neuve, encore molle. Ses ailes boivent le soleil'
+        });
+      if (a < 0 || Planete.estGelee(o.p) || (o.an === ecosysteme.year && !o.G.length)) continue;
+      L.push({
+        k: 'grenouille',
+        p: o.p,
+        o,
+        t: o.G.length
+          ? 'Elles quittent la mare toutes ensemble, pas plus grosses qu’un ongle'
+          : a < 1
+            ? 'Des œufs de grenouille. Dans chacun, un point noir qui s’allonge'
+            : a < 1.8
+              ? 'Des têtards, en nuage. Une ombre, et le nuage éclate'
+              : a < 2.35
+                ? 'Les pattes de derrière sont venues les premières'
+                : 'Quatre pattes, et encore un bout de queue. Bientôt'
+      });
+    }
+  }
+}
+const mareEnUneSaison = new MareEnUneSaison();
+const MUSN = SUR_TELEPHONE ? 16 : 26;
+const _muA = new V3(),
+  _muB = new V3(),
+  _muM = new THREE.Matrix4(),
+  _muN = new THREE.Matrix4(),
+  _muL = new THREE.Matrix4();
+const muGel = Forme.enNombre(
+    new THREE.SphereGeometry(0.0034, 8, 6),
+    110,
+    new THREE.MeshBasicMaterial({ color: '#e6f4ee', transparent: true, opacity: 0.6, depthWrite: false })
+  ),
+  muPoint = Forme.enNombre(new THREE.SphereGeometry(0.0011, 6, 4), 110, new THREE.MeshBasicMaterial({ color: '#17120f' })),
+  muTet = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0036, 8, 5), '#2c2620', Forme.place(0, 0, 0, 0.85, 0.5, 1.15)]]), 5 * MUSN),
+  muQue = Forme.enNombre(
+    Forme.assembler([[Forme.cone(0.0021, 0.0105, 5), '#4a4036', Forme.place(0, 0, -0.005, 1, 1, 0.5, -Math.PI / 2, 0, 0)]]),
+    5 * MUSN
+  ),
+  muPat = Forme.enNombre(
+    Forme.assembler([
+      [Forme.boite(0.0009, 0.0006, 0.0045), '#4a4036', Forme.place(0, 0, 0.0025)],
+      [Forme.boite(0.0018, 0.0005, 0.0012), '#5a4e40', Forme.place(0, 0, 0.005)]
+    ]),
+    5 * MUSN * 4
+  ),
+  muGre = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0046, 8, 6), '#6f9a3c', Forme.place(0, 0.003, 0, 0.95, 0.75, 1.3)],
+      [Forme.sphere(0.0013, 5, 4), '#1a1410', Forme.place(0.0026, 0.0058, 0.0036)],
+      [Forme.sphere(0.0013, 5, 4), '#1a1410', Forme.place(-0.0026, 0.0058, 0.0036)],
+      [Forme.sphere(0.0022, 6, 4), '#5f8a34', Forme.place(0.0042, 0.0018, -0.0028, 0.7, 0.7, 1.4)],
+      [Forme.sphere(0.0022, 6, 4), '#5f8a34', Forme.place(-0.0042, 0.0018, -0.0028, 0.7, 0.7, 1.4)]
+    ]),
+    45
+  ),
+  muLar = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0058, 7, 5), '#8a7648', Forme.place(0, 0, -0.006, 0.85, 0.6, 2.1)],
+      [Forme.sphere(0.005, 7, 5), '#97824f', Forme.place(0, 0.001, 0.009, 1.2, 0.8, 0.9)],
+      ...[1, -1].flatMap(s =>
+        [0.006, 0, -0.005].map(z => [
+          Forme.boite(0.011, 0.0008, 0.0009),
+          '#7a6840',
+          Forme.place(s * 0.007, -0.003, z, 1, 1, 1, 0, s * 0.4, 0)
+        ])
+      )
+    ]),
+    5
+  ),
+  muAdu = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0036, 7, 5), '#4fb0a0', Forme.place(0, 0, -0.018, 0.6, 0.6, 6)],
+      [Forme.sphere(0.0056, 7, 5), '#3f9488', Forme.place(0, 0.001, 0.005, 0.9, 0.95, 1.2)],
+      [Forme.sphere(0.0046, 7, 5), '#7ad0c0', Forme.place(0, 0.001, 0.0135, 1.35, 0.9, 0.8)]
+    ]),
+    5
+  ),
+  muAile = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.012, 8, 4), '#f2fffb', Forme.place(0.0135, 0, 0.003, 1.15, 0.03, 0.24, 0, 0.1, 0)],
+      [Forme.sphere(0.012, 8, 4), '#f2fffb', Forme.place(0.013, 0, -0.004, 1.1, 0.03, 0.28, 0, -0.15, 0)]
+    ]),
+    10,
+    Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide })
+  ),
+  muAll = [muGel, muPoint, muTet, muQue, muPat, muGre, muLar, muAdu, muAile];
+muGel.renderOrder = 6;
+Z2M.push(...muAll);
+mareEnUneSaison.brancher();
 /* ================= v214 : l'heure bleue =================
    Un mode très lent, sans un mot. La vue suit le soir autour de la planète : le soleil vient de passer, il ne finit pas de se coucher. On touche l'écran, et le monde reprend. */
 class HeureBleue extends Systeme {

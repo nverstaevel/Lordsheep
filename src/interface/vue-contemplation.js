@@ -796,7 +796,7 @@ class VueContemplation {
         Animal.faireTourner(b, b.turn * rdt);
         Animal.faireAvancer(b, 0.02, rdt);
         if (Math.random() < rdt * 0.09 && Planete.altitude(b.p) > NIVEAU_DES_TERRES && !ilChaud(b.p)) {
-          const f = reveries.plusProche(b.p, 0.08, 1);
+          const f = chacunSaFleur.duPapillon(b);
           if (f && !(b.fl === f)) b.go = f;
           else b.land = rnd(3, 7);
         }

@@ -298,6 +298,12 @@ liens/grandes-rencontres.js
 ciel/ciel-nuit.js
 monde/vivre-dans-nuages.js
 flore/foret-souvient-2.js
+flore/vie-de-souche.js
+flore/chacun-sa-fleur.js
+flore/sous-une-pierre.js
+faune/chenille-papillon.js
+faune/toiles-des-heures.js
+monde/mare-en-une-saison.js
 ciel/heure-bleue.js
 sol/savoir-plonge.js
 interface/ecran-plus-calme.js

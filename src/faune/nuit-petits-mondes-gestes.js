@@ -764,18 +764,19 @@ function pmFrame(rdt, now) {
         );
         Dessin.ajouter(pmTige, _zM);
       }
-      Dessin.repereEn(W.p, W.h, g + 0.17, 1, br + tr);
+      Dessin.repereEn(W.p, W.h, g + 0.17 - 0.004 * (W.mou || 0), 1, br + tr, 0, 0, 1 - 0.05 * (W.mou || 0));
       _g7M.copy(_zM);
       const n = Math.floor(W.u * PMT.length),
-        ros = pmRosee(W.p),
+        ros = Math.max(pmRosee(W.p), 0.9 * (W.mou || 0)),
         ep = vieNocturne.k > 0.5 ? 0.0011 : 0.0022;
       for (let i = 0; i < n; i++) {
+        if (W.trou && W.trou.has(i)) continue;
         const s = PMT[i];
         _sE.set(0, 0, s.a);
         _sC.makeRotationFromEuler(_sE).setPosition(s.x, s.y, 0);
         _sA.multiplyMatrices(_g7M, _sC);
         pmSc(_sA, s.l, ep * (s.t ? 1.3 : 1), ep);
-        Dessin.ajouter(pmFil, _sA, _g7K.setScalar(s.t ? 0.95 : 0.8));
+        Dessin.ajouter(pmFil, _sA, toilesDesHeures.couleur(W, s, i, now, _g7K));
         if (ros > 0.15 && !s.t) {
           _sA.copy(_g7M).multiply(_g7N.makeTranslation(s.x, s.y - 0.001, 0.001));
           const z = ros * (0.55 + 0.45 * Math.sin(i * 7.3));

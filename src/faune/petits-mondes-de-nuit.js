@@ -29,8 +29,8 @@ class PetitsMondesDeNuit extends Chronique {
         W.st = 'tisse';
         W.u = 0;
       }
-      if (W.st === 'guet' && W.u > 0.9 && el < -0.12 && !pmLeve(W.p) && W.nu !== ecosysteme.year * 4 + ecosysteme.si) {
-        /* chaque soir elle mange sa vieille toile et la refait */ W.nu = ecosysteme.year * 4 + ecosysteme.si;
+      if (W.st === 'guet' && W.u > 0.9 && el < -0.12 && !pmLeve(W.p) && W.nu !== ToilesDesHeures.jour()) {
+        /* chaque soir elle mange sa vieille toile et la refait */ W.nu = ToilesDesHeures.jour();
         W.st = 'mange';
       }
       if (W.st === 'mange') {
@@ -38,6 +38,7 @@ class PetitsMondesDeNuit extends Chronique {
         if (W.u <= 0) {
           W.u = 0;
           W.st = 'tisse';
+          toilesDesHeures.refaire(W);
         }
         W.x += -W.x * dt;
         W.y += -W.y * dt;
@@ -60,10 +61,11 @@ class PetitsMondesDeNuit extends Chronique {
         continue;
       }
       if (W.st === 'guet') {
-        const k = Math.min(1, dt * 2);
-        W.x += -W.x * k;
-        W.y += -W.y * k;
-        W.a += (-1.57 - W.a) * k;
+        const k = Math.min(1, dt * 0.8),
+          [ax, ay] = toilesDesHeures.abri(W);
+        W.x += (ax - W.x) * k;
+        W.y += (ay - W.y) * k;
+        W.a += ((ax ? 0.8 : -1.57) - W.a) * k;
         if (pmRosee(W.p) > 0.6 && !W.vr) {
           W.vr = 1;
           this.noter('rosee', W.p);
@@ -197,19 +199,41 @@ class PetitsMondesDeNuit extends Chronique {
       P.t += dt;
       if (P.st === 'oeuf') {
         P.f = P.f.map(f => Math.min(1, f + dt * 0.02));
+        if (!P.oe) P.oe = 1;
         if (beau && P.t > 25 && (si || ecosysteme.f > 0.2)) {
           P.st = 'mange';
           P.t = 0;
           P.g = 0.3;
           P.y = 0.08;
-          P.nf = 0;
+          P.nf = P.mu = 0;
+          P.oe = P.peau = 0;
+        }
+      } else if (P.st === 'vide') {
+        /* la plante refait ses feuilles ; par un beau jour quelqu'un vient la goûter */
+        P.f = P.f.map(f => Math.min(1, f + dt * 0.02));
+        if (si === 3) P.st = 'oeuf';
+        else if (beau && jour && P.t > 30 && P.f[0] > 0.8 && !Planete.pleut(P.p)) {
+          P.st = 'pond';
+          P.t = 0;
+          P.v = null;
+        }
+      } else if (P.st === 'pond') {
+        if (deLaChenilleAuPapillon.pondre(P, dt)) {
+          P.st = 'oeuf';
+          P.t = 0;
+        }
+      } else if (P.st === 'envol') {
+        if (deLaChenilleAuPapillon.envol(P, dt)) {
+          P.st = 'vide';
+          P.t = 0;
         }
       } else if (P.st === 'mange') {
         if (si === 3) {
           P.st = 'oeuf';
-          P.t = 0;
+          P.t = P.oe = 0;
           continue;
         }
+        if (deLaChenilleAuPapillon.muer(P, dt)) continue;
         const nf = P.nf || 0,
           by = 0.07 + nf * 0.055;
         P.moving = Math.abs(P.y - by) > 0.003;
@@ -240,10 +264,9 @@ class PetitsMondesDeNuit extends Chronique {
         }
       } else if (P.st === 'eclot') {
         if (P.t > 24) {
-          P.st = 'oeuf';
-          P.t = si ? -40 : 0;
-          if (contemplation.bf.length < MAXBF)
-            contemplation.bf.push({ p: P.p.clone(), h: Sphere.capAuHasard(P.p), t: 0, life: 45, ph: rnd(0, 9), c: '#ff9a3c', k: 1 });
+          P.st = 'envol';
+          P.t = P.mur = 0;
+          P.v = null;
           this.noter('envolpap', P.p);
         }
       }
@@ -763,7 +786,13 @@ class PetitsMondesDeNuit extends Chronique {
                       ? 'Le repas, au milieu de la toile'
                       : pmRosee(W.p) > 0.5
                         ? 'La rosée a compté tous les fils'
-                        : 'Une épeire attend au centre de sa toile'
+                        : W.cas
+                          ? 'Quelqu’un est passé au travers. Elle refera tout ce soir'
+                          : W.fe
+                            ? 'Une feuille s’est prise dans la toile. Elle attend qu’elle bouge toute seule'
+                            : W.x > 0.09
+                              ? 'L’épeire s’est mise à l’abri, un fil dans la patte'
+                              : 'Une épeire attend au centre de sa toile'
         );
     for (const s of this.S)
       at(
@@ -783,14 +812,24 @@ class PetitsMondesDeNuit extends Chronique {
           'chenille',
           P,
           P.st === 'mange'
-            ? 'Une chenille mange, mange, et mange encore'
-            : P.st === 'pend'
-              ? 'La chenille s’est accrochée, la tête en bas'
-              : P.st === 'chrys'
-                ? P.mur > 0.7
-                  ? 'On voit déjà les ailes à travers'
-                  : 'Une chrysalide. Dedans, tout recommence'
-                : 'Il attend que ses ailes sèchent'
+            ? P.mue > 0
+              ? 'Sa peau est devenue trop petite. Elle en change'
+              : 'Une chenille mange, mange, et mange encore'
+            : P.st === 'vide'
+              ? 'La plante refait ses feuilles. Quelqu’un viendra'
+              : P.st === 'pond'
+                ? P.v && P.v.pose
+                  ? 'Elle goûte la feuille avec ses pattes, puis elle y colle un œuf'
+                  : 'Un papillon cherche la bonne plante, et pas une autre'
+                : P.st === 'envol'
+                  ? 'Le premier vol. Il fait le tour de sa plante'
+                  : P.st === 'pend'
+                    ? 'La chenille s’est accrochée, la tête en bas'
+                    : P.st === 'chrys'
+                      ? P.mur > 0.7
+                        ? 'On voit déjà les ailes à travers'
+                        : 'Une chrysalide. Dedans, tout recommence'
+                      : 'Il attend que ses ailes sèchent'
         );
     for (const l of this.L)
       for (const m of l.M)

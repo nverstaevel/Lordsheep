@@ -37,7 +37,7 @@ class Reveries {
       const ws = leVent,
         g = czGustAt(f.p),
         sw = Math.sin(now * (1.8 + ws * 0.9) + f.ph - f.p.dot(WVD) * 22);
-      const bend = f.lean + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
+      const bend = f.lean + ChacunSaFleur.plier(f, rdt) + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
         sc = f.sc * Math.min(1, f.b * 1.3);
       Dessin.repereEn(
         f.p,

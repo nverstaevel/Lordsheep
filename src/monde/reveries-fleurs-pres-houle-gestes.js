@@ -93,6 +93,14 @@ function fl3Seek(b, rdt) {
       .normalize();
   Animal.faireAvancer(b, 0.024, rdt);
   if (b.p.dot(f.p) > Math.cos(0.004)) {
+    /* quelqu'un est déjà passé : on repart sans se poser */
+    if (ChacunSaFleur.fraiche(f)) {
+      b.fl = f;
+      b.go = null;
+      b.goT = 0;
+      return;
+    }
+    chacunSaFleur.prendre(f);
     b.p.copy(f.p);
     b.fl = f;
     b.go = null;
