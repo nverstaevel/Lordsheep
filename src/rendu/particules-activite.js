@@ -327,6 +327,7 @@ function draw(rdt) {
         .lerp(_snowC, ecosysteme.snow * 0.85 * cf);
       if (cw > 0.05) _pc.lerp(_dryC, Math.max(0, climats.surfaceUn(t)) * cw * 0.3);
       if (t.wet > 0 && !ecosysteme.snow) _pc.multiplyScalar(0.92);
+      if (t.vx > 0.2) _pc.lerp(_vxC, (t.vx - 0.2) * 0.6);
       if (t.bloom > 0) _pc.lerp(_bloomC, Math.min(1, t.bloom / 6) * 0.8);
       leafMesh.setColorAt(ti, _pc);
     }

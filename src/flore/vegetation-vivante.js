@@ -225,9 +225,9 @@ class VieDesPlantes {
         !betes.squirrels.some(s => s.tree === t)
     );
     if (!c.length) return;
-    let t = null,
+    let t = vieuxArbres.prochain(),
       b = -1;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 6 && !(b < 0 && t); i++) {
       const x = pick(c),
         v = (x.age || 0) + rnd(0, 0.5);
       if (v > b) {
@@ -235,12 +235,8 @@ class VieDesPlantes {
         t = x;
       }
     }
-    t.amt = 0;
-    t.vig = 0;
-    t.fall = 1;
-    t.deadT = 0;
     this.st.fall++;
-    if (cercleDeVie.on) cercleDeVie.poserSurLeTronc(t);
+    vieuxArbres.coucher(t);
     if (t.p.dot(contemplation.vc) > Math.cos(0.7)) Sons.bruit('crac', t.p);
     contemplation.evenement('treefall', t.p);
     Carnet.remarquer('treefall', t.p);

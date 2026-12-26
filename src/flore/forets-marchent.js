@@ -35,22 +35,11 @@ class ForetsEnMarche extends Systeme {
           t.fr_t = 20;
           continue;
         }
-        t.amt = 0;
-        t.vig = 0;
-        t.fall = 1;
-        t.deadT = 0;
-        if (cercleDeVie.on) cercleDeVie.poserSurLeTronc(t);
+        vieuxArbres.coucher(t);
         if (t.p.dot(contemplation.vc) > 0.92) Sons.bruit('crac', t.p);
         this.st.frtombe = (this.st.frtombe || 0) + 1;
         contemplation.evenement('frtombe', t.p);
         Carnet.remarquer('frtombe', t.p);
-        for (let i = 0; i < 4; i++) {
-          const q = Sphere.autourDe(t.p, 0.024, Planete.convientALHerbe, 6);
-          if (q && herbes.length < 78) {
-            teintesDeNuit.herbe(q, 0.4);
-            herbes[herbes.length - 1].bloom = 70;
-          }
-        }
       }
     const g = arbres.find(t => t.fr_m && t.sap && !t.fr_v && t.amt > 0.35 && t.p.dot(contemplation.vc) > 0.95);
     if (g) {

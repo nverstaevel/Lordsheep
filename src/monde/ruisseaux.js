@@ -469,7 +469,7 @@ class Ruisseaux {
     for (const r of this.R) {
       r.V += r.in;
       r.mo = r.mo === undefined ? (cycleDeLEau.ref * r.area) / eauDuMonde.At : r.mo + ((r.q - r.mo) * dt) / (eauDuMonde.sp ? 260 : 1100);
-      r.k = r.q / Math.max(r.mo, 0.0005);
+      r.k = (r.q / Math.max(r.mo, 0.0005)) * tracesDesSaisons.haute;
       r.mud = (r.mud || 0) + (clamp((r.k - 1.5) / 1.1, 0, 1) - (r.mud || 0)) * Math.min(1, dt * 0.2);
       if (!r.dn && r.k > 1.9 && !r.cr && !eauDuMonde.sp) {
         r.cr = 1;

@@ -223,6 +223,7 @@ faune/petits.js
 faune/vieux.js
 monde/rivieres-vivantes.js
 sol/sol.js
+sol/traces-des-saisons.js
 ciel/ciels.js
 faune/neige.js
 monde/iles-modeles.js
@@ -258,6 +259,7 @@ monde/climats.js
 sol/descendre.js
 monde/climat-change.js
 flore/forets-marchent.js
+flore/vieux-arbres.js
 monde/apres-crue.js
 mer/grand-large.js
 monde/pluie-hauteur-insecte.js

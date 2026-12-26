@@ -868,6 +868,7 @@ class RoueDeLaVie {
           const o = cercleDeLaVie.humusCe(q, 0.9, 'tronc');
           if (o) o.t = 20;
         }
+        vieuxArbres.relever(l);
       }
     }
     if (this.L.some(l => l.x)) this.L = this.L.filter(l => !l.x);

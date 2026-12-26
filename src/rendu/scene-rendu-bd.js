@@ -221,6 +221,7 @@ class TexturesSol {
     sh.uniforms.uTr = TRU;
     sh.uniforms.uSeas = SEAS_U;
     sh.uniforms.uWear = { value: vgTex };
+    sh.uniforms.uTrc = { value: trTex };
     sh.uniforms.uSl = this;
     sh.uniforms.uFin = SOLF;
     sh.uniforms.uMe = MEU;
@@ -232,12 +233,13 @@ class TexturesSol {
       .replace(
         'uniform vec3 uSun;',
         `uniform vec3 uSun;
-uniform vec4 uSeas; uniform vec4 uTr; uniform sampler2D uWear; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
+uniform vec4 uSeas; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
 vec4 soT(vec3 p, vec3 w) { vec4 c = vec4(0.); if (w.x > .004) c += texture2D(uSoT, p.zy) * w.x; if (w.y > .004) c += texture2D(uSoT, p.xz) * w.y; if (w.z > .004) c += texture2D(uSoT, p.xy) * w.z; return c; }
 float sh3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float sn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
   return mix(mix(mix(sh3(i), sh3(i + e.yxx), f.x), mix(sh3(i + e.xyx), sh3(i + e.yyx), f.x), f.y), mix(mix(sh3(i + e.xxy), sh3(i + e.yxy), f.x), mix(sh3(i + e.xyy), sh3(i + e.yyy), f.x), f.y), f.z); }
 float sRid(vec3 p) { return .5 + .5 * sin(dot(p, vec3(21., 9., 15.)) + 3.2 * sn3(p * 2.3) + 1.5 * sn3(p * 7.)); }
+vec2 sFen(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., e = 9., id = 0.; for (int a = 0; a < 8; a++) { vec3 o = vec3(mod(float(a), 2.), mod(floor(float(a) * .5), 2.), floor(float(a) * .25)); o = o + step(.5, f) - 1.; float h = sh3(i + o); float r = length(o + .5 + (vec3(h, fract(h * 57.), fract(h * 113.)) - .5) * .8 - f); if (r < d) { e = d; d = r; id = h; } else e = min(e, r); } return vec2(e - d, id); }
 vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for (int a = 0; a < 8; a++) { vec3 o = vec3(mod(float(a), 2.), mod(floor(float(a) * .5), 2.), floor(float(a) * .25)); o = o + step(.5, f) - 1.; vec3 c = i + o; float h = sh3(c); vec3 q = o + .5 + (vec3(h, fract(h * 57.), fract(h * 113.)) - .5) * .6 - f; float r = length(q) / (.22 + .3 * fract(h * 31.)); if (r < d) { d = r; id = h; } } return vec3(d, id, 0.); }`
       )
       .replace(
@@ -256,6 +258,12 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
     gl_FragColor.rgb = mix(gl_FragColor.rgb, base * vec3(.74, 1.06, .72), gr * max(-cls, 0.) * .55);
     float wr = texture2D(uWear, vec2(atan(dW.z, dW.x) / 6.2831853 + .5, asin(dW.y) / 3.1415927 + .5)).r; wr += .035 * sin(vWP.x * 31.0 + vWP.y * 17.0) * sin(vWP.z * 29.0 - vWP.y * 23.0) * step(.05, wr);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.76, 0.6, 0.39) * shade, (smoothstep(.2, .25, wr) * .4 + smoothstep(.42, .47, wr) * .45) * land);
+    vec3 tc = texture2D(uTrc, vec2(atan(dW.z, dW.x) / 6.2831853 + .5, asin(dW.y) / 3.1415927 + .5)).rgb;
+    if (tc.r + tc.g + tc.b > .03) { float n = sn3(vWP * 6.) * .6 + sn3(vWP * 17.) * .4; vec3 c = gl_FragColor.rgb;
+      c *= mix(vec3(1.), vec3(.78, 1.08, .70), gr * smoothstep(.1, .6, tc.b + (n - .5) * .25));
+      c = mix(c, vec3(.40, .29, .19) * shade, smoothstep(.12, .5, tc.r + (n - .5) * .45) * .72);
+      float bo = smoothstep(.12, .42, tc.g + (n - .5) * .3); if (bo > .01) { vec3 bc = vec3(.68, .58, .46) * shade; if (distance(cameraPosition, vWP) < 7.) { vec2 q = sFen(vWP * 11.); bc *= (.93 + .14 * q.y) * (1. - .5 * (1. - smoothstep(.05, .11, q.x)) * smoothstep(.2, .55, tc.g)); } c = mix(c, bc, bo * .85); }
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, c, land); }
     float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re, .05, 1.28); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
     if (hh > -.012) { /* la matière : près de nous un dessin fin, plus loin le même en plus grand */
@@ -314,6 +322,11 @@ vgTex.wrapS = THREE.RepeatWrapping;
 vgTex.magFilter = vgTex.minFilter = THREE.LinearFilter;
 vgTex.unpackAlignment = 1;
 vgTex.needsUpdate = true;
+/* les traces des saisons : terre de feuilles, boue séchée, herbe reverdie */
+const trTex = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
+trTex.wrapS = THREE.RepeatWrapping;
+trTex.magFilter = trTex.minFilter = THREE.LinearFilter;
+trTex.needsUpdate = true;
 
 const planetMat = Forme.matiereBD({ vertexColors: true });
 planetMat.onBeforeCompile = sh => {
