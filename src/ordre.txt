@@ -229,6 +229,7 @@ monde/iles-modeles.js
 monde/iles.js
 monde/iles-gestes.js
 mer/profondeurs.js
+mer/forets-de-kelp.js
 souvenirs/promenade.js
 souvenirs/histoires.js
 liens/rendez-vous-2.js
@@ -368,6 +369,8 @@ souvenirs/annee-promenade.js
 ciel/ambiance-lumineuse.js
 faune/spirale-manchots.js
 rendu/zoome-passe-sous-eau.js
+mer/colonne-d-eau.js
+mer/courants.js
 faune/grillons.js
 faune/aigle-image.js
 faune/mulots.js

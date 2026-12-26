@@ -196,6 +196,7 @@ function z5Frame(rdt, now) {
       .addScaledVector(j.h, (0.002 + pu * 0.004) * rdt)
       .normalize();
     if (Planete.altitude(nq) < -0.008) j.p.copy(nq);
+    if (courants.pose) courants.porter(j, 0.0035, rdt, 0.008);
     else Animal.faireTourner(j, 2);
     Dessin.repereEn(j.p, Dessin.tourDeFace(j.p, j.h), R + 0.004 + 0.012 * Math.sin(now * 0.8 + j.ph), 1.9 * j.k, 0, 0, 0, 1 - pu * 0.25);
     _zM.scale(_v5b.set(1 + pu * 0.15, 1, 1 + pu * 0.15));

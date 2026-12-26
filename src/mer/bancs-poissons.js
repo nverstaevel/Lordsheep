@@ -260,6 +260,15 @@ function z9Sim(dt) {
       hx *= 0.45 / l;
       hy *= 0.45 / l;
     }
+    if (S.refT > 0) {
+      /* le temps d'aller se cacher entre les algues, et d'y rester un peu */
+      S.refT -= dt;
+      hx = S.ref.p.dot(S.u);
+      hy = S.ref.p.dot(S.v);
+      const l = Math.hypot(hx, hy) || 1;
+      hx *= 0.8 / l;
+      hy *= 0.8 / l;
+    }
     let nal = 0,
       vx = 0,
       vy = 0,
@@ -428,6 +437,13 @@ function z9Sim(dt) {
     const vis = S.p.dot(contemplation.vc) > Math.cos(0.25);
     if (S.al > (S.last === 'g' || S.last === 'p' ? 0.7 : 0.3) && !(S.fear > 0)) {
       S.fear = rnd(7, 11);
+      S.ref = foretsDeKelp.refuge(S.p);
+      if (S.ref) {
+        S.fear = 3;
+        S.mode = 'banc';
+        S.refT = S.mt = rnd(20, 30);
+        foretsDeKelp.st.refuges++;
+      }
       S.spin = L >= 0 ? 1 : -1;
       contemplation.evenement(S.last === 'h' || S.last === 't' ? 'schoolsplit' : 'schoolfear', S.p);
       Carnet.remarquer('split', S.p);

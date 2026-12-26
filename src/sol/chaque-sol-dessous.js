@@ -592,6 +592,7 @@ const ssRive = x => {
   ssMouille = x => !!sousLaTerre.rv && x * sousLaTerre.rv.s > sousLaTerre.rv.x0 - 0.02;
 /* on arrive devant la plus belle chambre */
 const ssCentre = P => {
+  if (P.fosse) return [0, ColonneDEau.RACCORD];
   if (P.k === 'rive' && sousLaTerre.rv) return [sousLaTerre.rv.s * (sousLaTerre.rv.x0 - 0.1), 0.42];
   const o = P.N.filter(o => o.rx).sort((a, b) => b.rx * b.ry - a.rx * a.ry)[0];
   return o ? [o.x * 0.75, clamp(o.y * 0.55 + 0.12, 0.4, 0.62)] : [0, 0.5];

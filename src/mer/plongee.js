@@ -39,10 +39,10 @@ class Plongee {
       S: S || null,
       on: 1,
       auto: auto || 0,
-      D: 0.95,
-      d: 0.95,
-      lk: R - 0.3,
-      r: R - 0.2,
+      D: 1.25,
+      d: 1.1,
+      lk: R - 0.2,
+      r: R - 0.12,
       lock: 0.7,
       tp: p.clone(),
       ft: 6,
@@ -76,7 +76,7 @@ class Plongee {
       m.visible = !!sous;
       if (sous) {
         m.position.copy(camera.position);
-        m.material.color.copy(dvC[0]).lerp(dvC[4], pr).lerp(dvC[1], n);
+        colonneDEau.teinter(m.material.color.copy(dvC[0]).lerp(dvC[4], pr), R - camera.position.length()).lerp(dvC[1], n);
       }
     }
     const nr = sous ? 0.03 : dvNear;
@@ -201,11 +201,12 @@ class Plongee {
       }
       if (recif.on) this.S = recif.S.find(S => S.p.dot(faceAuCiel) > Math.cos(0.15)) || null;
     }
+    colonneDEau.couler(rdt);
     this.d += (this.D - this.d) * Math.min(1, rdt * 5);
     const f = confortDeVue.fol,
       sol = ocean.sol(faceAuCiel),
       fr = f && f.o && (f.o.vr ?? f.o.r),
-      lk = fr ? clamp(fr, sol + 0.03, R - 0.04) : Math.min(sol + 0.06 + 0.17 * this.d, R - 0.1);
+      lk = fr ? clamp(fr, sol + 0.03, R - 0.04) : Math.min(colonneDEau.viser(sol, this.d), R - 0.1);
     this.lk += (lk - this.lk) * Math.min(1, rdt * 2.2);
     let d = this.d;
     for (let i = 0; i < 7; i++) {

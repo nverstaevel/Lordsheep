@@ -51,6 +51,7 @@ class MerProfonde {
 
   ciel(g, P, now, Y, h) {
     P.now = now;
+    colonneDEau.migrer(P);
     const j = clamp((P.p.dot(directionDuSoleil) + 0.1) / 0.4, 0, 1),
       y0 = Y - h - 0.1,
       y1 = Y + h + 0.1,

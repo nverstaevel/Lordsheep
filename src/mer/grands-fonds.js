@@ -177,7 +177,7 @@ class GrandsFonds extends Systeme {
     } else {
       K.c = Math.max(0, K.c - dt * 0.3);
       if (!K.but || dpVa(K, K.but, 0.006, dt, 0.5) || !dpEau(K.p)) K.but = this.estLoin(K.p, 0.07);
-      dpPlonge(K, R - 0.5, dt, 0.3);
+      dpPlonge(K, R - (nuit ? 0.3 : 0.55), dt, 0.3);
     }
     for (const o of this.D) {
       o.t -= dt;
@@ -193,12 +193,14 @@ class GrandsFonds extends Systeme {
       o.h.addScaledVector(o.p, -o.p.dot(o.h)).normalize();
       if (!dpEau(o.p)) o.h.negate();
       const s = dpSol(o.p) + 0.1;
-      o.r += (clamp(s + (R - 0.1 - s) * (o.q + 0.15 * Math.sin(heureDuMonde * 0.09 + o.ph)), s, R - 0.06) - o.r) * Math.min(1, dt * 0.4);
+      o.r +=
+        (clamp(s + (R - 0.1 - s) * (o.q + (nuit ? 0.35 : 0) + 0.15 * Math.sin(heureDuMonde * 0.09 + o.ph)), s, R - 0.06) - o.r) *
+        Math.min(1, dt * 0.4);
     }
     {
       const S = this.S;
       if (dpVa(S, S.but, 0.007, dt, 0.35) || !dpEau(S.p)) S.but = this.estLoin(S.p, 0.1);
-      dpPlonge(S, R - 0.38 + 0.12 * Math.sin(heureDuMonde * 0.1), dt, 0.2);
+      dpPlonge(S, R - (nuit ? 0.26 : 0.46) + 0.12 * Math.sin(heureDuMonde * 0.1), dt, 0.2);
       if (!S.H.length || Sphere.distance(S.H[0].p, S.p) > 0.0042) {
         S.H.unshift({ p: S.p.clone(), r: S.r });
         if (S.H.length > DPN.si) S.H.pop();

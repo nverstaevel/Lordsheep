@@ -1019,7 +1019,7 @@ class SousLaTerre extends Systeme {
     if (this.fe && this.fe.p && maPres(this.fe.p, 0.08)) Regard.suivre(this.fe);
     this.fe = null;
     if (plongee.on) {
-      plongee.D = Math.max(plongee.D, 0.6);
+      plongee.D = this.K && this.K.fosse ? 0.4 : Math.max(plongee.D, 0.6);
       plongee.lock = 0.5;
       contemplation.idle = 0;
       this.ac = 0;
@@ -1034,6 +1034,7 @@ class SousLaTerre extends Systeme {
     czPoke();
     this.id = 0;
     if (this.lock > 0) return;
+    if (this.K && this.K.fosse) return colonneDEau.zoomerFosse(f);
     const n = this.Z * (1 / f);
     if (n < 1) {
       if ((this.ac += Math.log(f)) > 0.12) return this.sortir();

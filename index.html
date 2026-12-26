@@ -19871,6 +19871,7 @@ function z5Frame(rdt, now) {
       .addScaledVector(j.h, (0.002 + pu * 0.004) * rdt)
       .normalize();
     if (Planete.altitude(nq) < -0.008) j.p.copy(nq);
+    if (courants.pose) courants.porter(j, 0.0035, rdt, 0.008);
     else Animal.faireTourner(j, 2);
     Dessin.repereEn(j.p, Dessin.tourDeFace(j.p, j.h), R + 0.004 + 0.012 * Math.sin(now * 0.8 + j.ph), 1.9 * j.k, 0, 0, 0, 1 - pu * 0.25);
     _zM.scale(_v5b.set(1 + pu * 0.15, 1, 1 + pu * 0.15));
@@ -22265,6 +22266,15 @@ function z9Sim(dt) {
       hx *= 0.45 / l;
       hy *= 0.45 / l;
     }
+    if (S.refT > 0) {
+      /* le temps d'aller se cacher entre les algues, et d'y rester un peu */
+      S.refT -= dt;
+      hx = S.ref.p.dot(S.u);
+      hy = S.ref.p.dot(S.v);
+      const l = Math.hypot(hx, hy) || 1;
+      hx *= 0.8 / l;
+      hy *= 0.8 / l;
+    }
     let nal = 0,
       vx = 0,
       vy = 0,
@@ -22433,6 +22443,13 @@ function z9Sim(dt) {
     const vis = S.p.dot(contemplation.vc) > Math.cos(0.25);
     if (S.al > (S.last === 'g' || S.last === 'p' ? 0.7 : 0.3) && !(S.fear > 0)) {
       S.fear = rnd(7, 11);
+      S.ref = foretsDeKelp.refuge(S.p);
+      if (S.ref) {
+        S.fear = 3;
+        S.mode = 'banc';
+        S.refT = S.mt = rnd(20, 30);
+        foretsDeKelp.st.refuges++;
+      }
       S.spin = L >= 0 ? 1 : -1;
       contemplation.evenement(S.last === 'h' || S.last === 't' ? 'schoolsplit' : 'schoolfear', S.p);
       Carnet.remarquer('split', S.p);
@@ -28056,10 +28073,10 @@ class Plongee {
       S: S || null,
       on: 1,
       auto: auto || 0,
-      D: 0.95,
-      d: 0.95,
-      lk: R - 0.3,
-      r: R - 0.2,
+      D: 1.25,
+      d: 1.1,
+      lk: R - 0.2,
+      r: R - 0.12,
       lock: 0.7,
       tp: p.clone(),
       ft: 6,
@@ -28093,7 +28110,7 @@ class Plongee {
       m.visible = !!sous;
       if (sous) {
         m.position.copy(camera.position);
-        m.material.color.copy(dvC[0]).lerp(dvC[4], pr).lerp(dvC[1], n);
+        colonneDEau.teinter(m.material.color.copy(dvC[0]).lerp(dvC[4], pr), R - camera.position.length()).lerp(dvC[1], n);
       }
     }
     const nr = sous ? 0.03 : dvNear;
@@ -28218,11 +28235,12 @@ class Plongee {
       }
       if (recif.on) this.S = recif.S.find(S => S.p.dot(faceAuCiel) > Math.cos(0.15)) || null;
     }
+    colonneDEau.couler(rdt);
     this.d += (this.D - this.d) * Math.min(1, rdt * 5);
     const f = confortDeVue.fol,
       sol = ocean.sol(faceAuCiel),
       fr = f && f.o && (f.o.vr ?? f.o.r),
-      lk = fr ? clamp(fr, sol + 0.03, R - 0.04) : Math.min(sol + 0.06 + 0.17 * this.d, R - 0.1);
+      lk = fr ? clamp(fr, sol + 0.03, R - 0.04) : Math.min(colonneDEau.viser(sol, this.d), R - 0.1);
     this.lk += (lk - this.lk) * Math.min(1, rdt * 2.2);
     let d = this.d;
     for (let i = 0; i < 7; i++) {
@@ -66556,7 +66574,7 @@ class GrandsFonds extends Systeme {
     } else {
       K.c = Math.max(0, K.c - dt * 0.3);
       if (!K.but || dpVa(K, K.but, 0.006, dt, 0.5) || !dpEau(K.p)) K.but = this.estLoin(K.p, 0.07);
-      dpPlonge(K, R - 0.5, dt, 0.3);
+      dpPlonge(K, R - (nuit ? 0.3 : 0.55), dt, 0.3);
     }
     for (const o of this.D) {
       o.t -= dt;
@@ -66572,12 +66590,14 @@ class GrandsFonds extends Systeme {
       o.h.addScaledVector(o.p, -o.p.dot(o.h)).normalize();
       if (!dpEau(o.p)) o.h.negate();
       const s = dpSol(o.p) + 0.1;
-      o.r += (clamp(s + (R - 0.1 - s) * (o.q + 0.15 * Math.sin(heureDuMonde * 0.09 + o.ph)), s, R - 0.06) - o.r) * Math.min(1, dt * 0.4);
+      o.r +=
+        (clamp(s + (R - 0.1 - s) * (o.q + (nuit ? 0.35 : 0) + 0.15 * Math.sin(heureDuMonde * 0.09 + o.ph)), s, R - 0.06) - o.r) *
+        Math.min(1, dt * 0.4);
     }
     {
       const S = this.S;
       if (dpVa(S, S.but, 0.007, dt, 0.35) || !dpEau(S.p)) S.but = this.estLoin(S.p, 0.1);
-      dpPlonge(S, R - 0.38 + 0.12 * Math.sin(heureDuMonde * 0.1), dt, 0.2);
+      dpPlonge(S, R - (nuit ? 0.26 : 0.46) + 0.12 * Math.sin(heureDuMonde * 0.1), dt, 0.2);
       if (!S.H.length || Sphere.distance(S.H[0].p, S.p) > 0.0042) {
         S.H.unshift({ p: S.p.clone(), r: S.r });
         if (S.H.length > DPN.si) S.H.pop();
@@ -81734,7 +81754,7 @@ class SousLaTerre extends Systeme {
     if (this.fe && this.fe.p && maPres(this.fe.p, 0.08)) Regard.suivre(this.fe);
     this.fe = null;
     if (plongee.on) {
-      plongee.D = Math.max(plongee.D, 0.6);
+      plongee.D = this.K && this.K.fosse ? 0.4 : Math.max(plongee.D, 0.6);
       plongee.lock = 0.5;
       contemplation.idle = 0;
       this.ac = 0;
@@ -81749,6 +81769,7 @@ class SousLaTerre extends Systeme {
     czPoke();
     this.id = 0;
     if (this.lock > 0) return;
+    if (this.K && this.K.fosse) return colonneDEau.zoomerFosse(f);
     const n = this.Z * (1 / f);
     if (n < 1) {
       if ((this.ac += Math.log(f)) > 0.12) return this.sortir();
@@ -83448,7 +83469,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v311',
+      'Lordsheep v314',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -91903,8 +91924,8 @@ class Profondeurs extends Systeme {
           f.y = rnd(0.2, 0.85);
         }
         const a = F.A[f.k],
-          q = Sphere.decaler(a.p, 0.0085, f.u, _pr1),
-          rv = a.r + a.d * f.y;
+          q = Sphere.decaler(a.p, 0.0085 * (1 - 0.55 * (F.abri || 0)), f.u, _pr1),
+          rv = a.r + a.d * f.y * (1 - 0.6 * (F.abri || 0));
         if (!f.p) {
           f.p = q.clone();
           f.r = rv;
@@ -92056,46 +92077,13 @@ class Profondeurs extends Systeme {
       if (F.c.dot(vc) < 0.84) continue;
       const jour = clamp((F.c.dot(directionDuSoleil) - 0.1) * 2, 0, 1);
       for (const a of F.A) {
-        Dessin.repereEn(a.p, a.n, a.r - 0.004, 1);
-        Dessin.ajouter(prCra, _zM);
-        _prA.copy(_zM);
-        const D = a.d - 0.012,
-          l = D / PRS;
-        let x = 0,
-          z = 0;
-        const hx = i => Math.sin(now * 0.55 + a.ph + i * 0.75) * 0.035 * i + 0.012 * i * leVent,
-          hz = i => Math.cos(now * 0.43 + a.ph * 1.7 + i * 0.6) * 0.03 * i;
-        for (let i = 0; i < PRS + 2; i++) {
-          let x1,
-            z1,
-            y0 = l * Math.min(i, PRS),
-            dy,
-            L;
-          if (i < PRS) {
-            x1 = hx(i + 1);
-            z1 = hz(i + 1);
-            dy = l;
-          } else {
-            /* arrivée en haut, elle se couche sur l'eau */ const w = a.ph + 0.25 * Math.sin(now * 0.3 + a.ph);
-            x1 = x + Math.cos(w) * 0.17;
-            z1 = z + Math.sin(w) * 0.17;
-            dy = 0.004 + 0.004 * Math.sin(now * 1.1 + a.ph + i);
-          }
-          const dx = x1 - x,
-            dz = z1 - z;
-          L = Math.hypot(dx, dy, dz);
-          _prP.set(dx / L, dy / L, dz / L);
-          _prQ.setFromUnitVectors(UP, _prP);
-          _prB.compose(_pr1.set(x, y0, z), _prQ, _pr2.set(1, L * 1.02, 1));
-          _prC.multiplyMatrices(_prA, _prB);
-          Dessin.ajouter(prAlg, _prC);
-          x = x1;
-          z = z1;
-        }
+        foretsDeKelp.dresser(a, now);
       }
+      foretsDeKelp.montrerAlevins(F, now);
       for (const f of F.P)
         if (f.p) {
-          Dessin.repereEn(f.p, f.h, f.r, 1.35, 0, 0, 0.1 * Math.sin(now * 7 + f.i));
+          foretsDeKelp.porter(f.p, f.y, _pr1);
+          Dessin.repereEn(_pr1, f.h, f.r, 1.35, 0, 0, 0.1 * Math.sin(now * 7 + f.i));
           Dessin.ajouter(prGar, _zM);
         }
       if (jour > 0.05)
@@ -92114,6 +92102,7 @@ class Profondeurs extends Systeme {
           Dessin.ajouter(prRay, _zM);
         }
     }
+    foretsDeKelp.enrouler();
     for (const G of this.G) {
       if (G.p.dot(vc) < 0.84) continue;
       _pr1.copy(camera.position).applyMatrix4(_prA.copy(G.m).invert());
@@ -92389,9 +92378,6 @@ const _pr1 = new V3(),
   _pr3 = new V3(),
   _prA = new THREE.Matrix4(),
   _prB = new THREE.Matrix4(),
-  _prC = new THREE.Matrix4(),
-  _prP = new V3(),
-  _prQ = new THREE.Quaternion(),
   PRS = 6;
 
 /* un tronçon d'algue : la tige, quatre lames, quatre flotteurs */
@@ -92411,7 +92397,7 @@ const prAlg = Forme.enNombre(
         ];
       }).flat()
     ]),
-    3 * PRN.a * (PRS + 2)
+    3 * PRN.a * (PRS + 3) + 12
   ),
   prCra = Forme.enNombre(Forme.assembler([[Forme.sphere(0.03, 7, 5), '#6e6428', Forme.place(0, 0.006, 0, 1.2, 0.5, 1.2)]]), 3 * PRN.a);
 const prPoi = (c1, c2, c3) =>
@@ -92585,6 +92571,193 @@ Object.assign(VX, {
   fusilier: [7, 16, 0.15, () => vh(0.5, 0.012, 'bandpass', 700, { a: 0.2, q: 0.8 })]
 });
 Object.assign(VXG, { garibaldi: 7, rascasse: 5, poissonverre: 8, fusilier: 6 });
+/* ================= v312 : les forêts de kelp =================
+   Les vagues que l'on voit en surface descendent dans la forêt : le haut des algues part le premier, le pied à peine, et l'onde passe d'un bord à l'autre.
+   Des alevins vivent sous la canopée, là où les feuilles se couchent ; quand une ombre passe, ils se serrent contre les tiges et les demoiselles descendent.
+   Les loutres s'enroulent dans une algue pour dormir. Et là où les oursins ont trop brouté, la forêt n'est plus que des souches, le temps de repousser. */
+const KEN = SUR_TELEPHONE ? 9 : 16;
+class ForetsDeKelp extends Systeme {
+  st = { abris: 0, refuges: 0, coupees: 0 };
+  /* les deux grands trains de la surface (voir WVGL), pour que l'algue suive la vague qu'on voit */
+  static TRAINS = [
+    [new V3(23, 7, -11), 1.1, 1],
+    [new V3(-9, 19, 15), -1.5, 0.6]
+  ];
+  D = [new V3(), new V3()];
+  f = [0, 0];
+
+  constructor() {
+    super('KEL');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  vivre(dt) {
+    if (!profondeurs.on) return;
+    for (const F of profondeurs.F) {
+      if (F.abri === undefined) {
+        F.abri = 0;
+        F.E = Array.from({ length: KEN }, (_, i) => ({
+          k: i % F.A.length,
+          u: i * 2.4,
+          y: 0.72 + 0.26 * ((i * 0.618) % 1),
+          q: 0.4 + 0.6 * ((i * 0.37) % 1)
+        }));
+        F.sm = sousLaSurface.F.find(s => Sphere.distance(s.p, F.c) < 0.12) || null;
+      }
+      if (F.c.dot(contemplation.vc) < 0.8) continue;
+      if ((F.vue = (F.vue || 0) - dt) <= 0) {
+        F.vue = 0.4;
+        const m = !!ocean.menace(F.c, 0.13);
+        if (m && !F.men) this.st.abris++;
+        F.men = m;
+      }
+      F.abri += ((F.men ? 1 : 0) - F.abri) * Math.min(1, dt * (F.men ? 1.8 : 0.35));
+      const v = F.sm ? F.sm.v : 1;
+      F.A.forEach((a, i) => {
+        /* une algue broutée au pied tombe ; elle repousse depuis sa souche */
+        const debout = (i + 0.5) / F.A.length < (v - 0.45) / 0.45 ? 1 : 0.24;
+        if (a.v === undefined) a.v = debout;
+        if (debout < 1 && a.v > 0.9 && !a.cp) this.st.coupees++;
+        a.cp = debout < 1;
+        a.v += (debout - a.v) * Math.min(1, dt * (debout < 1 ? 0.25 : 0.05));
+      });
+    }
+  }
+
+  /* les vagues au-dessus d'un lieu ; à relire avant `pousser` */
+  lire(p) {
+    const T = ForetsDeKelp.TRAINS;
+    for (let i = 0; i < 2; i++) {
+      this.f[i] = T[i][0].dot(p) + vagues.t.value * T[i][1];
+      this.D[i].copy(T[i][0]).addScaledVector(p, -T[i][0].dot(p)).normalize();
+    }
+    return this;
+  }
+
+  /* le déplacement de l'eau à une hauteur donnée : 0 au fond, 1 à la surface ; le bas répond après le haut */
+  pousser(y, out) {
+    const T = ForetsDeKelp.TRAINS,
+      g = (0.05 + 0.075 * leVent) * y * (0.35 + 0.65 * y);
+    out.set(0, 0, 0);
+    for (let i = 0; i < 2; i++) out.addScaledVector(this.D[i], g * T[i][2] * Math.sin(this.f[i] - Math.sign(T[i][1]) * (1 - y) * 1.3));
+    return out;
+  }
+
+  /* une algue entière : ses tronçons, puis la feuille couchée en surface */
+  dresser(a, now) {
+    this.lire(a.p);
+    Dessin.repereEn(a.p, a.n, a.r - 0.004, 1);
+    _keA.copy(_zM);
+    Dessin.ajouter(prCra, _keA);
+    _keI.copy(_keA).invert();
+    const v = a.v ?? 1,
+      N = Math.max(1, Math.round(PRS * v)),
+      l = (a.d - 0.012) / PRS;
+    const pli = (i, o) => {
+      this.pousser(i / PRS, o).transformDirection(_keI);
+      return o;
+    };
+    let x = 0,
+      z = 0;
+    const bout = v > 0.93 ? N + 3 : N;
+    for (let i = 0; i < bout; i++) {
+      let x1, z1, dy;
+      const tige = i < N;
+      if (tige) {
+        const y = (i + 1) / PRS,
+          m = this.pousser(y, _keP).length();
+        if (m > 1e-6) pli(i + 1, _keP).multiplyScalar(m);
+        x1 = _keP.x + 0.02 * Math.sin(a.ph + i * 1.1 + now * 0.13) * y;
+        z1 = _keP.z + 0.02 * Math.cos(a.ph * 1.7 + i * 0.9 + now * 0.11) * y;
+        dy = l;
+      } else {
+        /* couchée dans le sens de l'eau, elle monte et descend avec la vague */
+        const w = a.ph + 0.35 * Math.sin(now * 0.21 + a.ph) + (i - N) * 0.22 * Math.sin(this.f[0]);
+        x1 = x + Math.cos(w) * 0.13;
+        z1 = z + Math.sin(w) * 0.13;
+        dy = 0.012 * Math.sin(this.f[0] - (i - N) * 0.7);
+      }
+      const dx = x1 - x,
+        dz = z1 - z,
+        L = Math.hypot(dx, dy, dz);
+      _keQ.setFromUnitVectors(UP, _keP.set(dx / L, dy / L, dz / L));
+      _keB.compose(_keT.set(x, tige ? l * i : l * N, z), _keQ, _keS.set(1, L * 1.02, 1));
+      Dessin.ajouter(prAlg, _keC.multiplyMatrices(_keA, _keB));
+      x = x1;
+      z = z1;
+    }
+  }
+
+  /* là où l'eau porte un poisson */
+  porter(p, y, out) {
+    this.lire(p).pousser(y, _keP);
+    return out
+      .copy(p)
+      .addScaledVector(_keP, 1 / R)
+      .normalize();
+  }
+
+  /* les alevins de la canopée */
+  montrerAlevins(F, now) {
+    if (!F.E || F.c.dot(contemplation.vc) < 0.93) return;
+    for (const e of F.E) {
+      const a = F.A[e.k];
+      if ((a.v ?? 1) < 0.8) continue;
+      const u = e.u + now * (0.22 + 0.1 * e.q),
+        r = (0.0025 + 0.011 * e.q * (0.8 + 0.2 * Math.sin(now * 0.6 + e.u))) * (1 - 0.78 * F.abri),
+        y = e.y - 0.16 * F.abri + 0.02 * Math.sin(now * 0.7 + e.u);
+      Sphere.decaler(a.p, r, u, _keT);
+      Sphere.decaler(a.p, r, u + 0.4, _keS)
+        .sub(_keT)
+        .normalize();
+      this.porter(_keT, y, _keT);
+      Dessin.repereEn(_keT, _keS, a.r + a.d * y, 0.62, 0, 0, 0.16 * Math.sin(now * 11 + e.u));
+      Dessin.ajouter(kePe, _zM);
+    }
+  }
+
+  /* une loutre au repos s'enroule dans une feuille */
+  enrouler() {
+    for (const l of sousLaSurface.L) {
+      if (!l.vp || (l.st !== 'flotte' && l.st !== 'radeau') || l.vp.dot(contemplation.vc) < 0.93) continue;
+      Dessin.repereEn(l.vp, l.vh, l.vr + 0.036 * l.z, 1.5 * l.z);
+      _keA.copy(_zM);
+      for (const [z, g] of [
+        [-0.012, 0.16],
+        [0.02, -0.12]
+      ]) {
+        _keQ.setFromUnitVectors(UP, _keP.set(1, -0.02, g).normalize());
+        _keB.compose(_keT.set(-0.075, 0, z - g * 0.075), _keQ, _keS.set(0.5, 0.15, 0.35));
+        Dessin.ajouter(prAlg, _keC.multiplyMatrices(_keA, _keB));
+      }
+    }
+  }
+
+  /* la forêt la plus proche, pour un banc qui a peur */
+  refuge(p, r = 0.3) {
+    if (!profondeurs.on) return null;
+    return Sphere.plusProcheParmi(
+      profondeurs.F.map(F => ({ p: F.c, F })),
+      p,
+      r
+    );
+  }
+}
+const foretsDeKelp = new ForetsDeKelp();
+const _keA = new THREE.Matrix4(),
+  _keB = new THREE.Matrix4(),
+  _keC = new THREE.Matrix4(),
+  _keI = new THREE.Matrix4(),
+  _keP = new V3(),
+  _keT = new V3(),
+  _keS = new V3(),
+  _keQ = new THREE.Quaternion();
+const kePe = Forme.enNombre(prPoi('#c9d8a0', '#f2f4d0', '#a8b860'), 3 * KEN);
+prAll.push(kePe);
+foretsDeKelp.brancher();
 /* ================= v154 : la promenade =================
    Quand on pose les mains, la planète se montre toute seule. La caméra marche au pas de la ballade : un plan dure une phrase de musique, elle change de pas sur le premier temps.
    Marcher d'un lieu au voisin, s'approcher, tourner autour, monter voir de haut, redescendre. Elle se souvient d'où elle est passée et préfère les chemins neufs. */
@@ -99535,6 +99708,7 @@ function utMonte() {
   const k = sousLaTerre.k * sousLaTerre.k * (3 - 2 * sousLaTerre.k),
     p = sousLaTerre.pe || 0,
     r = p * 0.4 + (1 - p * 0.4) * k;
+  if (sousLaTerre.K && sousLaTerre.K.fosse) return colonneDEau.fondre(r);
   utC.style.opacity = 1;
   utC.style.transform = r >= 0.999 ? 'none' : `translateY(${((1 - r) * 100).toFixed(2)}%)`;
   const f = clamp((0.5 - (sousLaTerre.y * sousLaTerre.vue()) / innerHeight) * 100, 0, 90) * (1 - k),
@@ -102299,6 +102473,7 @@ const ssRive = x => {
   ssMouille = x => !!sousLaTerre.rv && x * sousLaTerre.rv.s > sousLaTerre.rv.x0 - 0.02;
 /* on arrive devant la plus belle chambre */
 const ssCentre = P => {
+  if (P.fosse) return [0, ColonneDEau.RACCORD];
   if (P.k === 'rive' && sousLaTerre.rv) return [sousLaTerre.rv.s * (sousLaTerre.rv.x0 - 0.1), 0.42];
   const o = P.N.filter(o => o.rx).sort((a, b) => b.rx * b.ry - a.rx * a.ry)[0];
   return o ? [o.x * 0.75, clamp(o.y * 0.55 + 0.12, 0.4, 0.62)] : [0, 0.5];
@@ -108096,6 +108271,7 @@ class MerProfonde {
 
   ciel(g, P, now, Y, h) {
     P.now = now;
+    colonneDEau.migrer(P);
     const j = clamp((P.p.dot(directionDuSoleil) + 0.1) / 0.4, 0, 1),
       y0 = Y - h - 0.1,
       y1 = Y + h + 0.1,
@@ -120439,6 +120615,554 @@ const dvP = new V3(),
     new THREE.Color('#1f6f9e')
   ],
   dvNear = camera.near;
+/* ================= v313 : la colonne d'eau =================
+   De la surface au grand fond, d'un seul geste : on entre juste sous les vagues, on descend en zoomant, et au-dessus de la fosse on continue de descendre sans que l'image se coupe.
+   La lumière baisse avec les mètres. Et chaque soir la moitié de la mer monte : des bêtes grosses comme un grain de riz, et derrière elles tous ceux qui les mangent. À l'aube, tout redescend. */
+const COE_N = SUR_TELEPHONE ? 90 : 170;
+class ColonneDEau extends Systeme {
+  st = { descentes: 0 };
+  nuit = 0;
+  /* ce que chacun monte, la nuit, dans la grande fosse */
+  static MONTENT = { focten: 1.5, fohache: 1.8, fosipho: 2.4, fomed: 0.4, foato: 1.1, fogul: 0.9, fodrag: 0.8, focal: 1.2 };
+  /* là où l'image de la mer et celle de la fosse se rejoignent */
+  static RACCORD = 1.7;
+
+  constructor() {
+    super('COE');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+    this.nuit = 0;
+    coePl.visible = false;
+  }
+
+  /* 0 en plein jour, 1 en pleine nuit ; la montée prend son temps */
+  heure(p) {
+    return Sphere.adoucir(0.16, -0.16, p.dot(directionDuSoleil));
+  }
+
+  vivre(dt) {
+    const p = sousLaTerre.on && sousLaTerre.K ? sousLaTerre.K.p : contemplation.vc;
+    this.nuit += (this.heure(p) - this.nuit) * Math.min(1, dt * 0.25);
+  }
+
+  /* --- la plongée --- */
+  /* ce que regarde la caméra : sous les vagues quand on vient d'entrer, près du fond quand on a tout zoomé */
+  viser(sol, D) {
+    const u = Sphere.adoucir(0.38, 1.3, D),
+      bas = sol + 0.07 + 0.09 * Math.min(1, D);
+    return bas + Math.max(0, R - 0.17 - bas) * u;
+  }
+
+  /* quand on ne touche à rien, on coule doucement */
+  couler(rdt) {
+    if (contemplation.idle > 3 && plongee.on && plongee.D > 0.72 && !confortDeVue.fol) plongee.D = Math.max(0.72, plongee.D - rdt * 0.045);
+  }
+
+  /* la couleur de l'eau, du bleu clair au bleu de nuit */
+  teinter(couleur, metres) {
+    return couleur.lerp(coeC, 0.85 * Sphere.adoucir(0.3, 0.95, metres));
+  }
+
+  /* --- la fosse --- */
+  /* zoomer, ici, c'est descendre ; et remonter jusqu'en haut rend la mer */
+  zoomerFosse(f) {
+    const T = sousLaTerre;
+    if (T.Z < 1.3 && f < 1) T.Z = Math.min(1.35, T.Z / f);
+    const y0 = T.Y;
+    T.Y -= Math.log(f) * 2.4;
+    if (f < 1) this.st.descentes++;
+    T.borner();
+    if (f > 1 && (T.Y <= ColonneDEau.RACCORD - 0.4 || T.Y === y0)) T.sortir();
+  }
+
+  fondre(k) {
+    /* la fosse apparaît comme si l'eau s'assombrissait, au lieu de monter du bas de l'image */
+    utC.style.transform = 'none';
+    utC.style.opacity = k;
+    if (utC._m) {
+      utC._m = '';
+      utC.style.webkitMaskImage = utC.style.maskImage = '';
+    }
+  }
+
+  migrer(P) {
+    for (const b of P.B) {
+      const m = ColonneDEau.MONTENT[b.k];
+      if (!m) continue;
+      if (b.yj === undefined) b.yj = b.y0;
+      const y = Math.max(0.35, b.yj - m * this.nuit * (0.75 + 0.25 * Math.sin(b.ph)));
+      if (b.k === 'focal') {
+        b.y += y - b.y0;
+      }
+      b.y0 = y;
+    }
+  }
+
+  /* le nuage qui monte : au fond le jour, à la surface la nuit, et chaque grain s'y allume un instant */
+  dessiner(rdt, now) {
+    const vu = plongee.k > 0.4 && !sousLaTerre.on && !relief.play;
+    coePl.visible = vu;
+    if (!vu) return;
+    const c = camera.position,
+      up = _coA.copy(c).normalize(),
+      sol = ocean.sol(up),
+      haut = R - 0.03,
+      H = Math.max(0.1, haut - sol),
+      milieu = lerp(0.2, 0.78, this.nuit),
+      ep = 0.16 + 0.1 * Math.sin(Math.PI * this.nuit),
+      a = coePl.geometry.attributes.position;
+    Dessin.repereEn(up, _coB.copy(nordDeLaVue).addScaledVector(up, -nordDeLaVue.dot(up)).normalize(), sol, 1);
+    coePl.matrix.copy(_zM);
+    /* les grains restent dans l'eau : on les fait défiler à l'envers de la caméra */
+    if (this.pos) {
+      _coC.copy(c).sub(this.pos);
+      this.dx = (this.dx || 0) + _coC.dot(_coD.setFromMatrixColumn(_zM, 0));
+      this.dz = (this.dz || 0) + _coC.dot(_coD.setFromMatrixColumn(_zM, 2));
+    }
+    (this.pos = this.pos || new V3()).copy(c);
+    const L = 1.5,
+      m = v => v - L * Math.floor(v / L) - L / 2;
+    for (let i = 0; i < COE_N; i++) {
+      const g = coeG[i],
+        y = clamp(milieu + g.y * ep + 0.02 * Math.sin(now * g.v + g.p), 0.02, 0.98);
+      a.setXYZ(
+        i,
+        m(g.x + 0.05 * Math.sin(now * 0.2 + g.p) - (this.dx || 0)),
+        y * H,
+        m(g.z + 0.05 * Math.cos(now * 0.17 + g.p) - (this.dz || 0))
+      );
+    }
+    a.needsUpdate = true;
+    coePl.material.color.set('#e8f6ff').lerp(coeL, this.nuit);
+    coePl.material.opacity = 0.4 + 0.45 * this.nuit * (0.7 + 0.3 * Math.sin(now * 1.3));
+    coePl.material.size = 0.007 + 0.006 * this.nuit;
+  }
+}
+const colonneDEau = new ColonneDEau();
+const coeC = new THREE.Color('#0f3f6e'),
+  coeL = new THREE.Color('#7af0e0'),
+  _coA = new V3(),
+  _coB = new V3(),
+  _coC = new V3(),
+  _coD = new V3(),
+  coeG = Array.from({ length: COE_N }, (_, i) => ({
+    x: ((i * 0.618) % 1) * 1.5,
+    z: ((i * 0.7549) % 1) * 1.5,
+    y: ((i * 0.5698) % 1) * 2 - 1,
+    v: 0.4 + ((i * 0.31) % 0.7),
+    p: i * 2.4
+  }));
+const coePl = new THREE.Points(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(COE_N * 3), 3)),
+  new THREE.PointsMaterial({ size: 0.009, transparent: true, depthWrite: false, opacity: 0.6 })
+);
+/* des grains ronds */
+coePl.material.onBeforeCompile = sh => {
+  sh.fragmentShader = sh.fragmentShader.replace(
+    '#include <color_fragment>',
+    '#include <color_fragment>\ndiffuseColor.a *= 1.0 - smoothstep(.22, .5, length(gl_PointCoord - .5));'
+  );
+};
+coePl.matrixAutoUpdate = false;
+coePl.frustumCulled = false;
+coePl.visible = false;
+coePl.renderOrder = 26;
+scene.add(coePl);
+colonneDEau.brancher();
+/* ================= v314 : les courants =================
+   L'eau ne tournait qu'autour de deux centres, au large. Elle longe maintenant toutes les côtes, et tout ce qui flotte la suit :
+   un essaim de méduses qui s'étire et se resserre, du bois tombé d'une rivière, des graines qui prennent racine sur une autre plage, des tortues qui se laissent porter. */
+const CRN = SUR_TELEPHONE ? { me: 12, ec: 26, ca: 5 } : { me: 22, ec: 46, ca: 8 };
+class Courants extends Systeme {
+  st = { parts: 0, echoues: 0, racines: 0, tortues: 0 };
+  M = [];
+  C = [];
+  P = [];
+  E = [];
+  t = 0;
+  pose = 0;
+
+  constructor() {
+    super('CRT');
+  }
+
+  recommencer() {
+    for (const k in this.st) this.st[k] = 0;
+    Object.assign(this, { M: [], C: [], P: [], E: [], t: 0, pose: 0 });
+  }
+
+  /* --- le sens de l'eau, partout --- */
+  lire(p, v) {
+    grandLarge.vitesse(p, v);
+    /* loin des deux centres, l'eau tourne encore, plus lentement */
+    if (v.lengthSq() < 0.02)
+      for (const g of grandLarge.G) {
+        const d = Sphere.distance(p, g.c);
+        v.addScaledVector(_crA.crossVectors(g.c, p).normalize(), (g.s * 0.45) / (1 + Math.max(0, d - g.r) * 2.5));
+      }
+    /* une côte devant : le courant la longe */
+    const h = Planete.altitude(p);
+    if (h > -0.05) {
+      Dessin.repereEn(p, _crB.set(0.31, 0.82, 0.48), 1, 1);
+      _crA.setFromMatrixColumn(_zM, 0);
+      _crB.setFromMatrixColumn(_zM, 2);
+      const e = 0.018,
+        a =
+          Planete.altitude(_crC.copy(p).addScaledVector(_crA, e).normalize()) -
+          Planete.altitude(_crC.copy(p).addScaledVector(_crA, -e).normalize()),
+        b =
+          Planete.altitude(_crC.copy(p).addScaledVector(_crB, e).normalize()) -
+          Planete.altitude(_crC.copy(p).addScaledVector(_crB, -e).normalize()),
+        l = Math.hypot(a, b);
+      if (l > 1e-4) {
+        /* vers la terre */
+        _crA.multiplyScalar(a / l).addScaledVector(_crB, b / l);
+        const k = Sphere.adoucir(-0.05, -0.014, h),
+          n = v.dot(_crA),
+          s = v.length();
+        if (n > 0) v.addScaledVector(_crA, -n * k);
+        v.addScaledVector(_crA, -0.25 * k * Sphere.adoucir(-0.022, -0.01, h));
+        if (v.lengthSq() > 1e-6) v.normalize().multiplyScalar(Math.max(0.3, s));
+      }
+    }
+    return v;
+  }
+
+  /* emporter quelque chose ; le courant n'est relu que deux fois par seconde */
+  porter(o, vit, dt, m = 0.01) {
+    if ((o.ct = (o.ct ?? Math.random() * 0.5) - dt) <= 0 || !o.cv) {
+      o.ct = 0.5;
+      this.lire(o.p, (o.cv = o.cv || new V3()));
+    }
+    _crC
+      .copy(o.p)
+      .addScaledVector(o.cv, vit * dt)
+      .normalize();
+    if (Planete.altitude(_crC) > -m || Planete.estGelee(_crC)) return false;
+    o.p.copy(_crC);
+    return true;
+  }
+
+  vivre(dt) {
+    if (relief.play || !grandLarge.pose || !grandLarge.G.length) return;
+    if (!this.pose) this.commencer();
+    this.essaim(dt);
+    this.cargaisons(dt);
+    for (const t of alliances.T) if (t.st === 'mer' && !t.rs) this.tortue(t, dt);
+  }
+
+  commencer() {
+    this.pose = 1;
+    const c = grandLarge.G[0],
+      q = Sphere.autourDe(c.c, c.r * 0.6, q => lrMer(q, 0.02), 30) || c.c.clone();
+    this.M = Array.from({ length: CRN.me }, (_, i) => ({
+      p: Sphere.decaler(q, 0.013 * Math.sqrt(i), i * 2.4, new V3()),
+      z: 0.05 + 0.3 * ((i * 0.618) % 1),
+      s: 0.75 + 0.6 * ((i * 0.37) % 1),
+      ph: i * 1.9,
+      h: Sphere.capAuHasard(q)
+    }));
+  }
+
+  /* chacune va avec l'eau, à sa place à elle ; elles ne font que rester en vue les unes des autres */
+  essaim(dt) {
+    const m = _crD.set(0, 0, 0);
+    for (const j of this.M) m.add(j.p);
+    m.normalize();
+    (this.mc = this.mc || new V3()).copy(m);
+    const monte = colonneDEau.heure(m);
+    for (const j of this.M) {
+      if (!this.porter(j, 0.0052 * (1.15 - j.z), dt, 0.018)) j.ct = 0;
+      const d = Sphere.distance(j.p, m);
+      if (d > 0.075 || !j.cv.lengthSq()) {
+        _crC
+          .copy(j.p)
+          .lerp(m, Math.min(1, dt * 0.05 * (d > 0.13 ? 4 : 1)))
+          .normalize();
+        if (Planete.altitude(_crC) < -0.012) j.p.copy(_crC);
+      }
+      j.zz = (j.zz ?? j.z) + ((j.z * (1 - 0.7 * monte) - (j.zz ?? j.z)) * dt) / 6;
+    }
+  }
+
+  /* --- ce qui part des côtes, et ce qui arrive --- */
+  cargaisons(dt) {
+    if ((this.t -= dt) <= 0) {
+      this.t = rnd(6, 14);
+      if (this.C.length < CRN.ca) this.partir();
+    }
+    this.C = this.C.filter(c => {
+      c.t += dt;
+      if (c.st === 'plage') {
+        /* une graine attend le printemps ; le bois, lui, repart un jour de tempête */
+        if (c.k === 'graine' && ecosysteme.si === 0 && c.t > 20) {
+          this.germer(c);
+          return false;
+        }
+        return c.t < 200;
+      }
+      if (this.porter(c, 0.0085, dt, 0.007)) {
+        c.h
+          .lerp(c.cv, dt * 0.12)
+          .addScaledVector(c.p, -c.h.dot(c.p))
+          .normalize();
+        if (c.t > 45 && Planete.altitude(c.p) > -0.026) {
+          /* le vent de mer le pousse au rivage */
+          const q = this.rivage(c.p);
+          if (q) {
+            c.p.addScaledVector(_crC.copy(q).sub(c.p).normalize(), dt * 0.006).normalize();
+            if (Sphere.distance(c.p, q) < 0.012) {
+              c.p.copy(q);
+              c.st = 'plage';
+              c.t = 0;
+              this.st.echoues++;
+            }
+          }
+        }
+      } else if (c.t > 45) {
+        const q = this.rivage(c.p);
+        if (!q) return false;
+        c.p.copy(q);
+        c.st = 'plage';
+        c.t = 0;
+        this.st.echoues++;
+      } else {
+        c.ct = 0;
+        const q = this.large(c.p);
+        if (q) c.p.addScaledVector(_crC.copy(q).sub(c.p).normalize(), dt * 0.006).normalize();
+      }
+      return c.t < 700;
+    });
+    for (const p of this.P) p.k = Math.min(1, p.k + dt / 60);
+  }
+
+  rivage(p) {
+    for (const r of [0.012, 0.022, 0.034])
+      for (let i = 0; i < 8; i++) {
+        const q = Sphere.decaler(p, r, i * 0.785, new V3()),
+          h = Planete.altitude(q);
+        if (h > 0.002 && h < 0.016 && !Planete.estPolaire(q)) return q;
+      }
+    return null;
+  }
+
+  large(p) {
+    let b = null,
+      m = Planete.altitude(p);
+    for (let i = 0; i < 8; i++) {
+      const q = Sphere.decaler(p, 0.02, i * 0.785, _crE),
+        h = Planete.altitude(q);
+      if (h < m) {
+        m = h;
+        b = (b || new V3()).copy(q);
+      }
+    }
+    return b;
+  }
+
+  partir() {
+    /* les rivières apportent le bois, les plages les graines */
+    const k = Math.random() < 0.45 ? 'bois' : 'graine',
+      r = k === 'bois' && ruisseaux.R.length && pick(ruisseaux.R),
+      o = r ? r.P[r.P.length - 1].p : (betesDesPays.rive(contemplation.vc, 0.9) || {}).w;
+    if (!o) return;
+    const p = Planete.altitude(o) < -0.008 ? o.clone() : this.large(o);
+    if (!p || Planete.altitude(p) > -0.005 || Planete.estGelee(p)) return;
+    this.C.push({ k, p, h: Sphere.capAuHasard(p), t: 0, st: 'mer', ph: rnd(0, 9), s: rnd(0.8, 1.25) });
+    this.st.parts++;
+  }
+
+  germer(c) {
+    if (this.P.some(p => Sphere.distance(p.p, c.p) < 0.03)) return;
+    this.P.push({ p: c.p, h: c.h, k: 0, s: c.s, ph: c.ph });
+    if (this.P.length > CRN.ca * 2) this.P.shift();
+    this.st.racines++;
+  }
+
+  /* une tortue sent l'eau qui va dans son sens, et cesse presque de nager */
+  tortue(t, dt) {
+    if (!this.porter(t, 0.0045, dt, 0.014) || !t.cv) return;
+    const s = t.cv.length(),
+      va = s > 1e-4 ? t.h.dot(t.cv) / s : 0;
+    if (va > -0.3 && s > 0.2) {
+      if (!t.portee) {
+        t.portee = 1;
+        this.st.tortues++;
+      }
+      t.h
+        .addScaledVector(t.cv, (dt * 0.22) / s)
+        .addScaledVector(t.p, -t.h.dot(t.p))
+        .normalize();
+    } else t.portee = 0;
+  }
+
+  /* --- à l'image --- */
+  dessiner(rdt, now) {
+    for (const m of crAll) m.count = 0;
+    if (!this.pose || relief.play || positionDeVue.d > 22) return;
+    const vc = contemplation.vc;
+    if (this.mc.dot(vc) > 0.8)
+      for (const j of this.M) {
+        const pu = Math.max(0, Math.sin(now * 1.35 + j.ph)),
+          sol = ocean.sol(j.p);
+        Dessin.repereEn(
+          j.p,
+          j.h,
+          Math.max(Math.min(sol + 0.16, R - 0.1), R - 0.13 - j.zz),
+          1.7 * j.s,
+          0.16 * Math.sin(now * 0.4 + j.ph),
+          0.16 * Math.cos(now * 0.33 + j.ph),
+          0,
+          1 - pu * 0.24
+        );
+        _zM.scale(_crS.set(1 + pu * 0.14, 1, 1 + pu * 0.14));
+        Dessin.ajouter(crMe, _zM);
+      }
+    for (const c of this.C) {
+      if (c.p.dot(vc) < 0.9) continue;
+      const mer = c.st === 'mer',
+        b = mer ? Math.sin(now * 1.1 + c.ph) : 0;
+      Dessin.repereEn(
+        c.p,
+        c.h,
+        mer ? R + 0.002 + 0.008 * b : Planete.rayonDuSol(c.p) + 0.004,
+        c.s,
+        mer ? 0.07 * Math.sin(now * 0.9 + c.ph) : 0.05,
+        mer ? 0.09 * b : 0
+      );
+      Dessin.ajouter(c.k === 'bois' ? crBo : crGr, _zM);
+    }
+    for (const p of this.P) {
+      if (p.p.dot(vc) < 0.9) continue;
+      const v = p.k * (ecosysteme.si === 3 ? 0.8 : 1);
+      Dessin.repereEn(p.p, p.h, Planete.rayonDuSol(p.p) - 0.003, p.s * (0.25 + 0.75 * v), 0.04 * leVent * Math.sin(now * 1.4 + p.ph));
+      Dessin.ajouter(crPl, _zM);
+    }
+    this.filets(rdt, now, vc);
+    for (const m of crAll) if (m.count) m.instanceMatrix.needsUpdate = true;
+  }
+
+  /* des filets d'écume, à peine : c'est ce qui rend le courant visible */
+  filets(rdt, now, vc) {
+    if (plongee.k > 0.5 || positionDeVue.d > 17.5 || Planete.altitude(vc) > 0.03) return;
+    if (this.E.length < CRN.ec && Math.random() < rdt * 9) {
+      const q = Sphere.autourDe(vc, 0.34, q => Planete.altitude(q) < -0.022 && !Planete.estGelee(q) && !Planete.estPolaire(q), 3);
+      if (q) this.E.push({ p: q, h: Sphere.capAuHasard(q), t: 0, d: rnd(7, 13), s: rnd(0.6, 1.3) });
+    }
+    this.E = this.E.filter(e => {
+      e.t += enPause ? 0 : rdt;
+      if (e.t > e.d || !this.porter(e, 0.011, enPause ? 0 : rdt, 0.018)) return false;
+      const s = e.cv.length();
+      if (s < 0.05) return false;
+      e.h.copy(e.cv).addScaledVector(e.p, -e.cv.dot(e.p)).normalize();
+      const k = Math.sin((Math.PI * e.t) / e.d);
+      Dessin.repereEn(e.p, e.h, R + 0.017, 1);
+      _zM.scale(_crS.set(e.s * k, 1, e.s * k * (1 + 2.2 * s)));
+      Dessin.ajouter(crEc, _zM);
+      return true;
+    });
+  }
+
+  raconter(L) {
+    if (!this.pose || positionDeVue.d > 18) return;
+    const vc = contemplation.vc;
+    if (this.mc.dot(vc) > 0.96) L.push({ k: 'jelly', p: this.mc, o: this, t: 'Un essaim de méduses. Elles vont où va l’eau' });
+    for (const c of this.C)
+      if (c.p.dot(vc) > 0.95)
+        L.push({
+          k: 'lieu',
+          p: c.p,
+          o: c,
+          t:
+            c.k === 'bois'
+              ? c.st === 'mer'
+                ? 'Une branche descendue d’une rivière. La mer l’emmène'
+                : 'Du bois flotté, blanchi par le voyage'
+              : c.st === 'mer'
+                ? 'Une graine qui flotte. Elle peut attendre des mois'
+                : 'Une graine venue d’une autre côte. Elle attend le printemps'
+        });
+    for (const p of this.P) if (p.p.dot(vc) > 0.96) L.push({ k: 'lieu', p: p.p, o: p, t: 'Sa graine est arrivée par la mer' });
+  }
+}
+const courants = new Courants();
+const _crA = new V3(),
+  _crB = new V3(),
+  _crC = new V3(),
+  _crD = new V3(),
+  _crE = new V3(),
+  _crS = new V3();
+const crMe = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [new THREE.SphereGeometry(0.05, 12, 6, 0, TAU, 0, Math.PI / 2), '#f3dcf0', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
+      [new THREE.SphereGeometry(0.028, 8, 4, 0, TAU, 0, Math.PI / 2), '#d58fc4', Forme.placeSimple(0, 0.004, 0, 1, 0.7, 1)],
+      ...[0, 1, 2, 3, 4, 5].map(i => [
+        Forme.cylindre(0.0032, 0.0008, 0.1, 3),
+        i % 2 ? '#e9b8dc' : '#f6e6f4',
+        Forme.placeSimple(Math.cos(i * 1.05) * 0.03, -0.05, Math.sin(i * 1.05) * 0.03)
+      ])
+    ]),
+    CRN.me,
+    0.002
+  ),
+  crBo = Forme.enNombreAvecContour(
+    Forme.assembler([
+      Forme.branche(Forme.point(0, 0.006, -0.1), Forme.point(0.012, 0.01, 0.1), 0.012, 0.007, '#c9b9a0'),
+      Forme.branche(Forme.point(0.004, 0.008, 0.0), Forme.point(0.05, 0.026, 0.05), 0.006, 0.003, '#b8a68c'),
+      Forme.branche(Forme.point(0.0, 0.008, -0.04), Forme.point(-0.036, 0.02, -0.01), 0.005, 0.003, '#d6c8b2')
+    ]),
+    CRN.ca,
+    0.0024
+  ),
+  crGr = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.013, 7, 5), '#7a4f2c', Forme.place(0, 0.004, 0, 1, 0.8, 1.35)],
+      [Forme.cone(0.005, 0.012, 5), '#a9c46a', Forme.place(0, 0.006, 0.02, 1, 1, 1, Math.PI / 2)]
+    ]),
+    CRN.ca,
+    0.002
+  ),
+  /* le pois de mer : il rampe sur le sable et fleurit mauve */
+  crPl = Forme.enNombreAvecContour(
+    Forme.assembler([
+      ...[0, 1, 2, 3, 4].map(i => {
+        const a = i * 1.257;
+        return Forme.branche(
+          Forme.point(0, 0.004, 0),
+          Forme.point(Math.cos(a) * 0.075, 0.012 + 0.006 * (i % 2), Math.sin(a) * 0.075),
+          0.0035,
+          0.002,
+          '#6d9a58'
+        );
+      }),
+      ...Array.from({ length: 15 }, (_, i) => {
+        const a = Math.floor(i / 3) * 1.257 + ((i % 3) - 1) * 0.18,
+          r = 0.03 + 0.022 * (i % 3);
+        return [
+          Forme.sphere(0.014, 6, 4),
+          i % 2 ? '#7fb069' : '#93bf7a',
+          Forme.place(Math.cos(a) * r, 0.016, Math.sin(a) * r, 1.25, 0.32, 0.85, 0, -a)
+        ];
+      }),
+      ...[0, 2, 3].map(i => [
+        Forme.sphere(0.0085, 6, 4),
+        '#c77ad0',
+        Forme.place(Math.cos(i * 1.257 + 0.5) * 0.045, 0.03, Math.sin(i * 1.257 + 0.5) * 0.045, 1, 0.8, 1)
+      ])
+    ]),
+    CRN.ca * 2 + 1,
+    0.0022
+  ),
+  crEc = Forme.enNombre(
+    new THREE.CircleGeometry(0.02, 10).rotateX(-Math.PI / 2).applyMatrix4(new THREE.Matrix4().makeScale(0.16, 1, 1)),
+    CRN.ec,
+    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.34, depthWrite: false })
+  );
+const crAll = [crMe, crBo, crGr, crPl, crEc];
+for (const m of crAll) m.count = 0;
+courants.brancher();
 /* ================= Les grillons : le chœur s'accorde (Walker, Greenfield) =================
    Chacun a son tempo. Quand il entend un voisin, il retarde ou avance un peu son prochain chant. De proche en proche, le pré entier chante d'une seule voix.
    Plus la nuit est tiède, plus ils chantent vite (loi de Dolbear). Un pas, un doigt posé : ils se taisent, et le silence fait un rond. */

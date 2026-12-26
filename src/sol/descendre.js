@@ -199,6 +199,7 @@ function utMonte() {
   const k = sousLaTerre.k * sousLaTerre.k * (3 - 2 * sousLaTerre.k),
     p = sousLaTerre.pe || 0,
     r = p * 0.4 + (1 - p * 0.4) * k;
+  if (sousLaTerre.K && sousLaTerre.K.fosse) return colonneDEau.fondre(r);
   utC.style.opacity = 1;
   utC.style.transform = r >= 0.999 ? 'none' : `translateY(${((1 - r) * 100).toFixed(2)}%)`;
   const f = clamp((0.5 - (sousLaTerre.y * sousLaTerre.vue()) / innerHeight) * 100, 0, 90) * (1 - k),

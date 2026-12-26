@@ -131,8 +131,8 @@ class Profondeurs extends Systeme {
           f.y = rnd(0.2, 0.85);
         }
         const a = F.A[f.k],
-          q = Sphere.decaler(a.p, 0.0085, f.u, _pr1),
-          rv = a.r + a.d * f.y;
+          q = Sphere.decaler(a.p, 0.0085 * (1 - 0.55 * (F.abri || 0)), f.u, _pr1),
+          rv = a.r + a.d * f.y * (1 - 0.6 * (F.abri || 0));
         if (!f.p) {
           f.p = q.clone();
           f.r = rv;
@@ -284,46 +284,13 @@ class Profondeurs extends Systeme {
       if (F.c.dot(vc) < 0.84) continue;
       const jour = clamp((F.c.dot(directionDuSoleil) - 0.1) * 2, 0, 1);
       for (const a of F.A) {
-        Dessin.repereEn(a.p, a.n, a.r - 0.004, 1);
-        Dessin.ajouter(prCra, _zM);
-        _prA.copy(_zM);
-        const D = a.d - 0.012,
-          l = D / PRS;
-        let x = 0,
-          z = 0;
-        const hx = i => Math.sin(now * 0.55 + a.ph + i * 0.75) * 0.035 * i + 0.012 * i * leVent,
-          hz = i => Math.cos(now * 0.43 + a.ph * 1.7 + i * 0.6) * 0.03 * i;
-        for (let i = 0; i < PRS + 2; i++) {
-          let x1,
-            z1,
-            y0 = l * Math.min(i, PRS),
-            dy,
-            L;
-          if (i < PRS) {
-            x1 = hx(i + 1);
-            z1 = hz(i + 1);
-            dy = l;
-          } else {
-            /* arrivée en haut, elle se couche sur l'eau */ const w = a.ph + 0.25 * Math.sin(now * 0.3 + a.ph);
-            x1 = x + Math.cos(w) * 0.17;
-            z1 = z + Math.sin(w) * 0.17;
-            dy = 0.004 + 0.004 * Math.sin(now * 1.1 + a.ph + i);
-          }
-          const dx = x1 - x,
-            dz = z1 - z;
-          L = Math.hypot(dx, dy, dz);
-          _prP.set(dx / L, dy / L, dz / L);
-          _prQ.setFromUnitVectors(UP, _prP);
-          _prB.compose(_pr1.set(x, y0, z), _prQ, _pr2.set(1, L * 1.02, 1));
-          _prC.multiplyMatrices(_prA, _prB);
-          Dessin.ajouter(prAlg, _prC);
-          x = x1;
-          z = z1;
-        }
+        foretsDeKelp.dresser(a, now);
       }
+      foretsDeKelp.montrerAlevins(F, now);
       for (const f of F.P)
         if (f.p) {
-          Dessin.repereEn(f.p, f.h, f.r, 1.35, 0, 0, 0.1 * Math.sin(now * 7 + f.i));
+          foretsDeKelp.porter(f.p, f.y, _pr1);
+          Dessin.repereEn(_pr1, f.h, f.r, 1.35, 0, 0, 0.1 * Math.sin(now * 7 + f.i));
           Dessin.ajouter(prGar, _zM);
         }
       if (jour > 0.05)
@@ -342,6 +309,7 @@ class Profondeurs extends Systeme {
           Dessin.ajouter(prRay, _zM);
         }
     }
+    foretsDeKelp.enrouler();
     for (const G of this.G) {
       if (G.p.dot(vc) < 0.84) continue;
       _pr1.copy(camera.position).applyMatrix4(_prA.copy(G.m).invert());
@@ -617,9 +585,6 @@ const _pr1 = new V3(),
   _pr3 = new V3(),
   _prA = new THREE.Matrix4(),
   _prB = new THREE.Matrix4(),
-  _prC = new THREE.Matrix4(),
-  _prP = new V3(),
-  _prQ = new THREE.Quaternion(),
   PRS = 6;
 
 /* un tronçon d'algue : la tige, quatre lames, quatre flotteurs */
@@ -639,7 +604,7 @@ const prAlg = Forme.enNombre(
         ];
       }).flat()
     ]),
-    3 * PRN.a * (PRS + 2)
+    3 * PRN.a * (PRS + 3) + 12
   ),
   prCra = Forme.enNombre(Forme.assembler([[Forme.sphere(0.03, 7, 5), '#6e6428', Forme.place(0, 0.006, 0, 1.2, 0.5, 1.2)]]), 3 * PRN.a);
 const prPoi = (c1, c2, c3) =>
