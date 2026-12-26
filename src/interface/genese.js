@@ -14,13 +14,12 @@ function* czGenese0() {
   resetWorld();
   lesBarrages.prog = 0;
   meVierge();
-  /* le barrage et l'île de l'ancienne planète ne doivent rien changer à la nouvelle */ mode = 'cozy';
-  $('end').hidden = true;
-  setColMin(true);
+  /* le barrage et l'île de l'ancienne planète ne doivent rien changer à la nouvelle */
+
   yield [0.1, 'La roche monte, la pluie la sculpte…'];
   for (const k of mtBuildG()) yield [0.1 + 0.22 * k];
   yield [0.36, 'L’herbe pousse, les arbres prennent racine…'];
-  newWorld({ cols: 0, dens: 0, sheep: 0 });
+  newWorld();
   yield [0.52, 'Les bêtes sortent de leurs tanières…'];
   chargement.q = null;
   confortDeVue.preparer();
@@ -40,7 +39,7 @@ function* czGenese0() {
   rfGen = 0;
   if (rfDu) refresh();
   chargement.q = null;
-  colonyTick && traditions();
+
   Regard.viser(betes.herds[0] ? betes.herds[0].c : UP);
   positionDeVue.th = positionDeVue.tth;
   positionDeVue.ph = positionDeVue.tph;
@@ -181,7 +180,6 @@ for (const k of ['keydown', 'keyup'])
     true
   );
 function czBoot() {
-  $('intro').hidden = true;
   czCharge(czOuvre);
 }
 function czOuvre() {
@@ -293,7 +291,7 @@ for (const id of ['czPanel', 'czBook'])
 addEventListener(
   'keydown',
   e => {
-    if (PAGE !== 'cozy' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (douceurDuDoigt.fin) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -333,10 +331,23 @@ addEventListener(
     if (e.key === 'f' || e.key === 'F') fsVa();
     if (e.key === 'p' || e.key === 'P') albumDePhotos.on ? psClic() : albumDePhotos.ouvrir(1);
     czPoke();
-    if (!/^Arrow|^[-+=]$/.test(e.key)) e.stopImmediatePropagation();
+    if (!czClavierDeVue(e)) e.stopImmediatePropagation();
   },
   true
 );
+/* au clavier : les flèches tournent la planète, + et − rapprochent ou éloignent */
+function czClavierDeVue(e) {
+  if (e.target.closest('input,textarea,select') || document.querySelector('.czov:not([hidden])')) return false;
+  const pas = (0.07 * positionDeVue.d) / 26,
+    sens = { ArrowLeft: [pas, 0], ArrowRight: [-pas, 0], ArrowUp: [0, pas], ArrowDown: [0, -pas] }[e.key];
+  if (sens) {
+    e.preventDefault();
+    camRot(...sens);
+  } else if (e.key === '+' || e.key === '=') confortDeVue.rapprocher(0.9);
+  else if (e.key === '-') confortDeVue.rapprocher(1.1);
+  else return false;
+  return true;
+}
 function czBarSync() {
   $('czBal').setAttribute('aria-pressed', contemplation.balade);
   $('czPoe').setAttribute('aria-pressed', contemplation.poems);
@@ -370,7 +381,7 @@ $('czSnd').addEventListener('click', () => {
   czBarSync();
   muPret();
 });
-$('czMenu').addEventListener('click', () => (PAGE === 'cozy' ? czPanel(true) : openMenu()));
+$('czMenu').addEventListener('click', () => czPanel(true));
 canvas.addEventListener('pointerdown', czPoke);
 canvas.addEventListener('wheel', czPoke, { passive: true });
 addEventListener('keydown', czPoke);

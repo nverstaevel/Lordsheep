@@ -418,7 +418,7 @@ const vjBois = c => {
   let b = null,
     bs = -9;
   for (const t of arbres) {
-    if (t.dead || t.amt < 1.8 || t.fire > 0 || z7Big(t)) continue;
+    if (t.dead || t.amt < 1.8 || z7Big(t)) continue;
     const d = Sphere.distance(t.p, c);
     if (d < 0.55 || d > 1.6) continue;
     const n = arbres.filter(o => o !== t && !o.dead && o.p.dot(t.p) > Math.cos(0.12)).length,

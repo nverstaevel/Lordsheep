@@ -16,7 +16,7 @@ class PeuDeLaine extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation()) return;
+    if (relief.play) return;
     for (const L of [betes.flock])
       for (const e of L)
         if (e.cra && e.cra.k === 'frotte' && e.cra.ph && e.cra.t > 5 && !e.cra.ln) {

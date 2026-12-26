@@ -1,7 +1,7 @@
 /* ================= v275 : une pluie plus légère =================
    Même pluie à l'œil, moins de travail : seuls les nuages qu'on peut voir font tomber leur pluie, et quand l'appareil peine, deux suffisent.
    Et plus personne ne se pose dans le cratère. */
-const PLG = { max: 4 };
+
 const plgVoit = c => (positionDeVue.d > 21 ? 0.3 : positionDeVue.d > 16 ? 0.62 : 0.78),
   plgMax = () => (performances.demi || performances.lent ? 2 : 4);
 const ilChaud = p => ileVolcan.on && ileVolcan.c && p.dot(ileVolcan.c) > Math.cos((ileVolcan.largeur() * 0.72) / R);

@@ -17,10 +17,9 @@ class Planete {
   static estGelee(q) {
     const h = Planete.altitude(q);
     if (h > NIVEAU_DES_TERRES) return false;
-    if (zones.length && zoneAt('crack', q)) return false;
     if (Planete.estPolaire(q)) return true;
     if (h <= -0.035) return false;
-    return ecosysteme.frozen || (zones.length > 0 && !!zoneAt('bridge', q));
+    return ecosysteme.frozen;
   }
 
   static estTerre(q) {
@@ -28,7 +27,7 @@ class Planete {
   }
 
   static estDesert(q) {
-    return (biomes.dessin(q) || (zones.length > 0 && !!zoneAt('desert', q))) && !(zones.length && zoneAt('oasis', q));
+    return biomes.dessin(q);
   }
 
   static estTropRaide(q) {
@@ -108,14 +107,7 @@ class Planete {
 
   static convientAuxCerfs(q) {
     const h = Planete.altitude(q);
-    return (
-      h > 0.02 &&
-      h < 0.12 &&
-      !Planete.estPolaire(q) &&
-      !Planete.estDesert(q) &&
-      !(relief.on && Planete.estTropRaide(q)) &&
-      !colonies.some(c => c.p.dot(q) > Math.cos(0.28))
-    );
+    return h > 0.02 && h < 0.12 && !Planete.estPolaire(q) && !Planete.estDesert(q) && !(relief.on && Planete.estTropRaide(q));
   }
 
   static convientALaCourse(q) {

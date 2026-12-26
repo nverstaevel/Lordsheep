@@ -110,7 +110,7 @@ class HauteMontagne extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation()) return;
+    if (!this.on || relief.play) return;
     const t = this.m.top,
       s = t.dot(directionDuSoleil),
       jour = s > 0.05,
@@ -236,7 +236,7 @@ class HauteMontagne extends Systeme {
   dessiner(rdt, now) {
     for (const m of haAll) m.count = 0;
     const vc = contemplation.vc,
-      vu = this.on && enContemplation() && Regard.estAutour(this.m.top, 0.85) && !(plongee.on && plongee.k > 0.95);
+      vu = this.on && true && Regard.estAutour(this.m.top, 0.85) && !(plongee.on && plongee.k > 0.95);
     haNev.visible = !!vu && this.N.length > 0;
     if (!vu) {
       haNap.visible = false;

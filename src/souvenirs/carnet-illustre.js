@@ -24,7 +24,7 @@ class CarnetDessine extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play || chargement.on || !memoireDePlanete.on) return;
+    if (relief.play || chargement.on || !memoireDePlanete.on) return;
     if (!this.lu) dsLit();
     if (this.lu < 2) return;
     for (const q of this.Q) q.t -= dt;
@@ -72,7 +72,7 @@ class CarnetDessine extends Systeme {
   saisir() {
     const q = this.w;
     this.w = null;
-    if (!q || !enContemplation() || relief.play || (this.D[q.k] && this.D[q.k].h !== 3)) return;
+    if (!q || relief.play || (this.D[q.k] && this.D[q.k].h !== 3)) return;
     const v = dsVois(q.k, q.p);
     if (!v || !dsLibre(q.k, q.p)) return;
     let u = null;

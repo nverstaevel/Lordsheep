@@ -26,13 +26,12 @@ function camRot(sx, sy) {
   nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
   Regard.relireLesAngles();
   positionDeVue.tth = null;
-  follow = false;
 }
 function updCam(rdt) {
   if (window.__camHook) return window.__camHook(camera);
-  if (cine) return cineCam(rdt);
+
   priseDeVue.dessiner(rdt);
-  if (follow && choisi) Regard.viser(choisi.p);
+
   if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
   if (positionDeVue.tth !== null) {
     if (!positionDeVue.tp)
@@ -53,7 +52,7 @@ function updCam(rdt) {
       nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
     }
     Regard.relireLesAngles();
-    if (!follow && a < 0.002) {
+    if (a < 0.002) {
       positionDeVue.tth = null;
       positionDeVue.tp = null;
     }
@@ -136,48 +135,7 @@ function pickDir(x, y) {
 }
 const ptrs = new Map();
 let drag = 0,
-  pinch = 0,
-  touchAim = false;
-/* v34 : maintenir le clic ou le doigt règle la taille du cercle (et ralentit le temps) */
-let charge = null,
-  gestR = null;
-const CH_DELAY = 0.18,
-  CH_GROW = 1.8,
-  R_MIN = 0.014,
-  R_MAX = 0.46,
-  R_SNAP = 0.045;
-const chargeOn = () => !!(charge && (performance.now() - charge.t0) / 1000 > CH_DELAY);
-const chargeR = () => {
-  const h = (performance.now() - charge.t0) / 1000 - CH_DELAY,
-    k = clamp(h / CH_GROW, 0, 1);
-  return R_MIN + (R_MAX - R_MIN) * Math.pow(k, 1.8);
-};
-/* petit cercle de bénédiction : il se cale sur l'animal le plus proche */
-function snapP(p, r) {
-  let best = null,
-    bd = Math.cos(r + 0.025);
-  for (const e of [...moutons, ...loups, ...chiens]) {
-    if (Animal.estMort(e) || e.gone) continue;
-    const d = e.p.dot(p);
-    if (d > bd) {
-      bd = d;
-      best = e;
-    }
-  }
-  return best;
-}
-const killK = r => Math.min(1, r / 0.12);
-const gestTool = id => id === 'bless' || id === 'bolt';
-const gestCost = (t, r) => (gestTool(t.id) ? Math.max(1, Math.round(t.c * (0.3 + 0.7 * Math.pow(r / t.r, 1.5)))) : t.c);
-const curR = t => (gestTool(t.id) && chargeOn() ? chargeR() : t.quick || t.r);
-const slowNow = () => slowmo || chargeOn();
-let autoSlow = false; /* ralenti divin allumé par le maintien : on l'éteint au relâchement */
-function endAutoSlow() {
-  if (autoSlow) {
-    autoSlow = false;
-    if (slowmo) setSlow(false);
-  }
-}
+  pinch = 0;
 canvas.addEventListener('pointerdown', e => {
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -188,27 +146,10 @@ canvas.addEventListener('pointerdown', e => {
   if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     pinch = Math.hypot(a.x - b.x, a.y - b.y);
-    touchAim = false;
-    hoverP = null;
     priseDeVue.deux();
-  } else if (e.pointerType !== 'mouse') {
-    touchAim = true;
-    hoverP = pickDir(e.clientX, e.clientY);
-    mouseX = e.clientX;
-    mouseY = e.clientY;
   }
-  charge =
-    ptrs.size === 1 && gestTool(outil) && (e.pointerType !== 'mouse' || e.button === 0) && commence
-      ? { t0: performance.now(), pid: e.pointerId }
-      : null;
 });
 canvas.addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse') {
-    hoverP = pickDir(e.clientX, e.clientY);
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    if (kbdMode) setKbd(false);
-  }
   const p = ptrs.get(e.pointerId);
   if (!p) return;
   const dx = e.clientX - p.x,
@@ -227,15 +168,7 @@ canvas.addEventListener('pointermove', e => {
     return;
   }
   drag += Math.abs(dx) + Math.abs(dy);
-  const thr = charge ? 16 : e.pointerType === 'mouse' ? 6 : 10;
-  if (drag > thr && charge) {
-    charge = null;
-    endAutoSlow();
-  }
-  if (touchAim && drag > thr) {
-    touchAim = false;
-    hoverP = null;
-  }
+  const thr = e.pointerType === 'mouse' ? 6 : 10;
   if (drag > thr && (e.buttons & 2 || (e.shiftKey && e.pointerType === 'mouse'))) {
     priseDeVue.tourner(p, e);
     p.x = e.clientX;
@@ -245,7 +178,7 @@ canvas.addEventListener('pointermove', e => {
   if (drag > thr) {
     const k = (0.004 * positionDeVue.d) / 26;
     camRot(dx * k, dy * k);
-    if (enContemplation()) {
+    {
       const t = performance.now(),
         h = Math.max(0.008, (t - (confortDeVue.lt || 0)) / 1000);
       confortDeVue.lt = t;
@@ -272,31 +205,7 @@ const up = e => {
   }
   if (ptrs.size < 2) pinch = 0;
   priseDeVue.finir();
-  if (e.button === 2 && e.pointerType === 'mouse') {
-    charge = null;
-    return;
-  }
-  const wasTouch = touchAim;
-  if (e.pointerType !== 'mouse') {
-    touchAim = false;
-    hoverP = null;
-  }
-  const ch = charge && charge.pid === e.pointerId ? charge : null;
-  charge = null;
-  if (!had || drag > (ch ? 16 : e.pointerType === 'mouse' ? 6 : 10) || e.type === 'pointercancel') {
-    if (ch) endAutoSlow();
-    return;
-  }
-  if (ch && (performance.now() - ch.t0) / 1000 > CH_DELAY) {
-    charge = ch;
-    gestR = chargeR();
-    charge = null;
-  }
-  try {
-    act(pickDir(e.clientX, e.clientY), wasTouch || e.pointerType !== 'mouse', e.clientX, e.clientY);
-  } finally {
-    gestR = null;
-    if (ch) endAutoSlow();
-  }
+  if (e.button === 2 && e.pointerType === 'mouse') return;
+  if (!had || drag > (e.pointerType === 'mouse' ? 6 : 10) || e.type === 'pointercancel') return;
+  act(pickDir(e.clientX, e.clientY), e.pointerType !== 'mouse', e.clientX, e.clientY);
 };
-let aimLast = null;

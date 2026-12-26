@@ -9,7 +9,7 @@ class Heritage extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !caracteres.on || !memoireDePlanete.on || (this.t -= dt) > 0) return;
+    if (relief.play || !caracteres.on || !memoireDePlanete.on || (this.t -= dt) > 0) return;
     this.t = 4;
     for (const e of betes.flock)
       if (e.lamb && e.me && !e.me.np) {

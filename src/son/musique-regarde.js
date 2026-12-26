@@ -27,7 +27,7 @@ class MusiqueDuRegard extends Systeme {
   }
 
   vivreRegarde(dt) {
-    if (!this.on || !enContemplation()) {
+    if (!this.on) {
       this.do = this.pr = this.vi = 0;
       this.t = 1;
       this.i = null;

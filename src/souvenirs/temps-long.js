@@ -334,7 +334,6 @@ class TempsLong extends Systeme {
       enPause ||
       chargement.on ||
       document.hidden ||
-      cine ||
       relief.play ||
       modePhoto.w ||
       plongee.on ||

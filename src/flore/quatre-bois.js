@@ -19,7 +19,7 @@ class QuatreBois extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation() || !memoireDePlanete.on) return;
+    if (!this.on || relief.play || !memoireDePlanete.on) return;
     if (!this.fait) return this.chercher();
     for (const s of this.S) {
       if (!s.I && s.p.dot(contemplation.vc) > 0.6) {

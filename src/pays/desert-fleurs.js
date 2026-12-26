@@ -19,7 +19,7 @@ class DesertEnFleurs extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !biomes.des) return;
+    if (relief.play || !biomes.des) return;
     const D = biomes.des;
     if (!this.L) {
       const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 273),

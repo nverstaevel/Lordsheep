@@ -19,7 +19,7 @@ class FondsDuMonde extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation() || !memoireDePlanete.on || !ocean.on) return;
+    if (!this.on || relief.play || !memoireDePlanete.on || !ocean.on) return;
     if (!this.fait) return this.chercher();
     const s = (this.p = this.estPres());
     if (!s) return;

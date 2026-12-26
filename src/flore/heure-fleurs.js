@@ -14,7 +14,7 @@ class HeureDesFleurs extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !quatreBois.fait) return;
+    if (relief.play || !quatreBois.fait) return;
     if (!this.S) {
       const rn = this.rn || (this.rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 256));
       for (let j = 0; j < 6 && !this.S; j++) {

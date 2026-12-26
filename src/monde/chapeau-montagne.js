@@ -19,7 +19,7 @@ class ChapeauDeMontagne extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !relief.on) return;
+    if (relief.play || !relief.on) return;
     if ((this.t -= dt) <= 0) {
       this.t = 5;
       let b = null,

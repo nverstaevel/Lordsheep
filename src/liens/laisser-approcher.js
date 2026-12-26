@@ -17,7 +17,7 @@ class Apprivoisement extends Systeme {
   }
 
   vivre(dt) {
-    if (!memoireDePlanete.on || relief.play || !enContemplation()) return;
+    if (!memoireDePlanete.on || relief.play) return;
     this.cd -= dt;
     if ((this.t -= dt) > 0) return;
     this.t = 0.5;

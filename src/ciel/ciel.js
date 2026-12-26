@@ -167,7 +167,7 @@ class Ciel extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation()) return;
+    if (relief.play) return;
     const y = ecosysteme.year;
     if (this.u < 0) {
       if (
@@ -207,7 +207,7 @@ class Ciel extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const co = enContemplation() && !relief.play;
+    const co = !relief.play;
     this.v += ((this.u >= 0 ? this.ombre(contemplation.vc) : 0) - this.v) * Math.min(1, rdt * 3);
     if (this.v < 0.002) this.v = 0;
     LUEC.value.set(this.q.x, this.q.y, this.q.z, this.u >= 0 ? this.w : 0);

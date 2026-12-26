@@ -443,7 +443,7 @@ const gnMeM = Forme.enNombreAvecContour(
     1,
     0.006
   );
-const gnBonA = t => !t.dead && !t.sap && t.amt >= 1.2 && !Planete.estPolaire(t.p) && !Planete.estDesert(t.p) && !(t.fire > 0);
+const gnBonA = t => !t.dead && !t.sap && t.amt >= 1.2 && !Planete.estPolaire(t.p) && !Planete.estDesert(t.p);
 function gnPlace(T, b, out) {
   const t = T.tr;
   if (T.nuit) {

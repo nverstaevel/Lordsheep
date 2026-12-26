@@ -17,7 +17,7 @@ class TorrentEtDelta extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !ruisseaux.on) return;
+    if (relief.play || !ruisseaux.on) return;
     if (this.src !== ruisseaux.P) this.fait();
     for (const D of this.D)
       if (D.p.dot(contemplation.vc) > 0.99) {

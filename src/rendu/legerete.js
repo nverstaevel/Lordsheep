@@ -82,7 +82,7 @@ class VuesAllegees {
     this.act.length = this.sw.length = 0;
     this.n = this.k = 0;
     detailSelonDistance.b = detailSelonDistance.n = 0;
-    if (this.off || !enContemplation() || relief.play) return;
+    if (this.off || relief.play) return;
     if (this.src !== carteGraphique.L) this.groupes();
     camera.updateMatrixWorld();
     this.pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);

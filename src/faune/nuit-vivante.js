@@ -26,7 +26,7 @@ class NuitVivante extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation() || !memoireDePlanete.on) return;
+    if (!this.on || relief.play || !memoireDePlanete.on) return;
     this.t += dt;
     if ((this.s1 = (this.s1 || 0) - dt) <= 0) {
       this.s1 = 1;
@@ -169,7 +169,7 @@ class NuitVivante extends Systeme {
       e.nvN = caracteres.t;
       return true;
     }
-    if (!this.on || !enContemplation() || !(e.nvN > 0) || e.run > 0 || e.al > 0 || e.nvE) return false;
+    if (!this.on || !(e.nvN > 0) || e.run > 0 || e.al > 0 || e.nvE) return false;
     if (e.nvD === undefined) {
       const n = caNom(e);
       e.nvD = n === 'matinal' ? 0 : n === 'reveur' || n === 'calme' ? rnd(6, 9) : rnd(1.2, 7);

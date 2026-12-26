@@ -68,7 +68,6 @@ class PriseDeVue {
   }
 
   dessiner(rdt) {
-    if (cine) return;
     if (this.to) {
       const a = bsAngle();
       if (a === null || Math.abs(a) < 0.002) {
@@ -167,7 +166,6 @@ addEventListener(
   e => {
     if (
       douceurDuDoigt.fin ||
-      cine ||
       !commence ||
       e.ctrlKey ||
       e.metaKey ||
@@ -178,113 +176,29 @@ addEventListener(
       return;
     const k = e.key.toLowerCase(),
       sh = e.shiftKey && (k === 'arrowleft' || k === 'arrowright');
-    if (sh || (enContemplation() && (k === 'a' || k === 'e'))) {
+    if (sh || k === 'a' || k === 'e') {
       e.preventDefault();
       e.stopImmediatePropagation();
       priseDeVue.to = false;
       priseDeVue.v = clamp(priseDeVue.v + (k === 'a' || k === 'arrowleft' ? -0.9 : 0.9), -1.8, 1.8);
       contemplation.idle = 0;
-    } else if (k === 'n' && enContemplation()) priseDeVue.nord();
+    } else if (k === 'n') priseDeVue.nord();
   },
   true
 );
-function pickEnt(sx, sy, list, px) {
-  camN.copy(camera.position).normalize();
-  let best = null,
-    bd = px * px;
-  for (const e of list) {
-    if (e.alive === false || e.gone) continue;
-    const q = e.vp || e.p;
-    if (q.dot(camN) < 0.15) continue;
-    pv.copy(q)
-      .multiplyScalar(R * (1 + Math.max(Planete.altitude(q), 0)) + 0.12 + (e.va || 0))
-      .project(camera);
-    if (pv.z > 1) continue;
-    const x = ((pv.x + 1) / 2) * innerWidth,
-      y = ((1 - pv.y) / 2) * innerHeight,
-      d = (x - sx) ** 2 + (y - sy) ** 2;
-    if (d < bd) {
-      bd = d;
-      best = e;
-    }
-  }
-  return best;
-}
-const pickPx = touch => (touch ? 50 : 32);
-function aimTarget(hp, sx, sy, touch) {
-  if (outil === 'look') return pickEnt(sx, sy, lookables(), pickPx(touch));
-  if (outil === 'prophet') return pickEnt(sx, sy, moutons, pickPx(touch));
-  return null;
-}
-function toast(txt, x, y, cls = 'ko') {
-  uiSnd(/foi/.test(txt) ? 'poor' : 'ko');
-  const el = document.createElement('div');
-  el.className = 'toast ' + cls;
-  el.textContent = txt;
-  el.style.left = clamp(x, 110, innerWidth - 110) + 'px';
-  el.style.top = clamp(y - 30, 70, innerHeight - 60) + 'px';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2600);
-}
 function act(p, touch, sx = innerWidth / 2, sy = innerHeight / 2) {
   if (!p) {
-    if (enContemplation() && sgCiel(sx, sy)) return;
-    if (enContemplation() && vieNocturne.on && vieNocturne.k >= 1 && !sousLaTerre.on && !plongee.on) leCiel.ciel();
+    if (sgCiel(sx, sy)) return;
+    if (vieNocturne.on && vieNocturne.k >= 1 && !sousLaTerre.on && !plongee.on) leCiel.ciel();
     return;
   }
-  if (mode === 'cozy') {
-    if (sousLaTerre.on) return sousLaTerre.taper(sx, sy);
-    contemplation.toucher(p, touch, sx, sy);
-    return;
-  }
-  const tg = aimTarget(p, sx, sy, touch);
-  if (outil === 'prophet' && tg) p = tg.p.clone();
-  if (outil === 'look' && tg) {
-    if (tg.wolf) uiSnd('wolf');
-    else if (!tg.dog && !tg.kind && !tg.house && sortieAudio && sndMode < 2 && sortieAudio.ctx.state === 'running')
-      bleat(sortieAudio.ctx.currentTime + 0.01, 0.4, tg.grow < 0.8 ? 1.4 : 1);
-    else uiSnd('lock');
-    choisi = tg;
-    achLook(tg);
-    announce(`${tg.name} : ${lookLine(tg)}`);
-    uiTick();
-    return;
-  }
-  if (outil === 'look') {
-    let best = null,
-      bd = Math.cos(touch ? 0.085 : 0.05);
-    for (const s of lookables()) {
-      const d = s.p.dot(p);
-      if (d > bd) {
-        bd = d;
-        best = s;
-      }
-    }
-    choisi = best;
-    achLook(best);
-    if (!best) follow = false;
-    else announce(`${best.name} : ${lookLine(best)}`);
-    uiTick();
-  } else {
-    const m0 = foi,
-      t0 = outil,
-      l0 = logs[0];
-    apply(outil, p);
-    if (foi < m0 && !keepTool && outil === t0) setTool('look', true);
-    else if (foi >= m0 && logs[0] && logs[0] !== l0) toast(logs[0].txt, sx, sy);
-  }
+
+  if (sousLaTerre.on) return sousLaTerre.taper(sx, sy);
+  contemplation.toucher(p, touch, sx, sy);
 }
-function setKbd(on) {
-  kbdMode = on;
-  document.body.classList.toggle('kbd', on);
-  if (!on) hoverP = null;
-  setHint();
-}
+
 canvas.addEventListener('pointerup', up);
 canvas.addEventListener('pointercancel', up);
-canvas.addEventListener('pointerleave', () => {
-  hoverP = null;
-});
 canvas.addEventListener(
   'wheel',
   e => {

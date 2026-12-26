@@ -857,7 +857,7 @@ class Ruisseaux {
         }
       }
       const z = clamp((27 - positionDeVue.d) / 13, 0, 1),
-        on = enContemplation() && sndMode < 2 && !P ? confortDeVue.vn * (1 - this.ice) * z : 0,
+        on = sndMode < 2 && !P ? confortDeVue.vn * (1 - this.ice) * z : 0,
         t = sortieAudio.ctx.currentTime;
       B.ruis.g.gain.setTargetAtTime(on * 0.05 * clamp(1 - d / 0.3, 0, 1) * Math.min(1.8, 0.5 + 0.5 * k), t, 0.5);
       B.casc.g.gain.setTargetAtTime(on * 0.13 * clamp(1 - bd / 0.32, 0, 1) ** 2 * (bf ? Math.min(1.6, bf.r.k ?? 1) : 0), t, 0.5);

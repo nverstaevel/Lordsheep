@@ -52,7 +52,7 @@ function czAudioInit() {
 function czApplySnd() {
   if (!sortieAudio || !sortieAudio.czM) return;
   const t = sortieAudio.ctx.currentTime;
-  sortieAudio.czM.gain.setTargetAtTime(enContemplation() && sndMode === 0 ? 0.55 * confortDeVue.vm : 0, t, 0.8);
-  sortieAudio.czAs.gain.setTargetAtTime(enContemplation() && sndMode < 2 ? 0.5 * confortDeVue.vn : 0, t, 0.5);
+  sortieAudio.czM.gain.setTargetAtTime(sndMode === 0 ? 0.55 * confortDeVue.vm : 0, t, 0.8);
+  sortieAudio.czAs.gain.setTargetAtTime(sndMode < 2 ? 0.5 * confortDeVue.vn : 0, t, 0.5);
 }
 const CZS = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88];

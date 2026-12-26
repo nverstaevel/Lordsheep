@@ -52,7 +52,6 @@ class Dessin {
   }
 
   static tourDeFace(p, h) {
-    if (mode !== 'cozy') return h;
     let s = h._s;
     if (!s) {
       s = h._s = { v: h.clone(), f: czIm };

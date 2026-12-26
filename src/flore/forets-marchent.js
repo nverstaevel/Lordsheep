@@ -20,7 +20,7 @@ class ForetsEnMarche extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !enContemplation() || !memoireDePlanete.on || !memoireDePlanete.m) return;
+    if (!this.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
     if (!this.pose) {
       this.pose = 1;
       frPose();
@@ -30,7 +30,7 @@ class ForetsEnMarche extends Systeme {
     for (const t of arbres)
       if (t.fr_d === 1 && !t.dead && (t.fr_t -= 0.5) <= 0) {
         t.fr_d = 2;
-        if (t.fire > 0 || vieDesAbeilles.pris(t) || z7Big(t) || betes.squirrels.some(s => s.tree === t)) {
+        if (vieDesAbeilles.pris(t) || z7Big(t) || betes.squirrels.some(s => s.tree === t)) {
           t.fr_d = 1;
           t.fr_t = 20;
           continue;
@@ -72,7 +72,7 @@ class ForetsEnMarche extends Systeme {
 
   annee(silence) {
     const m = memoireDePlanete.m;
-    if (!m || !this.on || !enContemplation()) return;
+    if (!m || !this.on) return;
     if (!this.pose) {
       this.pose = 1;
       frPose();

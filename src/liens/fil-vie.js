@@ -25,7 +25,7 @@ class FilDUneVie extends Systeme {
   }
 
   vivre(dt) {
-    if (!memoireDePlanete.on || relief.play || !enContemplation()) return;
+    if (!memoireDePlanete.on || relief.play) return;
     this.cd -= dt;
     if (this.at > 0 && (this.at -= dt) <= 0) {
       const h = this.he;
@@ -70,7 +70,7 @@ class FilDUneVie extends Systeme {
 
   /* la visite d'après : on la retrouve là où elle est */
   dessiner(rdt) {
-    if (this.re === null || !commence || chargement.on || !memoireDePlanete.on || !enContemplation() || relief.play) return;
+    if (this.re === null || !commence || chargement.on || !memoireDePlanete.on || relief.play) return;
     if (confortDeVue.fol || (contemplation.idle < 5 && this.lu > 2) || vieNocturne.on || plongee.on || sousLaTerre.on) {
       this.re = null;
       return;

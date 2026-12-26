@@ -18,8 +18,7 @@ class Trouvailles extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const co =
-      enContemplation() && !relief.play && !dansLesNuages.on && !heureBleue.on && vieNocturne.k < 0.5 && plongee.k < 0.5 && !sousLaTerre.on;
+    const co = !relief.play && !dansLesNuages.on && !heureBleue.on && vieNocturne.k < 0.5 && plongee.k < 0.5 && !sousLaTerre.on;
     if ((this.t -= rdt) <= 0) {
       this.t = 2;
       let b = null,

@@ -14,7 +14,7 @@ class PlantesGrimpantes extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || (this.t -= dt) > 0) return;
+    if (relief.play || (this.t -= dt) > 0) return;
     this.t = 1.2;
     this.L = [];
     if (positionDeVue.d > 20) return;

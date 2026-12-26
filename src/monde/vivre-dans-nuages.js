@@ -24,7 +24,7 @@ class DansLesNuages extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play) return;
+    if (relief.play) return;
     if (!this.on) {
       this.cd -= dt;
       if (
@@ -134,7 +134,6 @@ class DansLesNuages extends Systeme {
 
   estLibre() {
     return (
-      enContemplation() &&
       commence &&
       !chargement.on &&
       !this.on &&
@@ -215,7 +214,7 @@ class DansLesNuages extends Systeme {
   }
 
   cadrer(rdt) {
-    if (!enContemplation() || relief.play) {
+    if (relief.play) {
       this.on = 0;
       this.k = 0;
     }

@@ -36,7 +36,7 @@ class Climats extends Systeme {
 
   dessiner() {
     clFl.count = 0;
-    if (!enContemplation() || relief.play || !this.F.length) return;
+    if (relief.play || !this.F.length) return;
     const vc = contemplation.vc;
     let n = 0;
     for (const f of this.F) {
@@ -125,7 +125,7 @@ class Climats extends Systeme {
   }
 
   vivreCl(dt) {
-    if (!this.on || !enContemplation()) return;
+    if (!this.on) return;
     if (Math.abs(arbres.length - this.nu) > 6) this.nu = arbres.length;
     if ((this.u -= dt) <= 0) {
       this.u = 1;

@@ -244,7 +244,7 @@ class AnneeEntiere {
   tourner(p, rdt) {
     if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
     positionDeVue.tth = null;
-    follow = false;
+
     let a = 0;
     if (p) {
       a = Math.acos(clamp(faceAuCiel.dot(p), -1, 1));

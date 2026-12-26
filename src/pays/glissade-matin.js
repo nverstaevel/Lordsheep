@@ -14,7 +14,7 @@ class GlissadeDuMatin extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play || !ruisseauxVivants.X.length) return;
+    if (relief.play || !ruisseauxVivants.X.length) return;
     if ((this.t -= dt) > 0) return;
     this.t = 2.5;
     const J = ruisseauxVivants.X.filter(x => x.gl);

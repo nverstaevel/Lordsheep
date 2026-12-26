@@ -10,7 +10,7 @@ class ReposDeLEcran {
 
   /* combien de millisecondes attendre entre deux images */
   avancer(now) {
-    if (!enContemplation() || fluidite.on || chargement.on) return (this.k = 0);
+    if (fluidite.on || chargement.on) return (this.k = 0);
     if (douceurDuDoigt.fin) return (this.k = 900);
     if (!$('czPanel').hidden || !$('czBook').hidden) return (this.k = 62);
     if (document.body.classList.contains('photo') || albumDePhotos.on) return (this.k = 0);
@@ -37,7 +37,7 @@ for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']
 async function repVerrou() {
   const v =
     !document.hidden &&
-    enContemplation() &&
+    true &&
     !enPause &&
     !douceurDuDoigt.fin &&
     (contemplation.balade || guideDiscret.on || douceurDuDoigt.m > 0) &&
@@ -70,8 +70,7 @@ if (navigator.getBattery)
     .then(b => {
       const f = () => {
         const x = !b.charging && b.level <= 0.2 ? 1 : 0;
-        if (x && !reposDeLEcran.bas && enContemplation() && !chargement.on)
-          contemplation.noteQ.push('Batterie basse : la planète respire plus lentement');
+        if (x && !reposDeLEcran.bas && !chargement.on) contemplation.noteQ.push('Batterie basse : la planète respire plus lentement');
         reposDeLEcran.bas = x;
       };
       f();

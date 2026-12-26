@@ -15,7 +15,6 @@ class TroisSoleils extends Systeme {
   dessiner(rdt) {
     const e = contemplation.vc ? contemplation.vc.dot(directionDuSoleil) : 0,
       fr =
-        enContemplation() &&
         !relief.play &&
         positionDeVue.d < 17 &&
         !Planete.pleut(contemplation.vc) &&

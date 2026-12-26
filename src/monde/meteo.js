@@ -74,7 +74,7 @@ class Meteo extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const cozy = enContemplation() && !relief.play && this.on,
+    const cozy = !relief.play && this.on,
       vc = contemplation.vc,
       E = orages.ev,
       V = orages.vis,
@@ -734,33 +734,7 @@ function mtoPart(k, vc) {
   orages.n[k] = (orages.n[k] || 0) + 1;
   return 1;
 }
-function mtoForce(k, q) {
-  if (orages.ev && orages.ev.st) orages.ev.st.orage = orages.ev.st.kd = 0;
-  orages.ev = null;
-  if (k === 'orage') {
-    const st = makeStorm(q, { water: 1, life: 200 });
-    st.m = 0;
-    if (eauDuMonde.on) eauDuMonde.remplir(st, 1);
-    st.orage = 1;
-    orages.ev = { k, st, p: st.p, t: 0, life: 90, r: 0.32, bT: 3 };
-  } else if (MTOE[k]) {
-    if (MTOE[k] === 1) {
-      const st = makeStorm(q, { water: 1, life: 200 });
-      st.m = 0;
-    }
-    mtoPart(k, q);
-    if (orages.ev) orages.ev.life = 90;
-  } else
-    orages.ev = {
-      k,
-      p: q.clone(),
-      t: 0,
-      life: 90,
-      r: k === 'tourbillon' ? 0.06 : 0.5,
-      sand: Planete.estDesert(q),
-      h: Sphere.capAuHasard(q)
-    };
-}
+
 meteo.brancher();
 /* une tangente stable, sans tirage au sort à chaque image */
 const _mtR = new V3();

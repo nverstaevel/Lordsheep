@@ -20,7 +20,7 @@ class Regards extends Systeme {
 
   /* un sujet d'attention : où (vecteur vivant), de quel poids, par qui */
   poserEn(p, w, src, dur = 1.6) {
-    if (!p || !enContemplation() || relief.play || positionDeVue.d > 21 || p.dot(contemplation.vc) < 0.86) return;
+    if (!p || relief.play || positionDeVue.d > 21 || p.dot(contemplation.vc) < 0.86) return;
     const t = souffleVivant.value;
     for (const f of this.L)
       if (f.src && f.src === src && t < f.t + f.d) {

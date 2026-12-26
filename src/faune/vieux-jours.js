@@ -24,7 +24,7 @@ class VieuxJours extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !memoireDePlanete.on || relief.play || !enContemplation()) return;
+    if (!this.on || !memoireDePlanete.on || relief.play) return;
     this.n += dt;
     for (const l of this.L) {
       l.t += dt;

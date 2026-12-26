@@ -1,8 +1,7 @@
 class Ours extends Animal {
   trouverDuMiel() {
     if (this.hive) return zaRaid(this);
-    if (!enContemplation() || ecosysteme.si > 1 || Horloge.faitNuit(this.p) || contemplation.C.rain || Math.random() > 0.55 || !this.tree)
-      return;
+    if (ecosysteme.si > 1 || Horloge.faitNuit(this.p) || contemplation.C.rain || Math.random() > 0.55 || !this.tree) return;
     this.honey = 1;
     for (let n = 0; n < 7; n++)
       betes.bees.push({

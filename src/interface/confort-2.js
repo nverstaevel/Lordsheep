@@ -291,7 +291,7 @@ class GuideDiscret {
       q = x[2];
     if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
     positionDeVue.tth = null;
-    follow = false;
+
     const a = Math.acos(clamp(faceAuCiel.dot(q), -1, 1));
     if (a > 1e-4) {
       _ca.crossVectors(faceAuCiel, q);

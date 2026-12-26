@@ -25,7 +25,7 @@ class Territoires extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !memoireDePlanete.on || relief.play || !enContemplation()) return;
+    if (!this.on || !memoireDePlanete.on || relief.play) return;
     if (this.n < 0) {
       if ((this.t += dt) > 2.5) this.poser();
       return;
@@ -37,7 +37,7 @@ class Territoires extends Systeme {
 
   dessiner() {
     trTer.count = trGri.count = 0;
-    if (!this.on || relief.play || !enContemplation() || positionDeVue.d > 21) return;
+    if (!this.on || relief.play || positionDeVue.d > 21) return;
     const nb = Planete.estEnneige(contemplation.vc);
     for (const b of this.B) {
       if (b.f < 0.04 || b.p.dot(contemplation.vc) < 0.8) continue;

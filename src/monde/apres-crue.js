@@ -20,7 +20,7 @@ class ApresLaCrue extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !ruisseaux.on || !enContemplation()) return;
+    if (!this.on || !ruisseaux.on) return;
     if ((this.u -= dt) <= 0) {
       this.u = 1.5;
       for (const r of ruisseaux.R) {
@@ -102,7 +102,7 @@ class ApresLaCrue extends Systeme {
 
   dessiner(rdt, now) {
     rxB.count = rxP.count = 0;
-    if (!this.on || !enContemplation() || relief.play || !ruisseaux.on) return;
+    if (!this.on || relief.play || !ruisseaux.on) return;
     const vc = contemplation.vc;
     let n = 0;
     for (const w of this.W) {

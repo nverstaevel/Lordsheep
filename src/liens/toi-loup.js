@@ -13,7 +13,7 @@ class JeuxDePetits extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !caracteres.on || (this.t -= dt) > 0) return;
+    if (relief.play || !caracteres.on || (this.t -= dt) > 0) return;
     this.t = rnd(14, 28);
     if (contemplation.vc.dot(directionDuSoleil) < 0.15) return;
     const L = [...betes.flock.map(e => ['sheep', e]), ...contemplation.walkers.filter(e => e.kind === 'deer').map(e => ['deer', e])].filter(

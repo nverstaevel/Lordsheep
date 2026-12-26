@@ -1,4 +1,4 @@
-/* Injecté par acces.js au cœur de la page de test : ce fichier s'exécute dans la portée du jeu. */
+/* Injecté par acces.js au cœur de la page de test : ce fichier s'exécute dans la portée de la page. */
 window.__noms = NOMS;
 /** Traduit les anciens noms ; une méthode passée sans être appelée garde son objet. */
 window.__tr = s =>
@@ -80,58 +80,20 @@ window.__lordsheep = new Proxy(
       T = v;
       heureDuMonde = v;
     },
-    applyR: (id, p, r) => {
-      foi = 100;
-      gestR = r;
-      try {
-        apply(id, p);
-      } finally {
-        gestR = null;
-      }
-    },
-    achGot: () => achGot,
-    log: (t, c, a) => ecrireAuJournal(t, c, a),
-    birth: (a, b, c, k) => birth(a, b, c, k),
-    sel: e => {
-      choisi = e;
-      uiTick();
-    },
-    get stats2() {
-      return compteurs;
-    },
-    snap: () => snap(),
-    get zones2() {
-      return zones;
-    },
-    applyReal: (id, p) => apply(id, p),
     get mode() {
-      return chargement.on ? 'genese' : mode;
+      return chargement.on ? 'genese' : 'cozy';
     },
-    catastrophe: k => catastrophes.declencher(k),
     get storms2() {
       return averses;
     },
     sim: dt => sim(dt),
-    apply: (id, p) => {
-      foi = 100;
-      apply(id, p);
-    },
-    startMode: m => startMode(m),
-    mapHeat: () => mapHeat(),
-    tameable: w => tameable(w),
-    toggleMap: (o, r) => toggleMap(o, r),
-    tutoGo: i => tutoGo(i),
-    saveGame: () => saveGame(),
     aim: p => Regard.viser(p),
     setT: t => {
       T = t;
       heureDuMonde = t;
     },
-    cineNext: () => cineNext(),
-    startCine: () => startCine(),
-    endCine: () => endCine(),
     eco: () =>
-      `herbe ${herbes.length} morte ${compteurs.grassDead || 0} · arbres ${arbres.filter(t => t.amt >= 1).length}/${arbres.length} morts ${compteurs.treesDead || 0} · roches ${rochers.filter(r => r.amt >= 1).length}/${rochers.length} · lapins ${lapins.length} mangés ${compteurs.rabbitsEaten || 0} · nuages ${averses.filter(s => s.raining).length}/${averses.length} gel ${ecosysteme.frozen}`
+      `herbe ${herbes.length} · arbres ${arbres.filter(t => t.amt >= 1).length}/${arbres.length} · roches ${rochers.filter(r => r.amt >= 1).length}/${rochers.length} · lapins ${lapins.length} · nuages ${averses.filter(s => s.raining).length}/${averses.length} gel ${ecosysteme.frozen}`
   },
   {
     get(raccourcis, k) {

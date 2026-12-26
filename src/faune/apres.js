@@ -18,8 +18,7 @@ class ApresLaVie extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of [cicP, cicS, cicF, cicA, cicT]) m.count = 0;
-    if (!enContemplation() || relief.play || !memoireDePlanete.on || !memoireDePlanete.m || !relief.on || (chargement.on && !arbres.length))
-      return;
+    if (relief.play || !memoireDePlanete.on || !memoireDePlanete.m || !relief.on || (chargement.on && !arbres.length)) return;
     if (this.src !== memoireDePlanete.m.CI || !this.src || this.n !== memoireDePlanete.m.CI.length) this.batir();
     if (positionDeVue.d > 25) return;
     const an = cicAn(),

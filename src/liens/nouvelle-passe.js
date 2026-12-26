@@ -15,7 +15,7 @@ class NouvellesQuiPassent extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation()) return;
+    if (relief.play) return;
     this.cd -= dt;
     if ((this.t -= dt) <= 0) {
       this.t = 0.4;

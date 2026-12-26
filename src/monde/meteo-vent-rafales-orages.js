@@ -97,7 +97,7 @@ class Orages {
     wxDom();
     const vc = contemplation.vc,
       E = this.ev,
-      cozy = enContemplation();
+      cozy = true;
     let vis = 0;
     if (cozy && E && E.k !== 'tourbillon' && E.k !== 'trombe') {
       const ek = clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1),
@@ -324,7 +324,7 @@ function wxSim(dt) {
         }[E.k] || 0
       : 0;
   orages.s += (base + orages.gust + ek * add - orages.s) * Math.min(1, dt * 0.7);
-  for (const s of averses) if (!s.god) s.p.addScaledVector(orages.vitesse(s.p, _wv), dt * orages.s * 0.004).normalize();
+  for (const s of averses) s.p.addScaledVector(orages.vitesse(s.p, _wv), dt * orages.s * 0.004).normalize();
   for (const x of orages.th) x.t -= dt;
   for (const x of orages.th) if (x.t <= 0) Sons.bruit('thunder', x.p);
   orages.th = orages.th.filter(x => x.t > 0);

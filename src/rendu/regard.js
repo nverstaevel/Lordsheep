@@ -13,7 +13,7 @@ class RegardPose {
   to = null;
 
   noter(k, p) {
-    if (!p || !p.isVector3 || !enContemplation() || relief.play || !(p.lengthSq() > 0.5)) return;
+    if (!p || !p.isVector3 || relief.play || !(p.lengthSq() > 0.5)) return;
     this.n[k] = (this.n[k] || 0) + 1;
     const S = this.S,
       o = S.find(o => o.k === k && o.p.dot(p) > 0.995);
@@ -113,7 +113,7 @@ class RegardPose {
     }
     if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
     positionDeVue.tth = null;
-    follow = false;
+
     o.tot += rdt;
     /* on suit la bête, un peu devant elle */
     if (o.s && o.p.isVector3) {

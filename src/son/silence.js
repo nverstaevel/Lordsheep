@@ -17,7 +17,7 @@ class Silence extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play || !contemplation.vc) return;
+    if (relief.play || !contemplation.vc) return;
     this.c = Math.max(0, this.c - dt);
     if (this.t > 0) {
       this.t -= dt;

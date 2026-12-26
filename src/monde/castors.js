@@ -16,7 +16,6 @@ class Castors {
     castors = [];
     crowT = 20;
     biomes.des = null;
-    biomes.aurT = 0;
     if (this.lodgeG) scene.remove(this.lodgeG);
     if (this.damG) scene.remove(this.damG);
     Object.assign(this, {
@@ -71,12 +70,9 @@ class Castors {
     const S = this;
     S.prog = 1;
     S.done = true;
-    if (!enContemplation() && !zones.some(z => z.k === 'pond')) mkZone('pond', S.pc, 0.1, 1e9, 9);
+
     if (!quiet) {
-      onomatopee('UN ÉTANG !', S.pc, '#6cc8ff', 1.4);
       lancerGerbe(0, S.pc, ['#6cc8ff', '#ffffff'], 18, 0.8, 1.6, 1.4, 0.05, 1.5);
-      ecrireAuJournal('Les castors ont fini leur barrage : un étang se forme, les prés alentour resteront verts');
-      compteurs.damN = (compteurs.damN || 0) + 1;
     }
   }
 
@@ -92,11 +88,10 @@ class Castors {
       Animal.marcherVers(b, S.w, 0.05, dt, () => true);
       return;
     }
-    if (enContemplation() && b.batirSonBarrage(dt)) return;
-    const boost = S.boost > 0 ? 2 : enContemplation() ? 0.5 : 1;
+    if (b.batirSonBarrage(dt)) return;
+    const boost = S.boost > 0 ? 2 : 0.5;
     if (S.flee > 0 && b.st !== 4) {
       b.slap = 0.9;
-      onomatopeeLegere('PLAF !', b.p, '#6b4423', 2);
     }
     if (S.flee > 0) {
       b.st = 4;
@@ -106,17 +101,6 @@ class Castors {
         b.tg = Sphere.autourDe(S.w, 0.1, q => Planete.altitude(q) < 0 && !Planete.estPolaire(q), 10) || S.w;
       return;
     }
-    const w = loups.find(w => !w.gone && w.p.dot(b.p) > Math.cos(0.08));
-    if (w && b.st !== 4) {
-      b.slap = 0.9;
-      onomatopeeLegere('PLAF !', b.p, '#6b4423', 1.8);
-    }
-    if (w) {
-      b.st = 4;
-      b.tree = null;
-      Animal.marcherVers(b, S.w, 0.08, dt, beavOk);
-      return;
-    }
     switch (b.st) {
       case 0: {
         if ((b.t -= dt) > 0) {
@@ -124,31 +108,23 @@ class Castors {
             b.tg = Sphere.autourDe(S.w, 0.06, q => !Planete.estPolaire(q), 8) || S.w;
           return;
         }
-        b.t = S.done ? rnd(50, 90) * (enContemplation() ? 3 : 1) : rnd(1, 3);
+        b.t = S.done ? rnd(50, 90) * 3 : rnd(1, 3);
         b.tree = Sphere.plusProche(
           arbres,
           S.site,
           0.35,
-          t =>
-            t.amt >= 1 &&
-            !(t.fire > 0) &&
-            !(t.bloom > 0) &&
-            !t.sap &&
-            !t.burnt &&
-            Planete.altitude(t.p) < 0.1 &&
-            !castors.some(o => o !== b && o.tree === t)
+          t => t.amt >= 1 && !(t.bloom > 0) && !t.sap && Planete.altitude(t.p) < 0.1 && !castors.some(o => o !== b && o.tree === t)
         );
         if (b.tree) {
           b.st = 1;
           b.done = false;
         } else if (!S.done && !S.noTreeT) {
           S.noTreeT = 1;
-          ecrireAuJournal('Les castors ne trouvent plus d’arbre à ronger près de leur hutte : le barrage attendra que la forêt repousse.');
         }
         return;
       }
       case 1:
-        if (!b.tree || b.tree.amt < 1 || b.tree.fire > 0 || b.tree.bloom > 0) {
+        if (!b.tree || b.tree.amt < 1 || b.tree.bloom > 0) {
           b.st = 0;
           b.tree = null;
           return;
@@ -164,32 +140,28 @@ class Castors {
         return;
       case 2: {
         const t = b.tree;
-        if (!t || t.amt < 1 || t.fire > 0) {
+        if (!t || t.amt < 1) {
           b.st = 0;
           b.tree = null;
           return;
         }
         t.shk = 0.6;
         if (Math.random() < dt * 3) lancerGerbe(0, t.p, ['#f0cf95', '#c98a4b'], 1, 0.5, 0.6, 0.6, 0.04, 2);
-        if (Math.random() < dt * 0.4) onomatopeeLegere('CROUNCH', t.p, '#c98a4b', 2.6);
+        if (Math.random() < dt * 0.4) {
+        }
         if ((b.t -= dt) <= 0) {
           t.amt -= 1;
           if (t.amt < 1) {
             t.amt = Math.max(0, t.amt);
             t.fall = 1;
             t.vig -= 1;
-            onomatopee('CRAC… BOUM !', t.p, '#c98a4b', 0.9);
           }
           b.carry = 1;
           b.st = 3;
           b.tree = null;
           b.done = false;
-          compteurs.beavCut = (compteurs.beavCut || 0) + 1;
           if (!this.tip) {
             this.tip = 1;
-            ecrireAuJournal(
-              'Des castors abattent des arbres au bord de l’eau : ils bâtissent un barrage. Bénissez-les pour les aider… ou punissez le barrage.'
-            );
           }
         }
         return;
@@ -203,7 +175,7 @@ class Castors {
           if (!S.done) {
             S.prog = Math.min(1, S.prog + 0.09 * boost * fauneSauvage.beav);
             lancerGerbe(0, S.site, ['#8b5a2b', '#a06a35'], 6, 0.6, 0.8, 0.8, 0.05, 2);
-            onomatopeeLegere('TOC TOC', S.site, '#c98a4b', 2.4);
+
             if (S.prog >= 1) this.termine();
           }
         } else if (b.done) {
@@ -218,7 +190,6 @@ class Castors {
   }
 
   battreUneFois() {
-    if (biomes.aurT > 0) biomes.aurT--;
     if ((crowT -= 1) <= 0) {
       crowT = rnd(25, 45);
       const n = clamp(Math.round(arbres.length / 22), 2, 7);
@@ -247,19 +218,8 @@ class Castors {
           );
           if (q) teintesDeNuit.herbe(q, 0.7);
         }
-        colonies.forEach((c, ci) => {
-          let n = 0;
-          for (const s of moutons) if (s.alive && s.col === ci && s.p.dot(S.pc) > Math.cos(0.2)) n++;
-          if (n) c.damT = (c.damT || 0) + Math.min(n, 3);
-        });
       }
     }
-    for (const z of zones)
-      if (z.k === 'oasis') {
-        rainOn(z.p, z.r, false);
-        if (arbres.some(t => t.amt >= 1 && t.p.dot(z.p) > z.cr)) z.t = Math.max(z.t, 20);
-        if (z.t < 2) ecrireAuJournal('Une oasis s’assèche : le sable reprend ses droits');
-      }
   }
 
   dessinerFaune(rdt) {
@@ -326,7 +286,7 @@ class Castors {
         sy *= 1 + 0.08 * c;
       }
       vp.copy(k.vp).multiplyScalar(R * (1 + Math.max(Planete.altitude(k.vp), 0)) + k.va + lift);
-      orient(k.vp, Dessin.tourDeFace(k.vp, k.head), vp, enContemplation() ? TAILLES.crow : 1.8);
+      orient(k.vp, Dessin.tourDeFace(k.vp, k.head), vp, TAILLES.crow);
       pose(pitch, yaw, roll, sy, 0);
       crowMesh.setMatrixAt(ci, m4);
       _cwA.copy(m4);
@@ -350,7 +310,7 @@ class Castors {
       if (b.pat > 0) b.pat -= dt;
       const va = vanim + b.id * 2.1,
         h = Planete.altitude(b.vp),
-        pd = enContemplation() && ruisseauxVivants.v > 0.05 && eaIn(b.vp),
+        pd = ruisseauxVivants.v > 0.05 && eaIn(b.vp),
         sw = h < 0 || pd;
       let pitch = 0,
         yaw = 0,
@@ -443,25 +403,6 @@ class Castors {
           '#e8f6ff'
         );
     }
-    let si = 0;
-    for (const c of colonies)
-      if (c.tech.has('epouv'))
-        for (const at of c.field ? [c.p, c.field.p] : [c.p]) {
-          if (si >= MAXSC) break;
-          Sphere.decaler(at, at === c.p ? 0.1 : 0.05, at === c.p ? c.rot + 2.2 : 1.3, _scq);
-          const scare = corbeaux.some(k => k.scare > 0 && k.p.dot(at) > Math.cos(0.2));
-          upright(
-            _scq,
-            R * (1 + Math.max(Planete.altitude(_scq), 0)),
-            1.4,
-            1.4,
-            1.4,
-            0.3 + Math.sin(anim * (scare ? 9 : 1.5) + si) * (scare ? 0.25 : 0.06)
-          );
-          scMesh.setMatrixAt(si++, m4);
-        }
-    scMesh.count = si;
-    scMesh.instanceMatrix.needsUpdate = true;
   }
 }
 const lesBarrages = new Castors();

@@ -8,7 +8,7 @@ class BrumesDEau extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !ruisseaux.on) return;
+    if (relief.play || !ruisseaux.on) return;
   }
 
   dessiner(rdt, now) {

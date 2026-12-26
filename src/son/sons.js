@@ -1,7 +1,7 @@
 /** Faire entendre un bruit ou une voix, là où ils naissent. */
 class Sons {
   static bruit(k, p) {
-    if (!enContemplation() || !sortieAudio || sndMode === 2 || sortieAudio.ctx.state !== 'running') return;
+    if (!sortieAudio || sndMode === 2 || sortieAudio.ctx.state !== 'running') return;
     if (p && p.dot(_zt.copy(camera.position).normalize()) < 0.55) return;
     const t = sortieAudio.ctx.currentTime + 0.02,
       F = muPan(p, (plongee.on && sortieAudio.muS) || sortieAudio.czF || sortieAudio.amb);

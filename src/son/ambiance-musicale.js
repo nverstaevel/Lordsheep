@@ -1740,7 +1740,7 @@ function muFonds(now) {
 }
 /* le son attend un geste, n'importe lequel ; les écrans tactiles ne le donnent qu'au moment où le doigt se lève */
 function muGeste() {
-  if (PAGE !== 'cozy' || (sortieAudio && sortieAudio.ctx.state === 'running')) return;
+  if (sortieAudio && sortieAudio.ctx.state === 'running') return;
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
   } catch (e) {}
@@ -1759,8 +1759,7 @@ function muPret() {
   return ok;
 }
 function muEcoute() {
-  if (PAGE === 'cozy')
-    for (const k of ['pointerup', 'touchend', 'mousedown', 'click', 'keydown', 'pointerdown']) addEventListener(k, muGeste, true);
+  for (const k of ['pointerup', 'touchend', 'mousedown', 'click', 'keydown', 'pointerdown']) addEventListener(k, muGeste, true);
 }
 
 /* --- Plein écran. Là où le navigateur le refuse (iPhone, page intégrée), on efface au moins tout ce qui dépasse --- */
@@ -1770,7 +1769,7 @@ class SonsDAmbiance {
   w = null;
 
   demarrer() {
-    const cz = PAGE === 'cozy';
+    const cz = true;
     const s = $('czpMu');
     s.innerHTML =
       '<option value="auto">auto</option><option value="concert">Le concert</option>' +

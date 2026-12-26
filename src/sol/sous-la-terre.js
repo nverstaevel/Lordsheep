@@ -31,7 +31,7 @@ class SousLaTerre extends Systeme {
       return;
     }
     if (utC.hidden) utC.hidden = false;
-    if (!enContemplation() || relief.play) {
+    if (relief.play) {
       this.on = this.k = 0;
     }
     this.lock = Math.max(0, this.lock - rdt);
@@ -971,7 +971,7 @@ class SousLaTerre extends Systeme {
 
   entrer(p) {
     p = p || faceAuCiel;
-    if (this.on || this.k > 0 || !enContemplation() || relief.play || !utPeut(p)) return false;
+    if (this.on || this.k > 0 || relief.play || !utPeut(p)) return false;
     this.fe = confortDeVue.fol;
     Regard.suivre(null);
     const dj = this.K && this.pr && Sphere.distance(this.pr, p) < 0.012 && this.K.k0,

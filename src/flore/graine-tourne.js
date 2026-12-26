@@ -14,7 +14,7 @@ class SamaresEtSemis extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation()) return;
+    if (relief.play) return;
     const B = quatreBois.vus().filter(s => s.k === 'erable' && s.p.dot(contemplation.vc) > 0.95);
     for (const s of B)
       if (!s.J) {

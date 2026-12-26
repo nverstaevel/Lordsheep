@@ -33,7 +33,7 @@ class HeureBleue extends Systeme {
   /* la vue glisse avec la lumière : elle garde le soleil juste sous l'horizon, et regarde vers lui */
   cadrer(rdt) {
     if (!this.on) return false;
-    if (!enContemplation() || relief.play) {
+    if (relief.play) {
       this.finir();
       return false;
     }
@@ -77,7 +77,7 @@ document.head.insertAdjacentHTML(
 );
 document.body.insertAdjacentHTML('beforeend', '<div id="bleX" role="status" hidden></div>');
 function bleVa() {
-  if (heureBleue.on || !enContemplation()) return;
+  if (heureBleue.on) return;
   czPanel(false);
   Regard.suivre(null);
   if (guideDiscret.on) guideDiscret.aller(0);

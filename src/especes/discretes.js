@@ -13,10 +13,10 @@ class Cane extends Animal {}
 class Caneton extends Animal {}
 class Capybara extends Animal {}
 class Chenille extends Animal {}
-class ChienDeBerger extends Animal {}
+
 class Cloporte extends Animal {}
 class Cobra extends Animal {}
-class Cochon extends Animal {}
+
 class Coucou extends Animal {}
 class Courlis extends Animal {}
 class Crabe extends Animal {}
@@ -58,7 +58,7 @@ class LibelluleDeTourbiere extends Animal {}
 class Lievre extends Animal {}
 class Limace extends Animal {}
 class LoupBlanc extends Animal {}
-class LoupDuVillage extends Animal {}
+
 class Loutre extends Animal {}
 class LoutreDeMer extends Animal {}
 class Lynx extends Animal {}
@@ -69,7 +69,7 @@ class Marcassin extends Animal {}
 class Marmotte extends Animal {}
 class MartinPecheur extends Animal {}
 class Moineau extends Animal {}
-class Mouton extends Animal {}
+
 class OiseauDuLarge extends Animal {}
 class Ornithorynque extends Animal {}
 class Otarie extends Animal {}

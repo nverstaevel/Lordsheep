@@ -822,21 +822,6 @@ class Menagerie {
     const smokeOn = ecosysteme.si === 3 || ecosysteme.si === 2 || contemplation.C.crep || contemplation.C.nuit || contemplation.C.aube;
     if (smokeOn && (this.smT -= rdt) <= 0) {
       this.smT = 0.35;
-      for (const c of colonies) {
-        if (c.p.dot(vc) < Math.cos(0.6) || this.smoke.length >= 60) continue;
-        const hs = c.blds.filter(b => b.t === 'maison');
-        if (!hs.length) continue;
-        const src = pick(hs).p,
-          top = 0.55;
-        this.smoke.push({
-          p: src.clone(),
-          r: Planete.rayonDuSol(src) + top,
-          t: 0,
-          life: rnd(3.5, 5),
-          w: Sphere.capAuHasard(src).multiplyScalar(0.006),
-          s: rnd(0.035, 0.05)
-        });
-      }
     }
     i = 0;
     for (const s of this.smoke) {
@@ -1596,7 +1581,7 @@ class Menagerie {
   }
 
   hurler(p) {
-    if (!enContemplation() || !sortieAudio || !sortieAudio.czF || sndMode === 2 || sortieAudio.ctx.state !== 'running') return;
+    if (!sortieAudio || !sortieAudio.czF || sndMode === 2 || sortieAudio.ctx.state !== 'running') return;
     const v = 0.02 * (0.35 + 0.65 * Math.max(0, p.dot(_zt.copy(camera.position).normalize()))),
       t = sortieAudio.ctx.currentTime + 0.05;
     [0, 1.2, 2.1].forEach((d, k) => {

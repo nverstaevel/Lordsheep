@@ -16,7 +16,7 @@ class Autruches extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !savane.on || !savane.c) return;
+    if (relief.play || !savane.on || !savane.c) return;
     if (!this.F) {
       if (this.i++ > 80) return;
       const c = Sphere.autourDe(savane.c, 0.2, q => atOk(q) && Sphere.distance(q, savane.c) > 0.05, 30);

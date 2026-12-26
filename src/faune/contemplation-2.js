@@ -238,7 +238,7 @@ function czStart4() {
 /* un corbeau au sol se pose à côté des bêtes, jamais dedans */
 
 function czSim4(dt) {
-  if (mode === 'cozy') for (const k of corbeaux) k.vivreEnBande(dt);
+  for (const k of corbeaux) k.vivreEnBande(dt);
   betes.vivreAigle(dt);
   betes.vivreHeron(dt);
   betes.vivreEcureuils(dt);

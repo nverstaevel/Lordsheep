@@ -12,7 +12,7 @@ class Ecosysteme {
   frozen = false;
 
   decrireLEtat() {
-    const t = clk() / (mode === 'cozy' ? CZSEASON : SEASON),
+    const t = clk() / CZSEASON,
       si = Math.floor(t) % 4,
       f = t - Math.floor(t),
       up = k => ss3(clamp(f / k, 0, 1));
@@ -30,7 +30,7 @@ class Ecosysteme {
       this.snow = this.freeze = this.aut = 0;
       this.grow = 1.6;
     }
-    if (mode === 'cozy') {
+    {
       const c = liensDuMonde.centre();
       this.dry = clamp(this.dry * (1 - c * 0.75), 0, 1);
       this.grow *= 1 + c * 0.28;
@@ -43,9 +43,8 @@ class Ecosysteme {
       if (this.last >= 0 && commence) {
         const n = ['LE PRINTEMPS !', 'L’ÉTÉ !', 'L’AUTOMNE !', 'L’HIVER !'][this.si];
         camN.copy(camera.position).normalize();
-        onomatopee(n, camN.clone(), ['#9be07a', '#ffd23f', '#ff9a3c', '#cfe6ff'][this.si], 1.4);
-        ecrireAuJournal(`${SEAS[this.si]} : ${SEAS_TXT[this.si]}.`);
-        announce(`${SEAS[this.si]} : ${SEAS_TXT[this.si]}`);
+
+        announce(SEAS[this.si]);
         if (this.si === 0) {
           for (const g of herbes) g.wet = Math.max(g.wet || 0, 45);
           for (const t of arbres) t.wet = Math.max(t.wet || 0, 45);
@@ -58,10 +57,6 @@ class Ecosysteme {
       this.frozen = fr;
       if (commence) {
         camN.copy(camera.position).normalize();
-        onomatopee(fr ? 'ÇA GÈLE !' : 'ÇA FOND !', camN.clone(), '#cfe6ff', 1);
-        ecrireAuJournal(
-          fr ? 'Les lacs peu profonds sont gelés : on y marche… loups compris.' : 'Dégel : la glace cède, gare à ceux qui sont dessus !'
-        );
       }
     }
   }

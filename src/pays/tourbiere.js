@@ -203,7 +203,7 @@ class Tourbiere extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation()) return;
+    if (!this.on || relief.play) return;
     const c = this.c,
       s = c.dot(directionDuSoleil),
       nuit = s < -0.06,
@@ -393,7 +393,7 @@ class Tourbiere extends Systeme {
   dessiner(rdt, now) {
     for (const m of tbAll) m.count = 0;
     const vc = contemplation.vc,
-      vu = this.on && enContemplation() && Regard.estAutour(this.c, 0.95) && !(plongee.on && plongee.k > 0.95);
+      vu = this.on && true && Regard.estAutour(this.c, 0.95) && !(plongee.on && plongee.k > 0.95);
     tbSol.visible = tbEau.visible = !!vu;
     if (!vu) {
       for (const s of [...tbBru, ...tbFf]) s.visible = false;

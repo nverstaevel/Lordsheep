@@ -29,7 +29,7 @@ class Marees extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation() || !memoireDePlanete.on || !littoral.pret || !littoral.ch) return;
+    if (!this.on || relief.play || !memoireDePlanete.on || !littoral.pret || !littoral.ch) return;
     if (this.i < 4200) return this.chercher();
     const n = littoral.n;
     this.t += dt;
@@ -170,7 +170,7 @@ class Marees extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of mrAll) m.count = 0;
-    if (!this.on || relief.play || !enContemplation() || positionDeVue.d > 23 || vieNocturne.k > 0.5) return;
+    if (!this.on || relief.play || positionDeVue.d > 23 || vieNocturne.k > 0.5) return;
     const n = littoral.n,
       cv = Math.cos(clamp(0.18 + (positionDeVue.d - 12) * 0.05, 0.3, 0.62));
     for (const m of this.C) {

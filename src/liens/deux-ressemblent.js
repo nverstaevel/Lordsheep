@@ -15,7 +15,7 @@ class Amities extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !caracteres.on || (this.t -= dt) > 0) return;
+    if (relief.play || !caracteres.on || (this.t -= dt) > 0) return;
     this.t = rnd(5, 9);
     const P = this.paire();
     if (!P) return;

@@ -22,7 +22,7 @@ class CouleursDuSoir extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !enContemplation()) return;
+    if (!this.on) return;
     this.pl = Planete.pleut(contemplation.vc) ? 34 : Math.max(0, (this.pl || 0) - dt);
     if ((this.t = (this.t || 0) - dt) > 0) return;
     this.t = 1.5;
@@ -40,7 +40,7 @@ class CouleursDuSoir extends Systeme {
   }
 
   dessiner(rdt) {
-    const on = this.on && enContemplation() && !relief.play && !plongee.on;
+    const on = this.on && true && !relief.play && !plongee.on;
     clsH.visible = clsL.visible = false;
     if (!on) return;
     this.k += (1 - this.k) * Math.min(1, rdt * 0.4);

@@ -30,7 +30,7 @@ class SolVivant extends Systeme {
       vc = contemplation.vc;
     this.L = [];
     for (const t of arbres) {
-      if (t.dead || t.burnt || t.sap || t.amt < 1) {
+      if (t.dead || t.sap || t.amt < 1) {
         if (t.li) t.li = Math.max(0, t.li - d * 0.05);
         continue;
       }

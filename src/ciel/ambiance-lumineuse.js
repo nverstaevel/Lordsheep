@@ -150,7 +150,7 @@ class AmbianceLumineuse {
 
   dessiner(rdt, now) {
     const U = LUX.value;
-    if (!enContemplation() || relief.play) {
+    if (relief.play) {
       U.set(0, 0, 0, 0);
       if (this.cr) {
         for (const m of this.cr) m.visible = true;

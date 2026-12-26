@@ -33,7 +33,6 @@ class JourneeEntiere extends Systeme {
     const e = this.ent();
     if (
       !e ||
-      !enContemplation() ||
       anneeEntiere.on ||
       guideDiscret.on ||
       (confortDeVue.fol && (!confortDeVue.fol.p || confortDeVue.fol.p !== e.p)) ||

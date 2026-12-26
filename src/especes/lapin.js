@@ -2,16 +2,14 @@ class Lapin extends Animal {
   vivreSaJournee(dt) {
     if (vieDesPlantes.on && this.hunger > 1.5 && lapins.length < 8) this.hunger = 0.9; /* les derniers trouvent toujours un brin d'herbe */
     this.age += dt;
-    this.hunger +=
-      (dt / 70) * (vieDesPlantes.on ? 1 - 0.5 * ecosysteme.snow : 1 + 0.4 * ecosysteme.snow) * (catastrophes.plague > 0 ? 2 : 1);
+    this.hunger += (dt / 70) * (vieDesPlantes.on ? 1 - 0.5 * ecosysteme.snow : 1 + 0.4 * ecosysteme.snow);
     this.moving = 0;
     this.job = 0;
     if (this.fert > 0) this.fert -= dt;
     if (
       this.hunger > 1.6 ||
       (this.age > this.life * (vieDesPlantes.on ? 2.6 : 1) && !(vieDesPlantes.on && lapins.length < 7)) ||
-      (Planete.altitude(this.p) < 0 && !Planete.estGelee(this.p)) ||
-      inFlood(this.p)
+      (Planete.altitude(this.p) < 0 && !Planete.estGelee(this.p))
     ) {
       this.alive = false;
       if (cercleDeVie.on && Planete.altitude(this.p) > NIVEAU_DES_TERRES) cercleDeVie.faireNaitrePetit(this.p, 'lapin');
@@ -21,17 +19,8 @@ class Lapin extends Animal {
     if (this.et && grandEte.bete(this, this.et, dt)) return;
     let th = null,
       bd = Math.cos(0.1);
-    for (const w of loups)
-      if (!w.gone && !w.hidden && w.p.dot(this.p) > bd) {
-        bd = w.p.dot(this.p);
-        th = w;
-      }
-    for (const d of chiens)
-      if (!d.gone && d.p.dot(this.p) > bd) {
-        bd = d.p.dot(this.p);
-        th = d;
-      }
-    if (mode === 'cozy') {
+
+    {
       for (const f of betes.foxes)
         if (f.st === 'chase' && f.p.dot(this.p) > bd) {
           bd = f.p.dot(this.p);
@@ -103,10 +92,10 @@ class Lapin extends Animal {
       this.hunger < 0.4 &&
       this.age > 40 &&
       ecosysteme.grow > 0.6 &&
-      lapins.length < (catastrophes.plague > 0 ? MAXRB : RCAP) &&
+      lapins.length < RCAP &&
       Math.random() <
         dt *
-          (this.fert > 0 || catastrophes.plague > 0 ? 1 / 15 : 1 / 110) *
+          (this.fert > 0 ? 1 / 15 : 1 / 110) *
           ecosysteme.grow *
           (vieDesPlantes.on ? 1.3 * clamp((this.fq ?? 0.6) * 1.7 - 0.3, 0.05, 1.1) : 1)
     ) {

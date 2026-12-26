@@ -174,7 +174,7 @@ class Promenade extends Systeme {
       el = v * v * 2; /* départ et arrivée en douceur : l'aire vaut 1 */
     if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
     positionDeVue.tth = null;
-    follow = false;
+
     const tg = o.tg && o.tg.p;
     let gir = 0,
       dv = positionDeVue.d,

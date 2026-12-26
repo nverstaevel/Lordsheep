@@ -187,7 +187,6 @@ class EauDuMonde {
         }
       }
       c.water = c.m / cycleDeLEau.cap;
-      if (c.thunder > 0) thunderTick(c, dt, h);
       if (c.m < 0.3 && c.t > 12 && !(this.G && this.G.c === c)) {
         this.vap += c.m;
         c.m = 0;

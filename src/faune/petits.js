@@ -40,7 +40,7 @@ class Petits extends Systeme {
     c.te += dt;
     /* 0 : venir tout près ; 1 : bien regarder ; 2 : essayer ; 3 : le résultat */
     if (c.et === 0) {
-      const w = cxW(k, e, 0) + cxW(k, m, 0) * (m.sc || 1 ? 1 : 1) + 0.012;
+      const w = cxW(k, e, 0) + cxW(k, m, 0) * 1 + 0.012;
       if (Sphere.distance(e.p, m.p) > w * 1.45 && c.te < 9) {
         if (!e.marcherVers(c, m.p, K.v * 1.5, dt) || !c.mur) {
           q.hd = -0.05;

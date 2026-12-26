@@ -14,7 +14,7 @@ class Cincle extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !ruisseaux.on) return;
+    if (relief.play || !ruisseaux.on) return;
     if (this.src !== ruisseaux.F) this.fait();
     for (const o of this.O) {
       if (o.f.p.dot(contemplation.vc) < 0.9) continue;

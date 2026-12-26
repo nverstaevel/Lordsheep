@@ -14,7 +14,7 @@ class RegarderEnsemble extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !caracteres.on || (this.t -= dt) > 0) return;
+    if (relief.play || !caracteres.on || (this.t -= dt) > 0) return;
     this.t = 1;
     for (const [k, L] of [
       ['sheep', betes.flock],

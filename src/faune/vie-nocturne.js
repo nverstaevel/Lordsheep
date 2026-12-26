@@ -9,7 +9,7 @@ class VieNocturne {
   D = 1;
 
   entrer(auto, p) {
-    if (this.on || this.k > 0 || plongee.on || plongee.k > 0 || relief.play || !enContemplation() || !p) return false;
+    if (this.on || this.k > 0 || plongee.on || plongee.k > 0 || relief.play || !p) return false;
     Object.assign(this, {
       on: 1,
       auto: auto || 0,
@@ -101,7 +101,6 @@ class VieNocturne {
   cadrer(rdt) {
     if (!this.on && this.k <= 0) {
       if (
-        enContemplation() &&
         !this.vu &&
         commence &&
         !chargement.on &&
@@ -116,7 +115,7 @@ class VieNocturne {
       }
       return;
     }
-    if (!enContemplation() || relief.play) {
+    if (relief.play) {
       this.on = 0;
       this.k = 0;
       rsK.value = 0;

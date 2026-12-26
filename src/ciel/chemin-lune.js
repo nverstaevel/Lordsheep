@@ -19,7 +19,7 @@ class CheminDeLune extends Systeme {
     const vc = contemplation.vc,
       ok =
         vc &&
-        enContemplation() &&
+        true &&
         !relief.play &&
         !plongee.on &&
         !sousLaTerre.on &&

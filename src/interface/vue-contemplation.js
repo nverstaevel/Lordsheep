@@ -111,8 +111,7 @@ class VueContemplation {
   commencer() {
     this.terminer(true);
     document.body.classList.add('cozy');
-    setTool('look', true);
-    for (const c of colonies) c.prayT = 1e9;
+
     for (let i = 0; i < 5; i++) this.flocks.push(czFlock(Sphere.lieuAuHasard()));
     for (let i = 0; i < CZWH; i++) {
       let q = null;
@@ -198,7 +197,7 @@ class VueContemplation {
           arbres,
           f.p,
           1.2,
-          t => t.amt >= 1 && !(t.fire > 0) && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')
+          t => t.amt >= 1 && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')
         );
         f.st = f.tree ? 'home' : 'fly';
       }
@@ -215,13 +214,7 @@ class VueContemplation {
           arbres,
           f.p,
           0.4,
-          t =>
-            t.amt >= 1.5 &&
-            !t.sap &&
-            !t.dead &&
-            !(t.fire > 0) &&
-            !z7Big(t) &&
-            !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')
+          t => t.amt >= 1.5 && !t.sap && !t.dead && !z7Big(t) && !this.flocks.some(o => o !== f && o.tree === t && o.st !== 'fly')
         );
         if (t) {
           f.tree = t;
@@ -1115,7 +1108,7 @@ class VueContemplation {
       );
       if (vieDesManchots.seals[0]) L.push({ k: 'seal', p: vieDesManchots.seals[0].p, d: 14, w: 1.6 });
     }
-    for (const c of colonies) L.push({ k: 'village', p: c.p, d: 18, w: 1 });
+
     for (const s of averses) if (s.raining && Planete.altitude(s.p) > 0) L.push({ k: 'rain', p: s.p, d: 23, w: 1.5 });
     {
       const t = _zt.copy(directionDuSoleil).cross(UP).normalize();
@@ -1211,7 +1204,7 @@ class VueContemplation {
     if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
     const tg = this.camTg && this.camTg.p;
     positionDeVue.tth = null;
-    follow = false;
+
     if (tg) {
       const a = Math.acos(clamp(faceAuCiel.dot(tg), -1, 1));
       if (a > 1e-4) {
@@ -1237,7 +1230,6 @@ class VueContemplation {
   }
 
   evenement(k, p) {
-    if (!enContemplation()) return;
     regardPose.noter(k, p);
     memoireDePlanete.evenement(k);
     reconnaissanceAnimaux.evenement(k, p);
@@ -1355,7 +1347,6 @@ class VueContemplation {
 
   toutRaconter() {
     return petitsRiens.lire([
-      ...moutons.filter(s => s.alive).map(s => ({ k: 'sheep', p: s.p, t: `${s.name} ${NOW[s.act] || 'rêvasse'}` })),
       ...lapins.filter(r => r.alive).map(r => ({ k: 'rabbit', p: r.p, t: 'Un lapin grignote, l’oreille aux aguets' })),
       ...this.walkers.map(e => ({
         k: e.kind,

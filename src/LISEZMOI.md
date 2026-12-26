@@ -1,10 +1,10 @@
 # Le code de Contemplation
 
-Le code vit ici, dans `src/`. Les pages `index.html`, `jeu.html` et `contemplation.html` sont **générées** : on ne les modifie pas à la main.
+Le code vit ici, dans `src/`. La page `index.html` est **générée** : on ne la modifie pas à la main. (`contemplation.html`, l’ancienne adresse, y renvoie.)
 
 ```
-python3 tools/assembler.py              # refait les pages
-python3 tools/assembler.py --verifier   # dit si elles sont à jour
+python3 tools/assembler.py              # refait la page
+python3 tools/assembler.py --verifier   # dit si elle est à jour
 ```
 
 ## Où trouver quoi
@@ -23,7 +23,6 @@ python3 tools/assembler.py --verifier   # dit si elles sont à jour
 | `souvenirs` | carnet, haïku, photos, histoires |
 | `rendu` | `Forme` (fabriquer), `Dessin` (poser à l’image), caméra, fluidité |
 | `interface` | menus, pause, démarrage |
-| `jeu` | l’ancien jeu, sur lequel Contemplation s’appuie encore |
 | `page` | le HTML et les styles |
 
 `ordre.txt` donne l’ordre d’assemblage. Tout le code partage une seule portée : une classe vient après celle dont elle hérite.

@@ -27,7 +27,7 @@ class GrandLarge extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !enContemplation()) return;
+    if (!this.on) return;
     if (!this.pose) this.poser();
     if (!this.G.length) return;
     for (const a of this.A) {
@@ -166,7 +166,7 @@ class GrandLarge extends Systeme {
     lrRa.count = lrTo.count = 0;
     for (const m of lrOi) m.count = 0;
     lrM.visible = false;
-    if (!this.on || !enContemplation() || relief.play || !this.pose) return;
+    if (!this.on || relief.play || !this.pose) return;
     const vc = contemplation.vc;
     let n = 0,
       t = 0;

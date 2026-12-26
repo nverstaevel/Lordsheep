@@ -23,7 +23,7 @@ class ClimatQuiChange extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || !ruisseaux.on) return;
+    if (!ruisseaux.on) return;
     if (this.n !== ruisseaux.L.length || lacM.some((m, i) => m.lac !== ruisseaux.L[i])) this.poser();
     if ((this.u -= dt) > 0) return;
     this.u = 1;
@@ -45,7 +45,7 @@ class ClimatQuiChange extends Systeme {
     for (const m of lacM) {
       const l = m.lac,
         k = clamp((l.lc_e - 0.06) * 4, 0, 1) * (1 - 0.8 * ecosysteme.freeze * (l.lc_e < 0.3 ? 1 : 0.6));
-      m.visible = k > 0.02 && enContemplation() && !relief.play && l.c.dot(contemplation.vc) > 0.3;
+      m.visible = k > 0.02 && true && !relief.play && l.c.dot(contemplation.vc) > 0.3;
       m.material.opacity = k;
     }
   }

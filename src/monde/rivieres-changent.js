@@ -16,7 +16,7 @@ class BrasDeRiviere extends Systeme {
 
   dessiner(rdt, now) {
     brFl.count = brHe.count = brSa.count = 0;
-    if (!rivieresVivantes.on || relief.play || !enContemplation() || !ruisseaux.on) return;
+    if (!rivieresVivantes.on || relief.play || !ruisseaux.on) return;
     if ((this.t -= rdt) <= 0) {
       this.t = 3;
       for (const m of rivieresVivantes.M) m.ag = brAge(m);

@@ -17,7 +17,7 @@ class GrandesRencontres extends Systeme {
   }
 
   vivre(dt) {
-    if (!memoireDePlanete.on || relief.play || !enContemplation()) return;
+    if (!memoireDePlanete.on || relief.play) return;
     const c = this.c;
     this.cd -= dt;
     if (c) {

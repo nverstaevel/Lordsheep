@@ -98,7 +98,7 @@ class EntreeSousLeSol extends Systeme {
 
   accorder() {
     const e = echEt(),
-      on = enContemplation() && commence && !chargement.on && !relief.play && (e !== 'p' || positionDeVue.d < 20),
+      on = commence && !chargement.on && !relief.play && (e !== 'p' || positionDeVue.d < 20),
       el = $('ech');
     if (el._on !== on) {
       el._on = on;

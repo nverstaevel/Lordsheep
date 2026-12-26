@@ -3,7 +3,7 @@ const _v5 = new V3(),
   WVD = new V3(1, 0, 0),
   _m5 = new THREE.Matrix4();
 /* la vague de rafale : une onde qui traverse la vue dans le sens du vent */
-const czGustAt = p => (enContemplation() ? orages.gust * Math.pow(Math.max(0, Math.sin(anim * 1.1 - p.dot(WVD) * 14)), 3) : 0);
+const czGustAt = p => orages.gust * Math.pow(Math.max(0, Math.sin(anim * 1.1 - p.dot(WVD) * 14)), 3);
 /* --- fleurs --- */
 const FLN = 1100,
   FLS = [
@@ -128,7 +128,7 @@ function wvBake() {
   vagues.f.value = 1;
 }
 function wvTick(rdt) {
-  const cz = enContemplation();
+  const cz = true;
   vagues.t.value = anim;
   const a = cz ? 0.009 + Math.min(1.6, orages.s) * 0.007 + (orages.ev && orages.ev.k === 'orage' ? 0.004 : 0) : 0.008;
   vagues.a.value += (a - vagues.a.value) * Math.min(1, rdt);
@@ -338,7 +338,7 @@ function czGrade(nd, rdt) {
       return d;
     });
   }
-  const cz = enContemplation(),
+  const cz = true,
     sm = (a, b, x) => {
       const t = clamp((x - a) / (b - a), 0, 1);
       return t * t * (3 - 2 * t);
@@ -457,7 +457,7 @@ function z5Duel(dt) {
 function z5Lamb(s, dt) {
   let P = s.play;
   if (!P) {
-    if (!enContemplation() || Math.random() > dt * 0.015) return false;
+    if (Math.random() > dt * 0.015) return false;
     const o = betes.flock.find(x => x !== s && x.lamb && !x.play && x.hd === s.hd && x.p.dot(s.p) > Math.cos(0.12));
     if (!o) return false;
     P = { t: rnd(10, 16), a: s, b: o, c: s.mom.p.clone(), ang: rnd(0, TAU), dir: Math.random() < 0.5 ? 1 : -1, sw: 0 };

@@ -467,19 +467,18 @@ function refresh() {
     return;
   }
   if (relief.on) mtPaint(C, N);
-  if (document.documentElement.dataset.page === 'cozy')
-    for (let i = 0; i < NV; i++) {
-      const k = clamp((-0.008 - hv[i]) / 0.02, 0, 1) * 0.72;
-      if (k <= 0) continue;
-      const j = i * 3,
-        x = N[j] + (dirs[j] - N[j]) * k,
-        y = N[j + 1] + (dirs[j + 1] - N[j + 1]) * k,
-        z = N[j + 2] + (dirs[j + 2] - N[j + 2]) * k,
-        l = Math.hypot(x, y, z) || 1;
-      N[j] = x / l;
-      N[j + 1] = y / l;
-      N[j + 2] = z / l;
-    }
+  for (let i = 0; i < NV; i++) {
+    const k = clamp((-0.008 - hv[i]) / 0.02, 0, 1) * 0.72;
+    if (k <= 0) continue;
+    const j = i * 3,
+      x = N[j] + (dirs[j] - N[j]) * k,
+      y = N[j + 1] + (dirs[j + 1] - N[j + 1]) * k,
+      z = N[j + 2] + (dirs[j + 2] - N[j + 2]) * k,
+      l = Math.hypot(x, y, z) || 1;
+    N[j] = x / l;
+    N[j + 1] = y / l;
+    N[j + 2] = z / l;
+  }
   ppos.needsUpdate = true;
   pgeo.attributes.color.needsUpdate = true;
   pgeo.attributes.normal.needsUpdate = true;

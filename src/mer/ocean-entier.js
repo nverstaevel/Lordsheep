@@ -336,54 +336,7 @@ function ocStart() {
   if (!recif.on && !alliances.on) return;
   ocean.on = 1;
   sousLaSurface.semer();
-  if (0)
-    for (let i = 0; i < 0; i++) {
-      const q = Sphere.lieuAuHasard(),
-        h = Planete.altitude(q);
-      if (h > -0.013) continue;
-      if (Planete.estPolaire(q)) {
-        if (Math.random() < 0.3) ocean.poser(pick([2, 5, 6, 5]), q, rnd(0.8, 1.3));
-        continue;
-      }
-      const n = ocean.nombre(q),
-        x = Math.random(),
-        tas = (k, m, r, a, b) => {
-          for (let j = 0; j < m; j++) ocean.poser(k, Sphere.decaler(q, r * Math.sqrt(Math.random()), rnd(0, TAU), new V3()), rnd(a, b));
-        };
-      if (h > -0.034) {
-        if (n > 0.15) {
-          if (x < 0.8) tas(1, 6, 0.016, 0.9, 1.7);
-          else ocean.poser(5, q, rnd(0.9, 1.4));
-        } else
-          x < 0.3
-            ? ocean.poser(5, q, rnd(0.9, 1.5))
-            : x < 0.55
-              ? ocean.poser(2, q, rnd(0.5, 1))
-              : x < 0.8
-                ? tas(7, 2, 0.008, 0.7, 1.2)
-                : ocean.poser(6, q, rnd(0.8, 1.3));
-      } else if (h > -0.068) {
-        if (n > 0) {
-          if (x < 0.72) {
-            tas(0, 5, 0.017, 0.8, 1.35);
-            if (x < 0.2) ocean.poser(2, q, rnd(0.8, 1.4));
-          } else tas(7, 3, 0.012, 0.8, 1.4);
-        } else {
-          if (x < 0.35) {
-            ocean.poser(2, q, rnd(0.7, 1.5));
-            tas(3, 2, 0.011, 0.8, 1.3);
-          } else if (x < 0.6) tas(3, 2, 0.01, 0.8, 1.4);
-          else if (x < 0.8) tas(4, 2, 0.009, 0.8, 1.3);
-          else ocean.poser(6, q, rnd(0.8, 1.4));
-        }
-      } else {
-        if (x < 0.4) {
-          ocean.poser(2, q, rnd(0.8, 1.8));
-          if (x < 0.2) tas(4, 2, 0.012, 0.9, 1.6);
-        } else if (x < 0.7) tas(3, 3, 0.013, 1, 1.7);
-        else x < 0.85 ? ocean.poser(4, q, rnd(1, 1.7)) : ocean.poser(5, q, rnd(1, 1.6));
-      }
-    }
+
   for (let i = 0; i < 4; i++) {
     const q = Sphere.chercherLieu(
       q => okOc(q, -0.07) && ocean.estLoin(q) && ocean.fl.every(f => f.k !== 8 || f.p.dot(q) < Math.cos(0.2)),

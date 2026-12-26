@@ -1,8 +1,8 @@
 /**
- * Lance les essais, trois à la fois, sur des pages de test fabriquées à partir des pages du dépôt.
+ * Lance les essais, trois à la fois, sur des pages de test fabriquées à partir de la page du dépôt.
  *
- *   node lancer.js                 tous les essais (une dizaine de minutes)
- *   node lancer.js lumiere jeu     seulement ceux-là
+ *   node lancer.js                   tous les essais (une dizaine de minutes)
+ *   node lancer.js lumiere manchots  seulement ceux-là
  */
 const fs = require('fs'),
   os = require('os'),
@@ -38,8 +38,8 @@ function lancer(essai) {
 }
 
 (async () => {
-  fs.writeFileSync(path.join(PAGES, 'contemplation.html'), pageDeTest(fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8')));
-  fs.writeFileSync(path.join(PAGES, 'index.html'), pageDeTest(fs.readFileSync(path.join(RACINE, 'jeu.html'), 'utf8')));
+  const page = pageDeTest(fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8'));
+  for (const nom of ['index.html', 'contemplation.html']) fs.writeFileSync(path.join(PAGES, nom), page);
   const choisis = process.argv.slice(2),
     file = choisis.length ? choisis : fs.readdirSync(path.join(__dirname, 'essais')).map(f => f.replace('.js', ''));
   let rates = 0;

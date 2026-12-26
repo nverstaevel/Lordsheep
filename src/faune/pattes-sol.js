@@ -58,7 +58,6 @@ const TXG = [
   'czBar'
 ];
 function txGarde() {
-  if (!enContemplation()) return;
   const V = window.visualViewport,
     x0 = V ? V.offsetLeft : 0,
     y0 = V ? V.offsetTop : 0,

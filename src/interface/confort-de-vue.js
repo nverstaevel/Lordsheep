@@ -53,10 +53,7 @@ class ConfortDeVue {
       if (n < 0.3 && plongee.k > 0.95 && !plongee.tp) utInsiste(f);
       return;
     }
-    if (!enContemplation()) {
-      positionDeVue.d = clamp(positionDeVue.d * f, 13.6, 42);
-      return;
-    }
+
     czPoke();
     if (plongee.k > 0 || vieNocturne.k > 0) return;
     const z = (this.zd ?? positionDeVue.d) * f;
@@ -73,7 +70,7 @@ class ConfortDeVue {
 
   cadrer(rdt) {
     arrivee.cadrer(rdt);
-    if (!enContemplation()) return;
+
     const g = Math.min(1, rdt * 5);
     if (this.zd !== null) {
       positionDeVue.d += (this.zd - positionDeVue.d) * g;
@@ -102,7 +99,7 @@ class ConfortDeVue {
       contemplation.idle = 0;
       if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
       positionDeVue.tth = null;
-      follow = false;
+
       const a = Math.acos(clamp(faceAuCiel.dot(f.p), -1, 1));
       if (a > 1e-4) {
         _ca.crossVectors(faceAuCiel, f.p);
@@ -124,7 +121,7 @@ class ConfortDeVue {
   }
 
   cacherCeQuiEstDerriere() {
-    if (!enContemplation() || window.__camHook) {
+    if (window.__camHook) {
       hidC = -2;
       return;
     }
@@ -171,7 +168,7 @@ class ConfortDeVue {
       });
     store.get('czTxt').then(x => this.reglerLeTexte(x || 1));
     store.get('czQ').then(x => {
-      if (x && enContemplation()) this.reglerLaFinesse(x);
+      if (x) this.reglerLaFinesse(x);
     });
     store.get('czRep').then(x => {
       if (x === 0) reposDeLEcran.on = 0;

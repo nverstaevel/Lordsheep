@@ -1,0 +1,100 @@
+/* ---------- La boucle : vider la planète, en commencer une autre, puis une image après l'autre ---------- */
+function resetWorld() {
+  contemplation.terminer();
+  reset();
+  bumps = [];
+  relief.on = 0;
+  relief.L = [];
+  ruisseaux.recommencer();
+  hTop = HMAX;
+  hv.set(hv0);
+  refresh();
+  for (const e of effects) scene.remove(e.m);
+  effects = [];
+  T = 0;
+  heureDuMonde = 0;
+
+  nextGrass = 0;
+  sec = 0;
+}
+
+function snap() {
+  return {};
+}
+
+function reset() {
+  lesBarrages.vider();
+
+  parts.length = 0;
+
+  lapins = [];
+  averses.forEach(s => scene.remove(s.g));
+  averses = [];
+  ecosysteme.last = -1;
+
+  herbes = [];
+  arbres = [];
+  rochers = [];
+}
+
+function start(d) {
+  window.claude?.hot?.snapshot?.(snap);
+
+  czBoot();
+  return boucle();
+}
+function boucle() {
+  let last = performance.now();
+  const frameStep = rdt => {
+    if (!enPause) {
+      let dt = rdt * speed * (heureBleue.on ? 0.45 : 1);
+      const pm = speed > 1 || rdt > 0.034 ? 0.1 : 0.05,
+        t0 = performance.now();
+      while (dt > 0) {
+        const s = Math.min(pm, dt);
+        sim(s);
+        dt -= s;
+        if (pm > 0.05 && performance.now() - t0 > 7) break;
+      }
+      phrasesDeBallade.sim += performance.now() - t0;
+      phrasesDeBallade.n++;
+    }
+
+    if (commence) {
+      contemplation.dessiner(rdt);
+      czNotes(rdt);
+    }
+    draw(rdt);
+  };
+  window.__frame = rdt => {
+    frameStep(rdt);
+    if (sortieAudio) audioTick();
+  };
+  const loop = now => {
+    requestAnimationFrame(loop);
+    if (window.__capOn || chargement.on) {
+      last = now;
+      return;
+    }
+    {
+      const c = Math.max(performances.cap || 0, reposDeLEcran.avancer(now));
+      if (c && now - last < c) return;
+    } /* économe : trente images par seconde, le téléphone reste froid */
+    perfTick(now - last);
+    const _ms = now - last,
+      rdt = Math.min(0.05, _ms / 1000);
+    last = now;
+    const _t0 = performance.now();
+    frameStep(rdt);
+    fluidite.image(_ms, performance.now() - _t0);
+    if ((tempsLong.ph -= rdt) < 0) tempsLong.photo();
+  };
+  requestAnimationFrame(loop);
+}
+sonsDAmbiance.demarrer();
+window.__lordsheep = {
+  get mode() {
+    return chargement.on ? 'genese' : 'cozy';
+  }
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

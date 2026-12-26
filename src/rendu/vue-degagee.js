@@ -94,7 +94,6 @@ function vcmArbres() {
   return L;
 }
 const vcmLibre = () =>
-  enContemplation() &&
   !sousLaTerre.on &&
   !plongee.on &&
   !vieNocturne.on &&
@@ -103,5 +102,5 @@ const vcmLibre = () =>
   !relief.play &&
   !chargement.on &&
   !confortDeVue.drag &&
-  !cine &&
+  true &&
   positionDeVue.d < 16.5;

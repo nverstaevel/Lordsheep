@@ -1,4 +1,4 @@
-const zMin = () => (enContemplation() ? 12.4 : 13.6);
+const zMin = () => 12.4;
 
 /* arbres et rochers entre la caméra et ce qu'on regarde : on les perce de petits points */
 class FondusDeVue {

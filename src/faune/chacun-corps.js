@@ -11,7 +11,7 @@ class ChacunSonCorps extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || relief.play || !enContemplation() || (this.t -= dt) > 0) return;
+    if (!this.on || relief.play || (this.t -= dt) > 0) return;
     this.t = 0.1;
     const A = this.X;
     A.length = 0;

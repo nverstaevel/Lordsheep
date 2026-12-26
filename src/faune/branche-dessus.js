@@ -13,7 +13,7 @@ class DeboutSurLaBranche extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || (this.t -= dt) > 0) return;
+    if (relief.play || (this.t -= dt) > 0) return;
     this.t = rnd(5, 9);
     if (ecosysteme.si === 3) return;
     const L = contemplation.walkers.filter(

@@ -18,8 +18,7 @@ class SouvenirsDeLaForet extends Systeme {
   }
 
   vivre(dt) {
-    if (!memoireDePlanete.on || !memoireDePlanete.m || relief.play || !enContemplation() || !foretsEnMarche.pose || (this.t -= dt) > 0)
-      return;
+    if (!memoireDePlanete.on || !memoireDePlanete.m || relief.play || !foretsEnMarche.pose || (this.t -= dt) > 0) return;
     this.t = 2;
     if (!this.ok) this.lier();
     const fin = this.L.find(o => souAge(o) > 13.5);
@@ -47,7 +46,7 @@ class SouvenirsDeLaForet extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of souAll) m.count = 0;
-    if (!memoireDePlanete.on || relief.play || !enContemplation() || positionDeVue.d > 24 || !this.L.length) return;
+    if (!memoireDePlanete.on || relief.play || positionDeVue.d > 24 || !this.L.length) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.66 || Regard.estCache(o.p)) continue;
       const a = souAge(o);

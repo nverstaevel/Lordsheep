@@ -352,7 +352,7 @@ class PetitsRiens extends Chronique {
 
   dessiner(rdt, now) {
     for (const m of rnAll) m.count = 0;
-    if (this.on && !relief.play && mode === 'cozy') {
+    if (this.on && !relief.play) {
       if (!enPause) {
         for (const S of [
           betes.flock,

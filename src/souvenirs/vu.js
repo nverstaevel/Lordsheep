@@ -10,7 +10,7 @@ class Carnet {
   }
 
   static inscrire(k) {
-    if (!enContemplation() || !PAGES_DU_CARNET[k] || contemplation.book[k]) return;
+    if (!PAGES_DU_CARNET[k] || contemplation.book[k]) return;
     contemplation.book[k] = Date.now();
     store.set('carnet', contemplation.book);
     memoireDePlanete.page(PAGES_DU_CARNET[k][2]);

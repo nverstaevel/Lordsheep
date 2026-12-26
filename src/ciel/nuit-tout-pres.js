@@ -24,7 +24,7 @@ class NuitToutPres extends Systeme {
   }
 
   vivre(dt) {
-    if (!this.on || !enContemplation()) return;
+    if (!this.on) return;
     const vc = contemplation.vc,
       e = vc.dot(directionDuSoleil);
     if ((this.t -= dt) <= 0) {
@@ -58,7 +58,7 @@ class NuitToutPres extends Systeme {
 
   dessiner(rdt, now) {
     nlM.count = 0;
-    if (!this.on || !enContemplation() || relief.play || plongee.on) return;
+    if (!this.on || relief.play || plongee.on) return;
     const vc = contemplation.vc,
       cp = camera.position;
     let n = 0;

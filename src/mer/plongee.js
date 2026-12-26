@@ -33,7 +33,7 @@ class Plongee {
   }
 
   entrer(auto, p) {
-    if (this.on || this.k > 0 || relief.play || !enContemplation() || !(p = p || this.eau(faceAuCiel))) return false;
+    if (this.on || this.k > 0 || relief.play || !(p = p || this.eau(faceAuCiel))) return false;
     const S = recif.on && recif.S.find(S => S.p.dot(p) > Math.cos(0.11));
     Object.assign(this, {
       S: S || null,
@@ -161,7 +161,6 @@ class Plongee {
   cadrer(rdt) {
     if (!this.on && this.k <= 0) {
       if (
-        enContemplation() &&
         !this.vu &&
         commence &&
         !chargement.on &&
@@ -175,7 +174,7 @@ class Plongee {
       }
       return;
     }
-    if (!enContemplation() || relief.play) {
+    if (relief.play) {
       Object.assign(this, { S: null, on: 0, k: 0 });
       this.peindre(0, 0);
       return;

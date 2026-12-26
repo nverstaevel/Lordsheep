@@ -6,7 +6,7 @@ class Horizon {
 
   mettreAJour() {
     const D = camera.position.length();
-    if (!(D > 1) || !enContemplation() || relief.play) {
+    if (!(D > 1) || relief.play) {
       this.c = -1;
       return;
     }

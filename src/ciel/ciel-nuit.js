@@ -20,7 +20,7 @@ class CielDeNuit extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const co = enContemplation() && !relief.play && !plongee.on && !sousLaTerre.on;
+    const co = !relief.play && !plongee.on && !sousLaTerre.on;
     const e = contemplation.vc.dot(directionDuSoleil),
       sol = vieNocturne.k > 0.5;
     /* l'étoile du berger : jamais loin du soleil */

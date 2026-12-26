@@ -23,7 +23,7 @@ class Banquise extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play) return;
+    if (relief.play) return;
     this.cr -= dt;
     if (this.cr > 0) return;
     this.cr = rnd(14, 30);
@@ -38,7 +38,7 @@ class Banquise extends Systeme {
 
   dessiner(rdt, now) {
     bqBl.count = 0;
-    if (!enContemplation() || relief.play) return;
+    if (relief.play) return;
     this.t.value = now % 6283;
     if (capMesh) capMesh.scale.setScalar(1 + (Math.max(0, littoral.n || 0) + 0.013) / R);
     this.v.value += (clamp(0.25 + 0.5 * leVent, 0.2, 1) - this.v.value) * Math.min(1, rdt * 0.4);

@@ -95,7 +95,7 @@ class AnneesDifferentes extends Systeme {
     const T = [a4Pl, a4Pr, a4Co, a4Mu, a4Ch, ...a4Ca];
     for (const m of T) m.count = 0;
     const k = this.k;
-    if (!k || !enContemplation() || relief.play || positionDeVue.d > 26 || plongee.k > 0.5) return;
+    if (!k || relief.play || positionDeVue.d > 26 || plongee.k > 0.5) return;
     const vc = contemplation.vc,
       an = ecosysteme.si + ecosysteme.f,
       see = p => p.dot(vc) > 0.6 && !Regard.estCache(p);

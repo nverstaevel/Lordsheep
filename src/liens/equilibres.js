@@ -21,7 +21,7 @@ class Equilibres extends Systeme {
 
   /* une fois l'an, à l'automne : les renards comptent ce qu'il y a à manger */
   vivre(dt) {
-    if (!this.on || !enContemplation() || !memoireDePlanete.on || !memoireDePlanete.m) return;
+    if (!this.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
     if ((this.t -= dt) > 0) return;
     this.t = 4;
     const E = lkE();

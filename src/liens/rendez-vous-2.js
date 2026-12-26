@@ -85,7 +85,7 @@ class Almanach extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play) return;
+    if (relief.play) return;
     const o = this;
     o.t += dt;
     if ((o.ts = (o.ts || 0) + dt) > 3) {
@@ -169,7 +169,7 @@ class Almanach extends Systeme {
   dessiner(rdt, now) {
     for (const m of amAll) m.count = 0;
     const o = this,
-      la = o.st === 'la' && enContemplation() && !relief.play && !(sousLaTerre.k >= 1),
+      la = o.st === 'la' && true && !relief.play && !(sousLaTerre.k >= 1),
       K = AMK[o.k],
       vc = contemplation.vc;
     {
@@ -177,7 +177,7 @@ class Almanach extends Systeme {
         on =
           o.st !== 'attend' &&
           !o.dit &&
-          enContemplation() &&
+          true &&
           !histoires.on &&
           !(o.st === 'la' && o.t > 24) &&
           !(o.st === 'la' && !K.ciel && o.p.dot(faceAuCiel) > Math.cos(0.05) && positionDeVue.d < 14);

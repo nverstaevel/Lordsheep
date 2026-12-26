@@ -21,7 +21,7 @@ class RegardsEchanges extends Systeme {
     this.A = this.B;
     this.B = A;
     A.length = 0;
-    if ((this.t -= rdt) > 0 || !enContemplation() || relief.play || positionDeVue.d > 19 || this.A.length < 4) return;
+    if ((this.t -= rdt) > 0 || relief.play || positionDeVue.d > 19 || this.A.length < 4) return;
     this.t = rnd(0.7, 1.3);
     const L = this.A,
       n = L.length / 2,

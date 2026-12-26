@@ -36,8 +36,7 @@ class Arrivee {
 
   cadrer(rdt) {
     if (!this.on) return;
-    if (!enContemplation() || !commence || anneeEntiere.on || relief.play || confortDeVue.fol || plongee.on || vieNocturne.on)
-      return this.finir();
+    if (!commence || anneeEntiere.on || relief.play || confortDeVue.fol || plongee.on || vieNocturne.on) return this.finir();
     if (chargement.on || enPause) return;
     contemplation.idle = 0;
     const t = (this.t += Math.min(0.05, rdt)),

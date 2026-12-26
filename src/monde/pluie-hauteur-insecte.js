@@ -37,7 +37,7 @@ class PluieVueDePres extends Systeme {
 
   dessiner(rdt) {
     gtG.count = gtP.count = gtC.count = 0;
-    if (!this.on || !enContemplation() || relief.play || vieNocturne.k < 0.5 || sousLaTerre.k > 0.9) {
+    if (!this.on || relief.play || vieNocturne.k < 0.5 || sousLaTerre.k > 0.9) {
       this.L.length = 0;
       return;
     }

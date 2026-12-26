@@ -33,7 +33,7 @@ class OiseauDeScene extends Systeme {
   poser(dtReel, maintenant) {}
 
   vivre(dt) {
-    if (relief.play || !enContemplation() || !this.paysPret) return;
+    if (relief.play || !this.paysPret) return;
     if (!this.scene) return this.sInstaller();
     this.etat.vieillir(dt);
     this.jouer(dt);

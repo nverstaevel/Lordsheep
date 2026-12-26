@@ -47,7 +47,7 @@ class FilmDeLAnnee extends Systeme {
     o.t += rdt;
     if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
     positionDeVue.tth = null;
-    follow = false;
+
     const a = Sphere.distance(faceAuCiel, o.p),
       pos = (a > 0.02 || Math.abs(positionDeVue.d - 15.2) > 0.8) && o.k === 0;
     o.w += ((pos ? Math.min(0.42, 0.03 + a * 0.8) : 0) - o.w) * Math.min(1, rdt * 1.5);

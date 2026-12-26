@@ -1,4 +1,3 @@
-const enContemplation = () => mode === 'cozy';
 const _air = new V3();
 /* en vol, on survole les crêtes au lieu d'épouser la falaise */
 const czAir = p => {
@@ -493,7 +492,7 @@ function czCtx() {
     polar: Planete.estPolaire(vc),
     mountain: h > 0.12,
     forest: h > 0.02 && h < 0.12 && Planete.bruitDeForet(vc) > 0.08,
-    village: colonies.some(c => c.p.dot(vc) > Math.cos(0.3)),
+    village: false,
     mist: contemplation.mist.length > 8,
     rainbow: !!contemplation.rb,
     aurora: Math.max(czAurK() * (vc.y < -0.6 ? 1 : 0), grandeNuitDHiver.on ? grandeNuitDHiver.auroreIci(vc) : 0),
@@ -505,7 +504,7 @@ function czCtx() {
     deer: contemplation.walkers.some(e => e.kind === 'deer' && e.p.dot(vc) > Math.cos(0.35)),
     peng: contemplation.walkers.some(e => e.kind === 'peng' && e.p.dot(vc) > Math.cos(0.4)),
     camel: contemplation.walkers.some(e => e.kind === 'camel' && e.p.dot(vc) > Math.cos(0.4)),
-    sheep: moutons.some(s => s.alive && s.p.dot(vc) > Math.cos(0.3)),
+    sheep: false,
     stormy: averses.some(s => s.p.dot(vc) > Math.cos(0.5))
   };
   if (climats.aleatoire(vc) > 0.5) C.winter = C.autumn = C.spring = C.summer = false;

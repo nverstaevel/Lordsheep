@@ -54,7 +54,7 @@ class RendezVous extends Systeme {
   }
 
   vivre(dt) {
-    if (!enContemplation() || relief.play) return;
+    if (relief.play) return;
     const j = this.ou ?? rdJour();
     if (j !== this.d) {
       this.d = j;
@@ -145,7 +145,7 @@ class RendezVous extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const la = enContemplation() && !relief.play && this.st === 'la' && !(sousLaTerre.k >= 1),
+    const la = !relief.play && this.st === 'la' && !(sousLaTerre.k >= 1),
       k = la ? this.liste()[0] : '',
       p = this.p;
     let n = 0,

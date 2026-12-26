@@ -292,9 +292,7 @@ function mtRoute(h, rec, ord, fil) {
   }
   return base;
 }
-function mtBuild() {
-  for (const _ of mtBuildG());
-}
+
 function* mtBuildG() {
   mtGraph();
   const t0 = performance.now(),

@@ -14,7 +14,7 @@ class SentiersDeNeige extends Systeme {
   }
 
   vivre(dt) {
-    if (relief.play || !enContemplation()) return;
+    if (relief.play) return;
     if (ecosysteme.snow < 0.35) {
       if (this.L.length) this.L.length = 0;
       return;

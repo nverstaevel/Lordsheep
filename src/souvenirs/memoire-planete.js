@@ -25,7 +25,7 @@ class MemoireDePlanete extends Systeme {
     this.on = 0;
     this.vt = 0;
     this.yr = null;
-    if (!this.m || !enContemplation()) return;
+    if (!this.m) return;
     this.on = 1;
     if (!this.vis) this.visiter();
   }

@@ -25,7 +25,7 @@ jobs:
       - name: Préparer le site
         run: |
           mkdir -p _site
-          cp index.html jeu.html contemplation.html lordsheep_intro.mp4 lordsheep_intro.jpg .nojekyll _site/
+          cp index.html contemplation.html .nojekyll _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
