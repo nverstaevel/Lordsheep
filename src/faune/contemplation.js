@@ -508,7 +508,7 @@ class Meute {
         tg.addScaledVector(s, (_zt.copy(w.p).sub(X).dot(s) > 0 ? 1 : -1) * (back ? 0.02 : 0)).normalize();
       }
       Animal.marcherVers(w, tg, (w.id ? 0.032 : 0.033) * chasses.elan(P, w, dt), dt, Planete.convientALaCourse);
-      if (chasses.toucher(P, w, Sphere.distance(w.p, X))) return true;
+      if (chasses.atteindre(P, w, Sphere.distance(w.p, X))) return true;
     }
     return false;
   }

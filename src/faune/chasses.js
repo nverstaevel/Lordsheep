@@ -63,7 +63,7 @@ class Chasses extends Systeme {
   }
 
   /* tout près : prise, ou crochet */
-  toucher(P, w, d) {
+  atteindre(P, w, d) {
     if (d > 0.026) return false;
     if (P.sort) {
       if (d > 0.017) return false;
