@@ -12,8 +12,7 @@ class DeboutSurLaBranche extends Systeme {
 }
 const DBT = new DeboutSurLaBranche();
  
-function dbQ(e, c, dt, q, tourne) { const t = c.t; tourne(c.lieu); c.db = t > .6 && t < c.d - 1.4 && Math.sin(t * .8 + .4) > -.55 ? 1 : 0; q.h = c.db ? -.32 + .1 * Math.sin(t * 8) : -.1; q.y = c.db ? .18 * Math.sin(t * 2.1) : 0; if (c.db && Math.random() < dt * 5) { _gx1.copy(e.p).addScaledVector(e.head, .02).normalize(); spawnPart(0, _gx2.copy(_gx1).multiplyScalar(czGr(_gx1) + .85), _gx1, rnd(-.1, .1), -.05, 2.2, .035, ECO.si === 2 ? pick(['#e0a040', '#c8602c']) : pick(['#7fc24a', '#a4d86a']), .25); } if (t > 3) GXC.noterVu('dbbranche', e.p); }
+ 
 DBT.brancher();
-/* le corps, vu de l'image : se dresser, bondir, glisser, culbuter */
-function gxCorps(e, r, rdt, leg) { const w = e.cra && e.cra.k === 'debout' && e.cra.db ? 1 : 0; if (w || r.db > .01) { r.db = (r.db || 0) + (w - (r.db || 0)) * Math.min(1, rdt * 2.6); _tilt -= .92 * r.db; } if (gxPlus) gxPlus(e, r, rdt, leg); }
+ 
 var gxPlus = null;

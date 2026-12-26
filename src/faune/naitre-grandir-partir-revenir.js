@@ -68,7 +68,7 @@ class Naissances {
   const E = Z2.eagle, th = z2Near([...Z2.foxes.filter(f => f.st !== 'sleep'), ...svPred()], C.f, .24) || (E && ['soar', 'dive', 'climb'].includes(E.st) && E.p.dot(C.f) > Math.cos(.3) ? E : null); if (th) { this.gc = this.c + 110; ZS.alarme(C, { p: th.p, k: th === E ? 'e' : 'f' }); C.calm = 24; } }
 
   /* ceux qui volent en V savent où est le sud */
-  vitesse(f, dt) { if (!this.on || !czVee(f) || ECO.si & 1) return; const s = ECO.si === 2 ? -1 : 1; if (f.p.y * s > .62) return; _va.set(0, s, 0).addScaledVector(f.p, -f.p.y * s).normalize(); f.h.lerp(_va, Math.min(1, dt * .12)).addScaledVector(f.p, -f.p.dot(f.h)).normalize(); }
+  vitesse(f, dt) { if (!this.on || !f.formerLeV() || ECO.si & 1) return; const s = ECO.si === 2 ? -1 : 1; if (f.p.y * s > .62) return; _va.set(0, s, 0).addScaledVector(f.p, -f.p.y * s).normalize(); f.h.lerp(_va, Math.min(1, dt * .12)).addScaledVector(f.p, -f.p.dot(f.h)).normalize(); }
 
   toucher(p) { const F = SV.F; if (!this.on || !F || !F.P) return; for (const q of F.P) if (!q.n && q.p.dot(p) > Math.cos(.05)) { q.peur = 1.6; q.pf = p.clone(); } }
 
@@ -129,8 +129,7 @@ function vjNids(F, dt) { const ecl = ECO.si === 1 || ECO.si === 0 && ECO.f > .7;
     if (n.po && n.po.n === n) { if ((n.po.t += dt) > 34 && !isNight(n.p)) { n.po.n = null; n.fini = 1; for (const x of [n.a, n.b]) { x.nid = null; x.cv = 0; x.tg = null; x.t = 0; x.att = 0; } } else if (n.po.t > 9 && !n.lait) { n.lait = 1; VJ.noter('lait', n.p); } } }
   if (F.st === 'filtre') for (const m of F.M) if (!m.nid && m.tg && F.N.some(n => !n.fini && n.p.dot(m.tg) > Math.cos(.034))) m.tg = null;
   if (F.N.every(n => n.fini) && !F.cre) { F.cre = 1; VJ.noter('creche', F.nc); } if (F.N.every(n => n.k <= 0)) { F.N = null; F.cre = 0; } }
-/* celui qui bâtit, couve ou attend son tour */
-function vjCouve(m, dt) { const n = m.nid; m.y = svEau(m.p); m.moving = 0; const r = n.k < 1 ? .013 : m.att ? .02 : n.po && n.po.t > 7 && !isNight(n.p) ? .021 : 0; if (r) { _va.crossVectors(n.p, n.h); _vb.copy(n.p).addScaledVector(_va, r).normalize(); if (!okLag(_vb)) _vb.copy(n.p).addScaledVector(_va, -r).normalize(); } else _vb.copy(n.p); const d = angB(m.p, _vb); if (d > .002) { const v = Math.min(d, .0085 * dt); m.p.addScaledVector(_vc.copy(_vb).sub(m.p).normalize(), v).normalize(); z2Head(m, _vb, Math.min(1, dt * 4)); m.moving = d > .003 ? 1 : 0; m.cv = !r && d < .006 ? 1 : 0; m.la = d < .004 ? 1 : 0; } else { m.la = 1; m.cv = r ? 0 : 1; if (r) z2Head(m, n.p, Math.min(1, dt * 3)); } }
+ 
 /* la crèche : des petits qui se serrent, deux grands qui gardent (cohésion, écart, alignement sur les gardiennes) */
 function vjPous(F, dt) { const P = F.P, L = P.filter(p => !p.n), nuit = isNight(F.c), M = F.M; for (const p of P) p.g = Math.min(1, p.g + dt / 230); if (!L.length) return; if (!F.cr) F.cr = F.nc.clone(); if (!nuit && (!F.crt || (F.crw = (F.crw || 0) - dt) <= 0)) { F.crw = rnd(12, 24); F.crt = randAround(F.c, .085, okLag, 20) || F.c.clone(); } if (F.crt && !nuit) { const d = angB(F.cr, F.crt); if (d > .003) { _va.copy(F.crt).sub(F.cr).normalize(); _vb.copy(F.cr).addScaledVector(_va, .0045 * dt).normalize(); if (okLag(_vb)) F.cr.copy(_vb); else F.crt = null; } }
   const g = M.filter(m => !m.nid).slice(-2); g.forEach((m, i) => { if (F.st === 'filtre' && angB(m.p, F.cr) > .035) { m.tg = offsetDir(F.cr, .026, i * Math.PI + 1, new V3()); m.t = 5; } });
@@ -142,8 +141,7 @@ function vjPous(F, dt) { const P = F.P, L = P.filter(p => !p.n), nuit = isNight(
 
 /* ---------- les baleines : l'hiver au chaud pour naître, l'été au froid pour manger ---------- */
  
-function vjVeau(w, dt) { const m = w.mere; w.sc = Math.min(.86, w.sc + dt * .00055); if (!CZ.whales.includes(m) || w.sc >= .84 && w.p.dot(CZ.vc) < .6) { w.fini = 1; return; } w.t += dt; _va.crossVectors(m.p, m.h); const cot = Math.floor(w.t / 26) % 2 ? 1 : -1; w.cx = (w.cx || 0) + (cot - (w.cx || 0)) * Math.min(1, dt * .35); _vb.copy(m.p).addScaledVector(_va, .062 * w.cx).addScaledVector(m.h, -.018 - .03 * (1 - Math.abs(w.cx))).normalize(); if (H(_vb) > -.02) _vb.copy(m.p).addScaledVector(m.h, -.075).normalize(); const d = angB(w.p, _vb); if (d > .4) w.p.copy(_vb); else if (d > 1e-5) { w.p.addScaledVector(_vc.copy(_vb).sub(w.p).normalize(), Math.min(d, (.012 + d * .8) * dt)).normalize(); } w.h.lerp(m.h, Math.min(1, dt * 1.2)).addScaledVector(w.p, -w.p.dot(w.h)).normalize();
-  const haut = m.st === 'surface' || m.st === 'rise' || m.fi; const p2 = w.r; w.st = m.st === 'surface' ? 'surface' : 'swim'; w.r += ((haut ? R - .03 : m.st === 'saut' ? R - .3 : Math.max(m.r + .22, R - .5)) - w.r) * Math.min(1, dt * .8); w.pitch += (clamp((p2 - w.r) / Math.max(dt, .01) * .8, -.4, .4) - w.pitch) * Math.min(1, dt * 1.5); if (w.st === 'surface' && (w.so = (w.so || 1.5) - dt) <= 0) { w.so = 3.2; burst(0, _vb.copy(w.p).addScaledVector(w.h, .03).normalize(), ['#ffffff', '#dff4ff'], 7, .14, 1.4, 1, .045, 1.1); } }
+ 
 function vjBaleines() { for (const w of CZ.whales) if (!w.mere && w.id === 0 && ECO.si === 3 && ECO.f > .3 && w.ou === 'chaud' && !w.mg && !w.fi && w.st === 'swim' && w.an !== ECO.year && CZ.whales.length < 3) { w.an = ECO.year; CZ.whales.push(new Baleine({ p: w.p.clone(), h: w.h.clone(), st: 'swim', t: 0, r: R - .5, pitch: 0, roll: 0, id: 2, mere: w, sc: .36 })); VJ.noter('veau', w.p, '🐋 Un baleineau est né'); } if (CZ.whales.some(w => w.fini)) { const w = CZ.whales.find(w => w.fini); CZ.whales = CZ.whales.filter(w => !w.fini); VJ.noter('aularge', w.p); } }
 
 /* ---------- les monarques : aucun ne fait tout le voyage, et tous connaissent la route ---------- */
@@ -151,7 +149,7 @@ const vjBois = c => { let b = null, bs = -9; for (const t of trees) { if (t.dead
  
 
 /* ---------- le petit de l'orque s'entraîne ---------- */
-function vjEcole(K, m, dt) { m.b = -9; m.et = (m.et ?? 3) - dt; const a = K.app || 0; if (m.et <= 0 && !(m.ch > 0)) { m.ch = 1.7; m.et = 5.4; } if (m.ch > 0) { m.ch -= dt; _va.copy(m.p).addScaledVector(m.h, .1).normalize(); ocGo(m, _va, .03 + .02 * a, 1, dt, -.012); ocProf(m, R - .08, dt, 2.4, .1); if (Math.random() < dt * 12) spawnPart(2, _vb.copy(m.p).multiplyScalar(R + .012).clone(), m.p, 0, 0, .7, .08 + .12 * a, '#fff'); if (m.ch <= 0) { K.app = Math.min(1, a + .07); K.ne++; const ok = K.app > .6; burst(0, m.p, ['#ffffff', '#dff4ff'], ok ? 22 : 7, ok ? .7 : .3, ok ? 2 : 1.1, .9, .06, 3); czSfx(ok ? 'splash' : 'plip', m.p); if (K.ne === 2) VJ.noter(ok ? 'ecole2' : 'ecole', m.p); } } else { const t = m.et * .5; offsetTo(K.p, K.h, t, .062, _vb); ocGo(m, _vb, .02, 2, dt, -.02); ocProf(m, R - .16, dt, 1.4, .12); } }
+ 
 
 /* ---------- la mer se vide, la mer se remplit ---------- */
  

@@ -41,8 +41,7 @@ function rvStart() { RV.R = []; RV.P = []; RV.D = []; RV.C = []; RV.st = { gulp:
  
  
  
-/* le renard flaire les marcassins ; la laie n'est jamais loin */
-function rvKid(f) { if (!Z3.kids.length || Math.random() > .07) return null; const k = nearestIn(Z3.kids, f.p, .6, () => true); if (!k || !okDeer(k.p)) return null; return offsetDir(k.p, .02, rnd(0, TAU), new V3()); }
+ 
 function rvSim(dt) { const S = Z2.frogs;
   for (const d of RV.D) { if (d.gone > 0) { if ((d.gone -= dt) <= 0) { d.gone = 0; d.p.copy(d.c); d.a = d.ta = .4; } continue; } const cold = ECO.si === 3 || ECO.snow > .2 || rvNight(d.p) || z3Rain(d.p); d.hid = cold; if (cold) continue;
     d.t -= dt; if (d.st === 'pose') { d.a += ((d.rd ? .5 * d.rd.s : .1) - d.a) * Math.min(1, dt * 5); if (d.t <= 0) { d.st = 'vole'; d.tg = null; } continue; }

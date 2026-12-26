@@ -23,7 +23,7 @@ const GRQ4 = [['grcerfrenard', 'deer', 'fox'], ['grmoutoncerf', 'sheep', 'deer']
 const greL = k => k === 'sheep' ? Z2.flock.filter(e => !e.lamb) : k === 'deer' ? CZ.walkers.filter(e => e.kind === 'deer' && !e.fa) : k === 'fox' ? Z2.foxes.filter(e => !e.kit) : k === 'wolf' ? Z2.wolves.filter(e => !e.pup) : CXK[k].L().filter(e => !e.petit), greOk = (k, e) => CAK[k] ? !e.cra && caLibre(k, e) : cxLib(k, e, 2);
 Object.assign(CXD, { rencontre: 30 }); Object.assign(CADIT, { rencontre: 'regarde l’autre, longtemps' });
 /* le grand s'approche, baisse la tête, souffle, attend */
-function greTient(k, e, c, dt, q) { const o = c.o, K = CXK[k]; if (!o || o.dead) return true; const d = angB(e.p, o.p), g = c.gap; if (!c.ph) { if (d > g && c.t < 16 && !cxPas(e, c, o.p, K.v * .75, dt)) { q.hd = -.05; return false; } if (d > g + .05) return true; c.ph = 1; c.t = 0; e.moving = 0; return false; } cxTour(e, o.p, dt * 1.6); const t = c.t; q.hd = t < 3 ? -.1 : t < 16 ? .12 + .22 * smS(3, 7, t) + .05 * Math.sin(t * 1.3) : .1 * Math.sin(t * .6) - .06; q.ny = t > 18 ? .3 * Math.sin(t * .5) : 0; return false; }
+function greTient(k, e, c, dt, q) { const o = c.o, K = CXK[k]; if (!o || o.dead) return true; const d = angB(e.p, o.p), g = c.gap; if (!c.ph) { if (d > g && c.t < 16 && !e.marcherVers(c, o.p, K.v * .75, dt)) { q.hd = -.05; return false; } if (d > g + .05) return true; c.ph = 1; c.t = 0; e.moving = 0; return false; } cxTour(e, o.p, dt * 1.6); const t = c.t; q.hd = t < 3 ? -.1 : t < 16 ? .12 + .22 * smS(3, 7, t) + .05 * Math.sin(t * 1.3) : .1 * Math.sin(t * .6) - .06; q.ny = t > 18 ? .3 * Math.sin(t * .5) : 0; return false; }
  
  
 GRE.brancher();

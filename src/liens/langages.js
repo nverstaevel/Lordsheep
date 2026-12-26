@@ -62,7 +62,7 @@ function lgApprend(k, vrai) { const F = lgFoi(); if (!F || k === 'geai') return;
 function lgPeurs() { const D = AL.on ? AL.D.map(e => [e, 'sol']) : []; if (Z2.pack && Z2.pack.st === 'hunt' && Z2.wolves[0]) D.push([Z2.wolves[0], 'sol']); const E = Z2.eagle; if (E && ['dive', 'chasse', 'carry'].includes(E.st)) D.push([E, 'ciel']); return D; }
  
  
-function lgEcouteQ(e, c, q, face) { const t = c.t; if (t < .5) { q.h = -.2; return false; } if (!c.haut) face(c.lieu); q.h = c.haut ? -.75 + .05 * Math.sin(t * 2) : -.4; q.y = c.haut ? .5 * Math.sin(t * 1.5) : .12 * Math.sin(t * 2.2); if (e.rg) e.rg.a = Math.max(e.rg.a, .5); return t > 4.2; }
+ 
  
  
 const lgMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide }), lgIM = new THREE.InstancedMesh(new THREE.RingGeometry(.93, 1, 40), lgMat, 5), _lgM = new THREE.Matrix4(), _lgQ = new THREE.Quaternion(), _lgC = new THREE.Color(), _lgS = new V3(), _lgZ = new V3(0, 0, 1), _lgP = new V3();

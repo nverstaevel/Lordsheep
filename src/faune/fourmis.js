@@ -108,13 +108,7 @@ function z8Plant(N, sp) { if (N.fl >= 16) return; let n = 0; for (let k = 0; k <
 function z8Eat(N, p, dt, k) { const [x, y] = z8XY(N, p); N.busy = 60; if (Math.random() < dt * 2) z8Panic(N, x, y, .05);
   if (N.home && N.A.length < 14 && N.inn > 4 && Math.random() < dt * 3) { N.inn--; N.A.push({ x: rnd(-.006, .006), y: rnd(-.006, .006), a: rnd(0, TAU), st: 'back', t: 0, tt: 0, turn: 0, c: null, pan: rnd(1.5, 3), ph: rnd(0, 9) }); }
   if (Math.random() < dt * k) { const i = N.A.findIndex(a => (a.x - x) ** 2 + (a.y - y) ** 2 < .03 * .03); if (i >= 0) N.A.splice(i, 1); else if (N.inn > 6) N.inn--; } }
-function z8Pic(w, dt) { /* le pic vert descend au nid, pioche, puis remonte ; true tant qu'il s'en occupe */
-  const t = w.tree;
-  if (w.st === 'gfly' || w.st === 'gback') { w.k += dt / w.dur; const k = Math.min(1, w.k), a = w.st === 'gfly' ? t.p : w.g, b = w.st === 'gfly' ? w.g : t.p; w.p.copy(a).lerp(b, k).normalize(); z2Head(w, b, 1); if (k >= 1) { if (w.st === 'gfly') { w.st = 'ant'; w.t = rnd(12, 18); CZ.evenement('antpic', w.g); z2See('antpic', w.g); } else { w.st = 'peck'; w.t = rnd(18, 35); } } return true; }
-  if (w.st === 'ant') { w.p.copy(w.g); z2Head(w, w.nest.p, 1); z8Eat(w.nest, w.g, dt, 1.1); if ((w.t -= dt) <= 0 || w.nest.home) { w.st = 'gback'; w.k = 0; } return true; }
-  w.antCd = (w.antCd ?? rnd(5, 25)) - dt; if (w.st !== 'peck' || w.antCd > 0 || isNight(w.p)) return false; w.antCd = 8; const N = Z8.foret(w.p, .5, false); if (!N) return false;
-  w.antCd = rnd(70, 120); w.nest = N; N.busy = 60; w.g = offsetDir(N.p, .023, rnd(0, TAU), new V3()); w.drum = 0; w.st = 'gfly'; w.k = 0; w.dur = angB(t.p, w.g) / .05 + 1; return true;
-}
+ 
 function z8Frame(rdt, now) {
   const cv = Math.cos(.62), q = _v5, h = _v5b; let i = 0, l = 0, n = 0, fr = 0, sd = 0, ph = 0;
   for (const N of Z8.nests) { if (N.p.dot(CZ.vc) < cv) continue; czBasis(N.p, N.u, czGr(N.p) - .01, 1); z8Nest.setMatrixAt(n++, _zM);

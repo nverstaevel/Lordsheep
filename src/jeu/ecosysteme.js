@@ -1,5 +1,34 @@
 /* ---------- Écosystème : saisons, herbe, arbres, pluie, lapins ---------- */
-class Lapin extends Animal {}
+class Lapin extends Animal {
+  vivreSaJournee(dt) {
+  if (VG.on && this.hunger > 1.5 && rabbits.length < 8) this.hunger = .9; /* les derniers trouvent toujours un brin d'herbe */
+  this.age += dt; this.hunger += dt / 70 * (VG.on ? 1 - .5 * ECO.snow : 1 + .4 * ECO.snow) * (CAT.plague > 0 ? 2 : 1); this.moving = 0; this.job = 0; if (this.fert > 0) this.fert -= dt;
+  if (this.hunger > 1.6 || (this.age > this.life * (VG.on ? 2.6 : 1) && !(VG.on && rabbits.length < 7)) || (H(this.p) < 0 && !iced(this.p)) || inFlood(this.p)) { this.alive = false; if (CE.on && H(this.p) > LAND) cePetit(this.p, 'lapin'); return; }
+  const ok = isLand; if (this.et && ET.bete(this, this.et, dt)) return;
+  let th = null, bd = Math.cos(.1); for (const w of wolves) if (!w.gone && !w.hidden && w.p.dot(this.p) > bd) { bd = w.p.dot(this.p); th = w; } for (const d of dogs) if (!d.gone && d.p.dot(this.p) > bd) { bd = d.p.dot(this.p); th = d; }
+  if (mode === 'cozy') { for (const f of Z2.foxes) if (f.st === 'chase' && f.p.dot(this.p) > bd) { bd = f.p.dot(this.p); th = f; } if (z2Hunting()) for (const f of Z2.wolves) if (f.p.dot(this.p) > bd) { bd = f.p.dot(this.p); th = f; } const E = Z2.eagle; if (E && E.st === 'dive' && E.alt < 1.6 && E.p.dot(this.p) > Math.cos(.06)) th = E; }
+  if (AL.on) th = this.craindreLeLynx(th, dt);
+  /* la peur retombe doucement : on court encore un peu après avoir perdu l'ennemi de vue */
+  if (th) { this.thp = th; this.thT = 1.1; } else if (this.thT > 0) { this.thT -= dt; if (this.thp && !this.thp.gone && this.thp.p.dot(this.p) > Math.cos(.22)) th = this.thp; }
+  if (th) {
+    this.job = 4; this.rest = 0; this.stam -= dt; _a.copy(this.p).sub(th.p); _a.addScaledVector(this.p, -this.p.dot(_a)); if (_a.lengthSq() < 1e-9) _a.copy(this.head); _a.normalize();
+    this.ftg = (this.ftg || new V3()).copy(this.p).multiplyScalar(Math.cos(.15)).addScaledVector(_a, Math.sin(.15)).normalize(); this._tg = null; stepToward(this, this.ftg, this.stam > 0 ? .06 : .034, dt, ok); return;
+  }
+  this.stam = Math.min(2, this.stam + dt * .5);
+  if (this.rest > 0) { this.rest -= dt; this.job = 6; }
+  else if (this.faim = this.hunger > (this.faim ? .06 : .35)) {
+    if (!this.patch || this.patch.dead || this.patch.amount < .02 || (!(this.patch.bloom > 0) && Math.random() < dt * .5 && grass.some(g => g.bloom > 0)) || VG.perdu(this, dt)) this.patch = nearestIn(grass, this.p, .7, g => g.bloom > 0 && g.amount > .12) || (VG.on && nearestIn(grass, this.p, .3, g => g.amount > .4 && !(this.no && this.no.includes(g)))) || nearestIn(grass, this.p, .5, g => g.amount > .12 && !(this.no && this.no.includes(g)));
+    if (!this.patch) { if (!this.tg || stepToward(this, this.tg, .03, dt, ok)) this.tg = randAround(this.p, .2, ok, 8); }
+    else if (this.p.dot(this.patch.p) > Math.cos(.02)) { this.job = 1; const a = Math.min(this.patch.amount, (VG.on ? .1 : .13) * dt); if (Math.random() < dt * 1.2) burst(0, this.patch.p, ['#6cc24a', '#9be07a'], 1, .25, .5, .5, .035, 2.5); this.patch.amount -= a; this.hunger = Math.max(0, this.hunger - a * 2.5 / (VG.on ? VIE.faim : 1)); if (VG.on) this.fq = this.patch.amount; if (this.hunger < .05) this.rest = rnd(2, 6); }
+    else stepToward(this, this.patch.p, .04, dt, ok);
+  } else if (!this.tg || stepToward(this, this.tg, .028, dt, ok)) { this.tg = randAround(this.p, .1, ok, 8); this.rest = rnd(1, 4); }
+  if (this.hunger < .4 && this.age > 40 && ECO.grow > .6 && rabbits.length < (CAT.plague > 0 ? MAXRB : RCAP) && Math.random() < dt * (this.fert > 0 || CAT.plague > 0 ? 1 / 15 : 1 / 110) * ECO.grow * (VG.on ? 1.3 * clamp((this.fq ?? .6) * 1.7 - .3, .05, 1.1) : 1)) { const k = makeRabbit(randAround(this.p, .03, ok, 6) || this.p); if (k) k.hunger = .3; }
+}
+
+  craindreLeLynx(th, dt) { if (this.jay > 0) { this.jay -= dt; if (!th && this.jth) return this.jth; } const L = AL.L; return !th && L && (L.st === 'bond' || L.st === 'rampe' && this.job !== 1 && this.p.dot(L.p) > Math.cos(.02)) && this.p.dot(L.p) > Math.cos(.09) ? L : th; }
+
+  bondir(dt) { const c = this.job === 4 ? 2.6 : 1.9; let v = 0; if (this.lp0 && dt > 0) { const d = Math.acos(clamp(this.lp0.dot(this.vp), -1, 1)); if (d < .02) v = d / dt; } (this.lp0 || (this.lp0 = new V3())).copy(this.vp); this.lv = (this.lv || 0) + (v - (this.lv || 0)) * Math.min(1, dt * 9); const ph = this.hp || 0, k = Math.min(1, ph / .72), s = Math.min(.03, this.lv / c); return s * (k * k * (3 - 2 * k) - ph); }
+}
 const ss3 = x => x * x * (3 - 2 * x);
 function ecoState() {
   const t = clk() / (mode === 'cozy' ? CZSEASON : SEASON), si = Math.floor(t) % 4, f = t - Math.floor(t), up = k => ss3(clamp(f / k, 0, 1));
@@ -157,27 +186,4 @@ function makeRabbit(p, age = 0) { if (rabbits.length >= MAXRB) return null; cons
 function seedRabbits(n = 3) {
   for (let k = 0; k < n; k++) { const q = randAround(randDir(), .5, q => okGrass(q) && !cols.some(c => c.p.dot(q) > Math.cos(.4)), 60); if (!q) continue; for (let i = 0; i < 4; i++) makeRabbit(randAround(q, .05, isLand, 10) || q, rnd(30, 120)); }
 }
-function updRabbit(r, dt) {
-  if (VG.on && r.hunger > 1.5 && rabbits.length < 8) r.hunger = .9; /* les derniers trouvent toujours un brin d'herbe */
-  r.age += dt; r.hunger += dt / 70 * (VG.on ? 1 - .5 * ECO.snow : 1 + .4 * ECO.snow) * (CAT.plague > 0 ? 2 : 1); r.moving = 0; r.job = 0; if (r.fert > 0) r.fert -= dt;
-  if (r.hunger > 1.6 || (r.age > r.life * (VG.on ? 2.6 : 1) && !(VG.on && rabbits.length < 7)) || (H(r.p) < 0 && !iced(r.p)) || inFlood(r.p)) { r.alive = false; if (CE.on && H(r.p) > LAND) cePetit(r.p, 'lapin'); return; }
-  const ok = isLand; if (r.et && ET.bete(r, r.et, dt)) return;
-  let th = null, bd = Math.cos(.1); for (const w of wolves) if (!w.gone && !w.hidden && w.p.dot(r.p) > bd) { bd = w.p.dot(r.p); th = w; } for (const d of dogs) if (!d.gone && d.p.dot(r.p) > bd) { bd = d.p.dot(r.p); th = d; }
-  if (mode === 'cozy') { for (const f of Z2.foxes) if (f.st === 'chase' && f.p.dot(r.p) > bd) { bd = f.p.dot(r.p); th = f; } if (z2Hunting()) for (const f of Z2.wolves) if (f.p.dot(r.p) > bd) { bd = f.p.dot(r.p); th = f; } const E = Z2.eagle; if (E && E.st === 'dive' && E.alt < 1.6 && E.p.dot(r.p) > Math.cos(.06)) th = E; }
-  if (AL.on) th = alPeur(r, th, dt);
-  /* la peur retombe doucement : on court encore un peu après avoir perdu l'ennemi de vue */
-  if (th) { r.thp = th; r.thT = 1.1; } else if (r.thT > 0) { r.thT -= dt; if (r.thp && !r.thp.gone && r.thp.p.dot(r.p) > Math.cos(.22)) th = r.thp; }
-  if (th) {
-    r.job = 4; r.rest = 0; r.stam -= dt; _a.copy(r.p).sub(th.p); _a.addScaledVector(r.p, -r.p.dot(_a)); if (_a.lengthSq() < 1e-9) _a.copy(r.head); _a.normalize();
-    r.ftg = (r.ftg || new V3()).copy(r.p).multiplyScalar(Math.cos(.15)).addScaledVector(_a, Math.sin(.15)).normalize(); r._tg = null; stepToward(r, r.ftg, r.stam > 0 ? .06 : .034, dt, ok); return;
-  }
-  r.stam = Math.min(2, r.stam + dt * .5);
-  if (r.rest > 0) { r.rest -= dt; r.job = 6; }
-  else if (r.faim = r.hunger > (r.faim ? .06 : .35)) {
-    if (!r.patch || r.patch.dead || r.patch.amount < .02 || (!(r.patch.bloom > 0) && Math.random() < dt * .5 && grass.some(g => g.bloom > 0)) || VG.perdu(r, dt)) r.patch = nearestIn(grass, r.p, .7, g => g.bloom > 0 && g.amount > .12) || (VG.on && nearestIn(grass, r.p, .3, g => g.amount > .4 && !(r.no && r.no.includes(g)))) || nearestIn(grass, r.p, .5, g => g.amount > .12 && !(r.no && r.no.includes(g)));
-    if (!r.patch) { if (!r.tg || stepToward(r, r.tg, .03, dt, ok)) r.tg = randAround(r.p, .2, ok, 8); }
-    else if (r.p.dot(r.patch.p) > Math.cos(.02)) { r.job = 1; const a = Math.min(r.patch.amount, (VG.on ? .1 : .13) * dt); if (Math.random() < dt * 1.2) burst(0, r.patch.p, ['#6cc24a', '#9be07a'], 1, .25, .5, .5, .035, 2.5); r.patch.amount -= a; r.hunger = Math.max(0, r.hunger - a * 2.5 / (VG.on ? VIE.faim : 1)); if (VG.on) r.fq = r.patch.amount; if (r.hunger < .05) r.rest = rnd(2, 6); }
-    else stepToward(r, r.patch.p, .04, dt, ok);
-  } else if (!r.tg || stepToward(r, r.tg, .028, dt, ok)) { r.tg = randAround(r.p, .1, ok, 8); r.rest = rnd(1, 4); }
-  if (r.hunger < .4 && r.age > 40 && ECO.grow > .6 && rabbits.length < (CAT.plague > 0 ? MAXRB : RCAP) && Math.random() < dt * (r.fert > 0 || CAT.plague > 0 ? 1 / 15 : 1 / 110) * ECO.grow * (VG.on ? 1.3 * clamp((r.fq ?? .6) * 1.7 - .3, .05, 1.1) : 1)) { const k = makeRabbit(randAround(r.p, .03, ok, 6) || r.p); if (k) k.hunger = .3; }
-}
+ 

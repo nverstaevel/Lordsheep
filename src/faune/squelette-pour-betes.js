@@ -68,7 +68,7 @@ const _tq = new V3(); var _roul = 0; class Gestes {
       if (r.eb > 0) { r.eb -= rdt; const k = Math.sin(Math.PI * clamp(r.eb / 1.3, 0, 1)); _roul = .24 * k * Math.sin(r.eb * 42); r.y = .5 * k * Math.sin(r.eb * 42 + 1); if (e.vp.dot(CZ.vc) > .9 && Math.random() < rdt * 26) burst(0, e.vp, ['#dff4ff', '#a9d8f5'], 1, 1.1, 1.3, .5, .025, 3); } } }
   if (e.cax && e.cax.q.pi) _tilt += e.cax.q.pi;
   if (!paused) { GSG.corps(e, r, rdt, leg, q); DMO.avancer(e, r, rdt, leg); }
-  GTP.avancer(e, r, rdt); if (!paused) gxCorps(e, r, rdt, leg);
+  GTP.avancer(e, r, rdt); if (!paused) e.poserLeCorps(r, rdt, leg);
   if (r.rn) rnVif(r.rn, r, rdt); if (camS.d < 19 && e.head && !r.rn && REG.B.length < 160 && e.vp.dot(CZ.vc) > .92) REG.B.push(e, r);
   if (!paused) HMO.avancer(e, r, rdt, qy, q);
   return r;

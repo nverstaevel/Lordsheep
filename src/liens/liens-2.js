@@ -37,10 +37,8 @@ const lzTous = k => k === 'sheep' ? Z2.flock.filter(e => e.me && !e.lamb) : k ==
  
  
  
-/* où aller ? souvent, là où est l'autre */
-function lzVers(f) { const o = LZN.moitie('fox', f); if (!o || Math.random() > .45) return null; const d = angB(o.p, f.p); return d > .09 && d < .7 ? randAround(o.p, .05, okDeer, 12) : null; }
-/* le jour, les renards dorment à deux */
-function lzDort(f, dt) { if (f.st === 'sleep' || f.jump > 0) return false; const o = LZN.moitie('fox', f); if (!o || o.leave || f.leave || f.me.id < o.me.id && o.st !== 'sleep' || o.st !== 'sleep') return false; const d = angB(o.p, f.p); if (d > .5 || d < .042 || (f.lz_d = (f.lz_d || 0) + dt) > 50) { if (d < .05) { z2Head(f, o.p, 1); LZN.noterVu('lzdort', f); } f.lz_d = 0; f.st = 'sleep'; f.moving = 0; return true; } f.st = 'walk'; if (stepToward(f, o.p, .015, dt, okDeer) || f.done) { f.done = false; f.lz_d += dt * 6; } return true; }
+ 
+ 
 /* ----- le rival ----- */
 function lzRival(k, e) { const i = e.me, G = lzTous(k).filter(x => x !== e && (k !== 'sheep' || x.hd === e.hd) && (k !== 'deer' || x.hc === e.hc)); let o = i.ri !== undefined && G.find(x => x.me.id === i.ri); if (o) return o; if (i.ri !== undefined && lzQui(i.ri)) return null; const am = i.am || []; o = nearestIn(G.filter(x => (x.me.ri === undefined || !lzQui(x.me.ri)) && !am.includes(x.me.id) && x.me.id !== i.co && x.me.me !== i.id && i.me !== x.me.id), e.p, 1, () => true); if (!o) return null; i.ri = o.me.id; o.me.ri = i.id; ME.sale = 1; return o; }
  
@@ -50,7 +48,7 @@ function lzDefi(k, e, c, dt, pas, face) { const u = c.u, o = c.o, q = c.q; if (!
   if (u.ph === 'va') { pose(-.15, 0); if (d > L) pas(o.p, V * (d > L * 1.6 ? 1.25 : .7)); else face(o.p); if (!c.sec && (d <= L * 1.08 || u.t > 18)) { if (d > L * 1.5) return true; W('face'); } }
   /* ne pas bouger, voilà toute la question */
   else if (u.ph === 'face') { face(o.p); pose(-.38 + .03 * Math.sin(u.t * 2 + (c.sec ? 1 : 0)), .04 * Math.sin(u.t * 1.3)); if (!c.sec && u.t > 3) { W('flanc'); LZN.noterVu('lzdefi', e); const n = new V3().crossVectors(e.p, _cxB.copy(o.p).sub(e.p)).normalize().multiplyScalar(u.s); u.n = n; } }
-  else if (u.ph === 'flanc') { const G = new V3().copy(e.p).addScaledVector(u.n, .09); if (d < l) G.addScaledVector(_cxB.copy(e.p).sub(o.p), .5); else if (d > l * 1.6) G.addScaledVector(_cxB.copy(o.p).sub(e.p), .25); G.normalize(); pas(G, V * .45); pose(-.3, cxVers(e, o) * .75); if (!c.sec && u.t > 5) { W('cede'); u.p.lz_f = null; { const g = u.p === u.a ? u.b : u.a; if (u.p.me && g.me) { u.p.me.per = g.me.id; delete g.me.per; ME.sale = 1; } } } }
+  else if (u.ph === 'flanc') { const G = new V3().copy(e.p).addScaledVector(u.n, .09); if (d < l) G.addScaledVector(_cxB.copy(e.p).sub(o.p), .5); else if (d > l * 1.6) G.addScaledVector(_cxB.copy(o.p).sub(e.p), .25); G.normalize(); pas(G, V * .45); pose(-.3, e.regarderVers(o) * .75); if (!c.sec && u.t > 5) { W('cede'); u.p.lz_f = null; { const g = u.p === u.a ? u.b : u.a; if (u.p.me && g.me) { u.p.me.per = g.me.id; delete g.me.per; ME.sale = 1; } } } }
   else if (e === u.p) { if (u.t < 1.3) { pose(.35 * Math.min(1, u.t * 2), 0); } else { pose(.3, 0); if (!e.lz_f) { const K = CAK[k] ? CAK[k].ok(e) : CXK[k].ok; e.lz_f = z2Away(e, o, .06); if (!K(e.lz_f)) e.lz_f = randAround(e.p, .07, q => K(q) && angB(q, o.p) > d, 20) || e.p.clone(); } pas(e.lz_f, V); } }
   else { face(o.p); pose(-.34 + .02 * Math.sin(u.t * 2), 0); if (u.t > 5.4) { o.lz_f = null; e.me && (e.me.gg = (e.me.gg || 0) + 1); return true; } }
   return false; }

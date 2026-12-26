@@ -187,10 +187,7 @@ function rcManta(dt) { const m = RC.M; if (!m) return; m.t -= dt; m.w += dt * (1
   else if (m.st === 'part') { if (nag(Math.cos(S.ent) * 2.5, Math.sin(S.ent) * 2.5, R - .3, .3) < .4 || m.t <= 0) { if (Math.random() < .65 && m.t > 0) { m.st = 'saut'; m.t = 0; m.s0 = 1; m.a = S.ent; } else { m.st = 'loin'; m.t = rnd(40, 80); m.S = null; } } }
   else if (m.st === 'saut') { m.t += dt * 0; m.sj = (m.sj || 0) + dt / 2; const k = m.sj; m.x += Math.cos(m.a) * .42 * dt; m.y += Math.sin(m.a) * .42 * dt; m.r = R - .3 + Math.sin(Math.PI * clamp(k, 0, 1)) * .95; const q = rcV(S, m.x, m.y, _xc); if (k > .12 && m.s0 === 1) { m.s0 = 2; burst(0, q, ['#ffffff', '#cfeeff'], 14, .6, 2, .9, .06, 3); czSfx('splash', q); RC.st.saut++; CZ.evenement('mantasaut', q); z2See('mantasaut', q); } if (k > .88 && m.s0 === 2) { m.s0 = 3; burst(0, q, ['#ffffff', '#cfeeff', '#a8dcf5'], 26, 1, 2.4, 1.1, .08, 3); czSfx('splash', q); } if (k >= 1) { m.sj = 0; m.st = 'loin'; m.t = rnd(40, 80); m.S = null; } } }
 
-/* la tortue de mer aussi connaît l'adresse */
-function rcTor(t, dt) { t.sale = (t.sale ?? rnd(.2, .8)) + dt / 75; if (t.rs) { const S = t.rs; t.rt += dt; if (t.rt > 75 || t.sale <= 0 || S.nd < -.05) { t.rs = null; t.sale = Math.min(t.sale, 0); if (S.to && S.to.t === t) S.to = null; return false; } const d = angB(t.p, S.p), o = _xc.copy(S.p); t.br += (.15 - t.br) * Math.min(1, dt); if (d > .02) { z2Head(t, o, Math.min(1, dt * 1.6)); czMove(t, Math.min(.014, d * .4), dt); if (H(_xa.copy(t.p).addScaledVector(t.h, .03).normalize()) > -.012) t.rt += dt * 6; } else { if (!S.to) { S.to = { t, to: 1, S, sv: 1, k: 'tor' }; RC.st.tortue++; CZ.evenement('tortuesoin', S.p); z2See('tortuesoin', S.p); } t.sale -= dt * .055; czTurn(t, dt * .12); }
-    if (S.to && S.to.t === t) { _xa.copy(t.p).sub(S.p); S.to.x = _xa.dot(S.u) * R; S.to.y = _xa.dot(S.v) * R; S.to.r = R - .1; S.to.a = Math.atan2(t.h.dot(S.v), t.h.dot(S.u)); } return true; }
-  if (t.sale > 1) { const S = RC.S.find(s => s.nd > .1 && !s.to && angB(s.p, t.p) < .75 && !AL.T.some(o => o.rs === s)); if (S) { t.rs = S; t.rt = 0; return true; } t.sale = .8; } return false; }
+ 
 
  
 function rcSim(dt) { if (!RC.on || MT.play) return; if (RC.cy !== ECO.year) { RC.cy = ECO.year; const x = Math.random(); RC.ch = x < .4 ? 0 : rnd(.55, 1); }

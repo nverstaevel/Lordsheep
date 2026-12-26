@@ -23,16 +23,11 @@ function plAbeilles(dt) { const A = [], c = Math.cos(.35); for (const b of Z2.be
   for (let i = 0; i < A.length; i += 4) for (let j = i + 4; j < A.length; j += 4) { const p = A[i], q = A[j], m = A[i + 3], d = p.dot(q); if (d < 1 - m * m * .5) continue; if (A[i + 1] && A[j + 1] && Math.abs(A[i + 1] - A[j + 1]) > .13) continue; const a = Math.acos(clamp(d, -1, 1)), k = (m - a) * .5 * Math.min(1, dt * 6); _zt.copy(p).sub(q); if (_zt.lengthSq() < 1e-12) _zt.copy(randTangent(p)); _zt.addScaledVector(p, -p.dot(_zt)).normalize(); if (!(A[i + 2].ft > 0)) p.addScaledVector(_zt, k).normalize(); if (!(A[j + 2].ft > 0)) q.addScaledVector(_zt, -k).normalize(); } }
 /* la branche aux oiseaux : deux rameaux dépassent du feuillage, on s'y range, on se pousse un peu */
 const plBr = z3IM(merge([[cyl(.012, .02, 1, 6), '#7a5030', MR(0, 0, .5, 1, 1, 1, Math.PI / 2, 0)]]), 12, .008);
-const plCote = (f, i) => i % 2 ? -1 : 1, plRang = i => i >> 1;
-function plAxe(f, out) { const p = f.tree.p, a = (f.ph || 0) * 2.3; out.set(p.y, -p.x, .3); out.addScaledVector(p, -out.dot(p)).normalize(); return out.applyAxisAngle(p, a); }
+const plRang = i => i >> 1;
+ 
 const plEsp = .125, _plA = new V3(), _plB = new V3();
-/* la place d'un oiseau perché : position dans _plB, retourne l'altitude */
-function plPerche(f, b, rdt, now) { const S = trunkS(f.tree), n = f.birds.length, sd = plCote(f, b.i), k = plRang(b.i), m = Math.ceil(n / 2); plAxe(f, _plA);
-  /* de temps en temps, le premier de la rangée se décale, et tout le monde suit */
-  const c = (now * .11 + f.ph) % 1, pouss = c < .3 ? Math.sin(Math.min(1, Math.max(0, c * 6 - k * .16)) * Math.PI) * .028 : 0, L = .3 * S + .045 + k * plEsp + pouss * (sd > 0 ? 1 : 0); b.pl = b.pl === undefined ? L : b.pl + (L - b.pl) * Math.min(1, (rdt || 0) * 5); const d = Math.abs(L - b.pl);
-  if (c > .02 && c < .1 && !k && n > 5 && f.tree.p.dot(CZ.vc) > .98) PL.noterVu('pousse', f.tree.p);
-  _plB.copy(f.tree.p).addScaledVector(_plA, sd * b.pl / R).normalize(); return czGr(f.tree.p) + .43 * S + .062 + Math.min(.03, d * 1.4); }
-function plBranches() { let i = 0; for (const f of CZ.flocks) { if (f.st !== 'roost' || !f.tree || f.murm || i > 10 || f.tree.p.dot(CZ.vc) < Math.cos(.6)) continue; const S = trunkS(f.tree), n = f.birds.length, r = czGr(f.tree.p) + .43 * S; plAxe(f, _plA); for (const sd of [1, -1]) { const m = sd > 0 ? Math.ceil(n / 2) : n >> 1; czBasis(f.tree.p, _plB.copy(_plA).multiplyScalar(sd), r, 1); _zM.scale(_v5.set(1, 1, .3 * S + .06 + m * plEsp)); plBr.setMatrixAt(i++, _zM); } } plBr.count = i; }
+ 
+function plBranches() { let i = 0; for (const f of CZ.flocks) { if (f.st !== 'roost' || !f.tree || f.murm || i > 10 || f.tree.p.dot(CZ.vc) < Math.cos(.6)) continue; const S = trunkS(f.tree), n = f.birds.length, r = czGr(f.tree.p) + .43 * S; f.axeDuVol(_plA); for (const sd of [1, -1]) { const m = sd > 0 ? Math.ceil(n / 2) : n >> 1; czBasis(f.tree.p, _plB.copy(_plA).multiplyScalar(sd), r, 1); _zM.scale(_v5.set(1, 1, .3 * S + .06 + m * plEsp)); plBr.setMatrixAt(i++, _zM); } } plBr.count = i; }
 /* les traces : à chacun son pied */
 const plDisq = (r, x, z, sx, sz) => [cyl(r, r, .005, 9), '#ffffff', M(x, 0, z, sx || 1, 1, sz || 1)], plTrait = (x, z, l, a, w) => [box(w || .006, .005, l), '#ffffff', MR(x, 0, z, 1, 1, 1, 0, a)];
 const PLT = {

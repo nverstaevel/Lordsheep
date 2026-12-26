@@ -14,7 +14,7 @@ Object.assign(VX, {
   hamster: [9, 20, .22, () => vr(2, i => vo('sine', 3600, 3000, .06, .013, { a: .006, glide: .04 }, i * .13))] });
 Object.assign(VXG, { moineau: 6, mesange: 6, huppe: 4, courlis: 4, becasseau: 6, grebe: 5, tetras: 5, picnoir: 5, faucon: 5, crapaud: 4, hamster: 7 });
 /* une bête qui attend finit par avoir envie d'ailleurs */
-const rvEnvie = e => 1 + Math.max(0, -(e.t || 0) - 5) / 7;
+ 
 /* les moineaux, hors de l'été sec : d'un arbre à l'autre, ou par terre à chercher des graines */
 function rvMoineaux(G, vers) { const x = Math.random(); if (x < .45) { const L = trees.filter(t => t !== G.tr && !t.dead && t.amt >= 1 && gnBonA(t) && angB(t.p, G.c) < .22 && angB(t.p, G.c) > .03); if (L.length) { G.tr = pick(L); vers('arbre'); return rnd(12, 26); } } if (x < .9 && !cySnow(G.c) && ECO.dry < .8) { vers('sol'); return rnd(14, 24); } return rnd(5, 10); }
 scene.onBeforeRender = (r, s, c) => { FADE.uCm.value.setFromMatrixPosition(c.matrixWorld); };

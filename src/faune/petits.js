@@ -13,7 +13,7 @@ class Petits extends Systeme {
 
   imiter(k, e, c, dt, q) { const m = c.m; if (!m || m.dead || m.moving && angB(e.p, m.p) > .11) return cxFin(e); const K = CXK[k], t = c.t, s = ptSait(e); if (c.et === undefined) { c.et = 0; c.te = 0; } c.te += dt;
   /* 0 : venir tout près ; 1 : bien regarder ; 2 : essayer ; 3 : le résultat */
-  if (c.et === 0) { const w = cxW(k, e, 0) + cxW(k, m, 0) * (m.sc || 1 ? 1 : 1) + .012; if (angB(e.p, m.p) > w * 1.45 && c.te < 9) { if (!cxPas(e, c, m.p, K.v * 1.5, dt) || !c.mur) { q.hd = -.05; return; } } c.et = 1; c.te = 0; e.moving = 0; c.ph = 1; c.le = ptMod(m); }
+  if (c.et === 0) { const w = cxW(k, e, 0) + cxW(k, m, 0) * (m.sc || 1 ? 1 : 1) + .012; if (angB(e.p, m.p) > w * 1.45 && c.te < 9) { if (!e.marcherVers(c, m.p, K.v * 1.5, dt) || !c.mur) { q.hd = -.05; return; } } c.et = 1; c.te = 0; e.moving = 0; c.ph = 1; c.le = m.teinterLePetit(); }
   if (c.et === 1) { cxTour(e, m.p, dt * 3); q.hd = -.12 + .12 * Math.sin(t * 2.2); q.ny = .15 * Math.sin(t * 3.1); q.rl = .1 * Math.sin(t * 1.3); if (c.te > 2.2) { c.et = 2; c.te = 0; c.r = Math.random() < .12 + .85 * s; } return; }
   if (c.et === 2) { const u = c.te, f = 1 - s; /* le geste : juste quand il sait, trop grand et de travers quand il ne sait pas */ _cxB.copy(cxTete(m)); cxTour(e, _cxB.clone(), dt * 2);
     if (c.le === 'regarde') { q.hd = -.3 - .35 * f * Math.sin(u * 2.4); q.ny = .7 * Math.sin(u * 1.1) * (1 + .6 * f) + f * .3 * Math.sin(u * 7); q.rl = f * .09 * Math.sin(u * 2.4); }
@@ -31,8 +31,7 @@ const ptPar = (k, e) => { const m = e.mom && e.mom.p ? e.mom : e.mere && e.mere.
 /* ce qu'il a compris : 0 rien, 1 tout ; un petit qui porte un nom le garde en mémoire */
 const ptSait = e => e.me ? e.me.ap || 0 : e.ap || 0;
  
-/* ce que fait le grand, maintenant : la leçon change avec lui */
-function ptMod(m) { if (m.cax && m.cax.ph) return m.cax.k === 'frotte' ? 'frotte' : m.cax.k === 'contemple' || m.cax.k === 'guette' ? 'regarde' : m.cax.k === 'repos' ? 'couche' : 'broute'; if (m.cra && m.cra.ph) return m.cra.k === 'guette' || m.cra.k === 'contemple' ? 'regarde' : 'broute'; return m.but === 'guet' ? 'regarde' : 'broute'; }
+ 
  
 /* s'emmêler les pattes : le nez d'abord, le derrière ensuite, et debout comme si de rien n'était */
 function ptChute(k, e, c, dt, q) { const u = c.t; c.ph = 1; if (u < .3) { q.pi = .55 * Math.sin(u / .3 * Math.PI / 2); q.rl = c.s * .3 * u; } else if (u < 1.5) { const a = 1 - clamp((u - 1.1) / .4, 0, 1); q.co = u < 1.2 ? 1 : 0; q.pi = .3 * a; q.rl = c.s * .55 * a * Math.min(1, (u - .1) * 3); q.hd = -.35; if (!c.po) { c.po = 1; burst(0, e.p, ECO.si === 3 ? ['#ffffff', '#eaf4ff'] : ['#d8c7a8', '#a9c86a'], 7, .7, .8, .8, .02, 2); cxVu('ptchute', e); } } else if (u < 2.4) { q.rl = .15 * Math.sin(u * 36) * (2.4 - u); q.ny = .3 * Math.sin(u * 34); } else { q.hd = -.25; q.ny = .9 * Math.sin((u - 2.4) * 3) * c.s; } }

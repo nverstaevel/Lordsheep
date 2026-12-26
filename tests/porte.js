@@ -3,7 +3,9 @@ window.__noms = NOMS;
 /** Traduit les anciens noms ; une méthode passée sans être appelée garde son objet. */
 window.__tr = s => String(s).replace(/(?<![.\w$'"])[A-Za-z_$][\w$]*(?=(\s*\()?)/g, (m, appel) => {
   if (!Object.hasOwn(__noms, m)) return m;
-  const n = __noms[m], i = n.lastIndexOf('.');
+  const n = __noms[m];
+  if (n[0] === '.') return `((bete, ...reste) => bete${n}(...reste))`; // devenu un geste de l'espèce
+  const i = n.lastIndexOf('.');
   return i < 0 || appel ? n : `(${n}.bind(${n.slice(0, i)}))`;
 });
 window.__lire = s => eval(__tr(s));

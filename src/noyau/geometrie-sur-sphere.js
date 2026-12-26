@@ -25,7 +25,7 @@ function barnSettle(s, c, dt, sp) {
   if (tg === s.slot && (ok || (s.done && s.p.dot(s.slot) > Math.cos(.03)))) s.slotOk = 1;
   s.done = false;
 }
-function stepToward(e, target, spd, dt, ok) { if (e.me && typeof crPas === 'function') spd = crPas(e, spd); if (e.vag > 0) spd = vgPasV(e, spd);
+function stepToward(e, target, spd, dt, ok) { if (e.me && typeof crPas === 'function') spd = crPas(e, spd); if (e.vag > 0) spd = e.pasDuVieux(spd);
   const p = e.p, dot = clamp(p.dot(target), -1, 1), dist = Math.acos(dot);
   if (dist < 0.012) { e.stall = 0; return true; }
   if (e._tg === target && dist > e._d - spd * dt * .3) e.stall = (e.stall || 0) + dt; else e.stall = Math.max(0, (e.stall || 0) - dt * 2);

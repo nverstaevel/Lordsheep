@@ -9,7 +9,7 @@ function osPiq(V) { if (V.u < 1) { const T = V.T || 1, a = Math.min(.3, .32 / T)
 /* le battement : fort au départ et à l'arrivée, des ailes tendues au milieu des longs trajets */
 function osBat(V, bat) { if (!V || !(V.u < 1)) return bat; const T = V.T || 1, a = .5 / T, b = 1 - .5 / T, u = V.u; if (u < a || u > b) return clamp(bat * 1.35, -1.2, 1.2); if (T < 1.3) return bat; const g = clamp(Math.sin((u - a) / (b - a) * Math.PI * Math.max(1, Math.round(T * .7)) * 2) * 2.2 + .5, 0, 1); return bat * (1 - .85 * g) + .14 * g; }
 /* ---------- le bond du lapin ---------- */
-function lpBond(b, dt) { const c = b.job === 4 ? 2.6 : 1.9; let v = 0; if (b.lp0 && dt > 0) { const d = Math.acos(clamp(b.lp0.dot(b.vp), -1, 1)); if (d < .02) v = d / dt; } (b.lp0 || (b.lp0 = new V3())).copy(b.vp); b.lv = (b.lv || 0) + (v - (b.lv || 0)) * Math.min(1, dt * 9); const ph = b.hp || 0, k = Math.min(1, ph / .72), s = Math.min(.03, b.lv / c); return s * (k * k * (3 - 2 * k) - ph); }
+ 
 /* ---------- les textes restent à l'écran ----------
    Tout ce qui s'écrit est ramené dans la zone visible, et passe sous la barre du haut, quelle que soit sa hauteur. */
 const TXG = ['czNote', 'poem', 'his', 'hisB', 'amB', 'czTip', 'czDrop', 'czDive', 'czFol', 'czVieB', 'czMus', 'ua', 'uaT', 'gu', 'cyc', 'czBar'];

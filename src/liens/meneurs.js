@@ -53,7 +53,7 @@ function mnBiche(G) { if (G.mn && G.M.includes(G.mn) && !G.mn.adieu && !G.mn.sta
 const mnVert = q => { let s = 0; for (const g of grass) if (g.p.dot(q) > .997) s += g.amount; return s; };
  
 /* pour les éléphants : la distance des promenades */
-const mnLoin = e => ({ loin: 1.3, herbe: 1, pres: .62, droit: 1 }[mnStyle(e)] || 1);
+ 
 /* ----- le vote : chacun se tourne vers le chemin qu'il propose, puis tous vers le même ----- */
  
  

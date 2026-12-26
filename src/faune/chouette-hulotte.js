@@ -1,13 +1,13 @@
 /* ================= La chouette hulotte : guet, chasse au mulot, duo nocturne, sommeil du jour ================= */
 const owlTop = t => czGr(t.p) + treeTop(t), angB = (a, b) => Math.acos(clamp(a.dot(b), -1, 1));
-function z2OwlFly(o, t, arc) { o.from = o.tree; o.tree = t; o.st = 'fly'; o.k = 0; o.r0 = o.r ?? owlTop(t); o.arc = arc; o.d0 = Math.max(.004, angB(o.p, t.p)); czSfx('flap', o.p); }
+ 
 function z2Owls(dt) {
   for (const o of Z2.owls) {
     const night = isNight(o.p), t = o.tree; if (!t) continue;
     o.hoot = Math.max(0, (o.hoot || 0) - dt); o.kew = Math.max(0, (o.kew || 0) - dt); o.awake = Math.max(0, (o.awake || 0) - dt);
     if (o.st === 'perch') {
       o.p.copy(t.p); o.r = owlTop(t);
-      if (o.reply > 0 && (o.reply -= dt) <= 0) { o.kew = .7; o.yt = clamp(angS(o), -1.7, 1.7); czSfx('kewick', o.p); z2See('duet', o.p); CZ.evenement('duet', o.p); }
+      if (o.reply > 0 && (o.reply -= dt) <= 0) { o.kew = .7; o.yt = clamp(o.angleDeLaTete(), -1.7, 1.7); czSfx('kewick', o.p); z2See('duet', o.p); CZ.evenement('duet', o.p); }
       if (o.eat > 0) { if ((o.eat -= dt) <= 0) { o.prey = 0; o.gulp = .5; CZ.evenement('owlgulp', o.p); } continue; }
       if (night) {
         if ((o.hootT = (o.hootT ?? rnd(4, 12)) - dt) <= 0 && !o.hoot) { o.hoot = 2.6; o.hootT = rnd(28, 55); czSfx('hoot', o.p); CZ.evenement('hoot', o.p);
@@ -18,19 +18,19 @@ function z2Owls(dt) {
         if (o.look) { if (!(o.look.st === 'out' || o.look.st === 'up')) o.look = null; else if ((o.lookT -= dt) <= 0) { const v = o.look; o.look = null;
           o.st = 'swoop'; o.tgt = v; o.from = t; o.r0 = o.r; o.k = 0; o.d0 = Math.max(.004, angB(o.p, v.p)); o.h.copy(_zt.copy(v.p).addScaledVector(o.p, -o.p.dot(v.p)).normalize()); v.owl = o; CZ.evenement('owlswoop', o.p); continue; } }
       }
-      if ((o.t -= dt * (night ? 1 : .15)) <= 0) { const n = nearestIn(trees, o.p, .35, q => q !== t && q.amt >= 1.5 && q.p.dot(o.p) < Math.cos(.06)); if (n) z2OwlFly(o, n, .7); else o.t = 5; }
+      if ((o.t -= dt * (night ? 1 : .15)) <= 0) { const n = nearestIn(trees, o.p, .35, q => q !== t && q.amt >= 1.5 && q.p.dot(o.p) < Math.cos(.06)); if (n) o.volerVersLArbre(n, .7); else o.t = 5; }
       continue;
     }
     if (o.st === 'swoop') { const v = o.tgt;
-      if (!v || v.st === 'hide') { o.tgt = null; if (v) CZ.evenement('owlmiss', o.p); z2OwlFly(o, t, .3); continue; }
+      if (!v || v.st === 'hide') { o.tgt = null; if (v) CZ.evenement('owlmiss', o.p); o.volerVersLArbre(t, .3); continue; }
       _zt.copy(v.p).addScaledVector(o.p, -o.p.dot(v.p)); if (_zt.lengthSq() > 1e-12) o.h.copy(_zt.normalize());
       const left = angB(o.p, v.p); czMove(o, Math.min(.07, left / dt), dt); o.k = clamp(1 - left / o.d0, 0, 1);
       const g = czGr(o.p) + .015; o.r = g + (o.r0 - g) * Math.pow(1 - o.k, 1.7);
       if (o.k > .7 && !v.heard) { v.heard = 1; if (Math.random() < .4) { v.st = 'flee'; v.mv = 0; } }
       if (left < .004 || o.k >= 1) { o.st = 'pounce'; o.t = 1.6; o.r = g; const got = v.st !== 'flee' && Math.random() < .55; o.got = got; burst(0, o.p, ECO.si === 3 ? ['#ffffff', '#e8f2ff'] : ['#8fbf5a', '#c9d98a'], 7, .5, .9, .7, .04, 3);
-        if (got) { z3VoleDie(v); CZ.evenement('owlhunt', o.p); z2See('owlhunt', o.p); } else { v.owl = null; CZ.evenement('owlmiss', o.p); } }
+        if (got) { v.finirSaVie(); CZ.evenement('owlhunt', o.p); z2See('owlhunt', o.p); } else { v.owl = null; CZ.evenement('owlmiss', o.p); } }
       continue; }
-    if (o.st === 'pounce') { o.r = czGr(o.p) + .012; if ((o.t -= dt) <= 0) { o.prey = o.got ? 1 : 0; z2OwlFly(o, t, .25); } continue; }
+    if (o.st === 'pounce') { o.r = czGr(o.p) + .012; if ((o.t -= dt) <= 0) { o.prey = o.got ? 1 : 0; o.volerVersLArbre(t, .25); } continue; }
     /* vol d'arbre en arbre (ou retour au perchoir) */
     const tp = t.p; _zt.copy(tp).addScaledVector(o.p, -o.p.dot(tp)); if (_zt.lengthSq() > 1e-12) o.h.copy(_zt.normalize());
     const left = angB(o.p, tp); czMove(o, Math.min(.045, left / dt), dt); o.k = clamp(1 - left / o.d0, 0, 1);
@@ -38,8 +38,7 @@ function z2Owls(dt) {
     if (left < .004) { o.st = 'perch'; o.t = rnd(12, 26); o.from = t; if (o.prey) { o.eat = rnd(6, 9); o.huntCd = rnd(40, 80); CZ.evenement('owleat', o.p); } }
   }
 }
-/* angle (lacet) vers l'autre chouette, pour qu'elle tourne la tête en répondant */
-function angS(o) { const m = Z2.owls.find(q => q !== o); if (!m) return 0; _zt.copy(m.p).addScaledVector(o.p, -o.p.dot(m.p)); if (_zt.lengthSq() < 1e-10) return 0; _zt.normalize(); _zb.crossVectors(o.p, o.h); return Math.atan2(_zt.dot(_zb), _zt.dot(o.h)); }
+ 
 function z2OwlFrame(rdt, now) {
   let i = 0;
   for (const o of Z2.owls) { const t = o.tree; if (!t || i >= 3) continue; const perch = o.st === 'perch', nt = isNight(o.p), tr = o.r ?? owlTop(t);

@@ -11,7 +11,7 @@ class GestesDuQuotidien extends Systeme {
   toucher() { return false; }
 
   /* un pas vers un but : on se tourne d'abord, on prend de l'élan, on ralentit en arrivant */
-  avancer(m, dir, d, v, dt) { if (m.vag > 0) v = vgPasV(m, v); if (!this.on || !m.h) return v; if (this.t - (m.gsT ?? -9) > .3) m.gsA = .15; m.gsT = this.t; m.gsA = Math.min(1, m.gsA + dt * 2.6); const c = m.h.dot(dir); return v * m.gsA * (c < .2 ? .16 : .16 + .84 * Math.min(1, (c - .2) / .6)) * clamp(.35 + d / (v * .8), 0, 1); }
+  avancer(m, dir, d, v, dt) { if (m.vag > 0) v = m.pasDuVieux(v); if (!this.on || !m.h) return v; if (this.t - (m.gsT ?? -9) > .3) m.gsA = .15; m.gsT = this.t; m.gsA = Math.min(1, m.gsA + dt * 2.6); const c = m.h.dot(dir); return v * m.gsA * (c < .2 ? .16 : .16 + .84 * Math.min(1, (c - .2) / .6)) * clamp(.35 + d / (v * .8), 0, 1); }
 
   /* par-dessus la foulée : élan, virage, regard, piétinement, et le poids qui passe d'une patte à l'autre */
   corps(e, r, rdt, leg, q) { if (!this.on || !(rdt > 0) || rdt > .2) return; const now = this.t, h = e.head && e.head._s ? e.head._s.v : e.vh || e.head || e.h; if (e.head && !e.head.tv) e.head.tv = clamp(1.5 / Math.sqrt(Math.max(.02, leg)), 2, 8);

@@ -12,5 +12,4 @@ const _swA = new V3(), _swB = new V3();
  
 const _cvC = new V3();
 function offsetDirVersV(p, a, x, b, y, out) { return out.copy(p).addScaledVector(a, x).addScaledVector(b, y).normalize(); }
-/* le coin de glace de chacun, pour un moment */
-function pgBut(e, C) { if (e.kid) return randAround(C.home, .05, pgIce, 12) || C.home.clone(); if (!e.coin || (e.cn = (e.cn || 0) - 1) < 0) { e.cn = Math.floor(rnd(3, 8)); const g = e.id >> 1, seul = Math.random() < .28; let q = null; for (let i = 0; i < 14 && !q; i++) { const a = seul ? rnd(0, TAU) : g * 2.4 + C.home.x * 9 + Math.floor(CLK / 40) * .9 + (i ? rnd(-.8, .8) : 0), d = seul ? rnd(.12, .24) : .055 + .1 * ((g * .618) % 1) + (i ? rnd(-.03, .03) : 0), x = offsetDir(C.home, d, a, new V3()); if (pgIce(x)) q = x; } e.coin = q || C.home.clone(); } return randAround(e.coin, .022, pgIce, 10) || e.coin.clone(); }
+ 

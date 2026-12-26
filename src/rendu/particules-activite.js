@@ -223,7 +223,7 @@ function draw(rdt) {
       else if (b.job === 1) { b.hp = 0; pitch = .36 + .03 * Math.sin(anim * 9 + b.id); }
       else if (b.job === 6) { b.hp = 0; sy = .84 + .025 * Math.sin(anim * 2.2 + b.id); yaw = Math.sin(anim * .35 + b.id) * .3; }
       else { b.hp = 0; yaw = Math.sin(anim * .9 + b.id) * .3; pitch = -.1 + .04 * Math.sin(anim * 3.1 + b.id); }
-      const av = isCozy() ? lpBond(b, pdt) : 0, bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp; vp.copy(bp).multiplyScalar(R * (1 + Math.max(H(bp), 0)) + lift); orient(bp, czTour(b.vp, b.vh), vp, 1.25); pose(pitch, yaw, 0, sy, 0); rabbitMesh.setMatrixAt(ri++, m4); }
+      const av = isCozy() ? b.bondir(pdt) : 0, bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp; vp.copy(bp).multiplyScalar(R * (1 + Math.max(H(bp), 0)) + lift); orient(bp, czTour(b.vp, b.vh), vp, 1.25); pose(pitch, yaw, 0, sy, 0); rabbitMesh.setMatrixAt(ri++, m4); }
     rabbitMesh.count = ri; rabbitMesh.instanceMatrix.needsUpdate = true; }
   BEAV.dessinerFaune(rdt); loveFx(rdt);
   { let oi = 0; for (const so of soils) { const f = soilFert(so); _pc.copy(_ashC).lerp(_fertC, f); for (const q of so.pts) { if (oi >= MAXSO) break; const sc = so.r * R * .62; upright(q, R * (1 + Math.max(H(q), 0)) + .012, sc, 1, sc, 0); soilMesh.setMatrixAt(oi, m4); soilMesh.setColorAt(oi++, _pc); } }

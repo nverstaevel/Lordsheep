@@ -1,5 +1,10 @@
 /* ================= Les mulots : petites vies du pré, proies de la chouette et du renard ================= */
-class Mulot extends Animal {}
+class Mulot extends Animal {
+  /* le cap des plus petits, c'est leur chemin */
+  changerDeCap(dt) { const v = this.vl ? this.vl.length() : 0; if (!this.hv) this.hv = this.head.clone(); _gn2.copy(v > .0025 ? this.vl : this.head).addScaledVector(this.vp, -(v > .0025 ? this.vl : this.head).dot(this.vp)); if (_gn2.lengthSq() > 1e-12) { _gn2.normalize(); gfVire(this.hv, _gn2, this.vp, dt * 5.2); } this.hv.addScaledVector(this.vp, -this.hv.dot(this.vp)).normalize(); return this.hv; }
+
+  finirSaVie() { this.st = 'hide'; this.t = rnd(70, 140); this.p.copy(this.home); this.owl = null; this.heard = 0; this.sub = false; }
+}
 const VLC = '#8a6a50';
 const z3VoleGeo = merge([[sph(.02, 8, 6), VLC, M(0, .016, 0, .9, .8, 1.4)], [sph(.016, 6, 5), '#cdb69a', M(0, .01, .004, .8, .5, 1.2)], [sph(.013, 8, 6), VLC, M(0, .022, .027, 1, .95, 1.1)], [sph(.0035, 4, 3), '#e5a0a0', M(0, .02, .041)],
   [sph(.007, 5, 4), '#a8826a', M(.009, .035, .022, 1, 1, .5)], [sph(.007, 5, 4), '#a8826a', M(-.009, .035, .022, 1, 1, .5)], ...eyes2(.008, .027, .035, .0032), [cyl(.0025, .0012, .04, 4), '#b08a70', M(0, .012, -.045, 1, 1, 1, -Math.PI / 2 + .25)], ...[[.01, .018], [-.01, .018], [.011, -.014], [-.011, -.014]].map(([x, z]) => [cyl(.0036, .003, .014, 4), '#e0b0a0', M(x, .005, z)])]);
@@ -14,7 +19,7 @@ function z3VoleStart() {
   for (const c of cs) for (let i = 0; i < 4; i++) { const h = randAround(c, .03, okVole, 20) || c.clone(); Z3.holes.push(h);
     Z3.voles.push(new Mulot({ p: h.clone(), head: randTangent(h), home: h, st: 'hide', t: rnd(2, 20), ph: rnd(0, 9), mv: 0, pz: 0 })); }
 }
-function z3VoleDie(v) { v.st = 'hide'; v.t = rnd(70, 140); v.p.copy(v.home); v.owl = null; v.heard = 0; v.sub = false; }
+ 
 function z3Voles(dt) {
   const win = ECO.si === 3 && ECO.f > .2;
   for (const v of Z3.voles) {
@@ -34,7 +39,7 @@ function z3Voles(dt) {
 }
 function z3VoleFrame(rdt, now) {
   let i = 0; const va = vanim;
-  for (const v of Z3.voles) { if (v.st === 'hide' || v.sub || i >= 11) continue; gfRes(v, 13, Math.min(rdt, .1)); gfCap(v, rdt);
+  for (const v of Z3.voles) { if (v.st === 'hide' || v.sub || i >= 11) continue; v.retenirSonElan(13, Math.min(rdt, .1)); v.changerDeCap(rdt);
     const up = v.st === 'up', ph = va * 30 + v.ph, nib = !v.moving && !up;
     czBasis(v.vp, v.hv, czGr(v.vp) + (v.moving ? Math.abs(Math.sin(ph)) * .006 : 0), 1.6, v.pi = gjVers(v.pi, up ? -1.05 : nib ? .25 + .1 * Math.max(0, Math.sin(now * 16 + v.ph)) : 0, 9), v.moving ? Math.sin(ph) * .1 : 0, nib ? Math.sin(czPal(now * 1.3 + v.ph) * 2.7) * .5 : up ? Math.sin(now * 2 + v.ph) * .6 : 0, up ? 1.08 : 1); const r = GESTE.etape(v, rdt, .021, { h: nib ? .3 : 0, y: 0 }); _tilt = _roul = 0; rgSet(z3VolM, i, r.ph, r.a, r.h, .4 * Math.sin(now * 3 + v.ph) * (v.moving ? 1 : .3)); z3VolM.setMatrixAt(i++, _zM); }
   for (const o of Z2.owls) if (o.hmOn && i < 14) { rgSet(z3VolM, i, now * 9, .25, .2, .5 * Math.sin(now * 5)); z3VolM.setMatrixAt(i++, o.hm); }
@@ -42,12 +47,5 @@ function z3VoleFrame(rdt, now) {
   for (const h of Z3.holes) { if (i >= 10) break; czBasis(h, tgFixe(h), czGr(h) + .002, ECO.si === 3 && ECO.f > .2 ? 0 : 1); z3Hole.setMatrixAt(i++, _zM); }
   z3Hole.count = i;
 }
-/* le renard qui mulote : il écoute, la tête penchée, puis bondit très haut et plonge le museau (même sous la neige) */
-function z3FoxMouse(f, dt) {
-  const v = f.vole; if (!v || v.st === 'hide') { f.st = 'sit'; f.t = rnd(1, 2); f.vole = null; f.cd = rnd(15, 25); return; }
-  if (f.st === 'stalk') { if (stepToward(f, v.p, .007, dt, okDeer) || f.p.dot(v.p) > Math.cos(.016) || f.done) { f.done = false; f.st = 'listen'; f.t = rnd(2, 3.5); f.moving = 0; z2See('mouse', f.p); } else f.moving = 1; return; }
-  f.moving = 0; z2Head(f, v.p, .3);
-  if ((f.t -= dt) <= 0) { f.st = 'pounce'; f.jump = 0; f.cd = rnd(30, 50); f.vole = null; f.mouse = 1;
-    if (Math.random() < (v.sub ? .5 : .4)) { z3VoleDie(v); f.meal = 1; f.en = Math.min(1, (f.en ?? .5) + VIE.souris), CZ.evenement('foxmouse', f.p); } else { if (!v.sub) v.st = 'flee'; CZ.evenement('foxmiss', f.p); } }
-}
+ 
 

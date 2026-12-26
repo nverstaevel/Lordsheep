@@ -1,6 +1,43 @@
 /* ---------- v28 : biomes (banquise, désert) et nouveaux animaux (corbeaux, castors) ---------- */
-class Corbeau extends Animal {}
-class Castor extends Animal {}
+class Corbeau extends Animal {
+  volerVers(tp, alt, dt, sp = .05) {
+  this.st = 'fly'; const d = Math.acos(clamp(this.p.dot(tp), -1, 1)); z2Head(this, tp, d < .1 ? 1 : Math.min(1, dt * 4)); const cruise = d > .05 ? 1.1 : alt + (1.1 - alt) * d / .05;
+  this.alt += (Math.max(cruise, alt) - this.alt) * Math.min(1, dt * 2.5);
+  if (d < .003) { this.p.copy(tp); this.alt += (alt - this.alt) * Math.min(1, dt * 6); return Math.abs(this.alt - alt) < .03; }
+  czMove({ p: this.p, h: this.head }, Math.min(sp, d * 4 + .008), dt); return false;
+}
+
+  vivreEnBande(dt) {
+  const c = this.cz || (this.cz = { job: 'roost', t: 3 }); c.t -= dt; this.scare = 0;
+  const E = Z2.eagle; if (E && c.job !== 'mob' && c.job !== 'ride' && !isNight(this.p) && ['soar', 'carry', 'scav', 'eat', 'perch'].includes(E.st) && Math.random() < dt * (E.st === 'soar' ? .03 : .25) && E.p.dot(this.p) > Math.cos(.3)) {
+    c.on = 0; for (const o of crows) if (o.cz && o.p.dot(this.p) > Math.cos(.35) && o.cz.job !== 'mob') { o.cz.job = 'mob'; o.cz.on = 0; o.cz.tgt = E; o.cz.t = rnd(10, 16); o.cz.a = rnd(0, TAU); } czSfx('caw', this.p); }
+  switch (c.job) {
+    case 'roost': { const t = c.tree; if (t && z7Big(t)) { const n = nearestIn(trees, this.p, .5, z7Tree(this)); if (n) { c.tree = n; c.job = 'goTree'; break; } } if (t) { this.p.copy(t.p); this.alt = treeTop(t); } this.st = 'roost'; if (c.t <= 0 && !isNight(this.p)) z2CrowPick(this); else if (c.t <= 0) c.t = 5; break; }
+    case 'goTree': { const t = c.tree; if (!t) { z2CrowPick(this); break; } if (this.volerVers(t.p, treeTop(t), dt)) { c.job = 'roost'; c.t = isNight(this.p) ? 20 : rnd(6, 14); } break; }
+    case 'forage': { if (!c.on) { if (this.volerVers(c.spot, 0, dt)) { c.on = 1; c.hopT = rnd(1, 3); } break; }
+      this.st = 'peck'; if ((c.hopT -= dt) <= 0) { c.hopT = rnd(1.5, 4); c.spot = c.ref && !c.ref.dead && c.ref.p.dot(this.p) < Math.cos(.08) ? c.ref.perchoirSurLeDos() : randAround(this.p, .012, q => H(q) > LAND && z2CrowFree(q), 6) || c.spot; c.on = 0; }
+      if (c.t <= 0) { c.on = 0; z2CrowPick(this); } break; }
+    case 'ride': { const s = c.s; if (!s || !Z2.flock.includes(s) || s.st === 'flee' || isNight(this.p)) { c.on = 0; z2CrowPick(this); break; }
+      const top = .55 * s.sc; if (!c.on) { if (this.volerVers(s.vp || s.p, top, dt, .06)) { c.on = 1; z2See('ride', this.p); CZ.evenement('ride', this.p); } break; }
+      this.p.copy(s.vp || s.p).addScaledVector(s.head, -.004 * s.sc).normalize(); this.vp = this.p.clone(); this.alt = top + (s.moving ? Math.abs(Math.sin(vanim * 12 + s.ph)) * .035 : 0) - (s.st === 'graze' ? .09 * s.sc : s.st === 'rest' ? .2 * s.sc : 0); this.va = this.alt; this.st = 'roost'; this.head.copy(s.head);
+      if (Math.random() < dt * .08) { this.caw = .7; czSfx('caw', this.p); } if (c.t <= 0) { c.on = 0; z2CrowPick(this); } break; }
+    case 'wait': { const t = c.tree; if (!c.cc || c.cc.t <= 0) { z2CrowPick(this); break; } if (t && !c.on) { if (this.volerVers(t.p, treeTop(t), dt)) c.on = 1; break; } if (t) { this.p.copy(t.p); this.alt = treeTop(t); } this.st = 'roost';
+      if (Math.random() < dt * .15) { this.caw = .7; czSfx('caw', this.p); } if (c.t <= 0) { c.on = 0; z2CrowPick(this); } break; }
+    case 'scav': { const cc = c.cc; if (!cc || cc.t <= 0) { c.on = 0; z2CrowPick(this); break; } if (Z2.wolves.some(w => w.p.dot(cc.p) > Math.cos(.04))) { c.on = 0; c.job = 'wait'; c.tree = nearestIn(trees, cc.p, .12, z7Tree(this)); break; }
+      if (!c.on) { if (this.volerVers(c.spot, 0, dt)) { c.on = 1; z2See('scav', this.p); if (!cc.said) { cc.said = 1; CZ.evenement('scav', this.p); } } break; } this.st = 'peck'; z2Head(this, cc.p, 1); if (c.t <= 0) { c.on = 0; z2CrowPick(this); } break; }
+    case 'bath': { const pd = c.pd; if (!pd || pd.t > pd.life) { c.on = 0; z2CrowPick(this); break; } if (!c.on) { if (this.volerVers(c.spot, 0, dt)) { c.on = 1; z2See('bath', this.p); CZ.evenement('bath', this.p); czSfx('splash', this.p); } break; }
+      this.st = 'peck'; if (Math.random() < dt * 3) burst(0, this.p, ['#ffffff', '#bfe6ff'], 2, .25, .9, .5, .03, 3); if (Math.random() < dt * .5) this.caw = .4; if (c.t <= 0) { c.on = 0; z2CrowPick(this); } break; }
+    case 'mob': { const T2 = c.tgt; if (!T2 || c.t <= 0 || isNight(this.p) || (T2 === Z2.eagle && T2.st === 'flee')) { c.job = 'goTree'; c.tree = nearestIn(trees, this.p, .4, z7Tree(this)) || c.tree; break; }
+      c.a += dt * 2.6; const tp = offsetDir(T2.p, .03, c.a, _zb).clone(), alt = T2 === Z2.eagle ? T2.alt + .25 * Math.sin(c.a * 1.3) : (T2.tree ? treeTop(T2.tree) + .35 : .5);
+      this.volerVers(tp, alt, dt, .07); this.scare = 1; if (Math.random() < dt * .9) { this.caw = .7; czSfx('caw', this.p); }
+      if (T2 === Z2.eagle) T2.mob += dt; else if (Z2.owls.includes(T2)) { T2.ruf = .6; T2.awake = 2; T2.yt = (T2.yt || 0) + rnd(-1, 1) * dt * 3; }
+      if (this.p.dot(T2.p) > Math.cos(.06)) { z2See(T2 === Z2.eagle ? 'mob' : 'mobowl', this.p); if (Math.random() < dt * .3) CZ.evenement(T2 === Z2.eagle ? 'mob' : 'mobowl', this.p); } break; }
+  }
+}
+}
+class Castor extends Animal {
+  batirSonBarrage(dt) { const S = BEAV; if (!EA.o) return false; this.moving = 0; if (RU.ice > .55) { this.st = 0; this.tree = null; this.carry = 0; if (!this.cz) { if (this.p.distanceTo(BEAV.lodge) < .012 || stepToward(this, BEAV.lodge, .02, dt, () => true)) { this.cz = 1; this.moving = 0; } } return true; } this.cz = 0; if (!S.done && !(S.flee > 0)) { /* pas d'arbre à portée : une branche fera l'affaire */ this.wt = this.st === this.ws ? (this.wt || 0) + dt : 0; this.ws = this.st; if (this.st < 2 && this.wt > 26) { this.wt = 0; this.tree = null; this.done = false; this.carry = 1; this.st = 3; } else if (this.st === 3 && this.wt > 24) { stepToward(this, S.site, .02, dt, () => true); if (this.wt < 60) return true; this.st = 0; this.carry = 0; this.wt = 0; } } const th = z2Near([...Z2.wolves, ...Z2.bears.filter(x => x.st !== 'sleep')], this.p, .06); if (th && !(S.flee > 0)) { S.flee = 7; CZ.evenement('plaf', this.p); czSfx('splash', this.p); } return false; }
+}
 let crows = [], beavers = [], crowT = 20;
 class Castors {
   site = null;
@@ -39,7 +76,7 @@ class Castors {
   castor(b, dt) {
   b.moving = 0; if (b.glow > 0) b.glow -= dt; const S = this; if (!S.site) { b.alive = false; return; }
   if (H(b.p) > .1 && !b.tree) { stepToward(b, S.w, .05, dt, () => true); return; }
-  if (isCozy() && eaBeaver(b, dt)) return; const boost = S.boost > 0 ? 2 : isCozy() ? .5 : 1;
+  if (isCozy() && b.batirSonBarrage(dt)) return; const boost = S.boost > 0 ? 2 : isCozy() ? .5 : 1;
   if (S.flee > 0 && b.st !== 4) { b.slap = .9; onoLite('PLAF !', b.p, '#6b4423', 2); }
   if (S.flee > 0) { b.st = 4; b.tree = null; b.carry = 0; if (!b.tg || stepToward(b, b.tg, .07, dt, beavOk)) b.tg = randAround(S.w, .1, q => H(q) < 0 && !polar(q), 10) || S.w; return; }
   const w = wolves.find(w => !w.gone && w.p.dot(b.p) > Math.cos(.08)); if (w && b.st !== 4) { b.slap = .9; onoLite('PLAF !', b.p, '#6b4423', 1.8); } if (w) { b.st = 4; b.tree = null; stepToward(b, S.w, .08, dt, beavOk); return; }

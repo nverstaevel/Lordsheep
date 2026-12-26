@@ -185,7 +185,7 @@ function sim(dt) {
   for (const pg of pigs) if (pg.alive) updPig(pg, dt);
   sheep = sheep.filter(s => s.alive); wolves = wolves.filter(w => !w.gone);
   ecoTick(dt); grassTick(dt); weatherTick(dt);
-  for (const r of rabbits) if (r.alive) updRabbit(r, dt); if (rabbits.some(r => !r.alive)) rabbits = rabbits.filter(r => r.alive); faunaTick(dt);
+  for (const r of rabbits) if (r.alive) r.vivreSaJournee(dt); if (rabbits.some(r => !r.alive)) rabbits = rabbits.filter(r => r.alive); faunaTick(dt);
   for (const c of cols) { const f = c.field; if (!f) continue; if (f.tend > 0) f.tend = Math.max(0, f.tend - dt / 25);
     if (f.wet > 0) f.wet -= dt;
     if (f.sown && f.g < 1) { f.g = Math.min(1, f.g + dt / 75 * (1 + Math.min(f.tend || 0, 1.6)) * Math.min(1.3, ECO.grow + .15) * (f.wet > 0 ? 1.6 : 1) * (c.tech.has('irrig') ? 1.4 : 1) * (desertAt(f.p) ? .1 : 1)); if (f.g >= 1) { f.stock = f.full = Math.round((10 + 4 * c.era) * (c.bld.moulin ? 1.5 : 1)); ono('C’EST MÛR !', f.p, '#ffd23f', .8); } } }

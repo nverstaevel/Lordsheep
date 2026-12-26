@@ -12,7 +12,7 @@ function z2EagleFrame(rdt, now) {
     const pr = E.pr > 0 ? Math.sin(Math.min(1, E.pr / 2.6) * Math.PI) : 0, rs = E.rs > 0 ? Math.sin(E.rs / .9 * Math.PI) : 0, ws = E.ws > 0 ? Math.sin(E.ws / 1.8 * Math.PI) : 0, mantle = st === 'eat' || (st === 'scav' && perch);
     const flare = E.fl || E.low || (st === 'dive' && E.alt < .5);
     const pitc_ = perch ? (night ? -.7 : -.8) + (mantle ? .45 + .12 * Math.max(0, Math.sin(now * 3)) : 0) : st === 'dive' ? (flare ? -.5 : .75) : flare ? -.55 : st === 'climb' ? -.25 : -.05;
-    const V = gfAigle(E, rdt, st, perch, glide, flare, pitc_, perch ? rs * .12 * Math.sin(now * 34) : 0), pitch = V.pi, roll = V.ro;
+    const V = E.poserSonVol(rdt, st, perch, glide, flare, pitc_, perch ? rs * .12 * Math.sin(now * 34) : 0), pitch = V.pi, roll = V.ro;
     czBasis(E.vp, V.h, Math.max(V.so, czGr(E.vp) - E.va * .7) + E.va + (perch ? .08 : 0), TAILLE.eagle, pitch, roll, perch ? Math.sin(now * .25 + E.ph) * .25 : 0, perch ? (night ? .94 : 1) + rs * .12 : 1);
     z2Eagle.setMatrixAt(0, _zM);
     /* ailes */
@@ -22,7 +22,7 @@ function z2EagleFrame(rdt, now) {
     else if (st === 'dive') { fL = fR = .55; aL = aR = .2; }
     else if (glide) { fL = fR = 0; aL = aR = .1 + .03 * Math.sin(now * 1.5); fx = .06 * Math.sin(now * .9 + E.ph); }
     else { fL = fR = 0; aL = aR = .08; }
-    gfAiles(E, rdt, aL, aR, fL, fR, perch); { const b = V.ba * Math.sin(V.ph); z2EagleWing(z2EagleL, 0, 1, V.aL + b, V.fL, fx); z2EagleWing(z2EagleR, 0, -1, V.aR + b, V.fR, -fx); }
+    E.ajusterSesAiles(rdt, aL, aR, fL, fR, perch); { const b = V.ba * Math.sin(V.ph); z2EagleWing(z2EagleL, 0, 1, V.aL + b, V.fL, fx); z2EagleWing(z2EagleR, 0, -1, V.aR + b, V.fR, -fx); }
     /* tête : elle compense l'inclinaison du corps, regarde autour, se lisse les plumes, arrache la nourriture */
     const hy = perch ? E.hyv * (1 - pr) + (pr ? pr * (E.ps || 1) * 2.1 : 0) : 0, hn = (perch ? (mantle ? .85 + .35 * Math.max(0, Math.sin(now * 4.5)) : pr * .9 + (night ? .2 : 0)) : st === 'dive' ? -.35 : flare ? .2 : .15), ht = perch ? pr * .3 * Math.sin(now * 9) : 0;
     _eA.makeTranslation(0, .05, .135).multiply(_eB.makeRotationX(-pitch)); _eE.set(hn, hy, ht, 'YXZ'); _eA.multiply(_eB.makeRotationFromEuler(_eE)); _eB.multiplyMatrices(_zM, _eA); z2EagleH.setMatrixAt(0, _eB);

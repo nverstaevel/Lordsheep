@@ -1,7 +1,15 @@
 /* ================= Contemplation : la planète comme décor vivant (eau, pluie, ombre, neige, sable) ================= */
 class Laie extends Animal {}
 class Marcassin extends Animal {}
-class Pic extends Animal {}
+class Pic extends Animal {
+  cueillirDesFourmis(dt) { /* le pic vert descend au nid, pioche, puis remonte ; true tant qu'il s'en occupe */
+  const t = this.tree;
+  if (this.st === 'gfly' || this.st === 'gback') { this.k += dt / this.dur; const k = Math.min(1, this.k), a = this.st === 'gfly' ? t.p : this.g, b = this.st === 'gfly' ? this.g : t.p; this.p.copy(a).lerp(b, k).normalize(); z2Head(this, b, 1); if (k >= 1) { if (this.st === 'gfly') { this.st = 'ant'; this.t = rnd(12, 18); CZ.evenement('antpic', this.g); z2See('antpic', this.g); } else { this.st = 'peck'; this.t = rnd(18, 35); } } return true; }
+  if (this.st === 'ant') { this.p.copy(this.g); z2Head(this, this.nest.p, 1); z8Eat(this.nest, this.g, dt, 1.1); if ((this.t -= dt) <= 0 || this.nest.home) { this.st = 'gback'; this.k = 0; } return true; }
+  this.antCd = (this.antCd ?? rnd(5, 25)) - dt; if (this.st !== 'peck' || this.antCd > 0 || isNight(this.p)) return false; this.antCd = 8; const N = Z8.foret(this.p, .5, false); if (!N) return false;
+  this.antCd = rnd(70, 120); this.nest = N; N.busy = 60; this.g = offsetDir(N.p, .023, rnd(0, TAU), new V3()); this.drum = 0; this.st = 'gfly'; this.k = 0; this.dur = angB(t.p, this.g) / .05 + 1; return true;
+}
+}
 class Loutre extends Animal {}
 class Lezard extends Animal {}
 var Z3 = { prints: [], puds: [], digs: [], boars: [], kids: [], wps: [], otters: [], lizards: [], voles: [], holes: [], pudT: 0 };
@@ -49,15 +57,7 @@ const trunkOff = (t, y) => { const S = trunkS(t); return ((.07 - .02 * Math.min(
 function z3Reset() { if (ZM && !CZ.walkers.some(e => e.kind === 'peng')) ZM.C = null; if (ZS) ZS.C = null; if (ZG) { ZG.P = []; ZG.rings = []; } VG.arreter(); if (Z8) Z8.nests = []; if (ZA) ZA.H = []; if (Z9) Z9.S = []; for (const p of Z2.dolph) p.hunt = null; Z5.duel = null; Z5.jelly = []; Z5.motes = []; Z5.fl = []; for (const w of CZ.walkers) { w.duel = null; } if (typeof z5Mote !== 'undefined') z5Mote.geometry.setDrawRange(0, 0); if (grEl) for (const e of grEl) { e.style.opacity = 0; e.dataset.o = 0; } WX.ev = null; WX.lines = []; WX.vis = 0; if (wxEl) wxEl.style.opacity = wxFl.style.opacity = 0; wxPts.visible = wxWhirl.visible = wxLine.visible = false; for (const k of ['prints', 'puds', 'digs', 'boars', 'kids', 'wps', 'otters', 'lizards', 'voles', 'holes']) Z3[k] = []; }
 /* --- boire, s'abriter, chercher l'ombre --- */
 const z3OkWalk = q => H(q) > -.003 && !polar(q) && !(MT.on && mtNo(q));
-function z3Walker(e, dt, spd) {
-  const j = e.z3; if (!j) return false; if (j.k === 'duel') return z5DuelStep(e, j, dt); if (j.k === 'mare') return ET.bete(e, j, dt);
-  if (!j.on) { e.st = 'walk'; if (stepToward(e, j.p, spd, dt, z3OkWalk) || e.done || (j.go = (j.go || 0) + dt) > 60) { e.done = false; j.on = 1; j.t = j.k === 'drink' ? rnd(8, 13) : 0; if (j.lead) { z2See(j.k, e.p); CZ.evenement(j.k, e.p); } } return true; }
-  e.moving = 0;
-  if (j.k === 'drink') { e.st = 'graze'; z2Head(e, j.w, 1); if (Math.random() < dt * .6) spawnPart(2, j.w.clone().multiplyScalar(EA.rayon(j.w)), j.w, 0, 0, 1.2, .1, '#fff'); if ((j.t -= dt) <= 0) { e.z3 = null; e.th3 = 0; e.st = e.kind ? 'walk' : 'idle'; e.t = 1; e.tg = null; } return true; }
-  if (j.k === 'shelter') { e.st = 'stand'; if (!z3Rain(e.p) || isNight(e.p)) { e.z3 = null; e.st = e.kind ? 'walk' : 'idle'; e.t = 1; e.tg = null; } return true; }
-  if (j.k === 'shade') { e.st = 'rest'; if (e.p.dot(sunDir) < (ECO.dry > .4 ? .6 : .72) || z3Rain(e.p)) { e.z3 = null; e.st = e.kind ? 'walk' : 'idle'; e.t = 1; e.tg = null; } return true; }
-  return false;
-}
+ 
 function z3Herd(members, lead, dt) {
   if (!lead || members.some(m => m.z3) || isNight(lead.p) || members.some(m => m.st === 'flee' || m.run > 0)) return;
   lead.th3 = (lead.th3 || rnd(0, 120)) + dt * (ECO.si === 1 ? 1.7 : 1);
@@ -95,7 +95,7 @@ function z3Boars(dt) {
 }
 /* --- pic vert, loutres, lézards --- */
 function z3Wps(dt) {
-  for (const w of Z3.wps) { const t = w.tree; if (!t) continue; if (z8Pic(w, dt)) continue;
+  for (const w of Z3.wps) { const t = w.tree; if (!t) continue; if (w.cueillirDesFourmis(dt)) continue;
     if (w.st === 'fly') { w.k += dt / w.dur; const k = Math.min(1, w.k); w.p.copy(w.from.p).lerp(t.p, k).normalize(); z2Head(w, t.p, 1); if (k >= 1) { w.st = 'peck'; w.t = rnd(18, 35); } continue; }
     w.p.copy(t.p); if (isNight(t.p)) { w.drum = 0; continue; }
     if (w.drum > 0) { w.drum -= dt; if (Math.random() < dt * 4) burst(0, t.p, ['#c8a070', '#8a6232'], 1, .2, .5, .6, .03, 2); }

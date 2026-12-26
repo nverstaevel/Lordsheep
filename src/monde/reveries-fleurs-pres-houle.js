@@ -141,13 +141,7 @@ function z5Duel(dt) {
       const lose = Math.random() < (D.b.young ? .8 : .5) ? D.b : D.a, win = lose === D.a ? D.b : D.a; end(); lose.run = rnd(3, 4.5); lose.tg = z2Away(lose, win, .14); lose.st = 'walk';
       win.roarT = 3; czSfx('roar', win.p); CZ.evenement('duelEnd', win.p); } }
 }
-function z5DuelStep(e, j, dt) {
-  const D = j.D, me = e === D.a ? 0 : 1, o = me ? D.a : D.b;
-  if (D.st === 'go') { e.st = 'walk'; if (stepToward(e, D.sp[me], .009, dt, z3OkWalk) || e.done || (D.go += dt) > 50) { e.done = false; e.rdy = 1; e.p.copy(D.sp[me]); } if (e.rdy) { e.moving = 0; z2Head(e, o.p, Math.min(1, dt * 3)); } return true; }
-  e.st = 'duel'; e.moving = 0; e.rdy = 0;
-  if (D.st === 'face') { e.lw += (.12 - e.lw) * Math.min(1, dt * 2); z2Head(e, D.m, Math.min(1, dt * 4)); return true; }
-  const gap = D.gap || .03; e.p.copy(offsetDir(D.m, Math.max(.004, gap + (me ? -1 : 1) * (D.sh || 0)), D.ang + me * Math.PI, _v5b)); z2Head(e, D.m, 1); e.lw += (.42 - e.lw) * Math.min(1, dt * 5); return true;
-}
+ 
 /* --- les agneaux jouent à chat --- */
 function z5Lamb(s, dt) {
   let P = s.play;
@@ -162,12 +156,7 @@ function z5Lamb(s, dt) {
   return true;
 }
 /* --- l'ours, le miel et les abeilles en colère --- */
-function z5Honey(b) {
-  if (b.hive) return zaRaid(b);
-  if (!isCozy() || ECO.si > 1 || isNight(b.p) || CZ.C.rain || Math.random() > .55 || !b.tree) return;
-  b.honey = 1; for (let n = 0; n < 7; n++) Z2.bees.push({ a: b.p.clone(), q: offsetDir(b.tree.p, rnd(.002, .01), rnd(0, TAU), new V3()), h: randTangent(b.p), ph: rnd(0, 9), w: rnd(2.4, 3.6) * (Math.random() < .5 ? 1 : -1), t: 0, life: rnd(11, 15), k: 0, hop: 99, angry: b });
-  czSfx('buzz', b.p); CZ.evenement('honey', b.p); z2See('honey', b.p);
-}
+ 
  
  
  
