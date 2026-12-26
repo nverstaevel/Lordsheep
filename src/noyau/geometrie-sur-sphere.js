@@ -31,7 +31,7 @@ function stepToward(e, target, spd, dt, ok) { if (e.me && typeof crPas === 'func
   if (e._tg === target && dist > e._d - spd * dt * .3) e.stall = (e.stall || 0) + dt; else e.stall = Math.max(0, (e.stall || 0) - dt * 2);
   e._tg = target; e._d = dist;
   if (e.stall > 2.5) { e.stall = 0; e.done = true; e.unreach = target; e.unreachT = T; e.tg = null; return false; }
-  _d.copy(target).addScaledVector(p, -dot); if (_d.lengthSq() < 1e-12) _d.copy(e.head); _d.normalize(); if (VG && VG.on && spd < .032 && dist > .024 && Math.abs(p.y) < .94) vgBend(p, _d);
+  _d.copy(target).addScaledVector(p, -dot); if (_d.lengthSq() < 1e-12) _d.copy(e.head); _d.normalize(); if (VG && VG.on && spd < .032 && dist > .024 && Math.abs(p.y) < .94) VIE.courber(p, _d);
   const s = Math.min(spd * dt, dist), free = !ok(p);
   /* on regarde un peu devant soi : l'eau ou la falaise se contourne avant d'y toucher, d'un seul côté, au lieu d'hésiter à chaque pas */
   if (e.rT > 0) e.rT -= dt; if (e.rM > 0 && (e.rM -= dt) <= 0) e.rS = 0;

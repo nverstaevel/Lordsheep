@@ -1,8 +1,26 @@
 /* ================= v273 : le désert en fleurs =================
    Les graines attendaient sous le sable, parfois depuis des années. Il a plu une fois. En quelques jours tout est rose, blanc, violet ; puis le vent reprend tout, et elles attendent encore. */
-const DFL = { L: null, k: 0, fin: -1, cd: 0, n: 0 }, dfN = MOBILE ? 130 : 280, dfM = z3IM(merge([mgSeg(ntV(0, 0, 0), ntV(0, .05, 0), .004, .003, '#7f9a56'), ...Array.from({ length: 6 }, (_, i) => [sph(.017, 6, 4), '#ffffff', M9(.02 * Math.cos(i * 1.047), .054, .02 * Math.sin(i * 1.047), 1.15, .28, .8, 0, -i * 1.047, 0)]), [sph(.009, 6, 4), '#ffe07a', M9(0, .058, 0)], [sph(.02, 6, 3), '#8aa862', M9(.018, .008, 0, 1.2, .25, .7)], [sph(.02, 6, 3), '#8aa862', M9(-.014, .008, .012, 1.2, .25, .7)]]), dfN, .0015);
-function dfSim(dt) { if (MT.play || !isCozy() || !BIO.des) return; const D = BIO.des; if (!DFL.L) { const rn = meGraine((ME.m && ME.m.seed || 7) + 273), T = Array.from({ length: 7 }, () => ({ p: offsetDir(D.p, D.r * .8 * Math.sqrt(rn()), rn() * TAU, new V3()), r: .03 + .035 * rn(), c: Math.floor(rn() * 4) })); DFL.L = []; for (let i = 0; i < dfN * 3 && DFL.L.length < dfN; i++) { const t = T[i % 7], p = offsetDir(t.p, t.r * Math.sqrt(rn()), rn() * TAU, new V3()); if (!desertAt(p) || H(p) < LAND + .002) continue; DFL.L.push({ p, h: randTangentR(p, rn), s: .8 + .7 * rn(), d: rn() * .4, c: rn() < .82 ? t.c : Math.floor(rn() * 4) }); } }
-  DFL.cd -= dt; if (DFL.cd <= 0) { DFL.cd = 1; if (DFL.fin < CLK && z3Rain(D.p) || DFL.an !== ECO.year && ECO.si === 0 && ECO.f > .45 && ECO.f < .55 && ((ME.m && ME.m.an || 1) + (ME.m && ME.m.seed || 0)) % 2 === 0) { DFL.an = ECO.year; DFL.fin = CLK + 60; } } const on = DFL.fin > CLK && DFL.fin < CLK + 61; DFL.k = clamp(DFL.k + (on ? dt / 25 : -dt / 40), 0, 1); if (DFL.k > .85 && CZ.vc.dot(D.p) > .96) plDit('dffleurs', CZ.vc, 400); }
+class DesertEnFleurs extends Systeme {
+  L = null;
+  k = 0;
+  fin = -1;
+  cd = 0;
+  n = 0;
+
+  constructor() { super('DFL'); }
+
+  recommencer() { this.L = null; this.k = 0; this.fin = -1; this.an = -1; }
+
+  vivre(dt) { if (MT.play || !isCozy() || !BIO.des) return; const D = BIO.des; if (!this.L) { const rn = meGraine((ME.m && ME.m.seed || 7) + 273), T = Array.from({ length: 7 }, () => ({ p: offsetDir(D.p, D.r * .8 * Math.sqrt(rn()), rn() * TAU, new V3()), r: .03 + .035 * rn(), c: Math.floor(rn() * 4) })); this.L = []; for (let i = 0; i < dfN * 3 && this.L.length < dfN; i++) { const t = T[i % 7], p = offsetDir(t.p, t.r * Math.sqrt(rn()), rn() * TAU, new V3()); if (!desertAt(p) || H(p) < LAND + .002) continue; this.L.push({ p, h: randTangentR(p, rn), s: .8 + .7 * rn(), d: rn() * .4, c: rn() < .82 ? t.c : Math.floor(rn() * 4) }); } }
+  this.cd -= dt; if (this.cd <= 0) { this.cd = 1; if (this.fin < CLK && z3Rain(D.p) || this.an !== ECO.year && ECO.si === 0 && ECO.f > .45 && ECO.f < .55 && ((ME.m && ME.m.an || 1) + (ME.m && ME.m.seed || 0)) % 2 === 0) { this.an = ECO.year; this.fin = CLK + 60; } } const on = this.fin > CLK && this.fin < CLK + 61; this.k = clamp(this.k + (on ? dt / 25 : -dt / 40), 0, 1); if (this.k > .85 && CZ.vc.dot(D.p) > .96) PLB.noter('dffleurs', CZ.vc, 400); }
+
+  dessiner(rdt, now) { dfM.count = 0; if (this.k < .02 || !this.L || MT.play || camS.d > 30) return; for (const o of this.L) { if (o.p.dot(CZ.vc) < .9) continue; const k = smS(0, 1, clamp(this.k * 1.4 - o.d, 0, 1)); if (k < .03) continue; czBasis(o.p, o.h, czGr(o.p) - .004, o.s * k * 1.7, .06 * Math.sin(now * 1.7 + o.d * 20 + o.p.x * 30), 0); svPose(dfM, _zM, _plC.set(DFC[o.c])); } if (dfM.count) { dfM.instanceMatrix.needsUpdate = true; dfM.instanceColor.needsUpdate = true; } }
+
+  signaler(L) { if (this.k > .4 && BIO.des) L.push({ k: 'desert', p: BIO.des.p, d: 13.6, w: 9 }); }
+}
+const DFL = new DesertEnFleurs();
+const dfN = MOBILE ? 130 : 280, dfM = z3IM(merge([mgSeg(ntV(0, 0, 0), ntV(0, .05, 0), .004, .003, '#7f9a56'), ...Array.from({ length: 6 }, (_, i) => [sph(.017, 6, 4), '#ffffff', M9(.02 * Math.cos(i * 1.047), .054, .02 * Math.sin(i * 1.047), 1.15, .28, .8, 0, -i * 1.047, 0)]), [sph(.009, 6, 4), '#ffe07a', M9(0, .058, 0)], [sph(.02, 6, 3), '#8aa862', M9(.018, .008, 0, 1.2, .25, .7)], [sph(.02, 6, 3), '#8aa862', M9(-.014, .008, .012, 1.2, .25, .7)]]), dfN, .0015);
+ 
 const DFC = ['#f07ab4', '#fdf6f0', '#b487e8', '#ffc24a'];
-function dfFrame(rdt, now) { dfM.count = 0; if (DFL.k < .02 || !DFL.L || MT.play || camS.d > 30) return; for (const o of DFL.L) { if (o.p.dot(CZ.vc) < .9) continue; const k = smS(0, 1, clamp(DFL.k * 1.4 - o.d, 0, 1)); if (k < .03) continue; czBasis(o.p, o.h, czGr(o.p) - .004, o.s * k * 1.7, .06 * Math.sin(now * 1.7 + o.d * 20 + o.p.x * 30), 0); svPose(dfM, _zM, _plC.set(DFC[o.c])); } if (dfM.count) { dfM.instanceMatrix.needsUpdate = true; dfM.instanceColor.needsUpdate = true; } }
-RG.push({ k: 'DFL', reset() { DFL.L = null; DFL.k = 0; DFL.fin = -1; DFL.an = -1; }, sim: dfSim, frame: dfFrame, poi(L) { if (DFL.k > .4 && BIO.des) L.push({ k: 'desert', p: BIO.des.p, d: 13.6, w: 9 }); } });
+ 
+DFL.brancher();

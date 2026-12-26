@@ -1,6 +1,20 @@
 /* ============ v78 : LE GRAND JARDIN ============ */
 /* écorces, feuilles, aiguilles, brins : des plantes faites à la main, montrées de près seulement (mêmes jumeaux que pour les bêtes) */
-const JD = { on: 0, M: [], hum: .4, n: 0, st: {} };
+class GrandJardin {
+  on = 0;
+  M = [];
+  hum = .4;
+  n = 0;
+  st = {};
+
+  /* --- la vie du jardin --- */
+  recommencer() { this.on = 0; this.M = []; this.st = {}; jdMouM.count = 0; }
+
+  noterVu(k, p) { if (this.st[k]) return; if (camS.d > 17 && !(RS.k > .3)) return; this.st[k] = 1; PM.noter(k, p); }
+
+  dessiner(rdt, now) { VENT.value = WIND; if (!this.on || MT.play) { jdMouM.count = 0; return; } const cv = Math.cos(RS.k > .5 ? .3 : .55); let i = 0; for (const m of this.M) { if (i >= 60 || m.p.dot(CZ.vc) < cv || cfHid(m.p)) continue; m.v = m.v === undefined ? m.w : m.v + (m.w - m.v) * Math.min(1, rdt); czBasis(m.p, m.h, czGr(m.p) - .004, m.s * (1 + .2 * m.v), 0, 0, 0, .7 + .75 * m.v); jdMouM.setMatrixAt(i, _zM); _zc.copy(_jdS).lerp(m.v > .5 ? _jdF : _jdV, m.v > .5 ? .55 + .45 * m.v : clamp(m.v * 2.2, 0, 1)).multiplyScalar(.92 + .16 * m.c).lerp(_snowC, ECO.snow * .8); jdMouM.setColorAt(i++, _zc); } jdMouM.count = i; jdMouM.instanceMatrix.needsUpdate = true; if (jdMouM.instanceColor) jdMouM.instanceColor.needsUpdate = true; }
+}
+const JD = new GrandJardin();
 const jdH = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 const jdN = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j), w = f(z - k), l = (a, b, t) => a + (b - a) * t, h = (a, b, c) => jdH(i + a, j + b, k + c); return l(l(l(h(0, 0, 0), h(1, 0, 0), u), l(h(0, 1, 0), h(1, 1, 0), u), v), l(l(h(0, 0, 1), h(1, 0, 1), u), l(h(0, 1, 1), h(1, 1, 1), u), v), w) * 2 - 1; };
 function jdAtelier(graine) { const P = [], N = [], C = [], O = []; let g = graine; const al = () => { g = (g * 16807) % 2147483647; return g / 2147483647; }, _c = new THREE.Color();
@@ -59,14 +73,13 @@ function jdRanger() { const f = (m, g, k, suite = []) => { if (!m) return; m.geo
   f(mtBloc, () => jdPierre([[0, .07, 0, .175, .13, .155, '#a59a92'], [.17, .03, .06, .086, .08, .086, '#948a83'], [-.15, .015, .09, .04, .035, .045, '#9a9089']], 19), 6); f(rvReed, jdRoseau, 6); f(grassMesh, jdHerbe, 30); f(cactMesh, jdCactus, 5); f(stumpMesh, jdSouche, 6); f(flStemM, jdTige, 24, [flPetM, flCenM]); f(flPetM, jdPetales, 24); f(flCenM, jdCoeur, 24); flPetM.userData.mene = flCenM.userData.mene = flStemM; f(jdMouM, jdCoussin, 8); }
 /* de près, la plante et tout ce qui la compose passent ensemble en version fine */
 function hdPlante(m, seuil) { const u = m.userData, G = [m, ...u.suite], c = cam.position, E = m.instanceMatrix.array; let q = 1e9, s = 0; for (let i = 0; i < m.count; i++) { const o = i * 16, d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (d < q) { q = d; s = E[o] * E[o] + E[o + 1] * E[o + 1] + E[o + 2] * E[o + 2]; } }
-  const lim = Math.min(3.4, 1.1 + u.r * Math.sqrt(s) * 6.5) * seuil; if (!m.count || q > lim * lim) { if (u.J && u.J.L.length) { u.J.L.length = 0; hdRend(m); } return 0; }
+  const lim = Math.min(3.4, 1.1 + u.r * Math.sqrt(s) * 6.5) * seuil; if (!m.count || q > lim * lim) { if (u.J && u.J.L.length) { u.J.L.length = 0; HD.rendre(m); } return 0; }
   for (const g of G) if (!g.userData.hi) { g.userData.hi = hdPour(g); HD.faits++; return 1; }
-  let t3 = 0; for (const g of G) t3 += g.userData.hi.attributes.position.count / 3; const plein = HD.tot * (PERF.lowFx ? .5 : 1) * .6, libre = plein - HD.tri + (u.cout || 0), nb = clamp(Math.floor(Math.min(libre, plein * .2) / t3), Math.min(2, u.kmax), u.kmax); hdRend(m); const v = nb || u.J ? hdChoix(m, lim * lim, nb) : 0; if (u.J) for (const g of u.suite) (g.userData.J || hdJumeau(g)).L = u.J.L; u.cout = v * t3; HD.tri += u.cout; return 0; }
-/* --- la vie du jardin --- */
-function jdReset() { JD.on = 0; JD.M = []; JD.st = {}; jdMouM.count = 0; }
-function jdStart() { jdReset(); if (!PM.on && !CE.on) return; JD.on = 1; const T = trees.filter(t => !t.dead && t.amt >= 1), K = [...rocks, ...T], nord = q => _ka.set(0, 1, 0).addScaledVector(q, -q.y).normalize(); let ga = 0; while (JD.M.length < (MOBILE ? 60 : 110) && ga++ < 900) { const o = pick(K); if (!o) break; const roc = rocks.includes(o), q = o.p.clone().addScaledVector(nord(o.p).applyAxisAngle(o.p, rnd(-1.1, 1.1)), (roc ? .019 : .0135) * (o.s || 1) + rnd(0, .004)).normalize(), h = H(q); if (h < LAND + .002 || h > .16 || polar(q) || desertAt(q) || ruWet(q, .004) || q.distanceTo(o.p) < .008) continue; if (forestN(q) < .1 && !(RU.on && ruD(q) < .12) && Math.random() < .75) continue; if (JD.M.some(m => m.p.dot(q) > Math.cos(.008))) continue; JD.M.push({ p: q, h: randTangent(q), s: rnd(.8, 1.7), w: rnd(.2, .5), c: Math.random() }); } }
-function jdSim(dt) { if (!JD.on) return; for (const m of JD.M) { const pl = z3Rain(m.p) && ECO.si !== 3, sol = m.p.dot(sunDir) > .1; m.w = clamp(m.w + (pl ? .06 : ECO.si === 1 && sol ? -.0035 : isNight(m.p) ? .0022 : -.0012) * dt, .08, 1); if (pl && m.w > .8 && m.p.dot(CZ.vc) > .985) jdVu('mousse', m.p); } }
-function jdVu(k, p) { if (JD.st[k]) return; if (camS.d > 17 && !(RS.k > .3)) return; JD.st[k] = 1; pmDit(k, p); }
+  let t3 = 0; for (const g of G) t3 += g.userData.hi.attributes.position.count / 3; const plein = HD.tot * (PERF.lowFx ? .5 : 1) * .6, libre = plein - HD.tri + (u.cout || 0), nb = clamp(Math.floor(Math.min(libre, plein * .2) / t3), Math.min(2, u.kmax), u.kmax); HD.rendre(m); const v = nb || u.J ? hdChoix(m, lim * lim, nb) : 0; if (u.J) for (const g of u.suite) (g.userData.J || HD.jumeau(g)).L = u.J.L; u.cout = v * t3; HD.tri += u.cout; return 0; }
+ 
+function jdStart() { JD.recommencer(); if (!PM.on && !CE.on) return; JD.on = 1; const T = trees.filter(t => !t.dead && t.amt >= 1), K = [...rocks, ...T], nord = q => _ka.set(0, 1, 0).addScaledVector(q, -q.y).normalize(); let ga = 0; while (JD.M.length < (MOBILE ? 60 : 110) && ga++ < 900) { const o = pick(K); if (!o) break; const roc = rocks.includes(o), q = o.p.clone().addScaledVector(nord(o.p).applyAxisAngle(o.p, rnd(-1.1, 1.1)), (roc ? .019 : .0135) * (o.s || 1) + rnd(0, .004)).normalize(), h = H(q); if (h < LAND + .002 || h > .16 || polar(q) || desertAt(q) || ruWet(q, .004) || q.distanceTo(o.p) < .008) continue; if (forestN(q) < .1 && !(RU.on && ruD(q) < .12) && Math.random() < .75) continue; if (JD.M.some(m => m.p.dot(q) > Math.cos(.008))) continue; JD.M.push({ p: q, h: randTangent(q), s: rnd(.8, 1.7), w: rnd(.2, .5), c: Math.random() }); } }
+function jdSim(dt) { if (!JD.on) return; for (const m of JD.M) { const pl = z3Rain(m.p) && ECO.si !== 3, sol = m.p.dot(sunDir) > .1; m.w = clamp(m.w + (pl ? .06 : ECO.si === 1 && sol ? -.0035 : isNight(m.p) ? .0022 : -.0012) * dt, .08, 1); if (pl && m.w > .8 && m.p.dot(CZ.vc) > .985) JD.noterVu('mousse', m.p); } }
+ 
 const _jdS = new THREE.Color('#a39a4e'), _jdV = new THREE.Color('#5fae3a'), _jdF = new THREE.Color('#74bd42');
-function jdFrame(rdt, now) { VENT.value = WIND; if (!JD.on || MT.play) { jdMouM.count = 0; return; } const cv = Math.cos(RS.k > .5 ? .3 : .55); let i = 0; for (const m of JD.M) { if (i >= 60 || m.p.dot(CZ.vc) < cv || cfHid(m.p)) continue; m.v = m.v === undefined ? m.w : m.v + (m.w - m.v) * Math.min(1, rdt); czBasis(m.p, m.h, czGr(m.p) - .004, m.s * (1 + .2 * m.v), 0, 0, 0, .7 + .75 * m.v); jdMouM.setMatrixAt(i, _zM); _zc.copy(_jdS).lerp(m.v > .5 ? _jdF : _jdV, m.v > .5 ? .55 + .45 * m.v : clamp(m.v * 2.2, 0, 1)).multiplyScalar(.92 + .16 * m.c).lerp(_snowC, ECO.snow * .8); jdMouM.setColorAt(i++, _zc); } jdMouM.count = i; jdMouM.instanceMatrix.needsUpdate = true; if (jdMouM.instanceColor) jdMouM.instanceColor.needsUpdate = true; }
+ 
 /* l'horloge de Flore : chaque espèce a son heure ; la primevère se lève tôt, le coquelicot attend le grand jour */

@@ -1,6 +1,39 @@
 /* ================= v213 : la forêt se souvient =================
    Un grand arbre tombe, et ce n'est pas la fin : la mousse le couvre, les champignons, les fougères, puis de jeunes arbres poussent en ligne sur son dos. Quand il a disparu, eux sont restés, et la ligne aussi. */
-const SOU = { L: [], ok: 0, t: 0, st: {}, vt: 0 }, SOUN = MOBILE ? 8 : 12, _so1 = new V3(), _so2 = new V3(), _souK = new THREE.Color(), _souB = new THREE.Color('#8a6242'), _soV = new THREE.Color('#5f8f3c'), _sou4 = new THREE.Matrix4(), souDit = (k, p) => { SOU.st[k] = (SOU.st[k] || 0) + 1; czEvent(k, p); z2See(k, p); };
+class SouvenirsDeLaForet extends Systeme {
+  L = [];
+  ok = 0;
+  t = 0;
+  st = {};
+  vt = 0;
+
+  constructor() { super('SOU'); }
+
+  recommencer() { this.L = []; this.ok = 0; this.st = {}; }
+
+  vivre(dt) { if (!ME.on || !ME.m || MT.play || !isCozy() || !FRT.pose || (this.t -= dt) > 0) return; this.t = 2; if (!this.ok) this.lier(); const fin = this.L.find(o => souAge(o) > 13.5); if (fin) { /* l'un des jeunes devient un arbre de la forêt, les autres lui laissent la lumière */ const b = fin.J[1], q = souPt(fin, 0, b.z, new V3()); if (trees.length < MAXT && okDeer(q)) { addRes(trees, MAXT, q, 1.4); const t = trees[trees.length - 1]; t.fr_m = 1; (ME.m.FR = ME.m.FR || { P: [], R: [], a: 0, r: 0 }).P.push(fr3(q)); } ME.m.SO.splice(ME.m.SO.indexOf(fin.s), 1); this.ok = 0; ME.sale = 1; if (fin.p.dot(CZ.vc) > .95) this.noter('souarbre', q); }
+  if (camS.d < 15) for (const o of this.L) if (o.p.dot(CZ.vc) > .997) { const a = souAge(o); if (a > .5) souDitU(a < 3 ? 'soutronc' : a < 9 ? 'sounourrice' : 'souligne', o); } }
+
+  dessiner(rdt, now) { for (const m of souAll) m.count = 0; if (!ME.on || MT.play || !isCozy() || camS.d > 24 || !this.L.length) return; for (const o of this.L) { if (o.p.dot(CZ.vc) < .66 || cfHid(o.p)) continue; const a = souAge(o); if (a < .3 || CE.on && CE.L.some(l => l.on && angB(l.p, o.p) < .05)) continue; const nei = cySnow(o.p) ? 1 : 0, use = 1 - smS(5.5, 11, a), g = czGr(o.p) - .012, vert = smS(.8, 3.5, a);
+    if (use > .03) { czBasis(o.p, o.h, g - .07 * (1 - use), 1, 0, 0, 0, .25 + .75 * use); svPose(souT, _zM, _souK.copy(_souB).lerp(_soV, vert * .75).lerp(_snowC, nei * .7)); if (a < 7) { czBasis(o.p, o.h, g - .1 * smS(2, 7, a), 1 - .35 * smS(2, 7, a)); svPose(souR, _zM, _souK.set('#ffffff').lerp(_soV, vert * .5)); } if (vert > .05 && !nei) { czBasis(o.p, o.h, g - .07 * (1 - use), .75 + .25 * vert, 0, 0, 0, vert * (.4 + .6 * use)); svPose(souM, _zM); }
+      const ch = !nei && (ECO.si === 2 || ECO.si === 0 && ECO.f > .4) ? smS(.4, 1.2, a) * (1 - smS(7, 9, a)) : 0; if (ch > .05 && camS.d < 17) for (const c of o.C) { souPt(o, c.x, c.z, _so2); czBasis(_so2, o.h, g + .045 * use, c.s * ch); svPose(souC, _zM, _souK.set(c.c < .4 ? '#e8a04a' : c.c < .75 ? '#f2e2c4' : '#c8553a')); } }
+    const fo = smS(1.5, 4, a) * (nei ? .5 : 1); if (fo > .05) for (const f of o.F) { souPt(o, f.x, f.z, _so2); czBasis(_so2, o.h, czGr(_so2) - .004, f.s * fo * 1.25, .05 * WIND * Math.sin(now * 1.6 + f.a), 0, f.a); svPose(souF, _zM, _souK.set(ECO.si === 2 ? '#d8b060' : '#ffffff').lerp(_snowC, nei * .6)); }
+    for (const j of o.J) { const u = clamp((a - j.n) / (12 - j.n), 0, 1); if (u <= 0) continue; souPt(o, 0, j.z, _so2); czBasis(_so2, o.h, czGr(_so2) - .01 + .085 * use, j.s * (.16 + 1.15 * Math.pow(u, 1.2)), .03 * WIND * Math.sin(now * 1.3 + j.a), 0, j.a); svPose(souJ, _zM, _souK.set('#ffffff').lerp(_snowC, nei * .55)); } }
+  for (const m of souAll) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+
+  raconter(L) { for (const o of this.L) if (souAge(o) > .3) L.push({ k: 'souche', p: o.p, o, t: souMot(o) }); }
+
+  encombrer(O, vc, cv) { for (const o of this.L) { const a = souAge(o); if (a < .3 || o.p.dot(vc) < cv) continue; for (const z of [-.28, 0, .28]) O.push({ p: (o['q' + z] = o['q' + z] || souPt(o, 0, z, new V3())), r: .011, k: 'c', o }); } }
+
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+
+  plus(p) { const S = ME.m.SO || (ME.m.SO = []), h = randTangent(p); S.push({ q: tl3(p), h: tl3(h), a: +souAn().toFixed(2) }); while (S.length > SOUN) S.shift(); this.ok = 0; ME.sale = 1; }
+
+  lier() { const m = ME.m, S = m.SO || (m.SO = []); if (!m.SOi) { m.SOi = 1; const g = meGraine((m.seed || 11) * 17 | 0), T = trees.filter(t => !t.dead && t.amt >= 1.5 && !t.doy), A = [1.3, 4.6, 8.2, 11.5, 2.4]; for (const a of A) for (let k = 0; k < 60; k++) { const t = T[Math.floor(g() * T.length)]; if (!t) break; const q = offsetDir(t.p, .05 + g() * .03, g() * TAU, new V3()); if (!souBon(q) || S.some(s => angB(tlV(s.q), q) < .25)) continue; S.push({ q: tl3(q), h: tl3(randTangent(q)), a: +(souAn() - a).toFixed(2) }); break; } ME.sale = 1; }
+  this.L = S.map(s => { const p = tlV(s.q), h = tlV(s.h); h.addScaledVector(p, -h.dot(p)).normalize(); const r = meGraine(Math.abs(s.q[0] * 7 + s.q[1] * 13 + s.q[2]) | 0 || 5), c = 3 + Math.floor(r() * 2); return { s, p, h, J: Array.from({ length: c }, (_, i) => ({ z: -.24 + i * .52 / (c - 1) + (r() - .5) * .05, s: .8 + r() * .5, n: 3.2 + r() * 1.8, a: r() * TAU })), C: Array.from({ length: 6 }, () => ({ z: -.3 + r() * .6, x: (r() < .5 ? -1 : 1) * (.05 + r() * .02), s: .7 + r() * .7, c: r() })), F: Array.from({ length: 4 }, () => ({ z: -.3 + r() * .7, x: (r() < .5 ? -1 : 1) * (.12 + r() * .06), s: .8 + r() * .5, a: r() * TAU })) }; }); this.ok = 1; }
+}
+const SOU = new SouvenirsDeLaForet();
+const SOUN = MOBILE ? 8 : 12, _so1 = new V3(), _so2 = new V3(), _souK = new THREE.Color(), _souB = new THREE.Color('#8a6242'), _soV = new THREE.Color('#5f8f3c');
 const souT = z3IM(merge([[cyl(.052, .068, .74, 9), '#ffffff', M9(0, .05, .02, 1, 1, 1, Math.PI / 2)], [cyl(.012, .02, .12, 5), '#e8e0d4', M9(.06, .09, .16, 1, 1, 1, .4, 0, -.9)], [cyl(.01, .016, .1, 5), '#e8e0d4', M9(-.05, .1, -.05, 1, 1, 1, -.3, 0, .8)], [cyl(.046, .046, .01, 9), '#e6c79a', M9(0, .05, .392, 1, 1, 1, Math.PI / 2)]]), SOUN, .008);
 const souR = z3IM(merge([[cyl(.15, .13, .045, 9), '#6b4a30', M9(0, .1, -.37, 1, 1, .85, Math.PI / 2)], ...[0, 1, 2, 3, 4, 5, 6].map(i => { const a = i * .9; return [cyl(.006, .015, .13, 5), '#7d5a3c', M9(Math.cos(a) * .15, .1 + Math.sin(a) * .13, -.385, 1, 1, 1, 0, 0, a - Math.PI / 2)]; })]), SOUN, .007);
 const souM = z3IM(merge([0, 1, 2, 3, 4, 5, 6].map(i => [sph(.04, 8, 5), i % 2 ? '#6fa044' : '#5d8f3a', M9(.018 * Math.sin(i * 2), .092, -.27 + i * .092, 1.15, .42, 1.25)])), SOUN, .004);
@@ -9,18 +42,11 @@ const souF = z3IM(merge([0, 1, 2, 3, 4, 5].map(i => [cone(.018, .15, 4), i % 2 ?
 const souJ = z3IM(merge([[cyl(.012, .017, .2, 6), '#7a5638', M9(0, .1, 0)], [cone(.11, .2, 7), '#3f8a4c', M9(0, .24, 0)], [cone(.085, .17, 7), '#4c9a58', M9(0, .34, 0)], [cone(.055, .13, 7), '#5aa866', M9(0, .43, 0)]]), SOUN * 4, .008);
 const souAll = [souT, souR, souM, souC, souF, souJ]; for (const m of souAll) Z2M.push(m);
 const souAn = () => ME.m.an + (ECO.si + ECO.f) / 4, souBon = q => frBon(q) && !(FOM.on && angB(FOM.c, q) < .1);
-function souPlus(p) { const S = ME.m.SO || (ME.m.SO = []), h = randTangent(p); S.push({ q: tl3(p), h: tl3(h), a: +souAn().toFixed(2) }); while (S.length > SOUN) S.shift(); SOU.ok = 0; ME.sale = 1; }
-function souLie() { const m = ME.m, S = m.SO || (m.SO = []); if (!m.SOi) { m.SOi = 1; const g = meGraine((m.seed || 11) * 17 | 0), T = trees.filter(t => !t.dead && t.amt >= 1.5 && !t.doy), A = [1.3, 4.6, 8.2, 11.5, 2.4]; for (const a of A) for (let k = 0; k < 60; k++) { const t = T[Math.floor(g() * T.length)]; if (!t) break; const q = offsetDir(t.p, .05 + g() * .03, g() * TAU, new V3()); if (!souBon(q) || S.some(s => angB(tlV(s.q), q) < .25)) continue; S.push({ q: tl3(q), h: tl3(randTangent(q)), a: +(souAn() - a).toFixed(2) }); break; } ME.sale = 1; }
-  SOU.L = S.map(s => { const p = tlV(s.q), h = tlV(s.h); h.addScaledVector(p, -h.dot(p)).normalize(); const r = meGraine(Math.abs(s.q[0] * 7 + s.q[1] * 13 + s.q[2]) | 0 || 5), c = 3 + Math.floor(r() * 2); return { s, p, h, J: Array.from({ length: c }, (_, i) => ({ z: -.24 + i * .52 / (c - 1) + (r() - .5) * .05, s: .8 + r() * .5, n: 3.2 + r() * 1.8, a: r() * TAU })), C: Array.from({ length: 6 }, () => ({ z: -.3 + r() * .6, x: (r() < .5 ? -1 : 1) * (.05 + r() * .02), s: .7 + r() * .7, c: r() })), F: Array.from({ length: 4 }, () => ({ z: -.3 + r() * .7, x: (r() < .5 ? -1 : 1) * (.12 + r() * .06), s: .8 + r() * .5, a: r() * TAU })) }; }); SOU.ok = 1; }
+ 
+ 
 const souAge = o => souAn() - o.s.a, souPt = (o, x, z, out) => out.copy(o.p).addScaledVector(o.h, z / R).addScaledVector(_so1.crossVectors(o.p, o.h), -x / R).normalize();
-function souSim(dt) { if (!ME.on || !ME.m || MT.play || !isCozy() || !FRT.pose || (SOU.t -= dt) > 0) return; SOU.t = 2; if (!SOU.ok) souLie(); const fin = SOU.L.find(o => souAge(o) > 13.5); if (fin) { /* l'un des jeunes devient un arbre de la forêt, les autres lui laissent la lumière */ const b = fin.J[1], q = souPt(fin, 0, b.z, new V3()); if (trees.length < MAXT && okDeer(q)) { addRes(trees, MAXT, q, 1.4); const t = trees[trees.length - 1]; t.fr_m = 1; (ME.m.FR = ME.m.FR || { P: [], R: [], a: 0, r: 0 }).P.push(fr3(q)); } ME.m.SO.splice(ME.m.SO.indexOf(fin.s), 1); SOU.ok = 0; ME.sale = 1; if (fin.p.dot(CZ.vc) > .95) souDit('souarbre', q); }
-  if (camS.d < 15) for (const o of SOU.L) if (o.p.dot(CZ.vc) > .997) { const a = souAge(o); if (a > .5) souDitU(a < 3 ? 'soutronc' : a < 9 ? 'sounourrice' : 'souligne', o); } }
-const souDitU = (k, o) => { if (o['v' + k]) return; o['v' + k] = 1; souDit(k, o.p); };
-function souFrame(rdt, now) { for (const m of souAll) m.count = 0; if (!ME.on || MT.play || !isCozy() || camS.d > 24 || !SOU.L.length) return; for (const o of SOU.L) { if (o.p.dot(CZ.vc) < .66 || cfHid(o.p)) continue; const a = souAge(o); if (a < .3 || CE.on && CE.L.some(l => l.on && angB(l.p, o.p) < .05)) continue; const nei = cySnow(o.p) ? 1 : 0, use = 1 - smS(5.5, 11, a), g = czGr(o.p) - .012, vert = smS(.8, 3.5, a);
-    if (use > .03) { czBasis(o.p, o.h, g - .07 * (1 - use), 1, 0, 0, 0, .25 + .75 * use); svPose(souT, _zM, _souK.copy(_souB).lerp(_soV, vert * .75).lerp(_snowC, nei * .7)); if (a < 7) { czBasis(o.p, o.h, g - .1 * smS(2, 7, a), 1 - .35 * smS(2, 7, a)); svPose(souR, _zM, _souK.set('#ffffff').lerp(_soV, vert * .5)); } if (vert > .05 && !nei) { czBasis(o.p, o.h, g - .07 * (1 - use), .75 + .25 * vert, 0, 0, 0, vert * (.4 + .6 * use)); svPose(souM, _zM); }
-      const ch = !nei && (ECO.si === 2 || ECO.si === 0 && ECO.f > .4) ? smS(.4, 1.2, a) * (1 - smS(7, 9, a)) : 0; if (ch > .05 && camS.d < 17) for (const c of o.C) { souPt(o, c.x, c.z, _so2); czBasis(_so2, o.h, g + .045 * use, c.s * ch); svPose(souC, _zM, _souK.set(c.c < .4 ? '#e8a04a' : c.c < .75 ? '#f2e2c4' : '#c8553a')); } }
-    const fo = smS(1.5, 4, a) * (nei ? .5 : 1); if (fo > .05) for (const f of o.F) { souPt(o, f.x, f.z, _so2); czBasis(_so2, o.h, czGr(_so2) - .004, f.s * fo * 1.25, .05 * WIND * Math.sin(now * 1.6 + f.a), 0, f.a); svPose(souF, _zM, _souK.set(ECO.si === 2 ? '#d8b060' : '#ffffff').lerp(_snowC, nei * .6)); }
-    for (const j of o.J) { const u = clamp((a - j.n) / (12 - j.n), 0, 1); if (u <= 0) continue; souPt(o, 0, j.z, _so2); czBasis(_so2, o.h, czGr(_so2) - .01 + .085 * use, j.s * (.16 + 1.15 * Math.pow(u, 1.2)), .03 * WIND * Math.sin(now * 1.3 + j.a), 0, j.a); svPose(souJ, _zM, _souK.set('#ffffff').lerp(_snowC, nei * .55)); } }
-  for (const m of souAll) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+ 
+const souDitU = (k, o) => { if (o['v' + k]) return; o['v' + k] = 1; SOU.noter(k, o.p); };
+ 
 const souMot = o => { const a = souAge(o), n = Math.floor(a); return a < 1 ? 'Un arbre est tombé ici, il n’y a pas un an. Les premiers champignons l’ont trouvé' : a < 3 ? `Tombé il y a ${meAns(n)}. La mousse a commencé par le nord` : a < 6 ? `Tombé il y a ${meAns(n)}. Sur son dos, de jeunes sapins, à l’abri de l’herbe` : a < 9.5 ? `Tombé il y a ${meAns(n)}. Il s’enfonce, et porte encore une petite forêt` : 'Le vieux tronc a disparu. Ces arbres poussent en ligne, et l’on devine où il était'; };
-RG.push({ k: 'SOU', reset() { SOU.L = []; SOU.ok = 0; SOU.st = {}; }, sim: souSim, frame: souFrame, look(L) { for (const o of SOU.L) if (souAge(o) > .3) L.push({ k: 'souche', p: o.p, o, t: souMot(o) }); }, obs(O, vc, cv) { for (const o of SOU.L) { const a = souAge(o); if (a < .3 || o.p.dot(vc) < cv) continue; for (const z of [-.28, 0, .28]) O.push({ p: (o['q' + z] = o['q' + z] || souPt(o, 0, z, new V3())), r: .011, k: 'c', o }); } } });
+SOU.brancher();

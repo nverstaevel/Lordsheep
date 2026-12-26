@@ -150,7 +150,7 @@ function uiTick() {
     <span class="kp"><span class="k" title="Loups">${svg('wolf')}<b>${wn}</b></span><span class="k" title="Tanières">${svg('cave')}<b>${dens.length}</b></span>${dogs.filter(d => !d.gone).length ? `<span class="k" title="Chiens de berger">${svg('paw')}<b>${dogs.filter(d => !d.gone).length}</b></span>` : ''}</span>
     ${wn || rival.foi ? `<span class="gg"><span class="g" style="grid-column:1/3" title="Foi du Grand Loup : quand elle est pleine, il bénit ses loups">${svg('wolf')}<span style="font-size:12px;white-space:nowrap">Grand Loup</span><i class="bar"><u style="width:${Math.round(rival.foi)}%;background:#e8432e"></u></i></span></span>` : ''}
     ${tm ? todoHtml({ cls: 'goal', ic: 'heart', t: `${tm} loup${tm > 1 ? 's' : ''} apprivoisable${tm > 1 ? 's' : ''} !`, sub: 'Il est calme près du troupeau : bénissez-le pour en faire un chien de berger.', tools: ['bless'] }, 'w') : ''}</div>`;
-  { const h = colHtml + wolfHtml + pigHtml(), ce = $('cols'); if (ce._h !== h) { ce.innerHTML = h; ce._h = h; } setHTML($('colChips'), chipsHtml()); }
+  { const h = colHtml + wolfHtml + pigHtml(), ce = $('cols'); if (ce._h !== h) { ce.innerHTML = h; ce._h = h; } setHTML($('colChips'), PIG.enHtml()); }
   const el = $('insp'); $('side').classList.toggle('sel', !!selected);
   if (!$('tree').hidden && Math.random() < .5) renderTree();
   if (!selected) { el.hidden = true; return; }

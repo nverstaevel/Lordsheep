@@ -1,6 +1,23 @@
 /* ================= v262 : le chapeau de la montagne =================
    Certains matins, un nuage lisse comme un galet se pose au-dessus du plus haut sommet et n'en bouge plus. Les autres passent. Le soir, il prend la couleur du feu. */
-const NCH = { k: 0, on: 0, p: null, y: 0, t: 0, src: 0 }, ncM = mkIM((() => { const L = []; for (const [r, y, x, z, h, sx, sz] of [[1, 0, 0, 0, .075, 1.5, .8], [.8, .075, .16, .04, .06, 1.5, .78], [.52, .13, -.1, -.03, .05, 1.6, .8], [.5, -.03, -.95, .1, .05, 1.5, .6]]) L.push([sph(r, 30, 12), '#ffffff', M9(x, y, z, sx, h / r, sz)]); const g = merge(L), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .09 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 5); p.setXYZ(i, x * k, p.getY(i) - .05 * x * x * .5, z * k); } g.computeVertexNormals(); return g; })(), 1, new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#8f98a8', transparent: true, opacity: .8, depthWrite: false }));
-function ncSim(dt) { if (MT.play || !isCozy() || !MT.on) return; if ((NCH.t -= dt) <= 0) { NCH.t = 5; let b = null, bh = -9; for (const m of MT.L) { const q = m.c; let h = H(q), p = q; for (let i = 0; i < 18; i++) { const o = offsetDir(q, .02 + .012 * i, i * 2.4, _pl1), z = H(o); if (z > h) { h = z; p = o.clone(); } } if (h > bh) { bh = h; b = p; } } if (b && bh > .1) { NCH.p = b.clone ? b.clone() : b; NCH.y = R * (1 + bh) + .75; } const j = Math.floor(CLK / 90); if (j !== NCH.j) { NCH.j = j; const s = Math.sin((j + (ME.m && ME.m.seed || 7) % 97) * 91.7) * 43758.5; NCH.on = s - Math.floor(s) < .4 ? 1 : 0; } } NCH.k = clamp(NCH.k + (NCH.on && NCH.p && !(WX.ev && WX.vis > .3) ? dt : -dt) / 14, 0, 1); if (NCH.k > .9 && NCH.p.dot(CZ.vc) > .97) plDit('nuchapeau', NCH.p, 500); }
-function ncFrame(rdt, now) { ncM.count = 0; if (NCH.k < .02 || !NCH.p || MT.play || DV.on || UT.k > .3) return; const p = NCH.p, e = p.dot(sunDir), k = smS(0, 1, NCH.k); czBasis(p, tgFixe(p), NCH.y + .02 * Math.sin(now * .15), .95 * k, .03 * Math.sin(now * .11), .02 * Math.sin(now * .09)); const c = _plC.set('#ffffff'), so = smS(.34, .1, e) * smS(-.2, .02, e); c.lerp(_plD.set('#ff9a6a'), .75 * so).multiplyScalar(1 - .55 * smS(.02, -.2, e)); _zM.scale(_pl2.set(1, 1, 1)); svPose(ncM, _zM, c); ncM.material.emissiveIntensity = clamp(.35 + e, .08, .8); ncM.instanceMatrix.needsUpdate = true; if (ncM.instanceColor) ncM.instanceColor.needsUpdate = true; }
-RG.push({ k: 'NCH', reset() { NCH.k = 0; NCH.p = null; NCH.j = -1; }, sim: ncSim, frame: ncFrame });
+class ChapeauDeMontagne extends Systeme {
+  k = 0;
+  on = 0;
+  p = null;
+  y = 0;
+  t = 0;
+  src = 0;
+
+  constructor() { super('NCH'); }
+
+  recommencer() { this.k = 0; this.p = null; this.j = -1; }
+
+  vivre(dt) { if (MT.play || !isCozy() || !MT.on) return; if ((this.t -= dt) <= 0) { this.t = 5; let b = null, bh = -9; for (const m of MT.L) { const q = m.c; let h = H(q), p = q; for (let i = 0; i < 18; i++) { const o = offsetDir(q, .02 + .012 * i, i * 2.4, _pl1), z = H(o); if (z > h) { h = z; p = o.clone(); } } if (h > bh) { bh = h; b = p; } } if (b && bh > .1) { this.p = b.clone ? b.clone() : b; this.y = R * (1 + bh) + .75; } const j = Math.floor(CLK / 90); if (j !== this.j) { this.j = j; const s = Math.sin((j + (ME.m && ME.m.seed || 7) % 97) * 91.7) * 43758.5; this.on = s - Math.floor(s) < .4 ? 1 : 0; } } this.k = clamp(this.k + (this.on && this.p && !(WX.ev && WX.vis > .3) ? dt : -dt) / 14, 0, 1); if (this.k > .9 && this.p.dot(CZ.vc) > .97) PLB.noter('nuchapeau', this.p, 500); }
+
+  dessiner(rdt, now) { ncM.count = 0; if (this.k < .02 || !this.p || MT.play || DV.on || UT.k > .3) return; const p = this.p, e = p.dot(sunDir), k = smS(0, 1, this.k); czBasis(p, tgFixe(p), this.y + .02 * Math.sin(now * .15), .95 * k, .03 * Math.sin(now * .11), .02 * Math.sin(now * .09)); const c = _plC.set('#ffffff'), so = smS(.34, .1, e) * smS(-.2, .02, e); c.lerp(_plD.set('#ff9a6a'), .75 * so).multiplyScalar(1 - .55 * smS(.02, -.2, e)); _zM.scale(_pl2.set(1, 1, 1)); svPose(ncM, _zM, c); ncM.material.emissiveIntensity = clamp(.35 + e, .08, .8); ncM.instanceMatrix.needsUpdate = true; if (ncM.instanceColor) ncM.instanceColor.needsUpdate = true; }
+}
+const NCH = new ChapeauDeMontagne();
+const ncM = mkIM((() => { const L = []; for (const [r, y, x, z, h, sx, sz] of [[1, 0, 0, 0, .075, 1.5, .8], [.8, .075, .16, .04, .06, 1.5, .78], [.52, .13, -.1, -.03, .05, 1.6, .8], [.5, -.03, -.95, .1, .05, 1.5, .6]]) L.push([sph(r, 30, 12), '#ffffff', M9(x, y, z, sx, h / r, sz)]); const g = merge(L), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .09 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 5); p.setXYZ(i, x * k, p.getY(i) - .05 * x * x * .5, z * k); } g.computeVertexNormals(); return g; })(), 1, new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#8f98a8', transparent: true, opacity: .8, depthWrite: false }));
+ 
+ 
+NCH.brancher();

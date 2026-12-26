@@ -2,7 +2,21 @@
    Trois forces, comme en vrai : la roche monte (surrection), chaque goutte descend par la plus forte pente et creuse d'autant plus qu'elle est nombreuse
    (loi de puissance des rivières : creusement = K · débit^m · pente), et les versants s'éboulent. Résolu sans condition de stabilité (Braun et Willett, 2013),
    sur le maillage même de la planète ; les cuvettes sont traversées par inondation de proche en proche (Barnes, 2014). On garde le réseau (rec, A) pour les ruisseaux. */
-const MONT = { n: 3, haut: .36, pas: 48, K: .2, m: .5, ridge: .11, eboul: 2.1, flue: .006, sapins: MOBILE ? 110 : 190, blocs: MOBILE ? 26 : 44 };
+class Montagnes {
+  n = 3;
+  haut = .36;
+  pas = 48;
+  K = .2;
+  m = .5;
+  ridge = .11;
+  eboul = 2.1;
+  flue = .006;
+  sapins = MOBILE ? 110 : 190;
+  blocs = MOBILE ? 26 : 44;
+
+  arbres() { MT.S = []; MT.B = []; for (const [L, n, ok, gap] of [[MT.S, this.sapins, q => { const h = H(q); return !ruWet(q, .011) && h > .055 && h < .225 + .03 * forestN(q) && mtSlope(q) < 1.4 && noise(q.x * 6 + 9, q.y * 6, q.z * 6) > -.16; }, .0165], [MT.B, this.blocs, q => { const h = H(q); return !ruWet(q, .012) && h > .06 && h < .25 && mtSlope(q) < 1.15; }, .04]]) for (let k = 0; k < n * 30 && L.length < n; k++) { const m = MT.L[k % MT.L.length], q = offsetDir(m.c, Math.sqrt(Math.random()) * .44, rnd(0, TAU), new V3()); if (ok(q) && !L.some(o => o.p.dot(q) > Math.cos(gap)) && !(L === MT.B && MT.S.some(o => o.p.dot(q) > Math.cos(.024)))) L.push({ p: q, h: randTangent(q), s: rnd(.8, 1.3) * (L === MT.S ? .92 - clamp((H(q) - .1) / .13, 0, 1) * .4 : 1), r: rnd(0, 9), k: 1 }); } MT.dirty = 1; }
+}
+const MONT = new Montagnes();
 Object.assign(MT, { h: new Float32Array(NU), sl: new Float32Array(NU), S: [], B: [], F: [], lift: 0, lt: 0, play: null });
 /* lecture rapide : face d'icosaèdre puis coordonnées barycentriques, exactement comme le maillage est découpé */
 const mtN = Math.round(Math.sqrt(NV / 60)), mtInv = [], mtG = new Int32Array(20 * (mtN + 1) * (mtN + 1)); let mtF = 0, _mw0 = 0, _mw1 = 0, _mw2 = 0;
@@ -45,7 +59,7 @@ function* mtBuildG() { mtGraph(); const t0 = performance.now(), h = new Float64A
   mtRoute(h, rec, ord, fil); A.fill(cell); for (let k = NU - 1; k >= 0; k--) { const i = ord[k]; if (rec[i] !== i) A[rec[i]] += A[i]; } ruCarve(h, rec, A, W, L); MT.F.push(Float32Array.from(h));
   for (let i = 0; i < NV; i++) hv[i] = h[vid[i]]; refresh(); mtRoute(h, rec, ord, fil); A.fill(cell); for (let k = NU - 1; k >= 0; k--) { const i = ord[k]; if (rec[i] !== i) A[rec[i]] += A[i]; } Object.assign(MT, { rec, A, ord, W });
   for (const m of L) { let b = -1; for (let u = 0; u < NU; u++) if (mtDir[u * 3] * m.c.x + mtDir[u * 3 + 1] * m.c.y + mtDir[u * 3 + 2] * m.c.z > Math.cos(.4) && (b < 0 || h[u] > h[b])) b = u; m.top = new V3(mtDir[b * 3], mtDir[b * 3 + 1], mtDir[b * 3 + 2]).normalize(); m.h = h[b]; }
-  yield 1; ruBuild(); mtTrees(); MT.ms = performance.now() - t0; }
+  yield 1; ruBuild(); MONT.arbres(); MT.ms = performance.now() - t0; }
 /* couleurs : la roche nue affleure où c'est raide ; pente gardée pour la marche */
 function mtPente(N) { for (let i = 0; i < NV; i++) { const c = Math.max(.05, N[i * 3] * dirs[i * 3] + N[i * 3 + 1] * dirs[i * 3 + 1] + N[i * 3 + 2] * dirs[i * 3 + 2]); MT.sl[vid[i]] = Math.sqrt(Math.max(0, 1 - c * c)) / c; } }
 function mtPaint(C, N) { mtGraph(); if (!MT.cv) MT.cv = new Float32Array(NU); for (let u = 0; u < NU; u++) { let m = 0, c = 0; for (let n = 0; n < 6; n++) { const j = mtNb[u * 6 + n]; if (j >= 0) { m += MT.h[j]; c++; } } MT.cv[u] = MT.h[u] > .05 ? clamp((MT.h[u] - m / c) * 55, -.42, .3) : 0; }
@@ -53,7 +67,7 @@ function mtPaint(C, N) { mtGraph(); if (!MT.cv) MT.cv = new Float32Array(NU); fo
 /* --- sapins et blocs --- */
 const mtSap = z3IM(merge([[cyl(.035, .055, .24, 6), '#7a5232', M(0, .1, 0)], [cone(.27, .42, 8), '#3f8a55', M(0, .38, 0)], [cone(.215, .38, 8), '#469760', M(0, .62, 0)], [cone(.15, .34, 8), '#52a86c', M(0, .85, 0)]]), MONT.sapins, .018);
 const mtBloc = z3IM(merge([[new THREE.DodecahedronGeometry(.16, 0), '#a59a92', M(0, .07, 0, 1.15, .85, 1)], [new THREE.DodecahedronGeometry(.09, 0), '#948a83', M(.17, .03, .06)]]), MONT.blocs, .014);
-function mtTrees() { MT.S = []; MT.B = []; for (const [L, n, ok, gap] of [[MT.S, MONT.sapins, q => { const h = H(q); return !ruWet(q, .011) && h > .055 && h < .225 + .03 * forestN(q) && mtSlope(q) < 1.4 && noise(q.x * 6 + 9, q.y * 6, q.z * 6) > -.16; }, .0165], [MT.B, MONT.blocs, q => { const h = H(q); return !ruWet(q, .012) && h > .06 && h < .25 && mtSlope(q) < 1.15; }, .04]]) for (let k = 0; k < n * 30 && L.length < n; k++) { const m = MT.L[k % MT.L.length], q = offsetDir(m.c, Math.sqrt(Math.random()) * .44, rnd(0, TAU), new V3()); if (ok(q) && !L.some(o => o.p.dot(q) > Math.cos(gap)) && !(L === MT.B && MT.S.some(o => o.p.dot(q) > Math.cos(.024)))) L.push({ p: q, h: randTangent(q), s: rnd(.8, 1.3) * (L === MT.S ? .92 - clamp((H(q) - .1) / .13, 0, 1) * .4 : 1), r: rnd(0, 9), k: 1 }); } MT.dirty = 1; }
+ 
 const _mtg = new THREE.Color('#ffffff'), _mts = new THREE.Color(3.1, 1.75, 2.5);
 function mtFrame(rdt, now) { if (!MT.on) { mtSap.count = mtBloc.count = 0; MTSL.value = 9; return; }
   /* la limite des neiges monte et descend avec les saisons */
@@ -71,6 +85,6 @@ function mtPick() { const o = ray.ray.origin, d = ray.ray.direction; let t = Mat
 function mtBirth() { if (!MT.on || MT.play) return; const m = MT.L.slice().sort((a, b) => b.c.dot(CZ.vc) - a.c.dot(CZ.vc))[0]; MT.play = { t: 0, k: -1, end: Float32Array.from(hv) }; czFollow({ p: m.top, k: 'mont', t: 'La montagne naît…' }); CF7.zd = 19; czSfx('grondement', m.top); }
 function mtSettle() { for (const t of trees) t.h = Math.max(H(t.p), 0); for (const t of rocks) t.h = Math.max(H(t.p), 0); for (const g of grass) g.h = g.tufts.map(t => Math.max(H(t), 0)); }
 function mtReplay(rdt) { const P = MT.play; if (!P) return; P.t += rdt; const n = MT.F.length, x = clamp((P.t - 1) / 12, 0, 1), k = Math.min(n - 1, Math.floor(x * n)); if (k !== P.k) { P.k = k; const F = MT.F[k]; for (let i = 0; i < NV; i++) hv[i] = MT.W[vid[i]] > 0 ? F[vid[i]] : P.end[i]; refresh(); mtSettle(); if (CF7.fol) CF7.fol.t = $('czFolT').textContent = x < 1 ? `La pluie sculpte la montagne · ${(x * 4).toFixed(1).replace('.', ',')} millions d’années` : 'La montagne d’aujourd’hui'; }
-  if (P.t > 14) { hv.set(P.end); refresh(); mtSettle(); MT.play = null; czEvent('erosion', MT.L[0].top); czSee('s_erosion'); } }
+  if (P.t > 14) { hv.set(P.end); refresh(); mtSettle(); MT.play = null; CZ.evenement('erosion', MT.L[0].top); czSee('s_erosion'); } }
 const mtSay = m => ECO.si === 3 ? 'La montagne dort sous la neige' : MTSL.value < m.h - .02 ? 'Un sommet, encore blanc de neige' : 'Un sommet, nu sous le ciel';
 

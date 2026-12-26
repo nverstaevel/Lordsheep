@@ -1,14 +1,35 @@
 /* ================= v186 : la nuit, tout près =================
    Les nuits d'été ne sont jamais tout à fait noires : très haut, des nuages de glace attrapent encore le soleil, et brillent d'un bleu électrique.
    L'hiver, la neige rend sa lumière à la lune. Et dans l'herbe, deux petits points s'allument : quelqu'un vous regarde. */
-const NLC = { on: 1, C: [], k: 0, t: 0, st: {}, e: 0, vu: 0, lu: 0 }, nlA = new V3(), nlB = new V3(), nlK = new THREE.Color(), nlS = new V3();
-const nlM = mkIM((() => { const g = new THREE.PlaneGeometry(1, .34, 10, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, -.09 * Math.pow(x * 2, 2) * .5); p.setZ(i, p.getZ(i) + .07 * Math.sin(x * 9)); } return g; })(), MOBILE ? 26 : 40, new THREE.MeshBasicMaterial({ map: nuTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: .8, ...LUEUR })); nlM.renderOrder = 2;
-/* les yeux qui luisent sont dans le dessin des bêtes elles-mêmes (vOe) : un œil fermé ne brille pas */
-function nlVu(k, p) { NLC.st[k] = (NLC.st[k] || 0) + 1; czEvent(k, p); z2See(k, p); }
-function nlSim(dt) { if (!NLC.on || !isCozy()) return; const vc = CZ.vc, e = vc.dot(sunDir); if ((NLC.t -= dt) <= 0) { NLC.t = 2; const ok = ECO.si === 1 && ECO.f < .9 && e < -.1 && e > -.62 && !z3Rain(vc) && Math.abs(vc.y) > .2; NLC.g = ok ? 1 : 0; if (ok && !NLC.C.length) { const s = nlS.copy(sunDir).addScaledVector(vc, -sunDir.dot(vc)).normalize(), b = nlB.crossVectors(vc, s); for (let k = 0; k < 2; k++) for (let i = 0; i < nlM.instanceMatrix.count / 2; i++) { const p = vc.clone().addScaledVector(s, rnd(.36, .62)).addScaledVector(b, (k ? 1 : -1) * rnd(0, .55)).normalize(); NLC.C.push({ p, l: rnd(1.5, 3.2), h: rnd(4.2, 4.7), y: rnd(-.14, .14), ph: rnd(0, 9) }); } } }
-  NLC.k = clamp(NLC.k + (NLC.g ? dt / 9 : -dt / 7), 0, 1); if (NLC.k <= 0 && !NLC.g) { NLC.C = []; NLC.vu = 0; } if (NLC.k > .9 && !NLC.vu && camS.d < 22) { NLC.vu = 1; nlVu('nlnuage', vc); } }
-function nlFrame(rdt, now) { nlM.count = 0; if (!NLC.on || !isCozy() || MT.play || DV.on) return; const vc = CZ.vc, cp = cam.position; let n = 0; if (NLC.k > .02) for (const c of NLC.C) { const r = R + c.h, q = clamp((nlA.copy(c.p).multiplyScalar(r).distanceTo(cp) - 1.5) / 1.6, 0, 1) * NLC.k; if (q < .03) continue; nlB.crossVectors(sunDir, c.p).normalize().applyAxisAngle(c.p, c.y); czBasis(c.p, nlB, r, c.l * 1.7); _nuM.copy(_zM); _nuM.scale(_zS.set(1, 1, 1.5)); const o = q * (.55 + .3 * Math.sin(now * .35 + c.ph)); svPose(nlM, _nuM, nlK.setRGB(.42 * o, .78 * o, 1.15 * o)); } if (n || nlM.count) { nlM.instanceMatrix.needsUpdate = true; if (nlM.instanceColor) nlM.instanceColor.needsUpdate = true; }
+class NuitToutPres extends Systeme {
+  on = 1;
+  C = [];
+  k = 0;
+  t = 0;
+  st = {};
+  e = 0;
+  vu = 0;
+  lu = 0;
+
+  constructor() { super('NLC'); }
+
+  recommencer() { this.C = []; this.k = 0; this.st = {}; this.ye = 0; this.lu = 0; }
+
+  vivre(dt) { if (!this.on || !isCozy()) return; const vc = CZ.vc, e = vc.dot(sunDir); if ((this.t -= dt) <= 0) { this.t = 2; const ok = ECO.si === 1 && ECO.f < .9 && e < -.1 && e > -.62 && !z3Rain(vc) && Math.abs(vc.y) > .2; this.g = ok ? 1 : 0; if (ok && !this.C.length) { const s = nlS.copy(sunDir).addScaledVector(vc, -sunDir.dot(vc)).normalize(), b = nlB.crossVectors(vc, s); for (let k = 0; k < 2; k++) for (let i = 0; i < nlM.instanceMatrix.count / 2; i++) { const p = vc.clone().addScaledVector(s, rnd(.36, .62)).addScaledVector(b, (k ? 1 : -1) * rnd(0, .55)).normalize(); this.C.push({ p, l: rnd(1.5, 3.2), h: rnd(4.2, 4.7), y: rnd(-.14, .14), ph: rnd(0, 9) }); } } }
+  this.k = clamp(this.k + (this.g ? dt / 9 : -dt / 7), 0, 1); if (this.k <= 0 && !this.g) { this.C = []; this.vu = 0; } if (this.k > .9 && !this.vu && camS.d < 22) { this.vu = 1; this.noterVu('nlnuage', vc); } }
+
+  dessiner(rdt, now) { nlM.count = 0; if (!this.on || !isCozy() || MT.play || DV.on) return; const vc = CZ.vc, cp = cam.position; let n = 0; if (this.k > .02) for (const c of this.C) { const r = R + c.h, q = clamp((nlA.copy(c.p).multiplyScalar(r).distanceTo(cp) - 1.5) / 1.6, 0, 1) * this.k; if (q < .03) continue; nlB.crossVectors(sunDir, c.p).normalize().applyAxisAngle(c.p, c.y); czBasis(c.p, nlB, r, c.l * 1.7); _nuM.copy(_zM); _nuM.scale(_zS.set(1, 1, 1.5)); const o = q * (.55 + .3 * Math.sin(now * .35 + c.ph)); svPose(nlM, _nuM, nlK.setRGB(.42 * o, .78 * o, 1.15 * o)); } if (n || nlM.count) { nlM.instanceMatrix.needsUpdate = true; if (nlM.instanceColor) nlM.instanceColor.needsUpdate = true; }
   /* la pleine lune sur la neige : la nuit devient bleue et claire */
-  const lu = isNight(vc) && cySnow(vc) && !z3Rain(vc) ? .5 - .5 * Math.cos(LU.ph + Math.PI) : 0; NLC.lu += (lu - NLC.lu) * Math.min(1, rdt * .4); if (lu > .85 && NLC.lu > .8 && !NLC.lv && camS.d < 20) { NLC.lv = 1; nlVu('nlneige', vc); } if (!lu) NLC.lv = 0;
-  if (!NLC.ye && camS.d < 14 && isNight(vc)) { const e = [...Z2.wolves, ...Z2.foxes].find(e => e.p.dot(vc) > .992 && e.st !== 'sleep' && e.st !== 'rest'); if (e) { NLC.ye = 1; nlVu('nlyeux', e.p); } } }
-RG.push({ k: 'NLC', reset() { NLC.C = []; NLC.k = 0; NLC.st = {}; NLC.ye = 0; NLC.lu = 0; }, sim: nlSim, frame: nlFrame });
+  const lu = isNight(vc) && cySnow(vc) && !z3Rain(vc) ? .5 - .5 * Math.cos(LU.ph + Math.PI) : 0; this.lu += (lu - this.lu) * Math.min(1, rdt * .4); if (lu > .85 && this.lu > .8 && !this.lv && camS.d < 20) { this.lv = 1; this.noterVu('nlneige', vc); } if (!lu) this.lv = 0;
+  if (!this.ye && camS.d < 14 && isNight(vc)) { const e = [...Z2.wolves, ...Z2.foxes].find(e => e.p.dot(vc) > .992 && e.st !== 'sleep' && e.st !== 'rest'); if (e) { this.ye = 1; this.noterVu('nlyeux', e.p); } } }
+
+  /* les yeux qui luisent sont dans le dessin des bêtes elles-mêmes (vOe) : un œil fermé ne brille pas */
+  noterVu(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+}
+const NLC = new NuitToutPres();
+const nlA = new V3(), nlB = new V3(), nlK = new THREE.Color(), nlS = new V3();
+const nlM = mkIM((() => { const g = new THREE.PlaneGeometry(1, .34, 10, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, -.09 * Math.pow(x * 2, 2) * .5); p.setZ(i, p.getZ(i) + .07 * Math.sin(x * 9)); } return g; })(), MOBILE ? 26 : 40, new THREE.MeshBasicMaterial({ map: nuTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: .8, ...LUEUR })); nlM.renderOrder = 2;
+ 
+ 
+ 
+NLC.brancher();

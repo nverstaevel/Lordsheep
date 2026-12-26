@@ -17,7 +17,13 @@ let bumps = [];
 function bumpAt(b, x, y, z) { const d = x * b.x + y * b.y + z * b.z; if (d <= b.c) return 0; const k = (d - b.c) / (1 - b.c); return b.a * k * k * (3 - 2 * k); }
 const HMIN = -0.1, HMAX = 0.2, LAND = 0.004;
 /* v64 : en Contemplation, le relief se lit directement sur le maillage (MT.on), montagnes comprises */
-var MT = { on: 0, L: [] }; let hTop = HMAX;
+class Relief {
+  on = 0;
+  L = [];
+
+  hauteurAuRepos(p) { if (this.on) return mtH(p.x, p.y, p.z); let h = baseH(p.x, p.y, p.z); for (const b of bumps) h += bumpAt(b, p.x, p.y, p.z); return clamp(h, HMIN, HMAX); }
+}
+var MT = new Relief(); let hTop = HMAX;
 var ilF = null;
-function H(p) { if (!p) return 0; if (ilF) return ilF(p, H0(p)); return H0(p); }
-function H0(p) { if (MT.on) return mtH(p.x, p.y, p.z); let h = baseH(p.x, p.y, p.z); for (const b of bumps) h += bumpAt(b, p.x, p.y, p.z); return clamp(h, HMIN, HMAX); }
+function H(p) { if (!p) return 0; if (ilF) return ilF(p, MT.hauteurAuRepos(p)); return MT.hauteurAuRepos(p); }
+ 

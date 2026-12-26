@@ -1,8 +1,39 @@
 /* ================= v253 : quatre bois =================
    Des bambous là où il fait chaud et humide ; des érables qui brûlent en automne ; des pins parasols penchés sur la mer ; une hêtraie haute et claire. Chaque climat a sa forêt. */
-const PLB = { on: 1, i: 0, S: [], C: null, fait: 0, st: {}, vu: {}, M: {} }, PLBK = MOBILE ? .6 : 1, _pl1 = new V3(), _pl2 = new V3(), _pl3 = new V3(), _plC = new THREE.Color(), _plD = new THREE.Color(), _plM = new THREE.Matrix4(), plPi = n => Math.max(2, Math.round(n * PLBK));
-const plDit = (k, p, d = 200) => { PLB.st[k] = (PLB.st[k] || 0) + 1; if (p.dot(CZ.vc) < .96 || camS.d > 21 || PLB.vu[k] > CAR.t - d) return; PLB.vu[k] = CAR.t; czEvent(k, p); z2See(k, p); };
-const plRing = (y, r, n, f) => Array.from({ length: n }, (_, i) => f(Math.cos(i * TAU / n) * r, y, Math.sin(i * TAU / n) * r, i));
+class QuatreBois extends Systeme {
+  on = 1;
+  i = 0;
+  S = [];
+  C = null;
+  fait = 0;
+  st = {};
+  vu = {};
+  M = {};
+
+  constructor() { super('PLB'); }
+
+  recommencer() { Object.assign(this, { i: 0, S: [], C: null, fait: 0, rn: null, st: {}, vu: {} }); }
+
+  vivre(dt) { return plbSim(dt); }
+
+  dessiner(rdt, now) { for (const m of plAll) m.count = 0; if (!this.on || MT.play || camS.d > 60) return; for (const s of this.vus()) { const D = PLD[s.k], loin = camS.d > 24; for (const o of s.I) { const g = czGr(o.p), u = D.w * (Math.sin(now * (s.k === 'bambou' ? .9 : 1.2) + o.ph + o.p.x * 40) + .5 * Math.sin(now * 2.3 + o.ph * 2)) * (.6 + (WX.s || 0)); if (cfHid(o.p)) continue; if (loin && s.k === 'bambou' && o.ph > 5) continue; czBasis(o.p, o.h, g - .012, o.s, u, u * .6); _plM.copy(_zM); D.m.forEach((m, j) => { if (j) { const v = plVol(o.d); if (v < .06) return; _plM.multiply(_plE.makeTranslation(0, .22 * (1 - v), 0)).scale(_pl2.set(v, v, v)); } svPose(m, _plM, j ? plCou(D.c, o.d, _plC) : null); }); } } for (const m of plAll) if (m.count) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+
+  raconter(L) { for (const s of this.vus()) for (const o of s.I) if (s.k !== 'bambou' || o.ph < 2) L.push({ k: 'arbre', p: o.p, o, t: s.k === 'erable' && ECO.si === 2 ? 'Un érable, au plus rouge de l’année' : PLT_[s.k] }); }
+
+  signaler(L) { for (const s of this.S) L.push({ k: 'foret', p: s.p, d: 13.8, w: s.k === 'erable' && ECO.si === 2 ? 6 : 1.2 }); }
+
+  noter(k, p, d = 200) { this.st[k] = (this.st[k] || 0) + 1; if (p.dot(CZ.vc) < .96 || camS.d > 21 || this.vu[k] > CAR.t - d) return; this.vu[k] = CAR.t; CZ.evenement(k, p); z2See(k, p); }
+
+  /* où : on parcourt la planète petit à petit, chaque bois note les lieux à sa façon */
+  chercher() { const rn = this.rn || (this.rn = meGraine((ME.m && ME.m.seed || 7) + 253)), C = this.C || (this.C = { bambou: [], erable: [], pin: [], hetre: [] }); for (let j = 0; j < 24 && this.i < 1500; j++, this.i++) { const y = 1 - 2 * (this.i + .5) / 1500, r = Math.sqrt(1 - y * y), a = this.i * 2.39996323, q = _pl1.set(Math.cos(a) * r, y, Math.sin(a) * r); if (!plSol(q) || Math.abs(y) > .82) continue; let sec = 0, mer = 0, ok = 0; for (let k = 0; k < 8; k++) { const o = offsetDir(q, .07, k * .785, _pl2), h = H(o); if (plSol(o)) ok++; if (h < -.012) mer++; if (desertAt(o)) sec++; } if (ok < 4 || sec) continue; if ([OZ.on && OZ.c, JG.on && JG.c, SV.on && SV.G && SV.G.c, ET.c].some(c => c && c.dot && angB(c, q) < .2)) continue; let na = 0; for (const t of trees) if (!t.dead && t.p.dot(q) > .996) na++; const s = -na * .7 + rn() * 1.5, lat = Math.abs(y); if (ok > 6) { if (lat < .4) C.bambou.push([s + 1.2 - lat * 2, q.clone()]); if (lat > .3 && lat < .72) { C.erable.push([s + .4, q.clone()]); C.hetre.push([s + .2, q.clone()]); } } if (mer >= 1 && mer <= 4 && lat < .6) C.pin.push([s + 1, q.clone()]); }
+  if (this.i >= 1500 && !this.fait) { this.fait = 1; for (const [k, n] of [['bambou', 2], ['pin', 2], ['erable', 2], ['hetre', 2]]) { let m = 0; for (const [, p] of C[k].sort((a, b) => b[0] - a[0])) { if (m >= n) break; if (this.S.some(s => angB(s.p, p) < .3)) continue; this.S.push({ k, p, I: null, ph: rn() * 9 }); m++; } } this.C = null; } }
+
+  vus() { return this.S.filter(s => s.I && s.p.dot(CZ.vc) > .72); }
+}
+const PLB = new QuatreBois();
+const PLBK = MOBILE ? .6 : 1, _pl1 = new V3(), _pl2 = new V3(), _pl3 = new V3(), _plC = new THREE.Color(), _plD = new THREE.Color(), _plM = new THREE.Matrix4(), plPi = n => Math.max(2, Math.round(n * PLBK));
+ 
+
 const plBam = z3IM(merge([...Array.from({ length: 7 }, (_, i) => [cyl(.0135 - .001 * i, .0145 - .001 * i, .2, 7), i % 2 ? '#8fbf4e' : '#9ccb58', M9(.002 * i * i * .5, .1 + .2 * i, 0, 1, 1, 1, 0, 0, -.012 * i)]), ...Array.from({ length: 6 }, (_, i) => [cyl(.017 - .001 * i, .017 - .001 * i, .012, 7), '#6d9a3a', M9(.001 * i * i, .2 + .2 * i, 0)]), ...Array.from({ length: 16 }, (_, i) => { const y = .62 + .05 * i, a = i * 2.4, l = .13; return [cone(.016, l * 1.25, 4), i % 3 ? '#79b545' : '#a5d765', M9(Math.cos(a) * l * .62 + .002 * i, y - .02, Math.sin(a) * l * .62, .5, 1, 1, Math.sin(a) * 1.95, 0, -Math.cos(a) * 1.95)]; })]), plPi(46), .0035);
 const plEraT = z3IM(merge([[cyl(.036, .058, .52, 8), '#7a5c4c', M9(0, .26, 0)], mgSeg(ntV(0, .42, 0), ntV(.17, .68, .05), .022, .011, '#7a5c4c'), mgSeg(ntV(0, .4, 0), ntV(-.15, .66, -.07), .02, .01, '#7a5c4c'), mgSeg(ntV(0, .48, 0), ntV(.01, .8, -.02), .026, .01, '#7a5c4c')]), plPi(16), .008), plEraC = z3IM(merge([[new THREE.IcosahedronGeometry(.23, 1), '#ffffff', M9(0, .94, 0, 1.05, .86, 1.05)], [new THREE.IcosahedronGeometry(.17, 1), '#f1f1f1', M9(.21, .76, .06, 1, .8, 1)], [new THREE.IcosahedronGeometry(.165, 1), '#e8e8e8', M9(-.19, .75, -.09, 1, .8, 1)], [new THREE.IcosahedronGeometry(.14, 1), '#f6f6f6', M9(-.03, .73, .2, 1, .8, 1)], [new THREE.IcosahedronGeometry(.13, 1), '#e4e4e4', M9(.06, .72, -.2, 1, .8, 1)]]), plPi(16), .009);
 const plPin = z3IM(merge([mgSeg(ntV(0, -.02, 0), ntV(.07, .38, 0), .05, .036, '#a0694a'), mgSeg(ntV(.07, .38, 0), ntV(.1, .86, .01), .036, .026, '#b07452'), mgSeg(ntV(.09, .66, 0), ntV(.29, .9, .05), .018, .01, '#a0694a'), mgSeg(ntV(.09, .7, 0), ntV(-.12, .92, -.06), .018, .01, '#a0694a'), [sph(.29, 12, 7), '#3f7d4d', M9(.1, .97, 0, 1.15, .3, 1.05)], [sph(.18, 10, 6), '#4f9259', M9(.3, .94, .06, 1, .36, 1)], [sph(.17, 10, 6), '#37704a', M9(-.13, .95, -.07, 1, .36, 1)], [sph(.2, 10, 6), '#5aa064', M9(.08, 1.03, .03, 1, .3, .9)]]), plPi(14), .009);
@@ -11,17 +42,15 @@ const plAll = [plBam, plEraT, plEraC, plPin, plHeT, plHeC];
 const PLD = { bambou: { n: 46, r: .062, e: .0058, s: [.75, 1.25], m: [plBam], w: .05 }, erable: { n: 11, r: .085, e: .034, s: [.85, 1.35], m: [plEraT, plEraC], w: .012, c: ['#8ecb4c', '#5fa03a', '#e8542c', '#8a5a40'], t: .005 }, pin: { n: 8, r: .08, e: .042, s: [.9, 1.35], m: [plPin], w: .008, t: .005 }, hetre: { n: 13, r: .088, e: .032, s: [.95, 1.4], m: [plHeT, plHeC], w: .012, c: ['#b2e06a', '#5c9f46', '#d99a3e', '#94643e'], t: .005 } };
 const plNu = (q, d) => trees.every(t => t.dead || t.p.dot(q) < Math.cos(d)) && rocks.every(t => t.dead || t.p.dot(q) < Math.cos(d * .8));
 const plSol = q => { const h = H(q); return h > LAND + .004 && h < .11 && !polar(q) && !desertAt(q) && !ruWet(q, .012) && !(MT.on && (mtNo(q) || mtSlope(q) > .6)); };
-/* où : on parcourt la planète petit à petit, chaque bois note les lieux à sa façon */
-function plCherche() { const rn = PLB.rn || (PLB.rn = meGraine((ME.m && ME.m.seed || 7) + 253)), C = PLB.C || (PLB.C = { bambou: [], erable: [], pin: [], hetre: [] }); for (let j = 0; j < 24 && PLB.i < 1500; j++, PLB.i++) { const y = 1 - 2 * (PLB.i + .5) / 1500, r = Math.sqrt(1 - y * y), a = PLB.i * 2.39996323, q = _pl1.set(Math.cos(a) * r, y, Math.sin(a) * r); if (!plSol(q) || Math.abs(y) > .82) continue; let sec = 0, mer = 0, ok = 0; for (let k = 0; k < 8; k++) { const o = offsetDir(q, .07, k * .785, _pl2), h = H(o); if (plSol(o)) ok++; if (h < -.012) mer++; if (desertAt(o)) sec++; } if (ok < 4 || sec) continue; if ([OZ.on && OZ.c, JG.on && JG.c, SV.on && SV.G && SV.G.c, ET.c].some(c => c && c.dot && angB(c, q) < .2)) continue; let na = 0; for (const t of trees) if (!t.dead && t.p.dot(q) > .996) na++; const s = -na * .7 + rn() * 1.5, lat = Math.abs(y); if (ok > 6) { if (lat < .4) C.bambou.push([s + 1.2 - lat * 2, q.clone()]); if (lat > .3 && lat < .72) { C.erable.push([s + .4, q.clone()]); C.hetre.push([s + .2, q.clone()]); } } if (mer >= 1 && mer <= 4 && lat < .6) C.pin.push([s + 1, q.clone()]); }
-  if (PLB.i >= 1500 && !PLB.fait) { PLB.fait = 1; for (const [k, n] of [['bambou', 2], ['pin', 2], ['erable', 2], ['hetre', 2]]) { let m = 0; for (const [, p] of C[k].sort((a, b) => b[0] - a[0])) { if (m >= n) break; if (PLB.S.some(s => angB(s.p, p) < .3)) continue; PLB.S.push({ k, p, I: null, ph: rn() * 9 }); m++; } } PLB.C = null; } }
+ 
 function plPlante(s) { const D = PLD[s.k], rn = meGraine((ME.m && ME.m.seed || 7) + Math.floor(s.p.x * 9999)), I = s.I = [], N = plPi(D.n), an = Math.min(1, .55 + .05 * (ME.m && ME.m.an || 1)); for (let g = 0; g < N * 9 && I.length < N * an; g++) { const p = offsetDir(s.p, D.r * Math.sqrt(rn()), rn() * TAU, new V3()); if (!plSol(p) || I.some(o => angB(o.p, p) < D.e) || !plNu(p, D.e * .9 + .01)) continue; I.push({ p, h: s.k === 'pin' ? plMer(p, rn) : randTangentR(p, rn), s: D.s[0] + (D.s[1] - D.s[0]) * rn(), ph: rn() * 9, d: rn() * .16 - .08 }); } }
 /* le pin se penche vers le large */
 function plMer(p, rn) { let b = null, m = 9; for (let i = 0; i < 12; i++) { const h = H(offsetDir(p, .06, i * .524, _pl2)); if (h < m) { m = h; b = i; } } const d = _pl2.copy(offsetDir(p, .06, b * .524, _pl3)).sub(p); const x = new V3().crossVectors(d, p).normalize(); return x.applyAxisAngle(p, (rn() - .5) * .5); }
 const plCou = (c, d, out) => { const s = ECO.si, f = clamp(ECO.f + d, 0, 1); out.set(c[0]); if (s === 0) out.lerp(_plD.set(c[1]), smS(.5, 1, f)); else if (s === 1) out.set(c[1]); else if (s === 2) { out.set(c[1]).lerp(_plD.set(c[2]), smS(.05, .4, f)); out.lerp(_plD.set(c[3]), smS(.75, 1, f)); } else out.set(c[3]); return cySnow && ECO.snow > .1 ? out.lerp(_plD.set('#f2f7fb'), Math.min(.75, ECO.snow)) : out; };
 /* l'hiver, la couronne maigrit ; au printemps elle revient */
 const plVol = d => { const f = clamp(ECO.f + d, 0, 1); return ECO.si === 3 ? 0 : ECO.si === 2 ? 1 - smS(.62, .95, f) : ECO.si === 0 ? smS(.02, .5, f) : 1; };
-const plVus = () => PLB.S.filter(s => s.I && s.p.dot(CZ.vc) > .72);
-function plbSim(dt) { if (!PLB.on || MT.play || !isCozy() || !ME.on) return; if (!PLB.fait) return plCherche(); for (const s of PLB.S) { if (!s.I && s.p.dot(CZ.vc) > .6) { plPlante(s); return; } if (s.I && s.I.length && s.p.dot(CZ.vc) > .994 && camS.d < 16 && (s.t = (s.t || 0) + dt) > 5) { s.t = -200; plDit('pl' + s.k, s.p); } } }
-function plbFrame(rdt, now) { for (const m of plAll) m.count = 0; if (!PLB.on || MT.play || camS.d > 60) return; for (const s of plVus()) { const D = PLD[s.k], loin = camS.d > 24; for (const o of s.I) { const g = czGr(o.p), u = D.w * (Math.sin(now * (s.k === 'bambou' ? .9 : 1.2) + o.ph + o.p.x * 40) + .5 * Math.sin(now * 2.3 + o.ph * 2)) * (.6 + (WX.s || 0)); if (cfHid(o.p)) continue; if (loin && s.k === 'bambou' && o.ph > 5) continue; czBasis(o.p, o.h, g - .012, o.s, u, u * .6); _plM.copy(_zM); D.m.forEach((m, j) => { if (j) { const v = plVol(o.d); if (v < .06) return; _plM.multiply(_plE.makeTranslation(0, .22 * (1 - v), 0)).scale(_pl2.set(v, v, v)); } svPose(m, _plM, j ? plCou(D.c, o.d, _plC) : null); }); } } for (const m of plAll) if (m.count) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+ 
+function plbSim(dt) { if (!PLB.on || MT.play || !isCozy() || !ME.on) return; if (!PLB.fait) return PLB.chercher(); for (const s of PLB.S) { if (!s.I && s.p.dot(CZ.vc) > .6) { plPlante(s); return; } if (s.I && s.I.length && s.p.dot(CZ.vc) > .994 && camS.d < 16 && (s.t = (s.t || 0) + dt) > 5) { s.t = -200; PLB.noter('pl' + s.k, s.p); } } }
+ 
 const _plE = new THREE.Matrix4(), PLT_ = { bambou: 'Des bambous. Ils parlent dès qu’il y a du vent', erable: 'Un bois d’érables', pin: 'Des pins parasols, penchés vers la mer', hetre: 'Une hêtraie. Les troncs sont lisses comme des piliers' };
-RG.push({ k: 'PLB', reset() { Object.assign(PLB, { i: 0, S: [], C: null, fait: 0, rn: null, st: {}, vu: {} }); }, sim: plbSim, frame: plbFrame, look(L) { for (const s of plVus()) for (const o of s.I) if (s.k !== 'bambou' || o.ph < 2) L.push({ k: 'arbre', p: o.p, o, t: s.k === 'erable' && ECO.si === 2 ? 'Un érable, au plus rouge de l’année' : PLT_[s.k] }); }, poi(L) { for (const s of PLB.S) L.push({ k: 'foret', p: s.p, d: 13.8, w: s.k === 'erable' && ECO.si === 2 ? 6 : 1.2 }); } });
+PLB.brancher();

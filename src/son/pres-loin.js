@@ -1,15 +1,31 @@
 /* ================= v184 : près et loin =================
    La montagne rend les cris qu'on lui donne. De tout près, la neige crisse sous les sabots, l'herbe froisse, et après l'averse les branches s'égouttent encore longtemps.
    Là-haut, le vent siffle entre les pierres. */
-const PLN = { on: 1, k: 0, t: 0, g: 0, pas: 0, st: {}, v: null }, plA = new V3();
-function plMonte() { const c = AU.ctx, d = c.createDelay(1.5), f = c.createBiquadFilter(), g = c.createGain(), r = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); d.delayTime.value = .47; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0; r.gain.value = .36; AU.czF.connect(g); g.connect(d); d.connect(f); f.connect(p); f.connect(r); r.connect(d); p.connect(AU.amb); PLN.e = { g, d, f, p }; PLN.v = psBed('bandpass', 760, 11); PLN.ctx = c; }
+class EcoutePresEtLoin extends Systeme {
+  on = 1;
+  k = 0;
+  t = 0;
+  g = 0;
+  pas = 0;
+  st = {};
+  v = null;
+
+  constructor() { super('PLN'); }
+
+  recommencer() { this.st = {}; }
+
+  monter() { const c = AU.ctx, d = c.createDelay(1.5), f = c.createBiquadFilter(), g = c.createGain(), r = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); d.delayTime.value = .47; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0; r.gain.value = .36; AU.czF.connect(g); g.connect(d); d.connect(f); f.connect(p); f.connect(r); r.connect(d); p.connect(AU.amb); this.e = { g, d, f, p }; this.v = psBed('bandpass', 760, 11); this.ctx = c; }
+}
+const PLN = new EcoutePresEtLoin();
+const plA = new V3();
+ 
 /* qui marche, tout près ? */
 function plQui() { let b = null, bd = Math.cos(.085); for (const L of [CZ.walkers, Z2.flock, Z2.foxes, Z2.wolves]) for (const e of L) if (e.moving && e.p) { const d = e.p.dot(CZ.vc); if (d > bd) { bd = d; b = e; } } return b; }
-function plSon(d, now) { if (!PLN.on || !AU || !AU.czF || !AU.amb) return; if (PLN.ctx !== AU.ctx) plMonte(); const vc = CZ.vc, E = PLN.e, m = PSG.m.mont, dv = DV.on || UT.on || LOAD.on || paused ? 0 : 1;
+function plSon(d, now) { if (!PLN.on || !AU || !AU.czF || !AU.amb) return; if (PLN.ctx !== AU.ctx) PLN.monter(); const vc = CZ.vc, E = PLN.e, m = PSG.m.mont, dv = DV.on || UT.on || LOAD.on || paused ? 0 : 1;
   if ((PLN.t -= d) <= 0) { PLN.t = .4; const k = m ? clamp(m.g * (m.d < .3 ? 1 : .5) * 1.5, 0, .55) : 0; E.g.gain.setTargetAtTime(dv * k * (1 - .8 * PSG.n), now, .8); E.d.delayTime.setTargetAtTime(m && m.d > .1 ? .72 : .47, now, .5); if (m && E.p.pan) E.p.pan.setTargetAtTime(clamp(-m.x * .9 || .4, -.9, .9), now, 1); PLN.g = k;
     const h = H(vc), y = dv * clamp((h - .1) / .06, 0, 1) * clamp((19 - camS.d) / 5, 0, 1) * clamp((WIND - .5) / 1.3, 0, 1); PLN.v.g.gain.setTargetAtTime(.02 * y, now, 1); PLN.v.f.frequency.setTargetAtTime(560 + 420 * WIND * (.6 + .4 * Math.sin(now * .7)), now, .9); if (PLN.v.p) PLN.v.p.pan.setTargetAtTime(.5 * Math.sin(now * .13), now, 1); }
   if (!dv || sndMode === 2) return; const pr = clamp((14.6 - camS.d) / 1.6, 0, 1);
   if (pr > 0 && (PLN.pas -= d) <= 0) { PLN.pas = .3; const e = plQui(); if (e) { const s = clamp((e.sc || 1), .7, 1.6), F = muPan(e.p, AU.czF), t = now + .02, ne = cySnow(e.p); PLN.pas = rnd(.3, .38) * (e.run > 0 ? .55 : 1) * (.7 + .4 * s); PLN.st[ne ? 'neige' : 'herbe'] = (PLN.st[ne ? 'neige' : 'herbe'] || 0) + 1; if (ne) { hiss(t, .1, .02 * pr, 'bandpass', rnd(2300, 3100), F, { a: .012, q: 1.4, f1: 1500 }); hiss(t + .05, .05, .011 * pr, 'bandpass', 4200, F, { a: .004, q: 2 }); } else if (desertAt(e.p)) hiss(t, .13, .008 * pr, 'lowpass', 900, F, { a: .03 }); else { hiss(t, .07, .008 * pr, 'bandpass', rnd(1500, 2400), F, { a: .01, q: .9 }); tone('sine', 92, 60, t, .06, .012 * pr * s, F, { a: .003, glide: .05 }); } } }
   /* les branches s'égouttent */
   if (NUE.ap > .08 && PSG.la === 'foret' && camS.d < 18 && Math.random() < d * 5 * NUE.ap) { const F = muPan(offsetDir(vc, .08, rnd(0, TAU), plA), AU.czF), f = rnd(900, 2100); tone('sine', f, f * 1.7, now + .02, .05, .009, F, { a: .002, glide: .04 }); PLN.st.goutte = (PLN.st.goutte || 0) + 1; } }
-RG.push({ k: 'PLN', reset() { PLN.st = {}; }, sim() {}, frame() {} });
+PLN.brancher();

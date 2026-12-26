@@ -1,32 +1,68 @@
 /* ================= v212 : vivre dans les nuages =================
    Touchez un nuage : on monte à travers le blanc, et l'on ressort au-dessus. La mer de nuages glisse dessous, les martinets passent, les oies tirent leur trait. Un doigt posé, et l'on redescend. */
-const VOU = { on: 0, k: 0, auto: 0, t: 0, L: null, r: 0, vx: 0, cd: 240, st: {}, O: null, v0: 0 }, _vu1 = new V3(), _vu2 = new V3(), _vu3 = new V3(), _vuK = new THREE.Color(), _vuM = new THREE.Matrix4(), vouDit = (k, p) => { VOU.st[k] = (VOU.st[k] || 0) + 1; czEvent(k, p); z2See(k, p); };
+class DansLesNuages extends Systeme {
+  on = 0;
+  k = 0;
+  auto = 0;
+  t = 0;
+  L = null;
+  r = 0;
+  vx = 0;
+  cd = 240;
+  st = {};
+  O = null;
+  v0 = 0;
+
+  constructor() { super('VOU'); }
+
+  recommencer() { this.on = 0; this.k = 0; this.cd = 240; }
+
+  vivre(dt) { if (!isCozy() || MT.play) return; if (!this.on) { this.cd -= dt; if (this.cd <= 0 && CZ.balade && CZ.idle > 40 && this.estLibre() && !z3Rain(CZ.vc) && !(BLEon())) { this.cd = rnd(420, 700); vouIn(null, rnd(38, 55)); } return; } this.t += dt; if (this.auto && this.t > this.auto) vouOut(); }
+
+  dessiner(rdt, now) { this.cacher(this.k >= .5); for (const m of vouTout) m.count = 0; if (this.k < .4) return; if (!this.L) { this.L = []; for (let i = 0; i < vouN; i++) this.L.push(this.naitre({ i }, 0)); for (const c of this.L) c.k = 1; const s = ECO.si, oie = s === 2 || s === 0 && ECO.f < .5; this.O = { oie, L: Array.from({ length: oie ? 9 : 8 }, (_, i) => ({ i, ph: rnd(0, 9), a: rnd(0, TAU) })) }; this.noter(oie ? 'vouoies' : 'voumart', CF); this.noter('vounuage', CF); }
+  const e = CF.dot(sunDir), j = smS(-.18, .22, e), or = smS(-.2, .02, e) * smS(.45, .1, e); _vuK.setRGB(lerp(.2, 1, j) + .1 * or, lerp(.25, 1, j) - .13 * or, lerp(.42, 1.02, j) - .24 * or); const dt = paused ? 0 : rdt;
+  for (const c of this.L) { const d = _vu1.copy(c.p).sub(CF).dot(CN); if (d < -.28 || angB(c.p, CF) > 1) this.naitre(c, 1); c.k = Math.min(1, c.k + dt / 3); WX.vitesse(c.p, _vu2); c.p.addScaledVector(_vu2, dt * .0025).normalize(); const rr = vouR + Math.max(0, (this.g || 0) - vouR - 1.35) + c.y + .05 * Math.sin(now * .2 + c.i), a = c.p.dot(CF), s = c.s * (.15 + .85 * c.k) * smS(.02, .16, Math.acos(Math.min(1, a))); czBasis(c.p, czTour(c.p, c.h), rr, s * 1.25); _vuM.copy(_zM); svPose(vouP[c.i % 3], _vuM, _vuK); }
+  /* les compagnons */
+  const O = this.O, si = _vu3.crossVectors(CF, CN).normalize().clone(); for (const o of O.L) { let x, z, y, h = CN, bat, rl = 0, pi = 0; if (O.oie) { const g = o.i % 2 ? 1 : -1, n = Math.ceil(o.i / 2); x = .8 + g * n * .17 + .5 * Math.sin(now * .07); z = 2.9 - n * .2 + .6 * Math.sin(now * .05 + 1); y = -.12 + .05 * Math.sin(now * .8 + o.ph) + .15 * Math.sin(now * .06); bat = .55 * Math.sin(now * 5.2 + o.i * .55); } else { const a = o.a + now * (.55 + .08 * (o.i % 3)) * (o.i % 2 ? 1 : -1), r = 1 + .35 * Math.sin(now * .3 + o.ph); x = Math.cos(a) * r * 1.35; z = 2.7 + Math.sin(a) * r; y = -.15 + .3 * Math.sin(now * .7 + o.ph); h = _vu1.copy(si).multiplyScalar(-Math.sin(a)).addScaledVector(CN, Math.cos(a)).multiplyScalar(o.i % 2 ? 1 : -1).clone(); rl = (o.i % 2 ? 1 : -1) * .5; pi = -.2 * Math.cos(now * .7 + o.ph); bat = Math.sin(now * 1.1 + o.ph) > .1 ? .8 * Math.sin(now * 24 + o.ph) : -.08; }
+    const p = _vu2.copy(CF).multiplyScalar(Math.max(this.r, this.g || 0)).addScaledVector(si, -x).addScaledVector(CN, z), rr = p.length() + y; p.normalize(); const q = p.clone(); czBasis(q, czTour(q, h), rr - .55, O.oie ? .95 : 1.15, pi, rl); _vuM.copy(_zM); svPose(O.oie ? vouG : vouC, _vuM, _vuK); [1, -1].forEach((k, i) => { svLoc(_zM, _vuM, 0, .008, .01, 0, 0, k * bat); svPose((O.oie ? vouB : vouA)[i], _zM, _vuK); }); }
+  for (const m of vouTout) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+
+  estLibre() { return isCozy() && started && !LOAD.on && !this.on && this.k <= 0 && !DV.on && DV.k <= 0 && !RS.on && RS.k <= 0 && !UT.on && !MT.play && !GU.on && !UA.on && !CF7.fol && !document.body.classList.contains('photo'); }
+
+  /* le doigt a-t-il touché un nuage ? */
+  taper(x, y) { if (this.on) return this.t > 1 && vouOut(); if (!this.estLibre() || camS.d < 13.2 || x === undefined) return false; for (const s of storms) { if (s.dead || !s.g || !s.g.visible || s.p.dot(CZ.vc) < .3) continue; s.g.getWorldPosition(_vu1); const d = _vu1.distanceTo(cam.position), q = _vu1.project(cam); if (q.z > 1) continue; const r = .85 * (s.g.scale.x || 1) * innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * d); if (Math.hypot((q.x * .5 + .5) * innerWidth - x, (.5 - q.y * .5) * innerHeight - y) < r * .85) return vouIn(s.p.clone(), 0); } return false; }
+
+  tournerDe(sx, sy) { CZ.idle = 0; CN.applyAxisAngle(CF, sx * .9).addScaledVector(CF, -CF.dot(CN)).normalize(); this.r = clamp(this.r + sy * 1.4, vouR + 1, vouR + 2.4); }
+
+  naitre(c, n) { for (let i = 0; i < 12; i++) { const a = n ? rnd(-1.15, 1.15) : rnd(0, TAU), d = n ? rnd(.62, .95) : Math.sqrt(Math.random()) * .9, w = _vu3.copy(CN).applyAxisAngle(CF, a); c.p = CF.clone().multiplyScalar(Math.cos(d)).addScaledVector(w, Math.sin(d)).normalize(); if (!this.L || !this.L.some(o => o !== c && angB(o.p, c.p) < .045)) break; } c.y = rnd(-.3, .02); c.s = rnd(.6, 1.1) * (Math.random() < .15 ? 1.4 : 1); c.h = randTangent(c.p); c.k = 0; return c; }
+
+  cadrer(rdt) { if (!isCozy() || MT.play) { this.on = 0; this.k = 0; } this.k = clamp(this.k + (this.on ? 1 : -1) * rdt / 3.4, 0, 1); const el = $('vouV'), b = Math.pow(Math.sin(Math.PI * clamp((this.k - .12) / .76, 0, 1)), 2); if (this.k <= 0) { if (this.b) { this.b = 0; el.style.display = 'none'; document.body.classList.remove('vou'); } return; } if (!this.b) { this.b = 1; this.g = 0; el.style.display = 'block'; document.body.classList.add('vou'); } const nu = isNight(CF) ? .45 : 1; el.style.opacity = (b * .96).toFixed(3); el.style.filter = nu < 1 ? 'brightness(.45)' : '';
+  const v = .0085; if (this.on && !paused) { _vu1.copy(CF); CF.addScaledVector(CN, v * rdt).normalize(); CN.addScaledVector(CF, -CF.dot(CN)).normalize(); CN.applyAxisAngle(CF, .012 * Math.sin(this.t * .13) * rdt); camToAngles(); camS.tth = null; }
+  const k = this.k < .5 ? 0 : 1; /* la bascule se fait au plus blanc */ this.vu = k; if (!k) { const up = this.k * 2; cam.position.multiplyScalar(1 - .1 * up * up); return; } const mo = 1 - smS(.5, 1, this.k), so = Math.max(czGr(CF), czGr(_vu3.copy(CF).addScaledVector(CN, .14).normalize()), czGr(_vu3.copy(CF).addScaledVector(CN, .28).normalize())) + 2.5; this.g = this.g ? this.g + (so - this.g) * Math.min(1, rdt * .7) : so; const r = Math.max(this.r, this.g) - 1.2 * mo; cam.position.copy(CF).multiplyScalar(r); const p = .4 - .15 * mo; _vu1.copy(CN).multiplyScalar(Math.cos(p)).addScaledVector(CF, -Math.sin(p)); cam.up.copy(CF); cam.lookAt(_vu2.copy(cam.position).add(_vu1)); CZ.vc.copy(CF); }
+
+  /* les nuages d'en bas s'effacent quand on est parmi ceux d'en haut */
+  cacher(v) { if (!!this.ca === v && !v) return; this.ca = v; for (const s of storms) if (s.body) s.body.visible = !v; if (v) { klCap.visible = czRain.visible = mtoLG.visible = mtoVo.visible = mtoIm.visible = mtoMu.visible = mtoTr.visible = false; czDriftM.count = 0; for (const s of storms) if (s.rain) s.rain.visible = s.snow.visible = false; } }
+}
+const VOU = new DansLesNuages();
+const _vu1 = new V3(), _vu2 = new V3(), _vu3 = new V3(), _vuK = new THREE.Color(), _vuM = new THREE.Matrix4();
 const vouN = MOBILE ? 141 : 210, vouR = R + 1.95, vouP = [0, 1, 2].map(s => { const L = [], r = meGraine(77 + s * 13); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + r(), d = i ? .3 + r() * .38 : 0, q = i ? .22 + r() * .2 : .42; L.push([sph(q, 9, 7), '#ffffff', M9(Math.cos(a) * d * 1.35, q * .28 + r() * .06, Math.sin(a) * d, 1.15, .62, 1)]); } const g = merge(L), P = g.attributes.position, C = g.attributes.color; if (C) for (let i = 0; i < P.count; i++) { const y = clamp((P.getY(i) + .12) / .42, 0, 1), k = .7 + .3 * y; C.setXYZ(i, k * .97, k * .985, k + .02); } return mkIM(g, Math.ceil(vouN / 3), toon({ color: '#ffffff', vertexColors: true })); });
 const vouC = z3IM(merge([[sph(.034, 9, 7), '#3a3d4c', M9(0, 0, 0, .8, .72, 2.3)], [sph(.022, 7, 6), '#3a3d4c', M9(0, .004, .062, .9, .85, 1)], [box(.012, .005, .07), '#3a3d4c', M9(.012, 0, -.1, 1, 1, 1, 0, -.2)], [box(.012, .005, .07), '#3a3d4c', M9(-.012, 0, -.1, 1, 1, 1, 0, .2)], [sph(.015, 6, 5), '#ece6da', M9(0, -.01, .06)]]), 9, .003), vouA = [1, -1].map(k => z3IM(merge([[sph(.05, 8, 5), '#343746', M9(k * .06, 0, .008, 1.5, .1, .55, 0, k * .3)], [sph(.05, 8, 5), '#2b2e3b', M9(k * .155, 0, -.032, 1.7, .08, .36, 0, k * .62)]]), 9, .003));
 const vouG = z3IM(merge([[sph(.05, 9, 7), '#a8987f', M9(0, 0, 0, .8, .75, 1.9)], [cyl(.011, .014, .1, 6), '#5a4a3c', M9(0, .012, .125, 1, 1, 1, Math.PI / 2)], [sph(.018, 7, 6), '#5a4a3c', M9(0, .016, .18, .9, .9, 1.25)], [cone(.008, .028, 5), '#e0913a', M9(0, .013, .21, 1, 1, 1, Math.PI / 2)], [sph(.032, 7, 5), '#f4f0e8', M9(0, -.004, -.075, .8, .6, 1)]]), 9, .004), vouB = [1, -1].map(k => z3IM(merge([[sph(.09, 9, 5), '#9a8a74', M9(k * .1, 0, 0, 1.25, .09, .55)], [sph(.07, 8, 5), '#5a4c42', M9(k * .23, 0, -.018, 1.4, .08, .45, 0, k * .25)]]), 9, .004));
 const vouTout = [...vouP, vouC, ...vouA, vouG, ...vouB]; for (const m of vouTout) Z2M.push(m);
 document.body.insertAdjacentHTML('beforeend', '<div id="vouV" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#fff,#eef4fb);opacity:0;z-index:3;display:none"></div>');
-const vouLibre = () => isCozy() && started && !LOAD.on && !VOU.on && VOU.k <= 0 && !DV.on && DV.k <= 0 && !RS.on && RS.k <= 0 && !UT.on && !MT.play && !GU.on && !UA.on && !CF7.fol && !document.body.classList.contains('photo');
-function vouIn(p, auto) { if (!vouLibre()) return false; Object.assign(VOU, { on: 1, auto: auto || 0, t: 0, L: null, O: null, vx: 0, dit: 0, r: vouR + 1.35 }); if (p) { aim(p); } czFollow(null); CF7.zd = null; CZ.idle = 0; czSfx('flap', CF); return true; }
+ 
+function vouIn(p, auto) { if (!VOU.estLibre()) return false; Object.assign(VOU, { on: 1, auto: auto || 0, t: 0, L: null, O: null, vx: 0, dit: 0, r: vouR + 1.35 }); if (p) { aim(p); } czFollow(null); CF7.zd = null; CZ.idle = 0; czSfx('flap', CF); return true; }
 function vouOut() { if (!VOU.on) return false; VOU.on = 0; CZ.idle = 0; CF7.zd = 15.5; return true; }
-/* le doigt a-t-il touché un nuage ? */
-function vouTape(x, y) { if (VOU.on) return VOU.t > 1 && vouOut(); if (!vouLibre() || camS.d < 13.2 || x === undefined) return false; for (const s of storms) { if (s.dead || !s.g || !s.g.visible || s.p.dot(CZ.vc) < .3) continue; s.g.getWorldPosition(_vu1); const d = _vu1.distanceTo(cam.position), q = _vu1.project(cam); if (q.z > 1) continue; const r = .85 * (s.g.scale.x || 1) * innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * d); if (Math.hypot((q.x * .5 + .5) * innerWidth - x, (.5 - q.y * .5) * innerHeight - y) < r * .85) return vouIn(s.p.clone(), 0); } return false; }
-function vouRot(sx, sy) { CZ.idle = 0; CN.applyAxisAngle(CF, sx * .9).addScaledVector(CF, -CF.dot(CN)).normalize(); VOU.r = clamp(VOU.r + sy * 1.4, vouR + 1, vouR + 2.4); }
+ 
+ 
 /* la mer de nuages : un tapis roulant, ce qui passe derrière renaît devant */
-const vouNe = (c, n) => { for (let i = 0; i < 12; i++) { const a = n ? rnd(-1.15, 1.15) : rnd(0, TAU), d = n ? rnd(.62, .95) : Math.sqrt(Math.random()) * .9, w = _vu3.copy(CN).applyAxisAngle(CF, a); c.p = CF.clone().multiplyScalar(Math.cos(d)).addScaledVector(w, Math.sin(d)).normalize(); if (!VOU.L || !VOU.L.some(o => o !== c && angB(o.p, c.p) < .045)) break; } c.y = rnd(-.3, .02); c.s = rnd(.6, 1.1) * (Math.random() < .15 ? 1.4 : 1); c.h = randTangent(c.p); c.k = 0; return c; };
-function vouSim(dt) { if (!isCozy() || MT.play) return; if (!VOU.on) { VOU.cd -= dt; if (VOU.cd <= 0 && CZ.balade && CZ.idle > 40 && vouLibre() && !z3Rain(CZ.vc) && !(BLEon())) { VOU.cd = rnd(420, 700); vouIn(null, rnd(38, 55)); } return; } VOU.t += dt; if (VOU.auto && VOU.t > VOU.auto) vouOut(); }
+ 
+ 
 const BLEon = () => typeof BLE === 'object' && !!BLE.on;
-function vouCam(rdt) { if (!isCozy() || MT.play) { VOU.on = 0; VOU.k = 0; } VOU.k = clamp(VOU.k + (VOU.on ? 1 : -1) * rdt / 3.4, 0, 1); const el = $('vouV'), b = Math.pow(Math.sin(Math.PI * clamp((VOU.k - .12) / .76, 0, 1)), 2); if (VOU.k <= 0) { if (VOU.b) { VOU.b = 0; el.style.display = 'none'; document.body.classList.remove('vou'); } return; } if (!VOU.b) { VOU.b = 1; VOU.g = 0; el.style.display = 'block'; document.body.classList.add('vou'); } const nu = isNight(CF) ? .45 : 1; el.style.opacity = (b * .96).toFixed(3); el.style.filter = nu < 1 ? 'brightness(.45)' : '';
-  const v = .0085; if (VOU.on && !paused) { _vu1.copy(CF); CF.addScaledVector(CN, v * rdt).normalize(); CN.addScaledVector(CF, -CF.dot(CN)).normalize(); CN.applyAxisAngle(CF, .012 * Math.sin(VOU.t * .13) * rdt); camToAngles(); camS.tth = null; }
-  const k = VOU.k < .5 ? 0 : 1; /* la bascule se fait au plus blanc */ VOU.vu = k; if (!k) { const up = VOU.k * 2; cam.position.multiplyScalar(1 - .1 * up * up); return; } const mo = 1 - smS(.5, 1, VOU.k), so = Math.max(czGr(CF), czGr(_vu3.copy(CF).addScaledVector(CN, .14).normalize()), czGr(_vu3.copy(CF).addScaledVector(CN, .28).normalize())) + 2.5; VOU.g = VOU.g ? VOU.g + (so - VOU.g) * Math.min(1, rdt * .7) : so; const r = Math.max(VOU.r, VOU.g) - 1.2 * mo; cam.position.copy(CF).multiplyScalar(r); const p = .4 - .15 * mo; _vu1.copy(CN).multiplyScalar(Math.cos(p)).addScaledVector(CF, -Math.sin(p)); cam.up.copy(CF); cam.lookAt(_vu2.copy(cam.position).add(_vu1)); CZ.vc.copy(CF); }
-/* les nuages d'en bas s'effacent quand on est parmi ceux d'en haut */
-function vouCache(v) { if (!!VOU.ca === v && !v) return; VOU.ca = v; for (const s of storms) if (s.body) s.body.visible = !v; if (v) { klCap.visible = czRain.visible = mtoLG.visible = mtoVo.visible = mtoIm.visible = mtoMu.visible = mtoTr.visible = false; czDriftM.count = 0; for (const s of storms) if (s.rain) s.rain.visible = s.snow.visible = false; } }
-function vouFrame(rdt, now) { vouCache(VOU.k >= .5); for (const m of vouTout) m.count = 0; if (VOU.k < .4) return; if (!VOU.L) { VOU.L = []; for (let i = 0; i < vouN; i++) VOU.L.push(vouNe({ i }, 0)); for (const c of VOU.L) c.k = 1; const s = ECO.si, oie = s === 2 || s === 0 && ECO.f < .5; VOU.O = { oie, L: Array.from({ length: oie ? 9 : 8 }, (_, i) => ({ i, ph: rnd(0, 9), a: rnd(0, TAU) })) }; vouDit(oie ? 'vouoies' : 'voumart', CF); vouDit('vounuage', CF); }
-  const e = CF.dot(sunDir), j = smS(-.18, .22, e), or = smS(-.2, .02, e) * smS(.45, .1, e); _vuK.setRGB(lerp(.2, 1, j) + .1 * or, lerp(.25, 1, j) - .13 * or, lerp(.42, 1.02, j) - .24 * or); const dt = paused ? 0 : rdt;
-  for (const c of VOU.L) { const d = _vu1.copy(c.p).sub(CF).dot(CN); if (d < -.28 || angB(c.p, CF) > 1) vouNe(c, 1); c.k = Math.min(1, c.k + dt / 3); wxVel(c.p, _vu2); c.p.addScaledVector(_vu2, dt * .0025).normalize(); const rr = vouR + Math.max(0, (VOU.g || 0) - vouR - 1.35) + c.y + .05 * Math.sin(now * .2 + c.i), a = c.p.dot(CF), s = c.s * (.15 + .85 * c.k) * smS(.02, .16, Math.acos(Math.min(1, a))); czBasis(c.p, czTour(c.p, c.h), rr, s * 1.25); _vuM.copy(_zM); svPose(vouP[c.i % 3], _vuM, _vuK); }
-  /* les compagnons */
-  const O = VOU.O, si = _vu3.crossVectors(CF, CN).normalize().clone(); for (const o of O.L) { let x, z, y, h = CN, bat, rl = 0, pi = 0; if (O.oie) { const g = o.i % 2 ? 1 : -1, n = Math.ceil(o.i / 2); x = .8 + g * n * .17 + .5 * Math.sin(now * .07); z = 2.9 - n * .2 + .6 * Math.sin(now * .05 + 1); y = -.12 + .05 * Math.sin(now * .8 + o.ph) + .15 * Math.sin(now * .06); bat = .55 * Math.sin(now * 5.2 + o.i * .55); } else { const a = o.a + now * (.55 + .08 * (o.i % 3)) * (o.i % 2 ? 1 : -1), r = 1 + .35 * Math.sin(now * .3 + o.ph); x = Math.cos(a) * r * 1.35; z = 2.7 + Math.sin(a) * r; y = -.15 + .3 * Math.sin(now * .7 + o.ph); h = _vu1.copy(si).multiplyScalar(-Math.sin(a)).addScaledVector(CN, Math.cos(a)).multiplyScalar(o.i % 2 ? 1 : -1).clone(); rl = (o.i % 2 ? 1 : -1) * .5; pi = -.2 * Math.cos(now * .7 + o.ph); bat = Math.sin(now * 1.1 + o.ph) > .1 ? .8 * Math.sin(now * 24 + o.ph) : -.08; }
-    const p = _vu2.copy(CF).multiplyScalar(Math.max(VOU.r, VOU.g || 0)).addScaledVector(si, -x).addScaledVector(CN, z), rr = p.length() + y; p.normalize(); const q = p.clone(); czBasis(q, czTour(q, h), rr - .55, O.oie ? .95 : 1.15, pi, rl); _vuM.copy(_zM); svPose(O.oie ? vouG : vouC, _vuM, _vuK); [1, -1].forEach((k, i) => { svLoc(_zM, _vuM, 0, .008, .01, 0, 0, k * bat); svPose((O.oie ? vouB : vouA)[i], _zM, _vuK); }); }
-  for (const m of vouTout) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
-RG.push({ k: 'VOU', reset() { VOU.on = 0; VOU.k = 0; VOU.cd = 240; }, sim: vouSim, frame: vouFrame });
+ 
+ 
+ 
+VOU.brancher();
 addEventListener('keydown', e => { if (e.key === 'Escape' && VOU.on && !document.querySelector('.czov:not([hidden])')) { e.stopImmediatePropagation(); e.preventDefault(); vouOut(); } }, true);

@@ -16,11 +16,21 @@ class Systeme {
   /** Un doigt s'est posé là. */
   toucher(lieu) {}
 
-  static CROCHETS = { look: 'raconter', poi: 'signaler', touch: 'toucher' };
+  /** Ce qui gêne le passage, autour d'un centre. */
+  encombrer(obstacles, centre, marge) {}
+  /** Ajoute les bêtes qui doivent garder leurs distances. */
+  espacer(ajouter) {}
+  compterVies(ajouter) {}
+  /** Corrige ou complète ce que les autres ont raconté. */
+  relire(liste) {}
+  /** Le cœur du pays, s'il y en a un. */
+  centreDuPays() {}
+
+  static CROCHETS = { look: 'raconter', poi: 'signaler', touch: 'toucher', obs: 'encombrer', spread: 'espacer', vies: 'compterVies', relit: 'relire', lieu: 'centreDuPays' };
 
   brancher() {
     const crochets = { k: this.nom, reset: () => this.recommencer(), sim: dt => this.vivre(dt), frame: (dt, t) => this.dessiner(dt, t) };
-    for (const [ancien, methode] of Object.entries(Systeme.CROCHETS)) if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = x => this[methode](x);
+    for (const [ancien, methode] of Object.entries(Systeme.CROCHETS)) if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
     RG.push(crochets);
     return this;
   }

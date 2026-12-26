@@ -2,8 +2,46 @@
    Une éclaireuse trouve un pré, revient et danse d'autant plus longtemps que le pré est bon. Les oisives suivent une danseuse au hasard :
    les bons prés recrutent donc davantage. Pré épuisé, danse courte, et la foule se déplace. L'essaim choisit sa maison de la même façon,
    avec un quorum : quand assez d'éclaireuses se retrouvent au même arbre, tout le monde s'envole. */
-const RUCHE = { n: MOBILE ? 14 : 24, max: 3, range: .34, v: .045, danse: 10, suivre: .22, scout: .025, sip: .012, regen: .011, quorum: 7 };
-var ZA = { H: [], T: 0, swT: 60 };
+class Ruche {
+  n = MOBILE ? 14 : 24;
+  max = 3;
+  range = .34;
+  v = .045;
+  danse = 10;
+  suivre = .22;
+  scout = .025;
+  sip = .012;
+  regen = .011;
+  quorum = 7;
+
+  /* les prés à portée de vol */
+  patches(h) { h.pT = 15; const old = h.pat, L = []; for (const f of Z5.fl) { const d = angB(f.p, h.p); if (d > this.range) continue; let g = L.find(g => g.c.dot(f.p) > Math.cos(.05)); if (!g) L.push(g = { c: f.p.clone(), fl: [], nec: rnd(.7, 1) }); g.fl.push(f); }
+  h.pat = L.filter(g => g.fl.length > 2).map(g => { const o = old.find(o => o.c && o.c.dot(g.c) > Math.cos(.02)); if (o) { o.fl = g.fl; return o; } return g; }); for (const g of h.pat) g.d = angB(g.c, h.p); for (const b of h.B) if (b.pat && !h.pat.includes(b.pat)) b.pat = null; }
+
+  pointEn(h, g) { return h.kind === 'essaim' ? g.q : clamp(g.nec * Math.min(1, g.bl / 8) * (1.05 - .6 * g.d / this.range), 0, 1); }
+
+  essaim(h) { /* le trop-plein de la ruche part chercher une maison */
+  const near = trees.filter(t => t !== h.tree && !ZA.pris(t) && t.p.dot(h.p) > Math.cos(.42) && t.p.dot(h.p) < Math.cos(.08)), spots = []; for (let i = 0; i < 60 && spots.length < 4 && near.length; i++) { const t = near.splice(Math.floor(Math.random() * near.length), 1)[0], sp = zaSpot(t); if (sp && (sp.open > .05 || i > 35)) spots.push(sp); }
+  if (spots.length < 3) return null; spots.sort((a, b) => angB(a.p, h.p) - angB(b.p, h.p)); const c = spots.shift(), S = ZA.creer(c, 'essaim', Math.min(this.n, MOBILE ? 12 : 20)), Q = [.95, .55, .35]; spots.sort(() => Math.random() - .5);
+  S.pat = spots.map((p, i) => ({ c: p.p, tree: p.t, sp: p, q: Q[i], d: angB(p.p, c.p), n: 0, nec: 1, fl: [] })); for (const b of S.B) { b.p.copy(h.p); b.alt = h.alt; b.st = 'back'; } S.life = 0; ZA.H.push(S); CZ.evenement('essaim', S.p); z2See('essaim', S.p); czSfx('buzz', S.p); return S; }
+}
+const RUCHE = new Ruche();
+class VieDesAbeilles {
+  H = [];
+  T = 0;
+  swT = 60;
+
+  pris(t) { return this.H.some(h => h.tree === t || (h.pat || []).some(p => p.tree === t)); }
+
+  creer(sp, kind, n) { const h = { kind, tree: sp.t, p: sp.p, alt: sp.alt, B: [], pat: [], pT: 0, stock: .35, n, dance: 0, told: 0, id: this.T++ }; zaFace(h); for (let i = 0; i < n; i++) h.B.push({ st: 'in', p: h.p.clone(), alt: h.alt, t: rnd(0, 4), ph: rnd(0, 9), i, pat: null, h: randTangent(h.p) }); return h; }
+
+  /* le pollen : de fleur en fleur de la même espèce, le pré s'agrandit */
+  pollen(b, g) { const f = b.f; if (b.pol === f.sp && Math.random() < .1 && g.fl.length < 24) { const o = Z5.fl.find(x => !x.ant && !x.bee && x.p.dot(CZ.vc) < Math.cos(.75) && x.b < .5) || Z5.fl.find(x => !x.ant && !x.bee && x.p.dot(CZ.vc) < Math.cos(.75)), q = o && randAround(f.p, .022, q => okFl(q) && q.dot(f.p) < Math.cos(.006), 8);
+    if (q) { o.p = q; o.sp = f.sp; o.b = 0; o.bee = 1; o.col = f.col.clone(); o.cc = f.cc.clone(); g.fl.push(o); this.sown = (this.sown || 0) + 1; if (this.sown % 4 === 0) { CZ.evenement('beeseed', q); z2See('beeseed', q); } } } b.pol = f.sp; }
+
+  foret(b) { return ECO.si < 3 && !((b.hcd ?? 1) > 0) && this.H.find(h => h.kind === 'ruche' && h.act && h.stock > .4 && h.p.dot(b.p) > Math.cos(.45)) || null; }
+}
+var ZA = new VieDesAbeilles();
 const zaHive = z3IM(merge([[sph(.1, 12, 8), '#d99a3a', M(0, .05, 0, .72, .5, .72)], [sph(.1, 12, 8), '#e8b04a', M(0, 0, 0, .95, .55, .95)], [sph(.1, 12, 8), '#d99a3a', M(0, -.055, 0, .86, .5, .86)], [sph(.1, 10, 7), '#c8842a', M(0, -.1, 0, .55, .42, .55)], [cyl(.012, .016, .07, 6), '#6b4528', M(0, .115, 0)], [sph(.022, 8, 6), '#2a160a', M(0, -.055, .076, 1, 1, .5)]]), RUCHE.max, .009);
 const zaBranch = z3IM(merge([[box(.032, .032, 1), '#7a5030', M(0, 0, .5)]]), RUCHE.max, .008);
 const ZAN = RUCHE.n * RUCHE.max, zaBee = z3IM(z2BeeGeo, ZAN, .0013), zaWm = toon({ vertexColors: true, transparent: true, opacity: .75 }), zaL = mkIM(z2BeeW(1), ZAN, zaWm), zaR = mkIM(z2BeeW(-1), ZAN, zaWm); Z2M.push(zaL, zaR);
@@ -11,28 +49,23 @@ const ZAN = RUCHE.n * RUCHE.max, zaBee = z3IM(z2BeeGeo, ZAN, .0013), zaWm = toon
 function zaSpot(t) { if (!t || t.dead || t.amt < 1.5 || t.sap || polar(t.p) || desertAt(t.p)) return null; const S = clamp(trunkS(t), .75, 1.4); let best = null, bd = -9;
   for (let i = 0; i < 10; i++) { const o = rnd(0, TAU), q = offsetDir(t.p, .041 * S, o, new V3()), h = H(q); if (h < LAND + .006) continue; let m = 1; for (const x of trees) if (x !== t && !x.dead && x.p.dot(q) > Math.cos(.075)) m = Math.min(m, angB(x.p, q)); for (const r of rocks) if (!r.dead && r.p.dot(q) > Math.cos(.05)) m = Math.min(m, .03); if (m < .05) continue; /* et la vue dégagée devant */ const o1 = offsetDir(t.p, .1 * S, o, _v5b), o2 = offsetDir(t.p, .16 * S, o, _v5); let fr = 0; for (const x of trees) if (x !== t && !x.dead && (x.p.dot(o1) > Math.cos(.06) || x.p.dot(o2) > Math.cos(.06))) fr++; const sc = Math.min(m, .1) - fr * .03; if (sc > bd) { bd = sc; best = q; } }
   return best && { t, p: best, open: bd, alt: Math.min(.62, treeTop(t) * .56) + czGr(t.p) - czGr(best) }; }
-const zaTaken = t => ZA.H.some(h => h.tree === t || (h.pat || []).some(p => p.tree === t));
+ 
 function zaFace(H1) { H1.o = H1.p.clone().sub(H1.tree.p); H1.o.addScaledVector(H1.p, -H1.p.dot(H1.o)).normalize(); H1.s = new V3().crossVectors(H1.p, H1.o).normalize(); }
-function zaNew(sp, kind, n) { const h = { kind, tree: sp.t, p: sp.p, alt: sp.alt, B: [], pat: [], pT: 0, stock: .35, n, dance: 0, told: 0, id: ZA.T++ }; zaFace(h); for (let i = 0; i < n; i++) h.B.push({ st: 'in', p: h.p.clone(), alt: h.alt, t: rnd(0, 4), ph: rnd(0, 9), i, pat: null, h: randTangent(h.p) }); return h; }
+ 
 function zaStart() { ZA.H = []; ZA.swT = rnd(40, 80); const far = q => ZA.H.every(h => h.p.dot(q) < Math.cos(.6));
   const L = trees.filter(t => !t.dead && t.amt >= 1.5).map(t => [t, Math.min(60, Z5.fl.filter(f => f.p.dot(t.p) > Math.cos(.24)).length) + rnd(0, 12)]).sort((a, b) => b[1] - a[1]);
-  for (const min of [.07, .04, -9]) for (const [t] of L) { if (ZA.H.length >= 2) break; if (!far(t.p)) continue; const sp = zaSpot(t); if (sp && sp.open >= min) { const h = zaNew(sp, 'ruche', RUCHE.n); zaPatches(h); ZA.H.push(h); } } }
-/* les prés à portée de vol */
-function zaPatches(h) { h.pT = 15; const old = h.pat, L = []; for (const f of Z5.fl) { const d = angB(f.p, h.p); if (d > RUCHE.range) continue; let g = L.find(g => g.c.dot(f.p) > Math.cos(.05)); if (!g) L.push(g = { c: f.p.clone(), fl: [], nec: rnd(.7, 1) }); g.fl.push(f); }
-  h.pat = L.filter(g => g.fl.length > 2).map(g => { const o = old.find(o => o.c && o.c.dot(g.c) > Math.cos(.02)); if (o) { o.fl = g.fl; return o; } return g; }); for (const g of h.pat) g.d = angB(g.c, h.p); for (const b of h.B) if (b.pat && !h.pat.includes(b.pat)) b.pat = null; }
-const zaQ = (h, g) => h.kind === 'essaim' ? g.q : clamp(g.nec * Math.min(1, g.bl / 8) * (1.05 - .6 * g.d / RUCHE.range), 0, 1);
+  for (const min of [.07, .04, -9]) for (const [t] of L) { if (ZA.H.length >= 2) break; if (!far(t.p)) continue; const sp = zaSpot(t); if (sp && sp.open >= min) { const h = ZA.creer(sp, 'ruche', RUCHE.n); RUCHE.patches(h); ZA.H.push(h); } } }
+ 
+ 
 /* voler vers un point : on monte, on file, on descend */
 function zaFly(b, tp, ta, v, dt) { const d = angB(b.p, tp); _zt.copy(tp).addScaledVector(b.p, -b.p.dot(tp)); if (_zt.lengthSq() > 1e-12) { b.h.lerp(_zt.normalize(), Math.min(1, dt * 6)).addScaledVector(b.p, -b.p.dot(b.h)).normalize(); b.p.addScaledVector(_zt, Math.min(d, v * dt)).normalize(); }
   const w = d > .035 ? .36 + .12 * Math.sin(b.ph * 5) : ta; b.alt += (w - b.alt) * Math.min(1, dt * (d > .035 ? 1.6 : 4)); return d < .004; }
-function zaEssaim(h) { /* le trop-plein de la ruche part chercher une maison */
-  const near = trees.filter(t => t !== h.tree && !zaTaken(t) && t.p.dot(h.p) > Math.cos(.42) && t.p.dot(h.p) < Math.cos(.08)), spots = []; for (let i = 0; i < 60 && spots.length < 4 && near.length; i++) { const t = near.splice(Math.floor(Math.random() * near.length), 1)[0], sp = zaSpot(t); if (sp && (sp.open > .05 || i > 35)) spots.push(sp); }
-  if (spots.length < 3) return null; spots.sort((a, b) => angB(a.p, h.p) - angB(b.p, h.p)); const c = spots.shift(), S = zaNew(c, 'essaim', Math.min(RUCHE.n, MOBILE ? 12 : 20)), Q = [.95, .55, .35]; spots.sort(() => Math.random() - .5);
-  S.pat = spots.map((p, i) => ({ c: p.p, tree: p.t, sp: p, q: Q[i], d: angB(p.p, c.p), n: 0, nec: 1, fl: [] })); for (const b of S.B) { b.p.copy(h.p); b.alt = h.alt; b.st = 'back'; } S.life = 0; ZA.H.push(S); czEvent('essaim', S.p); z2See('essaim', S.p); czSfx('buzz', S.p); return S; }
+ 
 function zaSim(dt) {
   ZA.swT -= dt;
   for (const h of ZA.H) { const swarm = h.kind === 'essaim', near = h.p.dot(CZ.vc) > Math.cos(1); if (!near && !swarm) continue; h.act = !isNight(h.p) && !z3Rain(h.p) && ECO.si < 3 && ECO.snow < .3;
-    if (!swarm && (h.pT -= dt) <= 0) zaPatches(h); const H0 = h;
-    if (!swarm && (h.tree.dead || h.tree.amt < 1)) { const S = zaEssaim(h); if (S) { h.gone = 1; continue; } }
+    if (!swarm && (h.pT -= dt) <= 0) RUCHE.patches(h); const H0 = h;
+    if (!swarm && (h.tree.dead || h.tree.amt < 1)) { const S = RUCHE.essaim(h); if (S) { h.gone = 1; continue; } }
     for (const g of h.pat) { g.nec = Math.min(1, g.nec + RUCHE.regen * dt); if (!swarm) { g.bT = (g.bT || 0) - dt; if (g.bT <= 0) { g.bT = 2; g.bl = g.fl.filter(f => f.b > .5).length; } } g.n = 0; g.go = 0; }
     const D = h.B.filter(b => b.st === 'dance'); h.dance = D.length; let out = 0; for (const b of h.B) { if (b.pat && ['go', 'for', 'dance', 'back'].includes(b.st)) b.pat.go++; if (b.st !== 'in') out++; }
     for (const b of h.B) { b.t -= dt;
@@ -48,26 +81,24 @@ function zaSim(dt) {
         case 'for': { const g = b.pat; if (!g) { b.st = 'back'; break; }
           if (swarm) { g.n++; if (!b.f) { b.f = 1; b.t = rnd(5, 9); } b.w = (b.w || b.ph) + dt * 1.8; offsetDir(g.c, .009, b.w * (b.i % 2 ? 1 : -1), _v5); zaFly(b, _v5, g.sp.alt + .06 * Math.sin(b.w * 2 + b.ph), .03, dt); if (b.t <= 0) { b.st = 'back'; b.load = 1; b.f = null; } break; }
           if (!b.f) { b.f = plFleur(g, b.lf, b); if (!b.f || b.v > 4) { b.st = 'back'; b.load = b.v > 0 ? 1 : 0; if (!b.v) { g.nec *= .5; b.pat = null; } b.f = null; break; } b.on = 0; }
-          if (!plPrend(b.f, b)) { b.on = 0; plAttend(b, dt); break; } if (!b.on) { b.att = 0; if (zaFly(b, b.f.p, flTop(b.f) + .012, .02, dt)) { b.on = 1; b.t = rnd(1.2, 2.4); } } else { b.p.copy(b.f.p); b.alt = flTop(b.f) + .012; if (b.t <= 0) { b.v++; g.nec = Math.max(0, g.nec - RUCHE.sip); zaPollen(b, g); b.lf = b.f; b.f = null; } } break; }
-        case 'back': if (zaFly(b, h.p, h.alt, RUCHE.v * 1.05, dt)) { const g = b.pat; b.st = 'in'; b.t = rnd(1, 4); if (b.load && g) { b.load = 0; if (!swarm) h.stock = Math.min(1, h.stock + .006); const q = zaQ(h, g); if (h.act && q > .3 && Math.random() < (swarm ? q * q * 1.1 : q * 1.1)) { b.st = 'dance'; b.q = q; b.t = (1.5 + RUCHE.danse * q * q); b.t0 = b.t; b.da = zaAngle(h, g); b.dl = .02 + .05 * Math.min(1, g.d / RUCHE.range); b.slot = h.slot = ((h.slot || 0) + 1) % 4; if (h.p.dot(CZ.vc) > Math.cos(.25)) z2See('danse', h.p); if (Math.random() < .12) czEvent('danse', h.p); } else if (Math.random() < (1 - q) * .5) b.pat = null; else { b.t = rnd(1, 2); b.re = 1; } } } break;
+          if (!plPrend(b.f, b)) { b.on = 0; plAttend(b, dt); break; } if (!b.on) { b.att = 0; if (zaFly(b, b.f.p, flTop(b.f) + .012, .02, dt)) { b.on = 1; b.t = rnd(1.2, 2.4); } } else { b.p.copy(b.f.p); b.alt = flTop(b.f) + .012; if (b.t <= 0) { b.v++; g.nec = Math.max(0, g.nec - RUCHE.sip); ZA.pollen(b, g); b.lf = b.f; b.f = null; } } break; }
+        case 'back': if (zaFly(b, h.p, h.alt, RUCHE.v * 1.05, dt)) { const g = b.pat; b.st = 'in'; b.t = rnd(1, 4); if (b.load && g) { b.load = 0; if (!swarm) h.stock = Math.min(1, h.stock + .006); const q = RUCHE.pointEn(h, g); if (h.act && q > .3 && Math.random() < (swarm ? q * q * 1.1 : q * 1.1)) { b.st = 'dance'; b.q = q; b.t = (1.5 + RUCHE.danse * q * q); b.t0 = b.t; b.da = zaAngle(h, g); b.dl = .02 + .05 * Math.min(1, g.d / RUCHE.range); b.slot = h.slot = ((h.slot || 0) + 1) % 4; if (h.p.dot(CZ.vc) > Math.cos(.25)) z2See('danse', h.p); if (Math.random() < .12) CZ.evenement('danse', h.p); } else if (Math.random() < (1 - q) * .5) b.pat = null; else { b.t = rnd(1, 2); b.re = 1; } } } break;
         case 'dance': b.p.copy(h.p); b.alt = h.alt; if (b.t <= 0) { b.st = 'in'; b.t = rnd(.5, 1.5); b.re = swarm ? Math.random() < b.q * .7 : 1; } break;
         case 'move': if (b.t <= 0 && zaFly(b, h.p, h.alt, RUCHE.v * .8, dt)) { b.st = 'in'; b.t = rnd(2, 5); } break; }
       if (b.st === 'in' && b.re && b.t <= .3 && h.act) { b.re = 0; if (b.pat) { b.st = 'go'; b.err = b.pat.c; } } }
     /* le quorum de l'essaim */
-    if (swarm) { h.life += dt; const g = h.pat.find(g => g.n >= RUCHE.quorum && h.life > 25) || (h.life > 220 && h.act ? h.pat.reduce((a, b) => b.go > a.go ? b : a) : null); if (g) { h.kind = 'ruche'; h.pick = g.q; h.votes = h.pat.map(p => p.q + ':' + p.go); h.tree = g.tree; h.p = g.c; h.alt = g.sp.alt; zaFace(h); h.stock = .15; h.pat = []; h.grow = 0; for (const b of h.B) { b.pat = b.f = null; b.load = b.re = 0; b.st = 'move'; b.t = rnd(0, 2.5); } zaPatches(h); czEvent('quorum', h.p); z2See('quorum', h.p); czSfx('buzz', h.p); } }
+    if (swarm) { h.life += dt; const g = h.pat.find(g => g.n >= RUCHE.quorum && h.life > 25) || (h.life > 220 && h.act ? h.pat.reduce((a, b) => b.go > a.go ? b : a) : null); if (g) { h.kind = 'ruche'; h.pick = g.q; h.votes = h.pat.map(p => p.q + ':' + p.go); h.tree = g.tree; h.p = g.c; h.alt = g.sp.alt; zaFace(h); h.stock = .15; h.pat = []; h.grow = 0; for (const b of h.B) { b.pat = b.f = null; b.load = b.re = 0; b.st = 'move'; b.t = rnd(0, 2.5); } RUCHE.patches(h); CZ.evenement('quorum', h.p); z2See('quorum', h.p); czSfx('buzz', h.p); } }
     else { h.grow = (h.grow ?? 1) + (1 - (h.grow ?? 1)) * Math.min(1, dt * .08); if (h.B.length < RUCHE.n && h.stock > .3 && Math.random() < dt * .03) h.B.push({ st: 'in', p: h.p.clone(), alt: h.alt, t: 1, ph: rnd(0, 9), i: h.B.length, pat: null, h: randTangent(h.p) }); if (!h.act && ECO.si === 3) h.stock = Math.max(.1, h.stock - dt * .0015);
-      if (ECO.si === 0 && ZA.swT <= 0 && h.act && h.stock > .45 && ZA.H.length < RUCHE.max && near) { ZA.swT = rnd(150, 260); const S = zaEssaim(h); if (S) { h.stock *= .5; h.B.length = Math.max(10, h.B.length - 8); break; } } } }
+      if (ECO.si === 0 && ZA.swT <= 0 && h.act && h.stock > .45 && ZA.H.length < RUCHE.max && near) { ZA.swT = rnd(150, 260); const S = RUCHE.essaim(h); if (S) { h.stock *= .5; h.B.length = Math.max(10, h.B.length - 8); break; } } } }
   if (ZA.H.some(h => h.gone)) ZA.H = ZA.H.filter(h => !h.gone);
   for (const b of Z2.bears) { b.hcd = (b.hcd ?? rnd(20, 50)) - dt; if (b.chase > 0) b.chase -= dt; }
 }
 /* l'angle de la danse : la direction du pré par rapport au soleil, reportée par rapport à la verticale */
 function zaAngle(h, g) { const an = q => Math.atan2(q.dot(h.s), q.dot(h.o)); return an(g.c) - an(sunDir); }
-/* le pollen : de fleur en fleur de la même espèce, le pré s'agrandit */
-function zaPollen(b, g) { const f = b.f; if (b.pol === f.sp && Math.random() < .1 && g.fl.length < 24) { const o = Z5.fl.find(x => !x.ant && !x.bee && x.p.dot(CZ.vc) < Math.cos(.75) && x.b < .5) || Z5.fl.find(x => !x.ant && !x.bee && x.p.dot(CZ.vc) < Math.cos(.75)), q = o && randAround(f.p, .022, q => okFl(q) && q.dot(f.p) < Math.cos(.006), 8);
-    if (q) { o.p = q; o.sp = f.sp; o.b = 0; o.bee = 1; o.col = f.col.clone(); o.cc = f.cc.clone(); g.fl.push(o); ZA.sown = (ZA.sown || 0) + 1; if (ZA.sown % 4 === 0) { czEvent('beeseed', q); z2See('beeseed', q); } } } b.pol = f.sp; }
+ 
 /* l'ours et la vraie ruche */
-const zaFor = b => ECO.si < 3 && !((b.hcd ?? 1) > 0) && ZA.H.find(h => h.kind === 'ruche' && h.act && h.stock > .4 && h.p.dot(b.p) > Math.cos(.45)) || null;
-function zaRaid(b) { const h = b.hive; if (!h || h.p.dot(b.p) < Math.cos(.06)) { b.hive = null; return; } b.honey = 1; b.t = rnd(8, 11); b.chase = b.t + 5; h.stock *= .45; let n = 0; for (const x of h.B) if (n < 14) { x.st = 'angry'; x.bear = b; x.w = rnd(0, 9); x.pat = x.f = null; n++; } czSfx('buzz', b.p); czEvent('honey', b.p); z2See('honey', b.p); }
+ 
+function zaRaid(b) { const h = b.hive; if (!h || h.p.dot(b.p) < Math.cos(.06)) { b.hive = null; return; } b.honey = 1; b.t = rnd(8, 11); b.chase = b.t + 5; h.stock *= .45; let n = 0; for (const x of h.B) if (n < 14) { x.st = 'angry'; x.bear = b; x.w = rnd(0, 9); x.pat = x.f = null; n++; } czSfx('buzz', b.p); CZ.evenement('honey', b.p); z2See('honey', b.p); }
 function zaFrame(rdt, now) { let i = 0, n = 0, m = 0; const cv = Math.cos(.62);
   const wing = (k, a, f) => { czWing(zaL, k, 1, a, 0, f); czWing(zaR, k, -1, a, 0, f); };
   for (const h of ZA.H) { if (h.p.dot(CZ.vc) < cv) continue; const g0 = czGr(h.p), r = g0 + h.alt, swarm = h.kind === 'essaim', sway = Math.sin(now * .9 + h.id) * .05 * (.5 + WX.s), sz = (.95 + .4 * h.stock) * Math.max(.05, h.grow ?? 1);

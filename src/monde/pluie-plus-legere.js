@@ -3,7 +3,7 @@
    Et plus personne ne se pose dans le cratère. */
 const PLG = { max: 4 };
 const plgVoit = c => camS.d > 21 ? .3 : camS.d > 16 ? .62 : .78, plgMax = () => PERF.demi || PERF.lent ? 2 : 4;
-const ilChaud = p => IL.on && IL.c && p.dot(IL.c) > Math.cos(ilLarg() * .72 / R);
+const ilChaud = p => IL.on && IL.c && p.dot(IL.c) > Math.cos(IL.largeur() * .72 / R);
 /* le relevé dit aussi ce que vaut l'appareil sans le son, et s'il pleuvait */
 function phnEntier() { let b = 99; for (let k = 0; k < 4; k++) { const t = performance.now(), o = { a: 1 }; let x = 1; for (let i = 0; i < 400000; i++) { x = (x * 31 + i) | 0; o.a = (o.a ^ x) & 1023; } b = Math.min(b, performance.now() - t + (o.a > 9999 ? 1 : 0)); } return b; }
 function phnMuet() { PHN.pl = storms.some(s => s.raining && s.p.dot(CZ.vc) > .8) || z3Rain(CZ.vc) ? 1 : 0; PHN.c2 = 0; if (!AU || AU.ctx.state !== 'running') return; const c = AU.ctx; c.suspend().then(() => setTimeout(() => { PHN.c2 = phnTest(); if (!document.hidden) c.resume(); }, 1200), () => {}); }

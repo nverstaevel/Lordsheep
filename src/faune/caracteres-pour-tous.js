@@ -7,11 +7,31 @@ const CXK = {
   kangourou: { L: () => OZ.on && OZ.K ? OZ.K.M : [], v: .016, f: .075, w: () => [.085, .3], ok: q => ozOk(q) }, capybara: { L: () => JG.on && JG.C ? JG.C.M.filter(m => !(m.eau > .1)) : [], v: .007, w: () => CXS(jgQd.cap), ok: q => jgOk(q) },
   boeufmusque: { L: () => TU.on && TU.M ? [...TU.M.L, ...TU.M.V] : [], v: .008, w: m => CXS(m.petit ? tuQd.muv : tuQd.mus), ok: q => H(q) > LAND + .01 }, loupblanc: { L: () => TU.on && TU.W ? TU.W.L : [], v: .013, w: () => CXS(tuQd.lar), ok: q => H(q) > LAND + .01 },
   bear: { L: () => Z2.bears.filter(b => !b.mere), v: .008, w: () => [.15, .36], ok: q => okRun(q) } };
-const CXA = { n: {}, t: 0, on: 1 }, _cxA = new V3(), _cxB = new V3(), CXD = { ami: 14, blotti: 20, frotte: 11, contemple: 13, guette: 7, gambade: 7, repos: 18, plante: 10, appelle: 6 };
+class CaracteresPourTous extends Systeme {
+  n = {};
+  t = 0;
+  on = 1;
+
+  constructor() { super('CXA'); }
+
+  recommencer() { this.n = {}; }
+
+  vivre(dt) { this.t += dt; if (!this.on || !ME.on || MT.play) return;
+  for (const k in CXK) { const K = CXK[k], L = K.L(); if (!L.length) continue; const m = _cxA.set(0, 0, 0); for (const e of L) m.add(e.p); m.normalize(); const cen = K.cen = (K.cen || new V3()).copy(m);
+    for (const e of L) { const c = e.cax, q = e.cxp || (e.cxp = e.p.clone()), d = angB(q, e.p) / Math.max(dt, .001); e.cxv = (e.cxv || 0) + (Math.min(d, .2) - (e.cxv || 0)) * Math.min(1, dt * 1.6);
+      if (c) { /* sa vie l'appelle ailleurs : on la laisse filer, d'où elle est */ c.bad = e.cxv > (K.f || K.v * 2.6) ? c.bad + dt : Math.max(0, c.bad - dt); if (c.bad > .5 || angB(q, e.p) > .06 || (K.j ? e.mom && angB(e.mom.p, q) > .18 : k !== 'bear' && angB(cen, q) > .24) || e.p.dot(sunDir) < -.05 || WX.entrer(e.p, 'blizzard') || k === 'capybara' && e.eau > .1 || k === 'bear' && !['walk', 'stand', 'sniff'].includes(e.st)) { if (angB(q, e.p) < .06) e.p.copy(q); cxFin(e); } else { e.p.copy(q); const h = cxTete(e); if (c.h) h.copy(c.h); cxTient(k, e, dt); if (e.cax) { (c.h = c.h || new V3()).copy(h); if (k === 'kangourou') { e.saut = e.moving; e.but = e.moving ? 'bond' : c.q.co ? 'couche' : c.k === 'guette' || c.k === 'contemple' ? 'guet' : 'x'; } } } q.copy(e.p); continue; }
+      q.copy(e.p); if (!e.me && !K.j || e.p.dot(CZ.vc) < .8) continue; if (e.cxr === undefined) e.cxr = rnd(5, 45); if ((e.cxr -= dt) > 0) continue; e.cxr = rnd(5, 12); const n = caNom(e); if (!n && !K.j || !cxLib(k, e)) continue; let x = n ? pick(e.vag > .4 ? ['repos', 'contemple', 'blotti', 'plante'] : CXE[n]) : ''; if (K.j || e.petit) x = ptQuoi(k, e); cxLance(k, e, x); } } }
+
+  relire(L) { for (const o of L) { const e = o.o && o.o.cax ? o.o : null; if (e && e.cax.ph) o.t = cap(CADIT[e.cax.k] || o.t); } }
+
+  compterVies(a) { for (const k in CXK) for (const e of CXK[k].L()) if (e.cax && e.cax.ph && e.p.dot(CZ.vc) > .3) a(CXK[k].es || k, e.p, 7, e); }
+}
+const CXA = new CaracteresPourTous();
+const _cxA = new V3(), _cxB = new V3(), CXD = { ami: 14, blotti: 20, frotte: 11, contemple: 13, guette: 7, gambade: 7, repos: 18, plante: 10, appelle: 6 };
 /* chaque caractère, traduit : ce que tout le monde sait faire */
 const CXE = { curieux: ['guette', 'ami', 'frotte'], prudent: ['guette', 'guette', 'ami'], gourmand: ['frotte', 'repos'], reveur: ['contemple', 'contemple', 'repos'], tetu: ['plante', 'frotte'], joueur: ['gambade', 'gambade', 'ami'], calme: ['repos', 'ami'], matinal: ['contemple', 'frotte'], frileux: ['blotti', 'repos'], bavard: ['appelle', 'ami'], patient: ['repos', 'contemple'], distrait: ['guette', 'plante'], solitaire: ['contemple', 'frotte'], tendre: ['ami', 'ami', 'blotti'] };
 const cxTete = e => e.h && e.h.isVector3 ? e.h : e.head, cxW = (k, e, i) => CXK[k].w(e)[i] * (e.sc || 1) / R;
-const cxLib = (k, e, x = 1.4) => !e.cax && (e.me || CXK[k].j) && !e.cra && !(e.al > 0) && !(e.run > 0) && !(e.z3) && !(e.rg && e.rg.rn) && (e.cxv || 0) < CXK[k].v * x && !e.jeu && !e.bar && !e.tete && !e.ea && !e.et && e.p.dot(sunDir) > .02 && !(k === 'bear' && !['walk', 'stand', 'sniff'].includes(e.st)) && !wxIn(e.p, 'blizzard') && !z3Rain(e.p);
+const cxLib = (k, e, x = 1.4) => !e.cax && (e.me || CXK[k].j) && !e.cra && !(e.al > 0) && !(e.run > 0) && !(e.z3) && !(e.rg && e.rg.rn) && (e.cxv || 0) < CXK[k].v * x && !e.jeu && !e.bar && !e.tete && !e.ea && !e.et && e.p.dot(sunDir) > .02 && !(k === 'bear' && !['walk', 'stand', 'sniff'].includes(e.st)) && !WX.entrer(e.p, 'blizzard') && !z3Rain(e.p);
 function cxPlace(k, e, o, v, out) { const h = cxTete(o); if (v === 'museau') return out.copy(o.p).addScaledVector(h, (cxW(k, e, 1) + cxW(k, o, 1)) * .97).normalize(); _cxA.crossVectors(o.p, h).normalize(); if (_cxA.dot(e.p) < 0) _cxA.negate(); return out.copy(o.p).addScaledVector(_cxA, cxW(k, e, 0) + cxW(k, o, 0)).normalize(); }
 function cxLance(k, e, quoi, o) { const K = CXK[k], c = { k: quoi, b: k, t: 0, ph: 0, d: CXD[quoi] * rnd(.85, 1.15), s: Math.random() < .5 ? -1 : 1, q: {}, p: e.p.clone(), b0: e.but, sa: e.saut, bad: 0, ...o };
   if ((K.non || []).includes(quoi)) return null;
@@ -30,14 +50,14 @@ function cxPas(e, c, q, v, dt) { const a = angB(e.p, q); if (a < .0012) return t
 function cxGlisse(e, q, v, dt) { const a = angB(e.p, q); if (a < 1e-5) return; e.p.lerp(q, Math.min(1, v * dt / a)).normalize(); const h = cxTete(e); h.addScaledVector(e.p, -h.dot(e.p)).normalize(); }
 function cxTour(e, d, k) { const h = cxTete(e); _cxA.copy(d).addScaledVector(e.p, -d.dot(e.p)).normalize(); if (h.dot(_cxA) < -.98) h.addScaledVector(_cxB.crossVectors(e.p, h), .15); h.lerp(_cxA, Math.min(1, k)).addScaledVector(e.p, -h.dot(e.p)).normalize(); if (e.head && e.h && e.head !== h && e.h === h && e.head.isVector3) e.head.copy(h); }
 const cxVers = (e, o) => { _cxA.copy(o.vp || o.p).addScaledVector(e.p, -(o.vp || o.p).dot(e.p)).normalize(); const h = cxTete(e); return clamp(Math.atan2(_cxA.dot(_cxB.crossVectors(e.p, h)), _cxA.dot(h)), -1.2, 1.2); };
-const cxVu = (s, e) => { if (e.p.dot(CZ.vc) < .95 || CAR.vus[s] > CAR.t - 90) return; CAR.vus[s] = CAR.t; czEvent(s, e.p); z2See(s, e.p); };
+const cxVu = (s, e) => { if (e.p.dot(CZ.vc) < .95 || CAR.vus[s] > CAR.t - 90) return; CAR.vus[s] = CAR.t; CZ.evenement(s, e.p); z2See(s, e.p); };
 function cxTient(k, e, dt) { const c = e.cax, K = CXK[k], v = K.v, q = c.q; q.hd = 0; q.ny = 0; q.co = 0; q.rl = 0; q.pi = 0; q.g = 0; c.t += dt; e.moving = 0; const t = c.t;
   const va = (p, vv = v) => { if (c.ph) return true; if (cxPas(e, c, p, vv, dt) || t > 16) { if (angB(e.p, p) > .012) { cxFin(e); return false; } c.ph = 1; c.t = 0; e.moving = 0; } return false; };
   if (c.k === 'rencontre') { if (greTient(k, e, c, dt, q)) return cxFin(e); }
   else if (c.k === 'contemple') { c.ph = 1; _cxB.copy(sunDir).addScaledVector(e.p, .2); cxTour(e, _cxB.clone(), dt * 2); q.hd = -.22 - .05 * Math.sin(t * .7); q.ny = .1 * Math.sin(t * .4); cxVu('cxreve', e); }
   else if (c.k === 'defi') { c.ph = 1; if (lzDefi(k, e, c, dt, (p, vv) => cxPas(e, c, p, vv, dt), p => cxTour(e, p, dt * 2.5))) return cxFin(e); }
   else if (c.k === 'attend') { c.ph = 1; if (vgAttend(k, e, c.vx, c, q, dt)) return cxFin(e); }
-  else if (c.k === 'imite') { ptImite(k, e, c, dt, q); if (e.cax !== c) return; }
+  else if (c.k === 'imite') { PTI.imiter(k, e, c, dt, q); if (e.cax !== c) return; }
   else if (c.k === 'chute') ptChute(k, e, c, dt, q);
   else if (c.k === 'guette') { c.ph = 1; q.hd = -.28; q.ny = [.9, -.9, .4, -.8, .7, 0][Math.floor(t / 1.2) % 6] * c.s; }
   else if (c.k === 'plante') { c.ph = 1; q.hd = Math.sin(t * 1.3) > .9 ? .35 : -.05; }
@@ -54,8 +74,4 @@ function cxTient(k, e, dt) { const c = e.cax, K = CXK[k], v = K.v, q = c.q; q.hd
 function cxO(m, o) { const q = m.cax.q; if (q.rl) _roul += q.rl; if (q.pi) _tilt += q.pi; return Object.assign({}, o, { hd: .1 + (q.hd || 0), ny: q.ny, co: q.co ? 1 : 0, ga: q.g ? 1 : 0, ta: 0, up: 0, br: 0, gr: 0 }); }
 /* pendant une envie, on tient sa place : les voisins s'écartent, pas elle */
 function cxGarde(a) { for (const k in CXK) for (const e of CXK[k].L()) if (e.cax) { if (a) (e.cxs = e.cxs || new V3()).copy(e.p); else if (e.cxs) e.p.copy(e.cxs); } }
-RG.push({ k: 'CXA', reset() { CXA.n = {}; }, sim(dt) { CXA.t += dt; if (!CXA.on || !ME.on || MT.play) return;
-  for (const k in CXK) { const K = CXK[k], L = K.L(); if (!L.length) continue; const m = _cxA.set(0, 0, 0); for (const e of L) m.add(e.p); m.normalize(); const cen = K.cen = (K.cen || new V3()).copy(m);
-    for (const e of L) { const c = e.cax, q = e.cxp || (e.cxp = e.p.clone()), d = angB(q, e.p) / Math.max(dt, .001); e.cxv = (e.cxv || 0) + (Math.min(d, .2) - (e.cxv || 0)) * Math.min(1, dt * 1.6);
-      if (c) { /* sa vie l'appelle ailleurs : on la laisse filer, d'où elle est */ c.bad = e.cxv > (K.f || K.v * 2.6) ? c.bad + dt : Math.max(0, c.bad - dt); if (c.bad > .5 || angB(q, e.p) > .06 || (K.j ? e.mom && angB(e.mom.p, q) > .18 : k !== 'bear' && angB(cen, q) > .24) || e.p.dot(sunDir) < -.05 || wxIn(e.p, 'blizzard') || k === 'capybara' && e.eau > .1 || k === 'bear' && !['walk', 'stand', 'sniff'].includes(e.st)) { if (angB(q, e.p) < .06) e.p.copy(q); cxFin(e); } else { e.p.copy(q); const h = cxTete(e); if (c.h) h.copy(c.h); cxTient(k, e, dt); if (e.cax) { (c.h = c.h || new V3()).copy(h); if (k === 'kangourou') { e.saut = e.moving; e.but = e.moving ? 'bond' : c.q.co ? 'couche' : c.k === 'guette' || c.k === 'contemple' ? 'guet' : 'x'; } } } q.copy(e.p); continue; }
-      q.copy(e.p); if (!e.me && !K.j || e.p.dot(CZ.vc) < .8) continue; if (e.cxr === undefined) e.cxr = rnd(5, 45); if ((e.cxr -= dt) > 0) continue; e.cxr = rnd(5, 12); const n = caNom(e); if (!n && !K.j || !cxLib(k, e)) continue; let x = n ? pick(e.vag > .4 ? ['repos', 'contemple', 'blotti', 'plante'] : CXE[n]) : ''; if (K.j || e.petit) x = ptQuoi(k, e); cxLance(k, e, x); } } }, frame() {}, relit(L) { for (const o of L) { const e = o.o && o.o.cax ? o.o : null; if (e && e.cax.ph) o.t = cap(CADIT[e.cax.k] || o.t); } }, vies(a) { for (const k in CXK) for (const e of CXK[k].L()) if (e.cax && e.cax.ph && e.p.dot(CZ.vc) > .3) a(CXK[k].es || k, e.p, 7, e); } });
+CXA.brancher();

@@ -1,7 +1,47 @@
 /* ================= v77 : le grand soin =================
    De près, chaque bête change de peau : les mêmes morceaux, recalculés plus ronds, avec des ailes profilées, un éclat dans l'œil et quelques détails.
    De loin, le modèle simple suffit. Personne ne doit voir le passage. */
-const HD = { L: null, i: 0, on: 0, faits: 0, max: MOBILE ? 110000 : 200000, off: 0, tri: 0, tot: MOBILE ? 170000 : 330000 }, HDG = new WeakMap();
+class GrandSoin {
+  L = null;
+  i = 0;
+  on = 0;
+  faits = 0;
+  max = MOBILE ? 110000 : 200000;
+  off = 0;
+  tri = 0;
+  tot = MOBILE ? 170000 : 330000;
+
+  mettre(m, on) { const g = on ? m.userData.hi : m.userData.lo; if (m.geometry === g) return; m.geometry = g; for (const h of m.userData.ho) h.geometry = g; this.on += on ? 1 : -1; if (!on) { this.tri -= m.userData.cout || 0; m.userData.cout = 0; } }
+
+  jumeau(m) { const u = m.userData, g0 = u.hi, g = new THREE.BufferGeometry(); for (const k in g0.attributes) if (k !== 'iA' && k !== 'iB' && k !== 'iC' && k !== 'aId') g.setAttribute(k, g0.attributes[k]); const K = u.kmax || HDK, J = { m, L: [], sv: new Float32Array(K * 16) }; if (m.rig) { J.rig = m.rig.map(() => { const a = new THREE.InstancedBufferAttribute(new Float32Array(K * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; }); g.setAttribute('iA', J.rig[0]); g.setAttribute('iB', J.rig[1]); g.setAttribute('iC', J.rig[2]); }
+  const mk = b => { const x = new THREE.InstancedMesh(g, b.material, K); x.frustumCulled = false; x.count = 0; x.userData.jumeau = 1; x.renderOrder = b.renderOrder; scene.add(x); return x; }; J.x = mk(m); J.x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (m.instanceColor) { J.x.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3), 3); for (let i = 0; i < K; i++) J.x.setColorAt(i, WHITE); J.x.instanceColor.setUsage(THREE.DynamicDrawUsage); } J.h = u.ho.map(h => { const y = mk(h); y.instanceMatrix = J.x.instanceMatrix; y.b = h; return y; }); this.J.push(J); return u.J = J; }
+
+  /* juste avant de dessiner, les proches changent de maillage ; juste après, tout reprend sa place */
+  auparavant() { for (const J of this.J) { const m = J.m, E = m.instanceMatrix.array, F = J.x.instanceMatrix.array, L = J.L; let n = 0; J.n = 0; if (!m.visible || this.off) L.length = 0; for (const i of L) { if (i >= m.count) continue; const o = i * 16; for (let q = 0; q < 16; q++) { F[n * 16 + q] = J.sv[n * 16 + q] = E[o + q]; } if (m.instanceColor && J.x.instanceColor) { const A = m.instanceColor.array, B = J.x.instanceColor.array; for (let q = 0; q < 3; q++) B[n * 3 + q] = A[i * 3 + q]; } if (J.rig) for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) J.rig[r].array[n * 4 + q] = m.rig[r].array[i * 4 + q]; n++; }
+    J.n = n; J.x.count = n; J.x.visible = n > 0; for (const h of J.h) { h.count = n; h.visible = n > 0 && h.b.visible; if (h.material !== h.b.material) h.material = h.b.material; } if (J.x.material !== m.material) J.x.material = m.material; if (n || J.av) m.instanceMatrix.needsUpdate = true; J.av = n; if (n) { J.x.instanceMatrix.needsUpdate = true; if (J.x.instanceColor) J.x.instanceColor.needsUpdate = true; if (J.rig) J.rig[0].needsUpdate = J.rig[1].needsUpdate = J.rig[2].needsUpdate = true; } } }
+
+  cacher() { for (const J of this.J) { const E = J.m.instanceMatrix.array; for (const i of J.L) if (i < J.m.count) E.fill(0, i * 16, i * 16 + 12); } }
+
+  ensuite() { for (const J of this.J) { const E = J.m.instanceMatrix.array; let n = 0; for (const i of J.L) { if (i >= J.m.count) continue; for (let q = 0; q < 12; q++) E[i * 16 + q] = J.sv[n * 16 + q]; n++; } } }
+
+  lister() { const H = new Set(hulls.map(h => h[1])); if (!this.det) { this.det = 1; hdDetails(); } jdRanger(); this.L = []; this.dit = 0; scene.traverse(m => { if (!m.isInstancedMesh || m.userData.lo || m.userData.jumeau || H.has(m)) return; const p = m.rigT ? m.rigT.g0.userData.parts : m.geometry.userData.parts; if (!p || p.length > 64) return; m.userData.lo = m.geometry; m.userData.ho = hulls.filter(h => h[0] === m).map(h => h[1]); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.userData.r = m.geometry.boundingSphere.radius; this.L.push(m); }); scene.traverse(m => { if (m.isInstancedMesh && m.userData.lo && !this.L.includes(m)) this.L.push(m); }); }
+
+  rendre(m) { this.tri -= m.userData.cout || 0; m.userData.cout = 0; }
+
+  battre(rdt) { SOUF.value += rdt; if (this.off) return; if (!this.L || this.nh !== hulls.length) { this.nh = hulls.length; this.lister(); } const N = this.L.length, c = cam.position, n = Math.max(6, Math.ceil(N / 14)); let bati = 0; const seuil = PERF.lowFx ? .65 : 1;
+  for (let j = 0; j < n; j++) { const m = this.L[this.i++ % N]; if (!m) return; if (m.userData.mene) continue; if (m.userData.lo.userData.finG) { if (!bati) bati = hdPlante(m, seuil); continue; } const E = m.instanceMatrix.array, k = m.count; let q = 1e9, s = 0; for (let i = 0; i < k; i++) { const o = i * 16, d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (d < q) { q = d; s = E[o] * E[o] + E[o + 1] * E[o + 1] + E[o + 2] * E[o + 2]; } }
+    const D = Math.sqrt(q), sz = m.userData.r * Math.sqrt(s), lim = Math.min(4, 1.2 + sz * 6.5) * seuil * (m.geometry === m.userData.hi ? 1.2 : 1), pres = k > 0 && D < lim; if (!pres) { if (m.geometry !== m.userData.lo) this.mettre(m, 0); if (m.userData.J && m.userData.J.L.length) { m.userData.J.L.length = 0; this.rendre(m); } continue; }
+    if (!m.userData.hi) { if (bati) continue; bati = 1; m.userData.hi = hdPour(m); this.faits++; } if (m.userData.bete === undefined) m.userData.bete = m.userData.hi.userData.bete || k < 24 ? 1 : 0; if (m.userData.bete && k > HDK) { if (m.geometry !== m.userData.lo) this.mettre(m, 0); const t3 = m.userData.hi.attributes.position.count / 3, libre = this.tot * (PERF.lowFx ? .5 : 1) - this.tri + (m.userData.cout || 0), nb = clamp(Math.floor(Math.min(libre, this.max * .35) / t3), 0, HDK), v = nb || m.userData.J ? hdChoix(m, Math.min(4, 1.2 + sz * 6.5) ** 2 * seuil * seuil, nb) : 0; this.rendre(m); m.userData.cout = v * t3; this.tri += v * t3; continue; }
+    if (m.userData.J && m.userData.J.L.length) { m.userData.J.L.length = 0; this.rendre(m); }
+    const cout = m.userData.hi.attributes.position.count / 3 * k, reste = this.tri - (m.userData.cout || 0) + cout, plein = this.tot * (PERF.lowFx ? .5 : 1);
+    /* un budget : les bêtes d'abord, les plantes avec ce qui reste */
+    const ok = cout < this.max * (m.userData.bete ? 1 : .35) && reste < plein * (m.userData.bete ? 1 : .5); this.mettre(m, ok ? 1 : 0); if (ok) { this.tri = reste; m.userData.cout = cout; } } }
+
+  /* de près, au repos, on vous a vu : la tête se tourne, puis on reprend ses affaires */
+  regarder(e, r, q) { const y = q.y || 0; if (e.cra || !(RS.k > .5 || camS.d < 13.6) || !e.head || r.a > .1 || q.f > .5 && isNight(e.vp) || (q.h || 0) > .7) return y; if (Math.sin(Math.floor(SOUF.value * .17 + r.ph * 3) * 2.7 + r.ph) < .15) return y; _hdA.copy(cam.position).addScaledVector(e.vp, -cam.position.dot(e.vp)); const d = _hdA.length(); if (d > 3.2 || d < 1e-3 || e.vp.dot(CZ.vc) < .9) return y; _hdA.normalize(); _hdB.crossVectors(e.vp, e.head).normalize(); const a = Math.atan2(_hdA.dot(_hdB), _hdA.dot(e.head)); if (Math.abs(a) > 2) return y; this.vus = (this.vus || 0) + 1; if (this.vus > 40 && !this.dit) { this.dit = 1; PM.noter('regard', e.vp); } return clamp(a / 1.1, -1.15, 1.15); }
+}
+const HD = new GrandSoin();
+const HDG = new WeakMap();
 const hdSombre = c => { _hdC.set(c); return _hdC.r + _hdC.g + _hdC.b < .42; }, hdClair = c => { _hdC.set(c); return _hdC.r + _hdC.g + _hdC.b > 2; }, _hdC = new THREE.Color(), _hdA = new V3(), _hdB = new V3(), _hdQ = new THREE.Quaternion(), _hdS = new V3();
 /* une plaque devient une aile (attachée par un bord) ou une palette aux coins ronds */
 function hdPlaque(w, h, d, side) {
@@ -41,30 +81,19 @@ function hdParts(g0) { const u = g0.userData, L = u.fin || u.parts, P = [], src 
   for (const [g, c, m, s] of u.plus || []) add([g, c, m], s, g.type === 'CylinderGeometry' && g.parameters.radiusBottom < .003 || g.type === 'TorusGeometry' ? [0, -1, 0] : null); return { P, src, O }; }
 function hdMerge(g0) { const { P, src, O } = hdParts(g0), g = merge(P), n = g.attributes.position.count, a = new Float32Array(n * 3); let v = 0; g.userData.n.forEach((c, j) => { for (let i = v; i < v + c; i++) { a[i * 3] = O[j][0]; a[i * 3 + 1] = O[j][1]; a[i * 3 + 2] = O[j][2]; } v += c; }); if (g0 === rabbitGeo) g.userData.n.forEach(hmLapin(a, src)); g.setAttribute('aO', new THREE.BufferAttribute(a, 3)); g.userData.src = src; g.userData.bete = !!hdYeux(g0.userData.fin || g0.userData.parts); g.userData.parts = null; return g; }
 function hdPour(m) { const lo = m.userData.lo; if (lo.userData.finG) { let g = HDG.get(lo); if (!g) HDG.set(lo, g = lo.userData.finG()); return g; } if (m.rigT) { const g = hdMerge(m.rigT.g0), t = m.rigT.tags, r = rigGeo(g, g.userData.src.map(i => t[i]).join(''), m.rigT.J, m.rig[0], m.rig[1], m.rigC); r.setAttribute('aO', g.attributes.aO); r.userData.bete = true; return r; } let g = HDG.get(lo); if (!g) HDG.set(lo, g = hdMerge(lo)); return g; }
-function hdMet(m, on) { const g = on ? m.userData.hi : m.userData.lo; if (m.geometry === g) return; m.geometry = g; for (const h of m.userData.ho) h.geometry = g; HD.on += on ? 1 : -1; if (!on) { HD.tri -= m.userData.cout || 0; m.userData.cout = 0; } }
+ 
 /* un troupeau : seules les bêtes les plus proches passent en version fine, par un maillage jumeau */
 const HDK = 8; HD.J = [];
-function hdJumeau(m) { const u = m.userData, g0 = u.hi, g = new THREE.BufferGeometry(); for (const k in g0.attributes) if (k !== 'iA' && k !== 'iB' && k !== 'iC' && k !== 'aId') g.setAttribute(k, g0.attributes[k]); const K = u.kmax || HDK, J = { m, L: [], sv: new Float32Array(K * 16) }; if (m.rig) { J.rig = m.rig.map(() => { const a = new THREE.InstancedBufferAttribute(new Float32Array(K * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; }); g.setAttribute('iA', J.rig[0]); g.setAttribute('iB', J.rig[1]); g.setAttribute('iC', J.rig[2]); }
-  const mk = b => { const x = new THREE.InstancedMesh(g, b.material, K); x.frustumCulled = false; x.count = 0; x.userData.jumeau = 1; x.renderOrder = b.renderOrder; scene.add(x); return x; }; J.x = mk(m); J.x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (m.instanceColor) { J.x.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3), 3); for (let i = 0; i < K; i++) J.x.setColorAt(i, WHITE); J.x.instanceColor.setUsage(THREE.DynamicDrawUsage); } J.h = u.ho.map(h => { const y = mk(h); y.instanceMatrix = J.x.instanceMatrix; y.b = h; return y; }); HD.J.push(J); return u.J = J; }
-function hdChoix(m, lim2, nb) { const c = cam.position, E = m.instanceMatrix.array, J = m.userData.J || hdJumeau(m), V = []; for (let i = 0; i < m.count; i++) { const o = i * 16; if (!E[o] && !E[o + 1] && !E[o + 2]) continue; let d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (J.L.includes(i)) d *= .8; if (d < lim2) V.push([d, i]); } V.sort((a, b) => a[0] - b[0]); J.L = V.slice(0, nb).map(v => v[1]).sort((a, b) => a - b); return J.L.length; }
-/* juste avant de dessiner, les proches changent de maillage ; juste après, tout reprend sa place */
-function hdAvant() { for (const J of HD.J) { const m = J.m, E = m.instanceMatrix.array, F = J.x.instanceMatrix.array, L = J.L; let n = 0; J.n = 0; if (!m.visible || HD.off) L.length = 0; for (const i of L) { if (i >= m.count) continue; const o = i * 16; for (let q = 0; q < 16; q++) { F[n * 16 + q] = J.sv[n * 16 + q] = E[o + q]; } if (m.instanceColor && J.x.instanceColor) { const A = m.instanceColor.array, B = J.x.instanceColor.array; for (let q = 0; q < 3; q++) B[n * 3 + q] = A[i * 3 + q]; } if (J.rig) for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) J.rig[r].array[n * 4 + q] = m.rig[r].array[i * 4 + q]; n++; }
-    J.n = n; J.x.count = n; J.x.visible = n > 0; for (const h of J.h) { h.count = n; h.visible = n > 0 && h.b.visible; if (h.material !== h.b.material) h.material = h.b.material; } if (J.x.material !== m.material) J.x.material = m.material; if (n || J.av) m.instanceMatrix.needsUpdate = true; J.av = n; if (n) { J.x.instanceMatrix.needsUpdate = true; if (J.x.instanceColor) J.x.instanceColor.needsUpdate = true; if (J.rig) J.rig[0].needsUpdate = J.rig[1].needsUpdate = J.rig[2].needsUpdate = true; } } }
-function hdCache() { for (const J of HD.J) { const E = J.m.instanceMatrix.array; for (const i of J.L) if (i < J.m.count) E.fill(0, i * 16, i * 16 + 12); } }
-function hdApres() { for (const J of HD.J) { const E = J.m.instanceMatrix.array; let n = 0; for (const i of J.L) { if (i >= J.m.count) continue; for (let q = 0; q < 12; q++) E[i * 16 + q] = J.sv[n * 16 + q]; n++; } } }
-function hdListe() { const H = new Set(hulls.map(h => h[1])); if (!HD.det) { HD.det = 1; hdDetails(); } jdRanger(); HD.L = []; HD.dit = 0; scene.traverse(m => { if (!m.isInstancedMesh || m.userData.lo || m.userData.jumeau || H.has(m)) return; const p = m.rigT ? m.rigT.g0.userData.parts : m.geometry.userData.parts; if (!p || p.length > 64) return; m.userData.lo = m.geometry; m.userData.ho = hulls.filter(h => h[0] === m).map(h => h[1]); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.userData.r = m.geometry.boundingSphere.radius; HD.L.push(m); }); scene.traverse(m => { if (m.isInstancedMesh && m.userData.lo && !HD.L.includes(m)) HD.L.push(m); }); }
+ 
+function hdChoix(m, lim2, nb) { const c = cam.position, E = m.instanceMatrix.array, J = m.userData.J || HD.jumeau(m), V = []; for (let i = 0; i < m.count; i++) { const o = i * 16; if (!E[o] && !E[o + 1] && !E[o + 2]) continue; let d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (J.L.includes(i)) d *= .8; if (d < lim2) V.push([d, i]); } V.sort((a, b) => a[0] - b[0]); J.L = V.slice(0, nb).map(v => v[1]).sort((a, b) => a - b); return J.L.length; }
+ 
+ 
+ 
+ 
 /* un peu à chaque image : qui est près ? */
-const hdRend = m => { HD.tri -= m.userData.cout || 0; m.userData.cout = 0; };
-function hdTick(rdt) { SOUF.value += rdt; if (HD.off) return; if (!HD.L || HD.nh !== hulls.length) { HD.nh = hulls.length; hdListe(); } const N = HD.L.length, c = cam.position, n = Math.max(6, Math.ceil(N / 14)); let bati = 0; const seuil = PERF.lowFx ? .65 : 1;
-  for (let j = 0; j < n; j++) { const m = HD.L[HD.i++ % N]; if (!m) return; if (m.userData.mene) continue; if (m.userData.lo.userData.finG) { if (!bati) bati = hdPlante(m, seuil); continue; } const E = m.instanceMatrix.array, k = m.count; let q = 1e9, s = 0; for (let i = 0; i < k; i++) { const o = i * 16, d = (E[o + 12] - c.x) ** 2 + (E[o + 13] - c.y) ** 2 + (E[o + 14] - c.z) ** 2; if (d < q) { q = d; s = E[o] * E[o] + E[o + 1] * E[o + 1] + E[o + 2] * E[o + 2]; } }
-    const D = Math.sqrt(q), sz = m.userData.r * Math.sqrt(s), lim = Math.min(4, 1.2 + sz * 6.5) * seuil * (m.geometry === m.userData.hi ? 1.2 : 1), pres = k > 0 && D < lim; if (!pres) { if (m.geometry !== m.userData.lo) hdMet(m, 0); if (m.userData.J && m.userData.J.L.length) { m.userData.J.L.length = 0; hdRend(m); } continue; }
-    if (!m.userData.hi) { if (bati) continue; bati = 1; m.userData.hi = hdPour(m); HD.faits++; } if (m.userData.bete === undefined) m.userData.bete = m.userData.hi.userData.bete || k < 24 ? 1 : 0; if (m.userData.bete && k > HDK) { if (m.geometry !== m.userData.lo) hdMet(m, 0); const t3 = m.userData.hi.attributes.position.count / 3, libre = HD.tot * (PERF.lowFx ? .5 : 1) - HD.tri + (m.userData.cout || 0), nb = clamp(Math.floor(Math.min(libre, HD.max * .35) / t3), 0, HDK), v = nb || m.userData.J ? hdChoix(m, Math.min(4, 1.2 + sz * 6.5) ** 2 * seuil * seuil, nb) : 0; hdRend(m); m.userData.cout = v * t3; HD.tri += v * t3; continue; }
-    if (m.userData.J && m.userData.J.L.length) { m.userData.J.L.length = 0; hdRend(m); }
-    const cout = m.userData.hi.attributes.position.count / 3 * k, reste = HD.tri - (m.userData.cout || 0) + cout, plein = HD.tot * (PERF.lowFx ? .5 : 1);
-    /* un budget : les bêtes d'abord, les plantes avec ce qui reste */
-    const ok = cout < HD.max * (m.userData.bete ? 1 : .35) && reste < plein * (m.userData.bete ? 1 : .5); hdMet(m, ok ? 1 : 0); if (ok) { HD.tri = reste; m.userData.cout = cout; } } }
-/* de près, au repos, on vous a vu : la tête se tourne, puis on reprend ses affaires */
-function rgRegard(e, r, q) { const y = q.y || 0; if (e.cra || !(RS.k > .5 || camS.d < 13.6) || !e.head || r.a > .1 || q.f > .5 && isNight(e.vp) || (q.h || 0) > .7) return y; if (Math.sin(Math.floor(SOUF.value * .17 + r.ph * 3) * 2.7 + r.ph) < .15) return y; _hdA.copy(cam.position).addScaledVector(e.vp, -cam.position.dot(e.vp)); const d = _hdA.length(); if (d > 3.2 || d < 1e-3 || e.vp.dot(CZ.vc) < .9) return y; _hdA.normalize(); _hdB.crossVectors(e.vp, e.head).normalize(); const a = Math.atan2(_hdA.dot(_hdB), _hdA.dot(e.head)); if (Math.abs(a) > 2) return y; HD.vus = (HD.vus || 0) + 1; if (HD.vus > 40 && !HD.dit) { HD.dit = 1; pmDit('regard', e.vp); } return clamp(a / 1.1, -1.15, 1.15); }
+ 
+ 
+ 
 
 /* --- les détails posés à la main --- */
 const hdMous = (x, y, z, l, src, n = 3, c = '#f7f2ea') => [1, -1].flatMap(k => Array.from({ length: n }, (_, i) => [cyl(l * .009, l * .014, l, 4), c, pmM(k * (x + l * .46), y + (i - (n - 1) / 2) * l * .16, z, 1, 1, 1, 0, k * .25, -k * (Math.PI / 2 - (i - (n - 1) / 2) * .22)), src]));

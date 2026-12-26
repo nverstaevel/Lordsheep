@@ -34,7 +34,7 @@ class Paradisier extends OiseauDeScene {
     else if (etat.est('rien')) { this.balayees = 0; for (const f of this.feuilles) f.la = true; etat.passer('balaie'); }
     else if (etat.est('balaie')) this.balayer();
     else if (etat.est('appelle')) { if (etat.duree > Paradisier.APPELER) { etat.passer('danse'); czSfx('flap', lieu); } }
-    else if (etat.est('danse')) { if (etat.duree > 3) plDit('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
+    else if (etat.est('danse')) { if (etat.duree > 3) PLB.noter('paradisier', lieu, 220); if (etat.duree > Paradisier.DANSER) etat.passer('salue'); }
     else if (etat.duree > Paradisier.SALUER) etat.passer('appelle');
     if (etat.est('danse')) this.pas += dt * .55;
   }

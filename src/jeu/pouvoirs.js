@@ -22,14 +22,14 @@ function lesson(p, list, good, n, nw) {
   announce(good ? 'Bénédiction sans témoin.' : 'Foudre sans témoin.'); return null;
 }
 function envBless(p) {
-  if (envBless2(p)) return;
+  if (CAT.bless2(p)) return;
   let tf = 0, gf = 0, ext = 0, sf = 0;
   for (const t of trees) if (t.p.dot(p) > Math.cos(.07)) { if (t.fire > 0) { t.fire = 0; ext++; continue; } if (t.burnt) continue; t.bloom = 45; t.amt = Math.min(3, Math.max(t.amt, 1) + .8); t.vig = Math.min(4, t.vig + 1); t.deadT = 0; tf++; }
   for (const g of grass) if (g.p.dot(p) > Math.cos(.08)) { if (g.fire > 0) { g.fire = 0; ext++; continue; } g.bloom = 60; g.amount = 1; g.hp = 1; g.low = 0; gf++; }
-  for (const so of soils) if (so.p.dot(p) > Math.cos(.1)) { so.t = Math.max(so.t, 30); for (let i = 0; i < 3; i++) { const q = pick(so.pts); if (okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.016))) { const g = spawnGrass(q, .9); if (g) g.wheat = so; } } sf++; }
+  for (const so of soils) if (so.p.dot(p) > Math.cos(.1)) { so.t = Math.max(so.t, 30); for (let i = 0; i < 3; i++) { const q = pick(so.pts); if (okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.016))) { const g = NTG.herbe(q, .9); if (g) g.wheat = so; } } sf++; }
   for (const c of cols) if (c.field && c.field.sown && c.field.g < 1 && c.field.p.dot(p) > Math.cos(.12)) { c.field.g = Math.min(.99, c.field.g + .3); sf++; }
   if (tf && trees.length < MAXT) for (let i = 0; i < 2; i++) { const q = randAround(p, .06, q => okTree(q) || (H(q) > .03 && H(q) < .12 && !polar(q) && !desertAt(q)), 12); if (q && !trees.some(o => o.p.dot(q) > Math.cos(.028)) && !safeFromFire(q)) { addRes(trees, MAXT, q, .15); trees[trees.length - 1].sap = true; } }
-  if (gf) for (let i = 0; i < 2; i++) { const q = randAround(p, .06, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.03)), 12); if (q) { const g = spawnGrass(q, .8); if (g) g.bloom = 40; } }
+  if (gf) for (let i = 0; i < 2; i++) { const q = randAround(p, .06, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.03)), 12); if (q) { const g = NTG.herbe(q, .8); if (g) g.bloom = 40; } }
   for (const s of sheep) if (s.alive && s.job === 1 && s.patch && s.patch.wheat && s.p.dot(p) > Math.cos(.28) && !cols[s.col].tech.has('agri')) { const c = cols[s.col]; c.wheatEat = (c.wheatEat || 0) + 1.5; }
   if (ext) { stats.ext = (stats.ext || 0) + 1; natAdd('feu', -.04); ono('PSCHHH !', p, '#cfe6ff', 1.1); log(`Votre bénédiction éteint ${plural(ext, 'foyer')}`); }
   if (tf + gf) natAdd('vie', .02); if (gf) natAdd('sol', -.05);

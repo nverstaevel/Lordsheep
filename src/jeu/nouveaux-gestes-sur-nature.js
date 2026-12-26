@@ -47,9 +47,9 @@ function envAim(tool, p) {
     if (lv.wolf) return lv.p.dot(p) > Math.cos(.06) || o.p.dot(p) > Math.cos(.06) ? `foudroie ${lv.name} (pour interdire leur amour, frappez à côté)` : `amour interdit pour ${lv.name} et ${o.name}`;
     if (!lv.wolf) return lv.elope > 0 ? 'foudroie les fugitifs…' : lv.frus ? `${lv.name} et ${o.name} vont s’enfuir ensemble !` : `amour interdit pour ${lv.name} et ${o.name}`; } }
   const h = H(p), st = nearestIn(storms, p, .09, () => true);
-  if (tool === 'bolt' && !st) { if (BEAV.site && p.dot(BEAV.site) > Math.cos(.08) && BEAV.prog > .15) return 'brise le barrage : du bois flotté, mais adieu l’étang'; if (crows.some(k => k.p.dot(p) > Math.cos(.045))) return 'foudroie les corbeaux (les autres fuient)'; if (crows.some(k => k.p.dot(p) > Math.cos(.6))) return 'effraie les corbeaux : ils fuient 40 s'; if (beavers.some(b => b.p.dot(p) > Math.cos(.06))) return 'foudroie le castor'; if (h > LAND && bioDes(p) && !zoneAt('oasis', p)) return 'vitrifie le sable : de la pierre'; }
-  if (tool === 'bless' && !st) { if (crows.some(k => k.p.dot(p) > Math.cos(.12))) return 'nourrit les corbeaux : ils sèment au lieu de piller'; if (BEAV.site && (p.dot(BEAV.site) > Math.cos(.1) || p.dot(BEAV.w) > Math.cos(.1) || beavers.some(b => b.p.dot(p) > Math.cos(.08)))) return BEAV.done ? 'fait reverdir l’étang des castors' : 'les castors bâtissent deux fois plus vite'; if (h < 0 && zones.some(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15))) return 'ressoude la glace'; if (polar(p)) return BIO.aurT > 0 ? '' : 'aurore boréale : apaise la colère'; if (h > LAND && bioDes(p)) return zoneAt('oasis', p) ? 'fait fleurir l’oasis' : 'fait jaillir une oasis'; }
-  if (tool === 'bless' && !st && h > LAND && !bioDes(p)) { const tr = trees.some(t => t.amt >= 1 && !t.burnt && !(t.fire > 0) && t.p.dot(p) > Math.cos(.07)); if (tr) return crows.length ? 'fait fructifier : attire les corbeaux, les castors l’épargnent' : 'fait fleurir l’arbre'; if (rabbits.length && grass.some(g => g.p.dot(p) > Math.cos(.08))) return 'fait fleurir le pré : attire les lapins'; }
+  if (tool === 'bolt' && !st) { if (BEAV.site && p.dot(BEAV.site) > Math.cos(.08) && BEAV.prog > .15) return 'brise le barrage : du bois flotté, mais adieu l’étang'; if (crows.some(k => k.p.dot(p) > Math.cos(.045))) return 'foudroie les corbeaux (les autres fuient)'; if (crows.some(k => k.p.dot(p) > Math.cos(.6))) return 'effraie les corbeaux : ils fuient 40 s'; if (beavers.some(b => b.p.dot(p) > Math.cos(.06))) return 'foudroie le castor'; if (h > LAND && BIO.dessin(p) && !zoneAt('oasis', p)) return 'vitrifie le sable : de la pierre'; }
+  if (tool === 'bless' && !st) { if (crows.some(k => k.p.dot(p) > Math.cos(.12))) return 'nourrit les corbeaux : ils sèment au lieu de piller'; if (BEAV.site && (p.dot(BEAV.site) > Math.cos(.1) || p.dot(BEAV.w) > Math.cos(.1) || beavers.some(b => b.p.dot(p) > Math.cos(.08)))) return BEAV.done ? 'fait reverdir l’étang des castors' : 'les castors bâtissent deux fois plus vite'; if (h < 0 && zones.some(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15))) return 'ressoude la glace'; if (polar(p)) return BIO.aurT > 0 ? '' : 'aurore boréale : apaise la colère'; if (h > LAND && BIO.dessin(p)) return zoneAt('oasis', p) ? 'fait fleurir l’oasis' : 'fait jaillir une oasis'; }
+  if (tool === 'bless' && !st && h > LAND && !BIO.dessin(p)) { const tr = trees.some(t => t.amt >= 1 && !t.burnt && !(t.fire > 0) && t.p.dot(p) > Math.cos(.07)); if (tr) return crows.length ? 'fait fructifier : attire les corbeaux, les castors l’épargnent' : 'fait fleurir l’arbre'; if (rabbits.length && grass.some(g => g.p.dot(p) > Math.cos(.08))) return 'fait fleurir le pré : attire les lapins'; }
   if (tool === 'bolt') { if (st) return st.thunder > 0 ? 'l’orage gronde déjà' : 'déchaîne un orage (grêle !)'; if (h < 0) return iced(p) ? 'fend la glace' : 'évapore l’eau : un nuage de pluie'; if (h > SUMMIT) return 'provoque un éboulement'; }
   if (tool === 'bless') {
     if (CAT.blaze && p.dot(CAT.blaze.c.p) > Math.cos(.16)) return 'protège le village des flammes';
@@ -62,32 +62,7 @@ function envAim(tool, p) {
   }
   return '';
 }
-function envBless2(p) {
-  const h = H(p);
-  if (CAT.blaze && p.dot(CAT.blaze.c.p) > Math.cos(.16)) { const b = CAT.blaze; b.vil = 0; b.ext = 10; for (const f of fires) if (f.p.dot(b.c.p) > Math.cos(.3)) f.fire = 0; ono('SAUVÉS !', b.c.p, '#cfe6ff', 1.3); log(`Votre bénédiction protège ${b.c.name} des flammes… pour un temps`, b.c); return true; }
-  if (flood && p.dot(flood.p) > flood.cr) { if ((flood.need || 0) > 1 && flood.ph !== 'down') { flood.need--; ono(`ENCORE ${flood.need} !`, p, '#9adfff', 1.2); log(`L'eau résiste : encore ${flood.need} bénédiction${flood.need > 1 ? 's' : ''}`); return true; } if (flood.ph !== 'down') { flood.ph = 'down'; flood.t = 0; } flood.k = 2.2; ono('REFLUE !', p, '#9adfff', 1.3); log('Votre bénédiction apaise les eaux : la crue reflue'); return true; }
-  const st = nearestIn(storms, p, .09, s => !(s.thunder > 0));
-  if (st) { st.god = true; st.hold = 15; st.water = Math.max(st.water, .8); natAdd('eau', .06); ono('PLIC PLOC !', p, '#9adfff', 1.2); log('Votre bénédiction fait crever le nuage : il pleut ici'); return true; }
-  if (h < 0) {
-    { const cz = zones.filter(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15)); if (cz.length) { zones = zones.filter(z => !cz.includes(z)); ono('LA GLACE SE RESSOUDE', p, '#e8f6ff', 1.2); burst(0, p, ['#ffffff', '#e8f6ff'], 14, .8, 1.2, 1.2, .05, .5); log('Votre bénédiction referme les crevasses : la banquise tient de nouveau'); return true; } }
-    if (iced(p)) return polar(p) ? aurora(p) : false;
-    if (ECO.si === 3) { mkZone('bridge', p, .07, 70, 9); ono('PONT DE GLACE !', p, '#e8f6ff', 1.2); log("L'eau gèle sous votre bénédiction : un pont de glace… que les loups emprunteront aussi"); }
-    else { mkZone('calm', p, .09, 45, 8); ono('CALME…', p, '#bfe8ff', 1.1); log('Les eaux se calment : ici, on nage sans se noyer (un moment)'); }
-    burst(0, p, ['#ffffff', '#bfe8ff'], 14, .8, 1.2, 1.2, .05, .5); return true;
-  }
-  if (h > SUMMIT) {
-    if (zoneAt('spring', p)) return false;
-    if (zones.filter(z => z.k === 'spring').length >= 4) { log('Trop de sources déjà : la montagne ne donne plus d’eau.'); return false; }
-    mkZone('spring', p, .1, 1e9, 6); natAdd('eau', .05); ono('SOURCE !', p, '#6cc8ff', 1.3); burst(0, p, ['#6cc8ff', '#ffffff'], 18, .7, 2, 1.4, .05, 2);
-    log('Une source jaillit du sommet : les prés en contrebas resteront verts, même l’été'); return true;
-  }
-  if (h > LAND && polar(p)) return aurora(p);
-  if (h > LAND && bioDes(p) && !zoneAt('oasis', p)) return oasis(p);
-  const dz = zones.length && zoneAt('desert', p);
-  if (dz) { dz.t -= 60; ono('ÇA REVERDIT ?', p, '#9be07a', 1.1); log(`Le désert recule un peu (encore ${Math.max(0, Math.round(dz.t))} s)`); }
-  if (ECO.snow > .5) { let m = 0; for (const g of grass) if (g.p.dot(p) > Math.cos(.09)) { g.amount = Math.max(g.amount, .8); g.wet = 30; m++; } if (m) { ono('ÇA FOND !', p, '#cfe6ff', 1); log('La neige fond sous votre bénédiction : un peu d’herbe pour l’hiver'); } }
-  return false;
-}
+ 
 function envBolt2(p) {
   const h = H(p), st = nearestIn(storms, p, .09, () => true);
   if (!st && BEAV.site && p.dot(BEAV.site) > Math.cos(.08) && damBreak()) return true;
@@ -116,7 +91,7 @@ function envBolt2(p) {
     natAdd('sol', .08); ono('ÉBOULEMENT !', p, '#d8d2c8', 1.4); log(`Le sommet s'effondre${k ? ` : ${plural(k, 'mouton')} sous les pierres` : ''} — de la pierre à tailler en contrebas`);
     return false;
   }
-  if (h > LAND && bioDes(p) && !zoneAt('oasis', p) && !trees.some(t => t.p.dot(p) > Math.cos(.05))) return vitrify(p);
+  if (h > LAND && BIO.dessin(p) && !zoneAt('oasis', p) && !trees.some(t => t.p.dot(p) > Math.cos(.05))) return vitrify(p);
   return false;
 }
 function thunderTick(s, dt, h) {
@@ -142,7 +117,115 @@ const NATD = {
   sol: { n: 'Sol', c: '#a0703a', why: 'surpâturage, prés morts, éboulements', risk: 'DÉSERT : plus rien ne repousse autour d’un village', omen: 'la terre se craquelle, la poussière vole' }
 };
 const NAT = { feu: 0, eau: 0, vie: 0, col: 0, sol: 0, omen: {}, t0: 0 };
-const CAT = { blaze: null, drought: 0, plague: 0, cdT: 0, n: 0 };
+class Catastrophes {
+  blaze = null;
+  drought = 0;
+  plague = 0;
+  cdT = 0;
+  n = 0;
+
+  bless2(p) {
+  const h = H(p);
+  if (this.blaze && p.dot(this.blaze.c.p) > Math.cos(.16)) { const b = this.blaze; b.vil = 0; b.ext = 10; for (const f of fires) if (f.p.dot(b.c.p) > Math.cos(.3)) f.fire = 0; ono('SAUVÉS !', b.c.p, '#cfe6ff', 1.3); log(`Votre bénédiction protège ${b.c.name} des flammes… pour un temps`, b.c); return true; }
+  if (flood && p.dot(flood.p) > flood.cr) { if ((flood.need || 0) > 1 && flood.ph !== 'down') { flood.need--; ono(`ENCORE ${flood.need} !`, p, '#9adfff', 1.2); log(`L'eau résiste : encore ${flood.need} bénédiction${flood.need > 1 ? 's' : ''}`); return true; } if (flood.ph !== 'down') { flood.ph = 'down'; flood.t = 0; } flood.k = 2.2; ono('REFLUE !', p, '#9adfff', 1.3); log('Votre bénédiction apaise les eaux : la crue reflue'); return true; }
+  const st = nearestIn(storms, p, .09, s => !(s.thunder > 0));
+  if (st) { st.god = true; st.hold = 15; st.water = Math.max(st.water, .8); natAdd('eau', .06); ono('PLIC PLOC !', p, '#9adfff', 1.2); log('Votre bénédiction fait crever le nuage : il pleut ici'); return true; }
+  if (h < 0) {
+    { const cz = zones.filter(z => z.k === 'crack' && z.p.dot(p) > Math.cos(.15)); if (cz.length) { zones = zones.filter(z => !cz.includes(z)); ono('LA GLACE SE RESSOUDE', p, '#e8f6ff', 1.2); burst(0, p, ['#ffffff', '#e8f6ff'], 14, .8, 1.2, 1.2, .05, .5); log('Votre bénédiction referme les crevasses : la banquise tient de nouveau'); return true; } }
+    if (iced(p)) return polar(p) ? aurora(p) : false;
+    if (ECO.si === 3) { mkZone('bridge', p, .07, 70, 9); ono('PONT DE GLACE !', p, '#e8f6ff', 1.2); log("L'eau gèle sous votre bénédiction : un pont de glace… que les loups emprunteront aussi"); }
+    else { mkZone('calm', p, .09, 45, 8); ono('CALME…', p, '#bfe8ff', 1.1); log('Les eaux se calment : ici, on nage sans se noyer (un moment)'); }
+    burst(0, p, ['#ffffff', '#bfe8ff'], 14, .8, 1.2, 1.2, .05, .5); return true;
+  }
+  if (h > SUMMIT) {
+    if (zoneAt('spring', p)) return false;
+    if (zones.filter(z => z.k === 'spring').length >= 4) { log('Trop de sources déjà : la montagne ne donne plus d’eau.'); return false; }
+    mkZone('spring', p, .1, 1e9, 6); natAdd('eau', .05); ono('SOURCE !', p, '#6cc8ff', 1.3); burst(0, p, ['#6cc8ff', '#ffffff'], 18, .7, 2, 1.4, .05, 2);
+    log('Une source jaillit du sommet : les prés en contrebas resteront verts, même l’été'); return true;
+  }
+  if (h > LAND && polar(p)) return aurora(p);
+  if (h > LAND && BIO.dessin(p) && !zoneAt('oasis', p)) return oasis(p);
+  const dz = zones.length && zoneAt('desert', p);
+  if (dz) { dz.t -= 60; ono('ÇA REVERDIT ?', p, '#9be07a', 1.1); log(`Le désert recule un peu (encore ${Math.max(0, Math.round(dz.t))} s)`); }
+  if (ECO.snow > .5) { let m = 0; for (const g of grass) if (g.p.dot(p) > Math.cos(.09)) { g.amount = Math.max(g.amount, .8); g.wet = 30; m++; } if (m) { ono('ÇA FOND !', p, '#cfe6ff', 1); log('La neige fond sous votre bénédiction : un peu d’herbe pour l’hiver'); } }
+  return false;
+}
+
+  declencher(k) { if (mode === 'cozy') return;
+  this.n++; stats.cats = (stats.cats || 0) + 1;
+  const near = (c, list, a) => list.filter(o => o.p.dot(c.p) > Math.cos(a)).length;
+  if (k === 'feu') {
+    const c = cols.reduce((a, c) => near(c, trees, .35) > near(a, trees, .35) ? c : a);
+    this.blaze = { c, t: 55, vil: 0, ext: 0, razed: false };
+    const ts = trees.filter(t => t.amt >= .3 && !(t.fire > 0) && t.p.dot(c.p) > Math.cos(.4)).sort((a, b) => b.p.dot(c.p) - a.p.dot(c.p)).slice(0, 6);
+    for (const t of ts) { t.wet = 0; ignite(t, true); }
+    for (const g of grass.filter(g => g.p.dot(c.p) > Math.cos(.3)).slice(0, 4)) { g.wet = 0; ignite(g); }
+    ono('GRAND INCENDIE !', c.p, '#ff4a1f', 1.8); announce(`Grand incendie autour de ${c.name} !`);
+    log(`GRAND INCENDIE ! Trop de feu a desséché la terre : les flammes courent vers ${c.name}. Bénissez le village pour le protéger, la pluie aide.`, { ui: '#e0602f' });
+  } else if (k === 'eau') {
+    const c = cols.reduce((a, c) => (c.water ? 0 : 1) + H(c.p) * 10 < (a.water ? 0 : 1) + H(a.p) * 10 ? c : a);
+    const top = H(c.p) + .03; flood = { c, p: c.p.clone(), r: .3, cr: Math.cos(.3), lvl: 0, top, ph: 'up', t: 0, k: 1, sub: new Map() };
+    const st = makeStorm(c.p, { water: 1, god: true, hold: 45, life: 90 }); st.thunder = 20;
+    ono('DÉLUGE !', c.p, '#2f7fd8', 1.8); announce(`Déluge sur ${c.name} !`);
+    log(`DÉLUGE ! Toute l'eau arrachée à la mer retombe d'un coup : la crue monte vers ${c.name}. Bénissez l'eau pour la faire refluer.`, { ui: '#2f7fd8' });
+  } else if (k === 'vie') {
+    this.plague = 90; let n = 0;
+    for (const c of cols) for (let i = 0; i < 10; i++) { const q = randAround(c.p, .32, q => isLand(q) && q.dot(c.p) < Math.cos(.1), 10); if (q) { const r = makeRabbit(q, 50); if (r) { r.hunger = .5; n++; } } }
+    if (cols[0]) ono('PULLULATION !', cols[0].p, '#c8a27a', 1.6); announce('Pullulation de lapins !');
+    log(`PULLULATION ! Trop de vie sans prédateurs : ${n} lapins surgissent et rongent prés et champs. Les loups, eux, auraient su quoi faire…`, { ui: '#3fa24a' });
+  } else if (k === 'col') {
+    const ci = cols.reduce((a, c, i) => (c.wrath || 0) > (cols[a].wrath || 0) ? i : a, 0), c = cols[ci];
+    const adults = sheep.filter(s => s.alive && s.col === ci && s.grow >= 1 && !s.prophet && !s.exile).sort(() => Math.random() - .5), n = Math.max(c.pop >= 3 ? 1 : 0, Math.floor(c.pop / 3));
+    for (const s of adults.slice(0, n)) { s.exile = 30; s.exTg = randAround(offsetDir(c.p, 1.2, rnd(0, TAU), new V3()), .4, isLand, 30) || randAround(c.p, .9, isLand, 30) || c.p.clone(); s.tg = null; }
+    c.piety = Math.max(0, c.piety - .3); c.rites.clear(); c.taboos.clear(); c.wrath = 0; c.totem = null; buildHome(c);
+    stats.exiles = (stats.exiles || 0) + n;
+    ono('SCHISME !', c.p, '#7a4bc4', 1.8); announce(`Schisme à ${c.name} !`);
+    log(`SCHISME ! Trop de colère : ${plural(n, 'mouton')} de ${c.name} renient leur dieu et s'en vont. Les rites sont oubliés, la piété s'effondre.`, { ui: '#7a4bc4' });
+  } else if (k === 'sol') {
+    const c = cols.reduce((a, c) => c.pop / (1 + near(c, grass, .35)) > a.pop / (1 + near(a, grass, .35)) ? c : a);
+    mkZone('desert', offsetDir(c.p, .1, rnd(0, TAU), new V3()), .26, 240, 22);
+    ono('DÉSERT !', c.p, '#c9a46b', 1.8); announce(`Le désert s'étend autour de ${c.name}`);
+    log(`DÉSERT ! Trop de bouches pour trop peu d'herbe : le sol s'épuise autour de ${c.name}. Plus rien n'y pousse avant longtemps ; la pluie et vos bénédictions le font reculer.`, { ui: '#a0703a' });
+  }
+  camN.copy(cam.position).normalize();
+}
+
+  battre(dt) {
+  if (this.drought > 0 && (this.drought -= dt) <= 0) log('La sécheresse prend fin : les nuages crèvent à nouveau sur les terres.');
+  if (this.plague > 0) {
+    for (const c of cols) if (c.field && c.field.sown) { const n = rabbits.filter(r => r.p.dot(c.field.p) > Math.cos(.16)).length; if (n) { c.field.g = Math.max(0, c.field.g - n * .006 * dt); c.field.stock = Math.max(0, (c.field.stock || 0) - n * .05 * dt); } }
+    if ((this.plague -= dt) <= 0) { this.plEnd = T; log('La pullulation retombe : sans herbe, les lapins en trop dépérissent.'); for (const r of rabbits.slice(24)) r.hunger = 1.58; }
+  }
+  const b = this.blaze;
+  if (b) {
+    b.t -= dt; if (b.ext > 0) b.ext -= dt;
+    if (!b.razed && b.ext <= 0 && fires.some(f => f.p.dot(b.c.p) > Math.cos(protR(b.c) + .12))) { b.vil += dt; if (b.vil === dt) log(`Le feu atteint ${b.c.name} ! Bénissez le village, vite !`, b.c); if (b.vil > 6) { b.razed = true; razeColony(b.c, 'feu'); } }
+    if (b.t <= 0 || (!fires.length && b.t < 45)) { this.blaze = null; this.drought = 120; log('Après le grand feu, la SÉCHERESSE : les nuages ne crèvent plus sur les terres pendant deux minutes, l’herbe jaunit.', { ui: '#e0a030' }); }
+  }
+  if (flood) {
+    for (const g of grass) if (inFlood(g.p)) { g.amount = Math.max(0, g.amount - .08 * dt); g.hp -= .04 * dt; }
+    for (const c of cols) { if (H(c.p) < flood.lvl && c.p.dot(flood.p) > flood.cr) { const v = (flood.sub.get(c) || 0) + dt; flood.sub.set(c, v); if (v === dt) log(`L'eau entre dans ${c.name} ! Bénissez la crue pour la faire refluer.`, c); if (v > 6 && !c.razedF) { c.razedF = 1; razeColony(c, 'eau'); } } }
+  }
+}
+
+  dessiner(dt) {
+  const b = this.blaze;
+  if (b && b.vil > 0 && !b.razed) for (const x of b.c.blds) if (Math.random() < dt * 6) spawnPart(0, surf(x.p, .2 + Math.random() * .4), x.p, .3, 1.4, .9, .14, pick(['#ff6a1f', '#ffb13b', '#ffe14a']), -1.6);
+  if (!flood) return;
+  const f = flood; f.t += dt;
+  if (f.ph === 'up') { f.lvl = Math.min(f.top, f.lvl + dt * f.top / 28); if (f.lvl >= f.top && f.t > 28) { f.ph = 'hold'; f.t = 0; } }
+  else if (f.ph === 'hold') { if (f.t > 30) { f.ph = 'down'; f.t = 0; } }
+  else { f.lvl -= dt * f.top / 26 * (f.k || 1); if (f.lvl <= 0) {
+      let n = 0; for (let i = 0; i < 8 && n < 3; i++) { const q = randAround(f.p, f.r * .9, q => H(q) > LAND + .004 && H(q) < f.top, 10); if (q) { addSoil(q, 1); const so = soils[soils.length - 1]; if (so) so.t = Math.max(so.t, 20); n++; } }
+      log(`La crue se retire${n ? ' et laisse un limon fertile : du blé y poussera' : ''}.`); for (const c of cols) c.razedF = 0;
+      flood = null; if (floodMesh) { scene.remove(floodMesh); floodMesh.geometry.dispose(); floodMesh = null; } return; } }
+  if (!floodMesh) { const g = new THREE.SphereGeometry(1, 56, 14, 0, TAU, 0, f.r); floodMesh = new THREE.Mesh(g, floodMat); floodMesh.quaternion.setFromUnitVectors(UP, f.p); scene.add(floodMesh); }
+  floodMesh.scale.setScalar(R * (1 + Math.max(0, f.lvl)) + .01); floodMesh.visible = f.lvl > .002;
+  floodMat.opacity = .72 + .1 * Math.sin(T * 3);
+  if (Math.random() < dt * 3) { const q = randAround(f.p, f.r, inFlood, 4); if (q) spawnPart(0, surf(q, .05), q, .2, .5, .6, .05, '#e8f6ff', 1.5); }
+}
+}
+const CAT = new Catastrophes();
 function natAdd(k, v) { NAT[k] = clamp(NAT[k] + v, 0, 1.2); }
 const natCol = v => v < .45 ? '#5bb24a' : v < .75 ? '#f0b429' : '#e0452f';
 function natHtml() {
@@ -164,54 +247,17 @@ function natTick(dt) {
   for (const k of NATK) { if (NAT[k] >= .6 && !NAT.omen[k]) { NAT.omen[k] = 1; omen(k); } if (NAT[k] < .45) NAT.omen[k] = 0; }
   if (CAT.cdT > 0) CAT.cdT -= dt;
   const k = NATK.find(k => NAT[k] >= 1);
-  if (k) { if (mode === 'sandbox' && started && T > 120 && CAT.cdT <= 0 && cols.length) { NAT[k] = .3; NAT.omen[k] = 0; CAT.cdT = 150; catastrophe(k); } else NAT[k] = Math.min(NAT[k], .98); }
+  if (k) { if (mode === 'sandbox' && started && T > 120 && CAT.cdT <= 0 && cols.length) { NAT[k] = .3; NAT.omen[k] = 0; CAT.cdT = 150; CAT.declencher(k); } else NAT[k] = Math.min(NAT[k], .98); }
   for (const z of zones) { if (z.t < 1e8) z.t -= dt; if (z.k === 'spring') { rainOn(z.p, z.r, false); if (Math.random() < .5) burst(0, z.p, ['#6cc8ff', '#ffffff'], 3, .4, 1.2, .8, .04, 2); } }
   if (zones.some(z => z.t <= 0)) zones = zones.filter(z => { if (z.t > 0) return true; if (z.k === 'desert') log('Le désert s’efface : l’herbe peut revenir'); return false; });
-  catTick(dt);
+  CAT.battre(dt);
 }
 function omen(k) { if (mode === 'cozy') return;
   const D = NATD[k], c = cols.length ? pick(cols) : null;
   log(`Présage — ${D.omen}. ${D.n} déréglé (${D.why}). Si ça continue : ${D.risk}.`, { ui: D.c }); announce(`Présage : ${D.omen}…`);
   if (c) { ono('PRÉSAGE…', c.p, D.c, 1.2); const cl = { feu: ['#6b6b6b', '#3a3230', '#ff8a3c'], eau: ['#6fa8ff', '#3c8a3c'], vie: ['#c8a27a', '#9be07a'], col: ['#4a3a6b', '#2b2238'], sol: ['#c9a46b', '#a08850'] }[k]; for (let i = 0; i < 3; i++) burst(0, c.p, cl, 14, 1.4, 1.6, 2, .07, .4); }
 }
-function catastrophe(k) { if (mode === 'cozy') return;
-  CAT.n++; stats.cats = (stats.cats || 0) + 1;
-  const near = (c, list, a) => list.filter(o => o.p.dot(c.p) > Math.cos(a)).length;
-  if (k === 'feu') {
-    const c = cols.reduce((a, c) => near(c, trees, .35) > near(a, trees, .35) ? c : a);
-    CAT.blaze = { c, t: 55, vil: 0, ext: 0, razed: false };
-    const ts = trees.filter(t => t.amt >= .3 && !(t.fire > 0) && t.p.dot(c.p) > Math.cos(.4)).sort((a, b) => b.p.dot(c.p) - a.p.dot(c.p)).slice(0, 6);
-    for (const t of ts) { t.wet = 0; ignite(t, true); }
-    for (const g of grass.filter(g => g.p.dot(c.p) > Math.cos(.3)).slice(0, 4)) { g.wet = 0; ignite(g); }
-    ono('GRAND INCENDIE !', c.p, '#ff4a1f', 1.8); announce(`Grand incendie autour de ${c.name} !`);
-    log(`GRAND INCENDIE ! Trop de feu a desséché la terre : les flammes courent vers ${c.name}. Bénissez le village pour le protéger, la pluie aide.`, { ui: '#e0602f' });
-  } else if (k === 'eau') {
-    const c = cols.reduce((a, c) => (c.water ? 0 : 1) + H(c.p) * 10 < (a.water ? 0 : 1) + H(a.p) * 10 ? c : a);
-    const top = H(c.p) + .03; flood = { c, p: c.p.clone(), r: .3, cr: Math.cos(.3), lvl: 0, top, ph: 'up', t: 0, k: 1, sub: new Map() };
-    const st = makeStorm(c.p, { water: 1, god: true, hold: 45, life: 90 }); st.thunder = 20;
-    ono('DÉLUGE !', c.p, '#2f7fd8', 1.8); announce(`Déluge sur ${c.name} !`);
-    log(`DÉLUGE ! Toute l'eau arrachée à la mer retombe d'un coup : la crue monte vers ${c.name}. Bénissez l'eau pour la faire refluer.`, { ui: '#2f7fd8' });
-  } else if (k === 'vie') {
-    CAT.plague = 90; let n = 0;
-    for (const c of cols) for (let i = 0; i < 10; i++) { const q = randAround(c.p, .32, q => isLand(q) && q.dot(c.p) < Math.cos(.1), 10); if (q) { const r = makeRabbit(q, 50); if (r) { r.hunger = .5; n++; } } }
-    if (cols[0]) ono('PULLULATION !', cols[0].p, '#c8a27a', 1.6); announce('Pullulation de lapins !');
-    log(`PULLULATION ! Trop de vie sans prédateurs : ${n} lapins surgissent et rongent prés et champs. Les loups, eux, auraient su quoi faire…`, { ui: '#3fa24a' });
-  } else if (k === 'col') {
-    const ci = cols.reduce((a, c, i) => (c.wrath || 0) > (cols[a].wrath || 0) ? i : a, 0), c = cols[ci];
-    const adults = sheep.filter(s => s.alive && s.col === ci && s.grow >= 1 && !s.prophet && !s.exile).sort(() => Math.random() - .5), n = Math.max(c.pop >= 3 ? 1 : 0, Math.floor(c.pop / 3));
-    for (const s of adults.slice(0, n)) { s.exile = 30; s.exTg = randAround(offsetDir(c.p, 1.2, rnd(0, TAU), new V3()), .4, isLand, 30) || randAround(c.p, .9, isLand, 30) || c.p.clone(); s.tg = null; }
-    c.piety = Math.max(0, c.piety - .3); c.rites.clear(); c.taboos.clear(); c.wrath = 0; c.totem = null; buildHome(c);
-    stats.exiles = (stats.exiles || 0) + n;
-    ono('SCHISME !', c.p, '#7a4bc4', 1.8); announce(`Schisme à ${c.name} !`);
-    log(`SCHISME ! Trop de colère : ${plural(n, 'mouton')} de ${c.name} renient leur dieu et s'en vont. Les rites sont oubliés, la piété s'effondre.`, { ui: '#7a4bc4' });
-  } else if (k === 'sol') {
-    const c = cols.reduce((a, c) => c.pop / (1 + near(c, grass, .35)) > a.pop / (1 + near(a, grass, .35)) ? c : a);
-    mkZone('desert', offsetDir(c.p, .1, rnd(0, TAU), new V3()), .26, 240, 22);
-    ono('DÉSERT !', c.p, '#c9a46b', 1.8); announce(`Le désert s'étend autour de ${c.name}`);
-    log(`DÉSERT ! Trop de bouches pour trop peu d'herbe : le sol s'épuise autour de ${c.name}. Plus rien n'y pousse avant longtemps ; la pluie et vos bénédictions le font reculer.`, { ui: '#a0703a' });
-  }
-  camN.copy(cam.position).normalize();
-}
+ 
 function razeColony(c, why) {
   if (c.razed && T - c.razed < 40) return; c.razed = T;
   const nb = c.blds.length;
@@ -225,39 +271,8 @@ function razeColony(c, why) {
   log(why === 'feu' ? `${c.name} est rasée par les flammes${nb ? ` (${plural(nb, 'bâtiment')} perdu${nb > 1 ? 's' : ''})` : ''}. Leçon : chaque arbre foudroyé dessèche la terre ; trop de feu, et plus rien ne l'arrête. Les savoirs, eux, restent.`
     : `${c.name} est engloutie par la crue${nb ? ` (${plural(nb, 'bâtiment')} perdu${nb > 1 ? 's' : ''})` : ''}. Leçon : l'eau que la foudre arrache à la mer retombe toujours quelque part. Les savoirs, eux, restent.`, c);
 }
-function catTick(dt) {
-  if (CAT.drought > 0 && (CAT.drought -= dt) <= 0) log('La sécheresse prend fin : les nuages crèvent à nouveau sur les terres.');
-  if (CAT.plague > 0) {
-    for (const c of cols) if (c.field && c.field.sown) { const n = rabbits.filter(r => r.p.dot(c.field.p) > Math.cos(.16)).length; if (n) { c.field.g = Math.max(0, c.field.g - n * .006 * dt); c.field.stock = Math.max(0, (c.field.stock || 0) - n * .05 * dt); } }
-    if ((CAT.plague -= dt) <= 0) { CAT.plEnd = T; log('La pullulation retombe : sans herbe, les lapins en trop dépérissent.'); for (const r of rabbits.slice(24)) r.hunger = 1.58; }
-  }
-  const b = CAT.blaze;
-  if (b) {
-    b.t -= dt; if (b.ext > 0) b.ext -= dt;
-    if (!b.razed && b.ext <= 0 && fires.some(f => f.p.dot(b.c.p) > Math.cos(protR(b.c) + .12))) { b.vil += dt; if (b.vil === dt) log(`Le feu atteint ${b.c.name} ! Bénissez le village, vite !`, b.c); if (b.vil > 6) { b.razed = true; razeColony(b.c, 'feu'); } }
-    if (b.t <= 0 || (!fires.length && b.t < 45)) { CAT.blaze = null; CAT.drought = 120; log('Après le grand feu, la SÉCHERESSE : les nuages ne crèvent plus sur les terres pendant deux minutes, l’herbe jaunit.', { ui: '#e0a030' }); }
-  }
-  if (flood) {
-    for (const g of grass) if (inFlood(g.p)) { g.amount = Math.max(0, g.amount - .08 * dt); g.hp -= .04 * dt; }
-    for (const c of cols) { if (H(c.p) < flood.lvl && c.p.dot(flood.p) > flood.cr) { const v = (flood.sub.get(c) || 0) + dt; flood.sub.set(c, v); if (v === dt) log(`L'eau entre dans ${c.name} ! Bénissez la crue pour la faire refluer.`, c); if (v > 6 && !c.razedF) { c.razedF = 1; razeColony(c, 'eau'); } } }
-  }
-}
+ 
 const floodMat = toon({ color: '#4f9be0', transparent: true, opacity: .82 });
 let floodMesh = null;
-function catFrame(dt) {
-  const b = CAT.blaze;
-  if (b && b.vil > 0 && !b.razed) for (const x of b.c.blds) if (Math.random() < dt * 6) spawnPart(0, surf(x.p, .2 + Math.random() * .4), x.p, .3, 1.4, .9, .14, pick(['#ff6a1f', '#ffb13b', '#ffe14a']), -1.6);
-  if (!flood) return;
-  const f = flood; f.t += dt;
-  if (f.ph === 'up') { f.lvl = Math.min(f.top, f.lvl + dt * f.top / 28); if (f.lvl >= f.top && f.t > 28) { f.ph = 'hold'; f.t = 0; } }
-  else if (f.ph === 'hold') { if (f.t > 30) { f.ph = 'down'; f.t = 0; } }
-  else { f.lvl -= dt * f.top / 26 * (f.k || 1); if (f.lvl <= 0) {
-      let n = 0; for (let i = 0; i < 8 && n < 3; i++) { const q = randAround(f.p, f.r * .9, q => H(q) > LAND + .004 && H(q) < f.top, 10); if (q) { addSoil(q, 1); const so = soils[soils.length - 1]; if (so) so.t = Math.max(so.t, 20); n++; } }
-      log(`La crue se retire${n ? ' et laisse un limon fertile : du blé y poussera' : ''}.`); for (const c of cols) c.razedF = 0;
-      flood = null; if (floodMesh) { scene.remove(floodMesh); floodMesh.geometry.dispose(); floodMesh = null; } return; } }
-  if (!floodMesh) { const g = new THREE.SphereGeometry(1, 56, 14, 0, TAU, 0, f.r); floodMesh = new THREE.Mesh(g, floodMat); floodMesh.quaternion.setFromUnitVectors(UP, f.p); scene.add(floodMesh); }
-  floodMesh.scale.setScalar(R * (1 + Math.max(0, f.lvl)) + .01); floodMesh.visible = f.lvl > .002;
-  floodMat.opacity = .72 + .1 * Math.sin(T * 3);
-  if (Math.random() < dt * 3) { const q = randAround(f.p, f.r, inFlood, 4); if (q) spawnPart(0, surf(q, .05), q, .2, .5, .6, .05, '#e8f6ff', 1.5); }
-}
+ 
 

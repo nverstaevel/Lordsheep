@@ -1,171 +1,41 @@
 /* ---------- v28 : biomes (banquise, désert) et nouveaux animaux (corbeaux, castors) ---------- */
 let crows = [], beavers = [], crowT = 20;
-const BEAV = { site: null, w: null, pc: null, prog: 0, done: false, boost: 0, repT: 90, flee: 0, lodgeG: null, damG: null, tip: 0 };
-function bioClear() {
+class Castors {
+  site = null;
+  w = null;
+  pc = null;
+  prog = 0;
+  done = false;
+  boost = 0;
+  repT = 90;
+  flee = 0;
+  lodgeG = null;
+  damG = null;
+  tip = 0;
+
+  vider() {
   crows = []; beavers = []; crowT = 20; BIO.des = null; BIO.aurT = 0;
-  if (BEAV.lodgeG) scene.remove(BEAV.lodgeG); if (BEAV.damG) scene.remove(BEAV.damG);
-  Object.assign(BEAV, { site: null, w: null, pc: null, prog: 0, done: false, boost: 0, repT: 90, flee: 0, lodgeG: null, damG: null, tip: 0 });
+  if (this.lodgeG) scene.remove(this.lodgeG); if (this.damG) scene.remove(this.damG);
+  Object.assign(this, { site: null, w: null, pc: null, prog: 0, done: false, boost: 0, repT: 90, flee: 0, lodgeG: null, damG: null, tip: 0 });
   cactMesh.count = 0;
 }
-function pickDesert() {
-  for (let i = 0; i < 3000; i++) {
-    const p = randDir(), h = H(p); if (h < .02 || h > .09 || Math.abs(p.y) > .7) continue;
-    if (MT.L.some(m => m.c.dot(p) > Math.cos(.72)) || RU.P.some(o => o.p.dot(p) > Math.cos(i < 1500 ? .3 : .12))) continue;
-    if (cols.some(c => c.p.dot(p) > Math.cos(.95)) || dens.some(d => d.p.dot(p) > Math.cos(.55))) continue;
-    let ok = 0; for (let k = 0; k < 8; k++) if (H(offsetDir(p, .2, k / 8 * TAU, _q)) > LAND) ok++;
-    if (ok >= 6) return p;
-  }
-  return null;
-}
-function setDesert(p, r = .3) { BIO.des = p ? { p: p.clone(), r, cr: Math.cos(r) } : null; refresh(); buildDesert(); }
-var CACTI = [];
-function buildDesert() {
-  let ci = 0; const D = BIO.des; CACTI = [];
-  if (D) for (let i = 0; i < 300 && ci < MAXCA; i++) { const q = offsetDir(D.p, Math.sqrt(Math.random()) * D.r * .9, rnd(0, TAU), new V3()), h = H(q); if (h <= .01 || h > .13) continue; const sc = rnd(.9, 1.5); upright(q, R * (1 + h), sc, sc * rnd(.8, 1.25), sc, rnd(0, TAU)); cactMesh.setMatrixAt(ci++, m4); CACTI.push({ p: q, r: .075 * sc / R }); }
-  cactMesh.count = ci; cactMesh.instanceMatrix.needsUpdate = true;
-}
-function aurora(p) {
-  if (BIO.aurT > 0) return false;
-  BIO.aurT = 30; natAdd('col', -.08); for (const c of cols) if (c.wrath) c.wrath = Math.max(0, c.wrath - .2);
-  for (let i = 0; i < 5; i++) setTimeout(() => burst(0, p, ['#6dffb0', '#9a7bff', '#5ff0ff', '#c8ffde'], 12, 1.6, 3.2, 2.6, .09, -.5), i * 220);
-  ono('AURORE BORÉALE !', p, '#8dffc8', 1.4); log('Une aurore boréale danse sur la banquise : les moutons qui lèvent les yeux s’apaisent (Colère −)');
-  return true;
-}
-function oasis(p) {
-  if (zones.filter(z => z.k === 'oasis').length >= 3) { log('Le désert ne porte pas plus de trois oasis à la fois.'); return false; }
-  mkZone('oasis', p, .09, 150, 6); natAdd('eau', .04); rainOn(p, .1, false);
-  let g = 0; for (let i = 0; i < 4; i++) { const q = randAround(p, .07, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.025)), 12); if (q && spawnGrass(q, .9)) g++; }
-  { const q = randAround(p, .05, q => H(q) > .02 && H(q) < .12 && !trees.some(o => o.p.dot(q) > Math.cos(.028)), 12); if (q) { addRes(trees, MAXT, q, .15); trees[trees.length - 1].sap = true; } }
-  burst(0, p, ['#43c0d0', '#9be07a', '#ffffff'], 18, .8, 1.8, 1.4, .05, 1.5); ono('OASIS !', p, '#43c0d0', 1.3);
-  log('Une oasis jaillit dans le désert : de l’eau et de l’herbe pour 2 min 30… qui tiendront tant que des arbres y poussent');
-  stats.oasisN = (stats.oasisN || 0) + 1; return true;
-}
-function vitrify(p) {
-  let n = 0; for (let i = 0; i < 2; i++) { const q = randAround(p, .04, q => H(q) > LAND, 10); if (q && rocks.length < MAXR) { addRes(rocks, MAXR, q, rnd(1.5, 2.5)); n++; } }
-  natAdd('sol', .04); for (let i = 0; i < 2; i++) burst(0, p, ['#bfe9ff', '#ffffff', '#f3d48a'], 12, 1.2, 1.4, 1.2, .06, 2.5);
-  ono('VITRIFIÉ !', p, '#bfe9ff', 1.3); log(n ? 'La foudre vitrifie le sable : des dalles de verre, à tailler comme de la pierre' : 'La foudre vitrifie le sable');
-  return true;
-}
-/* Corbeaux : ils nichent dans les arbres, pillent les champs ; bénis, ils sèment */
-const arbK = () => isCozy() ? TAILLE.tree : 1; /* arbres plus hauts en Contemplation */
-const treeTop = t => -.01 + .72 * 1.05 * t.s * (t.sap ? .18 + t.amt * .45 : .45 + Math.min(t.amt, 3) * .28) * arbK();
-const roostOk = t => !!t && t.amt >= 1.5 && !(t.fire > 0) && !t.sap && !t.dead && !t.burnt;
-function makeCrow(t, high) {
-  if (crows.length >= MAXCR || !t) return null;
-  const k = { id: ++sid, p: t.p.clone(), head: randTangent(t.p), alt: treeTop(t), st: 'roost', tree: t, tg: null, food: null, hunger: rnd(0, .4), fed: 0, scare: 0, peckT: 0, hopT: rnd(5, 20), glow: 0, orphan: 0, moving: 0 };
-  if (high) { k.st = 'fly'; k.alt = 2.5; k.p = offsetDir(t.p, .35, rnd(0, TAU), new V3()); k.head = tangentTo(k.p, t.p); }
-  k.kind = 'crow'; k.name = nameFor(CROWN, k.id); crows.push(k); return k;
-}
-function crowFood(k) {
-  const t = nearestIn(trees, k.p, 1.4, t => t.bloom > 3 && t.amt >= 1 && !(t.fire > 0)); if (t) return { t, p: t.p };
-  let best = null, bd = Math.cos(1.1);
-  for (const c of cols) { const f = c.field; if (f && f.sown && f.g > .12 && f.p.dot(k.p) > bd) { bd = f.p.dot(k.p); best = { c, p: f.p }; } }
-  if (best) return best;
-  const g = nearestIn(grass, k.p, .8, g => g.wheat && g.amount > .25); if (g) return { g, p: g.p };
-  bd = Math.cos(1.1); for (const c of cols) if (c.res.foin > 12 && c.p.dot(k.p) > bd) { bd = c.p.dot(k.p); best = { v: c, p: c.p }; }
-  return best;
-}
-const crowFoodOk = f => f.t ? f.t.bloom > 0 && f.t.amt >= 1 && !(f.t.fire > 0) : f.c ? !!(f.c.field && f.c.field.sown && f.c.field.g > .05) : f.g ? !(f.g.dead || f.g.amount < .05) : f.v ? f.v.res.foin > 8 : false;
-const FAUNA = { crow: 1, beav: 1 }; // réglages de chapitre (1 = normal)
-function crowGuard(k, c, at, r, any) {
-  const ci = cols.indexOf(c), gd = sheep.find(s => s.alive && s.col === ci && (any || s.job === 11) && s.p.dot(at) > Math.cos(r)) || dogs.find(d => !d.gone && d.p.dot(at) > Math.cos(.1));
-  if (gd && k.peckT > .6) { scareCrows(at, .14, 20); if (T - (c.crowKT || -99) > 12) { c.crowKT = T; c.crowK = (c.crowK || 0) + 1; } ono('OUSTE !', at, '#ffffff', 1); return true; }
-  if (c.tech.has('epouv') && k.peckT > 2.5) { scareCrows(at, .14, 30); onoLite('L’ÉPOUVANTAIL !', at, '#f2c230', 1.6); return true; }
-  return false;
-}
-function crowFly(k, tg, dt, spd = .16) { k.st = 'fly'; k.alt = Math.min(1.5, k.alt + dt * 1.6); return stepToward(k, tg, spd, dt, () => true); }
-function scareCrows(p, r, t) { for (const k of crows) if (k.p.dot(p) > Math.cos(r)) { k.scare = Math.max(k.scare, t); k.food = null; if (k.st === 'peck') k.st = 'fly'; } }
-function crowSeed(p) {
-  const q = randAround(p, .07, q => okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.03)), 10);
-  if (Math.random() < .45) return;
-  if (q && Math.random() < .7) { if (spawnGrass(q, .5)) { onoLite('PLOC', q, '#9be07a', 2.5); stats.crowSeed = (stats.crowSeed || 0) + 1; } return; }
-  const t = randAround(p, .07, q => okTree(q) && !trees.some(o => o.p.dot(q) > Math.cos(.028)) && !cols.some(c => c.p.dot(q) > Math.cos(.15)), 10);
-  if (t && trees.length < MAXT) { addRes(trees, MAXT, t, .12); trees[trees.length - 1].sap = true; onoLite('PLOC', t, '#9be07a', 2.5); stats.crowSeed = (stats.crowSeed || 0) + 1; }
-}
-function updCrow(k, dt) {
-  k.hunger = Math.min(1, k.hunger + dt / 80 * FAUNA.crow); k.moving = 0; if (k.fed > 0) k.fed -= dt; if (k.scare > 0) k.scare -= dt; if (k.glow > 0) k.glow -= dt;
-  if (!roostOk(k.tree) || !trees.includes(k.tree)) {
-    k.tree = nearestIn(trees, k.p, 1.4, roostOk);
-    if (!k.tree) { k.orphan += dt; if (k.orphan > 25) k.dead = true; k.st = 'fly'; k.alt = Math.min(2, k.alt + dt); if (!k.tg || stepToward(k, k.tg, .12, dt, () => true)) k.tg = offsetDir(k.p, .4, rnd(0, TAU), new V3()); return; }
-  }
-  k.orphan = 0;
-  if (k.st === 'peck' && k.food) {
-    const f = k.food;
-    if (k.scare > 0 || k.hunger < .08 || (k.fed > 0 && !f.t) || !crowFoodOk(f)) { k.food = null; k.st = 'fly'; }
-    else {
-      k.alt += ((f.t ? treeTop(f.t) : 0) - k.alt) * Math.min(1, dt * 4); k.peckT += dt; k.hunger = Math.max(0, k.hunger - dt * (f.t ? .07 : .05));
-      const caw = (pr, txt = 'CROA !') => { if (Math.random() < dt * pr) { onoLite(txt, k.p, '#55556a', 2.2); k.caw = .7; } };
-      if (f.t) { caw(.15, 'MIAM !'); f.t.shk = .3; if (Math.random() < dt * .03) crowSeed(f.t.p); stats.crowFruit = (stats.crowFruit || 0) + dt; }
-      else if (f.c) {
-        const c = f.c, fl = c.field; fl.g = Math.max(0, fl.g - .009 * dt * FAUNA.crow); fl.stock = Math.max(0, (fl.stock || 0) - .05 * dt * FAUNA.crow); stats.crowPeck = (stats.crowPeck || 0) + dt;
-        if (!stats.crowTip) { stats.crowTip = 1; log(`Des corbeaux pillent le champ de ${c.name} ! Bénissez-les pour les rassasier, foudroyez-les pour les chasser, bénissez un arbre pour les attirer ailleurs… ou laissez les moutons apprendre à les effrayer.`, c); }
-        caw(.3); crowGuard(k, c, fl.p, .07, FAUNA.crow === 1);
-      } else if (f.v) {
-        const c = f.v; c.res.foin = Math.max(0, c.res.foin - .025 * dt); stats.crowHay = (stats.crowHay || 0) + dt;
-        if (!stats.crowTip2) { stats.crowTip2 = 1; log(`Des corbeaux picorent le foin de ${c.name} ! Une sentinelle ou un chien les chasse ; un arbre béni les attire ailleurs.`, c); }
-        caw(.3); if (!crowGuard(k, c, c.p, .1, false) && Math.random() < dt * .04) crowGuard(k, c, c.p, .12, true);
-      } else { f.g.amount = Math.max(0, f.g.amount - .03 * dt); caw(.2); }
-      return;
-    }
-  }
-  if (k.scare > 0 && k.st !== 'roost') { if (crowFly(k, k.tree.p, dt, .2)) k.st = 'roost'; return; }
-  if (k.food && !crowFoodOk(k.food)) k.food = null;
-  if (!(k.scare > 0) && k.hunger > .5 && !(k.fed > 0) && (k.food || (k.food = crowFood(k)))) {
-    if (!k.tg || k.tgFor !== k.food) { k.tg = k.food.t ? k.food.p.clone() : offsetDir(k.food.p, k.food.v ? rnd(.04, .08) : rnd(0, .035), rnd(0, TAU), new V3()); k.tgFor = k.food; }
-    if (crowFly(k, k.tg, dt)) { k.st = 'peck'; k.peckT = 0; }
-    return;
-  }
-  if (k.st !== 'roost') { if (crowFly(k, k.tree.p, dt)) { k.st = 'roost'; if (k.seed) { k.seed = 0; crowSeed(k.p); } } return; }
-  k.alt += (treeTop(k.tree) - k.alt) * Math.min(1, dt * 4);
-  if (Math.random() < dt / 25) { k.caw = .7; onoLite('CROA !', k.p, '#55556a', 2.8); }
-  if (k.fed > 0) k.hunger = Math.min(k.hunger, .3);
-  if ((k.hopT -= dt) <= 0) {
-    k.hopT = k.fed > 0 ? rnd(6, 10) : rnd(15, 40);
-    const t = nearestIn(trees, offsetDir(k.p, rnd(.08, .3), rnd(0, TAU), new V3()), .2, t => roostOk(t) && t !== k.tree);
-    if (t) { k.tree = t; k.st = 'fly'; if (k.fed > 0) k.seed = 1; }
-    else if (k.fed > 0) crowSeed(k.p);
-  }
-}
-/* Castors : ils rongent les arbres pour bâtir un barrage ; l'étang garde les prés verts */
-const beavOk = q => !polar(q) && H(q) < .1;
-function pickBeav() {
-  for (let i = 0; i < 4000; i++) {
-    const p = randDir(), h = H(p); if (h < .006 || h > .03 || Math.abs(p.y) > POLE - .1 || desertAt(p)) continue;
-    if (cols.some(c => c.p.dot(p) > Math.cos(.45)) || !cols.some(c => c.p.dot(p) > Math.cos(.95)) || dens.some(d => d.p.dot(p) > Math.cos(.3))) continue;
-    let w = null; for (let k = 0; k < 12 && !w; k++) { const q = offsetDir(p, .06, k / 12 * TAU, new V3()); if (H(q) < -.006) w = q; } if (!w) continue;
-    if (trees.filter(t => t.p.dot(p) > Math.cos(.3)).length < 4) continue;
-    const away = tangentTo(p, w).negate(), pc = p.clone().multiplyScalar(Math.cos(.1)).addScaledVector(away, Math.sin(.1)).normalize(); if (H(pc) <= LAND + .004) continue;
-    return { p, w, pc };
-  }
-  return null;
-}
-function makeBeaver(p) { if (beavers.length >= MAXBV) return null; const b = { id: ++sid, p: p.clone(), head: randTangent(p), st: 0, tree: null, carry: 0, t: rnd(1, 4), alive: true, moving: 0, glow: 0, tg: null, kind: 'beaver' }; b.name = nameFor(BEAVN, b.id); beavers.push(b); return b; }
-function setBeav(s, prog = 0, n = 3) {
-  if (!s) return; const S = BEAV; S.site = s.p.clone(); S.w = s.w.clone(); S.pc = s.pc.clone(); S.prog = 0; S.done = false;
+
+  castors(s, prog = 0, n = 3) {
+  if (!s) return; const S = this; S.site = s.p.clone(); S.w = s.w.clone(); S.pc = s.pc.clone(); S.prog = 0; S.done = false;
   S.lodgeG = new THREE.Group(); { const m = ink(new THREE.Mesh(lodgeGeo, lamb(1)), 1.05); S.lodgeG.add(m); } place(S.lodgeG, S.w, -.06); S.lodgeG.scale.setScalar(1.3); scene.add(S.lodgeG);
   S.damG = new THREE.Group(); { const m = ink(new THREE.Mesh(damGeo, lamb(1)), 1.06); S.damG.add(m); } place(S.damG, S.site, -.01);
   { const v = tangentTo(S.site, S.w).applyQuaternion(S.damG.quaternion.clone().conjugate()); S.damG.rotateY(Math.atan2(v.x, v.z)); } scene.add(S.damG);
   for (let i = 0; i < n; i++) makeBeaver(randAround(S.w, .04, () => true, 4) || S.w);
-  if (prog >= 1) damDone(true); else S.prog = prog;
+  if (prog >= 1) this.termine(true); else S.prog = prog;
 }
-function damDone(quiet) {
-  const S = BEAV; S.prog = 1; S.done = true; if (!isCozy() && !zones.some(z => z.k === 'pond')) mkZone('pond', S.pc, .1, 1e9, 9);
+
+  termine(quiet) {
+  const S = this; S.prog = 1; S.done = true; if (!isCozy() && !zones.some(z => z.k === 'pond')) mkZone('pond', S.pc, .1, 1e9, 9);
   if (!quiet) { ono('UN ÉTANG !', S.pc, '#6cc8ff', 1.4); burst(0, S.pc, ['#6cc8ff', '#ffffff'], 18, .8, 1.6, 1.4, .05, 1.5); log('Les castors ont fini leur barrage : un étang se forme, les prés alentour resteront verts'); stats.damN = (stats.damN || 0) + 1; }
 }
-function damBreak() {
-  const S = BEAV; if (!S.site || S.prog < .15) return false;
-  const was = S.done, wood = Math.round(2 + S.prog * 4); S.prog = 0; S.done = false; S.flee = 25; zones = zones.filter(z => z.k !== 'pond');
-  for (const b of rabbits) if (b.alive && b.p.dot(S.pc) > Math.cos(.06)) b.alive = false;
-  rainOn(S.pc, .14, false); natAdd('eau', .05);
-  const c = cols.length ? cols.reduce((a, c) => c.p.dot(S.site) > a.p.dot(S.site) ? c : a) : null;
-  if (c && c.p.dot(S.site) > Math.cos(1)) c.res.bois += wood;
-  for (let i = 0; i < 3; i++) burst(0, S.site, ['#6cc8ff', '#ffffff', '#8b5a2b'], 14, 1.4, 1.8, 1.4, .07, 2.5);
-  ono('SPLAAASH !', S.site, '#6cc8ff', 1.5); stats.damBreak = (stats.damBreak || 0) + 1;
-  log(`Le barrage cède${was ? ' et l’étang se vide' : ''} : ${c && c.p.dot(S.site) > Math.cos(1) ? `${wood} bois flotté dérive jusqu’à ${c.name}` : 'les rondins dérivent au loin'}. Les castors fuient… puis recommenceront.`, c);
-  return true;
-}
-function updBeaver(b, dt) {
-  b.moving = 0; if (b.glow > 0) b.glow -= dt; const S = BEAV; if (!S.site) { b.alive = false; return; }
+
+  castor(b, dt) {
+  b.moving = 0; if (b.glow > 0) b.glow -= dt; const S = this; if (!S.site) { b.alive = false; return; }
   if (H(b.p) > .1 && !b.tree) { stepToward(b, S.w, .05, dt, () => true); return; }
   if (isCozy() && eaBeaver(b, dt)) return; const boost = S.boost > 0 ? 2 : isCozy() ? .5 : 1;
   if (S.flee > 0 && b.st !== 4) { b.slap = .9; onoLite('PLAF !', b.p, '#6b4423', 2); }
@@ -189,67 +59,37 @@ function updBeaver(b, dt) {
       if ((b.t -= dt) <= 0) {
         t.amt -= 1; if (t.amt < 1) { t.amt = Math.max(0, t.amt); t.fall = 1; t.vig -= 1; ono('CRAC… BOUM !', t.p, '#c98a4b', .9); }
         b.carry = 1; b.st = 3; b.tree = null; b.done = false; stats.beavCut = (stats.beavCut || 0) + 1;
-        if (!BEAV.tip) { BEAV.tip = 1; log('Des castors abattent des arbres au bord de l’eau : ils bâtissent un barrage. Bénissez-les pour les aider… ou punissez le barrage.'); }
+        if (!this.tip) { this.tip = 1; log('Des castors abattent des arbres au bord de l’eau : ils bâtissent un barrage. Bénissez-les pour les aider… ou punissez le barrage.'); }
       }
       return;
     }
     case 3:
       if (b.p.dot(S.site) > Math.cos(.02) || stepToward(b, S.site, .04 * boost, dt, beavOk)) {
         b.carry = 0; b.st = 0; b.t = S.done ? rnd(50, 90) : rnd(1, 3); b.pat = 1.2;
-        if (!S.done) { S.prog = Math.min(1, S.prog + .09 * boost * FAUNA.beav); burst(0, S.site, ['#8b5a2b', '#a06a35'], 6, .6, .8, .8, .05, 2); onoLite('TOC TOC', S.site, '#c98a4b', 2.4); if (S.prog >= 1) damDone(); }
+        if (!S.done) { S.prog = Math.min(1, S.prog + .09 * boost * FAUNA.beav); burst(0, S.site, ['#8b5a2b', '#a06a35'], 6, .6, .8, .8, .05, 2); onoLite('TOC TOC', S.site, '#c98a4b', 2.4); if (S.prog >= 1) this.termine(); }
       } else if (b.done) { b.done = false; b.carry = 0; b.st = 0; }
       return;
     default: b.st = 0;
   }
 }
-function seedFauna() {
-  for (let i = 0; i < 3; i++) { const t = pick(trees.filter(roostOk)); if (t) makeCrow(t); }
-  setBeav(pickBeav());
-}
-function faunaTick(dt) {
-  if (mode !== 'cozy') for (const k of crows) updCrow(k, dt); if (crows.some(k => k.dead)) crows = crows.filter(k => !k.dead);
-  for (const b of beavers) if (b.alive) updBeaver(b, dt); if (beavers.some(b => !b.alive)) beavers = beavers.filter(b => b.alive);
-}
-function faunaTick1() {
+
+  battreUneFois() {
   if (BIO.aurT > 0) BIO.aurT--;
   if ((crowT -= 1) <= 0) { crowT = rnd(25, 45); const n = clamp(Math.round(trees.length / 22), 2, 7); if (crows.length < n) { const t = pick(trees.filter(roostOk)); if (t) makeCrow(t, true); } }
-  const S = BEAV;
+  const S = this;
   if (S.site) {
     if (S.boost > 0) S.boost--; if (S.flee > 0) S.flee--;
     if (beavers.length < 3 && (S.repT -= 1) <= 0) { S.repT = 100; if (trees.some(t => t.p.dot(S.site) > Math.cos(.4))) makeBeaver(S.w); }
     if (S.done) {
       rainOn(S.pc, .16, false); if (Math.random() < .5) burst(0, S.pc, ['#6cc8ff', '#ffffff'], 2, .3, .8, .8, .03, 2);
-      if (grass.length < GNAT + 10 && Math.random() < .06) { const q = randAround(S.pc, .17, q => okGrass(q) && q.dot(S.pc) < Math.cos(.06) && !grass.some(g => g.p.dot(q) > Math.cos(.03)), 8); if (q) spawnGrass(q, .7); }
+      if (grass.length < GNAT + 10 && Math.random() < .06) { const q = randAround(S.pc, .17, q => okGrass(q) && q.dot(S.pc) < Math.cos(.06) && !grass.some(g => g.p.dot(q) > Math.cos(.03)), 8); if (q) NTG.herbe(q, .7); }
       cols.forEach((c, ci) => { let n = 0; for (const s of sheep) if (s.alive && s.col === ci && s.p.dot(S.pc) > Math.cos(.2)) n++; if (n) c.damT = (c.damT || 0) + Math.min(n, 3); });
     }
   }
   for (const z of zones) if (z.k === 'oasis') { rainOn(z.p, z.r, false); if (trees.some(t => t.amt >= 1 && t.p.dot(z.p) > z.cr)) z.t = Math.max(z.t, 20); if (z.t < 2) log('Une oasis s’assèche : le sable reprend ses droits'); }
 }
-function faunaBless(p, cr) {
-  let nc = 0; const cc = Math.min(cr, Math.cos(.12));
-  for (const k of crows) if (k.p.dot(p) > cc) { k.fed = 60; k.hunger = 0; k.glow = 2; k.food = null; k.scare = 0; if (k.st === 'peck') k.st = 'fly'; nc++; }
-  if (nc) { ono('CROA ? MERCI !', p, '#ffe9a0', 1.1); log(`${plural(nc, 'corbeau')} béni${nc > 1 ? 's' : ''} : rassasiés, ils laissent les champs et sèment des graines en volant`); stats.crowBless = (stats.crowBless || 0) + nc; natAdd('vie', .01); }
-  const S = BEAV;
-  if (S.site && (beavers.some(b => b.p.dot(p) > cr) || S.site.dot(p) > Math.cos(.1) || S.w.dot(p) > Math.cos(.1) || (S.done && S.pc.dot(p) > Math.cos(.12)))) {
-    S.boost = 60; S.flee = 0; for (const b of beavers) b.glow = 2; stats.beavBless = (stats.beavBless || 0) + 1;
-    if (S.done) { for (let i = 0; i < 3; i++) { const q = randAround(S.pc, .15, q => okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.03)), 12); if (q) spawnGrass(q, .9); } ono('L’ÉTANG REVERDIT !', S.pc, '#9be07a', 1.1); log('Bénédiction sur l’étang des castors : les berges reverdissent'); }
-    else { ono('AU BOULOT !', S.site, '#c98a4b', 1.2); log('Les castors bénis redoublent d’ardeur : le barrage monte deux fois plus vite… et les arbres tombent deux fois plus vite'); }
-  }
-}
-function faunaBolt(p) {
-  let kc = 0, kb = 0, sc = 0;
-  for (const k of crows) if (!k.dead && k.p.dot(p) > Math.cos(.045)) { k.dead = true; kc++; burst(0, k.p, ['#2c2c38', '#55556a', '#1d1d27'], 10, 1.2, 1.6, 1.2, .05, 1.5); }
-  for (const k of crows) if (!k.dead && k.p.dot(p) > Math.cos(.6)) { k.scare = 40; k.food = null; k.fed = 0; if (k.st === 'peck') k.st = 'fly'; sc++; }
-  for (const b of beavers) if (b.alive && b.p.dot(p) > Math.cos(.06)) { b.alive = false; kb++; }
-  if (kc) ono('CROAAA !', p, '#55556a', 1.2);
-  if (kc || kb) log(`Foudre : ${kc ? plural(kc, 'corbeau') : ''}${kc && kb ? ' et ' : ''}${kb ? plural(kb, 'castor') : ''} foudroyé${kc + kb > 1 ? 's' : ''}${sc ? ' — les autres corbeaux fuient, terrifiés' : ''}`);
-  else if (sc) log('Les corbeaux s’envolent, terrifiés par la foudre');
-  if (kc) crows = crows.filter(k => !k.dead); if (kb) beavers = beavers.filter(b => b.alive);
-}
-const _cwA = new THREE.Matrix4(), _cwB = new THREE.Matrix4(), _cwC = new THREE.Matrix4(), _scq = new V3();
-const _cwD = new THREE.Matrix4(), _cwH = new V3();
-function wingSet(mesh, i, side, a, fold) { _cwB.makeTranslation(side * .05, .16, 0).multiply(_cwC.makeRotationZ(side * a)); if (fold) _cwB.multiply(_cwC.makeScale(.55, 1, 1)); mesh.setMatrixAt(i, _cwD.multiplyMatrices(_cwA, _cwB)); }
-function drawFauna(rdt) {
+
+  dessinerFaune(rdt) {
   const dt = Math.min(rdt, .1); let ci = 0;
   for (const k of crows) { if (ci >= MAXCR) break;
     if (!k.vp || k.vp.dot(k.p) < .99) k.vp = k.p.clone(); else gsVp(k.vp, k.p, Math.min(1, rdt * 8));
@@ -306,10 +146,201 @@ function drawFauna(rdt) {
     if (b.glow > 0 && Math.random() < rdt * 6) burst(0, b.vp, ['#ffe9a0', '#ffffff'], 1, .3, 1, .6, .03, -.3);
     bi++; }
   beavMesh.count = beavTail.count = bi; beavLog.count = li; for (const m of [beavMesh, beavTail, beavLog]) m.instanceMatrix.needsUpdate = true;
-  if (BEAV.damG) { BEAV.damG.visible = BEAV.prog > .02; const sc = 1.3 * Math.max(.1, BEAV.prog), w = BEAV.done ? 1 + .01 * Math.sin(anim * 2) : 1; BEAV.damG.scale.set(1.3 * w, sc, 1.3);
-    if (BEAV.done && Math.random() < rdt * 1.5) spawnPart(2, _lv.copy(BEAV.site).multiplyScalar(Math.max(R, czGr(BEAV.site)) + .02), BEAV.site, 0, 0, 1.2, .3, '#e8f6ff'); }
+  if (this.damG) { this.damG.visible = this.prog > .02; const sc = 1.3 * Math.max(.1, this.prog), w = this.done ? 1 + .01 * Math.sin(anim * 2) : 1; this.damG.scale.set(1.3 * w, sc, 1.3);
+    if (this.done && Math.random() < rdt * 1.5) spawnPart(2, _lv.copy(this.site).multiplyScalar(Math.max(R, czGr(this.site)) + .02), this.site, 0, 0, 1.2, .3, '#e8f6ff'); }
   let si = 0;
   for (const c of cols) if (c.tech.has('epouv')) for (const at of c.field ? [c.p, c.field.p] : [c.p]) { if (si >= MAXSC) break; offsetDir(at, at === c.p ? .1 : .05, at === c.p ? c.rot + 2.2 : 1.3, _scq); const scare = crows.some(k => k.scare > 0 && k.p.dot(at) > Math.cos(.2)); upright(_scq, R * (1 + Math.max(H(_scq), 0)), 1.4, 1.4, 1.4, .3 + Math.sin(anim * (scare ? 9 : 1.5) + si) * (scare ? .25 : .06)); scMesh.setMatrixAt(si++, m4); }
   scMesh.count = si; scMesh.instanceMatrix.needsUpdate = true;
 }
+}
+const BEAV = new Castors();
+ 
+function pickDesert() {
+  for (let i = 0; i < 3000; i++) {
+    const p = randDir(), h = H(p); if (h < .02 || h > .09 || Math.abs(p.y) > .7) continue;
+    if (MT.L.some(m => m.c.dot(p) > Math.cos(.72)) || RU.P.some(o => o.p.dot(p) > Math.cos(i < 1500 ? .3 : .12))) continue;
+    if (cols.some(c => c.p.dot(p) > Math.cos(.95)) || dens.some(d => d.p.dot(p) > Math.cos(.55))) continue;
+    let ok = 0; for (let k = 0; k < 8; k++) if (H(offsetDir(p, .2, k / 8 * TAU, _q)) > LAND) ok++;
+    if (ok >= 6) return p;
+  }
+  return null;
+}
+function setDesert(p, r = .3) { BIO.des = p ? { p: p.clone(), r, cr: Math.cos(r) } : null; refresh(); buildDesert(); }
+var CACTI = [];
+function buildDesert() {
+  let ci = 0; const D = BIO.des; CACTI = [];
+  if (D) for (let i = 0; i < 300 && ci < MAXCA; i++) { const q = offsetDir(D.p, Math.sqrt(Math.random()) * D.r * .9, rnd(0, TAU), new V3()), h = H(q); if (h <= .01 || h > .13) continue; const sc = rnd(.9, 1.5); upright(q, R * (1 + h), sc, sc * rnd(.8, 1.25), sc, rnd(0, TAU)); cactMesh.setMatrixAt(ci++, m4); CACTI.push({ p: q, r: .075 * sc / R }); }
+  cactMesh.count = ci; cactMesh.instanceMatrix.needsUpdate = true;
+}
+function aurora(p) {
+  if (BIO.aurT > 0) return false;
+  BIO.aurT = 30; natAdd('col', -.08); for (const c of cols) if (c.wrath) c.wrath = Math.max(0, c.wrath - .2);
+  for (let i = 0; i < 5; i++) setTimeout(() => burst(0, p, ['#6dffb0', '#9a7bff', '#5ff0ff', '#c8ffde'], 12, 1.6, 3.2, 2.6, .09, -.5), i * 220);
+  ono('AURORE BORÉALE !', p, '#8dffc8', 1.4); log('Une aurore boréale danse sur la banquise : les moutons qui lèvent les yeux s’apaisent (Colère −)');
+  return true;
+}
+function oasis(p) {
+  if (zones.filter(z => z.k === 'oasis').length >= 3) { log('Le désert ne porte pas plus de trois oasis à la fois.'); return false; }
+  mkZone('oasis', p, .09, 150, 6); natAdd('eau', .04); rainOn(p, .1, false);
+  let g = 0; for (let i = 0; i < 4; i++) { const q = randAround(p, .07, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.025)), 12); if (q && NTG.herbe(q, .9)) g++; }
+  { const q = randAround(p, .05, q => H(q) > .02 && H(q) < .12 && !trees.some(o => o.p.dot(q) > Math.cos(.028)), 12); if (q) { addRes(trees, MAXT, q, .15); trees[trees.length - 1].sap = true; } }
+  burst(0, p, ['#43c0d0', '#9be07a', '#ffffff'], 18, .8, 1.8, 1.4, .05, 1.5); ono('OASIS !', p, '#43c0d0', 1.3);
+  log('Une oasis jaillit dans le désert : de l’eau et de l’herbe pour 2 min 30… qui tiendront tant que des arbres y poussent');
+  stats.oasisN = (stats.oasisN || 0) + 1; return true;
+}
+function vitrify(p) {
+  let n = 0; for (let i = 0; i < 2; i++) { const q = randAround(p, .04, q => H(q) > LAND, 10); if (q && rocks.length < MAXR) { addRes(rocks, MAXR, q, rnd(1.5, 2.5)); n++; } }
+  natAdd('sol', .04); for (let i = 0; i < 2; i++) burst(0, p, ['#bfe9ff', '#ffffff', '#f3d48a'], 12, 1.2, 1.4, 1.2, .06, 2.5);
+  ono('VITRIFIÉ !', p, '#bfe9ff', 1.3); log(n ? 'La foudre vitrifie le sable : des dalles de verre, à tailler comme de la pierre' : 'La foudre vitrifie le sable');
+  return true;
+}
+/* Corbeaux : ils nichent dans les arbres, pillent les champs ; bénis, ils sèment */
+const arbK = () => isCozy() ? TAILLE.tree : 1; /* arbres plus hauts en Contemplation */
+const treeTop = t => -.01 + .72 * 1.05 * t.s * (t.sap ? .18 + t.amt * .45 : .45 + Math.min(t.amt, 3) * .28) * arbK();
+const roostOk = t => !!t && t.amt >= 1.5 && !(t.fire > 0) && !t.sap && !t.dead && !t.burnt;
+function makeCrow(t, high) {
+  if (crows.length >= MAXCR || !t) return null;
+  const k = { id: ++sid, p: t.p.clone(), head: randTangent(t.p), alt: treeTop(t), st: 'roost', tree: t, tg: null, food: null, hunger: rnd(0, .4), fed: 0, scare: 0, peckT: 0, hopT: rnd(5, 20), glow: 0, orphan: 0, moving: 0 };
+  if (high) { k.st = 'fly'; k.alt = 2.5; k.p = offsetDir(t.p, .35, rnd(0, TAU), new V3()); k.head = tangentTo(k.p, t.p); }
+  k.kind = 'crow'; k.name = nameFor(CROWN, k.id); crows.push(k); return k;
+}
+function crowFood(k) {
+  const t = nearestIn(trees, k.p, 1.4, t => t.bloom > 3 && t.amt >= 1 && !(t.fire > 0)); if (t) return { t, p: t.p };
+  let best = null, bd = Math.cos(1.1);
+  for (const c of cols) { const f = c.field; if (f && f.sown && f.g > .12 && f.p.dot(k.p) > bd) { bd = f.p.dot(k.p); best = { c, p: f.p }; } }
+  if (best) return best;
+  const g = nearestIn(grass, k.p, .8, g => g.wheat && g.amount > .25); if (g) return { g, p: g.p };
+  bd = Math.cos(1.1); for (const c of cols) if (c.res.foin > 12 && c.p.dot(k.p) > bd) { bd = c.p.dot(k.p); best = { v: c, p: c.p }; }
+  return best;
+}
+const crowFoodOk = f => f.t ? f.t.bloom > 0 && f.t.amt >= 1 && !(f.t.fire > 0) : f.c ? !!(f.c.field && f.c.field.sown && f.c.field.g > .05) : f.g ? !(f.g.dead || f.g.amount < .05) : f.v ? f.v.res.foin > 8 : false;
+class FauneSauvage {
+  crow = 1;
+  beav = 1;
+
+  corbeau(k, dt) {
+  k.hunger = Math.min(1, k.hunger + dt / 80 * this.crow); k.moving = 0; if (k.fed > 0) k.fed -= dt; if (k.scare > 0) k.scare -= dt; if (k.glow > 0) k.glow -= dt;
+  if (!roostOk(k.tree) || !trees.includes(k.tree)) {
+    k.tree = nearestIn(trees, k.p, 1.4, roostOk);
+    if (!k.tree) { k.orphan += dt; if (k.orphan > 25) k.dead = true; k.st = 'fly'; k.alt = Math.min(2, k.alt + dt); if (!k.tg || stepToward(k, k.tg, .12, dt, () => true)) k.tg = offsetDir(k.p, .4, rnd(0, TAU), new V3()); return; }
+  }
+  k.orphan = 0;
+  if (k.st === 'peck' && k.food) {
+    const f = k.food;
+    if (k.scare > 0 || k.hunger < .08 || (k.fed > 0 && !f.t) || !crowFoodOk(f)) { k.food = null; k.st = 'fly'; }
+    else {
+      k.alt += ((f.t ? treeTop(f.t) : 0) - k.alt) * Math.min(1, dt * 4); k.peckT += dt; k.hunger = Math.max(0, k.hunger - dt * (f.t ? .07 : .05));
+      const caw = (pr, txt = 'CROA !') => { if (Math.random() < dt * pr) { onoLite(txt, k.p, '#55556a', 2.2); k.caw = .7; } };
+      if (f.t) { caw(.15, 'MIAM !'); f.t.shk = .3; if (Math.random() < dt * .03) crowSeed(f.t.p); stats.crowFruit = (stats.crowFruit || 0) + dt; }
+      else if (f.c) {
+        const c = f.c, fl = c.field; fl.g = Math.max(0, fl.g - .009 * dt * this.crow); fl.stock = Math.max(0, (fl.stock || 0) - .05 * dt * this.crow); stats.crowPeck = (stats.crowPeck || 0) + dt;
+        if (!stats.crowTip) { stats.crowTip = 1; log(`Des corbeaux pillent le champ de ${c.name} ! Bénissez-les pour les rassasier, foudroyez-les pour les chasser, bénissez un arbre pour les attirer ailleurs… ou laissez les moutons apprendre à les effrayer.`, c); }
+        caw(.3); crowGuard(k, c, fl.p, .07, this.crow === 1);
+      } else if (f.v) {
+        const c = f.v; c.res.foin = Math.max(0, c.res.foin - .025 * dt); stats.crowHay = (stats.crowHay || 0) + dt;
+        if (!stats.crowTip2) { stats.crowTip2 = 1; log(`Des corbeaux picorent le foin de ${c.name} ! Une sentinelle ou un chien les chasse ; un arbre béni les attire ailleurs.`, c); }
+        caw(.3); if (!crowGuard(k, c, c.p, .1, false) && Math.random() < dt * .04) crowGuard(k, c, c.p, .12, true);
+      } else { f.g.amount = Math.max(0, f.g.amount - .03 * dt); caw(.2); }
+      return;
+    }
+  }
+  if (k.scare > 0 && k.st !== 'roost') { if (crowFly(k, k.tree.p, dt, .2)) k.st = 'roost'; return; }
+  if (k.food && !crowFoodOk(k.food)) k.food = null;
+  if (!(k.scare > 0) && k.hunger > .5 && !(k.fed > 0) && (k.food || (k.food = crowFood(k)))) {
+    if (!k.tg || k.tgFor !== k.food) { k.tg = k.food.t ? k.food.p.clone() : offsetDir(k.food.p, k.food.v ? rnd(.04, .08) : rnd(0, .035), rnd(0, TAU), new V3()); k.tgFor = k.food; }
+    if (crowFly(k, k.tg, dt)) { k.st = 'peck'; k.peckT = 0; }
+    return;
+  }
+  if (k.st !== 'roost') { if (crowFly(k, k.tree.p, dt)) { k.st = 'roost'; if (k.seed) { k.seed = 0; crowSeed(k.p); } } return; }
+  k.alt += (treeTop(k.tree) - k.alt) * Math.min(1, dt * 4);
+  if (Math.random() < dt / 25) { k.caw = .7; onoLite('CROA !', k.p, '#55556a', 2.8); }
+  if (k.fed > 0) k.hunger = Math.min(k.hunger, .3);
+  if ((k.hopT -= dt) <= 0) {
+    k.hopT = k.fed > 0 ? rnd(6, 10) : rnd(15, 40);
+    const t = nearestIn(trees, offsetDir(k.p, rnd(.08, .3), rnd(0, TAU), new V3()), .2, t => roostOk(t) && t !== k.tree);
+    if (t) { k.tree = t; k.st = 'fly'; if (k.fed > 0) k.seed = 1; }
+    else if (k.fed > 0) crowSeed(k.p);
+  }
+}
+}
+const FAUNA = new FauneSauvage(); // réglages de chapitre (1 = normal)
+function crowGuard(k, c, at, r, any) {
+  const ci = cols.indexOf(c), gd = sheep.find(s => s.alive && s.col === ci && (any || s.job === 11) && s.p.dot(at) > Math.cos(r)) || dogs.find(d => !d.gone && d.p.dot(at) > Math.cos(.1));
+  if (gd && k.peckT > .6) { scareCrows(at, .14, 20); if (T - (c.crowKT || -99) > 12) { c.crowKT = T; c.crowK = (c.crowK || 0) + 1; } ono('OUSTE !', at, '#ffffff', 1); return true; }
+  if (c.tech.has('epouv') && k.peckT > 2.5) { scareCrows(at, .14, 30); onoLite('L’ÉPOUVANTAIL !', at, '#f2c230', 1.6); return true; }
+  return false;
+}
+function crowFly(k, tg, dt, spd = .16) { k.st = 'fly'; k.alt = Math.min(1.5, k.alt + dt * 1.6); return stepToward(k, tg, spd, dt, () => true); }
+function scareCrows(p, r, t) { for (const k of crows) if (k.p.dot(p) > Math.cos(r)) { k.scare = Math.max(k.scare, t); k.food = null; if (k.st === 'peck') k.st = 'fly'; } }
+function crowSeed(p) {
+  const q = randAround(p, .07, q => okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.03)), 10);
+  if (Math.random() < .45) return;
+  if (q && Math.random() < .7) { if (NTG.herbe(q, .5)) { onoLite('PLOC', q, '#9be07a', 2.5); stats.crowSeed = (stats.crowSeed || 0) + 1; } return; }
+  const t = randAround(p, .07, q => okTree(q) && !trees.some(o => o.p.dot(q) > Math.cos(.028)) && !cols.some(c => c.p.dot(q) > Math.cos(.15)), 10);
+  if (t && trees.length < MAXT) { addRes(trees, MAXT, t, .12); trees[trees.length - 1].sap = true; onoLite('PLOC', t, '#9be07a', 2.5); stats.crowSeed = (stats.crowSeed || 0) + 1; }
+}
+ 
+/* Castors : ils rongent les arbres pour bâtir un barrage ; l'étang garde les prés verts */
+const beavOk = q => !polar(q) && H(q) < .1;
+function pickBeav() {
+  for (let i = 0; i < 4000; i++) {
+    const p = randDir(), h = H(p); if (h < .006 || h > .03 || Math.abs(p.y) > POLE - .1 || desertAt(p)) continue;
+    if (cols.some(c => c.p.dot(p) > Math.cos(.45)) || !cols.some(c => c.p.dot(p) > Math.cos(.95)) || dens.some(d => d.p.dot(p) > Math.cos(.3))) continue;
+    let w = null; for (let k = 0; k < 12 && !w; k++) { const q = offsetDir(p, .06, k / 12 * TAU, new V3()); if (H(q) < -.006) w = q; } if (!w) continue;
+    if (trees.filter(t => t.p.dot(p) > Math.cos(.3)).length < 4) continue;
+    const away = tangentTo(p, w).negate(), pc = p.clone().multiplyScalar(Math.cos(.1)).addScaledVector(away, Math.sin(.1)).normalize(); if (H(pc) <= LAND + .004) continue;
+    return { p, w, pc };
+  }
+  return null;
+}
+function makeBeaver(p) { if (beavers.length >= MAXBV) return null; const b = { id: ++sid, p: p.clone(), head: randTangent(p), st: 0, tree: null, carry: 0, t: rnd(1, 4), alive: true, moving: 0, glow: 0, tg: null, kind: 'beaver' }; b.name = nameFor(BEAVN, b.id); beavers.push(b); return b; }
+ 
+ 
+function damBreak() {
+  const S = BEAV; if (!S.site || S.prog < .15) return false;
+  const was = S.done, wood = Math.round(2 + S.prog * 4); S.prog = 0; S.done = false; S.flee = 25; zones = zones.filter(z => z.k !== 'pond');
+  for (const b of rabbits) if (b.alive && b.p.dot(S.pc) > Math.cos(.06)) b.alive = false;
+  rainOn(S.pc, .14, false); natAdd('eau', .05);
+  const c = cols.length ? cols.reduce((a, c) => c.p.dot(S.site) > a.p.dot(S.site) ? c : a) : null;
+  if (c && c.p.dot(S.site) > Math.cos(1)) c.res.bois += wood;
+  for (let i = 0; i < 3; i++) burst(0, S.site, ['#6cc8ff', '#ffffff', '#8b5a2b'], 14, 1.4, 1.8, 1.4, .07, 2.5);
+  ono('SPLAAASH !', S.site, '#6cc8ff', 1.5); stats.damBreak = (stats.damBreak || 0) + 1;
+  log(`Le barrage cède${was ? ' et l’étang se vide' : ''} : ${c && c.p.dot(S.site) > Math.cos(1) ? `${wood} bois flotté dérive jusqu’à ${c.name}` : 'les rondins dérivent au loin'}. Les castors fuient… puis recommenceront.`, c);
+  return true;
+}
+ 
+function seedFauna() {
+  for (let i = 0; i < 3; i++) { const t = pick(trees.filter(roostOk)); if (t) makeCrow(t); }
+  BEAV.castors(pickBeav());
+}
+function faunaTick(dt) {
+  if (mode !== 'cozy') for (const k of crows) FAUNA.corbeau(k, dt); if (crows.some(k => k.dead)) crows = crows.filter(k => !k.dead);
+  for (const b of beavers) if (b.alive) BEAV.castor(b, dt); if (beavers.some(b => !b.alive)) beavers = beavers.filter(b => b.alive);
+}
+ 
+function faunaBless(p, cr) {
+  let nc = 0; const cc = Math.min(cr, Math.cos(.12));
+  for (const k of crows) if (k.p.dot(p) > cc) { k.fed = 60; k.hunger = 0; k.glow = 2; k.food = null; k.scare = 0; if (k.st === 'peck') k.st = 'fly'; nc++; }
+  if (nc) { ono('CROA ? MERCI !', p, '#ffe9a0', 1.1); log(`${plural(nc, 'corbeau')} béni${nc > 1 ? 's' : ''} : rassasiés, ils laissent les champs et sèment des graines en volant`); stats.crowBless = (stats.crowBless || 0) + nc; natAdd('vie', .01); }
+  const S = BEAV;
+  if (S.site && (beavers.some(b => b.p.dot(p) > cr) || S.site.dot(p) > Math.cos(.1) || S.w.dot(p) > Math.cos(.1) || (S.done && S.pc.dot(p) > Math.cos(.12)))) {
+    S.boost = 60; S.flee = 0; for (const b of beavers) b.glow = 2; stats.beavBless = (stats.beavBless || 0) + 1;
+    if (S.done) { for (let i = 0; i < 3; i++) { const q = randAround(S.pc, .15, q => okGrass(q) && !grass.some(g => g.p.dot(q) > Math.cos(.03)), 12); if (q) NTG.herbe(q, .9); } ono('L’ÉTANG REVERDIT !', S.pc, '#9be07a', 1.1); log('Bénédiction sur l’étang des castors : les berges reverdissent'); }
+    else { ono('AU BOULOT !', S.site, '#c98a4b', 1.2); log('Les castors bénis redoublent d’ardeur : le barrage monte deux fois plus vite… et les arbres tombent deux fois plus vite'); }
+  }
+}
+function faunaBolt(p) {
+  let kc = 0, kb = 0, sc = 0;
+  for (const k of crows) if (!k.dead && k.p.dot(p) > Math.cos(.045)) { k.dead = true; kc++; burst(0, k.p, ['#2c2c38', '#55556a', '#1d1d27'], 10, 1.2, 1.6, 1.2, .05, 1.5); }
+  for (const k of crows) if (!k.dead && k.p.dot(p) > Math.cos(.6)) { k.scare = 40; k.food = null; k.fed = 0; if (k.st === 'peck') k.st = 'fly'; sc++; }
+  for (const b of beavers) if (b.alive && b.p.dot(p) > Math.cos(.06)) { b.alive = false; kb++; }
+  if (kc) ono('CROAAA !', p, '#55556a', 1.2);
+  if (kc || kb) log(`Foudre : ${kc ? plural(kc, 'corbeau') : ''}${kc && kb ? ' et ' : ''}${kb ? plural(kb, 'castor') : ''} foudroyé${kc + kb > 1 ? 's' : ''}${sc ? ' — les autres corbeaux fuient, terrifiés' : ''}`);
+  else if (sc) log('Les corbeaux s’envolent, terrifiés par la foudre');
+  if (kc) crows = crows.filter(k => !k.dead); if (kb) beavers = beavers.filter(b => b.alive);
+}
+const _cwA = new THREE.Matrix4(), _cwB = new THREE.Matrix4(), _cwC = new THREE.Matrix4(), _scq = new V3();
+const _cwD = new THREE.Matrix4(), _cwH = new V3();
+function wingSet(mesh, i, side, a, fold) { _cwB.makeTranslation(side * .05, .16, 0).multiply(_cwC.makeRotationZ(side * a)); if (fold) _cwB.multiply(_cwC.makeScale(.55, 1, 1)); mesh.setMatrixAt(i, _cwD.multiplyMatrices(_cwA, _cwB)); }
+ 
 

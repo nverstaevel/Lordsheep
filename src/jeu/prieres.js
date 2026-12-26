@@ -169,7 +169,7 @@ function traditions() {
 let skyCls = ''; const deaths = {};
 
 function sim(dt) {
-  T += dt; CLK += dt * czDayK * jrLent(); { const rg = dt * (.3 + cols.reduce((k, c) => k + c.pop * .03 * (.4 + c.piety), 0)); stats.gain += Math.max(0, Math.min(rg, 100 - mana)); mana = Math.min(100, mana + rg); }
+  T += dt; CLK += dt * czDayK * JRN.ralentir(); { const rg = dt * (.3 + cols.reduce((k, c) => k + c.pop * .03 * (.4 + c.piety), 0)); stats.gain += Math.max(0, Math.min(rg, 100 - mana)); mana = Math.min(100, mana + rg); }
   for (const b of baits) b.t -= dt;
   for (const d of decoys) { d.t -= dt; d.moving = 0; let c = cols[0]; for (const x of cols) if (x.p.dot(d.p) > c.p.dot(d.p)) c = x; if (c && d.p.dot(c.p) < Math.cos(protR(c) + .05)) stepToward(d, toward(c.p, d.p, protR(c) + .04), .018, dt, isLand); }
   if (baits.some(b => b.t <= 0 || b.bites <= 0)) baits = baits.filter(b => { if (b.t > 0 && b.bites > 0) return true; scene.remove(b.m); fxPuff(b.p, '#ffd25a'); return false; });
@@ -189,11 +189,11 @@ function sim(dt) {
   for (const c of cols) { const f = c.field; if (!f) continue; if (f.tend > 0) f.tend = Math.max(0, f.tend - dt / 25);
     if (f.wet > 0) f.wet -= dt;
     if (f.sown && f.g < 1) { f.g = Math.min(1, f.g + dt / 75 * (1 + Math.min(f.tend || 0, 1.6)) * Math.min(1.3, ECO.grow + .15) * (f.wet > 0 ? 1.6 : 1) * (c.tech.has('irrig') ? 1.4 : 1) * (desertAt(f.p) ? .1 : 1)); if (f.g >= 1) { f.stock = f.full = Math.round((10 + 4 * c.era) * (c.bld.moulin ? 1.5 : 1)); ono('C’EST MÛR !', f.p, '#ffd23f', .8); } } }
-  treeTick(dt); catFrame(dt);
+  treeTick(dt); CAT.dessiner(dt);
   cols.forEach((c, ci) => { if (c.tech.has('tonte')) for (const s of sheep) if (s.col === ci && s.p.dot(c.p) > COS_HOME && isNight(s.p)) c.res.laine += dt * .012 * (hasT(s, 'laineux') ? 2 : 1); });
-  if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) spawnGrass(p, .3); } }
-  if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); faunaTick1(); loveTick1(); dayTick(); achTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
+  if (T > nextGrass) { nextGrass = T + 3; if (grass.length < 80 && Math.random() < ECO.grow * .7) { const p = randDir(); if (okGrass(p)) NTG.herbe(p, .3); } }
+  if ((sec -= dt) <= 0) { sec = 1; cols.forEach((c, ci) => colonyTick(c, ci, 1)); breed(); dens.forEach(denTick); rivalTick(1); natTick(1); BEAV.battreUneFois(); loveTick1(); dayTick(); achTick(); if (scen && !scen.done) scenTick(); if (Math.floor(T) % 5 === 0) { stats.samples.push({ T, g: stats.gain, s: stats.spent }); if (stats.samples.length > 14) stats.samples.shift(); } }
   if ((slow -= dt) <= 0) { slow = 2; traditions(); }
-  if (mode === 'cozy') czSim(dt);
+  if (mode === 'cozy') CZ.vivre(dt);
 }
 

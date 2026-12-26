@@ -1,22 +1,70 @@
 /* ================= v174 : les climats =================
    La planète n'a pas une météo, elle en a huit. Il ne neige jamais sur la savane ni sur le bush : ils ont leurs saisons à eux, et leurs propres colères.
    Chaque pays chaud est une tache aux bords doux ; dedans, la neige et l'automne s'arrêtent, et la terre suit une autre horloge. */
-const CLX = { on: 1, fl0: 0, Z: [], S: [0, 0, 0, 0, 0], st: {}, F: [], cd: 20, mo: 0, u: 0, jp: -1, ici: '', nu: -1 };
+class Climats extends Systeme {
+  on = 1;
+  fl0 = 0;
+  Z = [];
+  S = [0, 0, 0, 0, 0];
+  st = {};
+  F = [];
+  cd = 20;
+  mo = 0;
+  u = 0;
+  jp = -1;
+  ici = '';
+  nu = -1;
+
+  constructor() { super('CLX'); }
+
+  recommencer() { this.st = {}; this.F = []; this.Z = []; this.nu = -1; this.ou = null; this.mo = 0; this.fl0 = 0; }
+
+  vivre(dt) { if (this.nu < 0) this.poser(); this.vivreCl(dt); }
+
+  dessiner() { clFl.count = 0; if (!isCozy() || MT.play || !this.F.length) return; const vc = CZ.vc; let n = 0; for (const f of this.F) { if (n >= 150 || f.t <= 0 || f.t > f.l || f.p.dot(vc) < .8) continue; const k = clamp(Math.min(f.t / 9, (f.l - f.t) / 14), .01, 1); czBasis(f.p, f.h, czGr(f.p), f.s * (.35 + .65 * k) * 2.3, 0, .06 * WIND * Math.sin(anim * 1.6 + f.s * 40), 0, k); clFl.setMatrixAt(n, _zM); clFl.setColorAt(n++, f.c); } clFl.count = n; if (n) { clFl.instanceMatrix.needsUpdate = true; if (clFl.instanceColor) clFl.instanceColor.needsUpdate = true; } }
+
+  poser() { const L = [['savane', SV.on && SV.G && (SV.G.c0 || SV.G.c), .25], ['bush', OZ.on && OZ.c, .27], ['jungle', JG.on && JG.c, .24], ['desert', BIO.des && BIO.des.p, BIO.des ? BIO.des.r + .02 : 0], ['mangrove', MG.on && MG.c, .19]]; this.Z = L.filter(l => l[1]).map(([k, p, r]) => ({ k, i: CLK9[k], p: p.clone().normalize(), c0: Math.cos(r + .17) }));
+  for (const v of uCl.value) v.set(0, 0, 0, 2); for (const z of this.Z) uCl.value[z.i].set(z.p.x, z.p.y, z.p.z, z.c0); for (const t of trees) t.cl_w = undefined; for (const g of grass) g.cl_w = undefined; this.nu = trees.length; }
+
+  /* à quel point un endroit est chaud toute l'année ; en haut des montagnes, l'hiver reprend ses droits */
+  aleatoire(q) { let w = 0; for (const z of this.Z) { const d = q.dot(z.p); if (d > z.c0) w = Math.max(w, clSs(z.c0, z.c0 + .064, d + _clN(q))); } return w > 0 ? w * (1 - clSs(.1, .17, H(q))) : 0; }
+
+  hauteurZ(q) { let b = null, bd = 0; for (const z of this.Z) { const d = q.dot(z.p) - z.c0; if (d > bd) { bd = d; b = z; } } return b; }
+
+  surfaceUn(o) { if (o.cl_s === undefined) { const z = this.hauteurZ(o.p); o.cl_s = z ? z.i : 3; } return this.S[o.cl_s]; }
+
+  fleurir(p) { if (this.F.length > 100) return; for (let i = 0; i < 46; i++) { const q = randAround(p, .17, q => this.aleatoire(q) > .3 && H(q) > LAND + .003, 8); if (q) this.F.push({ p: q, h: randTangent(q), t: -rnd(4, 22), l: rnd(70, 120), s: rnd(.8, 1.5), c: CLFC[i % 5] }); } this.noterVu('fleurs', p); }
+
+  noterVu(k, p) { this.st['cl' + k] = (this.st['cl' + k] || 0) + 1; CZ.evenement('cl' + k, p); z2See('cl' + k, p); }
+
+  vivreCl(dt) { if (!this.on || !isCozy()) return; if (Math.abs(trees.length - this.nu) > 6) this.nu = trees.length;
+  if ((this.u -= dt) <= 0) { this.u = 1; for (const z of this.Z) { this.S[z.i] = clSec(z.k); uCs.value[z.i] = this.S[z.i]; }
+    /* la première pluie de la savane : toute la plaine l'attendait */
+    const s = clSec('savane'), Z = this.Z.find(z => z.k === 'savane'); if (Z) { if (s > .25) this.mo = 1; else if (this.mo && s < 0 && !WX.ev && CZ.vc.dot(Z.p) > .86) { this.mo = 0; if (mtoPart('deluge', CZ.vc)) this.noterVu('mousson', Z.p); } }
+    /* sur la jungle, il pleut presque chaque après-midi */
+    const J = this.Z.find(z => z.k === 'jungle'); if (J && CZ.vc.dot(J.p) > .95 && !WX.ev) { const e = J.p.dot(sunDir), d = e < this.je; this.je = e; const j = Math.floor(CLK / 90); if (d && e > .15 && e < .55 && this.jp !== j) { this.jp = j; if (Math.random() < .75 && mtoPart('averse', J.p)) this.noterVu('aprem', J.p); } } else if (J) this.je = J.p.dot(sunDir);
+    for (const c of storms) if (c.raining && !c.sn) { const z = this.hauteurZ(c.p); if (z && (z.k === 'desert' || z.k === 'bush') && this.aleatoire(c.p) > .5) { c.cl_p = (c.cl_p || 0) + 1; if (c.cl_p === 5 && this.fl0 < CLK) { this.fl0 = CLK + 130; this.fleurir(c.p); } } } }
+  const E = WX.ev; if (E && E.k === 'orsec') { if (E.t > 5 && E.t < E.life - 5 && (E.bT -= dt) <= 0) { E.bT = rnd(4, 9); const q = randAround(E.p, .2, isLand, 10); if (q) { MTO.eclair(q); const a = angB(q, CZ.vc); if (a < .6) WX.flash = mtoCalme ? .1 : .3; WX.th.push({ t: .6 + a * 7, p: q.clone() }); this.noterVu('sec', q); } } }
+  if (this.F.length) { for (const f of this.F) f.t += dt; if (this.F[0].t > this.F[0].l + 30) this.F = this.F.filter(f => f.t < f.l); } }
+
+  ligne(tod) { if (!this.on || !this.Z.length || camS.d > 19 || DV.on) return ''; const k = clA(CZ.vc), D = CLD[k]; return `${D[1]} · ${clSais(k)} · ${tod}`; }
+
+  emplacement(k) { const z = this.Z.find(z => z.k === k); if (z) return z.p; if (k === 'montagne') { const m = MT.L.find(m => m.top); return m ? m.top : null; } if (this.ou && this.ou[k]) return this.ou[k]; const q = find2(q => clA(q) === k && (k !== 'mer' || H(q) < -.03), 900); if (q) (this.ou = this.ou || {})[k] = q.clone(); return q; }
+}
+const CLX = new Climats();
 const CLK9 = { savane: 0, bush: 1, jungle: 2, desert: 3, mangrove: 4 };
 const uCl = { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 2)) }, uCs = { value: [0, 0, 0, 0, 0] };
-function clPose() { const L = [['savane', SV.on && SV.G && (SV.G.c0 || SV.G.c), .25], ['bush', OZ.on && OZ.c, .27], ['jungle', JG.on && JG.c, .24], ['desert', BIO.des && BIO.des.p, BIO.des ? BIO.des.r + .02 : 0], ['mangrove', MG.on && MG.c, .19]]; CLX.Z = L.filter(l => l[1]).map(([k, p, r]) => ({ k, i: CLK9[k], p: p.clone().normalize(), c0: Math.cos(r + .17) }));
-  for (const v of uCl.value) v.set(0, 0, 0, 2); for (const z of CLX.Z) uCl.value[z.i].set(z.p.x, z.p.y, z.p.z, z.c0); for (const t of trees) t.cl_w = undefined; for (const g of grass) g.cl_w = undefined; CLX.nu = trees.length; }
+ 
 const clSs = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-/* à quel point un endroit est chaud toute l'année ; en haut des montagnes, l'hiver reprend ses droits */
-function clW(q) { let w = 0; for (const z of CLX.Z) { const d = q.dot(z.p); if (d > z.c0) w = Math.max(w, clSs(z.c0, z.c0 + .064, d + _clN(q))); } return w > 0 ? w * (1 - clSs(.1, .17, H(q))) : 0; }
-function clZ(q) { let b = null, bd = 0; for (const z of CLX.Z) { const d = q.dot(z.p) - z.c0; if (d > bd) { bd = d; b = z; } } return b; }
+ 
+ 
 /* le nom du climat, là où l'on est */
-function clA(q) { const h = H(q); if (polar(q)) return 'polaire'; if (h > .13) return 'montagne'; const z = clZ(q); if (z && clW(q) > .4) return z.k; if (h < -.01) return 'mer'; let m = 0; for (let k = 0; k < 6; k++) if (H(offsetDir(q, .09, k * 1.047, _clv)) < -.004) m++; return m > 1 ? 'cote' : 'tempere'; }
+function clA(q) { const h = H(q); if (polar(q)) return 'polaire'; if (h > .13) return 'montagne'; const z = CLX.hauteurZ(q); if (z && CLX.aleatoire(q) > .4) return z.k; if (h < -.01) return 'mer'; let m = 0; for (let k = 0; k < 6; k++) if (H(offsetDir(q, .09, k * 1.047, _clv)) < -.004) m++; return m > 1 ? 'cote' : 'tempere'; }
 const _clv = new V3(), _clN = q => .012 * Math.sin(q.x * 17 + 3 * Math.sin(q.z * 11)) * Math.sin(q.y * 15 + 2 * Math.sin(q.x * 9)), clY = () => (ECO.si + ECO.f) / 4;
 /* la sécheresse de chaque pays, de -1 (tout est vert) à 1 (tout craque) : la savane a ses pluies en été, le bush en hiver */
-function clSec(k) { const s = Math.cos((clY() - .375) * TAU), an = -.4 * lkC(); return clamp(an * (k === 'jungle' || k === 'mangrove' ? .5 : 1) + clSec0(k, s), -1, 1); }
+function clSec(k) { const s = Math.cos((clY() - .375) * TAU), an = -.4 * LKD.centre(); return clamp(an * (k === 'jungle' || k === 'mangrove' ? .5 : 1) + clSec0(k, s), -1, 1); }
 function clSec0(k, s) { return k === 'savane' ? -s : k === 'bush' ? s * .9 : k === 'jungle' ? -.7 : k === 'mangrove' ? -.4 : 0; }
-const clW1 = o => o.cl_w === undefined ? (o.cl_w = clW(o.p)) : o.cl_w, clS1 = o => { if (o.cl_s === undefined) { const z = clZ(o.p); o.cl_s = z ? z.i : 3; } return CLX.S[o.cl_s]; };
+const clW1 = o => o.cl_w === undefined ? (o.cl_w = CLX.aleatoire(o.p)) : o.cl_w;
 /* ---------- ce que le ciel propose, selon l'endroit ---------- */
 function clSel(k) { const s = ECO.si, sec = clSec(k); switch (k) {
   case 'savane': return sec > .3 ? ['harmattan', 'harmattan', 'tourbillon', 'orsec'] : sec > -.2 ? ['orsec', 'orage', 'tourbillon'] : ['deluge', 'orage', 'averse', 'deluge'];
@@ -28,26 +76,18 @@ function clSel(k) { const s = ECO.si, sec = clSec(k); switch (k) {
   case 'montagne': return s === 3 ? ['neige', 'blizzard', 'neige'] : s === 1 ? ['orage', 'orage', 'averse'] : ['averse', 'neige', 'orage'];
   case 'cote': return [['entree', 'giboulee', 'averse', 'entree'], ['entree', 'trombe', 'averse', 'orage'], ['bruine', 'averse', 'trombe', 'entree'], ['neige', 'bruine', 'entree']][s];
   case 'mer': return [['averse', 'trombe', 'entree'], ['trombe', 'orage', 'entree'], ['averse', 'trombe', 'bruine'], ['bruine', 'averse']][s];
-  default: { const sc = lkC(), L = mtoSel().filter(k => k !== 'trombe' && !(sc < -.35 && k === 'deluge')); if (sc < -.35 && s < 3) L.push('tourbillon', 'mirage'); if (sc > .4 && s < 3) L.push('deluge', 'averse'); if (s === 0 || s === 1 && !etSec() || s === 2 && Math.random() < .4) L.push('orage', 'orage'); if (s === 3 && ECO.f > .15) L.push('blizzard'); if (s === 1 || s === 2) L.push('tourbillon'); return L; } } }
+  default: { const sc = LKD.centre(), L = mtoSel().filter(k => k !== 'trombe' && !(sc < -.35 && k === 'deluge')); if (sc < -.35 && s < 3) L.push('tourbillon', 'mirage'); if (sc > .4 && s < 3) L.push('deluge', 'averse'); if (s === 0 || s === 1 && !ET.estSec() || s === 2 && Math.random() < .4) L.push('orage', 'orage'); if (s === 3 && ECO.f > .15) L.push('blizzard'); if (s === 1 || s === 2) L.push('tourbillon'); return L; } } }
 /* les événements qui n'existent que là-bas : une brume, une lumière, un vent */
 const CLE = { harmattan: [80, 110, .5], poussiere: [38, 55, .34], canopee: [55, 80, .34], entree: [60, 90, .45], mirage: [50, 80, .4], blanc: [50, 75, .5], orsec: [48, 66, .34] };
 Object.assign(MTOVO, { harmattan: 'linear-gradient(180deg,rgba(238,206,150,.86),rgba(232,196,138,.3) 70%,rgba(226,184,122,.55))', poussiere: 'radial-gradient(ellipse at 50% 60%,rgba(206,104,58,.35),rgba(168,72,38,.92))', canopee: 'linear-gradient(180deg,rgba(214,232,214,.25),rgba(196,220,200,.75) 60%,rgba(188,214,192,.5))', entree: 'linear-gradient(90deg,rgba(226,234,240,.85),rgba(214,226,234,.35) 60%,rgba(210,222,232,.6))', mirage: 'linear-gradient(180deg,rgba(255,240,206,.1),rgba(255,232,180,.6))', blanc: 'radial-gradient(ellipse at 50% 55%,rgba(250,252,255,.35),rgba(240,246,254,.96))', orsec: 'linear-gradient(180deg,rgba(62,40,74,.86),rgba(150,84,64,.45) 70%,rgba(196,120,66,.35))' });
-function clPart(k, vc) { const E = CLE[k]; let q = randAround(vc, .12, q => H(q) > LAND || k === 'entree', 30) || vc.clone(); WX.ev = { k, p: q.clone(), t: 0, life: rnd(E[0], E[1]), r: E[2], bT: 5 }; czEvent(k + 'Start', q); WX.n[k] = (WX.n[k] || 0) + 1; if (BOOKK['s_cl' + k]) z2See('cl' + k, q); }
+function clPart(k, vc) { const E = CLE[k]; let q = randAround(vc, .12, q => H(q) > LAND || k === 'entree', 30) || vc.clone(); WX.ev = { k, p: q.clone(), t: 0, life: rnd(E[0], E[1]), r: E[2], bT: 5 }; CZ.evenement(k + 'Start', q); WX.n[k] = (WX.n[k] || 0) + 1; if (BOOKK['s_cl' + k]) z2See('cl' + k, q); }
 /* ---------- le désert qui fleurit, quand la pluie s'est trompée de chemin ---------- */
 const clFl = z3IM(merge([[cyl(.0011, .0014, .022, 4), '#7f9a5a', M9(0, .011, 0)], ...[0, 1, 2, 3, 4].map(i => [sph(.0046, 5, 4), '#ffffff', M9(Math.cos(i * 1.257) * .0062, .0225, Math.sin(i * 1.257) * .0062, 1, .45, 1)]), [sph(.0034, 5, 4), '#ffd76a', M9(0, .0245, 0)]]), 150, 0);
 const CLFC = ['#ff9ec4', '#ffffff', '#c9a2ff', '#ffc46b', '#ff7d7d'].map(c => new THREE.Color(c)); const _clm = new THREE.Matrix4();
-function clFleurit(p) { if (CLX.F.length > 100) return; for (let i = 0; i < 46; i++) { const q = randAround(p, .17, q => clW(q) > .3 && H(q) > LAND + .003, 8); if (q) CLX.F.push({ p: q, h: randTangent(q), t: -rnd(4, 22), l: rnd(70, 120), s: rnd(.8, 1.5), c: CLFC[i % 5] }); } clVu('fleurs', p); }
-function clVu(k, p) { CLX.st['cl' + k] = (CLX.st['cl' + k] || 0) + 1; czEvent('cl' + k, p); z2See('cl' + k, p); }
-function clSim(dt) { if (!CLX.on || !isCozy()) return; if (Math.abs(trees.length - CLX.nu) > 6) CLX.nu = trees.length;
-  if ((CLX.u -= dt) <= 0) { CLX.u = 1; for (const z of CLX.Z) { CLX.S[z.i] = clSec(z.k); uCs.value[z.i] = CLX.S[z.i]; }
-    /* la première pluie de la savane : toute la plaine l'attendait */
-    const s = clSec('savane'), Z = CLX.Z.find(z => z.k === 'savane'); if (Z) { if (s > .25) CLX.mo = 1; else if (CLX.mo && s < 0 && !WX.ev && CZ.vc.dot(Z.p) > .86) { CLX.mo = 0; if (mtoPart('deluge', CZ.vc)) clVu('mousson', Z.p); } }
-    /* sur la jungle, il pleut presque chaque après-midi */
-    const J = CLX.Z.find(z => z.k === 'jungle'); if (J && CZ.vc.dot(J.p) > .95 && !WX.ev) { const e = J.p.dot(sunDir), d = e < CLX.je; CLX.je = e; const j = Math.floor(CLK / 90); if (d && e > .15 && e < .55 && CLX.jp !== j) { CLX.jp = j; if (Math.random() < .75 && mtoPart('averse', J.p)) clVu('aprem', J.p); } } else if (J) CLX.je = J.p.dot(sunDir);
-    for (const c of storms) if (c.raining && !c.sn) { const z = clZ(c.p); if (z && (z.k === 'desert' || z.k === 'bush') && clW(c.p) > .5) { c.cl_p = (c.cl_p || 0) + 1; if (c.cl_p === 5 && CLX.fl0 < CLK) { CLX.fl0 = CLK + 130; clFleurit(c.p); } } } }
-  const E = WX.ev; if (E && E.k === 'orsec') { if (E.t > 5 && E.t < E.life - 5 && (E.bT -= dt) <= 0) { E.bT = rnd(4, 9); const q = randAround(E.p, .2, isLand, 10); if (q) { mtoBolt(q); const a = angB(q, CZ.vc); if (a < .6) WX.flash = mtoCalme ? .1 : .3; WX.th.push({ t: .6 + a * 7, p: q.clone() }); clVu('sec', q); } } }
-  if (CLX.F.length) { for (const f of CLX.F) f.t += dt; if (CLX.F[0].t > CLX.F[0].l + 30) CLX.F = CLX.F.filter(f => f.t < f.l); } }
-function clFrame() { clFl.count = 0; if (!isCozy() || MT.play || !CLX.F.length) return; const vc = CZ.vc; let n = 0; for (const f of CLX.F) { if (n >= 150 || f.t <= 0 || f.t > f.l || f.p.dot(vc) < .8) continue; const k = clamp(Math.min(f.t / 9, (f.l - f.t) / 14), .01, 1); czBasis(f.p, f.h, czGr(f.p), f.s * (.35 + .65 * k) * 2.3, 0, .06 * WIND * Math.sin(anim * 1.6 + f.s * 40), 0, k); clFl.setMatrixAt(n, _zM); clFl.setColorAt(n++, f.c); } clFl.count = n; if (n) { clFl.instanceMatrix.needsUpdate = true; if (clFl.instanceColor) clFl.instanceColor.needsUpdate = true; } }
+ 
+ 
+ 
+ 
 /* ---------- dire où l'on est, sans rien annoncer : la ligne du haut change de mots ---------- */
 const CLD = {
   tempere: ['🌳', 'Prairies et forêts', 'Quatre saisons bien nettes : les bourgeons, les orages, les feuilles rousses, la neige.', [2, 3, 2, 1], [3, 2, 3, 2], 'Averses de printemps, orages d’été, première neige.'],
@@ -61,14 +101,14 @@ const CLD = {
   polaire: ['🐧', 'Glaces', 'L’hiver, le soleil ne se lève presque pas. L’air est si froid qu’il ne neige qu’un peu.', [0, 1, 0, 0], [1, 1, 1, 1], 'Le blizzard, le jour blanc où l’on ne voit plus l’horizon.'],
   mer: ['🐋', 'Pleine mer', 'C’est ici que naissent les nuages. Le soleil soulève l’eau, le vent l’emporte vers les terres.', [2, 3, 2, 2], [2, 2, 3, 3], 'Les trombes, les longues houles d’hiver.'] };
 function clSais(k) { const s = clSec(k); return k === 'savane' ? s > .25 ? 'saison sèche' : s < -.25 ? 'saison des pluies' : clY() < .375 ? 'on attend la pluie' : 'l’herbe sèche' : k === 'bush' ? s > .25 ? 'été brûlant' : s < -.25 ? 'hiver doux' : 'entre deux' : k === 'jungle' ? 'toujours l’été' : k === 'polaire' ? ['le jour revient', 'l’été sans nuit', 'la nuit vient', 'la longue nuit'][ECO.si] : SEAS[ECO.si].toLowerCase(); }
-const clLigne = tod => { if (!CLX.on || !CLX.Z.length || camS.d > 19 || DV.on) return ''; const k = clA(CZ.vc), D = CLD[k]; return `${D[1]} · ${clSais(k)} · ${tod}`; };
+ 
 /* ---------- la page des climats ---------- */
 document.head.insertAdjacentHTML('beforeend', '<style>#clP .czcard{text-align:left}.cll{border-top:1px solid #d9cfb8;padding:12px 0 10px}.cll h3{font:600 18px/1.3 Georgia,serif;margin:0 0 3px;color:#2b4a6f}.cll h3 small{font:italic 14px Georgia,serif;color:#8a5a12;margin-left:6px}.cll p{margin:0 0 6px;font-size:15px;line-height:1.4;color:#2a2a35}.cll p.e{color:#4a5262}.clg{display:grid;grid-template-columns:4.6em repeat(4,1fr);gap:3px 8px;align-items:end;margin:6px 0 8px;font-size:13px;color:#4a5262;max-width:430px}.clg i{display:block;height:var(--h);min-height:2px;border-radius:3px 3px 0 0}.clg .c{background:#c8743a}.clg .p{background:#3f7fb5}.clg span{text-align:center}.clg b{font-weight:600;align-self:center}.clg .n{color:#2a2a35;font-weight:600}</style>');
 document.body.insertAdjacentHTML('beforeend', '<div id="clP" class="czov" hidden><div class="czcard" role="dialog" aria-labelledby="clT"><div class="head"><h2 id="clT">Les climats</h2><button class="czb" id="clX">Fermer</button></div><p class="czsmall">Le même jour, il peut neiger ici et faire sec là-bas. Voici le temps de chaque pays, saison par saison.</p><div id="clL"></div></div></div>');
 function clOuvre() { const ici = clA(CZ.vc), S = ['Print.', 'Été', 'Aut.', 'Hiver'], N = ['aucune', 'peu', 'un peu', 'beaucoup', 'énormément'], T = ['glacial', 'froid', 'doux', 'chaud', 'très chaud'], K = Object.keys(CLD).filter(k => !(k in CLK9) || CLX.Z.some(z => z.k === k)); K.sort((a, b) => (b === ici) - (a === ici));
-  $('clL').innerHTML = K.map(k => { const D = CLD[k], r = (n, a, c, t) => `<b>${n}</b>` + a.map((v, i) => `<i class="${c}" style="--h:${2 + v * 7}px" role="img" aria-label="${n}, ${S[i]} : ${t[v]}" title="${t[v]}"></i>`).join(''); return `<div class="cll"><h3>${D[0]} ${D[1]}${k === ici ? '<small>vous êtes ici</small>' : ''}</h3><p>${D[2]}</p><div class="clg">${r('Chaleur', D[3], 'c', T)}${r('Pluie', D[4], 'p', N)}<b></b>${S.map((s, i) => `<span${i === ECO.si ? ' class="n"' : ''}>${s}</span>`).join('')}</div><p class="e">${D[5]}</p>${k !== ici && clOu(k) ? `<button class="czb" data-k="${k}">Aller voir</button>` : ''}</div>`; }).join('') + '<div class="cll"><h3>🔎 Tout près, déjà un autre temps</h3><p>La neige fond d’abord du côté du soleil, et reste plus longtemps à l’ombre des collines. Au bord de la mer, elle tient mal. En haut, elle tient toujours.</p></div>'; $('clP').hidden = false; $('clX').focus(); }
+  $('clL').innerHTML = K.map(k => { const D = CLD[k], r = (n, a, c, t) => `<b>${n}</b>` + a.map((v, i) => `<i class="${c}" style="--h:${2 + v * 7}px" role="img" aria-label="${n}, ${S[i]} : ${t[v]}" title="${t[v]}"></i>`).join(''); return `<div class="cll"><h3>${D[0]} ${D[1]}${k === ici ? '<small>vous êtes ici</small>' : ''}</h3><p>${D[2]}</p><div class="clg">${r('Chaleur', D[3], 'c', T)}${r('Pluie', D[4], 'p', N)}<b></b>${S.map((s, i) => `<span${i === ECO.si ? ' class="n"' : ''}>${s}</span>`).join('')}</div><p class="e">${D[5]}</p>${k !== ici && CLX.emplacement(k) ? `<button class="czb" data-k="${k}">Aller voir</button>` : ''}</div>`; }).join('') + '<div class="cll"><h3>🔎 Tout près, déjà un autre temps</h3><p>La neige fond d’abord du côté du soleil, et reste plus longtemps à l’ombre des collines. Au bord de la mer, elle tient mal. En haut, elle tient toujours.</p></div>'; $('clP').hidden = false; $('clX').focus(); }
 function clFerme() { $('clP').hidden = true; }
-function clOu(k) { const z = CLX.Z.find(z => z.k === k); if (z) return z.p; if (k === 'montagne') { const m = MT.L.find(m => m.top); return m ? m.top : null; } if (CLX.ou && CLX.ou[k]) return CLX.ou[k]; const q = find2(q => clA(q) === k && (k !== 'mer' || H(q) < -.03), 900); if (q) (CLX.ou = CLX.ou || {})[k] = q.clone(); return q; }
-$('clX').addEventListener('click', clFerme); $('clP').addEventListener('click', e => { if (e.target === $('clP')) return clFerme(); const b = e.target.closest('[data-k]'); if (!b) return; const p = clOu(b.dataset.k); clFerme(); if (!p) return; if (DV.on) dvOut(); if (RS.on) rsOut(); czFollow(null); CZ.idle = 0; aim(p); CF7.zd = 17; }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clP').hidden) { clFerme(); e.stopImmediatePropagation(); } }, true);
+ 
+$('clX').addEventListener('click', clFerme); $('clP').addEventListener('click', e => { if (e.target === $('clP')) return clFerme(); const b = e.target.closest('[data-k]'); if (!b) return; const p = CLX.emplacement(b.dataset.k); clFerme(); if (!p) return; if (DV.on) dvOut(); if (RS.on) RS.sortir(); czFollow(null); CZ.idle = 0; aim(p); CF7.zd = 17; }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clP').hidden) { clFerme(); e.stopImmediatePropagation(); } }, true);
 $('czpCy').insertAdjacentHTML('afterend', '<button id="czpCl">🌡️ Les climats</button>'); $('czpCl').addEventListener('click', () => { czPanel(false); clOuvre(); });
-RG.push({ k: 'CLX', reset() { CLX.st = {}; CLX.F = []; CLX.Z = []; CLX.nu = -1; CLX.ou = null; CLX.mo = 0; CLX.fl0 = 0; }, sim(dt) { if (CLX.nu < 0) clPose(); clSim(dt); }, frame: clFrame });
+CLX.brancher();

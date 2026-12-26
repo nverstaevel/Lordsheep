@@ -6,8 +6,8 @@ const CF = new V3(), CN = new V3(), _ca = new V3(), _cqq = new THREE.Quaternion(
 function camFromAngles() { const { th, ph } = camS; CF.set(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)); CN.set(-Math.cos(ph) * Math.cos(th), Math.sin(ph), -Math.cos(ph) * Math.sin(th)).normalize(); camS._th = th; camS._ph = ph; }
 function camToAngles() { camS.th = camS._th = Math.atan2(CF.z, CF.x); camS.ph = camS._ph = Math.acos(clamp(CF.y, -1, 1)); }
 function camRot(sx, sy) {
-  vcmTouche();
-  if (VOU.on) return vouRot(sx, sy); if (UT && UT.on) return utPan(sx, sy); if (DV.on) return dvRot(sx, sy); if (RS.on) return rsRot(sx, sy);
+  VCM.toucher();
+  if (VOU.on) return VOU.tournerDe(sx, sy); if (UT && UT.on) return UT.panneau(sx, sy); if (DV.on) return dvRot(sx, sy); if (RS.on) return RS.tournerDe(sx, sy);
   if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles();
   if (sx) { _ca.crossVectors(CF, CN); CF.multiplyScalar(Math.cos(sx)).addScaledVector(_ca, Math.sin(sx)).normalize(); }
   if (sy) { const f = CF.clone(); CF.multiplyScalar(Math.cos(sy)).addScaledVector(CN, Math.sin(sy)).normalize(); CN.multiplyScalar(Math.cos(sy)).addScaledVector(f, -Math.sin(sy)); }
@@ -16,7 +16,7 @@ function camRot(sx, sy) {
 function updCam(rdt) {
   if (window.__camHook) return window.__camHook(cam);
   if (cine) return cineCam(rdt);
-  bsFrame(rdt); if (follow && selected) aim(selected.p);
+  BS.dessiner(rdt); if (follow && selected) aim(selected.p);
   if (camS._th !== camS.th || camS._ph !== camS.ph) camFromAngles();
   if (camS.tth !== null) {
     if (!camS.tp) camS.tp = new V3(Math.sin(camS.tph) * Math.cos(camS.tth), Math.cos(camS.tph), Math.sin(camS.tph) * Math.sin(camS.tth));
@@ -30,7 +30,7 @@ function updCam(rdt) {
   cam.position.copy(CF).multiplyScalar(Math.cos(al)).addScaledVector(CN, -Math.sin(al)).multiplyScalar(d);
   cam.up.copy(CF).multiplyScalar(Math.sin(al)).addScaledVector(CN, Math.cos(al));
   cam.lookAt(CF.x * tilt, CF.y * tilt, CF.z * tilt);
-  dvCam(rdt); rsCam(rdt); vouCam(rdt); if (window.__camOv) window.__camOv(cam, H); // tests : gros plans
+  dvCam(rdt); RS.cadrer(rdt); VOU.cadrer(rdt); if (window.__camOv) window.__camOv(cam, H); // tests : gros plans
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 function perfTick(ms) {
@@ -59,23 +59,23 @@ const curR = t => gestTool(t.id) && chargeOn() ? chargeR() : t.quick || t.r;
 const slowNow = () => slowmo || chargeOn();
 let autoSlow = false; /* ralenti divin allumé par le maintien : on l'éteint au relâchement */
 function endAutoSlow() { if (autoSlow) { autoSlow = false; if (slowmo) setSlow(false); } }
-canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = 0; CF7.vx = CF7.vy = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); touchAim = false; hoverP = null; bsDeux(); }
+canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = 0; CF7.vx = CF7.vy = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); touchAim = false; hoverP = null; BS.deux(); }
   else if (e.pointerType !== 'mouse') { touchAim = true; hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; }
   charge = ptrs.size === 1 && gestTool(tool) && (e.pointerType !== 'mouse' || e.button === 0) && started ? { t0: performance.now(), pid: e.pointerId } : null; });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { hoverP = pickDir(e.clientX, e.clientY); mouseX = e.clientX; mouseY = e.clientY; if (kbdMode) setKbd(false); }
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); DV.mx = (a.x + b.x) / 2; DV.my = (a.y + b.y) / 2; if (pinch) zoomBy(pinch / d); pinch = d; drag = 99; bsPivote(); return; }
+  if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); DV.mx = (a.x + b.x) / 2; DV.my = (a.y + b.y) / 2; if (pinch) zoomBy(pinch / d); pinch = d; drag = 99; BS.pivoter(); return; }
   drag += Math.abs(dx) + Math.abs(dy);
   const thr = charge ? 16 : e.pointerType === 'mouse' ? 6 : 10;
   if (drag > thr && charge) { charge = null; endAutoSlow(); }
   if (touchAim && drag > thr) { touchAim = false; hoverP = null; }
-  if (drag > thr && (e.buttons & 2 || e.shiftKey && e.pointerType === 'mouse')) { bsTour(p, e); p.x = e.clientX; p.y = e.clientY; return; }
-  if (drag > thr) { const k = .004 * camS.d / 26; camRot(dx * k, dy * k); if (isCozy()) { const t = performance.now(), h = Math.max(.008, (t - (CF7.lt || 0)) / 1000); CF7.lt = t; CF7.drag = 1; uaMain(); if (CF7.fol) czFollow(null); if (h < .12) { CF7.vx += (dx * k / h - CF7.vx) * .4; CF7.vy += (dy * k / h - CF7.vy) * .4; } else CF7.vx = CF7.vy = 0; } p.x = e.clientX; p.y = e.clientY; }
+  if (drag > thr && (e.buttons & 2 || e.shiftKey && e.pointerType === 'mouse')) { BS.tourner(p, e); p.x = e.clientX; p.y = e.clientY; return; }
+  if (drag > thr) { const k = .004 * camS.d / 26; camRot(dx * k, dy * k); if (isCozy()) { const t = performance.now(), h = Math.max(.008, (t - (CF7.lt || 0)) / 1000); CF7.lt = t; CF7.drag = 1; UA.main(); if (CF7.fol) czFollow(null); if (h < .12) { CF7.vx += (dx * k / h - CF7.vx) * .4; CF7.vy += (dy * k / h - CF7.vy) * .4; } else CF7.vx = CF7.vy = 0; } p.x = e.clientX; p.y = e.clientY; }
 });
 const up = e => {
-  const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); CF7.drag = 0; if (performance.now() - (CF7.lt || 0) > 90 || e.type === 'pointercancel' || pinch) CF7.vx = CF7.vy = 0; else { CF7.vx = clamp(CF7.vx, -2.2, 2.2); CF7.vy = clamp(CF7.vy, -2.2, 2.2); } if (ptrs.size < 2) pinch = 0; bsFin();
+  const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); CF7.drag = 0; if (performance.now() - (CF7.lt || 0) > 90 || e.type === 'pointercancel' || pinch) CF7.vx = CF7.vy = 0; else { CF7.vx = clamp(CF7.vx, -2.2, 2.2); CF7.vy = clamp(CF7.vy, -2.2, 2.2); } if (ptrs.size < 2) pinch = 0; BS.finir();
   if (e.button === 2 && e.pointerType === 'mouse') { charge = null; return; }
   const wasTouch = touchAim; if (e.pointerType !== 'mouse') { touchAim = false; hoverP = null; }
   const ch = charge && charge.pid === e.pointerId ? charge : null; charge = null;

@@ -5,7 +5,7 @@ const cineWolf = () => { const c = cols[0]; let b = null, bd = -2; for (const w 
 const CINE = [
   { d: 6.5, th: 'calm', txt: "Il était une fois une petite planète ronde, verte et… <b>laineuse</b>.", shot: { tg: () => cols[0].p, r: 40, tilt: .05, orb: .12 } },
   { d: 8, th: 'calm', txt: "Là vivaient les moutons. Ils broutaient. Puis ils broutaient encore. C'était, en gros, <b>tout leur programme</b>.", shot: { tg: () => (cineSheep() || cols[0]).p, follow: 1, r: 13.4, tilt: .62, orb: .12 },
-    on() { const c = cols[0]; for (const s of sheep) { s.hunger = Math.max(s.hunger, .7); } for (let i = 0; i < 6; i++) { const q = randAround(c.p, .2, okGrass, 20); if (q) spawnGrass(q, 1); } } },
+    on() { const c = cols[0]; for (const s of sheep) { s.hunger = Math.max(s.hunger, .7); } for (let i = 0; i < 6; i++) { const q = randAround(c.p, .2, okGrass, 20); if (q) NTG.herbe(q, 1); } } },
   { d: 7.5, th: 'danger', txt: "Un beau matin arrivèrent les loups. Eux aussi aimaient brouter… <b>mais pas de l'herbe</b>.", shot: { tg: () => (cineWolf() || cols[0]).p, follow: 1, r: 13.6, tilt: .6, orb: -.1 },
     on() { const c = cols[0], d = dens[0]; for (let i = 0; i < 3; i++) { const q = randAround(offsetDir(c.p, .3, 1.3 + i * .35, new V3()), .05, isLand, 30) || offsetDir(c.p, .3, i, new V3()); const w = makeWolf(d, q); w.hunger = 2.2; w.cd = 0; } const w = cineWolf(); if (w) ono('GRRR !', w.p, '#ff8a6a', 1.2); } },
   { d: 8.5, th: 'danger', txt: "Ce fut la <b>Grande Guerre de la Laine</b>. Score provisoire : Loups 37, Moutons 0. Les moutons contestent l'arbitrage.", shot: { tg: () => cols[0].p, r: 17.5, tilt: .75, orb: .22 },

@@ -1,27 +1,58 @@
 /* ================= v157 : le carnet illustré =================
    Chaque rencontre est dessinée d'après nature, au moment où elle a lieu : on découpe ce que l'on voit, on le repasse à l'encre et à l'aquarelle, et on le colle dans le carnet.
    Deux personnes n'ont jamais le même dessin du même renard. */
-const DSN = { D: {}, Q: [], t: 6, w: null, lu: 0, i: 0, L: [], n: 0, sal: new Set(), st: 0 }, DSMAX = 72, DSP = 6, _ds1 = new V3(), _ds2 = new V3(), _ds3 = new V3();
+class CarnetDessine extends Systeme {
+  D = {};
+  Q = [];
+  t = 6;
+  w = null;
+  lu = 0;
+  i = 0;
+  L = [];
+  n = 0;
+  sal = new Set();
+  st = 0;
+
+  constructor() { super('DSN'); }
+
+  recommencer() { this.Q = []; this.w = null; this.t = 6; }
+
+  vivre(dt) { if (!isCozy() || MT.play || LOAD.on || !ME.on) return; if (!this.lu) dsLit(); if (this.lu < 2) return; for (const q of this.Q) q.t -= dt; while (this.Q.length && this.Q[0].t < 0) this.Q.shift(); if ((this.t -= dt) > 0 || this.w || document.hidden || UT.on || DV.k > 0 && DV.k < 1) return; this.t = 1.4;
+  /* d'abord ce qui vient de se passer, puis qui est là */
+  for (const q of this.Q) if (!this.D[q.k] && CZ.book[q.k] && dsVois(q.k, q.p)) { this.w = q; this.Q.splice(this.Q.indexOf(q), 1); return; }
+  const L = czLookAll().filter(o => o.p && BOOKK[o.k] && CZ.book[o.k] && (!this.D[o.k] || this.D[o.k].h === 3 && o.p.dot(sunDir) > .2)); let b = null, bs = 0; for (const o of L) { const v = dsVois(o.k, o.p); if (!v) continue; const s = v.w * (1.2 - Math.hypot(v.x / canvas.width - .5, v.y / canvas.height - .5)); if (s > bs) { bs = s; b = o; } } if (b) this.w = { k: b.k, p: b.p }; }
+
+  garder(k) { const s = dsCase(k), P = {}; for (const j in this.D) if (dsCase(j) === s) P[j] = this.D[j]; store.set('dessins.' + s, P); }
+
+  /* juste après l'image, quand la toile est encore pleine */
+  saisir() { const q = this.w; this.w = null; if (!q || !isCozy() || MT.play || this.D[q.k] && this.D[q.k].h !== 3) return; const v = dsVois(q.k, q.p); if (!v || !dsLibre(q.k, q.p)) return; let u = null; try { u = dsTrait(canvas, v); } catch (e) { u = null; } if (!u || u.length < 1500 || u.length > 60000) return; const K = Object.keys(this.D), re = !!this.D[q.k]; if (K.length >= DSMAX && !re) { const S = K.filter(k => k.startsWith('s_')); const o = (S.length ? S : K).sort((a, b) => this.D[a].t - this.D[b].t)[0]; delete this.D[o]; this.garder(o); }
+  this.D[q.k] = { u, a: ME.m.an, s: ECO.si, h: isNight(q.p) ? 3 : q.p.dot(sunDir) < .3 ? 2 : 1, t: Date.now() }; this.n++; this.garder(q.k); if (re) return; if (!CLM.peu && CZ.noteQ.length < 2) CZ.noteQ.push(`🎨 Dessiné d’après nature : ${BOOKK[q.k][2]}`); if (this.n === 1) dsVu('dspremier', CZ.vc); if (Object.keys(this.D).length === 24) dsVu('dscarnet', CZ.vc); }
+
+  instance(k) { const D = this.D[k]; return D && dsOk(D.u) ? `<img class="dsi" src="${D.u}" alt="Dessin : ${BOOKK[k][2]}" width="320" height="240" loading="lazy">` : ''; }
+
+  page(i, s = 0) { const L = this.L, F = $('dsF'); F.innerHTML = ''; $('dsP').hidden = $('dsS').hidden = L.length < 2; if (!L.length) { const p = document.createElement('p'); p.textContent = 'Le carnet est encore blanc. Approchez-vous d’un animal, restez un moment : il sera dessiné comme vous l’avez vu.'; F.appendChild(p); $('dsN').textContent = ''; return; } this.i = i = (i + L.length) % L.length; const k = L[i], D = this.D[k], B = BOOKK[k]; F.innerHTML = this.instance(k); const im = F.querySelector('img'); if (im) { im.className = ''; im.loading = 'eager'; } const h = document.createElement('h3'), p = document.createElement('p'), c = document.createElement('small'); h.textContent = B[2]; p.textContent = B[3]; c.textContent = `Vu ${['au printemps', 'en été', 'à l’automne', 'en hiver'][D.s] || ''}, ${['', 'en plein jour', 'dans la lumière basse', 'la nuit'][D.h] || ''}. ${meOrd(+D.a)} année.`; F.append(h, p, c); $('dsN').textContent = `${i + 1} sur ${L.length}`; F.classList.remove('va'); F.style.setProperty('--dv', s < 0 ? '-16px' : '16px'); void F.offsetWidth; F.classList.add('va'); if (s) czSfx('page', CZ.vc); }
+
+  ouvrir(on, k) { $('dsO').hidden = !on; if (!on) return; this.L = Object.keys(this.D).filter(k => BOOKK[k]).sort((a, b) => this.D[a].t - this.D[b].t); this.page(k ? Math.max(0, this.L.indexOf(k)) : this.L.length - 1); $(this.L.length > 1 ? 'dsP' : 'dsX').focus({ preventScroll: true }); }
+}
+const DSN = new CarnetDessine();
+const DSMAX = 72, DSP = 6, _ds1 = new V3(), _ds2 = new V3(), _ds3 = new V3();
 const DSG = { eleph: 2.1, flamant: 1.35, peng: 1.25, deer: 1.25, autruche: 1.5, wolf: 1.15, girafe: 2.3, whale: 2.8, cachalot: 2.6, bear: 1.5, camel: 1.8, hippo: 1.7, rhino: 1.8, orque: 1.8, requin: 1.5, manta: 1.6, boeufmusque: 1.5, mont: 5, lac: 3.4, cascade: 3, ant: .45, bee: .5, bf: .5, coccinelle: .4, puceron: .35, escargot: .5, araignee: .5, grillon: .45, libel: .5, monarque: .5 };
 document.body.insertAdjacentHTML('beforeend', '<div id="dsO" class="czov" hidden><div class="czcard" role="dialog" aria-labelledby="dsT"><div class="head"><h2 id="dsT">Le carnet illustré</h2><button class="czb" id="dsX">Fermer</button></div><div id="dsF"></div><div class="czvb" id="dsA"><button class="czb" id="dsP" aria-label="Page précédente">‹ Avant</button><span id="dsN" aria-live="polite"></span><button class="czb" id="dsS" aria-label="Page suivante">Après ›</button></div></div></div>');
 document.head.insertAdjacentHTML('beforeend', '<style>#dsO .czcard{width:min(560px,100%)}#dsF{margin:10px auto 12px;padding:14px 14px 18px;background:#fbf4e4;border-radius:4px;box-shadow:0 1px 0 #d9cdb2,0 10px 24px #0b1a2e30;color:#3a2f28}#dsF img{display:block;width:100%;max-width:max(200px,calc((100vh - 330px) * 1.333));margin:0 auto;height:auto;aspect-ratio:4/3}#dsF h3{margin:.3em 0 .1em;font:italic 600 calc(23px * var(--czt,1))/1.25 Georgia,serif;color:#4a3328}#dsF p{margin:.2em 0;font:italic calc(17px * var(--czt,1))/1.45 Georgia,serif}#dsF small{display:block;margin-top:.5em;font:calc(14px * var(--czt,1))/1.4 inherit;color:#6b5a48}#dsF.va{animation:dsV .45s ease both}@keyframes dsV{from{opacity:0;transform:translateX(var(--dv,16px)) rotate(.4deg)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#dsF.va{animation:none}}#dsA{display:flex;align-items:center;justify-content:space-between;gap:8px}#dsN{color:#3a3a45}.bk div img.dsi{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;margin:0 0 6px;background:#fbf4e4}@media (max-height:520px){#dsF{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:start}#dsF img{grid-row:1/9}}</style>');
 /* ---------- garder ---------- */
 /* une scène sans personne dedans ne se dessine pas */
 const dsNon = (k, p) => /^(ds|hi|pm|cst_|cc|th|nu|vapeur|rig)/.test(k) || p.dot(CZ.vc) > 1 - 1e-7;
-const dsVu = (k, p) => { czEvent(k, p); z2See(k, p); }, dsOk = u => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u || '');
+const dsVu = (k, p) => { CZ.evenement(k, p); z2See(k, p); }, dsOk = u => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u || '');
 async function dsLit() { DSN.lu = 1; const P = await Promise.all(Array.from({ length: DSP }, (_, i) => store.get('dessins.' + i).catch(() => null))); for (const p of P) if (p && typeof p === 'object') for (const k in p) if (BOOKK[k] && !DSN.D[k] && p[k] && dsOk(p[k].u)) DSN.D[k] = p[k]; DSN.lu = 2; }
 const dsCase = k => { let h = 0; for (const c of k) h = h * 31 + c.charCodeAt(0) >>> 0; return h % DSP; };
-function dsGarde(k) { const s = dsCase(k), P = {}; for (const j in DSN.D) if (dsCase(j) === s) P[j] = DSN.D[j]; store.set('dessins.' + s, P); }
+ 
 /* ---------- voir ---------- : où est-il à l'image, est-il assez grand, rien devant ? */
 function dsVois(k, p) { if (p.dot(CZ.vc) < .8) return null; const g = Math.max(R, czGr(p)); _ds1.copy(p).multiplyScalar(g + (DSG[k] > 1.1 ? .165 : .12) * Math.min(2.4, DSG[k] || 1)); _ds2.copy(cam.position).sub(_ds1); const L = _ds2.length(); if (_ds2.dot(p) < L * .12) return null; _ds3.copy(_ds1).project(cam); if (_ds3.z > 1 || Math.abs(_ds3.x) > .74 || Math.abs(_ds3.y) > .66) return null; const W = canvas.width, h = canvas.height, px = h / 2 / Math.tan(cam.fov * Math.PI / 360) / L, w = clamp(px * (k.startsWith('s_') ? 1.15 : .92 * (DSG[k] || 1)), Math.min(W, h) * .2, Math.min(W, h * 1.33) * .96); if (px * .2 * (DSG[k] || 1) < Math.max(20, h * .034)) return null; _ds2.multiplyScalar(1 / L);
   for (const t of trees) { if (t.dead || t.p.dot(p) < .94) continue; const q = _ds4.copy(t.p).multiplyScalar(R + .1 + .33 * (t.s || 1)).sub(_ds1), a = q.dot(_ds2); if (a > .1 && a < L && q.lengthSq() - a * a < .09 * (t.s || 1)) return null; } return { x: (_ds3.x * .5 + .5) * W, y: (.5 - _ds3.y * .5) * h, w }; }
 const _ds4 = new V3(), _dsR = new THREE.Raycaster();
 /* rien devant ? on tend trois fils jusqu'à lui */
 function dsLibre(k, p) { const G = Math.min(2.4, DSG[k] || 1), M = []; scene.traverseVisible(o => { if (o.isMesh && o.material && !o.material.transparent && o.material.side !== THREE.BackSide && o.material.opacity > .5 && o.geometry.attributes.position && !(o.isInstancedMesh && !o.count)) M.push(o); }); const c = _ds4.copy(p).multiplyScalar(Math.max(R, czGr(p)) + .1 * Math.min(2, G)), L = c.distanceTo(cam.position), d = new V3(), x = new V3(1, 0, 0).applyQuaternion(cam.quaternion); let n = 0; for (const e of [0, -.055, .055]) { d.copy(c).addScaledVector(x, e * G).sub(cam.position).normalize(); _dsR.set(cam.position, d); _dsR.near = .02; _dsR.far = L - .2 * G - .06; if (_dsR.intersectObjects(M, false).length) n++; } return n < 2; }
-function dsSim(dt) { if (!isCozy() || MT.play || LOAD.on || !ME.on) return; if (!DSN.lu) dsLit(); if (DSN.lu < 2) return; for (const q of DSN.Q) q.t -= dt; while (DSN.Q.length && DSN.Q[0].t < 0) DSN.Q.shift(); if ((DSN.t -= dt) > 0 || DSN.w || document.hidden || UT.on || DV.k > 0 && DV.k < 1) return; DSN.t = 1.4;
-  /* d'abord ce qui vient de se passer, puis qui est là */
-  for (const q of DSN.Q) if (!DSN.D[q.k] && CZ.book[q.k] && dsVois(q.k, q.p)) { DSN.w = q; DSN.Q.splice(DSN.Q.indexOf(q), 1); return; }
-  const L = czLookAll().filter(o => o.p && BOOKK[o.k] && CZ.book[o.k] && (!DSN.D[o.k] || DSN.D[o.k].h === 3 && o.p.dot(sunDir) > .2)); let b = null, bs = 0; for (const o of L) { const v = dsVois(o.k, o.p); if (!v) continue; const s = v.w * (1.2 - Math.hypot(v.x / canvas.width - .5, v.y / canvas.height - .5)); if (s > bs) { bs = s; b = o; } } if (b) DSN.w = { k: b.k, p: b.p }; }
+ 
 /* ---------- dessiner ---------- */
 function dsTrait(src, v, W = 320, h = 240, brut = 0) { const c = document.createElement('canvas'); c.width = W; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; const sw = v.w, sh = sw * h / W; g.drawImage(src, clamp(v.x - sw / 2, 0, Math.max(0, src.width - sw)), clamp(v.y - sh * (brut ? .5 : .54), 0, Math.max(0, src.height - sh)), sw, sh, 0, 0, W, h);
   const I = g.getImageData(0, 0, W, h), d = I.data, N = W * h, l = new Float32Array(N), al = new Float32Array(N); let m = 0, n = 0; for (let i = 0; i < N; i++) { const a = d[i * 4 + 3] / 255; al[i] = a; l[i] = a > .05 ? (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255 : 1; if (a > .5) { m += l[i]; n++; } } if (n < N * .12 && !brut) return null; m /= n; let va = 0; for (let i = 0; i < N; i++) if (al[i] > .5) va += (l[i] - m) ** 2; if (va / n < .0012 && !brut) return null; /* rien à voir : on attend */
@@ -30,14 +61,12 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) { const c = document.create
     const xg = x && x < W - 1 ? Math.abs(l[i + 1] - l[i - 1]) : 0, yg = y && y < h - 1 ? Math.abs(l[i + W] - l[i - W]) : 0, bo = clamp(((xg + yg) * gain - .16) * 1.5, 0, .75) * clamp((1.02 - r) / .08, 0, 1); /* l'aquarelle : un peu passée, un peu plus dense au bord de la tache */
     const bd = e > .02 && e < .75 ? .1 : 0, pal = .3 - bd + .05 * Math.sin(x * .05 + A[4]) * Math.sin(y * .06), ha = lu < .42 && (x + y) % 5 === 0 ? .16 : lu < .24 && (x - y + 400) % 5 === 0 ? .14 : 0; for (let k = 0; k < 3; k++) { let q = Math.min(255, d[j + k] * gain); q = q + (P[k] - q) * pal; q = P[k] + (q - P[k]) * e; q *= 1 - ha * e; q += ([58, 42, 36][k] - q) * bo; d[j + k] = q + (rn() - .5) * 7; } d[j + 3] = 255; }
   g.putImageData(I, 0, 0); return brut ? c : c.toDataURL('image/jpeg', .66); }
-/* juste après l'image, quand la toile est encore pleine */
-function dsSaisit() { const q = DSN.w; DSN.w = null; if (!q || !isCozy() || MT.play || DSN.D[q.k] && DSN.D[q.k].h !== 3) return; const v = dsVois(q.k, q.p); if (!v || !dsLibre(q.k, q.p)) return; let u = null; try { u = dsTrait(canvas, v); } catch (e) { u = null; } if (!u || u.length < 1500 || u.length > 60000) return; const K = Object.keys(DSN.D), re = !!DSN.D[q.k]; if (K.length >= DSMAX && !re) { const S = K.filter(k => k.startsWith('s_')); const o = (S.length ? S : K).sort((a, b) => DSN.D[a].t - DSN.D[b].t)[0]; delete DSN.D[o]; dsGarde(o); }
-  DSN.D[q.k] = { u, a: ME.m.an, s: ECO.si, h: isNight(q.p) ? 3 : q.p.dot(sunDir) < .3 ? 2 : 1, t: Date.now() }; DSN.n++; dsGarde(q.k); if (re) return; if (!CLM.peu && CZ.noteQ.length < 2) CZ.noteQ.push(`🎨 Dessiné d’après nature : ${BOOKK[q.k][2]}`); if (DSN.n === 1) dsVu('dspremier', CZ.vc); if (Object.keys(DSN.D).length === 24) dsVu('dscarnet', CZ.vc); }
+ 
 /* ---------- feuilleter ---------- */
-const dsIm = k => { const D = DSN.D[k]; return D && dsOk(D.u) ? `<img class="dsi" src="${D.u}" alt="Dessin : ${BOOKK[k][2]}" width="320" height="240" loading="lazy">` : ''; };
-function dsPage(i, s = 0) { const L = DSN.L, F = $('dsF'); F.innerHTML = ''; $('dsP').hidden = $('dsS').hidden = L.length < 2; if (!L.length) { const p = document.createElement('p'); p.textContent = 'Le carnet est encore blanc. Approchez-vous d’un animal, restez un moment : il sera dessiné comme vous l’avez vu.'; F.appendChild(p); $('dsN').textContent = ''; return; } DSN.i = i = (i + L.length) % L.length; const k = L[i], D = DSN.D[k], B = BOOKK[k]; F.innerHTML = dsIm(k); const im = F.querySelector('img'); if (im) { im.className = ''; im.loading = 'eager'; } const h = document.createElement('h3'), p = document.createElement('p'), c = document.createElement('small'); h.textContent = B[2]; p.textContent = B[3]; c.textContent = `Vu ${['au printemps', 'en été', 'à l’automne', 'en hiver'][D.s] || ''}, ${['', 'en plein jour', 'dans la lumière basse', 'la nuit'][D.h] || ''}. ${meOrd(+D.a)} année.`; F.append(h, p, c); $('dsN').textContent = `${i + 1} sur ${L.length}`; F.classList.remove('va'); F.style.setProperty('--dv', s < 0 ? '-16px' : '16px'); void F.offsetWidth; F.classList.add('va'); if (s) czSfx('page', CZ.vc); }
-function dsOuvre(on, k) { $('dsO').hidden = !on; if (!on) return; DSN.L = Object.keys(DSN.D).filter(k => BOOKK[k]).sort((a, b) => DSN.D[a].t - DSN.D[b].t); dsPage(k ? Math.max(0, DSN.L.indexOf(k)) : DSN.L.length - 1); $(DSN.L.length > 1 ? 'dsP' : 'dsX').focus({ preventScroll: true }); }
-$('dsX').addEventListener('click', () => dsOuvre(false)); $('dsP').addEventListener('click', () => dsPage(DSN.i - 1, -1)); $('dsS').addEventListener('click', () => dsPage(DSN.i + 1, 1)); $('dsO').addEventListener('click', e => { if (e.target === $('dsO')) dsOuvre(false); }); addEventListener('keydown', e => { if ($('dsO').hidden) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); const s = e.key === 'ArrowLeft' ? -1 : 1; if (DSN.L.length > 1) dsPage(DSN.i + s, s); } }, true);
-{ let x0 = null; $('dsF').addEventListener('pointerdown', e => { x0 = e.clientX; }); $('dsF').addEventListener('pointerup', e => { if (x0 !== null && DSN.L.length > 1 && Math.abs(e.clientX - x0) > 40) { const s = e.clientX < x0 ? 1 : -1; dsPage(DSN.i + s, s); } x0 = null; }); $('dsF').style.touchAction = 'pan-y'; }
-$('czpBook').insertAdjacentHTML('afterend', '<button id="czpDes">🎨 Le carnet illustré</button>'); $('czpDes').addEventListener('click', () => { czPanel(false); dsOuvre(true); });
-RG.push({ k: 'DSN', reset() { DSN.Q = []; DSN.w = null; DSN.t = 6; }, sim: dsSim, frame() {} });
+ 
+ 
+ 
+$('dsX').addEventListener('click', () => DSN.ouvrir(false)); $('dsP').addEventListener('click', () => DSN.page(DSN.i - 1, -1)); $('dsS').addEventListener('click', () => DSN.page(DSN.i + 1, 1)); $('dsO').addEventListener('click', e => { if (e.target === $('dsO')) DSN.ouvrir(false); }); addEventListener('keydown', e => { if ($('dsO').hidden) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); const s = e.key === 'ArrowLeft' ? -1 : 1; if (DSN.L.length > 1) DSN.page(DSN.i + s, s); } }, true);
+{ let x0 = null; $('dsF').addEventListener('pointerdown', e => { x0 = e.clientX; }); $('dsF').addEventListener('pointerup', e => { if (x0 !== null && DSN.L.length > 1 && Math.abs(e.clientX - x0) > 40) { const s = e.clientX < x0 ? 1 : -1; DSN.page(DSN.i + s, s); } x0 = null; }); $('dsF').style.touchAction = 'pan-y'; }
+$('czpBook').insertAdjacentHTML('afterend', '<button id="czpDes">🎨 Le carnet illustré</button>'); $('czpDes').addEventListener('click', () => { czPanel(false); DSN.ouvrir(true); });
+DSN.brancher();

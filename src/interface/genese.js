@@ -9,7 +9,7 @@ function* czGenese0() {
   yield [.36, 'L’herbe pousse, les arbres prennent racine…'];
   newWorld({ cols: 0, dens: 0, sheep: 0 });
   yield [.52, 'Les bêtes sortent de leurs tanières…'];
-  LOAD.q = null; cfPrepare(); czStart();
+  LOAD.q = null; cfPrepare(); CZ.commencer();
   const L = LOAD.q || [], M = [[0, 'Les abeilles et les fourmis se mettent au travail…'], [8, 'Les ruisseaux trouvent la mer…'], [13, 'Les oiseaux cherchent une branche…'], [16, 'Le récif ouvre ses fleurs…']];
   for (let i = 0; i < L.length; i++) { const m = M.find(m => m[0] === i); yield [.58 + .2 * i / L.length, m && m[1]]; L[i](); }
   rfGen = 0; if (rfDu) refresh();
@@ -30,7 +30,7 @@ function ldPas(k, t) { $('ldB').firstElementChild.style.transform = `scaleX(${Ma
 async function czCharge(apres) {
   if (LOAD.on) return; uaStop(); LOAD.on = 1; const l = $('load'); delete l.dataset.ok; l.hidden = false; l.classList.remove('fin'); LOAD.t0 = performance.now();
   try {
-    let t = 0; ldPas(.02, 'La planète se souvient…'); await meLire(); const Gn = czGenese(); let pas = 0; CZ.vc.set(.36, .3, .88).normalize(); CF.copy(CZ.vc); const suite = () => { ME.rnd = meGraine(ME.m.seed + pas++ * 7919); return meSeme(() => Gn.next()); }; /* chaque étape a son propre tirage : un détail qui change à l'une ne déplace pas les suivantes */ for (let x = suite(); !x.done; x = suite()) { const [k, m] = x.value; ldPas(k, m); if (m || performance.now() - t > 110) { await souffle(); t = performance.now(); } }
+    let t = 0; ldPas(.02, 'La planète se souvient…'); await meLire(); const Gn = czGenese(); let pas = 0; CZ.vc.set(.36, .3, .88).normalize(); CF.copy(CZ.vc); const suite = () => { ME.rnd = meGraine(ME.m.seed + pas++ * 7919); return ME.semer(() => Gn.next()); }; /* chaque étape a son propre tirage : un détail qui change à l'une ne déplace pas les suivantes */ for (let x = suite(); !x.done; x = suite()) { const [k, m] = x.value; ldPas(k, m); if (m || performance.now() - t > 110) { await souffle(); t = performance.now(); } }
     LOAD.on = 0; apres(); ldPas(1); LOAD.ms = performance.now() - LOAD.t0;
     requestAnimationFrame(() => requestAnimationFrame(() => { l.dataset.ok = 1; l.classList.add('fin'); setTimeout(() => { if (!LOAD.on) l.hidden = true; }, 1200); }));
   } catch (err) { console.error(err); ldErr(); }
@@ -39,33 +39,33 @@ muEcoute();
 for (const k of ['keydown', 'keyup']) addEventListener(k, e => { if (LOAD.on) e.stopImmediatePropagation(); }, true);
 function czBoot() { $('intro').hidden = true; czCharge(czOuvre); }
 function czOuvre() {
-  { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = randDir(); if (d.dot(sunDir) > .55 && H(d) > LAND && !polar(d)) q = d; } if (q) { aim(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 34; } } play(); ouPart(); CZ.idle = 99; CZ.camT = 2; czBarSync();
+  { let q = null; for (let i = 0; i < 3000 && !q; i++) { const d = randDir(); if (d.dot(sunDir) > .55 && H(d) > LAND && !polar(d)) q = d; } if (q) { aim(q); camS.th = camS.tth; camS.ph = camS.tph; camS.tth = null; camS.d = 34; } } play(); OUV.partir(); CZ.idle = 99; CZ.camT = 2; czBarSync();
   if (!CLM.peu || !ME.m || ME.m.vis <= 1) Array.prototype.push.call(CZ.noteQ, ...(matchMedia('(pointer:coarse)').matches ? ['Glissez pour voyager, pincez pour approcher', 'Touchez une bête, un arbre, l’eau : le monde répond'] : ['Glissez pour voyager, molette pour approcher, clic droit pour tourner', 'Touchez le monde, il répond · Échap : pause']));
   store.get('carnet').then(v => { CZ.book = Object.assign(v || {}, CZ.book); }); store.get('czDay').then(v => { if (v) czSetDay(v); }); cfInit();
 }
 $('czpRes').addEventListener('click', () => czPanel(false));
 $('czpBook').addEventListener('click', () => czBookOpen(true));
 $('czbX').addEventListener('click', () => czBookOpen(false));
-$('czpJou').addEventListener('click', () => meOuvre(true)); $('czjX').addEventListener('click', () => meOuvre(false)); $('czJou').addEventListener('click', e => { if (e.target.id === 'czJou') return meOuvre(false); const b = e.target.closest('[data-i]'); if (b) vlOuvre(+b.dataset.i); });
-$('czjR').addEventListener('click', () => { ME.neuf = 1; ME.retour = ME.avant; meOuvre(false); $('czPanel').hidden = true; czCharge(() => { play(); czBarSync(); }); });
+$('czpJou').addEventListener('click', () => ME.ouvrir(true)); $('czjX').addEventListener('click', () => ME.ouvrir(false)); $('czJou').addEventListener('click', e => { if (e.target.id === 'czJou') return ME.ouvrir(false); const b = e.target.closest('[data-i]'); if (b) VL.ouvrir(+b.dataset.i); });
+$('czjR').addEventListener('click', () => { ME.neuf = 1; ME.retour = ME.avant; ME.ouvrir(false); $('czPanel').hidden = true; czCharge(() => { play(); czBarSync(); }); });
 $('czpNew').addEventListener('click', () => { ME.neuf = 1; $('czPanel').hidden = true; czCharge(() => { play(); czBarSync(); }); });
 const CZDAY = [2.5, 4, 8]; let czDayMin = 4;
 function czSetDay(m) { czDayMin = CZDAY.includes(m) ? m : 4; czDayK = DAY / (czDayMin * 60); $('czpDayV').textContent = `${String(czDayMin).replace('.', ',')} min`; }
-$('czpCy').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); cyDrop(); });
-$('czpDg').addEventListener('click', () => cyShow(!(CY.show && !CE.show)));
-$('czpVg').addEventListener('click', () => ceShow(!CE.show)); $('czpMi').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); vjSuivre(); }); $('czpVi').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); ceSuivre(); });
-$('cyX').addEventListener('click', () => cyShow(false)); $('czDrop').addEventListener('click', () => { const p = CY.cp; $('czDrop').hidden = true; if (p) cyDrop(p); });
+$('czpCy').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); CY.deposer(); });
+$('czpDg').addEventListener('click', () => CY.montrer(!(CY.show && !CE.show)));
+$('czpVg').addEventListener('click', () => ceShow(!CE.show)); $('czpMi').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); VJ.suivre(); }); $('czpVi').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); ceSuivre(); });
+$('cyX').addEventListener('click', () => CY.montrer(false)); $('czDrop').addEventListener('click', () => { const p = CY.cp; $('czDrop').hidden = true; if (p) CY.deposer(p); });
 $('czpMt').addEventListener('click', () => { $('czPanel').hidden = true; czBarSync(); mtBirth(); });
 $('czpDay').addEventListener('click', () => { czSetDay(CZDAY[(CZDAY.indexOf(czDayMin) + 1) % CZDAY.length]); store.set('czDay', czDayMin); });
 for (const id of ['czPanel', 'czBook']) $(id).addEventListener('click', e => { if (e.target.id === id) id === 'czBook' ? czBookOpen(false) : czPanel(false); });
 addEventListener('keydown', e => {
   if (PAGE !== 'cozy' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (DO.fin) { e.preventDefault(); e.stopImmediatePropagation(); doReveil(); return; }
-  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!$('phO').hidden) phFerme(); else if (!$('phsG').hidden) $('phsG').hidden = true; else if (PHS.on) psOuvre(0); else if (!$('dsO').hidden) dsOuvre(false); else if (!$('hisP').hidden) hiFerme(); else if (!$('amC').hidden) amOuvre(false); else if (GU.on) guVa(0); else if (FS.on) fsVa(); else if (!$('czVie').hidden) vlFerme(); else if (!$('czJou').hidden) meOuvre(false); else if (!$('czBook').hidden) czBookOpen(false); else if (DV.on && $('czPanel').hidden) dvOut(); else czPanel($('czPanel').hidden); return; }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!$('phO').hidden) phFerme(); else if (!$('phsG').hidden) $('phsG').hidden = true; else if (PHS.on) PHS.ouvrir(0); else if (!$('dsO').hidden) DSN.ouvrir(false); else if (!$('hisP').hidden) hiFerme(); else if (!$('amC').hidden) amOuvre(false); else if (GU.on) GU.aller(0); else if (FS.on) fsVa(); else if (!$('czVie').hidden) vlFerme(); else if (!$('czJou').hidden) ME.ouvrir(false); else if (!$('czBook').hidden) czBookOpen(false); else if (DV.on && $('czPanel').hidden) dvOut(); else czPanel($('czPanel').hidden); return; }
   if (!$('czPanel').hidden) return;
   if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); e.stopImmediatePropagation(); setSpeed(paused ? (czMenuSpd || 1) : 0); czBarSync(); return; }
   if (e.key === 'c' || e.key === 'C') { czPanel(true); czBookOpen(true); }
-  if (e.key === 'f' || e.key === 'F') fsVa(); if (e.key === 'p' || e.key === 'P') PHS.on ? psClic() : psOuvre(1);
+  if (e.key === 'f' || e.key === 'F') fsVa(); if (e.key === 'p' || e.key === 'P') PHS.on ? psClic() : PHS.ouvrir(1);
   czPoke(); if (!/^Arrow|^[-+=]$/.test(e.key)) e.stopImmediatePropagation();
 }, true);
 function czBarSync() { $('czBal').setAttribute('aria-pressed', CZ.balade); $('czPoe').setAttribute('aria-pressed', CZ.poems); $('czpPo').setAttribute('aria-pressed', CZ.poems); $('czpPoV').textContent = CZ.poems ? 'oui' : 'non'; $('czSpd').innerHTML = '<span class="lng">Temps </span>' + (paused ? '⏸' : `×${speed}`); $('czSnd').innerHTML = '<span class="lng">Son : ' + SND[sndMode] + '</span><span class="sht">' + ['🔊', '🔉', '🔇'][sndMode] + '</span>'; $('czSnd').setAttribute('aria-label', 'Son : ' + SND[sndMode]); }

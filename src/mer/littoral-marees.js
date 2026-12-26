@@ -2,11 +2,96 @@
    Toute la mer monte et descend, avec la lune : à la pleine et à la nouvelle, elle va plus loin. Elle découvre du sable mouillé, des mares, des algues, des étoiles ;
    les crabes sortent, les bécasseaux courent devant la vague, le courlis sonde la vase. Quand elle revient, chacun remonte d'un cran. */
 const LTN = MOBILE ? { be: 9, cr: 9, al: 16, et: 7, co: 14, ou: 6 } : { be: 14, cr: 14, al: 28, et: 11, co: 26, ou: 10 };
-const LTO = { on: 0, st: {}, E: [], S: null, n: 0, T: .5, viv: 1, an: 0, U: MEU }, _ltA = new V3(), _ltB = new V3(), _ltC = new V3(), _ltM = new THREE.Matrix4(), _ltK = new THREE.Color();
-const ltDit = (k, p) => { LTO.st[k] = (LTO.st[k] || 0) + 1; czEvent(k, p); z2See(k, p); };
+class Littoral extends Systeme {
+  on = 0;
+  st = {};
+  E = [];
+  S = null;
+  n = 0;
+  T = .5;
+  viv = 1;
+  an = 0;
+  U = MEU;
+
+  constructor() { super('LTO'); }
+
+  recommencer() { this.ch = 0; this.recommencerLt(); }
+
+  vivre(dt) { if (MT.play) return; this.niveau(); if (!this.pret) { this.pret = 1; } if (!this.E.length && !this.ch && NT.on) { this.ch = 1; this.lieux(); } if (!this.on) return;
+  if ((this.ct = (this.ct || 0) - dt) <= 0) { this.ct = .8; const S = this.E.slice().sort((a, b) => b.c.dot(CZ.vc) - a.c.dot(CZ.vc))[0]; this.S = S && S.c.dot(CZ.vc) > .55 ? S : null; if (this.S && !this.S.ok) this.peupler(this.S); }
+  const S = this.S; if (!S) return; const nuit = S.c.dot(sunDir) < -.12, n = this.n, T = this.T, bas = T < .4, pr = S.c.dot(CZ.vc) > .97 && camS.d < 18; S.t = (S.t || 0) + dt; const t = S.t;
+  if (pr) { if (T < .04 && this.h !== -1) { this.h = -1; this.noter(this.viv > .93 ? 'ltvives' : 'ltbasse', S.c); } else if (T > .96) this.h = 1; }
+  /* les anémones s'ouvrent dans l'eau, se ferment à l'air */
+  for (const a of S.A) a.k += ((a.dans || R + n > ltSol(a.p) + .02 ? 1 : 0) - a.k) * Math.min(1, dt * .8);
+  /* les crabes : de côté, par à-coups ; une ombre, et tout le monde rentre */
+  for (const c of S.C) { const sec = ltSol(c.t0) > R + n + .004; c.peur = Math.max(0, c.peur - dt); c.sa = Math.max(0, c.sa - dt); c.moving = 0; if (c.st === 'trou') { c.k = Math.max(0, c.k - dt * 3); if (sec && !c.peur && (c.t -= dt) <= 0) { c.st = 'sort'; c.p.copy(c.t0); c.t = rnd(1, 3); } continue; }
+    c.k = Math.min(1, c.k + dt * 2); if (!sec || c.peur > 0) { const d = angB(c.p, c.t0); if (d < .0016) { c.st = 'trou'; c.t = rnd(2, 9); continue; } _ltA.copy(c.t0).addScaledVector(c.p, -c.t0.dot(c.p)).normalize(); c.p.addScaledVector(_ltA, Math.min(d, dt * (c.peur ? .035 : .015))).normalize(); c.dir.copy(_ltA); c.moving = 1; }
+    else if ((c.t -= dt) <= 0) { if (c.st === 'court') { c.st = 'sort'; c.t = rnd(1, 4.5); if (Math.random() < .4) c.sa = 2.4; } else { c.st = 'court'; c.t = rnd(.5, 1.4); c.dir.copy(randTangent(c.p)); if (angB(c.p, c.t0) > .02) c.dir.copy(_ltA.copy(c.t0).addScaledVector(c.p, -c.t0.dot(c.p)).normalize()); } }
+    else if (c.st === 'court') { _ltB.copy(c.p).addScaledVector(c.dir, dt * .017).normalize(); if (ltSol(_ltB) > R + n + .004 && R * H(_ltB) < .05) { c.p.copy(_ltB); c.moving = 1; } else c.t = 0; }
+    if (c.moving) { _ltC.crossVectors(c.p, c.dir).normalize(); if (_ltC.dot(c.h) < 0) _ltC.negate(); c.h.lerp(_ltC, Math.min(1, dt * 7)); c.w = (c.w || 0) + dt; if (pr && !this.vu.cr) { this.vu.cr = 1; this.noter('ltcrabe', c.p); } } c.h.addScaledVector(c.p, -c.p.dot(c.h)).normalize(); }
+  /* les bécasseaux : la bande suit le bord, monte devant la vague, redescend derrière elle */
+  const B = S.B, rep = T > .8 || nuit; if ((S.ft -= dt) <= 0 && !S.fly && !rep) { S.ft = rnd(28, 55); ltEnvole(S); } if (S.fly > 0) S.fly = Math.max(0, S.fly - dt); S.bl += S.dir * dt * (rep || S.fly ? 0 : .045); if (S.bl > .75) S.dir = -1; if (S.bl < -.35) S.dir = 1; let cour = 0;
+  for (const b of B) { const l1 = b.l0 + S.bl, e = ltBord(S, rep ? .024 : n, l1), va = ltVague(l1, t), dv = ltVague(l1, t + .12) - va, but = rep ? e - .2 - .035 * (b.i % 3) : e + va - b.m - .02 + (dv > 0 ? .012 : -.03), ol = b.l; if (S.fly > 0) { b.al = Math.min(1, b.al + dt * 2.2); } else b.al = Math.max(0, b.al - dt * 1.3);
+    b.pi = Math.max(0, b.pi - dt); const ds = but - b.s, dl = l1 - b.l, vm = b.al > .2 ? .9 : b.pi > 0 ? 0 : .34, d = Math.hypot(ds, dl), v = Math.min(vm * dt, d * Math.min(1, dt * 7)); if (d > .004 && v > 0) { b.s += ds / d * v; b.l += dl / d * v; } b.v += (v / Math.max(dt, 1e-4) - b.v) * Math.min(1, dt * 10); if (b.v > .12) cour++;
+    ltQ(S, b.s, b.l, b.p); b.w += b.v * dt * 95; if (d > .006 && b.v > .02) { _ltA.copy(S.e).multiplyScalar(ds).addScaledVector(S.f, dl + .3 * S.dir * Math.abs(ds)); _ltA.addScaledVector(b.p, -_ltA.dot(b.p)); if (_ltA.lengthSq() > 1e-9) b.h.lerp(_ltA.normalize(), Math.min(1, dt * 6.5)); } b.h.addScaledVector(b.p, -b.p.dot(b.h)).normalize(); if (!rep && !b.al && !b.pi && dv > .001 && (b.t -= dt) <= 0) { b.t = rnd(.5, 1.6); b.pi = rnd(.4, .9); } }
+  if (pr && cour > B.length * .6 && !S.fly && !this.vu.be) { this.vu.be = 1; this.noter('ltbecasseau', B[0].p); } if (pr && !S.fly && cour > 4 && Math.random() < dt * .25) czSfx('plip', B[0].p);
+  /* le courlis : trois pas, on écoute, on plonge le bec entier */
+  for (const u of S.U) { u.t -= dt; u.moving = 0; const e = ltBord(S, n, u.l); if (u.st === 'sonde') { u.hd = Math.min(1, u.hd + dt * 2.4); if (u.t <= 0) { u.st = 'leve'; u.t = 1.4; if (pr) this.noter('ltcourlis', u.p); } continue; } u.hd = Math.max(0, u.hd - dt * 2.4); if (u.st === 'leve') { if (u.t <= 0) { u.st = 'marche'; u.t = rnd(2, 4); u.tg = null; } continue; } if (nuit) continue; if (!u.tg) { u.l = clamp(u.l + rnd(-.25, .25), u.i ? .75 : -1.4, u.i ? 1.4 : -.75); u.tg = ltQ(S, ltBord(S, Math.max(n, -.05), u.l) - rnd(.03, .16), u.l); } const d = angB(u.p, u.tg); if (d < .0015 || u.t <= -6) { u.st = bas || Math.random() < .4 ? 'sonde' : 'leve'; u.t = 2.2; } else { epFace(u, u.tg, dt * 4); u.p.addScaledVector(_ltA.copy(u.tg).sub(u.p).normalize(), Math.min(d, dt * .0062)).normalize(); u.moving = 1; u.w += dt * 6; } }
+  if (pr && !this.vu.et && bas && S.X.some(x => x.p.dot(CF) > .9998)) { this.vu.et = 1; this.noter('ltetoile', S.X[0].p); } }
+
+  dessiner(rdt, now) { for (const m of ltAll) m.count = 0; this.niveau(); const S = this.S; if (!this.on || !S || !S.ok || MT.play || camS.d > 22) { for (const m of ltAll) m.instanceMatrix.needsUpdate = true; return; } const see = p => p.dot(CZ.vc) > .6 && !cfHid(p), n = this.n, det = camS.d < 18.5, gel = iced(S.c), eau = R + n;
+  const po = (o, y, s, a = 0, b = 0, sy) => { czBasis(o.p, o.h, y, s, a, b, 0, sy); return _zM; };
+  for (const m of S.M) if (see(m.p)) { m.r = ltSol(m.p) + .01; svPose(ltMar, po(m, m.r, m.s)); _zM.multiply(_ltM.makeTranslation(0, .012, 0)); svPose(ltEau, _zM); if (det && eau < m.r + .02) for (const f of m.P) { const a = f.a + now * f.v * .5 + .5 * Math.sin(now * f.v + f.ph); svLoc(_ltM, _zM, Math.cos(a) * .07, -.004, Math.sin(a) * .07, 0, -a, 0); svPose(ltPoi, _ltM); } }
+  for (const g of S.G) if (see(g.p)) { const r = ltSol(g.p), k = clamp((eau - r - .008) / (.075 * g.s), 0, 1), w = Math.sin(now * .8 + g.ph); g.k += (k - g.k) * Math.min(1, rdt * 2); svPose(ltAlg, po(g, r, g.s, .25 * w * g.k, .2 * Math.cos(now * .7 + g.ph) * g.k, Math.min(.26 + .85 * g.k, 1.1))); }
+  if (!det) return ltFin(); for (const x of S.X) if (see(x.p)) { po(x, ltSol(x.p) + x.y + .002, x.s); _zM.multiply(_ltM.makeRotationY(.05 * Math.sin(now * .12 + x.ph))); svPose(ltEto, _zM, _ltK.set(x.c)); } for (const o of S.O) if (see(o.p)) svPose(ltOur, po(o, ltSol(o.p) + o.y, o.s)); for (const c of S.K) if (see(c.p)) svPose(ltCoq, po(c, ltSol(c.p), c.s), _ltK.set(c.c));
+  for (const a of S.A) if (see(a.p)) { svPose(ltAne, po(a, ltSol(a.p) + a.y, a.s, 0, 0, .7 + .3 * a.k)); if (a.k > .08) { _zM.multiply(_ltM.makeTranslation(0, .016, 0)).multiply(_ltM.makeRotationX(.12 * Math.sin(now * 1.1 + a.ph))).scale(_ltC.set(.35 + .65 * a.k, a.k, .35 + .65 * a.k)); svPose(ltTen, _zM, _ltK.set(a.c)); } }
+  for (const c of S.C) if (c.k > .03 && see(c.p)) { gsVp(c.vp, c.p, Math.min(1, rdt * 14)); const b = c.moving ? Math.abs(Math.sin(now * 17 + c.ph)) * .003 : 0, sa = c.sa > 0 ? -.45 * Math.sin(Math.PI * clamp(c.sa / 2.4, 0, 1)) * (.75 + .25 * Math.sin(now * 9)) : 0; czBasis(c.vp, c.h, ltSol(c.vp) - .02 * (1 - c.k) + b, c.sc * c.k, sa, c.moving ? .1 * Math.sin(now * 17 + c.ph) : 0); svPose(ltCra, _zM, _ltK.set(['#ffffff', '#ffe0c0', '#d8e8c8'][c.i % 3])); }
+  for (const b of S.B) if (see(b.p)) { gsVp(b.vp, b.p, Math.min(1, rdt * 16)); const vol = b.al, rep = !vol && b.v < .03 && this.T > .8, y = Math.max(ltSol(b.vp), eau - .012) + vol * (.32 + .05 * Math.sin(now * 2 + b.i)), pic = b.pi > 0 ? .75 + .2 * Math.sin(now * 22) : 0; czBasis(b.vp, b.h, y, 1.55, vol > .1 ? -.12 : pic, vol > .1 ? .25 * Math.sin(now * 1.3) : 0); _ltM.copy(_zM); if (pic) { _ltM.multiply(_vjT(0, .008, -.004)); } svPose(ltBec, _ltM); const run = Math.min(1, b.v / .1);
+    if (vol > .1) { const f = Math.sin(now * 26 + b.ph) * .9; svPose(ltVol, svLoc(_zb2, _zM, .008, .04, -.002, 0, 0, f)); svPose(ltVog, svLoc(_zb2, _zM, -.008, .04, -.002, 0, 0, -f)); } else for (const k of [1, -1]) { if (rep && k < 0) continue; svPose(ltJam, svLoc(_zb2, _zM, rep ? 0 : k * .0065, .0005, -.001, run * .85 * Math.sin(b.w + (k > 0 ? 0 : Math.PI)) - pic, 0, 0)); } }
+  for (const u of S.U) if (see(u.p)) { gsVp(u.vp, u.p, Math.min(1, rdt * 10)); const k = u.hd * u.hd * (3 - 2 * u.hd); czBasis(u.vp, u.h, Math.max(ltSol(u.vp), eau - .03), 1.7, .5 * k, u.moving ? .04 * Math.sin(u.w) : 0); _ltM.copy(_zM); svPose(ltCou, _ltM); svPose(ltCot, svLoc(_zb2, _ltM, 0, .088, .024, 1.35 * k + (u.moving ? .1 * Math.sin(u.w * 2) : .05 * Math.sin(now + u.i)) + (k > .9 ? .08 * Math.sin(now * 14) : 0), k ? 0 : .5 * Math.sin(czPal(now * .4 + u.i) * 2), 0)); }
+  ltFin(); }
+
+  toucher(p) { const S = this.S; if (!S || !S.ok) return; for (const c of S.C) if (angB(c.p, p) < .03) c.peur = rnd(3, 7); if (!S.fly && S.B.some(b => angB(b.p, p) < .025)) ltEnvole(S); }
+
+  raconter(L) { const S = this.S; if (!S || !S.ok || camS.d > 18 || S.c.dot(CZ.vc) < .95) return; const at = (k, o, t) => L.push({ k, p: o.p, o, t }); for (const m of S.M) at('maree', m, 'Une mare : tout un monde que la mer a oublié'); for (const c of S.C) if (c.k > .6) at('crabe', c, c.sa > 0 ? 'Le crabe salue, ou menace. Lui seul le sait' : c.peur > 0 ? 'Au trou, vite' : 'Le crabe va droit au but, de côté'); for (const x of S.X.slice(0, 6)) at('etoilemer', x, 'Une étoile de mer. Elle marche, mais il faut du temps pour le voir'); for (const b of S.B) at('becasseau', b, S.fly ? 'La bande s’envole d’un seul coup d’aile' : this.T > .8 ? 'Le bécasseau attend la mer basse sur une patte' : 'Les bécasseaux courent devant la vague, et reviennent derrière elle'); for (const u of S.U) at('courlis', u, u.st === 'sonde' ? 'Le courlis plonge son bec entier dans le sable' : 'Le courlis écoute sous ses pieds'); at('mer', { p: ltQ(S, ltBord(S, this.n, 0) + .15, 0, _ltB).clone() }, this.mot()); }
+
+  signaler(L) { const S = this.S; if (S && S.ok && this.T < .5) { L.push({ k: 'becasseau', p: S.B[0].p, d: 13.6, w: 4 }); L.push({ k: 'maree', p: S.M[0].p, d: 13.2, w: 3 }); } }
+
+  compterVies(a) { const S = this.S; if (!S || !S.ok || S.c.dot(CZ.vc) < .5) return; a('becasseau', S.B[3].p, this.T < .5 ? 9 : 4, S.B[3]); a('courlis', S.U[0].p, S.U[0].st === 'sonde' ? 8 : 4, S.U[0]); const c = S.C.find(c => c.k > .8); if (c) a('crabe', c.p, c.sa > 0 ? 7 : 4, c); if (this.T < .4) a('maree', S.M[0].p, 6, S.M[0]); }
+
+  noter(k, p) { this.st[k] = (this.st[k] || 0) + 1; CZ.evenement(k, p); z2See(k, p); }
+
+  niveau() { this.T = mgMaree(); this.viv = ltViv(); const x = this.T * 2 - 1; this.n = (x < 0 ? x * .052 : x * .022) * this.viv; this.U.value = this.n / R; }
+
+  lieux() { this.E = []; const C = [], ex = [BW.on && BW.c, MG.on && MG.c, DP.on && DP.c, FE.on && FE.c].filter(Boolean);
+  for (let i = 0; i < 2600; i++) { const y = 1 - 2 * (i + .5) / 2600, r = Math.sqrt(1 - y * y), a = i * 2.39996323; if (Math.abs(y) > .8) continue; const q = new V3(Math.cos(a) * r, y, Math.sin(a) * r), h = H(q); if (h > .003 || h < -.003 || polar(q) || iced(q) || ruWet(q, .03) || ex.some(c => c && angB(c, q) < .24)) continue;
+    const g = new V3(); for (let k = 0; k < 12; k++) { const x = offsetDir(q, .06, k * .5236, _ltA); g.addScaledVector(_ltB.copy(x).sub(q), -clamp(H(x), -.03, .03)); } g.addScaledVector(q, -g.dot(q)); if (g.lengthSq() < 1e-12) continue; g.normalize(); const S = { c: q, e: g, f: new V3().crossVectors(q, g).normalize() }; if (H(ltQ(S, 1.1, 0, _ltA)) > -.012 || H(ltQ(S, -.6, 0, _ltA)) < .003 || H(ltQ(S, 2, 0, _ltA)) > -.012) continue;
+    /* la largeur que la mer découvre */
+    let w = 0; for (let s = -.3; s < 1.3; s += .1) { const h = H(ltQ(S, s, 0, _ltA)); if (h < .001 && h > -.0052) w += .1; } if (w > .15) C.push([w - (desertAt(q) ? .2 : 0), S]); }
+  C.sort((a, b) => b[0] - a[0]); for (const [, S] of C) if (this.E.length < 5 && this.E.every(o => angB(o.c, S.c) > .45)) this.E.push(S); this.on = this.E.length > 0; }
+
+  /* où est l'eau, le long de la grève, pour chaque niveau */
+  peupler(S) { S.D = []; for (let j = 0; j < LTL; j++) { const l = (j / (LTL - 1) * 2 - 1) * LTW, row = []; for (const v of LTV) { let s = -.8; for (; s < 1.7; s += .03) if (R * H(ltQ(S, s, l, _ltA)) < v) break; row.push(s); } S.D.push(row); }
+  const at = (n, l) => ltBord(S, n, l), an = R / R; S.M = [-.55, .5].map((l, i) => { const p = ltQ(S, at(-.02, l), l); return { p, h: randTangent(p), s: rnd(.9, 1.2), i, P: Array.from({ length: 3 }, (_, k) => ({ a: k * 2, v: rnd(.4, .9), ph: rnd(0, 9) })) }; });
+  S.X = Array.from({ length: LTN.et }, (_, i) => { const l = rnd(-1.3, 1.3), m = i < 4 && S.M[i % 2], p = m ? offsetDir(m.p, .009 * m.s, i * 2.2, new V3()) : ltQ(S, at(rnd(-.05, -.016), l) , l); return { p, h: randTangent(p), s: rnd(.7, 1.25), c: pick(['#ff7a2e', '#e8503a', '#a05ac8', '#ffa83e', '#ff9ab0']), y: m ? .008 : 0, ph: rnd(0, 9) }; });
+  S.A = Array.from({ length: 6 }, (_, i) => { const m = S.M[i % 2], p = offsetDir(m.p, (i < 4 ? .0085 : .0155) * m.s, i * 1.9 + 1, new V3()); return { p, h: randTangent(p), s: rnd(1, 1.35), k: 0, y: i < 4 ? .003 : .012, dans: i < 4, c: pick(['#ffb0c0', '#c8f0a0', '#ffd0a0']), ph: rnd(0, 9) }; });
+  S.G = Array.from({ length: LTN.al }, (_, i) => { const l = i < 6 ? 0 : rnd(-1.45, 1.45), m = S.M[i % 2], p = i < 6 ? offsetDir(m.p, .0165 * m.s, i * 1.1, new V3()) : ltQ(S, at(rnd(-.055, -.02), l), l); return { p, h: randTangent(p), s: rnd(.8, 1.5), k: 0, ph: rnd(0, 9) }; });
+  S.O = Array.from({ length: LTN.ou }, (_, i) => { const l = rnd(-1.3, 1.3), m = i < 3 && S.M[i % 2], p = m ? offsetDir(m.p, .0125 * m.s, i * 2.6 + .8, new V3()) : ltQ(S, at(rnd(-.056, -.04), l), l); return { p, h: randTangent(p), s: rnd(.8, 1.2), y: m ? .01 : 0 }; });
+  S.K = Array.from({ length: LTN.co }, () => { const l = rnd(-1.5, 1.5), p = ltQ(S, at(rnd(-.03, .02), l) + rnd(-.03, .03), l); return { p, h: randTangent(p), s: rnd(.7, 1.4), c: pick(['#ffffff', '#ffe0d0', '#f8d8e8', '#e8e0d0']) }; });
+  S.C = Array.from({ length: LTN.cr }, (_, i) => { const l = rnd(-1.3, 1.3), p = ltQ(S, at(rnd(-.04, -.006), l), l); return { i, t0: p.clone(), p: p.clone(), vp: p.clone(), h: randTangent(p), dir: randTangent(p), k: 0, t: rnd(0, 5), st: 'trou', sc: rnd(.85, 1.35), ph: rnd(0, 9), sa: 0, peur: 0, moving: 0 }; });
+  S.B = Array.from({ length: LTN.be }, (_, i) => { const l = -.5 + i * .075 + rnd(-.02, .02); const p = ltQ(S, at(this.n, l) - .06, l); return { i, l, l0: l, s: at(this.n, l) - .06, m: rnd(.015, .075), p, vp: p.clone(), h: S.f.clone(), y: 0, w: 0, v: 0, pi: 0, t: rnd(0, 2), ph: rnd(0, 9), al: 0 }; }); S.dir = 1; S.bl = 0; S.fly = 0; S.ft = rnd(20, 40);
+  S.U = [0, 1].map(i => { const l = i ? 1.05 : -1.1, p = ltQ(S, at(-.02, l), l); return { i, l, p, vp: p.clone(), h: randTangent(p), t: rnd(1, 4), tg: null, st: 'marche', w: 0, hd: 0 }; }); S.ok = 1; }
+
+  recommencerLt() { Object.assign(this, { on: 0, E: [], S: null, st: {}, vu: {}, h: 0 }); for (const m of ltAll) m.count = 0; this.niveau(); }
+
+  mot() { const b = this.T < .35, m = bmMont(); return (b ? 'La mer est basse' : this.T > .65 ? 'La mer est haute' : m ? 'La mer monte' : 'La mer descend') + (this.viv > .9 ? '. Grande marée : la lune tire de toutes ses forces' : this.viv < .65 ? '. Petite marée : la lune est à moitié' : ''); }
+}
+const LTO = new Littoral();
+const _ltA = new V3(), _ltB = new V3(), _ltC = new V3(), _ltM = new THREE.Matrix4(), _ltK = new THREE.Color();
+ 
 /* le niveau de la mer, en unités du monde : vives-eaux quand la lune est pleine ou nouvelle */
 const ltViv = () => .55 + .45 * Math.abs(Math.cos(CLK / 90 / 8 * TAU));
-function ltNiveau() { LTO.T = mgMaree(); LTO.viv = ltViv(); const x = LTO.T * 2 - 1; LTO.n = (x < 0 ? x * .052 : x * .022) * LTO.viv; LTO.U.value = LTO.n / R; }
+ 
 waterMat.needsUpdate = true;
 /* ---------- ceux de l'estran ---------- */
 const ltPatte = (k, i) => { const z = .012 - i * .011, a = mgSeg(ntV(k * .016, .015, z * .7), ntV(k * .033, .021, z * 1.5), .0026, .0022, '#d0663a'), b = mgSeg(ntV(k * .033, .021, z * 1.5), ntV(k * .044, .001, z * 2), .0021, .0009, '#a84a2a'); return [a, b]; };
@@ -27,65 +112,17 @@ const ltCot = z3IM(merge([mgSeg(ntV(0, 0, 0), ntV(0, .034, .012), .0085, .0068, 
 const ltAll = [ltCra, ltAlg, ltEto, ltAne, ltTen, ltOur, ltCoq, ltMar, ltEau, ltPoi, ltBec, ltJam, ltVol, ltVog, ltCou, ltCot];
 /* ---------- les lieux : les grèves les plus douces, trouvées sans rien changer à la planète ---------- */
 const ltQ = (S, s, l, o = new V3()) => o.copy(S.c).addScaledVector(S.e, s / R).addScaledVector(S.f, l / R).normalize(), ltSol = p => R * (1 + H(p));
-function ltLieux() { LTO.E = []; const C = [], ex = [BW.on && BW.c, MG.on && MG.c, DP.on && DP.c, FE.on && FE.c].filter(Boolean);
-  for (let i = 0; i < 2600; i++) { const y = 1 - 2 * (i + .5) / 2600, r = Math.sqrt(1 - y * y), a = i * 2.39996323; if (Math.abs(y) > .8) continue; const q = new V3(Math.cos(a) * r, y, Math.sin(a) * r), h = H(q); if (h > .003 || h < -.003 || polar(q) || iced(q) || ruWet(q, .03) || ex.some(c => c && angB(c, q) < .24)) continue;
-    const g = new V3(); for (let k = 0; k < 12; k++) { const x = offsetDir(q, .06, k * .5236, _ltA); g.addScaledVector(_ltB.copy(x).sub(q), -clamp(H(x), -.03, .03)); } g.addScaledVector(q, -g.dot(q)); if (g.lengthSq() < 1e-12) continue; g.normalize(); const S = { c: q, e: g, f: new V3().crossVectors(q, g).normalize() }; if (H(ltQ(S, 1.1, 0, _ltA)) > -.012 || H(ltQ(S, -.6, 0, _ltA)) < .003 || H(ltQ(S, 2, 0, _ltA)) > -.012) continue;
-    /* la largeur que la mer découvre */
-    let w = 0; for (let s = -.3; s < 1.3; s += .1) { const h = H(ltQ(S, s, 0, _ltA)); if (h < .001 && h > -.0052) w += .1; } if (w > .15) C.push([w - (desertAt(q) ? .2 : 0), S]); }
-  C.sort((a, b) => b[0] - a[0]); for (const [, S] of C) if (LTO.E.length < 5 && LTO.E.every(o => angB(o.c, S.c) > .45)) LTO.E.push(S); LTO.on = LTO.E.length > 0; }
+ 
 const LTL = 11, LTV = [-.056, -.036, -.018, 0, .024], LTW = 1.5;
-/* où est l'eau, le long de la grève, pour chaque niveau */
-function ltPeuple(S) { S.D = []; for (let j = 0; j < LTL; j++) { const l = (j / (LTL - 1) * 2 - 1) * LTW, row = []; for (const v of LTV) { let s = -.8; for (; s < 1.7; s += .03) if (R * H(ltQ(S, s, l, _ltA)) < v) break; row.push(s); } S.D.push(row); }
-  const at = (n, l) => ltBord(S, n, l), an = R / R; S.M = [-.55, .5].map((l, i) => { const p = ltQ(S, at(-.02, l), l); return { p, h: randTangent(p), s: rnd(.9, 1.2), i, P: Array.from({ length: 3 }, (_, k) => ({ a: k * 2, v: rnd(.4, .9), ph: rnd(0, 9) })) }; });
-  S.X = Array.from({ length: LTN.et }, (_, i) => { const l = rnd(-1.3, 1.3), m = i < 4 && S.M[i % 2], p = m ? offsetDir(m.p, .009 * m.s, i * 2.2, new V3()) : ltQ(S, at(rnd(-.05, -.016), l) , l); return { p, h: randTangent(p), s: rnd(.7, 1.25), c: pick(['#ff7a2e', '#e8503a', '#a05ac8', '#ffa83e', '#ff9ab0']), y: m ? .008 : 0, ph: rnd(0, 9) }; });
-  S.A = Array.from({ length: 6 }, (_, i) => { const m = S.M[i % 2], p = offsetDir(m.p, (i < 4 ? .0085 : .0155) * m.s, i * 1.9 + 1, new V3()); return { p, h: randTangent(p), s: rnd(1, 1.35), k: 0, y: i < 4 ? .003 : .012, dans: i < 4, c: pick(['#ffb0c0', '#c8f0a0', '#ffd0a0']), ph: rnd(0, 9) }; });
-  S.G = Array.from({ length: LTN.al }, (_, i) => { const l = i < 6 ? 0 : rnd(-1.45, 1.45), m = S.M[i % 2], p = i < 6 ? offsetDir(m.p, .0165 * m.s, i * 1.1, new V3()) : ltQ(S, at(rnd(-.055, -.02), l), l); return { p, h: randTangent(p), s: rnd(.8, 1.5), k: 0, ph: rnd(0, 9) }; });
-  S.O = Array.from({ length: LTN.ou }, (_, i) => { const l = rnd(-1.3, 1.3), m = i < 3 && S.M[i % 2], p = m ? offsetDir(m.p, .0125 * m.s, i * 2.6 + .8, new V3()) : ltQ(S, at(rnd(-.056, -.04), l), l); return { p, h: randTangent(p), s: rnd(.8, 1.2), y: m ? .01 : 0 }; });
-  S.K = Array.from({ length: LTN.co }, () => { const l = rnd(-1.5, 1.5), p = ltQ(S, at(rnd(-.03, .02), l) + rnd(-.03, .03), l); return { p, h: randTangent(p), s: rnd(.7, 1.4), c: pick(['#ffffff', '#ffe0d0', '#f8d8e8', '#e8e0d0']) }; });
-  S.C = Array.from({ length: LTN.cr }, (_, i) => { const l = rnd(-1.3, 1.3), p = ltQ(S, at(rnd(-.04, -.006), l), l); return { i, t0: p.clone(), p: p.clone(), vp: p.clone(), h: randTangent(p), dir: randTangent(p), k: 0, t: rnd(0, 5), st: 'trou', sc: rnd(.85, 1.35), ph: rnd(0, 9), sa: 0, peur: 0, moving: 0 }; });
-  S.B = Array.from({ length: LTN.be }, (_, i) => { const l = -.5 + i * .075 + rnd(-.02, .02); const p = ltQ(S, at(LTO.n, l) - .06, l); return { i, l, l0: l, s: at(LTO.n, l) - .06, m: rnd(.015, .075), p, vp: p.clone(), h: S.f.clone(), y: 0, w: 0, v: 0, pi: 0, t: rnd(0, 2), ph: rnd(0, 9), al: 0 }; }); S.dir = 1; S.bl = 0; S.fly = 0; S.ft = rnd(20, 40);
-  S.U = [0, 1].map(i => { const l = i ? 1.05 : -1.1, p = ltQ(S, at(-.02, l), l); return { i, l, p, vp: p.clone(), h: randTangent(p), t: rnd(1, 4), tg: null, st: 'marche', w: 0, hd: 0 }; }); S.ok = 1; }
+ 
 function ltBord(S, n, l) { const x = clamp((l / LTW + 1) / 2, 0, 1) * (LTL - 1), j = Math.min(LTL - 2, Math.floor(x)), f = x - j; let v = 0; while (v < LTV.length - 2 && n > LTV[v + 1]) v++; const u = clamp((n - LTV[v]) / (LTV[v + 1] - LTV[v]), 0, 1), g = r => r[v] + (r[v + 1] - r[v]) * u; return g(S.D[j]) * (1 - f) + g(S.D[j + 1]) * f; }
 /* la vague qui monte et se retire : une longue respiration, jamais tout à fait la même */
 const ltVague = (l, t) => .05 * Math.sin(t * .95 + l * 1.3) + .022 * Math.sin(t * 1.9 - l * 2.1);
-function ltReset() { Object.assign(LTO, { on: 0, E: [], S: null, st: {}, vu: {}, h: 0 }); for (const m of ltAll) m.count = 0; ltNiveau(); }
-function ltSim(dt) { if (MT.play) return; ltNiveau(); if (!LTO.pret) { LTO.pret = 1; } if (!LTO.E.length && !LTO.ch && NT.on) { LTO.ch = 1; ltLieux(); } if (!LTO.on) return;
-  if ((LTO.ct = (LTO.ct || 0) - dt) <= 0) { LTO.ct = .8; const S = LTO.E.slice().sort((a, b) => b.c.dot(CZ.vc) - a.c.dot(CZ.vc))[0]; LTO.S = S && S.c.dot(CZ.vc) > .55 ? S : null; if (LTO.S && !LTO.S.ok) ltPeuple(LTO.S); }
-  const S = LTO.S; if (!S) return; const nuit = S.c.dot(sunDir) < -.12, n = LTO.n, T = LTO.T, bas = T < .4, pr = S.c.dot(CZ.vc) > .97 && camS.d < 18; S.t = (S.t || 0) + dt; const t = S.t;
-  if (pr) { if (T < .04 && LTO.h !== -1) { LTO.h = -1; ltDit(LTO.viv > .93 ? 'ltvives' : 'ltbasse', S.c); } else if (T > .96) LTO.h = 1; }
-  /* les anémones s'ouvrent dans l'eau, se ferment à l'air */
-  for (const a of S.A) a.k += ((a.dans || R + n > ltSol(a.p) + .02 ? 1 : 0) - a.k) * Math.min(1, dt * .8);
-  /* les crabes : de côté, par à-coups ; une ombre, et tout le monde rentre */
-  for (const c of S.C) { const sec = ltSol(c.t0) > R + n + .004; c.peur = Math.max(0, c.peur - dt); c.sa = Math.max(0, c.sa - dt); c.moving = 0; if (c.st === 'trou') { c.k = Math.max(0, c.k - dt * 3); if (sec && !c.peur && (c.t -= dt) <= 0) { c.st = 'sort'; c.p.copy(c.t0); c.t = rnd(1, 3); } continue; }
-    c.k = Math.min(1, c.k + dt * 2); if (!sec || c.peur > 0) { const d = angB(c.p, c.t0); if (d < .0016) { c.st = 'trou'; c.t = rnd(2, 9); continue; } _ltA.copy(c.t0).addScaledVector(c.p, -c.t0.dot(c.p)).normalize(); c.p.addScaledVector(_ltA, Math.min(d, dt * (c.peur ? .035 : .015))).normalize(); c.dir.copy(_ltA); c.moving = 1; }
-    else if ((c.t -= dt) <= 0) { if (c.st === 'court') { c.st = 'sort'; c.t = rnd(1, 4.5); if (Math.random() < .4) c.sa = 2.4; } else { c.st = 'court'; c.t = rnd(.5, 1.4); c.dir.copy(randTangent(c.p)); if (angB(c.p, c.t0) > .02) c.dir.copy(_ltA.copy(c.t0).addScaledVector(c.p, -c.t0.dot(c.p)).normalize()); } }
-    else if (c.st === 'court') { _ltB.copy(c.p).addScaledVector(c.dir, dt * .017).normalize(); if (ltSol(_ltB) > R + n + .004 && R * H(_ltB) < .05) { c.p.copy(_ltB); c.moving = 1; } else c.t = 0; }
-    if (c.moving) { _ltC.crossVectors(c.p, c.dir).normalize(); if (_ltC.dot(c.h) < 0) _ltC.negate(); c.h.lerp(_ltC, Math.min(1, dt * 7)); c.w = (c.w || 0) + dt; if (pr && !LTO.vu.cr) { LTO.vu.cr = 1; ltDit('ltcrabe', c.p); } } c.h.addScaledVector(c.p, -c.p.dot(c.h)).normalize(); }
-  /* les bécasseaux : la bande suit le bord, monte devant la vague, redescend derrière elle */
-  const B = S.B, rep = T > .8 || nuit; if ((S.ft -= dt) <= 0 && !S.fly && !rep) { S.ft = rnd(28, 55); ltEnvole(S); } if (S.fly > 0) S.fly = Math.max(0, S.fly - dt); S.bl += S.dir * dt * (rep || S.fly ? 0 : .045); if (S.bl > .75) S.dir = -1; if (S.bl < -.35) S.dir = 1; let cour = 0;
-  for (const b of B) { const l1 = b.l0 + S.bl, e = ltBord(S, rep ? .024 : n, l1), va = ltVague(l1, t), dv = ltVague(l1, t + .12) - va, but = rep ? e - .2 - .035 * (b.i % 3) : e + va - b.m - .02 + (dv > 0 ? .012 : -.03), ol = b.l; if (S.fly > 0) { b.al = Math.min(1, b.al + dt * 2.2); } else b.al = Math.max(0, b.al - dt * 1.3);
-    b.pi = Math.max(0, b.pi - dt); const ds = but - b.s, dl = l1 - b.l, vm = b.al > .2 ? .9 : b.pi > 0 ? 0 : .34, d = Math.hypot(ds, dl), v = Math.min(vm * dt, d * Math.min(1, dt * 7)); if (d > .004 && v > 0) { b.s += ds / d * v; b.l += dl / d * v; } b.v += (v / Math.max(dt, 1e-4) - b.v) * Math.min(1, dt * 10); if (b.v > .12) cour++;
-    ltQ(S, b.s, b.l, b.p); b.w += b.v * dt * 95; if (d > .006 && b.v > .02) { _ltA.copy(S.e).multiplyScalar(ds).addScaledVector(S.f, dl + .3 * S.dir * Math.abs(ds)); _ltA.addScaledVector(b.p, -_ltA.dot(b.p)); if (_ltA.lengthSq() > 1e-9) b.h.lerp(_ltA.normalize(), Math.min(1, dt * 6.5)); } b.h.addScaledVector(b.p, -b.p.dot(b.h)).normalize(); if (!rep && !b.al && !b.pi && dv > .001 && (b.t -= dt) <= 0) { b.t = rnd(.5, 1.6); b.pi = rnd(.4, .9); } }
-  if (pr && cour > B.length * .6 && !S.fly && !LTO.vu.be) { LTO.vu.be = 1; ltDit('ltbecasseau', B[0].p); } if (pr && !S.fly && cour > 4 && Math.random() < dt * .25) czSfx('plip', B[0].p);
-  /* le courlis : trois pas, on écoute, on plonge le bec entier */
-  for (const u of S.U) { u.t -= dt; u.moving = 0; const e = ltBord(S, n, u.l); if (u.st === 'sonde') { u.hd = Math.min(1, u.hd + dt * 2.4); if (u.t <= 0) { u.st = 'leve'; u.t = 1.4; if (pr) ltDit('ltcourlis', u.p); } continue; } u.hd = Math.max(0, u.hd - dt * 2.4); if (u.st === 'leve') { if (u.t <= 0) { u.st = 'marche'; u.t = rnd(2, 4); u.tg = null; } continue; } if (nuit) continue; if (!u.tg) { u.l = clamp(u.l + rnd(-.25, .25), u.i ? .75 : -1.4, u.i ? 1.4 : -.75); u.tg = ltQ(S, ltBord(S, Math.max(n, -.05), u.l) - rnd(.03, .16), u.l); } const d = angB(u.p, u.tg); if (d < .0015 || u.t <= -6) { u.st = bas || Math.random() < .4 ? 'sonde' : 'leve'; u.t = 2.2; } else { epFace(u, u.tg, dt * 4); u.p.addScaledVector(_ltA.copy(u.tg).sub(u.p).normalize(), Math.min(d, dt * .0062)).normalize(); u.moving = 1; u.w += dt * 6; } }
-  if (pr && !LTO.vu.et && bas && S.X.some(x => x.p.dot(CF) > .9998)) { LTO.vu.et = 1; ltDit('ltetoile', S.X[0].p); } }
-function ltEnvole(S, f = 3.4) { S.fly = f; czSfx('flap', S.B[0].p); S.bl += S.dir * .3; S.bl = clamp(S.bl, -.5, .9); if (S.c.dot(CZ.vc) > .97) ltDit('ltenvol', S.B[0].p); }
-function ltFrame(rdt, now) { for (const m of ltAll) m.count = 0; ltNiveau(); const S = LTO.S; if (!LTO.on || !S || !S.ok || MT.play || camS.d > 22) { for (const m of ltAll) m.instanceMatrix.needsUpdate = true; return; } const see = p => p.dot(CZ.vc) > .6 && !cfHid(p), n = LTO.n, det = camS.d < 18.5, gel = iced(S.c), eau = R + n;
-  const po = (o, y, s, a = 0, b = 0, sy) => { czBasis(o.p, o.h, y, s, a, b, 0, sy); return _zM; };
-  for (const m of S.M) if (see(m.p)) { m.r = ltSol(m.p) + .01; svPose(ltMar, po(m, m.r, m.s)); _zM.multiply(_ltM.makeTranslation(0, .012, 0)); svPose(ltEau, _zM); if (det && eau < m.r + .02) for (const f of m.P) { const a = f.a + now * f.v * .5 + .5 * Math.sin(now * f.v + f.ph); svLoc(_ltM, _zM, Math.cos(a) * .07, -.004, Math.sin(a) * .07, 0, -a, 0); svPose(ltPoi, _ltM); } }
-  for (const g of S.G) if (see(g.p)) { const r = ltSol(g.p), k = clamp((eau - r - .008) / (.075 * g.s), 0, 1), w = Math.sin(now * .8 + g.ph); g.k += (k - g.k) * Math.min(1, rdt * 2); svPose(ltAlg, po(g, r, g.s, .25 * w * g.k, .2 * Math.cos(now * .7 + g.ph) * g.k, Math.min(.26 + .85 * g.k, 1.1))); }
-  if (!det) return ltFin(); for (const x of S.X) if (see(x.p)) { po(x, ltSol(x.p) + x.y + .002, x.s); _zM.multiply(_ltM.makeRotationY(.05 * Math.sin(now * .12 + x.ph))); svPose(ltEto, _zM, _ltK.set(x.c)); } for (const o of S.O) if (see(o.p)) svPose(ltOur, po(o, ltSol(o.p) + o.y, o.s)); for (const c of S.K) if (see(c.p)) svPose(ltCoq, po(c, ltSol(c.p), c.s), _ltK.set(c.c));
-  for (const a of S.A) if (see(a.p)) { svPose(ltAne, po(a, ltSol(a.p) + a.y, a.s, 0, 0, .7 + .3 * a.k)); if (a.k > .08) { _zM.multiply(_ltM.makeTranslation(0, .016, 0)).multiply(_ltM.makeRotationX(.12 * Math.sin(now * 1.1 + a.ph))).scale(_ltC.set(.35 + .65 * a.k, a.k, .35 + .65 * a.k)); svPose(ltTen, _zM, _ltK.set(a.c)); } }
-  for (const c of S.C) if (c.k > .03 && see(c.p)) { gsVp(c.vp, c.p, Math.min(1, rdt * 14)); const b = c.moving ? Math.abs(Math.sin(now * 17 + c.ph)) * .003 : 0, sa = c.sa > 0 ? -.45 * Math.sin(Math.PI * clamp(c.sa / 2.4, 0, 1)) * (.75 + .25 * Math.sin(now * 9)) : 0; czBasis(c.vp, c.h, ltSol(c.vp) - .02 * (1 - c.k) + b, c.sc * c.k, sa, c.moving ? .1 * Math.sin(now * 17 + c.ph) : 0); svPose(ltCra, _zM, _ltK.set(['#ffffff', '#ffe0c0', '#d8e8c8'][c.i % 3])); }
-  for (const b of S.B) if (see(b.p)) { gsVp(b.vp, b.p, Math.min(1, rdt * 16)); const vol = b.al, rep = !vol && b.v < .03 && LTO.T > .8, y = Math.max(ltSol(b.vp), eau - .012) + vol * (.32 + .05 * Math.sin(now * 2 + b.i)), pic = b.pi > 0 ? .75 + .2 * Math.sin(now * 22) : 0; czBasis(b.vp, b.h, y, 1.55, vol > .1 ? -.12 : pic, vol > .1 ? .25 * Math.sin(now * 1.3) : 0); _ltM.copy(_zM); if (pic) { _ltM.multiply(_vjT(0, .008, -.004)); } svPose(ltBec, _ltM); const run = Math.min(1, b.v / .1);
-    if (vol > .1) { const f = Math.sin(now * 26 + b.ph) * .9; svPose(ltVol, svLoc(_zb2, _zM, .008, .04, -.002, 0, 0, f)); svPose(ltVog, svLoc(_zb2, _zM, -.008, .04, -.002, 0, 0, -f)); } else for (const k of [1, -1]) { if (rep && k < 0) continue; svPose(ltJam, svLoc(_zb2, _zM, rep ? 0 : k * .0065, .0005, -.001, run * .85 * Math.sin(b.w + (k > 0 ? 0 : Math.PI)) - pic, 0, 0)); } }
-  for (const u of S.U) if (see(u.p)) { gsVp(u.vp, u.p, Math.min(1, rdt * 10)); const k = u.hd * u.hd * (3 - 2 * u.hd); czBasis(u.vp, u.h, Math.max(ltSol(u.vp), eau - .03), 1.7, .5 * k, u.moving ? .04 * Math.sin(u.w) : 0); _ltM.copy(_zM); svPose(ltCou, _ltM); svPose(ltCot, svLoc(_zb2, _ltM, 0, .088, .024, 1.35 * k + (u.moving ? .1 * Math.sin(u.w * 2) : .05 * Math.sin(now + u.i)) + (k > .9 ? .08 * Math.sin(now * 14) : 0), k ? 0 : .5 * Math.sin(czPal(now * .4 + u.i) * 2), 0)); }
-  ltFin(); }
+ 
+ 
+function ltEnvole(S, f = 3.4) { S.fly = f; czSfx('flap', S.B[0].p); S.bl += S.dir * .3; S.bl = clamp(S.bl, -.5, .9); if (S.c.dot(CZ.vc) > .97) LTO.noter('ltenvol', S.B[0].p); }
+ 
 const _zb2 = new THREE.Matrix4(), _vjM = new THREE.Matrix4(), _vjT = (x, y, z) => _vjM.makeTranslation(x, y, z);
 function ltFin() { for (const m of ltAll) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
-function ltMot() { const b = LTO.T < .35, m = bmMont(); return (b ? 'La mer est basse' : LTO.T > .65 ? 'La mer est haute' : m ? 'La mer monte' : 'La mer descend') + (LTO.viv > .9 ? '. Grande marée : la lune tire de toutes ses forces' : LTO.viv < .65 ? '. Petite marée : la lune est à moitié' : ''); }
-RG.push({ k: 'LTO', reset() { LTO.ch = 0; ltReset(); }, sim: ltSim, frame: ltFrame, touch(p) { const S = LTO.S; if (!S || !S.ok) return; for (const c of S.C) if (angB(c.p, p) < .03) c.peur = rnd(3, 7); if (!S.fly && S.B.some(b => angB(b.p, p) < .025)) ltEnvole(S); },
-  look(L) { const S = LTO.S; if (!S || !S.ok || camS.d > 18 || S.c.dot(CZ.vc) < .95) return; const at = (k, o, t) => L.push({ k, p: o.p, o, t }); for (const m of S.M) at('maree', m, 'Une mare : tout un monde que la mer a oublié'); for (const c of S.C) if (c.k > .6) at('crabe', c, c.sa > 0 ? 'Le crabe salue, ou menace. Lui seul le sait' : c.peur > 0 ? 'Au trou, vite' : 'Le crabe va droit au but, de côté'); for (const x of S.X.slice(0, 6)) at('etoilemer', x, 'Une étoile de mer. Elle marche, mais il faut du temps pour le voir'); for (const b of S.B) at('becasseau', b, S.fly ? 'La bande s’envole d’un seul coup d’aile' : LTO.T > .8 ? 'Le bécasseau attend la mer basse sur une patte' : 'Les bécasseaux courent devant la vague, et reviennent derrière elle'); for (const u of S.U) at('courlis', u, u.st === 'sonde' ? 'Le courlis plonge son bec entier dans le sable' : 'Le courlis écoute sous ses pieds'); at('mer', { p: ltQ(S, ltBord(S, LTO.n, 0) + .15, 0, _ltB).clone() }, ltMot()); },
-  poi(L) { const S = LTO.S; if (S && S.ok && LTO.T < .5) { L.push({ k: 'becasseau', p: S.B[0].p, d: 13.6, w: 4 }); L.push({ k: 'maree', p: S.M[0].p, d: 13.2, w: 3 }); } },
-  vies(a) { const S = LTO.S; if (!S || !S.ok || S.c.dot(CZ.vc) < .5) return; a('becasseau', S.B[3].p, LTO.T < .5 ? 9 : 4, S.B[3]); a('courlis', S.U[0].p, S.U[0].st === 'sonde' ? 8 : 4, S.U[0]); const c = S.C.find(c => c.k > .8); if (c) a('crabe', c.p, c.sa > 0 ? 7 : 4, c); if (LTO.T < .4) a('maree', S.M[0].p, 6, S.M[0]); } });
+ 
+LTO.brancher();

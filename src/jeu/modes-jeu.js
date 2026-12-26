@@ -2,7 +2,7 @@
 const fmtT = t => { t = Math.max(0, Math.ceil(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 let scenMarks = [];
 function resetWorld() {
-  czEnd();
+  CZ.terminer();
   FAUNA.crow = 1; FAUNA.beav = 1;
   scenMarks.forEach(g => coloniesGroup.remove(g)); scenMarks = [];
   if (slowmo) setSlow(false);
@@ -29,7 +29,7 @@ function makeIsland(c) {
   plan.push([I, Math.max(0, .06 - H(I)), .055]);
   for (const [q, a, r] of plan) { const b = { x: q.x, y: q.y, z: q.z, a, c: Math.cos(r) }; bumps.push(b); for (let i = 0; i < NV; i++) hv[i] += bumpAt(b, dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]); }
   refresh(); afterTerrain(I); buildHome(c);
-  for (let i = 0; i < 6; i++) { const q = randAround(I, .045, okGrass, 40); if (q) spawnGrass(q, 1); }
+  for (let i = 0; i < 6; i++) { const q = randAround(I, .045, okGrass, 40); if (q) NTG.herbe(q, 1); }
   const m = ink(new THREE.Mesh(baitGeo, toon({ vertexColors: true })), 1.12); const g = new THREE.Group(); g.add(m); m.scale.setScalar(2.2); place(g, I, .05); coloniesGroup.add(g); scenMarks.push(g);
   return I;
 }
@@ -99,7 +99,7 @@ Object.assign(SCEN, {
     brief: "Il était une fois six moutons perdus sur une planète trop grande. Ils ne savent rien faire, sauf brouter… et encore. Apprenez-leur l'essentiel : bénissez 5 fois des moutons en train de brouter (au Ralenti, les bulles « ? » aident à viser), et faites grandir Prés-Salés jusqu'à 14 moutons. La nuit, les moutons bien nourris font des agneaux.",
     moral: "Morale : on n'ordonne rien à un troupeau. On récompense ce qui marche, et le troupeau l'apprend… et le transmet à ses agneaux.",
     tools: null,
-    setup() { newWorld({ cols: 1, dens: 0, sheep: 6 }); mana = 90; const c = cols[0]; for (let i = 0; i < 8; i++) { const q = randAround(c.p, .22, okGrass, 30); if (q) spawnGrass(q, 1); } this.gz = 0; this.b = 0; },
+    setup() { newWorld({ cols: 1, dens: 0, sheep: 6 }); mana = 90; const c = cols[0]; for (let i = 0; i < 8; i++) { const q = randAround(c.p, .22, okGrass, 30); if (q) NTG.herbe(q, 1); } this.gz = 0; this.b = 0; },
     tick() { const g = stats.grazeBless || 0; if (g > this.gz) { this.gz = g; if (g <= 5) ono(`BROUTER ${g}/5`, cols[0].p, '#9be07a', 1); } },
     prog() { return [(this.gz >= 5 ? 1 : 0) + (cols[0].pop >= 14 ? 1 : 0), 2]; },
     label() { return `Brouteurs bénis : ${Math.min(5, this.gz)}/5 · moutons : ${Math.min(14, cols[0].pop)}/14`; },
@@ -207,8 +207,8 @@ Object.assign(SCEN, {
     tools: null,
     setup() { newWorld({ cols: 1, dens: 0, sheep: 12 }); mana = 100; const c = cols[0]; c.tech.add('charpente'); c.res.bois = 20; c.res.pierre = 6; c.bld.maison = 2; buildHome(c); NAT.eau = .7; NAT.omen.eau = 1; this.hit = 0; },
     tick() {
-      if (this.hit < 1) { NAT.eau = Math.max(NAT.eau, .7 + T / 60 * .28); if (T >= 60) { this.hit = 1; NAT.eau = .3; catastrophe('eau'); flood.need = 3; } }
-      else if (this.hit < 2) { if (T > 120 && !flood) { NAT.eau = Math.max(NAT.eau, .3 + (T - 120) / 40 * .68); if (NAT.eau >= .97) { this.hit = 2; NAT.eau = .3; catastrophe('eau'); flood.need = 4; announce('Seconde vague !'); } } }
+      if (this.hit < 1) { NAT.eau = Math.max(NAT.eau, .7 + T / 60 * .28); if (T >= 60) { this.hit = 1; NAT.eau = .3; CAT.declencher('eau'); flood.need = 3; } }
+      else if (this.hit < 2) { if (T > 120 && !flood) { NAT.eau = Math.max(NAT.eau, .3 + (T - 120) / 40 * .68); if (NAT.eau >= .97) { this.hit = 2; NAT.eau = .3; CAT.declencher('eau'); flood.need = 4; announce('Seconde vague !'); } } }
     },
     prog() { return [Math.min(240, Math.floor(T)), 240]; },
     label() { return T < 60 ? `Le déluge tombe dans ${fmtT(60 - T)} · ${cols[0].pop} moutons` : `${flood ? `Crue : encore ${Math.max(0, flood.ph === 'down' ? 0 : flood.need || 1)} bénédiction(s) · ` : ''}Tenez ${fmtT(Math.max(0, 240 - T))} · ${cols[0].pop} moutons · noyés : ${deaths.noyade || 0}`; },

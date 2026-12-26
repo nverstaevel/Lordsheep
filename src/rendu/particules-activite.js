@@ -49,7 +49,7 @@ function updParts(pdt) {
 /* Pose : coup d'outil (armé → frappe au moment du « hit ») */
 const swingA = f => f < .72 ? 2.0 - 2.6 * (f / .72) * (f / .72) * (3 - 2 * f / .72) : -.6 + 2.6 * Math.pow((f - .72) / .28, 2);
 const _lm = new THREE.Matrix4(), _lm2 = new THREE.Matrix4(), _lq = new THREE.Quaternion(), _le = new THREE.Euler(), _hd = new V3(), _tg = new V3(), _lv = new V3();
-const PIV_T = new V3(.15, .29, .1), PIV_B = new V3(0, .1, -.08), _one = new V3(1, 1, 1);
+const PIV_T = new V3(.15, .29, .1), PIV_B = new V3(0, .1, -.08);
 let vanim = 0, WIND = .7;
 function pose(pitch, yaw, roll, sy, fz) {
   if (!(pitch || roll || yaw || sy !== 1 || fz)) return;
@@ -225,12 +225,12 @@ function draw(rdt) {
       else { b.hp = 0; yaw = Math.sin(anim * .9 + b.id) * .3; pitch = -.1 + .04 * Math.sin(anim * 3.1 + b.id); }
       const av = isCozy() ? lpBond(b, pdt) : 0, bp = av ? _gsB.copy(b.vp).addScaledVector(b.vh, av).normalize() : b.vp; vp.copy(bp).multiplyScalar(R * (1 + Math.max(H(bp), 0)) + lift); orient(bp, czTour(b.vp, b.vh), vp, 1.25); pose(pitch, yaw, 0, sy, 0); rabbitMesh.setMatrixAt(ri++, m4); }
     rabbitMesh.count = ri; rabbitMesh.instanceMatrix.needsUpdate = true; }
-  drawFauna(rdt); loveFx(rdt);
+  BEAV.dessinerFaune(rdt); loveFx(rdt);
   { let oi = 0; for (const so of soils) { const f = soilFert(so); _pc.copy(_ashC).lerp(_fertC, f); for (const q of so.pts) { if (oi >= MAXSO) break; const sc = so.r * R * .62; upright(q, R * (1 + Math.max(H(q), 0)) + .012, sc, 1, sc, 0); soilMesh.setMatrixAt(oi, m4); soilMesh.setColorAt(oi++, _pc); } }
     { let zi = 0; for (const z of zones) { const fade = Math.min(1, z.t / 4); for (const q of z.pts) { if (zi >= MAXZO) break; const sc = z.r * R * (z.k === 'desert' ? .42 : z.k === 'spring' ? .22 : z.k === 'pond' || z.k === 'oasis' ? .5 : .34) * (z.k === 'calm' ? (.8 + .2 * Math.sin(T * 2 + zi)) : 1) * fade; upright(q, R * (1 + Math.max(H(q), 0)) + (H(q) < 0 ? .03 : .014), sc, 1, sc, zi); zoneMesh.setMatrixAt(zi, m4); zoneMesh.setColorAt(zi++, ZCOL[z.k]); } }
       zoneMesh.count = zi; zoneMesh.instanceMatrix.needsUpdate = true; if (zoneMesh.instanceColor) zoneMesh.instanceColor.needsUpdate = true; }
     soilMesh.count = oi; soilMesh.instanceMatrix.needsUpdate = true; if (soilMesh.instanceColor) soilMesh.instanceColor.needsUpdate = true; }
-  const gcol = (g, k) => { _pc.copy(grassBase[k] || WHITE); const cw = clW1(g), cf = 1 - cw, dk = (cw > .05 ? ECO.dry * cf + Math.max(0, clS1(g)) * cw : ECO.dry) * (g.wet > 0 || g.nw ? .15 : 1);
+  const gcol = (g, k) => { _pc.copy(grassBase[k] || WHITE); const cw = clW1(g), cf = 1 - cw, dk = (cw > .05 ? ECO.dry * cf + Math.max(0, CLX.surfaceUn(g)) * cw : ECO.dry) * (g.wet > 0 || g.nw ? .15 : 1);
     if (dk) _pc.lerp(_dryC, dk * .7); if (ECO.aut) _pc.lerp(_autC, ECO.aut * .45 * cf); if (g.hp < 1) _pc.lerp(_sickC, (1 - g.hp) * .7); if (g.wheat) _pc.lerp(_wheatC, .85); if (g.bloom > 0) _pc.lerp(k % 2 ? _bloomC : _bloom2C, .75); if (g.fire > 0) _pc.lerp(_fireC, .8); if (ECO.snow) _pc.lerp(_snowC, ECO.snow * .8 * cf); return _pc; };
   wvTick(rdt); WIND = isCozy() ? .45 + WX.s * .95 + .12 * Math.sin(anim * .7) * WX.gust : .7 + (ECO.si >= 2 ? .45 : 0) + (storms.length ? .25 : 0) + .25 * Math.sin(anim * .11); const gw = !PERF.lowFx;
   for (const g of grass) { const b = g.bite || 0, gq = czGustAt(g.p); if (b) g.bite = Math.max(0, b - pdt * 2.5);
@@ -240,16 +240,16 @@ function draw(rdt) {
   for (const b of mills) b.rotation.z += pdt * 1.4;
   { let fi = 0; for (const f of fires) { const tree = f.amt !== undefined && f.vig !== undefined, n = tree ? 3 : 2, base = tree ? .5 : .18; for (let k = 0; k < n && fi < MAXFL; k++) { const fl = .75 + .35 * Math.sin(anim * (17 + k * 5) + f.p.x * 50 + k), sc = (tree ? .13 : .07) * (1 - k * .22); upright(f.p, R * (1 + Math.max(H(f.p), 0)) + base * (tree ? Math.min(1, (f.amt || 1) * .5 + .5) : 1) - k * .05, sc * (1 + .2 * k), sc * fl * (1 + k * .3), sc * (1 + .2 * k), anim * 2 + k); m4.multiply(_lm.makeTranslation((k - 1) * .4, 0, (k % 2) * .3)); flameMesh.setMatrixAt(fi, m4); flameMesh.setColorAt(fi++, _flC[k % 3]); } }
     flameMesh.count = fi; flameMesh.instanceMatrix.needsUpdate = true; if (flameMesh.instanceColor) flameMesh.instanceColor.needsUpdate = true; }
-  hzMaj(); cfHide(); let ti = 0, si = 0;
+  HRZ.mettreAJour(); cfHide(); let ti = 0, si = 0;
   for (const t of trees) {
-    if (t.shk) t.shk = Math.max(0, t.shk - pdt * 3.5); if (t.fall > 0) t.fall = Math.max(0, t.fall - pdt * .9); if (hzOut(t.p) || cfHid(t.p)) continue;
+    if (t.shk) t.shk = Math.max(0, t.shk - pdt * 3.5); if (t.fall > 0) t.fall = Math.max(0, t.fall - pdt * .9); if (HRZ.sortir(t.p) || cfHid(t.p)) continue;
     if (t.amt < 1 && !t.sap) { upright(t.p, R * (1 + t.h), 1.2 * t.s, 1.2 * t.s * (t.vig <= 0 ? .6 : 1), 1.2 * t.s, t.r); stumpMesh.setMatrixAt(si++, m4); if (!(t.fall > 0)) continue; }
     const k = t.sap ? .18 + t.amt * .45 : t.amt < 1 ? 1 : .45 + Math.min(t.amt, 3) * .28; { const tk = 1.05 * t.s * k * arbK(); upright(t.p, R * (1 + t.h), tk, tk, tk, t.r); }
     if (t.shk) m4.multiply(_lm.makeRotationZ(Math.sin(anim * 38) * .1 * t.shk));
     if (t.amt >= 1 || t.sap) { const w = WIND * (1 + ((t.r * 13) % 1) * .5), gq = czGustAt(t.p), cz = isCozy() ? 1.35 : 1; m4.multiply(_lm.makeRotationZ(Math.sin(anim * 1.3 + t.r * 5 - (cz > 1 ? t.p.dot(WVD) * 9 : 0)) * .028 * w * cz + gq * .07)).multiply(_lm.makeRotationX(Math.sin(anim * .9 + t.r * 3) * .018 * w * cz + gq * .04)); }
     if (t.amt < 1 && !t.sap) { const f = 1 - t.fall; m4.multiply(_lm.makeRotationX(Math.min(1.55, f * f * 2.2))); if (t.fall < .25) m4.multiply(_lm.makeScale(t.fall * 4, t.fall * 4, t.fall * 4)); if (t.fall < .4 && !t.dust) { t.dust = 1; burst(0, t.p, ['#d8c9a8', '#56b546', '#3f9a3c'], 10, 1, .9, 1, .09, 1.5); } }
     else t.dust = 0;
-    { const h = (t.r * 7.3) % 1; const cw = clW1(t), cf = 1 - cw; _pc.copy(_sumC).lerp(_sprC, ECO.spring).lerp(h < .33 ? _au1 : h < .66 ? _au2 : _au3, ECO.aut * (ECO.si === 3 ? 1 : .9) * cf).lerp(_snowC, ECO.snow * .85 * cf); if (cw > .05) _pc.lerp(_dryC, Math.max(0, clS1(t)) * cw * .3); if (t.wet > 0 && !ECO.snow) _pc.multiplyScalar(.92); if (t.bloom > 0) _pc.lerp(_bloomC, Math.min(1, t.bloom / 6) * .8); if (t.fire > 0) _pc.lerp(_fireC, .5 + .3 * Math.sin(anim * 20 + t.r)); leafMesh.setColorAt(ti, _pc); }
+    { const h = (t.r * 7.3) % 1; const cw = clW1(t), cf = 1 - cw; _pc.copy(_sumC).lerp(_sprC, ECO.spring).lerp(h < .33 ? _au1 : h < .66 ? _au2 : _au3, ECO.aut * (ECO.si === 3 ? 1 : .9) * cf).lerp(_snowC, ECO.snow * .85 * cf); if (cw > .05) _pc.lerp(_dryC, Math.max(0, CLX.surfaceUn(t)) * cw * .3); if (t.wet > 0 && !ECO.snow) _pc.multiplyScalar(.92); if (t.bloom > 0) _pc.lerp(_bloomC, Math.min(1, t.bloom / 6) * .8); if (t.fire > 0) _pc.lerp(_fireC, .5 + .3 * Math.sin(anim * 20 + t.r)); leafMesh.setColorAt(ti, _pc); }
     treeMesh.setMatrixAt(ti++, m4);
   }
   leafMesh.count = ti; if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
@@ -322,8 +322,8 @@ function draw(rdt) {
   for (const c of clouds) c.piv.rotateOnWorldAxis(c.ax, c.sp * rdt);
   /* un nuage ne passe jamais devant l'objectif : il s'efface en approchant de la caméra */
   if (isCozy()) for (const c of clouds) { const g = c.piv.children[0]; if (!g) continue; g.getWorldPosition(_cw); const k = clamp((_cw.distanceTo(cam.position) - (RS.k > .5 ? .5 : 1.7)) / (RS.k > .5 ? .5 : 1.8), 0, 1); g.visible = k > .02; g.scale.setScalar((g.userData.s0 || (g.userData.s0 = g.scale.x)) * Math.max(.02, k)); }
-  updCam(rdt); gpuTri();
-  hdAvant(); hdCache(); try { vueAvant(); viAvant(); if (CIE && CIE.u >= 0) ciLune(); if (!(UT && UT.k >= 1)) fuRend(); } finally { viApres(); vueApres(); hdApres(); } if (PH.w) phSaisit(); if (DSN.w) dsSaisit(); doTick(rdt);
+  updCam(rdt); GPU.trier();
+  HD.auparavant(); HD.cacher(); try { VUE.auparavant(); VI.auparavant(); if (CIE && CIE.u >= 0) CIE.lune(); if (!(UT && UT.k >= 1)) FU.rendre(); } finally { VI.ensuite(); VUE.ensuite(); HD.ensuite(); } if (PH.w) phSaisit(); if (DSN.w) DSN.saisir(); DO.battre(rdt);
   drawThoughts(); updOnos(rdt);
 }
 

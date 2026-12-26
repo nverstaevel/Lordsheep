@@ -1,7 +1,73 @@
 /* ================= v151 : la neige =================
    Elle ne tombe pas partout pareil et ne part pas partout le même jour. Elle s'entasse derrière les arbres, coiffe les pierres, garde le dessin des pas et des corps ;
    au redoux, les pentes tournées vers le soleil verdissent d'abord, les branches lâchent leur paquet, les glaçons s'égouttent. Et les bruants des neiges roulent sur les champs blancs comme une vague. */
-const NEI = { h: 0, t: 0, ft: 0, T: [], G: [], P: [], B: null, V: null, st: {}, c: 0 }, NEC = MOBILE ? { t: 50, r: 30, g: 60, v: 10 } : { t: 90, r: 50, g: 110, v: 16 }, _neA = new V3(), _neB = new V3(), _neM = new THREE.Matrix4(), _neN = new THREE.Matrix4();
+class NeigeEtBetes extends Systeme {
+  h = 0;
+  t = 0;
+  ft = 0;
+  T = [];
+  G = [];
+  P = [];
+  B = null;
+  V = null;
+  st = {};
+  c = 0;
+
+  constructor() { super('NEI'); }
+
+  recommencer() { this.h = 0; this.T = []; this.G = []; this.P = []; this.B = this.V = null; this.st = {}; for (const m of neAll) m.count = 0; }
+
+  vivre(dt) { if (MT.play) return; const vc = CZ.vc, hiv = ECO.si === 3, sn = ECO.snow, tombe = hiv && z3Rain(vc);
+  const cib = hiv ? clamp(.25 + ECO.f * .55, 0, .8) : 0; this.h += (cib - this.h) * Math.min(1, dt / 40) + (tombe ? dt / 26 : 0); this.h = clamp(this.h, 0, Math.min(1, sn * 1.15)); const h = this.h; if (h < .02 && !this.V && !this.G.length) { this.T.length = 0; this.B = null; this.P.length = 0; return; }
+  for (const g of this.G) g.t += dt * (tombe ? 4 : 1); if (this.G.length && this.G[0].t > 90) this.G.shift(); for (const p of this.P) p.t += dt; if (this.P.length && (this.P[0].t > 80 || h < .05)) this.P.shift();
+  if ((this.t -= dt) <= 0) { this.t = .8; this.T = trees.filter(t => !t.dead && t.amt >= 1 && !t.sap && t.p.dot(vc) > .86 && !desertAt(t.p)).sort((a, b) => b.p.dot(vc) - a.p.dot(vc)).slice(0, NEC.t); const doux = ECO.si === 0 || vc.dot(sunDir) > .55;
+    for (const t of this.T) { t.nei = clamp((t.nei || 0) + (z3Rain(t.p) ? .05 : hiv ? .012 : 0) * h, 0, 1); if (t.nei > .35 && Math.random() < (doux ? .02 : .003) + (WIND > 1.4 ? .012 : 0) + ((t.shk || 0) > .2 ? .5 : 0)) this.paquet(t); }
+    if (h > .5 && camS.d < 17) this.noterVu('neprofonde', vc); if (ECO.si === 0 && sn < .75 && sn > .15) this.noterVu('nefonte', vc);
+    if (!this.B && MT.on && h > .35 && Math.random() < .012) { for (let i = 0; i < 14; i++) { const q = offsetDir(vc, rnd(.02, .28), rnd(0, TAU), new V3()); if (H(q) > .09 && mtSlope(q) > .35) { this.rouler(q); break; } } }
+    if (hiv && h > .3 && !this.V) { if ((this.c -= .8) <= 0) { this.c = 12; for (let i = 0; i < 24; i++) { const q = offsetDir(vc, rnd(.05, .16), rnd(0, TAU), new V3()); if (H(q) > LAND && H(q) < .09 && okDeer(q) && !desertAt(q) && !trees.some(t => t.p.dot(q) > Math.cos(.022))) { this.arriver(q); break; } } } } }
+  const B = this.B; if (B) { B.t += dt; if (B.st === 'roule') { const d = neBas(B.p, _neA); if (!d || B.t > 26 || H(B.p) < LAND + .002) { B.st = 'pose'; B.t = 0; if (B.s > .12) this.noterVu('neboule', B.p); burst(0, B.p, neBlanc, 8, .8, 1.2, .8, .05, 3); } else { B.h.lerp(d, Math.min(1, dt * 5)).addScaledVector(B.p, -B.h.dot(B.p)).normalize(); B.v = Math.min(.03, B.v + dt * .011); B.p.addScaledVector(B.h, B.v * dt).normalize(); B.a += B.v * dt * R / Math.max(.03, B.s * .5); B.s = Math.min(.3, B.s + B.v * dt * 1.6); if ((B.tr = (B.tr || 0) - dt) <= 0) { B.tr = .12; Z3.prints.push({ p: B.p.clone(), h: B.h.clone(), t: 0, life: 70, c: '#b4c6de', s: B.s * 9, g: 'rond', b: false }); } } } else { B.s = Math.max(0, B.s - dt * (h < .2 ? .02 : .001)); if (B.s <= .02 || B.t > 160) this.B = null; } }
+  if (this.V) this.voler(dt); }
+
+  dessiner(rdt, now) { for (const m of neAll) if (m !== neTas && m !== neCha && m !== neGla) m.count = 0; const h = this.h, vc = CZ.vc; if (MT.play || camS.d > 24) { neTas.count = neCha.count = neGla.count = 0; return; }
+  if ((this.ft -= rdt) <= 0) { this.ft = .3; let n = 0, r = 0, g = 0; if (h > .04) { for (const t of this.T) { if (n >= NEC.t) break; if (cfHid(t.p)) continue; const v = neVent(t.p), k = clamp(h * 1.3 - .25 * ((t.r * 3.1) % 1), 0, 1); if (k > .05) { const d = .1 * trunkS(t) + .1; _neB.copy(t.p).addScaledVector(v, d / R).normalize(); if (H(_neB) > LAND) { czBasis(_neB, v, czGr(_neB) - .012, 1); _neM.copy(_zM); _neM.scale(_zS.set(.3 + .16 * t.s * k, .15 * k * t.s, .42 * t.s * k + .1)); neTas.setMatrixAt(n++, _neM); } }
+        /* les glaçons : au redoux, sous les branches */
+        if ((ECO.si === 0 || ECO.freeze > .5 && (t.r * 9.1) % 1 < .5) && g < NEC.g - 3) { const T = treeTop(t), n3 = 3; for (let i = 0; i < n3; i++) { const a = t.r * 5 + i * 2.1, q = offsetDir(t.p, T * .21 / R, a, _neB); czBasis(q, v, czGr(t.p) + T * .37, (.7 + .5 * ((i * .37 + t.r) % 1)) * Math.min(1, h * 2.4)); neGla.setMatrixAt(g++, _zM); } if (t.p.dot(vc) > .985 && t.p.dot(sunDir) > .2 && Math.random() < .12) CZ.drift.push({ n: offsetDir(t.p, T * .21 / R, t.r * 5, new V3()), r: czGr(t.p) + T * .28, t: 0, wind: _neA.set(0, 0, 0).clone(), ph: 0, spin: 0, fall: 1.5, size: .018, col: '#d8f0ff', life: .5 }); } }
+      for (const p of this.P) { const k = Math.min(1, p.t * 3) * clamp((80 - p.t) / 20, 0, 1) * Math.min(1, h * 3); if (k < .03) continue; czBasis(p.p, neVent(p.p), czGr(p.p) - .008, 1); _neM.copy(_zM); _neM.scale(_zS.set(p.s, p.s * .5 * k, p.s)); neTas.setMatrixAt(n++, _neM); }
+      const by = neRB(); for (const o of rocks) { if (r >= NEC.r) break; if (o.dead || o.amt < 1 || o.p.dot(vc) < .88 || cfHid(o.p)) continue; const k = .42 + Math.min(o.amt, 3) * .3, s = 1.6 * o.s * k, y = R * (1 + o.h) + by * s; upright(o.p, y - .3 * by * s * (1.02 - .1 * h), s * by * 1.18, s * by * (.12 + .26 * h), s * by * 1.02, o.r); neCha.setMatrixAt(r++, m4); } }
+    neTas.count = n; neCha.count = r; neGla.count = g; for (const m of [neTas, neCha, neGla]) m.instanceMatrix.needsUpdate = true; }
+  { let n = 0; for (const g of this.G) { const k = clamp((90 - g.t) / 25, 0, 1) * Math.min(1, ECO.snow * 2); if (k < .03 || g.p.dot(vc) < .8) continue; czBasis(g.p, czTour(g.p, g.h), czGr(g.p) + .006, 1); _zM.scale(_zS.set(g.s * .8 * k, 1, g.s * 1.25 * k)); neGit.setMatrixAt(n++, _zM); } neGit.count = n; neGit.instanceMatrix.needsUpdate = true; }
+  const B = this.B; if (B && B.s > .02) { czBasis(B.p, czTour(B.p, B.h), czGr(B.p) + B.s * .42, B.s); svLoc(_neM, _zM, 0, 0, 0, B.a, 0, 0); svPose(neBou, _neM); neBou.instanceMatrix.needsUpdate = true; }
+  const V = this.V; if (V && V.p.dot(vc) > .85 && camS.d < 19) { const vol = V.st === 'vient' ? 1 - ss3(clamp(V.t / 4.5, 0, 1)) : V.st === 'part' ? ss3(clamp(V.t / 4, 0, 1)) : V.st === 'tourne' ? Math.sin(Math.PI * clamp(V.t / 5, 0, 1)) : 0, z = V.st === 'part' ? clamp((5 - V.t) / 1.2, .01, 1) : V.st === 'vient' ? clamp(V.t / 1, .01, 1) : 1; _neB.crossVectors(V.p, V.h).normalize(); const Bx = _neB.clone(), q = new V3();
+    for (const o of V.O) { const tw = vol * (.05 + .018 * Math.sin(o.ph * 3)), an = o.ph * 2 + now * 1.9; q.copy(V.p).addScaledVector(Bx, o.x + tw * Math.cos(an)).addScaledVector(V.h, o.z + tw * Math.sin(an) + (V.st === 'part' ? V.t * V.t * .006 : V.st === 'vient' ? -.02 * vol : 0)).normalize(); const y = o.y + vol * (.75 + .3 * Math.sin(o.ph * 5 + now * 1.3)) + .035 * Math.sin(Math.PI * o.hop), air = y > .04 && o.hop < .01 || vol > .06; _neA.copy(V.h); if (vol > .06) _neA.copy(Bx).multiplyScalar(-Math.sin(an)).addScaledVector(V.h, Math.cos(an)); else _neA.applyAxisAngle(V.p, o.a * (o.sa > 0 ? 0 : 1)); _neA.addScaledVector(q, -_neA.dot(q)).normalize(); czBasis(q, _neA, czGr(q) + y, 1.45 * z, air ? -.1 : o.hop > 0 ? 0 : .55 * Math.max(0, Math.sin(now * 5 + o.ph * 7)) * (Math.sin(now * .7 + o.ph) > 0 ? 1 : 0)); _neM.copy(_zM); svPose(neOis, _neM); const f = air ? .85 * Math.sin(now * 24 + o.ph * 9) : 0; for (const k of [1, -1]) { svLoc(_neN, _neM, k * .009, .024, .001, 0, k > 0 ? (air ? 0 : -1.45) : Math.PI + (air ? 0 : 1.45), air ? f : -.25); svPose(neAil, _neN); } }
+    neOis.instanceMatrix.needsUpdate = neAil.instanceMatrix.needsUpdate = true; } }
+
+  raconter(L) { if (camS.d > 18) return; if (this.V) L.push({ k: 'bruant', p: this.V.p, t: this.V.st === 'sol' ? 'Les derniers passent devant, et la bande roule sur la neige' : 'Des flocons qui remontent : ce sont des bruants des neiges' }); if (this.B) L.push({ k: 'boule', p: this.B.p, t: this.B.st === 'roule' ? 'Une boule de neige descend, et grossit en chemin' : 'La boule s’est arrêtée là. Elle attendra le printemps' }); for (const g of this.G) L.push({ k: 'gite', p: g.p, t: 'Quelqu’un a dormi ici. L’herbe est encore tiède' }); }
+
+  signaler(L) { if (this.V && this.V.st === 'sol') L.push({ k: 'bruant', p: this.V.p, d: 12.6, w: 5 }); if (this.B && this.B.st === 'roule') L.push({ k: 'boule', p: this.B.p, d: 13.4, w: 5 }); }
+
+  noterVu(s, p) { this.st[s] = (this.st[s] || 0) + 1; if (p.dot(CZ.vc) < .955 || CAR.vus['ne' + s] > CAR.t - 100) return; CAR.vus['ne' + s] = CAR.t; CZ.evenement(s, p); z2See(s, p); }
+
+  /* la place d'une bête qui a dormi sous la neige : un ovale d'herbe, encore tiède */
+  giter(e) { if (this.G.length > 12) this.G.shift(); this.G.push({ p: e.p.clone(), h: (e.h || e.head || randTangent(e.p)).clone(), s: e.kind === 'deer' ? .2 : .17, t: 0 }); this.noterVu('negite', e.p); }
+
+  paquet(t) { t.nei = 0; t.shk = Math.max(t.shk || 0, .55); const h = treeTop(t), q = offsetDir(t.p, rnd(.012, .022), rnd(0, TAU), new V3()); for (let i = 0; i < (MOBILE ? 6 : 11); i++) CZ.drift.push({ n: offsetDir(q, rnd(0, .008), rnd(0, TAU), new V3()), r: czGr(q) + h * rnd(.45, .75), t: 0, wind: _neA.set(0, 0, 0).clone(), ph: rnd(0, 9), spin: 1, fall: rnd(.9, 1.5), size: rnd(.05, .1), col: '#ffffff', life: 1.1 }); this.P.push({ p: q, t: 0, s: rnd(.13, .2), d: h * .4 }); if (this.P.length > 16) this.P.shift(); this.noterVu('nepaquet', t.p); if (!this.B && MT.on && mtSlope(q) > .3) this.rouler(q); }
+
+  /* la boule : elle ne sait pas qu'elle grossit */
+  rouler(p) { this.B = { p: p.clone(), h: randTangent(p), s: .05, v: .004, a: 0, st: 'roule', t: 0 }; }
+
+  arriver(q) { const h = randTangent(q); this.V = { p: q.clone(), h, st: 'vient', t: 0, vie: rnd(60, 95), peur: 0, O: Array.from({ length: NEC.v }, (_, i) => ({ x: rnd(-.02, .02), z: rnd(-.022, .022), y: 0, u: 1, ph: rnd(0, 9), t: rnd(0, 2), hop: 0, a: rnd(0, TAU) })) }; }
+
+  voler(dt) { const V = this.V, L = V.O; V.t += dt; V.vie -= dt; const fin = V.vie < 0 || isNight(V.p) || this.h < .12 || V.p.dot(CZ.vc) < .8;
+  if (V.st === 'vient') { if (V.t > 4.5) { V.st = 'sol'; V.t = 0; } } else if (V.st === 'part') { if (V.t > 5) this.V = null; return; }
+  else { /* un prédateur, un gros animal : toute la bande se lève et se repose plus loin */ let P = null; for (const X of [Z2.foxes, Z2.wolves, CZ.walkers, Z2.flock]) for (const e of X) if (e.p.dot(V.p) > Math.cos(.032)) { P = e; break; } if (P && V.t > 3 || fin) { V.st = fin ? 'part' : 'tourne'; V.t = 0; this.noterVu('neflocons', V.p); } }
+  if (V.st === 'tourne') { if (!V.tg) for (let i = 0; i < 12 && !V.tg; i++) { const q = offsetDir(V.p, rnd(.05, .1), rnd(0, TAU), new V3()); if (H(q) > LAND && okDeer(q)) V.tg = q; } if (V.tg) { _neA.copy(V.tg).addScaledVector(V.p, -V.tg.dot(V.p)); if (_neA.length() > .003) { V.h.lerp(_neA.normalize(), Math.min(1, dt * 2)).addScaledVector(V.p, -V.h.dot(V.p)).normalize(); V.p.addScaledVector(V.h, .024 * dt).normalize(); } } if (V.t > 5) { V.st = 'sol'; V.t = 0; V.tg = null; } return; }
+  if (V.st !== 'sol') return; _neB.copy(V.p).addScaledVector(V.h, .03).normalize(); if (!okDeer(_neB) || H(_neB) < LAND) V.h.applyAxisAngle(V.p, dt * 1.4); else V.p.addScaledVector(V.h, .0016 * dt).normalize();
+  let zm = 9, w = null, zM = -9, vole = 0; for (const o of L) { zM = Math.max(zM, o.z); if (o.sa > 0) vole++; else if (o.z < zm) { zm = o.z; w = o; } }
+  if (w && vole < 3 && (V.sa = (V.sa || 0) - dt) <= 0) { V.sa = rnd(.3, .8); w.sa = 1; w.z0 = w.z; w.z1 = Math.min(.03, zM + rnd(.004, .009)); }
+  for (const o of L) { if (o.sa > 0) { o.sa -= dt / 1.15; const k = 1 - Math.max(0, o.sa); o.z = o.z0 + (o.z1 - o.z0) * ss3(k); o.y = .19 * Math.sin(Math.PI * k); if (o.sa <= 0) { o.sa = 0; o.y = 0; this.noterVu('nevague', V.p); } continue; } o.z -= .0016 * dt; if (o.z < -.034) o.z = -.034; o.t -= dt; if (o.t <= 0) { o.t = rnd(.5, 2.4); o.hop = 1; o.a = rnd(-.7, .7); } o.hop = Math.max(0, o.hop - dt * 4); } }
+}
+const NEI = new NeigeEtBetes();
+const NEC = MOBILE ? { t: 50, r: 30, g: 60, v: 10 } : { t: 90, r: 50, g: 110, v: 16 }, _neA = new V3(), _neB = new V3(), _neM = new THREE.Matrix4(), _neN = new THREE.Matrix4();
 const neTas = mkIM(merge([[new THREE.SphereGeometry(.5, 12, 5, 0, TAU, 0, Math.PI / 2), '#f7faff', M9(0, 0, 0, 1, 1, 1)], [new THREE.SphereGeometry(.36, 10, 4, 0, TAU, 0, Math.PI / 2), '#ffffff', M9(.05, .01, -.34, 1, .8, 1.15)]]), NEC.t + 20);
 const neCha = mkIM(merge([[new THREE.SphereGeometry(.5, 11, 5, 0, TAU, 0, Math.PI / 2), '#ffffff', M9(0, 0, 0)], [new THREE.SphereGeometry(.3, 8, 4, 0, TAU, 0, Math.PI / 2), '#eef5ff', M9(.26, -.06, .1, 1, .7, 1)]]), NEC.r);
 const neGla = mkIM(merge([[cone(.0075, .062, 5), '#d5ecff', M9(0, -.031, 0, 1, 1, 1, Math.PI)], [cone(.0055, .036, 5), '#f0f9ff', M9(.013, -.018, .004, 1, 1, 1, Math.PI)]]), NEC.g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .86 }));
@@ -9,47 +75,16 @@ const neGit = mkIM(merge([[new THREE.CircleGeometry(.5, 14), '#b9cbe2', M9(0, 0,
 /* le bruant des neiges : blanc dessous, roux sur la tête, le bout des ailes noir */
 const neOis = z3IM(merge([[sph(.0165, 9, 6), '#ffffff', M9(0, .02, 0, .82, .82, 1.35)], [sph(.0115, 8, 6), '#e9c49a', M9(0, .031, .0165)], [cone(.0036, .0095, 5), '#e8a53a', M9(0, .03, .0295, 1, 1, 1, Math.PI / 2)], [sph(.0021, 5, 4), '#17151a', M9(.0072, .0335, .0235)], [sph(.0021, 5, 4), '#17151a', M9(-.0072, .0335, .0235)], [box(.009, .0025, .02), '#2a2730', M9(0, .02, -.0275)], [sph(.012, 7, 5), '#b98a5e', M9(0, .0265, -.004, .8, .5, 1.3)], [cyl(.0012, .0012, .012, 4), '#2a2730', M9(.005, .006, .002)], [cyl(.0012, .0012, .012, 4), '#2a2730', M9(-.005, .006, .002)]]), NEC.v, .0018), neAil = mkIM(merge([[box(.021, .0022, .017), '#ffffff', M9(.0105, 0, 0)], [box(.012, .0023, .013), '#22202a', M9(.026, 0, -.002)]]), NEC.v * 2);
 const neAll = [neTas, neCha, neGla, neGit, neBou, neOis, neAil], neBlanc = ['#ffffff', '#eaf4ff', '#dbe9fb'];
-const neVu = (s, p) => { NEI.st[s] = (NEI.st[s] || 0) + 1; if (p.dot(CZ.vc) < .955 || CAR.vus['ne' + s] > CAR.t - 100) return; CAR.vus['ne' + s] = CAR.t; czEvent(s, p); z2See(s, p); };
+ 
 const neVent = p => _neA.copy(KL.ax || _neA.set(0, 1, 0)).cross(p).normalize();
-/* la place d'une bête qui a dormi sous la neige : un ovale d'herbe, encore tiède */
-function neGite(e) { if (NEI.G.length > 12) NEI.G.shift(); NEI.G.push({ p: e.p.clone(), h: (e.h || e.head || randTangent(e.p)).clone(), s: e.kind === 'deer' ? .2 : .17, t: 0 }); neVu('negite', e.p); }
-function nePaquet(t) { t.nei = 0; t.shk = Math.max(t.shk || 0, .55); const h = treeTop(t), q = offsetDir(t.p, rnd(.012, .022), rnd(0, TAU), new V3()); for (let i = 0; i < (MOBILE ? 6 : 11); i++) CZ.drift.push({ n: offsetDir(q, rnd(0, .008), rnd(0, TAU), new V3()), r: czGr(q) + h * rnd(.45, .75), t: 0, wind: _neA.set(0, 0, 0).clone(), ph: rnd(0, 9), spin: 1, fall: rnd(.9, 1.5), size: rnd(.05, .1), col: '#ffffff', life: 1.1 }); NEI.P.push({ p: q, t: 0, s: rnd(.13, .2), d: h * .4 }); if (NEI.P.length > 16) NEI.P.shift(); neVu('nepaquet', t.p); if (!NEI.B && MT.on && mtSlope(q) > .3) neRoule(q); }
-/* la boule : elle ne sait pas qu'elle grossit */
-function neRoule(p) { NEI.B = { p: p.clone(), h: randTangent(p), s: .05, v: .004, a: 0, st: 'roule', t: 0 }; }
+ 
+ 
+ 
 function neBas(p, out) { let b = null, m = H(p) - .0002; for (let i = 0; i < 10; i++) { const q = offsetDir(p, .006, i * .628, _neB), h = H(q); if (h < m) { m = h; b = (b || new V3()).copy(q); } } return b && out.copy(b).addScaledVector(p, -b.dot(p)).normalize(); }
-function neSim(dt) { if (MT.play) return; const vc = CZ.vc, hiv = ECO.si === 3, sn = ECO.snow, tombe = hiv && z3Rain(vc);
-  const cib = hiv ? clamp(.25 + ECO.f * .55, 0, .8) : 0; NEI.h += (cib - NEI.h) * Math.min(1, dt / 40) + (tombe ? dt / 26 : 0); NEI.h = clamp(NEI.h, 0, Math.min(1, sn * 1.15)); const h = NEI.h; if (h < .02 && !NEI.V && !NEI.G.length) { NEI.T.length = 0; NEI.B = null; NEI.P.length = 0; return; }
-  for (const g of NEI.G) g.t += dt * (tombe ? 4 : 1); if (NEI.G.length && NEI.G[0].t > 90) NEI.G.shift(); for (const p of NEI.P) p.t += dt; if (NEI.P.length && (NEI.P[0].t > 80 || h < .05)) NEI.P.shift();
-  if ((NEI.t -= dt) <= 0) { NEI.t = .8; NEI.T = trees.filter(t => !t.dead && t.amt >= 1 && !t.sap && t.p.dot(vc) > .86 && !desertAt(t.p)).sort((a, b) => b.p.dot(vc) - a.p.dot(vc)).slice(0, NEC.t); const doux = ECO.si === 0 || vc.dot(sunDir) > .55;
-    for (const t of NEI.T) { t.nei = clamp((t.nei || 0) + (z3Rain(t.p) ? .05 : hiv ? .012 : 0) * h, 0, 1); if (t.nei > .35 && Math.random() < (doux ? .02 : .003) + (WIND > 1.4 ? .012 : 0) + ((t.shk || 0) > .2 ? .5 : 0)) nePaquet(t); }
-    if (h > .5 && camS.d < 17) neVu('neprofonde', vc); if (ECO.si === 0 && sn < .75 && sn > .15) neVu('nefonte', vc);
-    if (!NEI.B && MT.on && h > .35 && Math.random() < .012) { for (let i = 0; i < 14; i++) { const q = offsetDir(vc, rnd(.02, .28), rnd(0, TAU), new V3()); if (H(q) > .09 && mtSlope(q) > .35) { neRoule(q); break; } } }
-    if (hiv && h > .3 && !NEI.V) { if ((NEI.c -= .8) <= 0) { NEI.c = 12; for (let i = 0; i < 24; i++) { const q = offsetDir(vc, rnd(.05, .16), rnd(0, TAU), new V3()); if (H(q) > LAND && H(q) < .09 && okDeer(q) && !desertAt(q) && !trees.some(t => t.p.dot(q) > Math.cos(.022))) { neArrive(q); break; } } } } }
-  const B = NEI.B; if (B) { B.t += dt; if (B.st === 'roule') { const d = neBas(B.p, _neA); if (!d || B.t > 26 || H(B.p) < LAND + .002) { B.st = 'pose'; B.t = 0; if (B.s > .12) neVu('neboule', B.p); burst(0, B.p, neBlanc, 8, .8, 1.2, .8, .05, 3); } else { B.h.lerp(d, Math.min(1, dt * 5)).addScaledVector(B.p, -B.h.dot(B.p)).normalize(); B.v = Math.min(.03, B.v + dt * .011); B.p.addScaledVector(B.h, B.v * dt).normalize(); B.a += B.v * dt * R / Math.max(.03, B.s * .5); B.s = Math.min(.3, B.s + B.v * dt * 1.6); if ((B.tr = (B.tr || 0) - dt) <= 0) { B.tr = .12; Z3.prints.push({ p: B.p.clone(), h: B.h.clone(), t: 0, life: 70, c: '#b4c6de', s: B.s * 9, g: 'rond', b: false }); } } } else { B.s = Math.max(0, B.s - dt * (h < .2 ? .02 : .001)); if (B.s <= .02 || B.t > 160) NEI.B = null; } }
-  if (NEI.V) neVol(dt); }
+ 
 /* ---------- les bruants : ceux de derrière passent devant, et toute la bande roule ---------- */
-function neArrive(q) { const h = randTangent(q); NEI.V = { p: q.clone(), h, st: 'vient', t: 0, vie: rnd(60, 95), peur: 0, O: Array.from({ length: NEC.v }, (_, i) => ({ x: rnd(-.02, .02), z: rnd(-.022, .022), y: 0, u: 1, ph: rnd(0, 9), t: rnd(0, 2), hop: 0, a: rnd(0, TAU) })) }; }
-function neVol(dt) { const V = NEI.V, L = V.O; V.t += dt; V.vie -= dt; const fin = V.vie < 0 || isNight(V.p) || NEI.h < .12 || V.p.dot(CZ.vc) < .8;
-  if (V.st === 'vient') { if (V.t > 4.5) { V.st = 'sol'; V.t = 0; } } else if (V.st === 'part') { if (V.t > 5) NEI.V = null; return; }
-  else { /* un prédateur, un gros animal : toute la bande se lève et se repose plus loin */ let P = null; for (const X of [Z2.foxes, Z2.wolves, CZ.walkers, Z2.flock]) for (const e of X) if (e.p.dot(V.p) > Math.cos(.032)) { P = e; break; } if (P && V.t > 3 || fin) { V.st = fin ? 'part' : 'tourne'; V.t = 0; neVu('neflocons', V.p); } }
-  if (V.st === 'tourne') { if (!V.tg) for (let i = 0; i < 12 && !V.tg; i++) { const q = offsetDir(V.p, rnd(.05, .1), rnd(0, TAU), new V3()); if (H(q) > LAND && okDeer(q)) V.tg = q; } if (V.tg) { _neA.copy(V.tg).addScaledVector(V.p, -V.tg.dot(V.p)); if (_neA.length() > .003) { V.h.lerp(_neA.normalize(), Math.min(1, dt * 2)).addScaledVector(V.p, -V.h.dot(V.p)).normalize(); V.p.addScaledVector(V.h, .024 * dt).normalize(); } } if (V.t > 5) { V.st = 'sol'; V.t = 0; V.tg = null; } return; }
-  if (V.st !== 'sol') return; _neB.copy(V.p).addScaledVector(V.h, .03).normalize(); if (!okDeer(_neB) || H(_neB) < LAND) V.h.applyAxisAngle(V.p, dt * 1.4); else V.p.addScaledVector(V.h, .0016 * dt).normalize();
-  let zm = 9, w = null, zM = -9, vole = 0; for (const o of L) { zM = Math.max(zM, o.z); if (o.sa > 0) vole++; else if (o.z < zm) { zm = o.z; w = o; } }
-  if (w && vole < 3 && (V.sa = (V.sa || 0) - dt) <= 0) { V.sa = rnd(.3, .8); w.sa = 1; w.z0 = w.z; w.z1 = Math.min(.03, zM + rnd(.004, .009)); }
-  for (const o of L) { if (o.sa > 0) { o.sa -= dt / 1.15; const k = 1 - Math.max(0, o.sa); o.z = o.z0 + (o.z1 - o.z0) * ss3(k); o.y = .19 * Math.sin(Math.PI * k); if (o.sa <= 0) { o.sa = 0; o.y = 0; neVu('nevague', V.p); } continue; } o.z -= .0016 * dt; if (o.z < -.034) o.z = -.034; o.t -= dt; if (o.t <= 0) { o.t = rnd(.5, 2.4); o.hop = 1; o.a = rnd(-.7, .7); } o.hop = Math.max(0, o.hop - dt * 4); } }
-function neFrame(rdt, now) { for (const m of neAll) if (m !== neTas && m !== neCha && m !== neGla) m.count = 0; const h = NEI.h, vc = CZ.vc; if (MT.play || camS.d > 24) { neTas.count = neCha.count = neGla.count = 0; return; }
-  if ((NEI.ft -= rdt) <= 0) { NEI.ft = .3; let n = 0, r = 0, g = 0; if (h > .04) { for (const t of NEI.T) { if (n >= NEC.t) break; if (cfHid(t.p)) continue; const v = neVent(t.p), k = clamp(h * 1.3 - .25 * ((t.r * 3.1) % 1), 0, 1); if (k > .05) { const d = .1 * trunkS(t) + .1; _neB.copy(t.p).addScaledVector(v, d / R).normalize(); if (H(_neB) > LAND) { czBasis(_neB, v, czGr(_neB) - .012, 1); _neM.copy(_zM); _neM.scale(_zS.set(.3 + .16 * t.s * k, .15 * k * t.s, .42 * t.s * k + .1)); neTas.setMatrixAt(n++, _neM); } }
-        /* les glaçons : au redoux, sous les branches */
-        if ((ECO.si === 0 || ECO.freeze > .5 && (t.r * 9.1) % 1 < .5) && g < NEC.g - 3) { const T = treeTop(t), n3 = 3; for (let i = 0; i < n3; i++) { const a = t.r * 5 + i * 2.1, q = offsetDir(t.p, T * .21 / R, a, _neB); czBasis(q, v, czGr(t.p) + T * .37, (.7 + .5 * ((i * .37 + t.r) % 1)) * Math.min(1, h * 2.4)); neGla.setMatrixAt(g++, _zM); } if (t.p.dot(vc) > .985 && t.p.dot(sunDir) > .2 && Math.random() < .12) CZ.drift.push({ n: offsetDir(t.p, T * .21 / R, t.r * 5, new V3()), r: czGr(t.p) + T * .28, t: 0, wind: _neA.set(0, 0, 0).clone(), ph: 0, spin: 0, fall: 1.5, size: .018, col: '#d8f0ff', life: .5 }); } }
-      for (const p of NEI.P) { const k = Math.min(1, p.t * 3) * clamp((80 - p.t) / 20, 0, 1) * Math.min(1, h * 3); if (k < .03) continue; czBasis(p.p, neVent(p.p), czGr(p.p) - .008, 1); _neM.copy(_zM); _neM.scale(_zS.set(p.s, p.s * .5 * k, p.s)); neTas.setMatrixAt(n++, _neM); }
-      const by = neRB(); for (const o of rocks) { if (r >= NEC.r) break; if (o.dead || o.amt < 1 || o.p.dot(vc) < .88 || cfHid(o.p)) continue; const k = .42 + Math.min(o.amt, 3) * .3, s = 1.6 * o.s * k, y = R * (1 + o.h) + by * s; upright(o.p, y - .3 * by * s * (1.02 - .1 * h), s * by * 1.18, s * by * (.12 + .26 * h), s * by * 1.02, o.r); neCha.setMatrixAt(r++, m4); } }
-    neTas.count = n; neCha.count = r; neGla.count = g; for (const m of [neTas, neCha, neGla]) m.instanceMatrix.needsUpdate = true; }
-  { let n = 0; for (const g of NEI.G) { const k = clamp((90 - g.t) / 25, 0, 1) * Math.min(1, ECO.snow * 2); if (k < .03 || g.p.dot(vc) < .8) continue; czBasis(g.p, czTour(g.p, g.h), czGr(g.p) + .006, 1); _zM.scale(_zS.set(g.s * .8 * k, 1, g.s * 1.25 * k)); neGit.setMatrixAt(n++, _zM); } neGit.count = n; neGit.instanceMatrix.needsUpdate = true; }
-  const B = NEI.B; if (B && B.s > .02) { czBasis(B.p, czTour(B.p, B.h), czGr(B.p) + B.s * .42, B.s); svLoc(_neM, _zM, 0, 0, 0, B.a, 0, 0); svPose(neBou, _neM); neBou.instanceMatrix.needsUpdate = true; }
-  const V = NEI.V; if (V && V.p.dot(vc) > .85 && camS.d < 19) { const vol = V.st === 'vient' ? 1 - ss3(clamp(V.t / 4.5, 0, 1)) : V.st === 'part' ? ss3(clamp(V.t / 4, 0, 1)) : V.st === 'tourne' ? Math.sin(Math.PI * clamp(V.t / 5, 0, 1)) : 0, z = V.st === 'part' ? clamp((5 - V.t) / 1.2, .01, 1) : V.st === 'vient' ? clamp(V.t / 1, .01, 1) : 1; _neB.crossVectors(V.p, V.h).normalize(); const Bx = _neB.clone(), q = new V3();
-    for (const o of V.O) { const tw = vol * (.05 + .018 * Math.sin(o.ph * 3)), an = o.ph * 2 + now * 1.9; q.copy(V.p).addScaledVector(Bx, o.x + tw * Math.cos(an)).addScaledVector(V.h, o.z + tw * Math.sin(an) + (V.st === 'part' ? V.t * V.t * .006 : V.st === 'vient' ? -.02 * vol : 0)).normalize(); const y = o.y + vol * (.75 + .3 * Math.sin(o.ph * 5 + now * 1.3)) + .035 * Math.sin(Math.PI * o.hop), air = y > .04 && o.hop < .01 || vol > .06; _neA.copy(V.h); if (vol > .06) _neA.copy(Bx).multiplyScalar(-Math.sin(an)).addScaledVector(V.h, Math.cos(an)); else _neA.applyAxisAngle(V.p, o.a * (o.sa > 0 ? 0 : 1)); _neA.addScaledVector(q, -_neA.dot(q)).normalize(); czBasis(q, _neA, czGr(q) + y, 1.45 * z, air ? -.1 : o.hop > 0 ? 0 : .55 * Math.max(0, Math.sin(now * 5 + o.ph * 7)) * (Math.sin(now * .7 + o.ph) > 0 ? 1 : 0)); _neM.copy(_zM); svPose(neOis, _neM); const f = air ? .85 * Math.sin(now * 24 + o.ph * 9) : 0; for (const k of [1, -1]) { svLoc(_neN, _neM, k * .009, .024, .001, 0, k > 0 ? (air ? 0 : -1.45) : Math.PI + (air ? 0 : 1.45), air ? f : -.25); svPose(neAil, _neN); } }
-    neOis.instanceMatrix.needsUpdate = neAil.instanceMatrix.needsUpdate = true; } }
+ 
+ 
+ 
 let _neRB = 0; function neRB() { if (!_neRB) { const g = rockMesh.geometry; g.computeBoundingBox(); _neRB = g.boundingBox.max.y; } return _neRB; }
-RG.push({ k: 'NEI', reset() { NEI.h = 0; NEI.T = []; NEI.G = []; NEI.P = []; NEI.B = NEI.V = null; NEI.st = {}; for (const m of neAll) m.count = 0; }, sim: neSim, frame: neFrame,
-  look(L) { if (camS.d > 18) return; if (NEI.V) L.push({ k: 'bruant', p: NEI.V.p, t: NEI.V.st === 'sol' ? 'Les derniers passent devant, et la bande roule sur la neige' : 'Des flocons qui remontent : ce sont des bruants des neiges' }); if (NEI.B) L.push({ k: 'boule', p: NEI.B.p, t: NEI.B.st === 'roule' ? 'Une boule de neige descend, et grossit en chemin' : 'La boule s’est arrêtée là. Elle attendra le printemps' }); for (const g of NEI.G) L.push({ k: 'gite', p: g.p, t: 'Quelqu’un a dormi ici. L’herbe est encore tiède' }); },
-  poi(L) { if (NEI.V && NEI.V.st === 'sol') L.push({ k: 'bruant', p: NEI.V.p, d: 12.6, w: 5 }); if (NEI.B && NEI.B.st === 'roule') L.push({ k: 'boule', p: NEI.B.p, d: 13.4, w: 5 }); } });
+NEI.brancher();

@@ -10,7 +10,7 @@ function ecoState() {
   ECO.spring = si === 0 ? 1 - up(.6) : 0;
   ECO.freeze = si === 3 ? ss3(clamp((f - .1) / .2, 0, 1)) : si === 0 ? 1 - up(.1) : 0;
   if (t < 1) { ECO.snow = ECO.freeze = ECO.aut = 0; ECO.grow = 1.6; }
-  if (mode === 'cozy') { const c = lkC(); ECO.dry = clamp(ECO.dry * (1 - c * .75), 0, 1); ECO.grow *= 1 + c * .28; }
+  if (mode === 'cozy') { const c = LKD.centre(); ECO.dry = clamp(ECO.dry * (1 - c * .75), 0, 1); ECO.grow *= 1 + c * .28; }
 }
 const SEAS_TXT = ['l’herbe repousse vite, les arbres essaiment, les lapins se multiplient', 'les prés loin de l’eau se dessèchent : appelez la pluie', 'les feuilles roussissent, l’herbe pousse moins', 'rien ne pousse, les moutons ont plus faim, les lacs gèlent : les loups traversent la glace !'];
 function ecoTick(dt) {
@@ -44,7 +44,7 @@ function grassTick(dt) {
   if (ECO.grow > .9 && grass.length < GNAT) for (const g of grass.slice()) {
     if (g.amount > .9 && g.hp > .7 && !g.wheat && Math.random() < dt * (g.wet > 0 ? 1 / 45 : 1 / 140) * ECO.grow * (g.bloom > 0 ? 3 : 1)) {
       const q = offsetDir(g.p, rnd(.04, .08), rnd(0, TAU), new V3());
-      if (okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.035)) && !cols.some(c => c.p.dot(q) > Math.cos(.1))) { const n = spawnGrass(q, .25); if (n) n.wet = g.wet; }
+      if (okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.035)) && !cols.some(c => c.p.dot(q) > Math.cos(.1))) { const n = NTG.herbe(q, .25); if (n) n.wet = g.wet; }
       if (grass.length >= GNAT) break;
     }
   }
@@ -91,7 +91,7 @@ function fireTick(dt) {
   }
   for (const so of soils) {
     so.t += dt;
-    if (so.t > 25 && ECO.si !== 3 && Math.random() < dt * .25 * ECO.grow) { const q = pick(so.pts); if (okGrass(q) && grass.filter(g => g.wheat === so).length < 5 && !grass.some(g => g.p.dot(q) > Math.cos(.016))) { const g = spawnGrass(q, .3); if (g) { g.wheat = so; g.hp = 1; } } }
+    if (so.t > 25 && ECO.si !== 3 && Math.random() < dt * .25 * ECO.grow) { const q = pick(so.pts); if (okGrass(q) && grass.filter(g => g.wheat === so).length < 5 && !grass.some(g => g.p.dot(q) > Math.cos(.016))) { const g = NTG.herbe(q, .3); if (g) { g.wheat = so; g.hp = 1; } } }
     if (so.t > 420) so.gone = true;
   }
   if (soils.some(o => o.gone)) { for (const o of soils) if (o.gone) for (const g of grass) if (g.wheat === o) g.wheat = null; soils = soils.filter(o => !o.gone); }
@@ -125,7 +125,7 @@ function makeStorm(p, o = {}) {
   storms.push(st); return st;
 }
 function weatherTick(dt) {
-  if (CY.on) { cyClouds(dt); return; }
+  if (CY.on) { CY.vivreNuages(dt); return; }
   if ((stormT -= dt) <= 0) {
     stormT = rnd(22, 40) / [1.1, .5, 1.1, .8][ECO.si];
     if (storms.filter(s => !s.god).length < 4) { const q = randAround(randDir(), .6, q => H(q) < -.02, 40); if (q) makeStorm(q); }
@@ -160,7 +160,7 @@ function updRabbit(r, dt) {
   if (VG.on && r.hunger > 1.5 && rabbits.length < 8) r.hunger = .9; /* les derniers trouvent toujours un brin d'herbe */
   r.age += dt; r.hunger += dt / 70 * (VG.on ? 1 - .5 * ECO.snow : 1 + .4 * ECO.snow) * (CAT.plague > 0 ? 2 : 1); r.moving = 0; r.job = 0; if (r.fert > 0) r.fert -= dt;
   if (r.hunger > 1.6 || (r.age > r.life * (VG.on ? 2.6 : 1) && !(VG.on && rabbits.length < 7)) || (H(r.p) < 0 && !iced(r.p)) || inFlood(r.p)) { r.alive = false; if (CE.on && H(r.p) > LAND) cePetit(r.p, 'lapin'); return; }
-  const ok = isLand; if (r.et && etBete(r, r.et, dt)) return;
+  const ok = isLand; if (r.et && ET.bete(r, r.et, dt)) return;
   let th = null, bd = Math.cos(.1); for (const w of wolves) if (!w.gone && !w.hidden && w.p.dot(r.p) > bd) { bd = w.p.dot(r.p); th = w; } for (const d of dogs) if (!d.gone && d.p.dot(r.p) > bd) { bd = d.p.dot(r.p); th = d; }
   if (mode === 'cozy') { for (const f of Z2.foxes) if (f.st === 'chase' && f.p.dot(r.p) > bd) { bd = f.p.dot(r.p); th = f; } if (z2Hunting()) for (const f of Z2.wolves) if (f.p.dot(r.p) > bd) { bd = f.p.dot(r.p); th = f; } const E = Z2.eagle; if (E && E.st === 'dive' && E.alt < 1.6 && E.p.dot(r.p) > Math.cos(.06)) th = E; }
   if (AL.on) th = alPeur(r, th, dt);
@@ -173,7 +173,7 @@ function updRabbit(r, dt) {
   r.stam = Math.min(2, r.stam + dt * .5);
   if (r.rest > 0) { r.rest -= dt; r.job = 6; }
   else if (r.faim = r.hunger > (r.faim ? .06 : .35)) {
-    if (!r.patch || r.patch.dead || r.patch.amount < .02 || (!(r.patch.bloom > 0) && Math.random() < dt * .5 && grass.some(g => g.bloom > 0)) || vgLost(r, dt)) r.patch = nearestIn(grass, r.p, .7, g => g.bloom > 0 && g.amount > .12) || (VG.on && nearestIn(grass, r.p, .3, g => g.amount > .4 && !(r.no && r.no.includes(g)))) || nearestIn(grass, r.p, .5, g => g.amount > .12 && !(r.no && r.no.includes(g)));
+    if (!r.patch || r.patch.dead || r.patch.amount < .02 || (!(r.patch.bloom > 0) && Math.random() < dt * .5 && grass.some(g => g.bloom > 0)) || VG.perdu(r, dt)) r.patch = nearestIn(grass, r.p, .7, g => g.bloom > 0 && g.amount > .12) || (VG.on && nearestIn(grass, r.p, .3, g => g.amount > .4 && !(r.no && r.no.includes(g)))) || nearestIn(grass, r.p, .5, g => g.amount > .12 && !(r.no && r.no.includes(g)));
     if (!r.patch) { if (!r.tg || stepToward(r, r.tg, .03, dt, ok)) r.tg = randAround(r.p, .2, ok, 8); }
     else if (r.p.dot(r.patch.p) > Math.cos(.02)) { r.job = 1; const a = Math.min(r.patch.amount, (VG.on ? .1 : .13) * dt); if (Math.random() < dt * 1.2) burst(0, r.patch.p, ['#6cc24a', '#9be07a'], 1, .25, .5, .5, .035, 2.5); r.patch.amount -= a; r.hunger = Math.max(0, r.hunger - a * 2.5 / (VG.on ? VIE.faim : 1)); if (VG.on) r.fq = r.patch.amount; if (r.hunger < .05) r.rest = rnd(2, 6); }
     else stepToward(r, r.patch.p, .04, dt, ok);

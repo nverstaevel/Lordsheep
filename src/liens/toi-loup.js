@@ -1,8 +1,20 @@
 /* ================= v270 : c'est toi le loup =================
    On se poursuit, on se touche du museau, et l'on change de rôle. Quelquefois le mouton joue avec le cerf. Quelquefois quelqu'un s'arrête au milieu, parce qu'il y avait une fleur. */
-const JEU = { t: 9, st: { parties: 0, touche: 0 } };
-function jeuSim(dt) { if (MT.play || !isCozy() || !CAR.on || (JEU.t -= dt) > 0) return; JEU.t = rnd(14, 28); if (CZ.vc.dot(sunDir) < .15) return; const L = [...Z2.flock.map(e => ['sheep', e]), ...CZ.walkers.filter(e => e.kind === 'deer').map(e => ['deer', e])].filter(([k, e]) => e.p.dot(CZ.vc) > .86 && !e.cra && caLibre(k, e)); if (L.length < 2) return; const j = L.filter(([, e]) => !e.me || meAge(e.me) < 4), [k, e] = pick(j.length ? j : L); let b = null, bd = .16; for (const [k2, o] of L) { if (o === e) continue; const d = angB(o.p, e.p) * (k2 !== k ? .7 : 1); if (d < bd) { bd = d; b = [k2, o]; } } if (!b) return; const u = { a: e, b: b[1], loup: 0, n: 0, r: 0, c: new V3().copy(e.p).add(b[1].p).normalize(), an: 0, s: Math.random() < .5 ? -1 : 1 }; if (!caLance(k, e, 'loup', { u, i: 0, d: rnd(15, 22), o: b[1] })) return; if (!caLance(b[0], b[1], 'loup', { u, i: 1, d: rnd(15, 22), o: e, sec: 1 })) { caFin(e); return; } e.cra.ph = b[1].cra.ph = 1; JEU.st.parties++; }
-function jeuQ(k, e, c, dt, q, ok, tourne, pose, K) { const u = c.u, o = c.o; if (!u || !o.cra || o.cra.u !== u) { caFin(e); return false; } const d = angB(e.p, o.p), loup = u.loup === c.i; if (loup) u.r -= dt; if (loup && u.r > 0) { tourne(o.p); pose('idle'); q.h = .5 * Math.max(0, Math.sin(u.r * 9)); q.y = .2; return true; }
-  if (loup) { if (d < K.d * 1.12) { u.loup = 1 - c.i; u.r = 1.1; u.n++; JEU.st.touche++; if (u.n === 2) plDit('jeuloup', e.p, 200); if (k === 'sheep') e.hop = .85; if (CAR.t && Math.random() < .12) { caFin(e); return false; } return true; } e.st = 'walk'; if (stepToward(e, o.p, K.v * 3, dt, ok) || e.done) e.done = false; q.g = .8; q.h = -.1 + .2 * Math.sin(c.t * 7); }
+class JeuxDePetits extends Systeme {
+  t = 9;
+  st = { parties: 0, touche: 0 };
+
+  constructor() { super('JEU'); }
+
+  recommencer() { this.t = 9; }
+
+  vivre(dt) { return jeuSim(dt); }
+
+  pointEn(k, e, c, dt, q, ok, tourne, pose, K) { const u = c.u, o = c.o; if (!u || !o.cra || o.cra.u !== u) { caFin(e); return false; } const d = angB(e.p, o.p), loup = u.loup === c.i; if (loup) u.r -= dt; if (loup && u.r > 0) { tourne(o.p); pose('idle'); q.h = .5 * Math.max(0, Math.sin(u.r * 9)); q.y = .2; return true; }
+  if (loup) { if (d < K.d * 1.12) { u.loup = 1 - c.i; u.r = 1.1; u.n++; this.st.touche++; if (u.n === 2) PLB.noter('jeuloup', e.p, 200); if (k === 'sheep') e.hop = .85; if (CAR.t && Math.random() < .12) { caFin(e); return false; } return true; } e.st = 'walk'; if (stepToward(e, o.p, K.v * 3, dt, ok) || e.done) e.done = false; q.g = .8; q.h = -.1 + .2 * Math.sin(c.t * 7); }
   else { u.an += dt * 1.15 * u.s * (d < .1 ? 1 : .25); offsetDir(u.c, .06, u.an, _caB); if (!ok(_caB) || d < .05 && u.r <= 0 && Math.random() < dt * .4) { u.s = -u.s; u.an += u.s * .8; offsetDir(u.c, .04, u.an, _caB); } if (u.r > .3) { tourne(o.p); pose('idle'); q.h = -.2; return true; } if (ok(_caB)) { e.st = 'walk'; if (stepToward(e, _caB, K.v * 2.75, dt, ok) || e.done) e.done = false; } q.g = .8; q.h = -.25 + .25 * Math.sin(c.t * 6); q.y = d < .08 ? .7 * u.s : 0; if (k === 'sheep' && !(e.hop > 0) && Math.random() < dt * .7) e.hop = .85; } return true; }
-RG.push({ k: 'JEU', reset() { JEU.t = 9; }, sim: jeuSim, frame() {} });
+}
+const JEU = new JeuxDePetits();
+function jeuSim(dt) { if (MT.play || !isCozy() || !CAR.on || (JEU.t -= dt) > 0) return; JEU.t = rnd(14, 28); if (CZ.vc.dot(sunDir) < .15) return; const L = [...Z2.flock.map(e => ['sheep', e]), ...CZ.walkers.filter(e => e.kind === 'deer').map(e => ['deer', e])].filter(([k, e]) => e.p.dot(CZ.vc) > .86 && !e.cra && caLibre(k, e)); if (L.length < 2) return; const j = L.filter(([, e]) => !e.me || ME.vieillir(e.me) < 4), [k, e] = pick(j.length ? j : L); let b = null, bd = .16; for (const [k2, o] of L) { if (o === e) continue; const d = angB(o.p, e.p) * (k2 !== k ? .7 : 1); if (d < bd) { bd = d; b = [k2, o]; } } if (!b) return; const u = { a: e, b: b[1], loup: 0, n: 0, r: 0, c: new V3().copy(e.p).add(b[1].p).normalize(), an: 0, s: Math.random() < .5 ? -1 : 1 }; if (!caLance(k, e, 'loup', { u, i: 0, d: rnd(15, 22), o: b[1] })) return; if (!caLance(b[0], b[1], 'loup', { u, i: 1, d: rnd(15, 22), o: e, sec: 1 })) { caFin(e); return; } e.cra.ph = b[1].cra.ph = 1; JEU.st.parties++; }
+ 
+JEU.brancher();

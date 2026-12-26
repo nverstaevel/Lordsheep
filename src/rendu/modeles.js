@@ -161,55 +161,94 @@ for (const [m, n, th] of [[sheepMesh, MAXS, .018], [wolfMesh, MAXW, .018], [dogM
 /* une couleur écrite en texte n'est déchiffrée qu'une fois */
 { const lu = new Map(), dec = THREE.Color.prototype.setStyle; THREE.Color.prototype.setStyle = function (t) { const c = lu.get(t); if (c) { this.r = c[0]; this.g = c[1]; this.b = c[2]; return this; } dec.call(this, t); if (lu.size < 3000) lu.set(t, [this.r, this.g, this.b]); return this; }; }
 /* vers la carte graphique, on n'envoie que les exemplaires montrés, pas toute la réserve ; et ce qui est vide ne se dessine pas */
-const GPU = { L: [], n: 0, pas: 0 };
-function gpuTri() {
-  if (GPU.pas-- <= 0) { GPU.pas = 90; GPU.L = []; scene.traverse(m => { if (m.isInstancedMesh) { const A = [m.instanceMatrix]; if (m.instanceColor) A.push(m.instanceColor); for (const k in m.geometry.attributes) { const a = m.geometry.attributes[k]; if (a.isInstancedBufferAttribute) A.push(a); } GPU.L.push([m, A]); } }); }
-  const n = ++GPU.n;
-  for (const [m, A] of GPU.L) { m.layers.mask = m.count ? 1 : 0; if (m.count) for (const a of A) { if (a._gn !== n) { a._gn = n; a._gc = m.count; } else if (m.count > a._gc) a._gc = m.count; } }
-  for (const [m, A] of GPU.L) if (m.count) for (const a of A) { if (a._gv === n || a._gn !== n) continue; a._gv = n; const c = Math.min(a._gc, a.count);
+class CarteGraphique {
+  L = [];
+  n = 0;
+  pas = 0;
+
+  trier() {
+  if (this.pas-- <= 0) { this.pas = 90; this.L = []; scene.traverse(m => { if (m.isInstancedMesh) { const A = [m.instanceMatrix]; if (m.instanceColor) A.push(m.instanceColor); for (const k in m.geometry.attributes) { const a = m.geometry.attributes[k]; if (a.isInstancedBufferAttribute) A.push(a); } this.L.push([m, A]); } }); }
+  const n = ++this.n;
+  for (const [m, A] of this.L) { m.layers.mask = m.count ? 1 : 0; if (m.count) for (const a of A) { if (a._gn !== n) { a._gn = n; a._gc = m.count; } else if (m.count > a._gc) a._gc = m.count; } }
+  for (const [m, A] of this.L) if (m.count) for (const a of A) { if (a._gv === n || a._gn !== n) continue; a._gv = n; const c = Math.min(a._gc, a.count);
     if (a._ver === undefined) { a._ver = a.version; a._haut = a.count; } /* premier envoi : tout */
     if (a.version !== a._ver) a._haut = c; else if (c > a._haut) { a._haut = c; a.needsUpdate = true; } else continue;
     a._ver = a.version; a.updateRange.offset = 0; a.updateRange.count = c >= a.count ? -1 : c * a.itemSize; }
 }
+}
+const GPU = new CarteGraphique();
+ 
 const syncHulls = () => { for (const [m, h] of hulls) h.count = m.count; };
 
 const matCache = {}; const mat = c => matCache[c] || (matCache[c] = toon({ color: c }));
 const vcMat = toon({ vertexColors: true });
 const part = (geo, color, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat(color)); m.position.set(x, y, z); return m; };
-const G = { totemPole: cyl(.025, .03, .44, 8), totemStone: sph(.07, 10, 8), wall: cyl(.22, .22, .24, 20), roof: cone(.32, .34, 20), knob: sph(.04, 8, 6), door: box(.09, .15, .03), win: box(.05, .05, .02), pole: cyl(.012, .012, .5, 6), flag: box(.006, .1, .17),
-  stake: merge([[cyl(.035, .035, .3, 7), '#a8743f', M(0, 0, 0)], [cone(.035, .09, 7), '#c89660', M(0, .195, 0)]]),
-  seg: box(.12, .34, .36), leg: cyl(.025, .025, .7, 6), plat: box(.32, .06, .32), rail: box(.32, .08, .02), tRoof: cone(.25, .26, 14),
-  awn: box(.46, .04, .34), stripe: box(.07, .045, .345), table: box(.38, .1, .2), sPost: cyl(.015, .015, .3, 6), crate: box(.1, .1, .1),
-  scaffold: new THREE.EdgesGeometry(box(.5, 1, .5)).translate(0, .5, 0), mound: sph(.35, 16, 10), bone: box(.03, .03, .16), tent: cone(.2, .44, 7), totem: cyl(.04, .05, .8, 6), skull: sph(.08, 10, 8) };
-function hut(scale, flag) {
+class Geometries {
+  totemPole = cyl(.025, .03, .44, 8);
+  totemStone = sph(.07, 10, 8);
+  wall = cyl(.22, .22, .24, 20);
+  roof = cone(.32, .34, 20);
+  knob = sph(.04, 8, 6);
+  door = box(.09, .15, .03);
+  win = box(.05, .05, .02);
+  pole = cyl(.012, .012, .5, 6);
+  flag = box(.006, .1, .17);
+  stake = merge([[cyl(.035, .035, .3, 7), '#a8743f', M(0, 0, 0)], [cone(.035, .09, 7), '#c89660', M(0, .195, 0)]]);
+  seg = box(.12, .34, .36);
+  leg = cyl(.025, .025, .7, 6);
+  plat = box(.32, .06, .32);
+  rail = box(.32, .08, .02);
+  tRoof = cone(.25, .26, 14);
+  awn = box(.46, .04, .34);
+  stripe = box(.07, .045, .345);
+  table = box(.38, .1, .2);
+  sPost = cyl(.015, .015, .3, 6);
+  crate = box(.1, .1, .1);
+  scaffold = new THREE.EdgesGeometry(box(.5, 1, .5)).translate(0, .5, 0);
+  mound = sph(.35, 16, 10);
+  bone = box(.03, .03, .16);
+  tent = cone(.2, .44, 7);
+  totem = cyl(.04, .05, .8, 6);
+  skull = sph(.08, 10, 8);
+
+  poserHutte(scale, flag) {
   const g = new THREE.Group();
-  g.add(ink(part(G.wall, '#f3e2bd', 0, .12, 0), 1.06));
-  g.add(ink(part(G.roof, '#e3b04e', 0, .41, 0), 1.06));
-  g.add(ink(part(G.knob, '#b98428', 0, .585, 0), 1.2));
-  g.add(part(G.door, '#6b3f1f', 0, .085, .214));
-  const w = new THREE.Mesh(G.win, new THREE.MeshBasicMaterial({ color: '#ffd66b' })); w.position.set(.15, .15, .158); w.rotation.y = .75; g.add(w);
-  if (flag) { g.add(part(G.pole, '#6b3f1f', 0, .78, 0)); g.add(ink(part(G.flag, flag, 0, .96, .085), 1.15)); }
+  g.add(ink(part(this.wall, '#f3e2bd', 0, .12, 0), 1.06));
+  g.add(ink(part(this.roof, '#e3b04e', 0, .41, 0), 1.06));
+  g.add(ink(part(this.knob, '#b98428', 0, .585, 0), 1.2));
+  g.add(part(this.door, '#6b3f1f', 0, .085, .214));
+  const w = new THREE.Mesh(this.win, new THREE.MeshBasicMaterial({ color: '#ffd66b' })); w.position.set(.15, .15, .158); w.rotation.y = .75; g.add(w);
+  if (flag) { g.add(part(this.pole, '#6b3f1f', 0, .78, 0)); g.add(ink(part(this.flag, flag, 0, .96, .085), 1.15)); }
   g.scale.setScalar(scale); return g;
 }
-function tower(flag) {
+
+  poserTour(flag) {
   const g = new THREE.Group();
-  for (const [a, b] of LEGS) g.add(ink(part(G.leg, '#8b5a2b', a * .1, .35, b * .1), 1.2));
-  g.add(ink(part(G.plat, '#a8743f', 0, .7, 0), 1.08));
-  for (const s of [-1, 1]) { const r = ink(part(G.rail, '#8b5a2b', 0, .77, s * .15), 1.1); g.add(r); const r2 = ink(part(G.rail, '#8b5a2b', s * .15, .77, 0), 1.1); r2.rotation.y = Math.PI / 2; g.add(r2); }
-  g.add(ink(part(G.tRoof, '#e3b04e', 0, 1.0, 0), 1.08));
-  g.add(part(G.pole, '#6b3f1f', 0, 1.25, 0)); g.add(ink(part(G.flag, flag, 0, 1.43, .085), 1.15));
+  for (const [a, b] of LEGS) g.add(ink(part(this.leg, '#8b5a2b', a * .1, .35, b * .1), 1.2));
+  g.add(ink(part(this.plat, '#a8743f', 0, .7, 0), 1.08));
+  for (const s of [-1, 1]) { const r = ink(part(this.rail, '#8b5a2b', 0, .77, s * .15), 1.1); g.add(r); const r2 = ink(part(this.rail, '#8b5a2b', s * .15, .77, 0), 1.1); r2.rotation.y = Math.PI / 2; g.add(r2); }
+  g.add(ink(part(this.tRoof, '#e3b04e', 0, 1.0, 0), 1.08));
+  g.add(part(this.pole, '#6b3f1f', 0, 1.25, 0)); g.add(ink(part(this.flag, flag, 0, 1.43, .085), 1.15));
   g.scale.setScalar(1.5); return g;
 }
-function market(top) {
+
+  poserMarche(top) {
   const g = new THREE.Group();
-  g.add(ink(part(G.awn, top, 0, .33, 0), 1.06));
-  for (const x of [-.14, 0, .14]) g.add(part(G.stripe, '#ffffff', x, .332, 0));
-  g.add(ink(part(G.table, '#a8743f', 0, .1, 0), 1.08));
-  for (const [a, b] of LEGS) g.add(part(G.sPost, '#6b3f1f', a * .2, .16, b * .15));
-  for (const [x, c] of [[-.26, '#8a5a32'], [.27, '#a9a9a9'], [0, '#f1e2b0']]) g.add(ink(part(G.crate, c, x, .05, x ? .22 : -.24), 1.12));
+  g.add(ink(part(this.awn, top, 0, .33, 0), 1.06));
+  for (const x of [-.14, 0, .14]) g.add(part(this.stripe, '#ffffff', x, .332, 0));
+  g.add(ink(part(this.table, '#a8743f', 0, .1, 0), 1.08));
+  for (const [a, b] of LEGS) g.add(part(this.sPost, '#6b3f1f', a * .2, .16, b * .15));
+  for (const [x, c] of [[-.26, '#8a5a32'], [.27, '#a9a9a9'], [0, '#f1e2b0']]) g.add(ink(part(this.crate, c, x, .05, x ? .22 : -.24), 1.12));
   g.scale.setScalar(1.7); return g;
 }
-const stakeMesh = () => ink(new THREE.Mesh(G.stake, vcMat), 1.14);
+
+  maillage() { return ink(new THREE.Mesh(this.stake, vcMat), 1.14); }
+}
+const G = new Geometries();
+ 
+ 
+ 
+ 
 const UP = new V3(0, 1, 0), _m4b = new THREE.Matrix4(), _x = new V3(), _z = new V3();
 function place(o, p, lift = 0) { o.position.copy(p).multiplyScalar(R * (1 + Math.max(H(p), 0)) + lift); o.quaternion.setFromUnitVectors(UP, p); }
 function placeT(o, p, t, lift = 0) { place(o, p, lift); _z.copy(t); _x.crossVectors(p, _z).normalize(); _z.crossVectors(_x, p); _m4b.makeBasis(_x, p, _z); o.quaternion.setFromRotationMatrix(_m4b); }

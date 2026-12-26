@@ -35,7 +35,7 @@ function z3VoleFrame(rdt, now) {
   let i = 0; const va = vanim;
   for (const v of Z3.voles) { if (v.st === 'hide' || v.sub || i >= 11) continue; gfRes(v, 13, Math.min(rdt, .1)); gfCap(v, rdt);
     const up = v.st === 'up', ph = va * 30 + v.ph, nib = !v.moving && !up;
-    czBasis(v.vp, v.hv, czGr(v.vp) + (v.moving ? Math.abs(Math.sin(ph)) * .006 : 0), 1.6, v.pi = gjVers(v.pi, up ? -1.05 : nib ? .25 + .1 * Math.max(0, Math.sin(now * 16 + v.ph)) : 0, 9), v.moving ? Math.sin(ph) * .1 : 0, nib ? Math.sin(czPal(now * 1.3 + v.ph) * 2.7) * .5 : up ? Math.sin(now * 2 + v.ph) * .6 : 0, up ? 1.08 : 1); const r = rgStep(v, rdt, .021, { h: nib ? .3 : 0, y: 0 }); _tilt = _roul = 0; rgSet(z3VolM, i, r.ph, r.a, r.h, .4 * Math.sin(now * 3 + v.ph) * (v.moving ? 1 : .3)); z3VolM.setMatrixAt(i++, _zM); }
+    czBasis(v.vp, v.hv, czGr(v.vp) + (v.moving ? Math.abs(Math.sin(ph)) * .006 : 0), 1.6, v.pi = gjVers(v.pi, up ? -1.05 : nib ? .25 + .1 * Math.max(0, Math.sin(now * 16 + v.ph)) : 0, 9), v.moving ? Math.sin(ph) * .1 : 0, nib ? Math.sin(czPal(now * 1.3 + v.ph) * 2.7) * .5 : up ? Math.sin(now * 2 + v.ph) * .6 : 0, up ? 1.08 : 1); const r = GESTE.etape(v, rdt, .021, { h: nib ? .3 : 0, y: 0 }); _tilt = _roul = 0; rgSet(z3VolM, i, r.ph, r.a, r.h, .4 * Math.sin(now * 3 + v.ph) * (v.moving ? 1 : .3)); z3VolM.setMatrixAt(i++, _zM); }
   for (const o of Z2.owls) if (o.hmOn && i < 14) { rgSet(z3VolM, i, now * 9, .25, .2, .5 * Math.sin(now * 5)); z3VolM.setMatrixAt(i++, o.hm); }
   z3VolM.count = i; i = 0;
   for (const h of Z3.holes) { if (i >= 10) break; czBasis(h, tgFixe(h), czGr(h) + .002, ECO.si === 3 && ECO.f > .2 ? 0 : 1); z3Hole.setMatrixAt(i++, _zM); }
@@ -47,6 +47,6 @@ function z3FoxMouse(f, dt) {
   if (f.st === 'stalk') { if (stepToward(f, v.p, .007, dt, okDeer) || f.p.dot(v.p) > Math.cos(.016) || f.done) { f.done = false; f.st = 'listen'; f.t = rnd(2, 3.5); f.moving = 0; z2See('mouse', f.p); } else f.moving = 1; return; }
   f.moving = 0; z2Head(f, v.p, .3);
   if ((f.t -= dt) <= 0) { f.st = 'pounce'; f.jump = 0; f.cd = rnd(30, 50); f.vole = null; f.mouse = 1;
-    if (Math.random() < (v.sub ? .5 : .4)) { z3VoleDie(v); f.meal = 1; f.en = Math.min(1, (f.en ?? .5) + VIE.souris), czEvent('foxmouse', f.p); } else { if (!v.sub) v.st = 'flee'; czEvent('foxmiss', f.p); } }
+    if (Math.random() < (v.sub ? .5 : .4)) { z3VoleDie(v); f.meal = 1; f.en = Math.min(1, (f.en ?? .5) + VIE.souris), CZ.evenement('foxmouse', f.p); } else { if (!v.sub) v.st = 'flee'; CZ.evenement('foxmiss', f.p); } }
 }
 

@@ -47,7 +47,7 @@ class OiseauLyre extends OiseauDeScene {
     this.chants++;
     this.souffle = 1;
     if (Regard.voit(lieu, .96)) vxDit(this.voix, lieu, '', .75);
-    if (this.chants === 3) plDit('oiseaulyre', lieu, 240);
+    if (this.chants === 3) PLB.noter('oiseaulyre', lieu, 240);
   }
 
   poser(dtReel, maintenant) {

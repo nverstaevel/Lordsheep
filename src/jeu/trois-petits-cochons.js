@@ -9,7 +9,28 @@ const WPIG = [
   { k: 'deguise', n: 'Déguisement de Mère-Grand', d: 'Châle et bonnet : on se fait ouvrir… et les moutons ne fuient plus.', how: 'Se casser les dents sur la brique' }
 ];
 let pigs = [];
-const PIG = { camp: null, arrived: false, backT: 0, gen: 0 };
+class PetitsCochons {
+  camp = null;
+  arrived = false;
+  backT = 0;
+  gen = 0;
+
+  cochon(pg, why) {
+  pg.alive = false; pg.in = null; pg.market = null; burst(0, pg.p, ['#f6b3c1', '#e0788e', '#ffffff'], 12, 1, 1.2, 1, .06, 2);
+  log(`${pg.name} : ${why}`, { ui: '#e0788e' }); stats.pigsDead = (stats.pigsDead || 0) + 1;
+  if (!pigs.some(x => x.alive)) { this.backT = 240; log('Plus un seul petit cochon… Une autre famille viendra peut-être, si les loups se calment.', { ui: '#e0788e' }); }
+}
+
+  enHtml() {
+  const ch = cols.map((c, ci) => { const td = colTodo(c, ci), al = td && td.cls !== 'goal';
+    return `<button class="cchip${al ? ' al ' + td.cls : ''}" data-c="${ci}" title="${esc(c.name)} : ${c.pop} moutons${al ? ' · ' + td.t.replace(/<[^>]+>/g, '') : ' · tout va bien'} (cliquer : y aller)"><i class="dot" style="background:${c.ui}"></i><b>${c.pop}</b></button>`; });
+  const wn = wolves.filter(w => !w.gone).length;
+  if (dens.length) ch.push(`<button class="cchip${wolves.some(w => !w.gone && tameable(w)) ? ' al goal' : ''}" data-c="w" title="Les loups : ${wn} (cliquer : voir la tanière)">${svg('wolf')}<b>${wn}</b></button>`);
+  if (this.arrived && pigs.length) ch.push(`<button class="cchip${pigAlarm() ? ' al danger' : ''}" data-c="p" title="Les petits cochons (cliquer : y aller)">🐷<b>${pigs.filter(p => p.alive).length}</b></button>`);
+  return ch.join('');
+}
+}
+const PIG = new PetitsCochons();
 const pigGroup = new THREE.Group(); scene.add(pigGroup);
 const pigMarket = c => { for (const pg of pigs) if (pg.alive && pg.market === c && pg.mktWait > 0 && !pg.in) return pg; return null; };
 const pigNeed = pg => { const h = pg.house, P = PIGT[pg.t], left = h.prog < 1 ? Math.ceil((1 - h.prog) * P.amt - .01) : P.hp < 99 ? Math.ceil(P.hp - h.hp) : 0; return left > 0 && (pg.stock[P.need] || 0) < left ? P.need : 'laine'; };
@@ -62,17 +83,13 @@ function blessPig(pg) {
   log(`${pg.name} se sent protégé : il bâtit plus vite et n'ouvrira à personne`);
 }
 function boltPigs(p) {
-  for (const pg of pigs) if (pg.alive && !pg.in && pg.p.dot(p) > Math.cos(.035)) { ach('queldieu'); killPig(pg, 'foudroyé par son dieu… quel dieu ?'); }
+  for (const pg of pigs) if (pg.alive && !pg.in && pg.p.dot(p) > Math.cos(.035)) { ach('queldieu'); PIG.cochon(pg, 'foudroyé par son dieu… quel dieu ?'); }
   for (const pg of pigs) { const h = pg.house; if (h.prog > 0 && h.p.dot(p) > Math.cos(.04)) { if (h.t === 'brique' && h.prog >= 1) { onoLite('BONG !', h.p, '#d8d2c8', 1); log('La brique résiste à la foudre.'); } else { if (h.t === 'paille') ach('souffle'); wreck(h, 'foudre'); } } }
 }
-function killPig(pg, why) {
-  pg.alive = false; pg.in = null; pg.market = null; burst(0, pg.p, ['#f6b3c1', '#e0788e', '#ffffff'], 12, 1, 1.2, 1, .06, 2);
-  log(`${pg.name} : ${why}`, { ui: '#e0788e' }); stats.pigsDead = (stats.pigsDead || 0) + 1;
-  if (!pigs.some(x => x.alive)) { PIG.backT = 240; log('Plus un seul petit cochon… Une autre famille viendra peut-être, si les loups se calment.', { ui: '#e0788e' }); }
-}
+ 
 function eatPig(w, pg) {
   w.eatT = 4; w.pg = null; w.pgCd = 30; wolfFed(w); ono('GLOUPS !', pg.p, '#ff8a6a', 1.3);
-  killPig(pg, `dévoré par ${w.name}${w.disg > 0 ? ' déguisé en Mère-Grand' : ''}`);
+  PIG.cochon(pg, `dévoré par ${w.name}${w.disg > 0 ? ' déguisé en Mère-Grand' : ''}`);
 }
 function unmask(w) {
   w.disg = 0; ono('DÉMASQUÉ !', w.p, '#c9a0dc', 1.4); if (!cols.length) return;
@@ -221,14 +238,7 @@ function pigState(pg) {
   return 'tranquille';
 }
 const pigAlarm = () => pigs.some(pg => pg.alive && (pg.job === 4 || (pg.house.knocks > 0 && pigs.some(x => x.in === pg.house))));
-function chipsHtml() {
-  const ch = cols.map((c, ci) => { const td = colTodo(c, ci), al = td && td.cls !== 'goal';
-    return `<button class="cchip${al ? ' al ' + td.cls : ''}" data-c="${ci}" title="${esc(c.name)} : ${c.pop} moutons${al ? ' · ' + td.t.replace(/<[^>]+>/g, '') : ' · tout va bien'} (cliquer : y aller)"><i class="dot" style="background:${c.ui}"></i><b>${c.pop}</b></button>`; });
-  const wn = wolves.filter(w => !w.gone).length;
-  if (dens.length) ch.push(`<button class="cchip${wolves.some(w => !w.gone && tameable(w)) ? ' al goal' : ''}" data-c="w" title="Les loups : ${wn} (cliquer : voir la tanière)">${svg('wolf')}<b>${wn}</b></button>`);
-  if (PIG.arrived && pigs.length) ch.push(`<button class="cchip${pigAlarm() ? ' al danger' : ''}" data-c="p" title="Les petits cochons (cliquer : y aller)">🐷<b>${pigs.filter(p => p.alive).length}</b></button>`);
-  return ch.join('');
-}
+ 
 function pigHtml() {
   if (!PIG.arrived || !pigs.length) return '';
   return `<div class="col panel pigs${pigAlarm() ? '' : ' calm'}" data-c="p" role="group" aria-label="Les petits cochons"><span class="nm"><i class="dot" style="background:#f6b3c1"></i>Les petits cochons</span><div class="pgl">${pigs.map(pg => { const h = pg.house, P = PIGT[pg.t], v = h.prog >= 1 ? Math.min(1, h.hp / Math.min(P.hp, 10)) : h.prog;
@@ -311,7 +321,7 @@ function applyPow(id, p) {
     let made = 0;
     for (const g of grass) if (g.p.dot(p) > Math.cos(.07)) { if (g.amount < .9 || g.hp < .95) made++; g.amount = 1; g.hp = 1; g.low = 0; g.wet = Math.max(g.wet, 20); }
     if (grass.length > MAXG - 4) { const far = grass.filter(g => g.p.dot(p) < Math.cos(.4)).sort((a, b) => (a.amount + a.hp) - (b.amount + b.hp)).slice(0, grass.length - (MAXG - 4)); for (const g of far) g.dead = true; grass = grass.filter(g => !g.dead); }
-    for (let i = 0; i < 4; i++) { const q = randAround(p, .05, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.02)), 14); if (q && spawnGrass(q, 1)) made++; }
+    for (let i = 0; i < 4; i++) { const q = randAround(p, .05, q => okGrass(q) && !grass.some(o => o.p.dot(q) > Math.cos(.02)), 14); if (q && NTG.herbe(q, 1)) made++; }
     if (!made) { log(okGrass(p) ? "L'herbe est déjà drue ici." : "Rien ne pousse ici : visez la terre ferme (ni l'eau, ni les sommets, ni le champ)."); return; }
     stats.grassUses++;
     mana -= t.c; fxPuff(p, '#9be07a'); ono('POP !', p, '#9be07a');

@@ -2,7 +2,67 @@
    Instruments : chaque timbre est calculé une fois (corde pincée, lame, souffle…) puis rejoué à d'autres hauteurs.
    Ambiances : le lieu, l'heure et le temps choisissent l'orchestre ; chacune garde son thème, qui revient et varie.
    Voix : chaque espèce a la sienne, placée là où se trouve la bête. */
-var MU = { cur: null, bus: null, t0: 0, want: null, wt: 0, st: 0, sec: 0, th: {}, B: {}, Q: [], ch: 'auto', va: 1, V: [], vt: 0, vg: 0, n: {}, st2: 0, jeu: {}, dit: null, nn: 0 };
+class Musique {
+  cur = null;
+  bus = null;
+  t0 = 0;
+  want = null;
+  wt = 0;
+  st = 0;
+  sec = 0;
+  th = {};
+  B = {};
+  Q = [];
+  ch = 'auto';
+  va = 1;
+  V = [];
+  vt = 0;
+  vg = 0;
+  n = {};
+  st2 = 0;
+  jeu = {};
+  dit = null;
+  nn = 0;
+
+  sonner(i, m) { let r = Math.round(m / 4) * 4, k = i + r, b = this.B[k];
+  if (!b && MUW.demander(k, i, r)) { const q = muProche(i, r); if (q !== null) { r = q; b = this.B[i + r]; } }
+  if (!b) { const x = muCalc(i, r); b = AU.ctx.createBuffer(1, x.length, MUR); b.copyToChannel(x, 0); this.B[k] = b; }
+  return [b, Math.pow(2, (m - r) / 12)]; }
+
+  /* une note : instrument, hauteur, départ, force, durée tenue, place dans la largeur */
+  nombre(i, m, t, v, d, pan) { if (!(v > 0)) return; const c = AU.ctx, [b, r] = this.sonner(i, m), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; const su = !!MUI[i].s; s.playbackRate.value = r * (1 + rnd(-.0016, .0016)); const L = Math.min(b.duration / r, d ? d + (MUL[i] || .9) : 99);
+  /* une note tenue vit : elle s'ouvre, puis s'allège avant de passer la main */
+  if (su && d > .3) { const w = Math.min(d, L - .02); g.gain.setValueAtTime(v * .74, t); g.gain.linearRampToValueAtTime(v * 1.06, t + w * .4); g.gain.linearRampToValueAtTime(v * .82, t + w); g.gain.linearRampToValueAtTime(0, t + L); } else { g.gain.setValueAtTime(v, t); if (d) { const w = Math.min(d, L - .02); g.gain.setValueAtTime(v, t + w); g.gain.linearRampToValueAtTime(0, t + L); } } s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.bus); } else g.connect(this.bus); s.start(t); s.stop(t + L + .05); this.nn++; }
+
+  versLe(k, vite) { const c = AU.ctx, t = c.currentTime; if (this.bus) { const o = this.bus; o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0, t + (vite ? 3 : 6)); setTimeout(() => o.disconnect(), 9000); }
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (this.cur ? vite ? 2 : 4 : 1.2)); g.connect(MLI.noeud()); this.bus = g; const o0 = MA[this.cur]; this.cur = k; this.t0 = t; { const m = o0 ? Math.floor(this.st / o0.b) + 1 : 46; this.st = (o0 && m % 48 >= 32 ? Math.ceil(m / 48) * 48 : m) * MA[k].b; } this.sec = 0; AU.czNext = t + .12; const A = MA[k], w = i => { for (let m = A.r - 4; m < A.r + 34; m += 4) this.Q.push([i, m]); }; this.Q.length = 0; if (t > 3 && !vite) [0, 2, 3, 5].forEach((i, j) => this.nombre(A.ac[0], muAc(A, A.p[0], i) + (A.r < 47 ? 12 : 0), t + .9 + j * .22, A.ac[3] * (.35 + .1 * j), 0, -.3 + .2 * j)); for (let m = 36; m < 88; m += 4) { this.Q.push(['harpe', m]); if (m > 54) this.Q.push(['whistle', m], ['violon', m]); } for (const i of mlDuo[k] || []) w(mqOk(i)); if (A.me[0] !== 'piano') w(A.me[0]); if (A.mg !== 'harpe' && A.mg !== A.me[0]) w(A.mg); this.mettreAJour(); }
+
+  mettreAJour() { const s = $('czpMu'); if (s) s.options[0].textContent = 'auto' + (this.cur && this.ch === 'auto' ? ' · ' + MA[this.cur].n : ''); }
+
+  choisir(k, sv) { CCT.force(0); this.ch = MA[k] ? k : 'auto'; if (k === 'concert') { this.mettreAJour(); return CCT.force(1, sv); } const s = $('czpMu'); if (s) s.value = this.ch; if (sv) { store.set('czMu', this.ch); if (AU && AU.czM) { this.want = null; const w = this.ch === 'auto' ? muLieu() : this.ch; if (w !== this.cur) this.versLe(w, 1); } } this.mettreAJour(); }
+
+  dessinerMusique(now) { if (sndMode !== 0 || paused && !LOAD.on && $('czPanel').hidden) return;
+  MLI.avancer(now); const w = this.ch === 'auto' ? muLieu() : this.ch; if (!this.cur) this.versLe(w); else if (w !== this.cur) { if (w !== this.want) { this.want = w; this.wt = now; } const u = w === 'fond' || this.cur === 'fond' || w === 'orage' || mlVite(w, this.cur); const at = now - this.wt; if (at > (u ? 1.5 : 5) && (u || now - this.t0 > 24) && (this.st % 48 < 2 || at > (u ? 6 : 18))) { this.versLe(w, u); if (!mlBas(w)) THX.pont(); } } else this.want = null;
+  if (this.Q.length && !LOAD.on && MUW.V.size < 3) { const q = this.Q.shift(), r = Math.round(q[1] / 4) * 4, k = q[0] + r; if (!this.B[k] && !MUW.demander(k, q[0], r)) this.sonner(q[0], q[1]); }
+  const A = MA[this.cur]; if (AU.czNext < now - .3) AU.czNext = now + .1; while (AU.czNext < now + (LOAD.on ? 1.6 : .35)) { if (vaSilence(now)) break; this.avancer(A, AU.czNext, this.st); AU.czNext += A.s * thSouffle(A, this.st) / LMU.t; this.st++; } }
+
+  avancer(A0, t0, st) { const b = A0.b, s = st % b, bar = Math.floor(st / b), A = thHabit(A0, bar, s), ph = bar % 4, sec = Math.floor(bar / 8), c = A.c, t = t0 + rnd(0, .014), M = this.bus, T = b * A.s, si = ECO.si;
+  /* la musique respire : elle s'installe, chante, se retire, revient */
+  const F = LMU.force(thForme(bar)); if (t0 < (this.tais || 0)) { F[1] *= .5; F[2] = 0; }
+  if (PSG.taire(bar)) return;
+  const cc = CCT.avancer(A, t, s, c, F, b, ph, bar, T);
+  thMain(A, t, s, bar, F, b); thChante(A, t, s, bar, cc ? [F[0], F[1], F[2] * .75] : F, T);
+  if (A.or && s === b / 2 && Math.random() < .3) for (let j = 0; j < 3; j++) this.nombre(A.or[0], muAc(A, c, [4, 3, 5][j]) + 12 * (A.or[1] - 1), t + j * A.s * .5, A.or[2], MUI[A.or[0]].s ? .16 : 0, .5);
+  if (A.tam && F[1] > .5 && sec % 4 !== 3) { if (s === 0 || s === 7) tone('sine', 92, 58, t, .42, .075, M, { a: .004, glide: .1 }); if (s === 3 || s === 10) { tone('sine', 190, 140, t, .14, .028, M, { glide: .05 }); hiss(t, .05, .012, 'bandpass', 1400, M, { q: 2 }); } if (s % 3 === 2) hiss(t, .05, .008, 'highpass', 6000, M, { a: .012 }); }
+  if (A.tim && s === 0 && Math.random() < .5) for (let j = 0; j < 5; j++) tone('sine', 62, 50, t + j * .13, .5, .02 + j * .012, M, { a: .02 });
+  if (A.glis && s === 4 && Math.random() < .4) { const f = mtof(muAc(A, c, pick([2, 3, 4]))); tone('sine', f * .75, f, t, 3.2, .02, M, { a: 1.1, glide: 1.8, vib: 4, vd: 3 }); }
+  muVivant(A, t, s, c, F);
+  if (si === 3 && !A.or && s === 0 && Math.random() < .14) this.nombre('cloche', muAc(A, c, 4) + 12, t, .02, 0, -.5); }
+
+  /* de petites phrases pour ce qui n'arrive pas tous les jours, dans la tonalité du moment */
+  signer(k) { if (!AU || !AU.czM || !this.cur || sndMode || AU.ctx.state !== 'running' || paused) return; const A = thA(), t = AU.czNext + .05, D = { saison: ['harpe', [0, 1, 2, 4, 5, 4, 2, 1, 0], .22, .12], jour: ['harpe', [-3, -2, 0, 1, 2, 4], .22, .11], nuit: ['celesta', [4, 2, 1, 0, -2], .36, .08], arc: ['harpe', [0, 1, 2, 4, 5, 7, 8, 9, 11, 14], .09, .1], etoile: ['celesta', [21, 18, 16, 14], .07, .05] }[k]; if (D) D[1].forEach((d, j) => this.nombre(D[0], muD(A, d + 7) + (A.r < 47 ? 12 : 0), t + j * D[2], D[3], 0, -.4 + j * .8 / D[1].length)); }
+}
+var MU = new Musique();
 const MUI = {
   piano: { d: 3.2, f(P, f) { for (let n = 1; n < 9; n++) for (const e of [-.0006, .0007]) P(f * n * Math.sqrt(1 + .0004 * n * n) * (1 + e), .42 / Math.pow(n, 1.55), 1.5 / (.6 + .4 * n)); }, a: .004, c: .02 },
   celesta: { d: 2.4, f(P, f) { P(f, .7, .9); P(f * 4.02, .16, .28); P(f * 9.8, .06, .07); }, a: .002, c: .01 },
@@ -29,14 +89,8 @@ function muCalc(i, r) { const D = MUI[i], N = Math.floor(D.d * MUR), f = mtof(r)
     if (D.c) for (let j = 0, e = D.c; e > .0005 && j < N; j++, e *= .994) x[j] += (Math.random() * 2 - 1) * e;
     let mx = .01; const at = D.s ? 1 : (D.a || .002) * MUR; for (let j = 0; j < N; j++) { if (D.tr) x[j] *= 1 - .22 * (1 - Math.cos(TAU * D.tr * j / MUR)) / 2; x[j] *= Math.min(1, j / at) * Math.min(1, (N - j) / 3000); mx = Math.max(mx, Math.abs(x[j])); } for (let j = 0; j < N; j++) x[j] /= mx;
     return x; }
-function muSon(i, m) { let r = Math.round(m / 4) * 4, k = i + r, b = MU.B[k];
-  if (!b && muDem(k, i, r)) { const q = muProche(i, r); if (q !== null) { r = q; b = MU.B[i + r]; } }
-  if (!b) { const x = muCalc(i, r); b = AU.ctx.createBuffer(1, x.length, MUR); b.copyToChannel(x, 0); MU.B[k] = b; }
-  return [b, Math.pow(2, (m - r) / 12)]; }
-/* une note : instrument, hauteur, départ, force, durée tenue, place dans la largeur */
-function muN(i, m, t, v, d, pan) { if (!(v > 0)) return; const c = AU.ctx, [b, r] = muSon(i, m), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; const su = !!MUI[i].s; s.playbackRate.value = r * (1 + rnd(-.0016, .0016)); const L = Math.min(b.duration / r, d ? d + (MUL[i] || .9) : 99);
-  /* une note tenue vit : elle s'ouvre, puis s'allège avant de passer la main */
-  if (su && d > .3) { const w = Math.min(d, L - .02); g.gain.setValueAtTime(v * .74, t); g.gain.linearRampToValueAtTime(v * 1.06, t + w * .4); g.gain.linearRampToValueAtTime(v * .82, t + w); g.gain.linearRampToValueAtTime(0, t + L); } else { g.gain.setValueAtTime(v, t); if (d) { const w = Math.min(d, L - .02); g.gain.setValueAtTime(v, t + w); g.gain.linearRampToValueAtTime(0, t + L); } } s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(MU.bus); } else g.connect(MU.bus); s.start(t); s.stop(t + L + .05); MU.nn++; }
+ 
+ 
 /* n nom, r fondamentale, m mode, p accords (degrés), s durée d'un pas, b pas par mesure, pad [force, filtre], ac accompagnement, me mélodie */
 const MM = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], lyd: [0, 2, 4, 6, 7, 9, 11], mix: [0, 2, 4, 5, 7, 9, 10], hij: [0, 1, 4, 5, 7, 8, 10] };
 const MA = {
@@ -60,26 +114,10 @@ function muLieu0() { const C = CZ.C; if (LOAD.on || !C.tod) return 'aube'; if (D
   return C.nuit ? 'nuit' : C.aube ? 'aube' : C.crep ? 'soir' : C.winter ? 'hiver' : 'prairie'; }
 const muD = (A, k) => { const M = MM[A.m], n = M.length, o = Math.floor(k / n); return A.r + 12 * o + M[k - o * n]; };
 const muAc = (A, c, i) => A.K ? A.r + A.K[i % 3] + 12 * Math.floor(i / 3) : muD(A, c + (A.bo ? [0, 4, 7, 11, 14, 18, 21] : [0, 2, 4, 7, 9, 11, 14])[i]);
-function muVers(k, vite) { const c = AU.ctx, t = c.currentTime; if (MU.bus) { const o = MU.bus; o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0, t + (vite ? 3 : 6)); setTimeout(() => o.disconnect(), 9000); }
-  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (MU.cur ? vite ? 2 : 4 : 1.2)); g.connect(mlNoeud()); MU.bus = g; const o0 = MA[MU.cur]; MU.cur = k; MU.t0 = t; { const m = o0 ? Math.floor(MU.st / o0.b) + 1 : 46; MU.st = (o0 && m % 48 >= 32 ? Math.ceil(m / 48) * 48 : m) * MA[k].b; } MU.sec = 0; AU.czNext = t + .12; const A = MA[k], w = i => { for (let m = A.r - 4; m < A.r + 34; m += 4) MU.Q.push([i, m]); }; MU.Q.length = 0; if (t > 3 && !vite) [0, 2, 3, 5].forEach((i, j) => muN(A.ac[0], muAc(A, A.p[0], i) + (A.r < 47 ? 12 : 0), t + .9 + j * .22, A.ac[3] * (.35 + .1 * j), 0, -.3 + .2 * j)); for (let m = 36; m < 88; m += 4) { MU.Q.push(['harpe', m]); if (m > 54) MU.Q.push(['whistle', m], ['violon', m]); } for (const i of mlDuo[k] || []) w(mqOk(i)); if (A.me[0] !== 'piano') w(A.me[0]); if (A.mg !== 'harpe' && A.mg !== A.me[0]) w(A.mg); muMaj(); }
-function muMaj() { const s = $('czpMu'); if (s) s.options[0].textContent = 'auto' + (MU.cur && MU.ch === 'auto' ? ' · ' + MA[MU.cur].n : ''); }
-function muChoix(k, sv) { ccForce(0); MU.ch = MA[k] ? k : 'auto'; if (k === 'concert') { muMaj(); return ccForce(1, sv); } const s = $('czpMu'); if (s) s.value = MU.ch; if (sv) { store.set('czMu', MU.ch); if (AU && AU.czM) { MU.want = null; const w = MU.ch === 'auto' ? muLieu() : MU.ch; if (w !== MU.cur) muVers(w, 1); } } muMaj(); }
-function czMusic(now) { if (sndMode !== 0 || paused && !LOAD.on && $('czPanel').hidden) return;
-  mlPas(now); const w = MU.ch === 'auto' ? muLieu() : MU.ch; if (!MU.cur) muVers(w); else if (w !== MU.cur) { if (w !== MU.want) { MU.want = w; MU.wt = now; } const u = w === 'fond' || MU.cur === 'fond' || w === 'orage' || mlVite(w, MU.cur); const at = now - MU.wt; if (at > (u ? 1.5 : 5) && (u || now - MU.t0 > 24) && (MU.st % 48 < 2 || at > (u ? 6 : 18))) { muVers(w, u); if (!mlBas(w)) thPont(); } } else MU.want = null;
-  if (MU.Q.length && !LOAD.on && MUW.V.size < 3) { const q = MU.Q.shift(), r = Math.round(q[1] / 4) * 4, k = q[0] + r; if (!MU.B[k] && !muDem(k, q[0], r)) muSon(q[0], q[1]); }
-  const A = MA[MU.cur]; if (AU.czNext < now - .3) AU.czNext = now + .1; while (AU.czNext < now + (LOAD.on ? 1.6 : .35)) { if (vaSilence(now)) break; muPas(A, AU.czNext, MU.st); AU.czNext += A.s * thSouffle(A, MU.st) / LMU.t; MU.st++; } }
-function muPas(A0, t0, st) { const b = A0.b, s = st % b, bar = Math.floor(st / b), A = thHabit(A0, bar, s), ph = bar % 4, sec = Math.floor(bar / 8), c = A.c, t = t0 + rnd(0, .014), M = MU.bus, T = b * A.s, si = ECO.si;
-  /* la musique respire : elle s'installe, chante, se retire, revient */
-  const F = lmForce(thForme(bar)); if (t0 < (MU.tais || 0)) { F[1] *= .5; F[2] = 0; }
-  if (psTait(bar)) return;
-  const cc = ccPas(A, t, s, c, F, b, ph, bar, T);
-  thMain(A, t, s, bar, F, b); thChante(A, t, s, bar, cc ? [F[0], F[1], F[2] * .75] : F, T);
-  if (A.or && s === b / 2 && Math.random() < .3) for (let j = 0; j < 3; j++) muN(A.or[0], muAc(A, c, [4, 3, 5][j]) + 12 * (A.or[1] - 1), t + j * A.s * .5, A.or[2], MUI[A.or[0]].s ? .16 : 0, .5);
-  if (A.tam && F[1] > .5 && sec % 4 !== 3) { if (s === 0 || s === 7) tone('sine', 92, 58, t, .42, .075, M, { a: .004, glide: .1 }); if (s === 3 || s === 10) { tone('sine', 190, 140, t, .14, .028, M, { glide: .05 }); hiss(t, .05, .012, 'bandpass', 1400, M, { q: 2 }); } if (s % 3 === 2) hiss(t, .05, .008, 'highpass', 6000, M, { a: .012 }); }
-  if (A.tim && s === 0 && Math.random() < .5) for (let j = 0; j < 5; j++) tone('sine', 62, 50, t + j * .13, .5, .02 + j * .012, M, { a: .02 });
-  if (A.glis && s === 4 && Math.random() < .4) { const f = mtof(muAc(A, c, pick([2, 3, 4]))); tone('sine', f * .75, f, t, 3.2, .02, M, { a: 1.1, glide: 1.8, vib: 4, vd: 3 }); }
-  muVivant(A, t, s, c, F);
-  if (si === 3 && !A.or && s === 0 && Math.random() < .14) muN('cloche', muAc(A, c, 4) + 12, t, .02, 0, -.5); }
-/* de petites phrases pour ce qui n'arrive pas tous les jours, dans la tonalité du moment */
-function muSigne(k) { if (!AU || !AU.czM || !MU.cur || sndMode || AU.ctx.state !== 'running' || paused) return; const A = thA(), t = AU.czNext + .05, D = { saison: ['harpe', [0, 1, 2, 4, 5, 4, 2, 1, 0], .22, .12], jour: ['harpe', [-3, -2, 0, 1, 2, 4], .22, .11], nuit: ['celesta', [4, 2, 1, 0, -2], .36, .08], arc: ['harpe', [0, 1, 2, 4, 5, 7, 8, 9, 11, 14], .09, .1], etoile: ['celesta', [21, 18, 16, 14], .07, .05] }[k]; if (D) D[1].forEach((d, j) => muN(D[0], muD(A, d + 7) + (A.r < 47 ? 12 : 0), t + j * D[2], D[3], 0, -.4 + j * .8 / D[1].length)); }
+ 
+ 
+ 
+ 
+ 
+ 
 

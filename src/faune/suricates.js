@@ -1,8 +1,32 @@
 /* ================= Les suricates : qui monte la garde ? (Clutton-Brock, Bednekoff) =================
    Pas de tour de rôle ni de chef. Chacun suit deux règles : quand j'ai le ventre plein et que personne ne veille, je monte ; quand j'ai faim, je descends.
    La relève en découle. Avec une sentinelle qui voit loin, les autres creusent tranquilles ; sans elle, chacun lève la tête sans arrêt. */
-const VEILLE = { n: MOBILE ? 7 : 9, petits: 2, faim: 110, trouve: .15, garde: .9, assez: .42, voit: .2, seul: .085, tour: 48 };
-var ZS = { C: null, taps: [], st: { relief: 0, alarm: 0, guarded: 0, day: 0, up0: 0, up1: 0, dig0: 0, dig1: 0, turns: [] } };
+class Sentinelles {
+  n = MOBILE ? 7 : 9;
+  petits = 2;
+  faim = 110;
+  trouve = .15;
+  garde = .9;
+  assez = .42;
+  voit = .2;
+  seul = .085;
+  tour = 48;
+
+  menace(C) { const R0 = C.guard && C.guard.st === 'guard' ? this.voit : this.seul, E = Z2.eagle; if (E && E.alt > .25 && ['soar', 'dive', 'climb', 'fish'].includes(E.st) && E.p.dot(C.f) > Math.cos(E.prey && E.prey.suri ? R0 * 1.6 : R0 * .8)) return { p: E.p, k: 'e' };
+  for (const x of [...Z2.foxes.filter(f => f.st !== 'sleep'), ...Z2.wolves.filter(w => w.moving)]) if (x.p.dot(C.f) > Math.cos(R0)) return { p: x.p, k: 'f' }; for (const t of ZS.taps) if (t.p.dot(C.f) > Math.cos(.12)) return { p: t.p, k: 't' }; return null; }
+}
+const VEILLE = new Sentinelles();
+class VieDesSuricates {
+  C = null;
+  taps = [];
+  st = { relief: 0, alarm: 0, guarded: 0, day: 0, up0: 0, up1: 0, dig0: 0, dig1: 0, turns: [] };
+
+  alarme(C, th) { C.al = rnd(7, 11); C.last = th.k; this.st.alarm++; const g = C.guard && C.guard.st === 'guard'; for (const s of C.S) if (s.st !== 'in') { let h = null, bd = -1; for (const o of C.holes) { const d = o.p.dot(s.p); if (d > bd) { bd = d; h = o; } } s.hole = h; s.wait = s === C.guard ? .9 : rnd(0, .25); s.st = 'run'; s.dig = 0; }
+  C.guard = null; if (SV.on) SV.alerter(th); czSfx('surialarm', C.p); CZ.evenement('surialarm', C.p); z2See('surialarm', C.p);
+  /* l'alarme profite aux voisins : le lézard ne regarde pas le ciel, il écoute les suricates */
+  let n = 0; for (const l of Z3.lizards) if (['bask', 'dart'].includes(l.st) && l.p.dot(C.p) > Math.cos(.3)) { l.st = 'run'; n++; } if (n && g) { CZ.evenement('surilisten', C.p); z2See('surilisten', C.p); } }
+}
+var ZS = new VieDesSuricates();
 const SUA = '#c9a06a', SUB = '#efdcb4', SUD = '#4a3420';
 const suHead = (y, z) => [[sph(.026, 8, 6), SUA, M(0, y, z, 1, .95, 1.1)], [cone(.014, .034, 6), SUB, M(0, y - .006, z + .032, 1, 1, 1, Math.PI / 2)], [sph(.0065, 5, 4), '#1a1210', M(0, y - .004, z + .05)], [sph(.0095, 6, 5), SUD, M(.0125, y + .005, z + .017)], [sph(.0095, 6, 5), SUD, M(-.0125, y + .005, z + .017)], [sph(.0045, 5, 4), '#ffffff', M(.014, y + .008, z + .025)], [sph(.0045, 5, 4), '#ffffff', M(-.014, y + .008, z + .025)], [sph(.009, 6, 4), SUD, M(.023, y + .008, z - .006, .5, 1, 1)], [sph(.009, 6, 4), SUD, M(-.023, y + .008, z - .006, .5, 1, 1)]];
 const zsUpM = z3IM(merge([[sph(.03, 8, 7), SUA, M(0, .07, 0, .92, 2, .9)], [sph(.024, 8, 6), SUB, M(0, .07, .011, .85, 2, .75)], [cyl(.009, .011, .05, 5), SUA, M(.013, .022, .004)], [cyl(.009, .011, .05, 5), SUA, M(-.013, .022, .004)], [box(.014, .008, .03), SUD, M(.013, .004, .012)], [box(.014, .008, .03), SUD, M(-.013, .004, .012)], [cyl(.0055, .0065, .045, 5), SUB, M(.017, .082, .024, 1, 1, 1, .5)], [cyl(.0055, .0065, .045, 5), SUB, M(-.017, .082, .024, 1, 1, 1, .5)], [cyl(.004, .008, .1, 5), SUA, M(0, .022, -.045, 1, 1, 1, 1.15)], [sph(.007, 5, 4), SUD, M(0, .003, -.092)], ...suHead(.145, .006)]), VEILLE.n + VEILLE.petits + 3, .005);
@@ -16,19 +40,15 @@ function zsStart() { ZS.C = null; ZS.taps = []; Object.assign(ZS.st, { relief: 0
   for (let i = 0; i < 60 && C.holes.length < 5; i++) { const q = randAround(best, .085, okSu, 6); if (q && q.dot(best) < Math.cos(.034) && !C.holes.some(h => h.p.dot(q) > Math.cos(.042))) C.holes.push({ p: q, h: randTangent(q) }); } if (C.holes.length < 2) { ZS.C = null; return; }
   for (let i = 0; i < VEILLE.n + VEILLE.petits; i++) { const h = C.holes[i % C.holes.length], pup = i >= VEILLE.n; C.S.push({ i, pup, p: h.p.clone(), head: h.h.clone(), hole: h, st: 'in', t: rnd(0, 6), e: rnd(.3, .8), al: 0, sc: pup ? .62 : rnd(.94, 1.08), ph: rnd(0, 9), suri: 1, z: 0 }); ZS.st.turns.push(0); } }
 const zsOut = s => s.st !== 'in' && s.st !== 'run';
-function zsThreat(C) { const R0 = C.guard && C.guard.st === 'guard' ? VEILLE.voit : VEILLE.seul, E = Z2.eagle; if (E && E.alt > .25 && ['soar', 'dive', 'climb', 'fish'].includes(E.st) && E.p.dot(C.f) > Math.cos(E.prey && E.prey.suri ? R0 * 1.6 : R0 * .8)) return { p: E.p, k: 'e' };
-  for (const x of [...Z2.foxes.filter(f => f.st !== 'sleep'), ...Z2.wolves.filter(w => w.moving)]) if (x.p.dot(C.f) > Math.cos(R0)) return { p: x.p, k: 'f' }; for (const t of ZS.taps) if (t.p.dot(C.f) > Math.cos(.12)) return { p: t.p, k: 't' }; return null; }
-function zsAlarm(C, th) { C.al = rnd(7, 11); C.last = th.k; ZS.st.alarm++; const g = C.guard && C.guard.st === 'guard'; for (const s of C.S) if (s.st !== 'in') { let h = null, bd = -1; for (const o of C.holes) { const d = o.p.dot(s.p); if (d > bd) { bd = d; h = o; } } s.hole = h; s.wait = s === C.guard ? .9 : rnd(0, .25); s.st = 'run'; s.dig = 0; }
-  C.guard = null; if (SV.on) svAlerte(th); czSfx('surialarm', C.p); czEvent('surialarm', C.p); z2See('surialarm', C.p);
-  /* l'alarme profite aux voisins : le lézard ne regarde pas le ciel, il écoute les suricates */
-  let n = 0; for (const l of Z3.lizards) if (['bask', 'dart'].includes(l.st) && l.p.dot(C.p) > Math.cos(.3)) { l.st = 'run'; n++; } if (n && g) { czEvent('surilisten', C.p); z2See('surilisten', C.p); } }
+ 
+ 
 function zsSim(dt) { for (const t of ZS.taps) t.t -= dt; ZS.taps = ZS.taps.filter(t => t.t > 0); const C = ZS.C; if (!C) return; if (C.p.dot(CZ.vc) < Math.cos(1.25)) return;
-  const el = C.p.dot(sunDir), rest = el < .06 || wxIn(C.p, 'sable') || z3Rain(C.p), S = C.S, st = ZS.st;
+  const el = C.p.dot(sunDir), rest = el < .06 || WX.entrer(C.p, 'sable') || z3Rain(C.p), S = C.S, st = ZS.st;
   if (rest) { C.night = 1; C.guard = null; for (const s of S) if (s.st !== 'in' && s.st !== 'run') { s.st = 'run'; s.wait = rnd(0, 3); s.slow = 1; } } else if (C.night) { C.night = 0; C.sun = 26; for (const s of S) if (s.st === 'in') s.t = rnd(.5, 7); }
   if (C.sun > 0) C.sun -= dt; if (C.al > 0) C.al -= dt; if (C.calm > 0) C.calm -= dt; const out = S.filter(zsOut);
-  const E = Z2.eagle; if (E && E.prey && E.prey.suri && E.st === 'dive' && (E.prey.st === 'in' || E.p.dot(E.prey.p) > Math.cos(.013))) { E.st = 'climb'; E.prey = null; czEvent('surisafe', C.p); }
+  const E = Z2.eagle; if (E && E.prey && E.prey.suri && E.st === 'dive' && (E.prey.st === 'in' || E.p.dot(E.prey.p) > Math.cos(.013))) { E.st = 'climb'; E.prey = null; CZ.evenement('surisafe', C.p); }
   if (E && E.st === 'soar' && out.length > 3 && !(C.al > 0) && E.p.dot(C.p) < Math.cos(.16) && E.p.dot(C.p) > Math.cos(.32) && Math.random() < dt * .03) { E.st = 'dive'; E.prey = pick(out); }
-  if (!rest && out.length && C.calm <= 0) { const th = zsThreat(C); if (th) { zsAlarm(C, th); C.calm = 24; } }
+  if (!rest && out.length && C.calm <= 0) { const th = VEILLE.menace(C); if (th) { ZS.alarme(C, th); C.calm = 24; } }
   if (!rest && (C.fT -= dt) <= 0) { C.fT = rnd(35, 60); C.f = randAround(C.p, .1, okSu, 12) || C.p.clone(); }
   const g = C.guard && ['guard', 'toguard'].includes(C.guard.st) ? C.guard : (C.guard = null), on = g && g.st === 'guard'; if (!rest && !(C.al > 0) && C.sun <= 0) { st.day += dt; if (on) st.guarded += dt; }
   if (on && (C.wt -= dt) <= 0) { C.wt = rnd(5, 9); czSfx('suriwatch', C.p); } const okq = q => H(q) > LAND;
@@ -37,15 +57,15 @@ function zsSim(dt) { for (const t of ZS.taps) t.t -= dt; ZS.taps = ZS.taps.filte
       case 'run': if ((s.wait -= dt) > 0) { s.moving = 0; break; } if (stepToward(s, s.hole.p, s.slow ? .018 : .05, dt, okq) || s.done || s.p.dot(s.hole.p) > Math.cos(.013)) { s.done = false; s.slow = 0; s.st = 'in'; s.t = rnd(1, 7) + (s.pup ? 5 : 0); s.p.copy(s.hole.p); } break;
       case 'in': s.p.copy(s.hole.p); if (rest || C.al > 0 || s.t > 0) break; /* le premier passe la tête ; les autres attendent qu'il soit sorti */ if (!out.length && S.some(o => o !== s && o.st === 'peek')) { s.t = rnd(1, 3); break; } s.st = 'peek'; s.t = rnd(1.5, 3); s.p.copy(s.hole.p).addScaledVector(s.hole.h, .0072).normalize(); s.head.copy(s.hole.h); break;
       case 'peek': if (s.t <= 0) { s.p.copy(s.hole.p).addScaledVector(s.hole.h, .014).normalize(); if (C.sun > 3) { s.st = 'bask'; const q = randAround(s.hole.p, .03, okSu, 8); s.tg = q && q.dot(s.hole.p) < Math.cos(.012) ? q : null; } else { s.st = 'walk'; s.tg = null; } } break;
-      case 'bask': if (s.tg) { if (stepToward(s, s.tg, .012, dt, okq) || s.done) { s.done = false; s.tg = null; } break; } z2Turn(s, sunDir, dt * 2); if (C.sun > 5 && C.sun < 18 && S.filter(o => o.st === 'bask' && !o.tg).length >= S.length * .5) { if (!C.bk) { C.bk = 1; czEvent('suribask', C.p); } z2See('suribask', C.p); } if (C.sun <= 0) { C.bk = 0; s.st = 'walk'; s.tg = null; s.t = rnd(0, 3); } break;
+      case 'bask': if (s.tg) { if (stepToward(s, s.tg, .012, dt, okq) || s.done) { s.done = false; s.tg = null; } break; } z2Turn(s, sunDir, dt * 2); if (C.sun > 5 && C.sun < 18 && S.filter(o => o.st === 'bask' && !o.tg).length >= S.length * .5) { if (!C.bk) { C.bk = 1; CZ.evenement('suribask', C.p); } z2See('suribask', C.p); } if (C.sun <= 0) { C.bk = 0; s.st = 'walk'; s.tg = null; s.t = rnd(0, 3); } break;
       case 'walk': if (!s.tg) s.tg = s.pup ? zsMentor(s, C) : zsSpot(s, C); if (stepToward(s, s.tg, s.pup ? .017 : .013, dt, okq) || s.done) { s.done = false; s.tg = null; s.st = s.pup ? 'beg' : 'dig'; s.t = s.pup ? rnd(2, 5) : rnd(5, 12); } break;
-      case 'mob': svMob(s, dt); break;
+      case 'mob': SV.mobile(s, dt); break;
       case 'beg': if (s.m) z2Turn(s, s.m.p, dt * 4); if (s.t <= 0 || !s.m || !zsOut(s.m)) { s.st = 'walk'; s.tg = null; } break;
       case 'dig': if (on) st.dig1 += dt; else st.dig0 += dt; if (Math.random() < dt * 3 && s.p.dot(CZ.vc) > Math.cos(.5)) burst(0, s.p, ['#e8c98a', '#d9b06a'], 1, .3, .5, .5, .035, 2.4);
-        if (Math.random() < dt * VEILLE.trouve) { const b = S.find(o => o.pup && o.st === 'beg' && o.m === s); if (b) { b.e = 1; s.e = Math.min(1, s.e + .1); czEvent('suripup', s.p); z2See('suripup', s.p); } else if (svButin(s)) break; else s.e = Math.min(1, s.e + .34); s.t = Math.min(s.t, 1.5); }
+        if (Math.random() < dt * VEILLE.trouve) { const b = S.find(o => o.pup && o.st === 'beg' && o.m === s); if (b) { b.e = 1; s.e = Math.min(1, s.e + .1); CZ.evenement('suripup', s.p); z2See('suripup', s.p); } else if (SV.butin(s)) break; else s.e = Math.min(1, s.e + .34); s.t = Math.min(s.t, 1.5); }
         if (s.t <= 0) { s.st = 'walk'; s.tg = null; } break;
       case 'up': if (on) st.up1 += dt; else st.up0 += dt; if (Math.random() < dt * .8) s.lk = randTangent(s.p); if (s.lk) z2Turn(s, _v5b.copy(s.p).addScaledVector(s.lk, .1), dt * 5); if (s.t <= 0) { s.st = 'walk'; s.tg = null; } break;
-      case 'toguard': if (g !== s) { s.st = 'walk'; s.tg = null; break; } if (stepToward(s, C.perch, .02, dt, okq) || s.done || s.p.dot(C.perch) > Math.cos(.0125)) { s.done = false; s.st = 'guard'; s.p.copy(C.perch); s.t = VEILLE.tour * rnd(.8, 1.3); s.g0 = 0; st.turns[s.i]++; if (C.lastG && C.lastG !== s) { st.relief++; if (st.relief % 3 === 0) czEvent('guard', C.p); z2See('guard', C.p); } C.lastG = s; } break;
+      case 'toguard': if (g !== s) { s.st = 'walk'; s.tg = null; break; } if (stepToward(s, C.perch, .02, dt, okq) || s.done || s.p.dot(C.perch) > Math.cos(.0125)) { s.done = false; s.st = 'guard'; s.p.copy(C.perch); s.t = VEILLE.tour * rnd(.8, 1.3); s.g0 = 0; st.turns[s.i]++; if (C.lastG && C.lastG !== s) { st.relief++; if (st.relief % 3 === 0) CZ.evenement('guard', C.p); z2See('guard', C.p); } C.lastG = s; } break;
       case 'guard': s.g0 += dt; if (Math.random() < dt * .5) s.lk = randTangent(s.p); if (s.lk) z2Turn(s, _v5b.copy(s.p).addScaledVector(s.lk, .1), dt * 2.5); if (s.e < .2 || (s.t <= 0 && s.e < .45)) { C.guard = null; s.st = 'walk'; s.tg = null; s.p.copy(C.perch).addScaledVector(s.head, .012).normalize(); } break; }
     /* les deux règles : le ventre plein, je veille ; et sans veilleur, je lève la tête bien plus souvent */
     if (!s.pup && (s.st === 'dig' || s.st === 'walk') && C.sun <= 0 && !(C.al > 0)) { if (on && s.e > .68 && g === C.guard && g.g0 > VEILLE.tour * .5 && Math.random() < dt * .05) { /* « à moi » */ g.st = 'walk'; g.tg = null; g.p.copy(C.perch).addScaledVector(g.head, .0126).normalize(); C.guard = s; s.st = 'toguard'; } else if (!C.guard && s.e > VEILLE.assez && (s !== C.lastG || s.e > .75) && Math.random() < dt * VEILLE.garde * (s.e - VEILLE.assez + .05)) { C.guard = s; s.st = 'toguard'; } else if (Math.random() < dt * (on ? .02 : .13)) { s.st = 'up'; s.t = rnd(2, 4.5); s.lk = null; } } }
@@ -60,7 +80,7 @@ function zsFrame(rdt, now) { let u = 0, f = 0, h = 0, p = 0; const C = ZS.C; if 
       const up = ['peek', 'up', 'guard', 'beg'].includes(s.st) || (s.st === 'mob' && !s.moving) || (s.st === 'bask' && !s.tg), tz = s.st === 'guard' ? ZSALT * 1.35 - .006 : s.st === 'peek' ? -.085 : 0; s.z += (tz - s.z) * Math.min(1, rdt * (s.st === 'guard' ? 5 : 4)); const near = s.st === 'toguard' ? clamp(1 - (angB(s.p, C.perch) - .0125) / .008, 0, 1) * ZSALT * .7 : 0; s.k = (s.k ?? 0) + ((up ? 1 : 0) - (s.k ?? 0)) * Math.min(1, rdt * 7);
       const ph = now * 3.4 + s.ph, run = s.moving ? Math.abs(Math.sin(ph * 4)) * (s.st === 'run' ? .03 : .012) : 0;
       if (s.k > .5) { const br = 1 + .02 * Math.sin(now * 2.2 + s.ph), yaw = s.st === 'bask' ? .12 * Math.sin(now * .5 + s.ph) : .55 * Math.sin(now * .8 + s.ph) * (Math.sin(now * .33 + s.ph) > 0 ? 1 : .2); czBasis(s.vp, czTour(s.vp, s.head), czGr(s.vp) + s.z + near, 1.75 * s.sc, s.st === 'bask' ? -.13 : s.st === 'beg' ? .08 * Math.sin(now * 9 + s.ph) : 0, 0, yaw, (.62 + .38 * (s.k - .5) * 2) * br); zsUpM.setMatrixAt(u++, _zM); }
-      else { czBasis(s.vp, czTour(s.vp, s.head), czGr(s.vp) + s.z + near + run, 1.75 * s.sc, s.st === 'dig' ? .42 + .14 * Math.sin(now * 17 + s.ph) : -.8 * s.k + (s.moving ? .07 * Math.sin(ph * 4) : 0), s.st === 'dig' ? .07 * Math.sin(now * 8.5 + s.ph) : 0, 0); { const r = rgStep(s, rdt, .07 * s.sc, { g: s.st === 'run' ? 1 : 0, h: s.st === 'dig' ? .35 : 0, tp: s.st === 'run' ? 1.1 : 0 }); if (s.st === 'dig') { r.ph += rdt * 26; r.a = .7; } rgPut(zsFourM, f, r, .2 * Math.sin(now * 3 + s.ph)); } zsFourM.setMatrixAt(f++, _zM); } } }
+      else { czBasis(s.vp, czTour(s.vp, s.head), czGr(s.vp) + s.z + near + run, 1.75 * s.sc, s.st === 'dig' ? .42 + .14 * Math.sin(now * 17 + s.ph) : -.8 * s.k + (s.moving ? .07 * Math.sin(ph * 4) : 0), s.st === 'dig' ? .07 * Math.sin(now * 8.5 + s.ph) : 0, 0); { const r = GESTE.etape(s, rdt, .07 * s.sc, { g: s.st === 'run' ? 1 : 0, h: s.st === 'dig' ? .35 : 0, tp: s.st === 'run' ? 1.1 : 0 }); if (s.st === 'dig') { r.ph += rdt * 26; r.a = .7; } GJ.poserEn(zsFourM, f, r, .2 * Math.sin(now * 3 + s.ph)); } zsFourM.setMatrixAt(f++, _zM); } } }
   zsUpM.count = u; zsFourM.count = f; zsHole.count = h; zsPerch.count = p; for (const x of [zsUpM, zsFourM, zsHole, zsPerch]) x.instanceMatrix.needsUpdate = true; }
 
 rigUp(z2Sheep, 'BBBBBBHPPHHHHHLLLL', { lv: 1, cou: [.075, .055], n: [.3, .15], h: [.31, .2], hip: .17, k: .25, l: .13 });
