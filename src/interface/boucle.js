@@ -46,8 +46,9 @@ function start(d) {
 function boucle() {
   let last = performance.now();
   const frameStep = rdt => {
-    if (!enPause) {
-      let dt = rdt * speed * (heureBleue.on ? 0.45 : 1);
+    const part = cadenceAlternee.partager(rdt);
+    if (!enPause && part.vie) {
+      let dt = part.vie * speed * (heureBleue.on ? 0.45 : 1);
       const pm = speed > 1 || rdt > 0.034 ? 0.1 : 0.05,
         t0 = performance.now();
       while (dt > 0) {
@@ -62,7 +63,8 @@ function boucle() {
 
     const t1 = performance.now();
     if (commence) {
-      contemplation.dessiner(rdt);
+      if (part.gestes) contemplation.dessiner(part.gestes, rdt);
+      else contemplation.cadrer(rdt);
       czNotes(rdt);
     }
     const t2 = performance.now();

@@ -245,6 +245,7 @@ souvenirs/carnet-illustre.js
 souvenirs/photos.js
 interface/grande-revision.js
 rendu/calcul-leger.js
+rendu/cadence-alternee.js
 souvenirs/longues-contemplations.js
 interface/confort-pouce.js
 monde/meteo.js

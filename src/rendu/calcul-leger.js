@@ -136,7 +136,7 @@ class SommeilDuCalcul {
     m.t++;
     m.r += rdt;
     let calme = 0;
-    if (this.on && m.t > 3 && vuesAllegees.tour === this.tour + 1 && m.L.size) {
+    if (this.on && m.t > 3 && vuesAllegees.tour <= this.tour + 2 && m.L.size) {
       let vu = 0;
       for (const o of m.L)
         if (o.count && o._cache !== vuesAllegees.tour) {

@@ -543,7 +543,8 @@ class VueContemplation {
   }
 
   /* --- Rendu (temps réel) --- */
-  dessiner(rdt) {
+  /* rdtVue : le temps de la caméra, qui avance à chaque image même quand les gestes n'en ont qu'une sur deux */
+  dessiner(rdt, rdtVue = rdt) {
     czIm++;
     czImDt = rdt;
     const now = performance.now() / 1000,
@@ -976,7 +977,7 @@ class VueContemplation {
       etoileFilante();
     }
     betes.dessiner(rdt, now, vc, day);
-    this.cadrer(rdt);
+    this.cadrer(rdtVue);
     this.dessinerInterface(rdt);
   }
 

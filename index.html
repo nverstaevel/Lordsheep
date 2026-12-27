@@ -8997,7 +8997,8 @@ class VueContemplation {
   }
 
   /* --- Rendu (temps réel) --- */
-  dessiner(rdt) {
+  /* rdtVue : le temps de la caméra, qui avance à chaque image même quand les gestes n'en ont qu'une sur deux */
+  dessiner(rdt, rdtVue = rdt) {
     czIm++;
     czImDt = rdt;
     const now = performance.now() / 1000,
@@ -9430,7 +9431,7 @@ class VueContemplation {
       etoileFilante();
     }
     betes.dessiner(rdt, now, vc, day);
-    this.cadrer(rdt);
+    this.cadrer(rdtVue);
     this.dessinerInterface(rdt);
   }
 
@@ -85092,6 +85093,7 @@ class Fluidite {
         detail: [phrasesDeBallade.sim - this.vie0, this.gestes, this.image3D - this.envoi, this.envoi]
           .map(x => (x / L.length).toFixed(1))
           .join(' + '),
+        alterne: cadenceAlternee.on,
         etalon: this.etalon.toFixed(1),
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
         app: I.calls,
@@ -85104,13 +85106,13 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v440',
+      'Lordsheep v441',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
       ...this.R.map(
         r =>
-          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}`
+          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}${r.alterne ? ', une image sur deux' : ''}`
       )
     ].join('\n');
   }
@@ -97344,7 +97346,7 @@ class SommeilDuCalcul {
     m.t++;
     m.r += rdt;
     let calme = 0;
-    if (this.on && m.t > 3 && vuesAllegees.tour === this.tour + 1 && m.L.size) {
+    if (this.on && m.t > 3 && vuesAllegees.tour <= this.tour + 2 && m.L.size) {
       let vu = 0;
       for (const o of m.L)
         if (o.count && o._cache !== vuesAllegees.tour) {
@@ -97378,6 +97380,58 @@ class SommeilDuCalcul {
   }
 }
 const sommeilDuCalcul = new SommeilDuCalcul();
+/* ================= v441 : la cadence alternée =================
+   Sur un téléphone qui peine, la vie du monde et les gestes ne tiennent pas dans la même image : ils passent à tour de rôle.
+   La caméra et l'image, elles, avancent toujours. C'est la cadence du dessin animé. */
+class CadenceAlternee {
+  on = false;
+  /* 1 : la vie, 2 : les gestes */
+  tour = 1;
+  vie = 0;
+  gestes = 0;
+
+  /* faut-il alterner ? On s'y met quand le calcul déborde, on arrête quand il tient largement */
+  decider() {
+    if (!SUR_TELEPHONE || confortDeVue.q === 'belle') this.on = false;
+    else if (fluidite.jm > 12) this.on = true;
+    else if (fluidite.jm < 5) this.on = false;
+    return this.on && !CadenceAlternee.toutCompte();
+  }
+
+  /* là où l'on suit quelqu'un de près, ou quand la vue a son propre mouvement, chaque image compte */
+  static toutCompte() {
+    return (
+      !commence ||
+      enPause ||
+      relief.play ||
+      !!confortDeVue.fol ||
+      plongee.k > 0 ||
+      vieNocturne.k > 0 ||
+      dansLesNuages.k > 0 ||
+      heureBleue.on ||
+      anneeEntiere.on
+    );
+  }
+
+  /* le temps à donner à chacun pour cette image ; zéro : ce n'est pas son tour */
+  partager(rdt) {
+    this.vie += rdt;
+    this.gestes += rdt;
+    const alterne = this.decider(),
+      P = { vie: 0, gestes: 0 };
+    if (alterne) this.tour = 3 - this.tour;
+    if (!alterne || this.tour === 1) {
+      P.vie = this.vie;
+      this.vie = 0;
+    }
+    if (!alterne || this.tour === 2) {
+      P.gestes = this.gestes;
+      this.gestes = 0;
+    }
+    return P;
+  }
+}
+const cadenceAlternee = new CadenceAlternee();
 /* ================= v161 : les longues contemplations =================
    Personne ne touche ? Trente images par seconde suffisent, et le téléphone reste froid. Un doigt posé, et tout redevient vif à l'image suivante. */
 class ReposDeLEcran {
@@ -150995,8 +151049,9 @@ function start(d) {
 function boucle() {
   let last = performance.now();
   const frameStep = rdt => {
-    if (!enPause) {
-      let dt = rdt * speed * (heureBleue.on ? 0.45 : 1);
+    const part = cadenceAlternee.partager(rdt);
+    if (!enPause && part.vie) {
+      let dt = part.vie * speed * (heureBleue.on ? 0.45 : 1);
       const pm = speed > 1 || rdt > 0.034 ? 0.1 : 0.05,
         t0 = performance.now();
       while (dt > 0) {
@@ -151011,7 +151066,8 @@ function boucle() {
 
     const t1 = performance.now();
     if (commence) {
-      contemplation.dessiner(rdt);
+      if (part.gestes) contemplation.dessiner(part.gestes, rdt);
+      else contemplation.cadrer(rdt);
       czNotes(rdt);
     }
     const t2 = performance.now();

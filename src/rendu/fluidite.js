@@ -94,6 +94,7 @@ class Fluidite {
         detail: [phrasesDeBallade.sim - this.vie0, this.gestes, this.image3D - this.envoi, this.envoi]
           .map(x => (x / L.length).toFixed(1))
           .join(' + '),
+        alterne: cadenceAlternee.on,
         etalon: this.etalon.toFixed(1),
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
         app: I.calls,
@@ -106,13 +107,13 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v440',
+      'Lordsheep v441',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
       ...this.R.map(
         r =>
-          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}`
+          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}${r.alterne ? ', une image sur deux' : ''}`
       )
     ].join('\n');
   }

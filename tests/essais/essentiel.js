@@ -166,6 +166,40 @@ const EPREUVES = {
     for (const id of ['czpTxt', 'czpQ']) document.getElementById(id).click();
     __ev('czPanel(false)');
     return defauts;
+  },
+
+  /* sur un téléphone qui peine, la vie et les gestes alternent : le jour doit avancer aussi vite, et la caméra à chaque image */
+  'la cadence alternée ne ralentit ni le jour ni la caméra'() {
+    const defauts = [],
+      F = __ev('fluidite'),
+      A = __ev('cadenceAlternee'),
+      CZ = __ev('contemplation'),
+      decider = A.decider,
+      jour = alterne => {
+        A.decider = () => alterne;
+        const h = __ev('heureDuMonde');
+        for (let i = 0; i < 120; i++) __frame(1 / 60);
+        return __ev('heureDuMonde') - h;
+      };
+    __ev('Regard.suivre')(null);
+    const plein = jour(false),
+      moitie = jour(true);
+    if (Math.abs(plein - moitie) > plein * 0.03) defauts.push(`jour ${plein.toFixed(3)} puis ${moitie.toFixed(3)}`);
+    const ici = __ev('faceAuCiel'),
+      avant = ici.clone();
+    let immobile = 0;
+    for (let i = 0; i < 60; i++) {
+      __ev('confortDeVue').vx = 0.2;
+      CZ.idle = 0;
+      __frame(1 / 60);
+      if (ici.distanceTo(avant) < 1e-7) immobile++;
+      avant.copy(ici);
+    }
+    __ev('confortDeVue').vx = 0;
+    A.decider = decider;
+    if (immobile > 1) defauts.push(`caméra immobile ${immobile} images sur 60`);
+    if (F.jm === undefined) defauts.push('plus de mesure du calcul');
+    return defauts;
   }
 };
 
