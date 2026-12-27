@@ -42,7 +42,7 @@ const { chromium } = require('playwright'),
       DURS = __ev('ModeEnfants.DURS'),
       CHASSE = /^(hunt|feast|chase|stalk|listen|dive|steal|scav|strike|swoop|bond|rampe|ronde|vague|versglace|charge|approche|happe|mulote|pique|glisse|guette)$/;
     /* ce que la planète voulait raconter, avant que les mots soient triés : une scène dure est une chasse oubliée */
-    const PERMISES = 'guepierchasse huppelance treve cadeau alarm zigzag lkpeur rosace requinfuit faitlemort ressuscite muscercle encre'.split(' '), // un insecte au vol, un sursaut, un voisin que l'on évite : on se tait, c'est tout
+    const PERMISES = 'guepierchasse huppelance treve cadeau alarm zigzag lkpeur rosace requinfuit faitlemort ressuscite muscercle encre renardsuit tbdrosera'.split(' '), // un insecte au vol, un sursaut, un voisin que l'on évite : on se tait, c'est tout
       C = __ev('contemplation'),
       dit = C.evenement;
     C.evenement = function (k, q) {
