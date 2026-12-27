@@ -272,7 +272,7 @@ function jdAtelier(graine) {
     G.userData.bete = false;
     return G;
   };
-  return { al, rgb, tri, peau, tuyau, boule, feuille, brin, fini, nrm, crs, sub, dot };
+  return { al, rgb, tri, peau, tuyau, boule, feuille, brin, fini, nrm, crs, sub, dot, compter: () => P.length / 3 };
 }
 const jdEco =
   (A, clair, sombre, mousse, k = 7) =>
@@ -357,7 +357,8 @@ const JDB = [
 ];
 function jdFeuillage() {
   const A = jdAtelier(23),
-    G = Math.PI * (3 - Math.sqrt(5));
+    G = Math.PI * (3 - Math.sqrt(5)),
+    fins = [];
   JDB.forEach(([x, y, z, r], b) => {
     A.boule(
       [x, y, z],
@@ -377,7 +378,7 @@ function jdFeuillage() {
         a = i * G,
         d = [Math.cos(a) * q, t, Math.sin(a) * q],
         p = [x + d[0] * r * 0.95, y + d[1] * r * 0.95, z + d[2] * r * 0.95];
-      if (JDB.some(([X, Y, Z, R], c) => c !== b && Math.hypot(p[0] - X, p[1] - Y, p[2] - Z) < R * 0.93)) continue;
+      if (JDB.some(([X, Y, Z, R], c) => c !== b && Math.hypot(p[0] - X, p[1] - Y, p[2] - Z) < R * 0.7)) continue;
       const w = A.al() * 6.28,
         tg = A.nrm(A.crs(d, [Math.cos(w), 0.3, Math.sin(w)])),
         bas = [tg[0] * 0.6 + d[0] * 0.42, tg[1] * 0.6 + d[1] * 0.42 - 0.55, tg[2] * 0.6 + d[2] * 0.42],
@@ -392,8 +393,9 @@ function jdFeuillage() {
         0.005
       );
     }
+    fins.push(A.compter());
   });
-  return A.fini();
+  return Houppes.numeroter(A.fini(), fins);
 }
 /* --- le sapin : des étages de rameaux, des aiguilles, des cônes --- */
 function jdSapin() {

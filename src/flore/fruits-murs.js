@@ -37,20 +37,22 @@ class FruitsMurs extends Systeme {
     const p = ArbreParArbre.port(o.t),
       h = n => ArbreParArbre.hasard(o.t, n);
     o.G = Array.from({ length: FMF }, (_, i) => {
-      const [x, y, z, r] = JDB[i % 4],
+      const b4 = i % 4,
+        [x, y, z, r] = JDB[b4],
         a = i * 2.4 + h(9) * 6,
         b = -0.55 + 0.85 * h(20 + i),
         c = Math.sqrt(1 - b * b);
-      const q = ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.02, y + b * r * 1.02, z + Math.sin(a) * c * r * 1.02, p);
+      const q = ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.02, y + b * r * 1.02, z + Math.sin(a) * c * r * 1.02, p, b4);
       return { q, d: 2.08 + 0.62 * h(40 + i), st: 0, s: 0.72 + 0.3 * h(60 + i) };
     });
     o.an = ecosysteme.year;
     o.F = Array.from({ length: FMB }, (_, i) => {
-      const [x, y, z, r] = JDB[(i * 3) % 4],
+      const b4 = (i * 3) % 4,
+        [x, y, z, r] = JDB[b4],
         a = i * 2.4 + 1,
         b = -0.35 + 1.1 * ((i * 0.618) % 1),
         c = Math.sqrt(Math.max(0, 1 - b * b));
-      return ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.08, y + b * r * 1.08, z + Math.sin(a) * c * r * 1.08, p);
+      return ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.08, y + b * r * 1.08, z + Math.sin(a) * c * r * 1.08, p, b4);
     });
   }
 

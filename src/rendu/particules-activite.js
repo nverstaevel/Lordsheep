@@ -299,7 +299,9 @@ function draw(rdt) {
       stumpMesh.setMatrixAt(si++, m4);
       if (!(t.fall > 0)) continue;
     }
-    const k = t.sap ? 0.18 + t.amt * 0.45 : t.amt < 1 ? 1 : 0.45 + Math.min(t.amt, 3) * 0.28;
+    const jeune = JeunesPousses.arbre(t);
+    if (jeune < 0.02) continue;
+    const k = t.sap ? (0.18 + t.amt * 0.45) * (0.35 + 0.65 * jeune) : t.amt < 1 ? 1 : 0.45 + Math.min(t.amt, 3) * 0.28;
     {
       const tk = 1.05 * t.s * k * arbK();
       upright(t.p, R * (1 + t.h), tk, tk, tk, t.r);

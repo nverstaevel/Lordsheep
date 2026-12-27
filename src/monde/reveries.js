@@ -29,15 +29,17 @@ class Reveries {
     const vc = contemplation.vc,
       cv = Math.cos(0.62);
     let i = 0;
+    fleurEnGraine.debuter();
     for (const f of this.fl) {
-      if (f.b < 0.04 || f.p.dot(vc) < cv || i >= FLN) continue;
+      if ((f.b < 0.04 && !(f.gr > 0)) || f.p.dot(vc) < cv || i >= FLN) continue;
       f.o += (jdOuvre(f) * (orages.ev && orages.ev.k === 'orage' && orages.vis > 0.3 ? 0.4 : 1) - f.o) * Math.min(1, rdt * 0.6);
       orages.vitesse(f.p, _v5);
       const ws = leVent,
         g = czGustAt(f.p),
         sw = Math.sin(now * (1.8 + ws * 0.9) + f.ph - f.p.dot(WVD) * 22);
       const bend = f.lean + ChacunSaFleur.plier(f, rdt) + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
-        sc = f.sc * Math.min(1, f.b * 1.3);
+        tige = Math.max(f.b, FleurEnGraine.tige(f)),
+        sc = f.sc * Math.min(1, tige * 1.3);
       Dessin.repereEn(
         f.p,
         _v5,
@@ -46,23 +48,25 @@ class Reveries {
         bend,
         Math.sin(now * 1.3 + f.ph * 2) * 0.05 * ws,
         0,
-        Math.min(1, f.b * 1.2)
+        Math.min(1, tige * 1.2)
       );
       flStemM.setMatrixAt(i, _zM);
       const op = clamp(f.o, 0, 1),
         bl = clamp((f.b - 0.25) / 0.75, 0, 1),
-        hs = bl * (0.35 + 0.65 * op);
+        hs = bl * (0.35 + 0.65 * op),
+        haut = 0.1 * Math.min(1, tige * 1.2);
+      fleurEnGraine.dessinerUne(f, haut, bend, op, now);
       const js = jdSoleil(f, rdt);
       _zW
-        .makeTranslation(0, 0.1 * Math.min(1, f.b * 1.2), 0)
+        .makeTranslation(0, haut, 0)
         .multiply(js)
-        .multiply(_zR.makeRotationX(bend * 0.6 + (1 - op) * 0.3))
+        .multiply(_zR.makeRotationX(bend * 0.6 + (1 - op) * 0.3 + (f.gr > 0 && f.b > 0.04 ? 0.5 * (1 - bl) : 0)))
         .multiply(_m5.makeRotationY(f.ph))
         .multiply(_lm.makeScale(hs || 1e-4, (bl || 1e-4) * (1 + (1 - op) * 1.6), hs || 1e-4));
       flPetM.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW));
-      flPetM.setColorAt(i, f.col);
+      flPetM.setColorAt(i, FleurEnGraine.fane(f));
       _zW
-        .makeTranslation(0, 0.1 * Math.min(1, f.b * 1.2), 0)
+        .makeTranslation(0, haut, 0)
         .multiply(js)
         .multiply(_lm.makeScale(hs || 1e-4, hs || 1e-4, hs || 1e-4));
       flCenM.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW));

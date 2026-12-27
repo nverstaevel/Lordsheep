@@ -65,6 +65,7 @@ class SouvenirsDeLaForet extends Systeme {
             .lerp(_soV, vert * 0.75)
             .lerp(_snowC, nei * 0.7)
         );
+        BoisQuiSeDefait.peler(o, a, use, g, nei);
         if (a < 7) {
           Dessin.repereEn(o.p, o.h, g - 0.1 * Sphere.adoucir(2, 7, a), 1 - 0.35 * Sphere.adoucir(2, 7, a));
           Dessin.ajouter(souR, _zM, _souK.set('#ffffff').lerp(_soV, vert * 0.5));
@@ -84,6 +85,7 @@ class SouvenirsDeLaForet extends Systeme {
             Dessin.ajouter(souC, _zM, _souK.set(c.c < 0.4 ? '#e8a04a' : c.c < 0.75 ? '#f2e2c4' : '#c8553a'));
           }
       }
+      BoisQuiSeDefait.nourrir(o, a, nei, now);
       const fo = Sphere.adoucir(1.5, 4, a) * (nei ? 0.5 : 1);
       if (fo > 0.05)
         for (const f of o.F) {
@@ -196,28 +198,34 @@ const SOUN = SUR_TELEPHONE ? 8 : 12,
   _soV = new THREE.Color('#5f8f3c');
 const souT = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.052, 0.068, 0.74, 9), '#ffffff', Forme.place(0, 0.05, 0.02, 1, 1, 1, Math.PI / 2)],
+    [BoisQuiSeDefait.fut(), '#ffffff', new THREE.Matrix4()],
     [Forme.cylindre(0.012, 0.02, 0.12, 5), '#e8e0d4', Forme.place(0.06, 0.09, 0.16, 1, 1, 1, 0.4, 0, -0.9)],
     [Forme.cylindre(0.01, 0.016, 0.1, 5), '#e8e0d4', Forme.place(-0.05, 0.1, -0.05, 1, 1, 1, -0.3, 0, 0.8)],
-    [Forme.cylindre(0.046, 0.046, 0.01, 9), '#e6c79a', Forme.place(0, 0.05, 0.392, 1, 1, 1, Math.PI / 2)]
+    [Forme.cylindre(0.03, 0.03, 0.01, 10), '#3a2618', Forme.place(0, 0.05, 0.33, 1, 1, 1, Math.PI / 2)]
   ]),
   SOUN,
   0.008
 );
+/* la motte arrachée : de la terre, et des racines qui se tordent */
 const souR = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.15, 0.13, 0.045, 9), '#6b4a30', Forme.place(0, 0.1, -0.37, 1, 1, 0.85, Math.PI / 2)],
-    ...[0, 1, 2, 3, 4, 5, 6].map(i => {
-      const a = i * 0.9;
+    [Forme.sphere(0.12, 10, 7), '#6b4a30', Forme.place(0, 0.085, -0.375, 1, 0.95, 0.32)],
+    [Forme.sphere(0.07, 8, 6), '#5c3f29', Forme.place(0.05, 0.13, -0.39, 1, 0.9, 0.45)],
+    [Forme.sphere(0.065, 8, 6), '#77543a', Forme.place(-0.055, 0.05, -0.392, 1, 0.9, 0.42)],
+    ...[0.1, 0.95, 1.6, 2.35, 3.2, 3.9, 5.6].flatMap((a, i) => {
+      const l = 0.075 + 0.035 * ((i * 0.618) % 1),
+        b = a + (i % 2 ? 0.45 : -0.4),
+        P = (r, t, z) => Forme.point(Math.cos(t) * r, 0.09 + Math.sin(t) * r * 0.95, z),
+        m = P(0.09 + l * 0.55, (a + b) / 2, -0.4 - 0.012 * (i % 3));
       return [
-        Forme.cylindre(0.006, 0.015, 0.13, 5),
-        '#7d5a3c',
-        Forme.place(Math.cos(a) * 0.15, 0.1 + Math.sin(a) * 0.13, -0.385, 1, 1, 1, 0, 0, a - Math.PI / 2)
+        Forme.branche(P(0.04, a, -0.375), P(0.09, a, -0.385), 0.022, 0.015, '#7d5a3c'),
+        Forme.branche(P(0.088, a, -0.385), m, 0.015, 0.0085, '#7d5a3c'),
+        Forme.branche(m, P(0.09 + l, b, -0.42 + 0.03 * (i % 2)), 0.0085, 0.002, '#8a6648')
       ];
     })
   ]),
   SOUN,
-  0.007
+  0.005
 );
 const souM = Forme.enNombreAvecContour(
   Forme.assembler(
@@ -259,7 +267,7 @@ const souJ = Forme.enNombreAvecContour(
   SOUN * 4,
   0.008
 );
-const souAll = [souT, souR, souM, souC, souF, souJ];
+const souAll = [souT, souR, souM, souC, souF, souJ, ...BoisQuiSeDefait.formes(SOUN)];
 for (const m of souAll) Z2M.push(m);
 const souAn = () => memoireDePlanete.m.an + (ecosysteme.si + ecosysteme.f) / 4,
   souBon = q => frBon(q) && !(foretQuiSeSouvient.on && Sphere.distance(foretQuiSeSouvient.c, q) < 0.1);

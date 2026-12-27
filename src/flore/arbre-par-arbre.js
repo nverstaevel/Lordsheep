@@ -57,7 +57,8 @@ class ArbreParArbre extends Systeme {
   }
 
   /* la même forme que dans la matière, pour poser quelque chose dans les branches */
-  static deformer(x, y, z, p) {
+  static deformer(x, y, z, p, b) {
+    if (b !== undefined) [x, y, z] = Houppes.placer(x, y, z, p, b);
     const u = clamp((y - 0.2) / 0.22, 0, 1),
       k = u * u * (3 - 2 * u),
       h = Math.max(0, y - 0.3),
@@ -166,17 +167,18 @@ const APC = [
     [0.98, 0.8, 1.05]
   ].map(c => new THREE.Color(...c));
 /* la forme et les trous : lus dans la couleur de chaque arbre */
+Houppes.numeroter(leafGeo);
 const apForme = (m, role) => {
   const avant = m.onBeforeCompile,
     cle = m.customProgramCacheKey;
   m.onBeforeCompile = sh => {
     avant(sh);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vNu, vPo; varying vec3 vLp;')
+      .replace('#include <common>', '#include <common>\nattribute float aBl; varying float vNu, vPo; varying vec3 vLp;' + Houppes.TABLE)
       .replace(
         '#include <color_vertex>',
         `#include <color_vertex>
-  vPo = floor(instanceColor.r * .25); vNu = floor(instanceColor.g * .25) * .05; vLp = position;
+  vPo = floor(instanceColor.r * .25 + .001); vNu = floor(instanceColor.g * .25) * .05; vLp = position;
   vColor.xyz = ${role.startsWith('contour') ? 'vec3(1.)' : 'color.xyz * (instanceColor - vec3(4. * vPo, 80. * vNu, 0.))'};`
       )
       .replace(
@@ -187,6 +189,7 @@ const apForme = (m, role) => {
       ? ''
       : /* l'été les branches se tiennent au-dedans ; elles s'étirent quand les feuilles s'en vont */ `if (position.y > .345) { ${role === 'contourTronc' ? 'transformed -= normalize(normal) * .012;' : ''} transformed = mix(vec3(0., .4, 0.), transformed, mix(.7, 1., vNu)); }`
   }
+  ${role === 'feuilles' || role === 'contour' ? Houppes.GL : 'transformed.xz *= mix(1., vPo < .5 ? 1.16 : vPo < 1.5 ? .84 : vPo < 2.5 ? 1.06 : vPo < 3.5 ? 1. : .92, smoothstep(.36, .2, transformed.y));'}
   { float ay = transformed.y, ak = smoothstep(.2, .42, ay), ah = max(0., ay - .3);
     if (vPo < .5) { transformed.xz *= 1. + .2 * ak; transformed.y -= .05 * ak * ah * 2.; }
     else if (vPo < 1.5) { transformed.xz *= 1. - .3 * ak; transformed.y += .42 * ah; }

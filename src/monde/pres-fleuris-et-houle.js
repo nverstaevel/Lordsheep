@@ -72,8 +72,9 @@ const flTop = f => 0.1 * f.sc * f.b + 0.012;
 
 function fl3Sim(dt) {
   for (const f of reveries.fl) {
-    const tg = ecosysteme.snow > 0.3 ? 0 : FLS[f.sp].s[ecosysteme.si];
+    const tg = FleurEnGraine.but(f);
     f.b += (tg - f.b) * Math.min(1, dt * 0.07);
+    FleurEnGraine.passer(f, tg, dt);
   }
 }
 

@@ -7496,7 +7496,9 @@ function draw(rdt) {
       stumpMesh.setMatrixAt(si++, m4);
       if (!(t.fall > 0)) continue;
     }
-    const k = t.sap ? 0.18 + t.amt * 0.45 : t.amt < 1 ? 1 : 0.45 + Math.min(t.amt, 3) * 0.28;
+    const jeune = JeunesPousses.arbre(t);
+    if (jeune < 0.02) continue;
+    const k = t.sap ? (0.18 + t.amt * 0.45) * (0.35 + 0.65 * jeune) : t.amt < 1 ? 1 : 0.45 + Math.min(t.amt, 3) * 0.28;
     {
       const tk = 1.05 * t.s * k * arbK();
       upright(t.p, R * (1 + t.h), tk, tk, tk, t.r);
@@ -20089,15 +20091,17 @@ class Reveries {
     const vc = contemplation.vc,
       cv = Math.cos(0.62);
     let i = 0;
+    fleurEnGraine.debuter();
     for (const f of this.fl) {
-      if (f.b < 0.04 || f.p.dot(vc) < cv || i >= FLN) continue;
+      if ((f.b < 0.04 && !(f.gr > 0)) || f.p.dot(vc) < cv || i >= FLN) continue;
       f.o += (jdOuvre(f) * (orages.ev && orages.ev.k === 'orage' && orages.vis > 0.3 ? 0.4 : 1) - f.o) * Math.min(1, rdt * 0.6);
       orages.vitesse(f.p, _v5);
       const ws = leVent,
         g = czGustAt(f.p),
         sw = Math.sin(now * (1.8 + ws * 0.9) + f.ph - f.p.dot(WVD) * 22);
       const bend = f.lean + ChacunSaFleur.plier(f, rdt) + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
-        sc = f.sc * Math.min(1, f.b * 1.3);
+        tige = Math.max(f.b, FleurEnGraine.tige(f)),
+        sc = f.sc * Math.min(1, tige * 1.3);
       Dessin.repereEn(
         f.p,
         _v5,
@@ -20106,23 +20110,25 @@ class Reveries {
         bend,
         Math.sin(now * 1.3 + f.ph * 2) * 0.05 * ws,
         0,
-        Math.min(1, f.b * 1.2)
+        Math.min(1, tige * 1.2)
       );
       flStemM.setMatrixAt(i, _zM);
       const op = clamp(f.o, 0, 1),
         bl = clamp((f.b - 0.25) / 0.75, 0, 1),
-        hs = bl * (0.35 + 0.65 * op);
+        hs = bl * (0.35 + 0.65 * op),
+        haut = 0.1 * Math.min(1, tige * 1.2);
+      fleurEnGraine.dessinerUne(f, haut, bend, op, now);
       const js = jdSoleil(f, rdt);
       _zW
-        .makeTranslation(0, 0.1 * Math.min(1, f.b * 1.2), 0)
+        .makeTranslation(0, haut, 0)
         .multiply(js)
-        .multiply(_zR.makeRotationX(bend * 0.6 + (1 - op) * 0.3))
+        .multiply(_zR.makeRotationX(bend * 0.6 + (1 - op) * 0.3 + (f.gr > 0 && f.b > 0.04 ? 0.5 * (1 - bl) : 0)))
         .multiply(_m5.makeRotationY(f.ph))
         .multiply(_lm.makeScale(hs || 1e-4, (bl || 1e-4) * (1 + (1 - op) * 1.6), hs || 1e-4));
       flPetM.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW));
-      flPetM.setColorAt(i, f.col);
+      flPetM.setColorAt(i, FleurEnGraine.fane(f));
       _zW
-        .makeTranslation(0, 0.1 * Math.min(1, f.b * 1.2), 0)
+        .makeTranslation(0, haut, 0)
         .multiply(js)
         .multiply(_lm.makeScale(hs || 1e-4, hs || 1e-4, hs || 1e-4));
       flCenM.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW));
@@ -20382,6 +20388,133 @@ class Reveries {
   }
 }
 var reveries = new Reveries();
+/* ================= v390 : de l'ouverture à la graine =================
+   Une fleur rapetissait, puis disparaissait. Elle commence maintenant par un bouton vert, s'ouvre, puis se fane ; ses pétales pendent, le cœur gonfle, et la tige porte une graine jusqu'à ce que le vent la prenne.
+   Le coquelicot fait une poivrière, le bleuet et l'aster une houppe qui s'envole, les autres une petite tête sèche. Quand la saison passe, il y a moins de fleurs, et non des fleurs plus petites. */
+class FleurEnGraine {
+  static DUREE = 58;
+  /* 0 tête sèche, 1 poivrière, 2 houppe */
+  static FRUIT = [0, 0, 1, 2, 0, 2];
+  st = { graines: 0, envols: 0 };
+
+  /* chacune a son tour : ouverte, ou finie */
+  static but(f) {
+    if (ecosysteme.snow > 0.3) return 0;
+    return ((f.ph * 7.13) % 1) * 0.98 < FLS[f.sp].s[ecosysteme.si] ? 1 : 0;
+  }
+
+  static passer(f, but, dt) {
+    if (but) {
+      if (f.b > 0.6) f.mur = 1;
+      if (f.gr > 0) f.gr = 0;
+      return;
+    }
+    if (f.mur && f.b < 0.7) {
+      f.mur = 0;
+      f.gr = 0.001;
+      fleurEnGraine.st.graines++;
+    }
+    if (f.gr > 0 && (f.gr += dt / FleurEnGraine.DUREE) >= 1) f.gr = 0;
+  }
+
+  static tige(f) {
+    return f.gr > 0 ? 0.85 * (1 - Sphere.adoucir(0.86, 1, f.gr)) : 0;
+  }
+
+  static fane(f) {
+    return f.gr > 0 ? _fgC.copy(f.col).lerp(_fgB, Math.min(0.85, f.gr * 5)) : f.col;
+  }
+
+  debuter() {
+    for (const m of fgTous) m.count = 0;
+  }
+
+  /* _zM porte la fleur ; haut : le bout de la tige */
+  dessinerUne(f, haut, pli, ouvert, now) {
+    const A = Sphere.adoucir;
+    if (!(f.gr > 0)) {
+      const k = A(0.08, 0.3, f.b) * (1 - A(0.6, 0.85, f.b));
+      if (k > 0.04 && positionDeVue.d < 18) this.poser(fgBouton, haut, pli, k, k, _fgC.copy(f.col).lerp(_fgV, 1 - A(0.35, 0.65, f.b)));
+      return;
+    }
+    const g = f.gr,
+      k = A(0.02, 0.26, g) * (1 - A(0.88, 1, g)),
+      t = FleurEnGraine.FRUIT[f.sp];
+    if (k < 0.04) return;
+    if (t < 2) {
+      this.poser(t ? fgPoivre : fgTete, haut, pli, k, k, _fgC.copy(_fgV).lerp(_fgB, A(0.2, 0.5, g)));
+      return;
+    }
+    /* la houppe se dégarnit : à chaque rafale, quelques aigrettes */
+    const reste = 1 - A(0.45, 0.86, g);
+    if (reste < 0.05) return this.poser(fgTete, haut, pli, k * 0.55, k * 0.5, _fgB);
+    this.poser(fgHouppe, haut, pli, 0.8 * k * (0.45 + 0.55 * reste), 0.8 * k, _fgC.set('#ffffff'));
+    if (g > 0.45 && positionDeVue.d < 15 && Math.random() < 0.004 * (1 + 2 * leVent) + 0.1 * czGustAt(f.p)) {
+      lancerParticule(0, _fgP.setFromMatrixPosition(_fgM), f.p, 0.07 * (0.5 + leVent), 0.03, 5, 0.011, '#fbf6ea', 0.004);
+      this.st.envols++;
+    }
+  }
+
+  poser(m, haut, pli, l, h, c) {
+    Dessin.attacher(_fgM, _zM, 0, haut, 0, pli * 0.6);
+    Dessin.ajouter(m, _fgM.scale(_fgS.set(1.9 * l, 1.9 * h, 1.9 * l)), c);
+  }
+}
+const fleurEnGraine = new FleurEnGraine();
+const _fgM = new THREE.Matrix4(),
+  _fgP = new V3(),
+  _fgS = new V3(),
+  _fgC = new THREE.Color(),
+  _fgV = new THREE.Color('#7fae4e'),
+  _fgB = new THREE.Color('#a8814f');
+const FGN = SUR_TELEPHONE ? 90 : 220,
+  fgBouton = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0095, 7, 5), '#ffffff', Forme.place(0, 0.009, 0, 0.8, 1.25, 0.8)],
+      [Forme.sphere(0.0092, 7, 4), '#7fb050', Forme.place(0, 0.004, 0, 0.92, 0.95, 0.92)]
+    ]),
+    FGN
+  ),
+  fgTete = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0085, 7, 5), '#ffffff', Forme.place(0, 0.004, 0, 1, 0.8, 1)],
+      ...Array.from({ length: 9 }, (_, i) => {
+        const a = i * 2.4,
+          r = 0.0022 * Math.sqrt(i);
+        return [
+          Forme.cone(0.0017, 0.006, 3),
+          '#e8d6b4',
+          Forme.place(Math.cos(a) * r, 0.0125 - r * 0.6, Math.sin(a) * r, 1, 1, 1, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5)
+        ];
+      })
+    ]),
+    FGN
+  ),
+  fgPoivre = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0105, 9, 6), '#ffffff', Forme.place(0, 0.011, 0, 0.9, 1.2, 0.9)],
+      [Forme.cylindre(0.0098, 0.0082, 0.0035, 9), '#d8c098', Forme.place(0, 0.0238, 0)],
+      [Forme.cylindre(0.0035, 0.0035, 0.004, 6), '#8a6a44', Forme.place(0, 0.0262, 0)]
+    ]),
+    FGN
+  ),
+  fgHouppe = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0062, 7, 5), '#a08a5a', Forme.place(0, 0.003, 0, 1, 0.9, 1)],
+      ...Array.from({ length: 26 }, (_, i) => {
+        const y = 1 - (i + 0.5) / 20,
+          r = Math.sqrt(Math.max(0, 1 - y * y)),
+          a = i * 2.4,
+          n = new V3(Math.cos(a) * r, y * 0.9 + 0.12, Math.sin(a) * r).normalize(),
+          m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), n));
+        m.setPosition(n.x * 0.0125, 0.005 + n.y * 0.0125, n.z * 0.0125);
+        return [Forme.cone(0.0024, 0.0115, 3), i % 2 ? '#fbf7ec' : '#e9e2d0', m.multiply(new THREE.Matrix4().makeRotationX(Math.PI))];
+      })
+    ]),
+    FGN
+  );
+const fgTous = [fgBouton, fgTete, fgPoivre, fgHouppe];
+Z2M.push(...fgTous);
 const _v5 = new V3(),
   _v5b = new V3(),
   WVD = new V3(1, 0, 0),
@@ -20456,8 +20589,9 @@ const flTop = f => 0.1 * f.sc * f.b + 0.012;
 
 function fl3Sim(dt) {
   for (const f of reveries.fl) {
-    const tg = ecosysteme.snow > 0.3 ? 0 : FLS[f.sp].s[ecosysteme.si];
+    const tg = FleurEnGraine.but(f);
     f.b += (tg - f.b) * Math.min(1, dt * 0.07);
+    FleurEnGraine.passer(f, tg, dt);
   }
 }
 
@@ -37669,7 +37803,7 @@ function ceFrame(rdt, now) {
       0.02 * leVent * Math.sin(now * 1.5 + r.ag),
       0,
       0,
-      1 - 0.15 * hv
+      0.8 - 0.4 * hv
     );
     put(
       ceRg,
@@ -47589,7 +47723,7 @@ function jdAtelier(graine) {
     G.userData.bete = false;
     return G;
   };
-  return { al, rgb, tri, peau, tuyau, boule, feuille, brin, fini, nrm, crs, sub, dot };
+  return { al, rgb, tri, peau, tuyau, boule, feuille, brin, fini, nrm, crs, sub, dot, compter: () => P.length / 3 };
 }
 const jdEco =
   (A, clair, sombre, mousse, k = 7) =>
@@ -47674,7 +47808,8 @@ const JDB = [
 ];
 function jdFeuillage() {
   const A = jdAtelier(23),
-    G = Math.PI * (3 - Math.sqrt(5));
+    G = Math.PI * (3 - Math.sqrt(5)),
+    fins = [];
   JDB.forEach(([x, y, z, r], b) => {
     A.boule(
       [x, y, z],
@@ -47694,7 +47829,7 @@ function jdFeuillage() {
         a = i * G,
         d = [Math.cos(a) * q, t, Math.sin(a) * q],
         p = [x + d[0] * r * 0.95, y + d[1] * r * 0.95, z + d[2] * r * 0.95];
-      if (JDB.some(([X, Y, Z, R], c) => c !== b && Math.hypot(p[0] - X, p[1] - Y, p[2] - Z) < R * 0.93)) continue;
+      if (JDB.some(([X, Y, Z, R], c) => c !== b && Math.hypot(p[0] - X, p[1] - Y, p[2] - Z) < R * 0.7)) continue;
       const w = A.al() * 6.28,
         tg = A.nrm(A.crs(d, [Math.cos(w), 0.3, Math.sin(w)])),
         bas = [tg[0] * 0.6 + d[0] * 0.42, tg[1] * 0.6 + d[1] * 0.42 - 0.55, tg[2] * 0.6 + d[2] * 0.42],
@@ -47709,8 +47844,9 @@ function jdFeuillage() {
         0.005
       );
     }
+    fins.push(A.compter());
   });
-  return A.fini();
+  return Houppes.numeroter(A.fini(), fins);
 }
 /* --- le sapin : des étages de rameaux, des aiguilles, des cônes --- */
 function jdSapin() {
@@ -84424,7 +84560,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v384',
+      'Lordsheep v390',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -101989,6 +102125,913 @@ const vxCr = Forme.enNombre(
 const vxAll = [vxCr, vxBr, vxPo, vxCh, vxOe, vxLo, vxMe, vxAi];
 for (const m of vxAll) m.count = 0;
 vieuxArbres.brancher();
+/* ================= v387 : le vieil arbre creux =================
+   Il y en a un seul sur la planète. Le tronc s'est ouvert sur toute sa hauteur, et l'on voit dedans.
+   En haut, une chouette y passe ses journées ; au printemps ses petits regardent dehors. Au milieu, un écureuil range ses noisettes en automne et les mange en hiver. En bas, un hérisson dort sous les feuilles, un crapaud garde le frais l'été.
+   Le soir, les chauves-souris sortent une à une. */
+class ArbreCreux extends Systeme {
+  st = { sorties: 0, rentrees: 0 };
+  p = null;
+  V = [];
+  noix = 0;
+  essai = 0;
+
+  constructor() {
+    super('ACX');
+  }
+
+  recommencer() {
+    this.p = null;
+    this.V = [];
+    this.essai = 0;
+  }
+
+  /* au bord d'un bois, toujours au même endroit pour une même planète */
+  choisir() {
+    const T = arbres.filter(t => !t.dead && !t.sap && t.amt > 1.5 && ArbreParArbre.caduc(t) > 0.7);
+    if (T.length < 6) return;
+    const g = meGraine(Math.abs(Math.floor(T[0].p.x * 99991)) + 31);
+    let b = null,
+      m = 0;
+    for (let i = 0; i < 90; i++) {
+      const t = T[Math.floor(g() * T.length)],
+        q = Sphere.decaler(t.p, 0.075 + g() * 0.03, g() * TAU, new V3());
+      if (!Planete.convientAuxCerfs(q) || Planete.estMouille(q, 0.03) || arbres.some(a => !a.dead && Sphere.distance(a.p, q) < 0.05))
+        continue;
+      if (rochers.some(r => Sphere.distance(r.p, q) < 0.03)) continue;
+      const n = arbres.reduce((s, a) => s + (Sphere.distance(a.p, q) < 0.22 ? 1 : 0), 0);
+      if (n > m) {
+        m = n;
+        b = q;
+      }
+    }
+    if (!b) return;
+    this.p = b;
+    this.h = Sphere.capTire(b, g);
+    this.t = { p: b, r: 1.7, pt: 0, wet: 0, amt: 3, s: 1 };
+    this.nuit = Horloge.faitNuit(b) ? 1 : 0;
+    this.V = Array.from({ length: CXN }, (_, i) => ({ i, dehors: this.nuit, u: 1, ph: g() * TAU, att: 0 }));
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    if (!this.p) {
+      if ((this.essai -= dt) > 0) return;
+      this.essai = 5;
+      return this.choisir();
+    }
+    const nuit = Horloge.faitNuit(this.p) ? 1 : 0,
+      s = ArbreParArbre.saison(),
+      hiver = s >= 3;
+    /* la réserve : elle monte en automne, elle descend en hiver */
+    this.noix = s >= 2 && s < 3 ? Sphere.adoucir(2.1, 2.9, s) : hiver ? 1 - 0.85 * (s - 3) : Math.max(0, 0.15 - s * 0.3);
+    if (nuit !== this.nuit) {
+      this.nuit = nuit;
+      this.V.forEach((v, i) => (v.att = nuit ? 1 + i * 1.7 + Math.random() : i * 0.9 + Math.random() * 2));
+    }
+    for (const v of this.V) {
+      if (v.att > 0) {
+        v.att -= dt;
+        continue;
+      }
+      const but = nuit && !hiver ? 1 : 0;
+      if (v.dehors !== but && v.u >= 1) {
+        v.dehors = but;
+        v.u = 0;
+        this.st[but ? 'sorties' : 'rentrees']++;
+      }
+      v.u = Math.min(1, v.u + dt / 3.2);
+      v.ph += dt * (0.9 + 0.12 * v.i);
+    }
+  }
+
+  /* la chauve-souris : une spirale depuis le trou du haut, puis de grands tours au-dessus de l'arbre */
+  chauveSouris(v, now) {
+    const k = v.dehors ? Sphere.adoucir(0, 1, v.u) : 1 - Sphere.adoucir(0, 1, v.u);
+    if (k < 0.01) return;
+    const tour = f => {
+        const a = v.ph + f,
+          r = k * (0.3 + 0.13 * Math.sin(a * 0.37 + v.i) + 0.06 * v.i);
+        Sphere.decaler(this.p, r / R, a, _cxP);
+        return Planete.rayonDuSol(this.p) + lerp(0.52, 0.72 + 0.09 * Math.sin(a * 1.7 + v.i * 2) + 0.05 * v.i, k);
+      },
+      y = tour(0);
+    _cxQ.copy(_cxP);
+    tour(0.05);
+    _cxP.sub(_cxQ).addScaledVector(_cxQ, -_cxP.dot(_cxQ)).normalize();
+    Dessin.repereEn(_cxQ, _cxP, y, 1.15, 0.1 * Math.sin(now * 3 + v.i), 0.35);
+    _cxN.copy(_zM);
+    const b = Math.sin(now * 23 + v.i * 2) * 0.85;
+    Dessin.ajouter(cxChC, _cxN);
+    for (const c of [1, -1]) Dessin.ajouter(cxChA, Dessin.attacher(_cxO, _cxN, c * 0.004, 0.002, 0, 0, c > 0 ? 0 : Math.PI, c * b));
+  }
+
+  dessiner(rdt, now) {
+    for (const m of cxTous) m.count = 0;
+    if (!this.p || relief.play || positionDeVue.d > 24 || this.p.dot(contemplation.vc) < 0.7 || Regard.estCache(this.p)) return;
+    const s = ArbreParArbre.saison(),
+      nuit = this.nuit,
+      S = 1.3,
+      nu = ArbreParArbre.nudite(this.t),
+      vent = leVent * Math.sin(now * 1.1);
+    Dessin.repereEn(this.p, this.h, Planete.rayonDuSol(this.p) - 0.012, S);
+    _cxM.copy(_zM);
+    _cxC.set('#ffffff').lerp(_snowC, ecosysteme.snow * 0.25);
+    Dessin.ajouter(cxTronc, _cxM, _cxC);
+    const f = 1 - nu * 0.97;
+    if (f > 0.05) {
+      arbreParArbre.feuillage(this.t, _cxC.copy(_sumC).lerp(_sprC, ecosysteme.spring)).lerp(_snowC, ecosysteme.snow * 0.5);
+      for (const [x, y, z, r] of CXF) {
+        Dessin.attacher(_cxN, _cxM, x + 0.006 * vent, y, z + 0.004 * vent, 0, x * 9);
+        Dessin.ajouter(cxFeuil, _cxN.scale(_cxV.setScalar(r * (0.35 + 0.65 * f))), _cxC);
+      }
+    }
+    if (positionDeVue.d > 17) return;
+    const dans = (m, x, y, z, k, rx = 0, ry = 0, rz = 0, c) =>
+      Dessin.ajouter(m, Dessin.attacher(_cxN, _cxM, x, y, z, rx, ry, rz).scale(_cxV.setScalar(k)), c);
+    /* en haut : la chouette. Le jour dans le trou, la nuit sur le bord cassé */
+    const reg = 0.6 * Math.sin(Dessin.parPaliers(now * 0.22) * 2.3),
+      jeune = s > 0.4 && s < 1.5;
+    if (nuit) dans(cxChou, 0.03, 0.545, 0.02, 1.25, 0, reg * 1.6);
+    else {
+      dans(cxChou, 0, 0.382 + 0.002 * Math.sin(now * 1.1), 0.03, 1.05, 0, reg * 0.6);
+      const bat = Math.sin(now * 0.31) > 0.86 ? 1 : 0.12;
+      for (const k of [-1, 1]) Dessin.ajouter(cxOeil, Dessin.attacher(_cxO, _cxN, k * 0.0125, 0.007, 0.0285).scale(_cxV.set(1, bat, 1)));
+    }
+    if (jeune)
+      for (let i = 0; i < 3; i++) {
+        const sort = nuit ? 1 : Sphere.adoucir(0.55, 0.8, Math.sin(now * 0.23 + i * 2.1));
+        if (sort > 0.03)
+          dans(
+            cxOis,
+            (i - 1) * 0.021,
+            0.362 + 0.004 * Math.sin(now * 2 + i),
+            0.02 + 0.026 * sort,
+            0.62 + 0.25 * Sphere.adoucir(0.4, 1.4, s),
+            0,
+            Math.sin(now * 0.7 + i * 2) * 0.7
+          );
+      }
+    /* au milieu : les noisettes, et celui qui les compte */
+    const n = Math.round(this.noix * CXG.length);
+    for (let i = 0; i < n; i++) dans(cxNoix, CXG[i][0], 0.205 + CXG[i][1], CXG[i][2], 1, i, i * 2.3);
+    if (!nuit && s >= 2 && Math.sin(now * 0.13) > -0.2)
+      dans(cxEcu, -0.02, 0.215 + 0.003 * Math.abs(Math.sin(now * 7)), 0.028, 1, 0.12 * Math.sin(now * 7), 0.6 + 0.3 * Math.sin(now * 0.5));
+    /* en bas : les feuilles mortes, qui montent et descendent avec l'haleine du dormeur */
+    const souffle = 1 + 0.035 * Math.sin(now * (s >= 3 ? 0.5 : 1.3));
+    if (s >= 2.5 || s < 0.25) {
+      dans(cxHer, 0, 0.036, 0.02, souffle, 0, 0.9);
+      for (const [x, z, a] of CXL) dans(cxMort, x, 0.03 + 0.011 * souffle, z, 1, 0.25 * Math.sin(a * 3), a);
+    } else {
+      for (const [x, z, a] of CXL.slice(0, 5)) dans(cxMort, x, 0.024, z, 1, 0.1, a);
+      if (s >= 0.6 && s < 2.2)
+        dans(
+          cxCrap,
+          0.018,
+          0.03,
+          0.034,
+          1 + 0.02 * Math.sin(now * 5) * (Math.sin(now * 0.4) > 0 ? 1 : 0),
+          0,
+          0.4 + 0.5 * Math.sin(Dessin.parPaliers(now * 0.1) * 2)
+        );
+    }
+    for (const v of this.V) this.chauveSouris(v, now);
+    for (const m of cxTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  encombrer(O, vc, cv) {
+    if (this.p && this.p.dot(vc) > cv) O.push({ p: this.p, r: 0.019, k: 'c', o: this });
+  }
+
+  raconter(L) {
+    if (!this.p || this.p.dot(contemplation.vc) < 0.9) return;
+    const s = ArbreParArbre.saison(),
+      n = this.nuit;
+    L.push({
+      k: 'lieu',
+      p: this.p,
+      o: this,
+      t:
+        n && s < 3
+          ? 'Le vieux chêne creux. À la nuit, tout ce qui dormait dedans est sorti'
+          : s >= 3
+            ? 'Le vieux chêne creux, en hiver. En bas un hérisson dort, au milieu les noisettes diminuent'
+            : s >= 2
+              ? 'Le vieux chêne creux. Un écureuil y range l’automne'
+              : s > 0.4 && s < 1.5
+                ? 'Le vieux chêne creux. Trois petites têtes blanches regardent le jour'
+                : 'Un très vieux chêne. Il est vide au milieu, et bien vivant autour'
+    });
+  }
+}
+const arbreCreux = new ArbreCreux();
+const CXN = SUR_TELEPHONE ? 5 : 8;
+const _cxP = new V3(),
+  _cxQ = new V3(),
+  _cxV = new V3(),
+  _cxC = new THREE.Color(),
+  _cxM = new THREE.Matrix4(),
+  _cxN = new THREE.Matrix4(),
+  _cxO = new THREE.Matrix4();
+/* le feuillage, les noisettes, les feuilles mortes : où ils sont */
+const CXF = [
+    [0.2, 0.7, 0.04, 0.17],
+    [-0.21, 0.66, -0.02, 0.165],
+    [0.02, 0.8, -0.06, 0.2],
+    [0.09, 0.66, -0.17, 0.15],
+    [-0.08, 0.71, -0.17, 0.15],
+    [0.32, 0.6, -0.03, 0.11],
+    [-0.32, 0.56, 0.03, 0.105]
+  ],
+  CXG = Array.from({ length: 16 }, (_, i) => {
+    const e = i < 9 ? 0 : i < 14 ? 1 : 2,
+      j = i - [0, 9, 14][e],
+      a = j * 2.4 + e;
+    return [0.022 + Math.cos(a) * 0.0075 * Math.sqrt(j) * (1 - e * 0.2), e * 0.0085, 0.022 + Math.sin(a) * 0.0065 * Math.sqrt(j)];
+  }),
+  CXL = [
+    [0.02, 0.05, 0.4],
+    [-0.025, 0.045, 1.9],
+    [0.045, 0.03, 3.1],
+    [-0.045, 0.02, 4.4],
+    [0, 0.07, 5.2],
+    [0.012, 0.03, 0.9],
+    [-0.014, 0.015, 2.4],
+    [0.03, 0.01, 3.8],
+    [-0.01, 0.052, 5.9]
+  ];
+
+/* le tronc : une peau dehors, une peau dedans, et l'ouverture entre les deux. La fente est large en bas, elle se resserre, et s'ouvre encore en haut pour la chouette */
+const cxFente = y =>
+  y < 0.01
+    ? 0
+    : y < 0.31
+      ? 0.72 * Math.pow(Math.sin((Math.PI * (y - 0.01)) / 0.3), 0.55) * (1 - 0.35 * (y / 0.31))
+      : y > 0.335 && y < 0.435
+        ? 0.52 * Math.sqrt(Math.max(0, 1 - ((y - 0.385) / 0.05) ** 2))
+        : 0;
+function cxTroncCreux() {
+  const NU = 34,
+    Y = [
+      -0.03, 0.0, 0.0101, 0.016, 0.03, 0.05, 0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.285, 0.302, 0.3099, 0.322, 0.3352, 0.34, 0.352,
+      0.368, 0.385, 0.402, 0.418, 0.43, 0.4349, 0.46, 0.49, 0.52
+    ],
+    pos = [],
+    col = [],
+    C = new THREE.Color(),
+    D = new THREE.Color(),
+    ray = (y, a) =>
+      (0.112 - 0.05 * Sphere.adoucir(0, 0.32, y) + 0.012 * Sphere.adoucir(0.4, 0.52, y)) *
+      (1 + 0.045 * Math.sin(a * 7 + 3 * Math.sin(y * 9)) + 0.03 * Math.sin(a * 3 + 1)) *
+      (1 + 0.55 * Math.exp(-Math.max(0, y) * 24) * Math.pow(Math.abs(Math.cos(a * 2.5 + 0.4)), 2)),
+    pt = (y, u, dedans) => {
+      const w = cxFente(y),
+        a = w + (TAU - 2 * w) * u,
+        r = ray(y, a) * (dedans ? 0.8 : 1),
+        haut = y > 0.5 ? 0.035 * Math.abs(Math.sin(a * 2.5)) + 0.012 * Math.sin(a * 9) : 0;
+      return [Math.sin(a) * r, y + haut, Math.cos(a) * r, a];
+    },
+    tri = (a, b, c, k) => {
+      for (const p of [a, b, c]) {
+        pos.push(p[0], p[1], p[2]);
+        col.push(k.r, k.g, k.b);
+      }
+    },
+    quad = (a, b, c, d, k) => {
+      tri(a, b, c, k);
+      tri(a, c, d, k);
+    };
+  for (let i = 0; i < Y.length - 1; i++)
+    for (let j = 0; j < NU; j++) {
+      const u = j / NU,
+        v = (j + 1) / NU,
+        a = pt(Y[i], u),
+        b = pt(Y[i], v),
+        c = pt(Y[i + 1], v),
+        d = pt(Y[i + 1], u),
+        cote = Math.sin(a[3] * 7 + 3 * Math.sin(Y[i] * 9));
+      C.set(cote < -0.45 ? '#5a4029' : j % 2 ? '#84643f' : '#7b5b39');
+      if (Math.cos(a[3] - 2.6) > 0.35 && Y[i] < 0.12 + 0.05 * Math.sin(a[3] * 5)) C.set(j % 2 ? '#7fae46' : '#6d9c3c');
+      quad(a, b, c, d, C);
+      D.set('#2e1d12').lerp(C.set('#8a633c'), Sphere.adoucir(0.02, 0.5, Y[i]) * 0.75);
+      quad(pt(Y[i], v, 1), pt(Y[i], u, 1), pt(Y[i + 1], u, 1), pt(Y[i + 1], v, 1), D);
+    }
+  /* le bois à vif sur les lèvres de la fente */
+  C.set('#c89a63');
+  for (let i = 0; i < Y.length - 1; i++) {
+    if (!(cxFente(Y[i]) || cxFente(Y[i + 1]))) continue;
+    quad(pt(Y[i], 0, 1), pt(Y[i], 0), pt(Y[i + 1], 0), pt(Y[i + 1], 0, 1), C);
+    quad(pt(Y[i], 1), pt(Y[i], 1, 1), pt(Y[i + 1], 1, 1), pt(Y[i + 1], 1), C);
+  }
+  for (let j = 0; j < NU; j++) quad(pt(0.52, j / NU), pt(0.52, (j + 1) / NU), pt(0.52, (j + 1) / NU, 1), pt(0.52, j / NU, 1), C);
+  return mrGeo(pos, col);
+}
+const cxTronc = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [cxTroncCreux(), '#ffffff', new THREE.Matrix4()],
+      /* les étages : du bois tombé en poudre */
+      [Forme.cylindre(0.078, 0.08, 0.02, 14), '#6a4527', Forme.place(0, 0.008, 0)],
+      [Forme.cylindre(0.052, 0.05, 0.014, 12), '#8a5f38', Forme.place(0, 0.192, 0.002)],
+      [Forme.cylindre(0.049, 0.046, 0.014, 12), '#8a5f38', Forme.place(0, 0.342, 0)],
+      Carrures.tube(
+        [
+          [new V3(0.03, 0.46, 0), 0.045, '#7b5b39'],
+          [new V3(0.11, 0.56, 0.02), 0.032, '#7b5b39'],
+          [new V3(0.2, 0.6, 0.03), 0.021, '#84643f'],
+          [new V3(0.31, 0.6, 0), 0.009, '#84643f']
+        ],
+        8,
+        3
+      ),
+      Carrures.tube(
+        [
+          [new V3(-0.03, 0.43, -0.01), 0.043, '#7b5b39'],
+          [new V3(-0.12, 0.5, 0), 0.031, '#7b5b39'],
+          [new V3(-0.19, 0.56, -0.01), 0.022, '#84643f'],
+          [new V3(-0.31, 0.56, 0.03), 0.009, '#84643f']
+        ],
+        8,
+        3
+      ),
+      Carrures.tube(
+        [
+          [new V3(0, 0.47, -0.035), 0.044, '#7b5b39'],
+          [new V3(0.02, 0.6, -0.09), 0.03, '#7b5b39'],
+          [new V3(0.01, 0.76, -0.08), 0.014, '#84643f']
+        ],
+        8,
+        3
+      ),
+      ...[
+        [0.09, 0.13, 0.062, 1.1],
+        [0.083, 0.17, 0.056, 0.85],
+        [-0.092, 0.24, 0.02, 0.9]
+      ].flatMap(([x, y, z, k]) => [
+        [Forme.sphere(0.026 * k, 9, 5), '#c98a4e', Forme.place(x * 0.88, y, z * 0.9, 1.1, 0.34, 1)],
+        [Forme.sphere(0.027 * k, 9, 4), '#f3e6cc', Forme.place(x * 0.88, y - 0.005, z * 0.9, 1.1, 0.2, 1)]
+      ])
+    ]),
+    1,
+    0.006
+  ),
+  cxFeuil = Forme.enNombreAvecContour(
+    Forme.assembler([[new THREE.IcosahedronGeometry(1, 2), '#ffffff', new THREE.Matrix4()]]),
+    CXF.length,
+    0.01
+  ),
+  cxChou = Forme.enNombre(vxCh.geometry, 1),
+  cxOis = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.021, 9, 7), '#f4efe6', Forme.place(0, -0.004, 0, 1, 1.05, 0.95)],
+      [Forme.sphere(0.0165, 9, 7), '#e9e0d2', Forme.place(0, 0.019, 0.003)],
+      [Forme.sphere(0.0036, 6, 5), '#1c1410', Forme.place(0.0066, 0.021, 0.017)],
+      [Forme.sphere(0.0036, 6, 5), '#1c1410', Forme.place(-0.0066, 0.021, 0.017)],
+      [Forme.cone(0.0024, 0.007, 4), '#c9a46a', Forme.place(0, 0.016, 0.0195, 1, 1, 1, Math.PI * 0.8)]
+    ]),
+    3
+  ),
+  cxOeil = Forme.enNombre(vxOe.geometry, 2),
+  cxNoix = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0052, 7, 5), '#b57a3e', Forme.place(0, 0, 0, 1, 1.1, 1)],
+      [Forme.sphere(0.0042, 6, 3), '#d8b98a', Forme.place(0, -0.0028, 0, 1, 0.6, 1)]
+    ]),
+    CXG.length
+  ),
+  cxEcu = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.016, 9, 7), '#c8682c', Forme.place(0, 0, 0, 0.9, 1.15, 1)],
+      [Forme.sphere(0.0115, 8, 6), '#c8682c', Forme.place(0, 0.02, 0.008, 0.95, 0.95, 1.1)],
+      [Forme.sphere(0.011, 8, 6), '#f3dfc4', Forme.place(0, -0.002, 0.008, 0.8, 1.1, 0.9)],
+      ...[1, -1].flatMap(k => [
+        [Forme.cone(0.0038, 0.011, 5), '#b45a24', Forme.place(k * 0.0065, 0.032, 0.005)],
+        [Forme.sphere(0.0022, 6, 5), '#171210', Forme.place(k * 0.0088, 0.022, 0.0135)],
+        [Forme.sphere(0.0042, 6, 4), '#b45a24', Forme.place(k * 0.007, 0.002, 0.017, 0.8, 0.8, 1.2)]
+      ]),
+      [Forme.sphere(0.0125, 8, 6), '#d8763a', Forme.place(0, 0.012, -0.022, 0.75, 1.9, 0.8, -0.3)]
+    ]),
+    1
+  ),
+  cxHer = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.03, 10, 7), '#6a4c34', Forme.place(0, 0, 0, 1, 0.78, 1.12)],
+      ...Array.from({ length: 46 }, (_, i) => {
+        const y = 1 - ((i + 0.5) / 46) * 1.05,
+          r = Math.sqrt(1 - y * y),
+          a = i * 2.39996,
+          n = new V3(Math.cos(a) * r, y, Math.sin(a) * r),
+          m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), n));
+        m.setPosition(n.x * 0.031, n.y * 0.025, n.z * 0.035);
+        return [Forme.cone(0.0028, 0.014, 3), i % 3 ? '#4a3526' : '#cdb08a', m];
+      })
+    ]),
+    1
+  ),
+  cxMort = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.013, 7, 3), '#c07a34', Forme.place(0, 0, 0.004, 0.72, 0.12, 1.2)],
+      [Forme.sphere(0.008, 6, 3), '#a8602a', Forme.place(0.006, 0.0006, -0.002, 0.8, 0.12, 0.9)]
+    ]),
+    CXL.length
+  ),
+  cxCrap = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.017, 9, 6), '#8a7a4c', Forme.place(0, 0, 0, 1.1, 0.68, 1.15)],
+      [Forme.sphere(0.013, 8, 5), '#d9cfa2', Forme.place(0, -0.004, 0.004, 1.05, 0.55, 1.1)],
+      [Forme.sphere(0.012, 8, 5), '#94845a', Forme.place(0, 0.005, 0.013, 1.15, 0.62, 0.85)],
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0042, 6, 5), '#c98a2e', Forme.place(k * 0.0085, 0.0125, 0.015)],
+        [Forme.sphere(0.0026, 5, 4), '#14100c', Forme.place(k * 0.0102, 0.013, 0.0172, 1, 0.7, 1)],
+        [Forme.sphere(0.0085, 7, 5), '#80704a', Forme.place(k * 0.0165, -0.005, -0.006, 0.6, 0.7, 1.3)],
+        [Forme.sphere(0.0032, 5, 4), '#a89868', Forme.place(k * 0.007, 0.0095, -0.007)]
+      ])
+    ]),
+    1
+  ),
+  cxChC = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0085, 8, 6), '#4a3a34', Forme.place(0, 0, 0, 0.85, 0.8, 1.35)],
+      [Forme.sphere(0.0064, 7, 5), '#5a4740', Forme.place(0, 0.002, 0.011)],
+      ...[1, -1].map(k => [Forme.cone(0.003, 0.01, 4), '#5a4740', Forme.place(k * 0.004, 0.0095, 0.01, 1, 1, 0.5, 0, 0, -k * 0.25)])
+    ]),
+    CXN
+  ),
+  cxChA = Forme.enNombre(
+    Forme.assembler([
+      [Forme.boite(0.03, 0.0024, 0.02), '#3a2e2c', Forme.place(0.015, 0, -0.002)],
+      [Forme.boite(0.024, 0.0024, 0.015), '#322826', Forme.place(0.041, 0, -0.005)]
+    ]),
+    CXN * 2
+  );
+const cxTous = [cxTronc, cxFeuil, cxChou, cxOis, cxOeil, cxNoix, cxEcu, cxHer, cxMort, cxCrap, cxChC, cxChA];
+Z2M.push(...cxTous.filter(m => m !== cxTronc && m !== cxFeuil));
+arbreCreux.brancher();
+/* ================= v389 : les buissons, les ronces et les baies =================
+   La ronce était une boule. Elle lance maintenant de longs arceaux qui retombent, et là où le bout touche terre une nouvelle ronce prend racine. L'hiver, il ne reste que ses tiges rouges.
+   Trois autres buissons bordent les bois : l'aubépine, blanche en mai et rouge en automne ; le sureau et ses ombelles, puis ses grappes noires ; l'églantier et ses fruits, qui tiennent jusqu'aux neiges. Les grives viennent les compter. */
+class RoncesEtHaies extends Systeme {
+  static NOMS = ['aubepine', 'sureau', 'eglantier'];
+  /* floraison [début, fin], fruit vert, fruit mûr, dernier fruit : en saisons, depuis le printemps */
+  static ANNEE = [
+    [0.35, 0.95, 1.2, 1.95, 3.35],
+    [0.8, 1.35, 1.5, 1.85, 2.5],
+    [1.0, 1.5, 1.7, 2.15, 3.8]
+  ];
+  L = null;
+  essai = 1;
+  st = { mangees: 0, venues: 0 };
+
+  constructor() {
+    super('RHA');
+  }
+
+  recommencer() {
+    this.L = null;
+    this.essai = 1;
+  }
+
+  planter() {
+    const T = arbres.filter(t => !t.dead && !t.sap && t.amt > 1.2 && ArbreParArbre.caduc(t) > 0.7);
+    if (T.length < 4) return;
+    const g = meGraine(Math.abs(Math.floor(T[0].p.y * 99991)) + 53);
+    this.L = [];
+    for (let i = 0; i < 400 && this.L.length < RHN.haies; i++) {
+      const t = T[Math.floor(g() * T.length)],
+        q = Sphere.decaler(t.p, 0.05 + g() * 0.05, g() * TAU, new V3());
+      if (
+        !Planete.convientAuxCerfs(q) ||
+        Planete.estMouille(q, 0.02) ||
+        arbres.some(a => !a.dead && Sphere.distance(a.p, q) < 0.034) ||
+        rochers.some(r => Sphere.distance(r.p, q) < 0.03) ||
+        (arbreCreux.p && Sphere.distance(arbreCreux.p, q) < 0.1) ||
+        this.L.some(o => Sphere.distance(o.p, q) < 0.045)
+      )
+        continue;
+      const k = this.L.length % 3;
+      this.L.push({ k, p: q, h: Sphere.capTire(q, g), s: 0.85 + 0.35 * g(), ph: g() * 9, d: (g() - 0.5) * 0.12, pris: 0 });
+    }
+    this.G = Array.from({ length: RHN.grives }, (_, i) => ({ i, st: 'loin', t: 4 + i * 6, ph: g() * 9 }));
+  }
+
+  /* la part de baies encore là, sans compter celles que l'on a mangées */
+  static annee(o) {
+    const s = ArbreParArbre.saison(),
+      [a, b, v, m, z] = RoncesEtHaies.ANNEE[o.k],
+      A = Sphere.adoucir,
+      x = s + o.d;
+    return {
+      fleur: A(a, a + 0.18, x) * (1 - A(b - 0.15, b + 0.1, x)),
+      baie: A(v, v + 0.35, x) * (1 - A(z - 0.35, z, x)),
+      mur: A(m - 0.2, m + 0.15, x),
+      feuille: A(0.05, 0.4, x) * (1 - A(2.45, 2.85, x)),
+      roux: A(2, 2.5, x)
+    };
+  }
+
+  vivre(dt) {
+    if (relief.play) return;
+    if (!this.L) {
+      if ((this.essai -= dt) > 0) return;
+      this.essai = 4;
+      return this.planter();
+    }
+    const s = ArbreParArbre.saison();
+    if (s < 1) for (const o of this.L) o.pris = 0;
+    for (const b of this.G) this.grive(b, dt, s);
+  }
+
+  /* une grive : elle vient, elle picore une baie, elle regarde, elle repart */
+  grive(b, dt, s) {
+    b.t -= dt;
+    if (b.st === 'loin') {
+      if (b.t > 0) return;
+      b.t = 6;
+      if (s < 1.9 || positionDeVue.d > 20) return;
+      const L = this.L.filter(
+        o =>
+          o.p.dot(contemplation.vc) > 0.965 &&
+          !Horloge.faitNuit(o.p) &&
+          !this.G.some(x => x.o === o && x.st !== 'loin') &&
+          RoncesEtHaies.annee(o).baie * (1 - o.pris) > 0.15 &&
+          RoncesEtHaies.annee(o).mur > 0.7
+      );
+      if (!L.length) return;
+      b.o = pick(L);
+      b.st = 'arrive';
+      b.t = b.T = 2.6;
+      b.a = rnd(0, TAU);
+      b.b = rnd(0.3, 1.1);
+      this.st.venues++;
+    } else if (b.st === 'arrive') {
+      if (b.t > 0) return;
+      b.st = 'mange';
+      b.t = b.T = rnd(9, 17);
+    } else if (b.st === 'mange') {
+      const n = Math.floor((b.T - b.t) / 2.3);
+      if (n !== b.n && b.t > 0.5) {
+        b.n = n;
+        b.o.pris = Math.min(0.9, b.o.pris + 0.035);
+        this.st.mangees++;
+      }
+      if (b.t > 0) return;
+      b.st = 'part';
+      b.t = b.T = 2.6;
+    } else if (b.t <= 0) {
+      b.st = 'loin';
+      b.t = rnd(12, 30);
+      b.o = null;
+    }
+  }
+
+  /* un point de la couronne : direction a, hauteur e ; on suit la bosse la plus en avant */
+  static surLeBuisson(o, a, e) {
+    const f = RHF[o.k],
+      c = Math.cos(e),
+      dx = Math.sin(a) * c,
+      dy = Math.sin(e),
+      dz = Math.cos(a) * c;
+    let t = 0.5;
+    for (const [x, y, z, r] of RHB) {
+      const b = dx * x + dy * y + dz * z,
+        q = b * b - (x * x + y * y + z * z - r * r);
+      if (q > 0) t = Math.max(t, b + Math.sqrt(q));
+    }
+    t *= f.r * o.s * 0.97;
+    return _rhV.set(dx * t, f.y * o.s + dy * t * 0.93, dz * t);
+  }
+
+  dessiner(rdt, now) {
+    for (const m of rhTous) m.count = 0;
+    if (relief.play || positionDeVue.d > 24) return;
+    this.arceaux(now);
+    if (!this.L) return;
+    const nei = ecosysteme.snow,
+      pres = positionDeVue.d < 18;
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.8 || Regard.estCache(o.p)) continue;
+      const N = RoncesEtHaies.annee(o),
+        f = RHF[o.k],
+        v = leVent * (0.02 + 0.05 * czGustAt(o.p)) * Math.sin(now * 1.6 + o.ph);
+      Dessin.repereEn(o.p, o.h, Planete.rayonDuSol(o.p) - 0.004, 1, v, v * 0.5);
+      _rhM.copy(_zM);
+      Dessin.ajouter(rhBois, _rhN.copy(_rhM).scale(_rhS.setScalar(o.s * f.r * 7)), _rhC.set(f.bois).lerp(_snowC, nei * 0.35));
+      if (N.feuille > 0.04) {
+        _rhC
+          .set(f.vert)
+          .lerp(_rhD.set(f.roux), N.roux * 0.85)
+          .lerp(_snowC, nei * 0.5);
+        for (const [x, y, z, r] of RHB) {
+          const e = o.s * f.r * r * (0.3 + 0.7 * N.feuille);
+          Dessin.attacher(_rhN, _rhM, x * f.r * o.s, (f.y + y * f.r) * o.s, z * f.r * o.s, 0, x * 5 + o.ph);
+          Dessin.ajouter(rhFeuille, _rhN.scale(_rhS.set(e, e * 0.86, e)), _rhC);
+        }
+      }
+      if (!pres) continue;
+      const nf = Math.round(N.fleur * RHN.points),
+        nb = Math.round(N.baie * (1 - o.pris) * RHN.points);
+      for (let i = 0; i < Math.max(nf, nb); i++) {
+        const a = i * 2.4 + o.ph,
+          e = -0.3 + 1.6 * ((i * 0.7549 + 0.2) % 1) ** 1.3;
+        RoncesEtHaies.surLeBuisson(o, a, e);
+        Dessin.attacher(_rhN, _rhM, _rhV.x, _rhV.y, _rhV.z, 1.35 - e, a);
+        if (i < nf)
+          Dessin.ajouter(o.k === 1 ? rhOmbelle : rhFleur, _rhO.copy(_rhN).scale(_rhS.setScalar(0.6 + 0.4 * N.fleur)), _rhC.set(f.fleur));
+        if (i < nb) {
+          /* elles ne mûrissent pas toutes le même jour */
+          const m = clamp(N.mur * 1.8 - ((i * 0.37) % 0.8), 0, 1);
+          Dessin.ajouter(
+            o.k === 1 ? rhGrappe : rhBaie,
+            _rhO.copy(_rhN).scale(_rhS.set(1, o.k === 2 ? 1.5 : 1, 1)),
+            _rhC.set('#8fb05a').lerp(_rhD.set(f.baie), m)
+          );
+        }
+      }
+    }
+    for (const b of this.G) if (b.o) this.peindreGrive(b, now);
+    for (const m of rhTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  peindreGrive(b, now) {
+    const o = b.o;
+    RoncesEtHaies.surLeBuisson(o, b.a, b.b);
+    const k = b.st === 'mange' ? 0 : b.st === 'arrive' ? Sphere.adoucir(0, 1, b.t / b.T) : Sphere.adoucir(1, 0, b.t / b.T),
+      x = Math.hypot(_rhV.x, _rhV.z),
+      y = _rhV.y;
+    Sphere.decaler(o.p, (x + k * 1.3) / R, b.a, _rhP);
+    _rhQ.copy(o.p).sub(_rhP);
+    if (b.st === 'part') _rhQ.negate();
+    _rhQ.addScaledVector(_rhP, -_rhQ.dot(_rhP)).normalize();
+    const picore = b.st === 'mange' ? Math.max(0, Math.sin(((b.T - b.t) % 2.3) * 6)) * ((b.T - b.t) % 2.3 < 0.55 ? 1 : 0) : 0,
+      vole = b.st !== 'mange';
+    Dessin.repereEn(
+      _rhP,
+      _rhQ,
+      Planete.rayonDuSol(o.p) + y + 0.75 * k + (vole ? 0.02 : 0.004),
+      1.25,
+      vole ? -0.25 : -0.35 + 1.15 * picore,
+      0,
+      vole ? 0 : 0.7 * Math.sin(Dessin.parPaliers(now * 0.7 + b.ph) * 2.4)
+    );
+    _rhN.copy(_zM);
+    Dessin.ajouter(rhGrive, _rhN);
+    for (const c of [1, -1])
+      Dessin.ajouter(
+        rhAile[c > 0 ? 0 : 1],
+        vole
+          ? Dessin.attacher(_rhO, _rhN, c * 0.009, 0.026, 0, 0, 0, c * 0.95 * Math.sin(now * 27 + b.ph))
+          : Dessin.attacher(_rhO, _rhN, c * 0.0125, 0.024, 0.008, 0, c * 1.3, -c * 0.7)
+      );
+  }
+
+  /* les longs bras de la ronce ; ils sortent de la boule et reviennent toucher terre */
+  arceaux(now) {
+    for (const r of cercleDeVie.R) {
+      if (r.k < 0.3 || r.p.dot(contemplation.vc) < 0.8 || Regard.estCache(r.p)) continue;
+      const roux = ecosysteme.si === 2 ? ecosysteme.f : ecosysteme.si === 3 ? 1 : 0;
+      Dessin.repereEn(
+        r.p,
+        Dessin.tourDeFace(r.p, r.h),
+        Planete.rayonDuSol(r.p),
+        1.5 * r.sc * r.k,
+        0.02 * leVent * Math.sin(now * 1.5 + r.ag)
+      );
+      _rhM.copy(_zM);
+      _rhC
+        .set('#ffffff')
+        .lerp(_rhD.set('#d8683a'), roux * 0.55)
+        .lerp(_snowC, ecosysteme.snow * 0.4);
+      for (let i = 0; i < 5; i++) {
+        const k = Math.min(1, (r.k - 0.3) * 1.6) * (0.8 + 0.12 * ((i * 2) % 5) * 0.5);
+        Dessin.attacher(_rhN, _rhM, 0, 0.02, 0, 0.03 * Math.sin(now * 1.2 + i * 2) * leVent, i * 1.257 + r.sc * 9);
+        Dessin.ajouter(rhArceau, _rhN.scale(_rhS.set(1, k, k)), _rhC);
+      }
+    }
+  }
+
+  encombrer(O, vc, cv) {
+    if (this.L) for (const o of this.L) if (o.p.dot(vc) > cv) O.push({ p: o.p, r: RHF[o.k].r * o.s * 0.07, k: 'c', o });
+  }
+
+  raconter(L) {
+    if (!this.L) return;
+    for (const o of this.L) {
+      if (o.p.dot(contemplation.vc) < 0.95) continue;
+      const N = RoncesEtHaies.annee(o),
+        e = N.fleur > 0.4 ? 0 : N.baie > 0.3 && N.mur > 0.5 ? (o.pris > 0.4 ? 3 : 1) : N.feuille < 0.2 ? 4 : 2;
+      L.push({ k: 'lieu', p: o.p, o, t: RHT[o.k][e] });
+    }
+  }
+}
+const roncesEtHaies = new RoncesEtHaies();
+const RHN = SUR_TELEPHONE ? { haies: 9, points: 16, grives: 2 } : { haies: 15, points: 24, grives: 3 };
+const RHT = [
+  [
+    'L’aubépine est toute blanche. On dit que c’est la fin des gelées',
+    'Des baies rouges par centaines. L’aubépine attend les grives',
+    'Une aubépine. Ses épines gardent les nids',
+    'Les grives ont presque vidé l’aubépine. Elles sèmeront les noyaux plus loin',
+    'L’aubépine sans feuilles : on voit enfin les épines'
+  ],
+  [
+    'Le sureau en fleurs, de grandes ombelles couleur de crème',
+    'Le sureau plie sous ses grappes noires',
+    'Un sureau, au bord du bois',
+    'Il reste quelques grappes au sureau. Les oiseaux ont fait le reste',
+    'Le sureau dort. Ses tiges sont pleines de moelle, légères comme rien'
+  ],
+  [
+    'L’églantier : des roses toutes simples, cinq pétales',
+    'Les fruits de l’églantier. Ils tiendront jusqu’aux neiges',
+    'Un églantier, qui s’appuie sur l’air',
+    'L’églantier garde ses derniers fruits, ridés, plus doux depuis le gel',
+    'L’églantier a gardé ses épines, c’est tout'
+  ]
+];
+/* rayon, hauteur du cœur, couleurs */
+const RHF = [
+  { r: 0.135, y: 0.145, bois: '#7a6450', vert: '#5c9a44', roux: '#c8743a', fleur: '#ffffff', baie: '#c8242a' },
+  { r: 0.155, y: 0.18, bois: '#a08c70', vert: '#6fae4c', roux: '#d8b84a', fleur: '#fbf3d8', baie: '#2a1a34' },
+  { r: 0.12, y: 0.11, bois: '#6f8a4a', vert: '#7ab25a', roux: '#e0a040', fleur: '#ffc4d6', baie: '#e0452a' }
+];
+const RHB = [
+  [0, 0.1, 0, 0.82],
+  [0.5, -0.1, 0.12, 0.62],
+  [-0.46, -0.06, 0.2, 0.6],
+  [0.05, -0.12, -0.5, 0.6],
+  [-0.1, 0.5, 0.05, 0.52]
+];
+const _rhM = new THREE.Matrix4(),
+  _rhN = new THREE.Matrix4(),
+  _rhO = new THREE.Matrix4(),
+  _rhV = new V3(),
+  _rhS = new V3(),
+  _rhP = new V3(),
+  _rhQ = new V3(),
+  _rhC = new THREE.Color(),
+  _rhD = new THREE.Color();
+const RHP = RHN.haies * RHN.points,
+  rhBois = Forme.enNombre(
+    Forme.assembler(
+      Array.from({ length: 7 }, (_, i) => {
+        const a = i * 0.9,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          l = 0.8 + 0.3 * ((i * 0.618) % 1);
+        return [
+          Forme.branche(Forme.point(c * 0.018, 0, s * 0.018), Forme.point(c * 0.06 * l, 0.11 * l, s * 0.06 * l), 0.0075, 0.005, '#ffffff'),
+          Forme.branche(
+            Forme.point(c * 0.06 * l, 0.11 * l, s * 0.06 * l),
+            Forme.point(c * 0.1 * l + s * 0.02, 0.22 * l, s * 0.1 * l - c * 0.02),
+            0.005,
+            0.0018,
+            '#ffffff'
+          ),
+          Forme.branche(
+            Forme.point(c * 0.06 * l, 0.11 * l, s * 0.06 * l),
+            Forme.point(c * 0.125 * l - s * 0.03, 0.16 * l, s * 0.125 * l + c * 0.03),
+            0.004,
+            0.0014,
+            '#e8e0d4'
+          )
+        ];
+      }).flat()
+    ),
+    RHN.haies
+  ),
+  rhFeuille = Forme.enNombreAvecContour(
+    Forme.assembler([[new THREE.IcosahedronGeometry(1, 2), '#ffffff', new THREE.Matrix4()]]),
+    RHN.haies * RHB.length,
+    0.008
+  ),
+  rhFleur = Forme.enNombre(
+    Forme.assembler([
+      ...[0, 1, 2, 3, 4].map(i => [
+        Forme.sphere(0.0072, 6, 4),
+        '#ffffff',
+        Forme.place(Math.cos(i * 1.257) * 0.0072, 0.003, Math.sin(i * 1.257) * 0.0072, 1.1, 0.35, 0.8, 0, -i * 1.257)
+      ]),
+      [Forme.sphere(0.0036, 5, 4), '#f2cf5a', Forme.place(0, 0.0045, 0)]
+    ]),
+    RHP
+  ),
+  rhOmbelle = Forme.enNombre(
+    Forme.assembler([
+      ...Array.from({ length: 13 }, (_, i) => {
+        const r = 0.0058 * Math.sqrt(i),
+          a = i * 2.4;
+        return [
+          Forme.sphere(0.0048, 5, 3),
+          i % 3 ? '#ffffff' : '#f3e6bc',
+          Forme.place(Math.cos(a) * r, 0.012 - r * 0.16, Math.sin(a) * r, 1, 0.6, 1)
+        ];
+      }),
+      [Forme.cone(0.012, 0.012, 5), '#8aa860', Forme.place(0, 0.004, 0, 1, 1, 1, Math.PI)]
+    ]),
+    RHP
+  ),
+  rhBaie = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0072, 7, 5), '#ffffff', Forme.place(0, 0.004, 0)],
+      [Forme.sphere(0.0022, 5, 3), '#4a3222', Forme.place(0, 0.0112, 0, 1, 0.6, 1)],
+      [Forme.sphere(0.0062, 7, 5), '#ffffff', Forme.place(0.0095, 0.002, 0.004)]
+    ]),
+    RHP
+  ),
+  rhGrappe = Forme.enNombre(
+    Forme.assembler(
+      Array.from({ length: 10 }, (_, i) => {
+        const r = 0.0056 * Math.sqrt(i),
+          a = i * 2.4;
+        return [Forme.sphere(0.0042, 5, 4), i % 4 ? '#ffffff' : '#d8c8e8', Forme.place(Math.cos(a) * r, 0.006 - r * 0.35, Math.sin(a) * r)];
+      })
+    ),
+    RHP
+  ),
+  rhArceau = Forme.enNombre(
+    Forme.assembler([
+      Carrures.tube(
+        [
+          [new V3(0, 0, 0.02), 0.0052, '#8a5a48'],
+          [new V3(0.004, 0.125, 0.09), 0.0046, '#9a5a50'],
+          [new V3(-0.004, 0.13, 0.17), 0.0038, '#a86054'],
+          [new V3(0.002, 0.055, 0.235), 0.003, '#a86a54'],
+          [new V3(0, -0.018, 0.25), 0.002, '#b8786a']
+        ],
+        5,
+        3
+      ),
+      ...[
+        [0.075, 0.06, 1],
+        [0.128, 0.1, -1],
+        [0.137, 0.14, 1],
+        [0.122, 0.178, -1],
+        [0.085, 0.21, 1],
+        [0.04, 0.237, -1]
+      ].flatMap(([y, z, k], i) =>
+        [0, 1, 2].map(j => [
+          Forme.sphere(0.0135, 6, 3),
+          j ? '#5f9a48' : '#74b058',
+          Forme.place(
+            k * (0.012 + (j ? 0 : 0.012)),
+            y + 0.004,
+            z + (j === 1 ? 0.012 : j === 2 ? -0.012 : 0),
+            1.15,
+            0.18,
+            0.75,
+            0,
+            j === 1 ? -0.7 * k : j === 2 ? 0.7 * k : 0,
+            k * 0.25
+          )
+        ])
+      ),
+      ...[0.05, 0.1, 0.13, 0.13, 0.1, 0.06].map((y, i) => [
+        Forme.cone(0.0018, 0.008, 3),
+        '#c8806a',
+        Forme.place((i % 2 ? -1 : 1) * 0.005, y + 0.02, 0.05 + i * 0.034, 1, 1, 1, 0, 0, (i % 2 ? 1 : -1) * 1.3)
+      ])
+    ]),
+    70
+  ),
+  rhGrive = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0145, 9, 7), '#8a6a4a', Forme.place(0, 0.021, -0.002, 0.95, 0.95, 1.45)],
+      [Forme.sphere(0.0135, 9, 6), '#f3e6cc', Forme.place(0, 0.0175, 0.003, 0.92, 0.85, 1.35)],
+      [Forme.sphere(0.0105, 8, 6), '#8f7050', Forme.place(0, 0.0335, 0.0165)],
+      [Forme.sphere(0.0072, 7, 5), '#f3e6cc', Forme.place(0, 0.0295, 0.0195)],
+      [Forme.cone(0.0024, 0.0095, 5), '#4a3a2e', Forme.place(0, 0.033, 0.03, 1, 1, 1, Math.PI / 2)],
+      [Forme.boite(0.0105, 0.0026, 0.024), '#7a5c40', Forme.place(0, 0.02, -0.029, 1, 1, 1, 0.15)],
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0019, 5, 4), '#120e0c', Forme.place(k * 0.0086, 0.0352, 0.0215)],
+        [Forme.cylindre(0.0009, 0.0009, 0.0095, 3), '#b8906a', Forme.place(k * 0.0045, 0.0045, 0.002)]
+      ]),
+      ...Array.from({ length: 9 }, (_, i) => [
+        Forme.sphere(0.0017, 4, 3),
+        '#5a3f2a',
+        Forme.place(((i % 3) - 1) * 0.0062, 0.0145 + 0.0045 * Math.floor(i / 3), 0.0205 - 0.0008 * i, 1, 1.4, 0.6)
+      ])
+    ]),
+    RHN.grives
+  ),
+  rhAile = [1, -1].map(k =>
+    Forme.enNombre(
+      Forme.assembler([
+        [Forme.boite(0.02, 0.0024, 0.017), '#8a6a4a', Forme.place(k * 0.01, 0, 0)],
+        [Forme.boite(0.017, 0.0024, 0.0135), '#6f5238', Forme.place(k * 0.027, 0, -0.002)]
+      ]),
+      RHN.grives
+    )
+  );
+const rhTous = [rhBois, rhFeuille, rhFleur, rhOmbelle, rhBaie, rhGrappe, rhArceau, rhGrive, ...rhAile];
+Z2M.push(...rhTous.filter(m => m !== rhFeuille));
+roncesEtHaies.brancher();
 /* ================= v178 : après la crue =================
    La rivière monte, prend du bois mort, et le pose plus bas quand elle se fatigue. Le bois reste là, blanchit, et la prochaine crue l'emmène plus loin.
    Dans le bras mort, des petits poissons sont restés pris : il leur faut attendre que l'eau revienne les chercher. */
@@ -112625,6 +113668,206 @@ addEventListener(
   },
   true
 );
+/* ================= v388 : le tronc couché et l'humus =================
+   Le tronc couché n'était qu'un rouleau qui s'enfonçait. Il s'use maintenant pour de bon : l'écorce se décolle par plaques et tombe à côté, le bois devient roux et part en petits cubes, le cœur se creuse.
+   Ce qu'il en reste est une terre noire. L'oxalis et de petites fleurs blanches y poussent mieux qu'ailleurs, longtemps après que l'on a oublié l'arbre. */
+class BoisQuiSeDefait {
+  /* le fût : des côtes, une souche plus large, et le bout cassé en échardes autour d'un cœur sombre */
+  static fut() {
+    const NU = 14,
+      Z = [-0.35, -0.3, -0.2, -0.08, 0.05, 0.18, 0.29, 0.36],
+      pos = [],
+      col = [],
+      C = new THREE.Color(),
+      pt = (i, j) => {
+        const a = (j / NU) * TAU,
+          z = Z[i],
+          r = (0.071 - 0.022 * ((z + 0.35) / 0.71)) * (1 + 0.05 * Math.sin(a * 5 + z * 9) + 0.03 * Math.sin(z * 22)),
+          e = i === Z.length - 1 ? 0.035 * Math.abs(Math.sin(j * 2.3)) : 0;
+        return [Math.cos(a) * r, 0.05 + Math.sin(a) * r, z + e];
+      };
+    for (let i = 0; i < Z.length - 1; i++)
+      for (let j = 0; j < NU; j++) {
+        const [a, b, c, d] = [pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)];
+        C.set((j * 3 + i) % 5 === 0 ? '#c9beb0' : '#ffffff');
+        for (const p of [a, b, c, a, c, d]) {
+          pos.push(...p);
+          col.push(C.r, C.g, C.b);
+        }
+      }
+    C.set('#d9b27c');
+    for (let j = 0; j < NU; j++) {
+      const a = pt(7, j),
+        b = pt(7, j + 1),
+        k = 0.6,
+        c = [b[0] * k, 0.05 + (b[1] - 0.05) * k, 0.33],
+        d = [a[0] * k, 0.05 + (a[1] - 0.05) * k, 0.33];
+      for (const p of [a, b, c, a, c, d]) {
+        pos.push(...p);
+        col.push(C.r, C.g, C.b);
+      }
+    }
+    return mrGeo(pos, col);
+  }
+
+  static formes(n) {
+    const S = BoisQuiSeDefait;
+    S.ecorce = Forme.enNombreAvecContour(
+      Forme.assembler([
+        [
+          new THREE.CylinderGeometry(0.071, 0.074, 0.13, 6, 1, true, Math.PI - 0.62, 1.25),
+          '#ffffff',
+          Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2, 0, 0)
+        ],
+        [
+          new THREE.CylinderGeometry(0.066, 0.069, 0.125, 6, 1, true, Math.PI - 0.6, 1.2),
+          '#c08a56',
+          Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2, 0, 0)
+        ]
+      ]),
+      n * 6,
+      0.003
+    );
+    S.ecorce.material.side = THREE.DoubleSide;
+    S.cubes = Forme.enNombreAvecContour(
+      Forme.assembler(
+        Array.from({ length: 11 }, (_, i) => {
+          const a = i * 2.4,
+            r = 0.012 * Math.sqrt(i);
+          return [
+            Forme.boite(0.014, 0.01, 0.012),
+            ['#a8562c', '#8c4524', '#bf6c38'][i % 3],
+            Forme.place(Math.cos(a) * r, 0.004 + 0.012 * Math.max(0, 1 - r * 28), Math.sin(a) * r, 1, 1, 1, i * 0.7, i * 1.3, i * 0.4)
+          ];
+        })
+      ),
+      n * 5,
+      0.002
+    );
+    S.terre = Forme.enNombre(
+      Forme.assembler([
+        [Forme.sphere(0.075, 11, 5), '#3d2a1c', Forme.place(0, 0, 0, 1, 0.13, 1.2)],
+        [Forme.sphere(0.045, 9, 4), '#4e3826', Forme.place(0.028, 0.004, 0.02, 1, 0.16, 1.1)],
+        [Forme.sphere(0.034, 8, 4), '#33231a', Forme.place(-0.03, 0.004, -0.02, 1, 0.18, 1)]
+      ]),
+      n * 5
+    );
+    S.oxalis = Forme.enNombre(
+      Forme.assembler([
+        ...[0, 1, 2, 3].flatMap(t => {
+          const x = Math.cos(t * 1.7) * 0.021 * (t ? 1 : 0),
+            z = Math.sin(t * 1.7) * 0.021 * (t ? 1 : 0),
+            h = 0.022 + 0.005 * (t % 3);
+          return [
+            [Forme.cylindre(0.0008, 0.001, h, 3), '#9a6a4a', Forme.place(x, h / 2, z)],
+            ...[0, 1, 2].map(i => [
+              Forme.sphere(0.0085, 6, 3),
+              i ? '#7cc05a' : '#8acc66',
+              Forme.place(
+                x + Math.cos(i * 2.09 + t) * 0.0075,
+                h - 0.001,
+                z + Math.sin(i * 2.09 + t) * 0.0075,
+                1,
+                0.16,
+                0.85,
+                0,
+                -(i * 2.09 + t),
+                -0.22
+              )
+            ])
+          ];
+        })
+      ]),
+      n * 7
+    );
+    S.fleur = Forme.enNombre(
+      Forme.assembler([
+        [Forme.cylindre(0.0008, 0.001, 0.036, 3), '#b07a5a', Forme.place(0, 0.018, 0)],
+        ...[0, 1, 2, 3, 4].map(i => [
+          Forme.sphere(0.0058, 6, 4),
+          '#fbf4fb',
+          Forme.place(Math.cos(i * 1.257) * 0.0052, 0.038, Math.sin(i * 1.257) * 0.0052, 1.1, 0.4, 0.75, 0, -i * 1.257, 0.5)
+        ]),
+        [Forme.sphere(0.0022, 5, 4), '#f2d45a', Forme.place(0, 0.038, 0)]
+      ]),
+      n * 7
+    );
+    return [S.ecorce, S.cubes, S.terre, S.oxalis, S.fleur];
+  }
+
+  /* six plaques d'écorce ; chacune a son année pour se décoller, glisser à terre, puis disparaître */
+  static peler(o, a, use, g, nei) {
+    const S = BoisQuiSeDefait;
+    for (let i = 0; i < 6; i++) {
+      const cote = i % 2 ? 1 : -1,
+        n = 1.3 + i * 0.55,
+        lache = Sphere.adoucir(n, n + 0.5, a),
+        reste = 1 - Sphere.adoucir(n + 2.2, n + 3.6, a);
+      if (reste < 0.03) continue;
+      const z = -0.25 + i * 0.1,
+        ang = -cote * (0.3 + (i % 3) * 0.35);
+      souPt(o, cote * 0.075 * lache, z, _so2);
+      Dessin.repereEn(
+        _so2,
+        o.h,
+        lerp(g + 0.05 - 0.07 * (1 - use), Planete.rayonDuSol(_so2) - 0.062, lache),
+        reste * (1 - 0.13 * ((z + 0.3) / 0.6)),
+        0,
+        lerp(ang, -cote * 0.25, lache),
+        0.25 * lache * cote
+      );
+      _souM.copy(_zM);
+      Dessin.ajouter(
+        S.ecorce,
+        _souM,
+        _souK
+          .set(i % 3 ? '#7a5a40' : '#6b4d36')
+          .lerp(_soV, 0.35 * lache)
+          .lerp(_snowC, nei * 0.6)
+      );
+    }
+  }
+
+  /* le bois en cubes, puis la terre noire et ce qui l'aime */
+  static nourrir(o, a, nei, now) {
+    const S = BoisQuiSeDefait,
+      cu = Sphere.adoucir(3.5, 6, a) * (1 - Sphere.adoucir(9.5, 12, a)),
+      hu = Sphere.adoucir(4.5, 9, a),
+      s = ArbreParArbre.saison(),
+      vert = hu * (nei ? 0 : s < 1.6 ? Sphere.adoucir(0.05, 0.4, s) : 1 - Sphere.adoucir(2.2, 2.8, s)),
+      fl = hu * Sphere.adoucir(0.3, 0.55, s) * (1 - Sphere.adoucir(0.95, 1.2, s));
+    for (let i = 0; i < 5; i++) {
+      const z = -0.26 + i * 0.13,
+        c = i % 2 ? 1 : -1;
+      if (hu > 0.03) {
+        souPt(o, c * 0.012, z, _so2);
+        Dessin.repereEn(_so2, o.h, Planete.rayonDuSol(_so2) - 0.002, 0.35 + 0.65 * hu, 0, 0, i * 1.3);
+        Dessin.ajouter(S.terre, _zM, _souK.set('#ffffff').lerp(_snowC, nei * 0.7));
+      }
+      if (cu > 0.03) {
+        souPt(o, c * 0.066, z + 0.04, _so2);
+        Dessin.repereEn(_so2, o.h, Planete.rayonDuSol(_so2), cu * (0.8 + 0.3 * (i % 3)), 0, 0, i * 2.1);
+        Dessin.ajouter(S.cubes, _zM);
+      }
+    }
+    if (vert < 0.04 || positionDeVue.d > 17) return;
+    for (let i = 0; i < 7; i++) {
+      souPt(o, (i % 2 ? 1 : -1) * (0.035 + 0.012 * (i % 3)), -0.29 + i * 0.095, _so2);
+      const y = Planete.rayonDuSol(_so2) + 0.004,
+        v = 0.05 * leVent * Math.sin(now * 2 + i);
+      /* la nuit et sous la pluie, l'oxalis replie ses feuilles */
+      const plie = Horloge.faitNuit(o.p) || Planete.pleut(o.p) ? 0.72 : 1;
+      Dessin.repereEn(_so2, o.h, y, 1.35 * vert, v, 0, i * 1.9);
+      _souM.copy(_zM).scale(_so1.set(plie, 1, plie));
+      Dessin.ajouter(S.oxalis, _souM);
+      if (fl > 0.04 && plie === 1) {
+        Dessin.repereEn(_so2, o.h, y, 1.3 * fl, v * 1.5, 0.12, i);
+        Dessin.ajouter(S.fleur, _zM);
+      }
+    }
+  }
+}
+const _souM = new THREE.Matrix4();
 /* ================= v213 : la forêt se souvient =================
    Un grand arbre tombe, et ce n'est pas la fin : la mousse le couvre, les champignons, les fougères, puis de jeunes arbres poussent en ligne sur son dos. Quand il a disparu, eux sont restés, et la ligne aussi. */
 class SouvenirsDeLaForet extends Systeme {
@@ -112692,6 +113935,7 @@ class SouvenirsDeLaForet extends Systeme {
             .lerp(_soV, vert * 0.75)
             .lerp(_snowC, nei * 0.7)
         );
+        BoisQuiSeDefait.peler(o, a, use, g, nei);
         if (a < 7) {
           Dessin.repereEn(o.p, o.h, g - 0.1 * Sphere.adoucir(2, 7, a), 1 - 0.35 * Sphere.adoucir(2, 7, a));
           Dessin.ajouter(souR, _zM, _souK.set('#ffffff').lerp(_soV, vert * 0.5));
@@ -112711,6 +113955,7 @@ class SouvenirsDeLaForet extends Systeme {
             Dessin.ajouter(souC, _zM, _souK.set(c.c < 0.4 ? '#e8a04a' : c.c < 0.75 ? '#f2e2c4' : '#c8553a'));
           }
       }
+      BoisQuiSeDefait.nourrir(o, a, nei, now);
       const fo = Sphere.adoucir(1.5, 4, a) * (nei ? 0.5 : 1);
       if (fo > 0.05)
         for (const f of o.F) {
@@ -112823,28 +114068,34 @@ const SOUN = SUR_TELEPHONE ? 8 : 12,
   _soV = new THREE.Color('#5f8f3c');
 const souT = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.052, 0.068, 0.74, 9), '#ffffff', Forme.place(0, 0.05, 0.02, 1, 1, 1, Math.PI / 2)],
+    [BoisQuiSeDefait.fut(), '#ffffff', new THREE.Matrix4()],
     [Forme.cylindre(0.012, 0.02, 0.12, 5), '#e8e0d4', Forme.place(0.06, 0.09, 0.16, 1, 1, 1, 0.4, 0, -0.9)],
     [Forme.cylindre(0.01, 0.016, 0.1, 5), '#e8e0d4', Forme.place(-0.05, 0.1, -0.05, 1, 1, 1, -0.3, 0, 0.8)],
-    [Forme.cylindre(0.046, 0.046, 0.01, 9), '#e6c79a', Forme.place(0, 0.05, 0.392, 1, 1, 1, Math.PI / 2)]
+    [Forme.cylindre(0.03, 0.03, 0.01, 10), '#3a2618', Forme.place(0, 0.05, 0.33, 1, 1, 1, Math.PI / 2)]
   ]),
   SOUN,
   0.008
 );
+/* la motte arrachée : de la terre, et des racines qui se tordent */
 const souR = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.15, 0.13, 0.045, 9), '#6b4a30', Forme.place(0, 0.1, -0.37, 1, 1, 0.85, Math.PI / 2)],
-    ...[0, 1, 2, 3, 4, 5, 6].map(i => {
-      const a = i * 0.9;
+    [Forme.sphere(0.12, 10, 7), '#6b4a30', Forme.place(0, 0.085, -0.375, 1, 0.95, 0.32)],
+    [Forme.sphere(0.07, 8, 6), '#5c3f29', Forme.place(0.05, 0.13, -0.39, 1, 0.9, 0.45)],
+    [Forme.sphere(0.065, 8, 6), '#77543a', Forme.place(-0.055, 0.05, -0.392, 1, 0.9, 0.42)],
+    ...[0.1, 0.95, 1.6, 2.35, 3.2, 3.9, 5.6].flatMap((a, i) => {
+      const l = 0.075 + 0.035 * ((i * 0.618) % 1),
+        b = a + (i % 2 ? 0.45 : -0.4),
+        P = (r, t, z) => Forme.point(Math.cos(t) * r, 0.09 + Math.sin(t) * r * 0.95, z),
+        m = P(0.09 + l * 0.55, (a + b) / 2, -0.4 - 0.012 * (i % 3));
       return [
-        Forme.cylindre(0.006, 0.015, 0.13, 5),
-        '#7d5a3c',
-        Forme.place(Math.cos(a) * 0.15, 0.1 + Math.sin(a) * 0.13, -0.385, 1, 1, 1, 0, 0, a - Math.PI / 2)
+        Forme.branche(P(0.04, a, -0.375), P(0.09, a, -0.385), 0.022, 0.015, '#7d5a3c'),
+        Forme.branche(P(0.088, a, -0.385), m, 0.015, 0.0085, '#7d5a3c'),
+        Forme.branche(m, P(0.09 + l, b, -0.42 + 0.03 * (i % 2)), 0.0085, 0.002, '#8a6648')
       ];
     })
   ]),
   SOUN,
-  0.007
+  0.005
 );
 const souM = Forme.enNombreAvecContour(
   Forme.assembler(
@@ -112886,7 +114137,7 @@ const souJ = Forme.enNombreAvecContour(
   SOUN * 4,
   0.008
 );
-const souAll = [souT, souR, souM, souC, souF, souJ];
+const souAll = [souT, souR, souM, souC, souF, souJ, ...BoisQuiSeDefait.formes(SOUN)];
 for (const m of souAll) Z2M.push(m);
 const souAn = () => memoireDePlanete.m.an + (ecosysteme.si + ecosysteme.f) / 4,
   souBon = q => frBon(q) && !(foretQuiSeSouvient.on && Sphere.distance(foretQuiSeSouvient.c, q) < 0.1);
@@ -123050,6 +124301,100 @@ const sbContreJour = m => {
 };
 for (const m of [leafMesh, mtSap, knCim, jgArC]) sbContreJour(m.material);
 sousFeuilles.brancher();
+/* ================= v386 : chaque essence a sa forme =================
+   Tous les feuillus portaient les quatre mêmes boules. Elles se rangent maintenant autrement selon l'arbre : le chêne les étale, le tremble les empile, l'orme les lève en éventail, le hêtre les serre en dôme, le merisier les pose par étages.
+   Le modèle reste unique : chaque point sait à quelle boule il appartient, et le nuanceur la déplace. Aucun dessin de plus. */
+class Houppes {
+  static ORIGINE = [
+    [0, 0.45, 0],
+    [0.13, 0.38, 0.06],
+    [-0.12, 0.4, -0.05],
+    [0.02, 0.58, 0.04]
+  ];
+
+  /* pour chaque essence, les quatre boules : où, et de quelle taille ; puis l'aplatissement */
+  static FORMES = [
+    {
+      b: [
+        [0, 0.46, 0, 1.02],
+        [0.205, 0.43, 0.06, 1.12],
+        [-0.19, 0.44, -0.07, 1.18],
+        [0.04, 0.56, 0.02, 1.35]
+      ],
+      a: 0.84
+    },
+    {
+      b: [
+        [0, 0.41, 0, 0.9],
+        [0.04, 0.32, 0.03, 0.92],
+        [-0.035, 0.53, -0.01, 1.05],
+        [0.012, 0.66, 0.015, 0.95]
+      ],
+      a: 1.16
+    },
+    {
+      b: [
+        [0, 0.47, 0, 0.86],
+        [0.165, 0.53, 0.07, 1.02],
+        [-0.155, 0.54, -0.07, 1.1],
+        [0.015, 0.62, 0.02, 1.32]
+      ],
+      a: 0.76
+    },
+    {
+      b: [
+        [0, 0.47, 0, 1.14],
+        [0.1, 0.37, 0.07, 1.12],
+        [-0.1, 0.38, -0.06, 1.18],
+        [0.01, 0.6, 0.02, 1.24]
+      ],
+      a: 1.02
+    },
+    {
+      b: [
+        [0.02, 0.41, 0, 0.88],
+        [0.15, 0.37, 0.07, 0.92],
+        [-0.125, 0.47, -0.06, 0.95],
+        [0.075, 0.6, 0.04, 1.12]
+      ],
+      a: 0.74
+    }
+  ];
+
+  static TABLE =
+    '\nvec4 hoB(float p, float b) {\n' +
+    Houppes.FORMES.map(
+      (f, p) =>
+        `  if (p < ${p}.5) return ${f.b.map((q, b) => `${b < 3 ? `b < ${b}.5 ? ` : ''}vec4(${q.map(v => v.toFixed(3)).join(', ')})${b < 3 ? ' : ' : ''}`).join('')};\n`
+    ).join('') +
+    '  return vec4(0., .45, 0., 1.);\n}\n';
+
+  static GL = `{ vec4 hq = hoB(vPo, aBl); vec3 ho = aBl < .5 ? vec3(0., .45, 0.) : aBl < 1.5 ? vec3(.13, .38, .06) : aBl < 2.5 ? vec3(-.12, .4, -.05) : vec3(.02, .58, .04);
+    transformed = hq.xyz + (transformed - ho) * hq.w * vec3(1., ${Houppes.FORMES.map((f, p) => (p < 4 ? `vPo < ${p}.5 ? ` : '') + f.a.toFixed(2) + (p < 4 ? ' : ' : '')).join('')}, 1.); }`;
+
+  /* fins : où s'arrête chaque boule dans la liste des points */
+  static numeroter(geo, fins) {
+    if (!fins) {
+      let v = 0;
+      fins = geo.userData.n.map(c => (v += c));
+    }
+    const a = new Float32Array(geo.attributes.position.count);
+    let b = 0;
+    for (let i = 0; i < a.length; i++) {
+      while (b < 3 && i >= fins[b]) b++;
+      a[i] = b;
+    }
+    geo.setAttribute('aBl', new THREE.BufferAttribute(a, 1));
+    return geo;
+  }
+
+  static placer(x, y, z, p, b) {
+    const o = Houppes.ORIGINE[b],
+      F = Houppes.FORMES[p],
+      q = F.b[b];
+    return [q[0] + (x - o[0]) * q[3], q[1] + (y - o[1]) * q[3] * F.a, q[2] + (z - o[2]) * q[3]];
+  }
+}
 /* ================= v353 et v354 : arbre par arbre =================
    Cinq façons d'être un arbre : le chêne s'étale, le tremble monte, l'orme s'ouvre en vase, le hêtre s'arrondit, le merisier penche. Chacun a son écorce.
    L'automne, chacun choisit son jour et sa couleur ; les feuilles s'en vont par paquets, et l'on découvre les branches. Quelques-uns gardent les leurs, brunes, jusqu'au printemps. */
@@ -123109,7 +124454,8 @@ class ArbreParArbre extends Systeme {
   }
 
   /* la même forme que dans la matière, pour poser quelque chose dans les branches */
-  static deformer(x, y, z, p) {
+  static deformer(x, y, z, p, b) {
+    if (b !== undefined) [x, y, z] = Houppes.placer(x, y, z, p, b);
     const u = clamp((y - 0.2) / 0.22, 0, 1),
       k = u * u * (3 - 2 * u),
       h = Math.max(0, y - 0.3),
@@ -123218,17 +124564,18 @@ const APC = [
     [0.98, 0.8, 1.05]
   ].map(c => new THREE.Color(...c));
 /* la forme et les trous : lus dans la couleur de chaque arbre */
+Houppes.numeroter(leafGeo);
 const apForme = (m, role) => {
   const avant = m.onBeforeCompile,
     cle = m.customProgramCacheKey;
   m.onBeforeCompile = sh => {
     avant(sh);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vNu, vPo; varying vec3 vLp;')
+      .replace('#include <common>', '#include <common>\nattribute float aBl; varying float vNu, vPo; varying vec3 vLp;' + Houppes.TABLE)
       .replace(
         '#include <color_vertex>',
         `#include <color_vertex>
-  vPo = floor(instanceColor.r * .25); vNu = floor(instanceColor.g * .25) * .05; vLp = position;
+  vPo = floor(instanceColor.r * .25 + .001); vNu = floor(instanceColor.g * .25) * .05; vLp = position;
   vColor.xyz = ${role.startsWith('contour') ? 'vec3(1.)' : 'color.xyz * (instanceColor - vec3(4. * vPo, 80. * vNu, 0.))'};`
       )
       .replace(
@@ -123239,6 +124586,7 @@ const apForme = (m, role) => {
       ? ''
       : /* l'été les branches se tiennent au-dedans ; elles s'étirent quand les feuilles s'en vont */ `if (position.y > .345) { ${role === 'contourTronc' ? 'transformed -= normalize(normal) * .012;' : ''} transformed = mix(vec3(0., .4, 0.), transformed, mix(.7, 1., vNu)); }`
   }
+  ${role === 'feuilles' || role === 'contour' ? Houppes.GL : 'transformed.xz *= mix(1., vPo < .5 ? 1.16 : vPo < 1.5 ? .84 : vPo < 2.5 ? 1.06 : vPo < 3.5 ? 1. : .92, smoothstep(.36, .2, transformed.y));'}
   { float ay = transformed.y, ak = smoothstep(.2, .42, ay), ah = max(0., ay - .3);
     if (vPo < .5) { transformed.xz *= 1. + .2 * ak; transformed.y -= .05 * ak * ah * 2.; }
     else if (vPo < 1.5) { transformed.xz *= 1. - .3 * ak; transformed.y += .42 * ah; }
@@ -123286,6 +124634,235 @@ for (const [m, role] of [
     }
 }
 arbreParArbre.brancher();
+/* ================= v385 : de la graine à la jeune pousse =================
+   Un jeune arbre naissait déjà arbre, en tout petit. Maintenant la graine se fend, une crosse sort de terre et se redresse, deux feuilles épaisses s'ouvrent, puis viennent les vraies, une à une. Ensuite seulement on reconnaît l'arbre.
+   Au printemps, sous les grands arbres, il en lève par dizaines. À la fin de l'été il n'en reste presque aucun : l'ombre, la soif, les lapins. */
+class JeunesPousses extends Systeme {
+  static ARBRE = 0.5;
+  st = { levees: 0, croquees: 0 };
+  S = new Map();
+  t = 0;
+
+  constructor() {
+    super('JPS');
+  }
+
+  recommencer() {
+    this.S.clear();
+  }
+
+  /* la part d'arbre déjà là : rien avant les premières vraies feuilles */
+  static arbre(t) {
+    return t.sap ? Sphere.adoucir(0.36, 0.62, t.amt) : 1;
+  }
+
+  /* ce qu'une semence devient dans l'année : [âge, soif]. Une sur neuf passe l'été */
+  static destin(o) {
+    const s = ArbreParArbre.saison(),
+      a = Sphere.adoucir(0.15 + o.d, 1.5 + o.d, s),
+      tient = o.f < 0.11;
+    return [a * (tient ? 0.75 : 0.5), tient ? Sphere.adoucir(2.4, 2.8, s) : Sphere.adoucir(1.1 + o.f * 0.5, 1.4 + o.f * 0.5, s)];
+  }
+
+  semer(t) {
+    const rn = meGraine(Math.floor(Math.abs(t.r) * 9973) + 7),
+      L = [];
+    for (let g = 0; g < 24 && L.length < JPN.sous; g++) {
+      const p = Sphere.decaler(t.p, (0.028 + 0.035 * rn()) * Math.max(0.8, t.s), rn() * TAU, new V3());
+      if (Planete.altitude(p) > 0.02 && !Planete.estMouille(p, 0.01))
+        L.push({ p, h: Sphere.capTire(p, rn), d: rn() * 0.35, f: rn(), s: 0.75 + rn() * 0.4 });
+    }
+    return { L, an: -1 };
+  }
+
+  vivre(dt) {
+    if (relief.play || (this.t -= dt) > 0) return;
+    this.t = 1.1;
+    const vc = contemplation.vc,
+      s = ArbreParArbre.saison(),
+      ici = s < 2.9 && positionDeVue.d < 17;
+    for (const t of this.S.keys()) if (t.dead || !ici || t.p.dot(vc) < 0.96) this.S.delete(t);
+    if (!ici) return;
+    for (const t of arbres) {
+      if (this.S.size >= JPN.meres) break;
+      if (t.sap || t.dead || t.amt < 1.8 || this.S.has(t) || t.p.dot(vc) < 0.975 || ArbreParArbre.caduc(t) < 0.5) continue;
+      if (ArbreParArbre.hasard(t, 6) < 0.6 && !Planete.estDesert(t.p) && !Planete.estPolaire(t.p)) this.S.set(t, this.semer(t));
+    }
+    for (const S of this.S.values()) {
+      if (s < 0.1) for (const o of S.L) o.x = 0;
+      for (const o of S.L) {
+        if (o.x || JeunesPousses.destin(o)[0] < 0.1) continue;
+        const e = Sphere.plusProcheParmi(lapins, o.p, 0.016);
+        if (e && !e.moving && Math.random() < 0.35) {
+          o.x = 1;
+          this.st.croquees++;
+        }
+      }
+    }
+  }
+
+  /* k : de la graine (0) à la dernière feuille avant l'arbre (1). soif : elle jaunit et se couche */
+  pousser(p, h, k, s, c, now, soif = 0, croquee = 0) {
+    if (k <= 0.004 || soif > 0.98) return;
+    this.st.levees++;
+    const v = 0.05 * leVent * Math.sin(now * 1.9 + p.x * 40) * k,
+      droit = Sphere.adoucir(0.1, 0.26, k),
+      A = Sphere.adoucir;
+    Dessin.repereEn(p, h, Planete.rayonDuSol(p) - 0.002, s * 1.35, v + soif * 1.2, v * 0.6 + soif * 0.3);
+    _jpA.copy(_zM);
+    _jpC.set(c).lerp(_jpD.set('#b89a52'), clamp(soif * 1.5 + ecosysteme.dry * 0.25, 0, 1));
+    const graine = 1 - A(0.35, 0.6, k),
+      morceau = (m, M, sx, sy, sz, co) => Dessin.ajouter(m, M.scale(_jpV.set(sx, sy, sz)), co);
+    if (graine > 0.02)
+      for (const g of [1, -1])
+        morceau(
+          jpGraine,
+          Dessin.attacher(_jpB, _jpA, g * (0.002 + 0.005 * A(0, 0.1, k)), 0.004, -0.004, 0.2, g * 0.4, -g * A(0, 0.12, k) * 1.1),
+          g * graine,
+          graine,
+          graine
+        );
+    const bas = 0.003 + 0.026 * A(0.02, 0.3, k) + 0.014 * A(0.4, 1, k),
+      gros = 0.8 + 0.7 * k,
+      tige = (M, l) =>
+        morceau(jpTige, _jpB.copy(M), gros, l / 0.05, gros, _jpE.copy(_jpC).lerp(_jpD.set(k > 0.6 ? '#8a6a48' : '#c98a7a'), 0.45));
+    tige(_jpA, bas);
+    if (croquee) return;
+    const col = 0.007 + 0.005 * droit;
+    Dessin.attacher(_jpF, _jpA, 0, bas, 0, 2.5 * (1 - droit));
+    tige(_jpF, col);
+    /* les deux premières feuilles, celles que la graine portait */
+    const co = A(0.06, 0.2, k) * (1 - A(0.82, 0.98, k)),
+      ouv = A(0.2, 0.36, k);
+    if (co > 0.02)
+      for (const g of [0, Math.PI])
+        morceau(
+          jpCoty,
+          Dessin.attacher(_jpB, _jpF, 0, col, 0, -1.45 + 1.3 * ouv + 0.7 * soif, g + 1.57),
+          co,
+          co,
+          co,
+          _jpE.copy(_jpC).lerp(_jpD.set('#d8e87a'), 0.35 * (1 - ouv))
+        );
+    const haut = 0.066 * A(0.32, 1, k);
+    if (haut < 0.001) return;
+    Dessin.attacher(_jpG, _jpF, 0, col, 0);
+    tige(_jpG, haut);
+    const nu = ecosysteme.si === 3 ? 1 : 0,
+      nf = nu ? 0 : (k - 0.32) * 9;
+    for (let i = 0; i < 6 && i < nf; i++) {
+      const f = Math.min(1, nf - i) * (1.05 + 0.13 * i);
+      morceau(
+        jpFeuille,
+        Dessin.attacher(
+          _jpB,
+          _jpG,
+          0,
+          haut * Math.min(1, (i + 1.4) / Math.max(1.4, Math.min(6, nf) + 0.4)),
+          0,
+          -0.55 + 0.3 * f + 1.2 * soif,
+          i * 2.4
+        ),
+        f,
+        f,
+        f,
+        _jpC
+      );
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of jpTous) m.count = 0;
+    if (relief.play || positionDeVue.d > 18) return;
+    for (const t of arbres)
+      if (t.sap && !t.dead && t.amt < 0.62 && t.p.dot(contemplation.vc) > 0.95 && !Regard.estCache(t.p)) {
+        const c = JPC[ArbreParArbre.port(t)];
+        if (!t.jh) t.jh = Sphere.capAuHasard(t.p);
+        this.pousser(
+          t.p,
+          t.jh,
+          clamp((t.amt - 0.06) / 0.4, 0.02, 1),
+          (0.9 + 0.3 * t.s) * (1 - Sphere.adoucir(0.5, 0.62, t.amt)),
+          arbreParArbre.feuillage(t, _jpT.set(c)),
+          now
+        );
+      }
+    for (const [t, S] of this.S) {
+      const c = JPC[ArbreParArbre.port(t)];
+      for (const o of S.L) {
+        if (Regard.estCache(o.p)) continue;
+        const [k, soif] = JeunesPousses.destin(o);
+        this.pousser(o.p, o.h, k, o.s, c, now, soif, o.x);
+      }
+    }
+    for (const m of jpTous)
+      if (m.count) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+  }
+
+  raconter(L) {
+    for (const t of arbres)
+      if (t.sap && t.amt < 0.5 && t.p.dot(contemplation.vc) > 0.95)
+        L.push({
+          k: 'lieu',
+          p: t.p,
+          o: t,
+          t:
+            t.amt < 0.13
+              ? 'Une graine vient de s’ouvrir. La tige sort la tête en bas, pour protéger ses feuilles'
+              : t.amt < 0.24
+                ? 'Ses deux premières feuilles étaient déjà pliées dans la graine'
+                : 'Un arbre qui tient encore dans la main'
+        });
+    const s = ArbreParArbre.saison();
+    for (const [t, S] of this.S) {
+      const o = S.L.find(o => !o.x && JeunesPousses.destin(o)[0] > 0.1 && JeunesPousses.destin(o)[1] < 0.6);
+      if (o)
+        L.push({
+          k: 'lieu',
+          p: o.p,
+          o: t,
+          t:
+            s < 1.2
+              ? 'Sous le grand arbre, ses graines lèvent toutes ensemble'
+              : 'L’ombre et la soif ont fait le tri. Celle-ci tient encore'
+        });
+    }
+  }
+}
+const jeunesPousses = new JeunesPousses();
+const JPN = SUR_TELEPHONE ? { sous: 4, meres: 3 } : { sous: 7, meres: 6 };
+/* chêne, tremble, orme, hêtre, merisier */
+const JPC = ['#6fb24a', '#93c95a', '#5fa552', '#86c25a', '#7ab84e'];
+const _jpA = new THREE.Matrix4(),
+  _jpB = new THREE.Matrix4(),
+  _jpF = new THREE.Matrix4(),
+  _jpG = new THREE.Matrix4(),
+  _jpV = new V3(),
+  _jpC = new THREE.Color(),
+  _jpD = new THREE.Color(),
+  _jpE = new THREE.Color(),
+  _jpT = new THREE.Color();
+const JPM = JPN.sous * JPN.meres + 14,
+  jpGraine = Forme.enNombre(
+    Forme.assembler([[Forme.sphere(0.0062, 7, 5), '#9a6232', Forme.place(0.0022, 0, 0, 0.55, 0.8, 1.25)]]),
+    JPM * 2
+  ),
+  jpTige = Forme.enNombre(Forme.assembler([[Forme.cylindre(0.0013, 0.0019, 0.05, 5), '#ffffff', Forme.place(0, 0.025, 0)]]), JPM * 3),
+  jpCoty = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0085, 7, 4), '#ffffff', Forme.place(0, 0, 0.0085, 0.72, 0.24, 1.05)]]), JPM * 2),
+  jpFeuille = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.01, 7, 4), '#ffffff', Forme.place(0, 0, 0.014, 0.78, 0.12, 1.2)],
+      [Forme.sphere(0.007, 6, 3), '#e4f0c8', Forme.place(0, -0.0015, 0.025, 0.6, 0.1, 1, 0.25)],
+      [Forme.cylindre(0.0006, 0.0008, 0.02, 3), '#d8e8a8', Forme.place(0, 0.0012, 0.012, 1, 1, 1, Math.PI / 2)]
+    ]),
+    JPM * 5
+  );
+const jpTous = [jpGraine, jpTige, jpCoty, jpFeuille];
+Z2M.push(...jpTous);
+jeunesPousses.brancher();
 /* ================= v349 : les herbes hautes =================
    Quelques prés qu'on ne broute pas. Le vent y fait des vagues ; une bête y entre, l'herbe s'ouvre devant elle et se referme derrière, moins vite.
    On lit le passage longtemps après. L'été le pré blondit, l'hiver le couche. Et un rat des moissons grimpe voir au-dessus. */
@@ -123611,20 +125188,22 @@ class FruitsMurs extends Systeme {
     const p = ArbreParArbre.port(o.t),
       h = n => ArbreParArbre.hasard(o.t, n);
     o.G = Array.from({ length: FMF }, (_, i) => {
-      const [x, y, z, r] = JDB[i % 4],
+      const b4 = i % 4,
+        [x, y, z, r] = JDB[b4],
         a = i * 2.4 + h(9) * 6,
         b = -0.55 + 0.85 * h(20 + i),
         c = Math.sqrt(1 - b * b);
-      const q = ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.02, y + b * r * 1.02, z + Math.sin(a) * c * r * 1.02, p);
+      const q = ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.02, y + b * r * 1.02, z + Math.sin(a) * c * r * 1.02, p, b4);
       return { q, d: 2.08 + 0.62 * h(40 + i), st: 0, s: 0.72 + 0.3 * h(60 + i) };
     });
     o.an = ecosysteme.year;
     o.F = Array.from({ length: FMB }, (_, i) => {
-      const [x, y, z, r] = JDB[(i * 3) % 4],
+      const b4 = (i * 3) % 4,
+        [x, y, z, r] = JDB[b4],
         a = i * 2.4 + 1,
         b = -0.35 + 1.1 * ((i * 0.618) % 1),
         c = Math.sqrt(Math.max(0, 1 - b * b));
-      return ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.08, y + b * r * 1.08, z + Math.sin(a) * c * r * 1.08, p);
+      return ArbreParArbre.deformer(x + Math.cos(a) * c * r * 1.08, y + b * r * 1.08, z + Math.sin(a) * c * r * 1.08, p, b4);
     });
   }
 

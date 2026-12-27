@@ -89,6 +89,7 @@ monde/collisions.js
 monde/cadence-et-paroles.js
 monde/meteo-vent-rafales-orages.js
 monde/reveries.js
+flore/fleur-en-graine.js
 monde/pres-fleuris-et-houle.js
 faune/fourmis.js
 mer/bancs-poissons.js
@@ -267,6 +268,8 @@ sol/descendre.js
 monde/climat-change.js
 flore/forets-marchent.js
 flore/vieux-arbres.js
+flore/arbre-creux.js
+flore/ronces-et-haies.js
 monde/apres-crue.js
 mer/grand-large.js
 monde/pluie-hauteur-insecte.js
@@ -301,6 +304,7 @@ faune/traces.js
 liens/grandes-rencontres.js
 ciel/ciel-nuit.js
 monde/vivre-dans-nuages.js
+flore/bois-qui-se-defait.js
 flore/souvenirs-de-la-foret.js
 flore/vie-de-souche.js
 flore/chacun-sa-fleur.js
@@ -367,7 +371,9 @@ faune/derriere-cascade.js
 monde/chapeau-montagne.js
 monde/eau-fume.js
 flore/sous-les-feuilles.js
+flore/houppes.js
 flore/arbre-par-arbre.js
+flore/jeunes-pousses.js
 flore/herbes-hautes.js
 flore/fruits-murs.js
 flore/clairieres.js

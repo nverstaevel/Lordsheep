@@ -674,7 +674,7 @@ function ceFrame(rdt, now) {
       0.02 * leVent * Math.sin(now * 1.5 + r.ag),
       0,
       0,
-      1 - 0.15 * hv
+      0.8 - 0.4 * hv
     );
     put(
       ceRg,
