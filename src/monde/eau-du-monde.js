@@ -124,13 +124,16 @@ class EauDuMonde {
         .copy(p)
         .addScaledVector(c.w, 0.11 / sp)
         .normalize();
-      const hA = cyHs(_ch),
-        h0 = cyHs(p);
+      /* un nuage met une minute à passer une colline : ce qu'il a dessous se mesure quelques fois par seconde */
+      const mesurer = c.pente === undefined || (c.pas = (c.pas || 0) + 1) % 8 === 0,
+        hA = mesurer ? cyHs(_ch) : 0,
+        h0 = mesurer ? (c.h0 = cyHs(p)) : c.h0;
       _ch
         .copy(p)
         .addScaledVector(c.w, -0.07 / sp)
         .normalize();
-      const up = Math.max(hA - cyHs(_ch), 0),
+      if (mesurer) c.pente = Math.max(hA - cyHs(_ch), 0);
+      const up = c.pente,
         h = Planete.altitude(p);
       c.up = up;
       c.hs = (c.hs ?? h0) + (h0 - (c.hs ?? h0)) * Math.min(1, dt * 0.5);

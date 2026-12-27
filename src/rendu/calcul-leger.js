@@ -106,7 +106,29 @@ class SommeilDuCalcul {
   tour = 0;
   M = new Map();
   dort = 0;
-  ok = new Set(['LTO', 'DP', 'NT', 'RO', 'SM', 'MO', 'VT', 'RIV', 'FOM', 'ISL', 'GSG']);
+  ok = new Set([
+    'LTO',
+    'DP',
+    'NT',
+    'RO',
+    'SM',
+    'MO',
+    'VT',
+    'RIV',
+    'FOM',
+    'ISL',
+    'GSG',
+    'MG',
+    'TU',
+    'LI',
+    'PRO',
+    'RHA',
+    'HB',
+    'SOU',
+    'PLB',
+    'GMA',
+    'CIC'
+  ]);
 
   mesurerSysteme(f, rdt, now) {
     let m = this.M.get(f);

@@ -1366,6 +1366,15 @@ class VueContemplation {
     }
   }
 
+  /* le même inventaire, pour qui n'est pas pressé (les voix, les haïku) : refait au plus toutes les trois secondes */
+  inventaire() {
+    const I = this.inv;
+    if (I && I.m === memoireDePlanete.m && anim - I.t < 2.7 && anim >= I.t) return I.L;
+    const L = this.lookAll();
+    this.inv = { L, t: anim, m: memoireDePlanete.m };
+    return L;
+  }
+
   /* --- Toucher : effleurer le monde --- */
   lookAll() {
     const L = this.toutRaconter();

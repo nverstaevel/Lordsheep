@@ -189,7 +189,7 @@ class RythmesDuConcert {
       vus.add(k);
       P.push([k, p, a]);
     };
-    for (const e of contemplation.lookAll()) aj(e.k, e.p);
+    for (const e of contemplation.inventaire()) aj(e.k, e.p);
     for (const v of musique.V) aj(v[0], v[1]);
     P.sort((x, y) => y[2] - x[2]);
     const fo = confortDeVue.fol && confortDeVue.fol.p;

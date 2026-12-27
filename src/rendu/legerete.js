@@ -182,11 +182,15 @@ class VuesAllegees {
       let vu = 0;
       for (const a of g.A) if (a.count < n) vu = 1;
       if (vu) continue;
-      g.n = n;
+      /* personne à montrer : rien à ranger, rien à remettre */
+      g.n = v ? n : 0;
       g.C = M.map(m => m.count);
       this.act.push(g);
       if (!g.S) g.S = new Map();
       for (const a of g.A) {
+        a._ver = a.version;
+        a._haut = 0;
+        if (!v) continue;
         const w = a.itemSize,
           F = a.array;
         let S = g.S.get(a);
@@ -196,13 +200,10 @@ class VuesAllegees {
           const i = V[j];
           if (i !== j) for (let q = 0; q < w; q++) F[j * w + q] = F[i * w + q];
         }
-        if (v) {
-          a.needsUpdate = true;
-          a.updateRange.offset = 0;
-          a.updateRange.count = v * w;
-        }
+        a.needsUpdate = true;
+        a.updateRange.offset = 0;
+        a.updateRange.count = v * w;
         a._ver = a.version;
-        a._haut = 0;
       }
       for (const m of M) if (m.count) m.count = v;
     }
@@ -211,7 +212,7 @@ class VuesAllegees {
   ensuite() {
     detailSelonDistance.rendre();
     for (const g of this.act) {
-      for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize));
+      if (g.n) for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize));
       g.M.forEach((m, i) => {
         m.count = g.C[i];
       });

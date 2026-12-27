@@ -312,6 +312,24 @@ function dsTouche(m, fil) {
   }
   return false;
 }
+/* une colline sur le chemin du fil ? La hauteur du terrain suffit à le dire, sans essayer ses milliers de triangles */
+function dsColline(fil) {
+  const O = fil.ray.origin,
+    D = fil.ray.direction,
+    pas = 0.06;
+  /* rien ne dépasse avant d'entrer dans la couche des montagnes */
+  const b = O.dot(D),
+    haut = R * (1 + hTop),
+    k = b * b - O.lengthSq() + haut * haut;
+  if (k < 0) return false;
+  for (let t = Math.max(fil.near, -b - Math.sqrt(k)); t < fil.far; t += pas) {
+    _ds5.copy(O).addScaledVector(D, t);
+    const r = _ds5.length();
+    if (r < R || r < Planete.rayonDuSol(_ds5.divideScalar(r)) - 0.01) return true;
+  }
+  return false;
+}
+const _ds5 = new V3();
 /* rien devant ? on tend trois fils jusqu'à lui */
 function dsLibre(k, p) {
   const G = Math.min(2.4, DSG[k] || 1),
@@ -324,6 +342,8 @@ function dsLibre(k, p) {
       o.material.side !== THREE.BackSide &&
       o.material.opacity > 0.5 &&
       o.geometry.attributes.position &&
+      o.geometry !== pgeo &&
+      o.geometry !== waterGeo &&
       !(o.isInstancedMesh && !o.count)
     )
       M.push(o);
@@ -341,7 +361,7 @@ function dsLibre(k, p) {
     _dsR.set(camera.position, d);
     _dsR.near = 0.02;
     _dsR.far = L - 0.2 * G - 0.06;
-    if (M.some(m => dsTouche(m, _dsR)) && ++n > 1) return false;
+    if ((dsColline(_dsR) || M.some(m => dsTouche(m, _dsR))) && ++n > 1) return false;
   }
   return true;
 }

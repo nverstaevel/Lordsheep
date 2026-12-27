@@ -173,7 +173,28 @@ function mtAt(T, x, y, z) {
     ? T[mtG[o]] * (1 - u - v) + T[mtG[o + mtN + 1]] * u + T[mtG[o + 1]] * v
     : T[mtG[o + mtN + 2]] * (u + v - 1) + T[mtG[o + 1]] * (1 - u) + T[mtG[o + mtN + 1]] * (1 - v);
 }
-const mtH = (x, y, z) => mtAt(relief.h, x, y, z);
+/* on demande souvent la hauteur du même endroit, d'une image à l'autre : on la retient */
+class HauteursConnues {
+  static PLACES = 4096;
+  L = new Float64Array(HauteursConnues.PLACES * 4);
+
+  en(x, y, z) {
+    const o = ((x * 7919.31 + y * 104729.7 + z * 49979.3) & (HauteursConnues.PLACES - 1)) * 4,
+      L = this.L;
+    if (L[o] === x && L[o + 1] === y && L[o + 2] === z) return L[o + 3];
+    L[o] = x;
+    L[o + 1] = y;
+    L[o + 2] = z;
+    return (L[o + 3] = mtAt(relief.h, x, y, z));
+  }
+
+  /* le relief a bougé */
+  oublier() {
+    this.L.fill(0);
+  }
+}
+const hauteursConnues = new HauteursConnues();
+const mtH = (x, y, z) => hauteursConnues.en(x, y, z);
 
 let mtNb = null;
 const mtDir = new Float32Array(NU * 3);
@@ -309,6 +330,7 @@ function* mtBuildG() {
   for (let i = 0; i < NV; i++) h[vid[i]] = clamp(hv[i], HMIN, HMAX);
   h0.set(h);
   relief.h.set(h);
+  hauteursConnues.oublier();
   hTop = 0.46;
   relief.on = 1;
   /* les massifs : au cœur des terres, loin des pôles, chacun sur une crête courbe */

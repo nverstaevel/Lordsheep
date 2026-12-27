@@ -124,7 +124,7 @@ function hkIci() {
   s[Planete.paysDuSousSol(c)] = 1;
   const f = confortDeVue.fol && confortDeVue.fol.k;
   if (f) s[f] = 6;
-  if (positionDeVue.d < 21) for (const o of contemplation.lookAll()) if (o.p && o.p.dot(c) > co && !s[o.k]) s[o.k] = 2.5;
+  if (positionDeVue.d < 21) for (const o of contemplation.inventaire()) if (o.p && o.p.dot(c) > co && !s[o.k]) s[o.k] = 2.5;
   return s;
 }
 /* un poème d'ici, ou rien */

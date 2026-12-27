@@ -324,7 +324,8 @@ function vieDesPlaces(dt) {
 }
 function dessinDesPlaces() {
   SOLF.value = confortDeVue.q === 'eco' || (performances.lent && confortDeVue.q !== 'belle') ? 0 : 1;
-  plTracesFrame();
+  /* une empreinte s'efface en une minute : la redessiner une image sur six suffit */
+  if (relief.play || (placesDeChacun.image = ((placesDeChacun.image || 0) + 1) % 6) === 0) plTracesFrame();
   if (relief.play) {
     plBr.count = 0;
     return;

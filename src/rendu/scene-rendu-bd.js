@@ -458,7 +458,10 @@ const _jgA = new THREE.Color('#3f8a3c'),
   _ozD = new THREE.Color('#dd9450'),
   _ozC = new THREE.Color();
 function refresh() {
-  if (relief.on) for (let i = 0; i < NV; i++) relief.h[vid[i]] = clamp(hv[i], HMIN, hTop);
+  if (relief.on) {
+    for (let i = 0; i < NV; i++) relief.h[vid[i]] = clamp(hv[i], HMIN, hTop);
+    hauteursConnues.oublier();
+  }
   const P = ppos.array,
     C = pgeo.attributes.color.array,
     N = pgeo.attributes.normal.array;

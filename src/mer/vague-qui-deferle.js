@@ -5,6 +5,8 @@ const VQD = SUR_TELEPHONE ? { s: 2, na: 17, nr: 14, g: 24 } : { s: 3, na: 25, nr
 class VagueQuiDeferle extends Systeme {
   st = { vagues: 0 };
   S = [];
+  /* les places de la nappe déjà effacées */
+  vide = [];
   k = 0;
   static T = 8.5;
   /* la coupe d'une vague, du large vers la plage : [avance, hauteur], pour une vague de hauteur 1 */
@@ -160,6 +162,13 @@ class VagueQuiDeferle extends Systeme {
     for (let q = 0; q < VQD.s; q++) {
       const S = this.S[q];
       if (S) S.k += ((S.loin ? 0 : z) - S.k) * Math.min(1, rdt * 1.5);
+      /* un rivage qu'on ne voit pas : ses vagues s'effacent une fois, puis rien */
+      const cache = !S || (S.k < 0.004 && (S.loin || !z)) || Gestes.horsDeVue(S.c);
+      if (cache && this.vide[q]) {
+        v += 2 * VQD.na * VQD.nr;
+        continue;
+      }
+      this.vide[q] = cache;
       for (let w = 0; w < 2; w++) {
         const u0 = S ? now / VagueQuiDeferle.T + w * 0.5 + S.ph : 0;
         if (S && Math.floor(u0) !== S.n[w]) {
@@ -167,7 +176,7 @@ class VagueQuiDeferle extends Systeme {
           this.st.vagues++;
         }
         for (let i = 0; i < VQD.na; i++) {
-          const c = S && S.C[i],
+          const c = !cache && S.C[i],
             b = c ? this.bord(c, n) : null;
           if (b === null) {
             for (let j = 0; j < VQD.nr; j++, v++) {

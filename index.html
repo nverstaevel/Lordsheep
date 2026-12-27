@@ -5414,7 +5414,10 @@ const _jgA = new THREE.Color('#3f8a3c'),
   _ozD = new THREE.Color('#dd9450'),
   _ozC = new THREE.Color();
 function refresh() {
-  if (relief.on) for (let i = 0; i < NV; i++) relief.h[vid[i]] = clamp(hv[i], HMIN, hTop);
+  if (relief.on) {
+    for (let i = 0; i < NV; i++) relief.h[vid[i]] = clamp(hv[i], HMIN, hTop);
+    hauteursConnues.oublier();
+  }
   const P = ppos.array,
     C = pgeo.attributes.color.array,
     N = pgeo.attributes.normal.array;
@@ -7501,7 +7504,14 @@ function draw(rdt) {
   vieDeLaHoule(rdt);
   leVent = 0.45 + orages.s * 0.95 + 0.12 * Math.sin(anim * 0.7) * orages.gust;
   const gw = !performances.lowFx;
+  /* l'herbe qu'on ne voit pas garde sa place et sa couleur ; tout est revu quand un pied naît ou meurt, et de temps en temps */
+  const revoir = herbes.length !== grassMesh.vues || (grassMesh.pas = ((grassMesh.pas || 0) + 1) % 90) === 0;
+  grassMesh.vues = herbes.length;
   for (const g of herbes) {
+    if (!revoir && Gestes.horsDeVue(g.p)) {
+      gi += g.tufts.length;
+      continue;
+    }
     const b = g.bite || 0,
       gq = rafaleEn(g.p);
     if (b) g.bite = Math.max(0, b - pdt * 2.5);
@@ -9808,6 +9818,15 @@ class VueContemplation {
         if (x <= 0) return this.poem(L[i][1]);
       }
     }
+  }
+
+  /* le même inventaire, pour qui n'est pas pressé (les voix, les haïku) : refait au plus toutes les trois secondes */
+  inventaire() {
+    const I = this.inv;
+    if (I && I.m === memoireDePlanete.m && anim - I.t < 2.7 && anim >= I.t) return I.L;
+    const L = this.lookAll();
+    this.inv = { L, t: anim, m: memoireDePlanete.m };
+    return L;
   }
 
   /* --- Toucher : effleurer le monde --- */
@@ -13172,7 +13191,7 @@ function muVoix(d) {
         return b ? [{ k, p: b.p, t: '' }] : [];
       };
     for (const e of [
-      ...contemplation.lookAll(),
+      ...contemplation.inventaire(),
       ...aj(
         contemplation.flocks.filter(f => f.st === 'fly' && !f.murm),
         'birds'
@@ -13668,9 +13687,34 @@ var _roul = 0;
 class Gestes {
   et = 0;
   eb = 0;
+  rang = 0;
+
+  /* derrière l'horizon, ou nettement hors du cadre */
+  static horsDeVue(p) {
+    if (relief.play) return false;
+    if (horizon.sortir(p) || Regard.estCache(p)) return true;
+    const P = vuesAllegees.fr.planes;
+    for (let i = 0; i < 4; i++) {
+      const n = P[i].normal;
+      if ((n.x * p.x + n.y * p.y + n.z * p.z) * R + P[i].constant < -3) return true;
+    }
+    return false;
+  }
 
   etape(e, rdt, leg, q, tau = 6) {
     const r = e.rg || (e.rg = { ph: rnd(0, 6), a: 0, h: 0, y: 0, f: 0, g: 0, tp: 0, q: e.vp.clone() });
+    /* hors de vue, elle continue de vivre, mais ne prend la pose qu'une image sur quatre */
+    if (Gestes.horsDeVue(e.vp)) {
+      r.enRetard = (r.enRetard || 0) + rdt;
+      if ((r.tourCache = (r.tourCache ?? this.rang++) + 1) & 3) {
+        _tilt = _roul = 0;
+        return r;
+      }
+    }
+    if (r.enRetard) {
+      rdt = Math.min(0.28, Math.max(rdt, r.enRetard));
+      r.enRetard = 0;
+    }
     let d = r.q.distanceTo(e.vp) * R;
     r.q.copy(e.vp);
     if (d > 0.4) d = 0;
@@ -27496,7 +27540,28 @@ function mtAt(T, x, y, z) {
     ? T[mtG[o]] * (1 - u - v) + T[mtG[o + mtN + 1]] * u + T[mtG[o + 1]] * v
     : T[mtG[o + mtN + 2]] * (u + v - 1) + T[mtG[o + 1]] * (1 - u) + T[mtG[o + mtN + 1]] * (1 - v);
 }
-const mtH = (x, y, z) => mtAt(relief.h, x, y, z);
+/* on demande souvent la hauteur du même endroit, d'une image à l'autre : on la retient */
+class HauteursConnues {
+  static PLACES = 4096;
+  L = new Float64Array(HauteursConnues.PLACES * 4);
+
+  en(x, y, z) {
+    const o = ((x * 7919.31 + y * 104729.7 + z * 49979.3) & (HauteursConnues.PLACES - 1)) * 4,
+      L = this.L;
+    if (L[o] === x && L[o + 1] === y && L[o + 2] === z) return L[o + 3];
+    L[o] = x;
+    L[o + 1] = y;
+    L[o + 2] = z;
+    return (L[o + 3] = mtAt(relief.h, x, y, z));
+  }
+
+  /* le relief a bougé */
+  oublier() {
+    this.L.fill(0);
+  }
+}
+const hauteursConnues = new HauteursConnues();
+const mtH = (x, y, z) => hauteursConnues.en(x, y, z);
 
 let mtNb = null;
 const mtDir = new Float32Array(NU * 3);
@@ -27632,6 +27697,7 @@ function* mtBuildG() {
   for (let i = 0; i < NV; i++) h[vid[i]] = clamp(hv[i], HMIN, HMAX);
   h0.set(h);
   relief.h.set(h);
+  hauteursConnues.oublier();
   hTop = 0.46;
   relief.on = 1;
   /* les massifs : au cœur des terres, loin des pôles, chacun sur une crête courbe */
@@ -34672,13 +34738,16 @@ class EauDuMonde {
         .copy(p)
         .addScaledVector(c.w, 0.11 / sp)
         .normalize();
-      const hA = cyHs(_ch),
-        h0 = cyHs(p);
+      /* un nuage met une minute à passer une colline : ce qu'il a dessous se mesure quelques fois par seconde */
+      const mesurer = c.pente === undefined || (c.pas = (c.pas || 0) + 1) % 8 === 0,
+        hA = mesurer ? cyHs(_ch) : 0,
+        h0 = mesurer ? (c.h0 = cyHs(p)) : c.h0;
       _ch
         .copy(p)
         .addScaledVector(c.w, -0.07 / sp)
         .normalize();
-      const up = Math.max(hA - cyHs(_ch), 0),
+      if (mesurer) c.pente = Math.max(hA - cyHs(_ch), 0);
+      const up = c.pente,
         h = Planete.altitude(p);
       c.up = up;
       c.hs = (c.hs ?? h0) + (h0 - (c.hs ?? h0)) * Math.min(1, dt * 0.5);
@@ -49079,7 +49148,8 @@ function vieDesPlaces(dt) {
 }
 function dessinDesPlaces() {
   SOLF.value = confortDeVue.q === 'eco' || (performances.lent && confortDeVue.q !== 'belle') ? 0 : 1;
-  plTracesFrame();
+  /* une empreinte s'efface en une minute : la redessiner une image sur six suffit */
+  if (relief.play || (placesDeChacun.image = ((placesDeChacun.image || 0) + 1) % 6) === 0) plTracesFrame();
   if (relief.play) {
     plBr.count = 0;
     return;
@@ -80088,11 +80158,15 @@ class VuesAllegees {
       let vu = 0;
       for (const a of g.A) if (a.count < n) vu = 1;
       if (vu) continue;
-      g.n = n;
+      /* personne à montrer : rien à ranger, rien à remettre */
+      g.n = v ? n : 0;
       g.C = M.map(m => m.count);
       this.act.push(g);
       if (!g.S) g.S = new Map();
       for (const a of g.A) {
+        a._ver = a.version;
+        a._haut = 0;
+        if (!v) continue;
         const w = a.itemSize,
           F = a.array;
         let S = g.S.get(a);
@@ -80102,13 +80176,10 @@ class VuesAllegees {
           const i = V[j];
           if (i !== j) for (let q = 0; q < w; q++) F[j * w + q] = F[i * w + q];
         }
-        if (v) {
-          a.needsUpdate = true;
-          a.updateRange.offset = 0;
-          a.updateRange.count = v * w;
-        }
+        a.needsUpdate = true;
+        a.updateRange.offset = 0;
+        a.updateRange.count = v * w;
         a._ver = a.version;
-        a._haut = 0;
       }
       for (const m of M) if (m.count) m.count = v;
     }
@@ -80117,7 +80188,7 @@ class VuesAllegees {
   ensuite() {
     detailSelonDistance.rendre();
     for (const g of this.act) {
-      for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize));
+      if (g.n) for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize));
       g.M.forEach((m, i) => {
         m.count = g.C[i];
       });
@@ -85015,7 +85086,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v438',
+      'Lordsheep v439',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -88308,7 +88379,7 @@ class RythmesDuConcert {
       vus.add(k);
       P.push([k, p, a]);
     };
-    for (const e of contemplation.lookAll()) aj(e.k, e.p);
+    for (const e of contemplation.inventaire()) aj(e.k, e.p);
     for (const v of musique.V) aj(v[0], v[1]);
     P.sort((x, y) => y[2] - x[2]);
     const fo = confortDeVue.fol && confortDeVue.fol.p;
@@ -96310,6 +96381,24 @@ function dsTouche(m, fil) {
   }
   return false;
 }
+/* une colline sur le chemin du fil ? La hauteur du terrain suffit à le dire, sans essayer ses milliers de triangles */
+function dsColline(fil) {
+  const O = fil.ray.origin,
+    D = fil.ray.direction,
+    pas = 0.06;
+  /* rien ne dépasse avant d'entrer dans la couche des montagnes */
+  const b = O.dot(D),
+    haut = R * (1 + hTop),
+    k = b * b - O.lengthSq() + haut * haut;
+  if (k < 0) return false;
+  for (let t = Math.max(fil.near, -b - Math.sqrt(k)); t < fil.far; t += pas) {
+    _ds5.copy(O).addScaledVector(D, t);
+    const r = _ds5.length();
+    if (r < R || r < Planete.rayonDuSol(_ds5.divideScalar(r)) - 0.01) return true;
+  }
+  return false;
+}
+const _ds5 = new V3();
 /* rien devant ? on tend trois fils jusqu'à lui */
 function dsLibre(k, p) {
   const G = Math.min(2.4, DSG[k] || 1),
@@ -96322,6 +96411,8 @@ function dsLibre(k, p) {
       o.material.side !== THREE.BackSide &&
       o.material.opacity > 0.5 &&
       o.geometry.attributes.position &&
+      o.geometry !== pgeo &&
+      o.geometry !== waterGeo &&
       !(o.isInstancedMesh && !o.count)
     )
       M.push(o);
@@ -96339,7 +96430,7 @@ function dsLibre(k, p) {
     _dsR.set(camera.position, d);
     _dsR.near = 0.02;
     _dsR.far = L - 0.2 * G - 0.06;
-    if (M.some(m => dsTouche(m, _dsR)) && ++n > 1) return false;
+    if ((dsColline(_dsR) || M.some(m => dsTouche(m, _dsR))) && ++n > 1) return false;
   }
   return true;
 }
@@ -97184,7 +97275,29 @@ class SommeilDuCalcul {
   tour = 0;
   M = new Map();
   dort = 0;
-  ok = new Set(['LTO', 'DP', 'NT', 'RO', 'SM', 'MO', 'VT', 'RIV', 'FOM', 'ISL', 'GSG']);
+  ok = new Set([
+    'LTO',
+    'DP',
+    'NT',
+    'RO',
+    'SM',
+    'MO',
+    'VT',
+    'RIV',
+    'FOM',
+    'ISL',
+    'GSG',
+    'MG',
+    'TU',
+    'LI',
+    'PRO',
+    'RHA',
+    'HB',
+    'SOU',
+    'PLB',
+    'GMA',
+    'CIC'
+  ]);
 
   mesurerSysteme(f, rdt, now) {
     let m = this.M.get(f);
@@ -116678,7 +116791,7 @@ function hkIci() {
   s[Planete.paysDuSousSol(c)] = 1;
   const f = confortDeVue.fol && confortDeVue.fol.k;
   if (f) s[f] = 6;
-  if (positionDeVue.d < 21) for (const o of contemplation.lookAll()) if (o.p && o.p.dot(c) > co && !s[o.k]) s[o.k] = 2.5;
+  if (positionDeVue.d < 21) for (const o of contemplation.inventaire()) if (o.p && o.p.dot(c) > co && !s[o.k]) s[o.k] = 2.5;
   return s;
 }
 /* un poème d'ici, ou rien */
@@ -120209,6 +120322,8 @@ const VQD = SUR_TELEPHONE ? { s: 2, na: 17, nr: 14, g: 24 } : { s: 3, na: 25, nr
 class VagueQuiDeferle extends Systeme {
   st = { vagues: 0 };
   S = [];
+  /* les places de la nappe déjà effacées */
+  vide = [];
   k = 0;
   static T = 8.5;
   /* la coupe d'une vague, du large vers la plage : [avance, hauteur], pour une vague de hauteur 1 */
@@ -120364,6 +120479,13 @@ class VagueQuiDeferle extends Systeme {
     for (let q = 0; q < VQD.s; q++) {
       const S = this.S[q];
       if (S) S.k += ((S.loin ? 0 : z) - S.k) * Math.min(1, rdt * 1.5);
+      /* un rivage qu'on ne voit pas : ses vagues s'effacent une fois, puis rien */
+      const cache = !S || (S.k < 0.004 && (S.loin || !z)) || Gestes.horsDeVue(S.c);
+      if (cache && this.vide[q]) {
+        v += 2 * VQD.na * VQD.nr;
+        continue;
+      }
+      this.vide[q] = cache;
       for (let w = 0; w < 2; w++) {
         const u0 = S ? now / VagueQuiDeferle.T + w * 0.5 + S.ph : 0;
         if (S && Math.floor(u0) !== S.n[w]) {
@@ -120371,7 +120493,7 @@ class VagueQuiDeferle extends Systeme {
           this.st.vagues++;
         }
         for (let i = 0; i < VQD.na; i++) {
-          const c = S && S.C[i],
+          const c = !cache && S.C[i],
             b = c ? this.bord(c, n) : null;
           if (b === null) {
             for (let j = 0; j < VQD.nr; j++, v++) {

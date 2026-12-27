@@ -1677,7 +1677,7 @@ function muVoix(d) {
         return b ? [{ k, p: b.p, t: '' }] : [];
       };
     for (const e of [
-      ...contemplation.lookAll(),
+      ...contemplation.inventaire(),
       ...aj(
         contemplation.flocks.filter(f => f.st === 'fly' && !f.murm),
         'birds'

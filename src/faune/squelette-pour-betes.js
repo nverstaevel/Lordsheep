@@ -257,9 +257,34 @@ var _roul = 0;
 class Gestes {
   et = 0;
   eb = 0;
+  rang = 0;
+
+  /* derrière l'horizon, ou nettement hors du cadre */
+  static horsDeVue(p) {
+    if (relief.play) return false;
+    if (horizon.sortir(p) || Regard.estCache(p)) return true;
+    const P = vuesAllegees.fr.planes;
+    for (let i = 0; i < 4; i++) {
+      const n = P[i].normal;
+      if ((n.x * p.x + n.y * p.y + n.z * p.z) * R + P[i].constant < -3) return true;
+    }
+    return false;
+  }
 
   etape(e, rdt, leg, q, tau = 6) {
     const r = e.rg || (e.rg = { ph: rnd(0, 6), a: 0, h: 0, y: 0, f: 0, g: 0, tp: 0, q: e.vp.clone() });
+    /* hors de vue, elle continue de vivre, mais ne prend la pose qu'une image sur quatre */
+    if (Gestes.horsDeVue(e.vp)) {
+      r.enRetard = (r.enRetard || 0) + rdt;
+      if ((r.tourCache = (r.tourCache ?? this.rang++) + 1) & 3) {
+        _tilt = _roul = 0;
+        return r;
+      }
+    }
+    if (r.enRetard) {
+      rdt = Math.min(0.28, Math.max(rdt, r.enRetard));
+      r.enRetard = 0;
+    }
     let d = r.q.distanceTo(e.vp) * R;
     r.q.copy(e.vp);
     if (d > 0.4) d = 0;

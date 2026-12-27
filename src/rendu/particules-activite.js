@@ -269,7 +269,14 @@ function draw(rdt) {
   vieDeLaHoule(rdt);
   leVent = 0.45 + orages.s * 0.95 + 0.12 * Math.sin(anim * 0.7) * orages.gust;
   const gw = !performances.lowFx;
+  /* l'herbe qu'on ne voit pas garde sa place et sa couleur ; tout est revu quand un pied naît ou meurt, et de temps en temps */
+  const revoir = herbes.length !== grassMesh.vues || (grassMesh.pas = ((grassMesh.pas || 0) + 1) % 90) === 0;
+  grassMesh.vues = herbes.length;
   for (const g of herbes) {
+    if (!revoir && Gestes.horsDeVue(g.p)) {
+      gi += g.tufts.length;
+      continue;
+    }
     const b = g.bite || 0,
       gq = rafaleEn(g.p);
     if (b) g.bite = Math.max(0, b - pdt * 2.5);
