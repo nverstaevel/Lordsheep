@@ -22,7 +22,7 @@ class Blessures extends Systeme {
   /* g : la gravité ; la bête doit avoir un nom pour que la planète s'en souvienne */
   blesser(e, g) {
     const i = e.me;
-    if (!i || i.bl || e.lamb || e.fa || e.petit || e.dead) return false;
+    if (modeEnfants.on || !i || i.bl || e.lamb || e.fa || e.petit || e.dead) return false;
     /* jamais deux à la fois dans un même pays : ce doit rester une histoire */
     for (const x of memoireDePlanete.P.values())
       if (x && x !== e && x.p && Blessures.mal(x) > 0.1 && Sphere.distance(x.p, e.p) < 0.8) return false;

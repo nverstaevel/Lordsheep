@@ -368,6 +368,7 @@ class Meteo extends Systeme {
   }
 
   eclair(p) {
+    if (modeEnfants.on) return;
     let c = null,
       bd = 0.9;
     for (const s of averses) {
@@ -429,6 +430,7 @@ class Meteo extends Systeme {
   }
 
   lueur(c, f = 0.7) {
+    if (modeEnfants.on) return;
     if (!c) return;
     const s = new THREE.Sprite(mtoLM.clone());
     s.position.copy(c.g.position).addScaledVector(Sphere.capAuHasard(c.p), rnd(0, 0.6));

@@ -28,7 +28,7 @@ class ColonieDeManchots {
     }
     let tx = null,
       fast = 1;
-    const near = seal && Sphere.distance(seal.p, e.p) < 0.06;
+    const near = !modeEnfants.on && seal && Sphere.distance(seal.p, e.p) < 0.06;
     if (near) {
       e.pan = 2.5;
       if (C.fear <= 0) {

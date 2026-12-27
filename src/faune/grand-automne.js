@@ -935,7 +935,7 @@ class GrandAutomne extends Chronique {
   }
 
   rester(p) {
-    if (!this.on) return;
+    if (!this.on || modeEnfants.on) return;
     const q = Sphere.autourDe(p, 0.035, q => Planete.convientALaMarche(q) && Sphere.distance(q, p) > 0.016, 20) || p.clone();
     const cc = { p: q, t: 120, sau: 1 };
     betes.carcass.push(cc);

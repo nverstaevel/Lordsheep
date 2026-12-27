@@ -212,7 +212,7 @@ class Nurseries extends Systeme {
       c.y += (0.028 - c.y) * Math.min(1, dt * 1.6);
       if (c.t <= 0) {
         const r = Math.random();
-        c.st = r < 0.55 ? 'nage' : 'chasse';
+        c.st = r < 0.55 || modeEnfants.on ? 'nage' : 'chasse';
         c.t = rnd(6, 12);
         c.bx = rnd(-0.5, 0.5);
         c.bz = rnd(-0.45, 0.45);

@@ -156,7 +156,7 @@ class MemoireDePlanete extends Systeme {
       for (const i of V) {
         const a = this.vieillir(i),
           x = a / f.v;
-        if (Math.random() < (x < 0.6 ? 0 : x < 0.82 ? 0.06 : x < 1 ? 0.2 : 0.55)) {
+        if (Math.random() < (x < 0.6 ? 0 : x < 0.82 ? 0.06 : x < 1 ? 0.2 : 0.55) && !modeEnfants.on) {
           i.mo = m.an;
           const h = V.filter(j => j !== i && j.mo === undefined).find(j => j.me === i.id) || V.find(j => j !== i && j.mo === undefined);
           this.noter('🍂', `${i.n}, ${meVx(i)} de ${meAns(a)}, s’est endormi${meE(i)}.${h ? ' ' + h.n + ' connaît le chemin.' : ''}`, i);
@@ -348,7 +348,9 @@ class MemoireDePlanete extends Systeme {
       tempsLong.enHtml() +
       agesDeLaPlanete.enHtml() +
       '<h4 class="bkh">Ce qui s’est passé</h4>' +
-      m.J.slice()
+      modeEnfants
+        .journal(m.J)
+        .slice()
         .reverse()
         .slice(0, 90)
         .map(
@@ -357,7 +359,7 @@ class MemoireDePlanete extends Systeme {
             `<p><i>${j.e}</i>${enTexteSur(j.t)} <small>${['printemps', 'été', 'automne', 'hiver'][j.s] || ''}</small></p>`
         )
         .join('') +
-      (D.length
+      (D.length && !modeEnfants.on
         ? `<h5>Dans les mémoires</h5><p>${D.slice(-24)
             .reverse()
             .map(i => `${enTexteSur(i.n)} <small>(${MEI[i.k].e} ${i.ne > 0 ? i.ne : '…'}–${i.mo})</small>`)

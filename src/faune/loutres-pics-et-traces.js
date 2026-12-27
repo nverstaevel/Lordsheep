@@ -292,7 +292,7 @@ function z3Otters(dt) {
     }
     if (o.st === 'dive') {
       if ((o.t -= dt) <= 0) {
-        const fish = Math.random() < 0.5;
+        const fish = Math.random() < 0.5 && !modeEnfants.on;
         lancerParticule(2, o.p.clone().multiplyScalar(R + 0.01), o.p, 0, 0, 1, 0.12, '#fff');
         o.st = fish ? 'float' : 'swim';
         o.t = fish ? rnd(8, 12) : rnd(4, 8);

@@ -432,7 +432,7 @@ function hiLire(h) {
   if (h) {
     $('hisT').textContent = `Une journée ${avecDe(h.n)}`;
     $('hisN').textContent = `${['Printemps', 'Été', 'Automne', 'Hiver'][h.s]}, ${enOrdinal(h.a)} année`;
-    for (const t of h.L) {
+    for (const t of h.L.filter(t => modeEnfants.convient(t))) {
       const p = document.createElement('p');
       p.textContent = t;
       L.appendChild(p);

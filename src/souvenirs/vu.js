@@ -1,6 +1,7 @@
 /** Ce que l'on a vu : en silence, sans message à l'écran. */
 class Carnet {
   static remarquer(k, p) {
+    if (modeEnfants.tait(k)) return;
     regardPose.noter(k, p);
     if (p && p.dot(contemplation.vc) < Math.cos(0.42)) return;
     Carnet.inscrire('s_' + k);

@@ -103,7 +103,8 @@ class GrandsFonds extends Systeme {
         this.noter('cachalotsouffle', W.p);
       }
       if (W.t <= 0) {
-        W.st = 'sonde';
+        /* en mode enfants, il descend se promener ; le calmar reste tranquille */
+        W.st = modeEnfants.on ? 'cherche' : 'sonde';
         W.t = 26;
         W.so = 0;
         W.n++;

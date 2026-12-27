@@ -2,6 +2,7 @@ page/tete.html
 page/style.css
 page/corps.html
 noyau/ouverture.js
+noyau/mode-enfants.js
 especes/animal.js
 especes/aigle.js
 especes/baleine.js
@@ -485,9 +486,11 @@ faune/grillons.js
 faune/aigle-image.js
 faune/mulots.js
 faune/chouette-hulotte.js
+faune/apaisement.js
 souvenirs/carnet.js
 interface/pause.js
 interface/genese.js
 souvenirs/stockage.js
+interface/choix-du-mode.js
 interface/boucle.js
 page/fin.html

@@ -34,7 +34,7 @@ Téléchargez le dépôt et ouvrez `index.html` dans un navigateur récent. Tout
 
 Conseillé à partir de 3 ans, avec un adulte. Pas de publicité, pas d’achat, pas de compte, pas de traceur : **aucune donnée personnelle n’est collectée**. Les souvenirs de la planète restent dans l’appareil.
 
-La nature y est entière : des prédateurs chassent, des animaux meurent, les orages font des éclairs. Tout est expliqué sur la page [Parents, vie privée, licences](https://nverstaevel.github.io/Lordsheep/infos.html).
+À la première visite, on choisit : le **mode enfants** (pas de chasse, pas de mort, moins d’effets à l’écran) ou le **mode normal**, où la nature est entière. Tout est expliqué sur la page [Parents, vie privée, licences](https://nverstaevel.github.io/Lordsheep/infos.html).
 
 ## Suivre le projet
 

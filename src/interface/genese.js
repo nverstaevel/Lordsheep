@@ -135,6 +135,7 @@ async function czCharge(apres) {
   try {
     let t = 0;
     ldPas(0.02, 'La planète se souvient…');
+    await choixDuMode.commencer();
     await meLire();
     const Gn = czGenese();
     let pas = 0;

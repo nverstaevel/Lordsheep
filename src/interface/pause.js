@@ -109,7 +109,9 @@ function czNotes(rdt) {
     return;
   }
   if (!contemplation.noteQ.length || !commence) return;
-  el.textContent = contemplation.noteQ.shift();
+  const mot = contemplation.noteQ.shift();
+  if (!modeEnfants.convient(mot)) return;
+  el.textContent = mot;
   el.classList.add('on');
   contemplation.noteT = Math.max(4.5, el.textContent.length / 13);
 }

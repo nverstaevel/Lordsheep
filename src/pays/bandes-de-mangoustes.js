@@ -118,7 +118,8 @@ class BandesDeMangoustes extends Systeme {
       if (b && this.B.length < 3) b.part = 1;
     }
     /* l'hiver emporte les plus vieux, loin des regards */
-    if (s === 3) for (const b of this.B) if (b.M.length > MGRN.bande && !Regard.estAutour(b.c, 0.4)) b.M.splice(0, b.M.length - MGRN.bande);
+    if (s === 3 && !modeEnfants.on)
+      for (const b of this.B) if (b.M.length > MGRN.bande && !Regard.estAutour(b.c, 0.4)) b.M.splice(0, b.M.length - MGRN.bande);
   }
 
   /* les jeunes s'en vont */

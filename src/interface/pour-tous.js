@@ -51,7 +51,7 @@ body.net.cozy.czquiet #czBar{opacity:1!important}
   }
 
   mouvementsDoux() {
-    return this.doux === 'auto' ? this.douxVoulu.matches : this.doux === 'oui';
+    return this.doux === 'auto' ? this.douxVoulu.matches || !!modeEnfants.on : this.doux === 'oui';
   }
 
   choisir(q, v, garder) {

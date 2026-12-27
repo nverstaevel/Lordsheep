@@ -425,7 +425,8 @@ class Menagerie {
           b.hcd = 60;
           continue;
         }
-        const sh = ecosysteme.si !== 3 && Math.random() < (ecosysteme.si ? 0.4 : 0.28) && Sphere.autourDe(b.hc, 0.3, okShore, 40);
+        const sh =
+          !modeEnfants.on && ecosysteme.si !== 3 && Math.random() < (ecosysteme.si ? 0.4 : 0.28) && Sphere.autourDe(b.hc, 0.3, okShore, 40);
         const tr = !sh && Math.random() < 0.5 && Sphere.plusProche(arbres, b.p, 0.12, t => t.amt >= 1.5);
         if (sh) {
           b.st = 'toFish';
@@ -1983,7 +1984,7 @@ class Menagerie {
           Sons.bruit('eagle', E.p);
           break;
         }
-        if (Math.random() < dt * 0.25) {
+        if (!modeEnfants.on && Math.random() < dt * 0.25) {
           const r = Sphere.plusProcheParmi(lapins, E.p, 0.25);
           if (r) {
             E.st = 'dive';
@@ -1993,7 +1994,7 @@ class Menagerie {
             break;
           }
         }
-        if (Math.random() < dt * 0.03) {
+        if (!modeEnfants.on && Math.random() < dt * 0.03) {
           const fp = Sphere.chercherLieu(
             q => Planete.altitude(q) < -0.008 && Planete.altitude(q) > -0.06 && !Planete.estGelee(q) && !Planete.estPolaire(q),
             120,
@@ -2129,7 +2130,7 @@ class Menagerie {
         continue;
       }
       if ((h.t -= dt) <= 0) {
-        if (Math.random() < 0.55) {
+        if (!modeEnfants.on && Math.random() < 0.55) {
           h.st = 'strike';
           h.k = 0;
           h.hit = 0;

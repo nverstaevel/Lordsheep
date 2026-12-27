@@ -124,6 +124,7 @@ class RoueDeLaVie {
   }
 
   direAdieu(e) {
+    if (modeEnfants.on) return;
     e.adieu = 17;
     e.veil = null;
     this.mT = rnd(70, 120);
@@ -272,7 +273,7 @@ class RoueDeLaVie {
 
   /* --- les petits fossoyeurs --- */
   faireNaitrePetit(p, who) {
-    if (Planete.altitude(p) < NIVEAU_DES_TERRES || this.N.length > 5) return;
+    if (modeEnfants.on || Planete.altitude(p) < NIVEAU_DES_TERRES || this.N.length > 5) return;
     const a = rnd(0, TAU);
     this.fa.mort = (this.fa.mort || 0) + 0.5;
     this.N.push({ p: p.clone(), h: Sphere.capAuHasard(p), who, t: 0, b: [0, 1].map(i => ({ a: a + i * Math.PI, d: 0.05 })) });
@@ -976,7 +977,7 @@ class RoueDeLaVie {
       const a = lapins.includes(e) ? 'un lapin' : ceMots[this.especeDe(e)];
       G.bt = rnd(24, 38);
       /* un ancien parmi les siens : c'est son dernier été */ G.lap = lapins.includes(e);
-      G.fin = !G.lap && !(G.fini && Math.random() < 0.5);
+      G.fin = !modeEnfants.on && !G.lap && !(G.fini && Math.random() < 0.5);
       G.fini = G.fin;
       if (G.fin && this.groupeDe(e).filter(x => !x.lamb && !x.fa).length > 3) {
         const v = this.groupeDe(e)

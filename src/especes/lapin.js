@@ -7,8 +7,8 @@ class Lapin extends Animal {
     this.job = 0;
     if (this.fert > 0) this.fert -= dt;
     if (
-      this.hunger > 1.6 ||
-      (this.age > this.life * (vieDesPlantes.on ? 2.6 : 1) && !(vieDesPlantes.on && lapins.length < 7)) ||
+      (this.hunger > 1.6 && !modeEnfants.on) ||
+      (!modeEnfants.on && this.age > this.life * (vieDesPlantes.on ? 2.6 : 1) && !(vieDesPlantes.on && lapins.length < 7)) ||
       (Planete.altitude(this.p) < 0 && !Planete.estGelee(this.p))
     ) {
       this.alive = false;
@@ -101,7 +101,7 @@ class Lapin extends Animal {
       this.hunger < 0.4 &&
       this.age > 40 &&
       ecosysteme.grow > 0.6 &&
-      lapins.length < RCAP &&
+      lapins.length < (modeEnfants.on ? RCAP / 2 : RCAP) &&
       Math.random() <
         dt *
           (this.fert > 0 ? 1 / 15 : 1 / 110) *

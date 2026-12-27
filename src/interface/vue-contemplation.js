@@ -1273,6 +1273,7 @@ class VueContemplation {
   }
 
   evenement(k, p) {
+    if (modeEnfants.tait(k)) return;
     regardPose.noter(k, p);
     memoireDePlanete.evenement(k);
     reconnaissanceAnimaux.evenement(k, p);
@@ -1285,6 +1286,7 @@ class VueContemplation {
   }
 
   poem(txt) {
+    if (!modeEnfants.convient(txt)) return;
     const el = $('poem');
     el.classList.remove('on');
     setTimeout(() => {
@@ -1395,7 +1397,7 @@ class VueContemplation {
         if (e) o.o = e;
       }
     for (const g of REGISTRE) if (g.relit) g.relit(L);
-    return memoireDePlanete.lire(L);
+    return modeEnfants.trier(memoireDePlanete.lire(L));
   }
 
   toutRaconter() {

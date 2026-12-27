@@ -20,6 +20,8 @@ class CercleDeLaVie {
       e.life = rnd(...this.vie);
       e.ag = jeune ? 0 : rnd(0.05, 0.97) * e.life;
     }
+    /* en mode enfants, on devient vieux, et on le reste */
+    if (modeEnfants.on && e.ag > e.life * 0.9) e.ag = e.life * 0.9;
   }
 
   /* --- la terre nourrie --- */

@@ -14,7 +14,7 @@ const RACINE = path.join(__dirname, '..'),
   PAGES = fs.mkdtempSync(path.join(os.tmpdir(), 'contemplation-')),
   A_LA_FOIS = 3;
 /* une question par essai, sans recoupement : la page s'ouvre, le monde vit, les textes se lisent, le téléphone répond */
-const ESSENTIEL = ['demarrage', 'essentiel', 'textes-lisibles', 'telephone', 'rien-ne-sort'];
+const ESSENTIEL = ['demarrage', 'essentiel', 'textes-lisibles', 'telephone', 'rien-ne-sort', 'mode-enfants'];
 const ARGUMENTS = {
   raccourcis: ['tel'],
   'longue-vie': [PAGES, '400'],

@@ -1003,7 +1003,7 @@ class BordDeMer extends Systeme {
     {
       Lg.t -= dt;
       Lg.a += dt * 0.32;
-      const but = Lg.pr && Lg.pr.st === 'rentre' ? Lg.pr : null;
+      const but = Lg.pr && Lg.pr.st === 'rentre' && !modeEnfants.on ? Lg.pr : null;
       if (Lg.pr && !but) Lg.pr = null;
       const q = but ? but.p : Sphere.decaler(this.F.p, 0.1, Lg.a, _bm2),
         y = but ? but.y + 0.05 : 1.5 + 0.2 * Math.sin(Lg.a * 2);

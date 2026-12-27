@@ -423,7 +423,7 @@ function eaMar(dt) {
       const th = Sphere.plusProcheParmi([...betes.bears, ...betes.wolves, ...betes.foxes, ...contemplation.walkers], k.p, 0.035);
       if (k.t <= 0 || th) {
         const dry = (k.o.e && ruisseauxVivants.v < 1.5) || ruisseaux.ice > 0.6;
-        if (!th && !dry && Math.random() < 0.62) {
+        if (!th && !dry && !modeEnfants.on && Math.random() < 0.62) {
           const f = Sphere.plusProche(ruisseauxVivants.T, k.o.p, 0.07, t => !t.hid && t.k < 0);
           k.st = 'dive';
           k.d = 0;
