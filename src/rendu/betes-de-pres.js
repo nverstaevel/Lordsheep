@@ -384,6 +384,7 @@ function hdPatte(a, b, h) {
   return g;
 }
 function hdForme(g, m, seul, u, c, bete, rel) {
+  if (g.userData.patte) return Carrures.patteFine(g.userData.patte, u.pied);
   const p = g.parameters,
     T = g.type;
   if (!p) return g;
@@ -495,6 +496,8 @@ function hdParts(g0) {
     O = [],
     ye = u.aveugle ? null : hdYeux(L),
     add = (p, s, o) => {
+      if (u.genou) o = Genoux.marque(u.genou);
+      else if (u.marques && u.marques[s]) o = u.marques[s];
       P.push(p);
       src.push(s);
       O.push(o || [0, 0, 0]);
@@ -550,7 +553,7 @@ function hdParts(g0) {
         [e.p.y, 2, e.r]
       );
   /* deux pattes en allumette : un oiseau, on lui rend ses doigts */
-  if (ye) {
+  if (ye && !u.marques) {
     const J = L.map(([g, c, m], i) => ({ g, c, m, i, p: g.parameters })).filter(
         o =>
           o.g.type === 'CylinderGeometry' &&
@@ -577,6 +580,7 @@ function hdParts(g0) {
         }
       }
   }
+  for (const q of Carrures.muscles(L, u)) add(q, 0);
   for (const [g, c, m, s] of u.plus || [])
     add(
       [g, c, m],
@@ -672,15 +676,34 @@ function hdDetails() {
   ];
   rabbitGeo.userData.plus = [
     ...hdMous(0.012, 0.16, 0.165, 0.06, 1),
-    ...hdPaire(Forme.sphere(0.03, 12, 9), '#b59a7a', 0.035, 0.02, 0.07, 0, 0.8, 0.6, 1.5),
-    ...hdPaire(Forme.sphere(0.042, 12, 9), '#a88d6e', 0.055, 0.04, -0.05, 0, 0.7, 1, 1.5)
+    [Forme.sphere(0.05, 12, 9), '#f1e6d6', pmM(0, 0.105, 0.075, 0.8, 0.95, 0.6), 0]
   ];
   z2FoxGeo.userData.plus = [
+    [Forme.sphere(0.042, 12, 9), '#ffffff', pmM(0, 0.215, 0.115, 0.85, 1.15, 0.7, -0.35), 0],
     ...hdMous(0.01, 0.243, 0.262, 0.055, 2, 3, '#2b2320'),
     ...hdPaire(Forme.sphere(0.03, 12, 9), '#ffffff', 0.022, 0.238, 0.2, 2, 1, 0.7, 1.1),
     ...hdPaire(Forme.cone(0.015, 0.045, 8), '#2b2320', 0.036, 0.337, 0.158, 5)
   ];
+  /* le loup : une collerette, le ventre clair, la queue sombre au bout */
+  wolfGeo.userData.plus = [
+    [Forme.sphere(0.105, 14, 10), WG, pmM(0, 0.355, 0.15, 1, 1.05, 0.9, -0.5), 0],
+    [Forme.sphere(0.07, 12, 9), '#cfd2d8', pmM(0, 0.3, 0.2, 0.9, 1.15, 0.7, -0.3), 0],
+    ...hdPaire(Forme.sphere(0.045, 11, 8), '#cfd2d8', 0.062, 0.41, 0.27, 2, 0.75, 1, 1),
+    ...hdPaire(Forme.cone(0.026, 0.09, 8), '#b9a8a6', 0.067, 0.555, 0.268, 5),
+    [Forme.sphere(0.036, 10, 8), WD, pmM(0, 0.225, -0.405, 0.8, 0.8, 1.5, -0.62), 12],
+    [new THREE.TorusGeometry(0.022, 0.003, 5, 12, Math.PI), '#4a4d55', pmM(0, 0.398, 0.468, 1, 0.5, 1, Math.PI + 0.25), 3]
+  ];
   z2BearGeo.userData.plus = [
+    /* l'ours : la bosse des épaules, et les griffes */
+    [Forme.sphere(0.1, 14, 10), BRC, pmM(0, 0.4, 0.09, 1, 0.75, 1.1), 0],
+    ...[8, 9, 10, 11].flatMap(i =>
+      [-1, 0, 1].map(j => [
+        Forme.cone(0.006, 0.026, 6),
+        '#2a2018',
+        pmM((i % 2 ? -1 : 1) * 0.085 + j * 0.018, 0.011, (i < 10 ? 0.13 : -0.13) + 0.052, 1, 1, 1, Math.PI / 2 + 0.25),
+        i
+      ])
+    ),
     ...hdPaire(Forme.sphere(0.02, 10, 8), '#d9b48a', 0.065, 0.46, 0.2, 1, 1, 1, 0.6),
     [new THREE.TorusGeometry(0.018, 0.003, 5, 12, Math.PI), '#3a2418', pmM(0, 0.328, 0.335, 1, 0.6, 1, Math.PI + 0.2), 1]
   ];
@@ -689,7 +712,12 @@ function hdDetails() {
     ...hdMous(0.006, 0.09, 0.066, 0.03, 2),
     [Forme.sphere(0.004, 8, 6), '#3a2018', pmM(0, 0.093, 0.068), 2],
     ...hdPaire(Forme.sphere(0.01, 9, 7), SQC, 0.017, 0.055, 0.04, 0, 0.8, 0.8, 1.6),
-    ...hdPaire(Forme.sphere(0.016, 10, 8), '#d9783a', 0.022, 0.02, 0.012, 0, 0.8, 0.7, 1.6)
+    ...hdPaire(Forme.sphere(0.021, 11, 8), SQC, 0.02, 0.04, -0.014, 0, 0.75, 1.1, 1)
+  ];
+  beavGeo.userData.plus = [
+    ...hdMous(0.014, 0.135, 0.215, 0.06, 1, 3, '#3a2414'),
+    ...hdPaire(Forme.sphere(0.055, 12, 9), BVC, 0.065, 0.085, -0.07, 0, 0.7, 1, 1.15),
+    [Forme.sphere(0.075, 13, 9), '#a8743f', pmM(0, 0.085, 0.045, 0.95, 0.75, 1.2), 0]
   ];
   z2BeeGeo.userData.plus = [
     [hdLaineG(0.0125), '#f2c25a', pmM(0, 0.001, 0.009, 1, 1, 0.8), 0],
@@ -714,6 +742,8 @@ function hdDetails() {
     ...hdPaire(Forme.cone(0.007, 0.024, 10), '#a87a80', 0.014, 0.03, 0.0245, 0, 1, 1, 0.6),
     [hdLaineG(0.026), '#5a4756', pmM(0, -0.002, 0.012, 0.85, 0.8, 0.8), 0]
   ];
+  for (const m of [z2Wolf, z2Fox, z2Bear, alLyM, alBlM, alMaM, z2Hog, z3VolM, zsFourM])
+    (m.rigT ? m.rigT.g0 : m.geometry).userData.pied = 'coussinets';
   z2BatL.geometry.userData.fin = hdChiro(1);
   z2BatR.geometry.userData.fin = hdChiro(-1);
   alCoM.geometry.userData.aveugle = 1;

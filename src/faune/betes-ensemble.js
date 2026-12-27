@@ -108,7 +108,13 @@ const z2SquirGeo = Forme.assembler([
   [Forme.cone(0.01, 0.03, 4), SQC, Forme.placeSimple(0.015, 0.125, 0.035)],
   [Forme.cone(0.01, 0.03, 4), SQC, Forme.placeSimple(-0.015, 0.125, 0.035)],
   ...Forme.yeux(0.014, 0.1, 0.062, 0.006),
-  [Forme.sphere(0.045, 8, 6), '#d9783a', Forme.placeSimple(0, 0.1, -0.06, 0.7, 1.6, 0.8)]
+  [Forme.sphere(0.045, 8, 6), '#d9783a', Forme.placeSimple(0, 0.1, -0.06, 0.7, 1.6, 0.8)],
+  ...[
+    [0.021, 0.026],
+    [-0.021, 0.026],
+    [0.024, -0.018],
+    [-0.024, -0.018]
+  ].map(([x, z]) => [Forme.cylindre(0.0095, 0.008, 0.04, 6), '#d9783a', Forme.placeSimple(x, 0.02, z)])
 ]);
 const z2HogGeo = (() => {
   const S = [];
@@ -395,8 +401,8 @@ function czFrame4(rdt, now) {
       rgSet(
         z2Squir,
         i,
-        0,
-        0,
+        onT ? now * 15 : (now * 3.2 + s.ph) * TAU,
+        climb || (s.moving && !onT) ? 0.75 : 0,
         eat ? 0.3 + 0.12 * Math.sin(now * 16) : 0,
         0.35 * Math.sin(now * 3 + s.ph),
         eat ? yaw : 0,

@@ -277,11 +277,7 @@ const jgOr = (x, y, z, r, c, d) =>
       [Forme.sphere(r, 7, 5), c, Forme.place(k * x, y, z, 1, 1, 0.5)],
       [Forme.sphere(r * 0.62, 6, 4), d, Forme.place(k * x, y, z + r * 0.28, 1, 1, 0.5)]
     ]),
-  jgPa = (r, l, c, d, w = 1.3) =>
-    Forme.assembler([
-      [Forme.cylindre(r * 0.85, r, l, 6), c, Forme.place(0, -l / 2, 0)],
-      [Forme.sphere(r * 1.15, 6, 4), d, Forme.place(0, -l, r * 0.3, 1, 0.6, w)]
-    ]);
+  jgPa = (r, l, c, d, w) => Genoux.articuler(Forme.assembler(Carrures.patteSeule(r, l, c, d, w)), -0.44 * l, { r, l });
 const JGO = { j: '#eba43a', v: '#fcebc8', t: '#40260f', c: '#a86f42', d: '#7d4f2c', g: '#b0602c', w: '#5e4a40', x: '#665a50' };
 const jgQd = {
   jag: {
@@ -548,6 +544,7 @@ function jgQF(S, m, rdt, now, o = {}) {
   });
 }
 function jgQF0(S, m, rdt, now, o = {}) {
+  if (!S.vu) Genoux.connaitre(S);
   if (m.cax) o = m.orienterLeCorps(o);
   else if (m.vag > 0.1 && !o.co && (o.hd ?? 0.1) < 0.5) o = Object.assign({}, o, { hd: (o.hd ?? 0.1) + 0.16 * m.vag });
   const k5 = Math.min(1, rdt * 5),
@@ -571,6 +568,10 @@ function jgQF0(S, m, rdt, now, o = {}) {
   }
   m.hd = (m.hd || 0) + ((vo !== null && m.g < 0.4 && (o.hd ?? 0.1) > 0.35 ? 0.02 : (o.hd ?? 0.1)) - (m.hd || 0)) * k5;
   m.ny = (m.ny || 0) + ((vo ?? o.ny ?? (m.moving ? 0 : 0.7 * Math.sin(Dessin.parPaliers(now * 0.4 + m.ph) * 2.3))) - (m.ny || 0)) * k5;
+  const paît =
+    m.g < 0.3 && !m.cax && positionDeVue.d < 19 && ((o.hd ?? 0) > 0.6 || co > 0.8) && S !== jgQd.jag
+      ? mangerPourDeVrai.paturer(m, rdt, co > 0.8)
+      : null;
   const u = Math.sin(m.pas),
     y = S.y * (1 - 0.58 * co * (o.br ? 0 : 1) - 0.3 * ta);
   Dessin.repereEn(
@@ -586,7 +587,16 @@ function jgQF0(S, m, rdt, now, o = {}) {
   _jB.copy(_zM);
   Dessin.attacher((m.MB = m.MB || new THREE.Matrix4()), _jB, 0, y + 0.06 * up, -0.06 * up, -up, 0, 0);
   Dessin.ajouter(S.C, m.MB);
-  Dessin.attacher((m.MH = m.MH || new THREE.Matrix4()), m.MB, 0, S.hy, S.hz, m.hd + up * 0.7, m.ny, 0);
+  Dessin.attacher(
+    (m.MH = m.MH || new THREE.Matrix4()),
+    m.MB,
+    0,
+    S.hy,
+    S.hz,
+    m.hd + up * 0.7 + (paît ? paît[0] : 0),
+    m.ny + (paît ? paît[1] : 0),
+    0
+  );
   Dessin.ajouter(S.H, m.MH);
   for (const [x, z, f] of [
     [1, 1, 0],
@@ -595,6 +605,11 @@ function jgQF0(S, m, rdt, now, o = {}) {
     [-1, -1, ga ? 2.6 + Math.PI : 0]
   ]) {
     const a = m.am * m.g * pasW(m.pas + (ga ? f * 0.25 + (z < 0 ? 2.2 : 0) : f));
+    const pli =
+      Genoux.pli(m.pas + (ga ? f * 0.25 + (z < 0 ? 2.2 : 0) : f), m.am * m.g * (ga ? 1.5 : 1)) +
+      (o.br ? 0.25 : 2.6) * co +
+      (z > 0 ? 0.9 * up : 0) +
+      0.5 * ta;
     if (z > 0) {
       Dessin.attacher(
         _jC,
@@ -613,10 +628,11 @@ function jgQF0(S, m, rdt, now, o = {}) {
         x * S.lx,
         y - S.ly,
         S.lb,
-        a + (co > 0.02 ? (o.br ? 0.1 * x : 1.3) * co : 0) + 0.5 * ta,
+        a + (co > 0.02 ? (o.br ? 0.1 * x : -1.2) * co : 0) + 0.5 * ta,
         0,
         o.br ? x * 0.35 * co : 0
       );
+    Genoux.plier(_jC, S.P, pli);
     Dessin.ajouter(S.P, _jC);
   }
   if (S.Q) {

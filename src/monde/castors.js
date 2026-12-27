@@ -372,8 +372,9 @@ class Castors {
       vp.copy(b.vp).multiplyScalar((sw ? (pd ? R * (1 + ruisseauxVivants.lv) : R) - 0.07 - (b.cz ? 0.5 : 0) : R * (1 + h)) + lift);
       orient(b.vp, Dessin.tourDeFace(b.vp, b.head), vp, 1.5);
       pose(pitch, yaw, roll, sy, 0);
-      beavMesh.setMatrixAt(bi, m4);
       _cwA.copy(m4);
+      Genoux.balancer(m4, sw ? 0.7 * Math.sin(va * 6) : b.moving ? 0.55 * Math.sin(va * 9) : 0);
+      beavMesh.setMatrixAt(bi, m4);
       _cwB.makeTranslation(0, 0.06, -0.12).multiply(_cwC.makeRotationX(tA)).multiply(_cwD.makeRotationY(tW));
       beavTail.setMatrixAt(bi, _cwD.multiplyMatrices(_cwA, _cwB));
       if (b.carry) {

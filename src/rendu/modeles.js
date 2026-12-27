@@ -31,16 +31,16 @@ const wolfGeo = Forme.assembler([
   [Forme.sphere(0.15, 14, 10), WG, Forme.placeSimple(0, 0.3, 0, 0.85, 0.8, 1.55)],
   [Forme.sphere(0.1), '#cfd2d8', Forme.placeSimple(0, 0.25, 0.1, 0.8, 0.6, 1.1)],
   [Forme.sphere(0.12, 14, 10), WG, Forme.placeSimple(0, 0.44, 0.27)],
-  [Forme.cone(0.065, 0.2, 10), WG, Forme.placeSimple(0, 0.41, 0.42, 1, 1, 1, Math.PI / 2)],
-  [Forme.sphere(0.032), '#111111', Forme.placeSimple(0, 0.41, 0.52)],
+  [Forme.sphere(0.06, 11, 8), WG, Forme.placeSimple(0, 0.413, 0.395, 0.86, 0.72, 1.75, 0.1)],
+  [Forme.sphere(0.021), '#111111', Forme.placeSimple(0, 0.424, 0.495, 1.1, 0.85, 0.8)],
   [Forme.cone(0.045, 0.14, 8), WD, Forme.placeSimple(0.065, 0.57, 0.25)],
   [Forme.cone(0.045, 0.14, 8), WD, Forme.placeSimple(-0.065, 0.57, 0.25)],
-  [Forme.sphere(0.032, 10, 8), '#ffd23f', Forme.placeSimple(0.05, 0.48, 0.36)],
-  [Forme.sphere(0.032, 10, 8), '#ffd23f', Forme.placeSimple(-0.05, 0.48, 0.36)],
-  [Forme.sphere(0.015, 8, 6), '#111111', Forme.placeSimple(0.052, 0.482, 0.39)],
-  [Forme.sphere(0.015, 8, 6), '#111111', Forme.placeSimple(-0.052, 0.482, 0.39)],
-  [Forme.boite(0.045, 0.012, 0.07), '#e04848', Forme.placeSimple(0.014, 0.378, 0.455)],
-  [Forme.cone(0.065, 0.3, 8), WG, Forme.placeSimple(0, 0.42, -0.36, 1, 1, 1, -0.9)],
+  [Forme.sphere(0.0215, 10, 8), '#f2b83a', Forme.placeSimple(0.054, 0.472, 0.358, 0.9, 0.8, 1)],
+  [Forme.sphere(0.0215, 10, 8), '#f2b83a', Forme.placeSimple(-0.054, 0.472, 0.358, 0.9, 0.8, 1)],
+  [Forme.sphere(0.0125, 8, 6), '#111111', Forme.placeSimple(0.0575, 0.473, 0.371)],
+  [Forme.sphere(0.0125, 8, 6), '#111111', Forme.placeSimple(-0.0575, 0.473, 0.371)],
+  [Forme.sphere(0.045, 9, 6), '#cfd2d8', Forme.placeSimple(0, 0.385, 0.38, 0.85, 0.5, 1.9, 0.1)],
+  [Forme.sphere(0.052, 9, 7), WG, Forme.placeSimple(0, 0.29, -0.31, 0.85, 0.85, 2.6, -0.62)],
   ...LEGS.map(([a, b]) => [Forme.cylindre(0.03, 0.026, 0.2), WD, Forme.placeSimple(a * 0.07, 0.1, b * 0.15)])
 ]);
 /* ce que les feuilles cachaient : [angle, départ, portée, montée, épaisseur] */
@@ -92,8 +92,20 @@ const rabbitGeo = Forme.assembler([
   [Forme.sphere(0.04, 8, 6), '#f1e6d6', Forme.placeSimple(0, 0.15, 0.14, 1, 0.7, 0.6)],
   [Forme.sphere(0.014, 6, 5), '#111111', Forme.placeSimple(0.036, 0.19, 0.145)],
   [Forme.sphere(0.014, 6, 5), '#111111', Forme.placeSimple(-0.036, 0.19, 0.145)],
-  [Forme.sphere(0.012, 6, 5), '#e88a9a', Forme.placeSimple(0, 0.17, 0.17)]
+  [Forme.sphere(0.012, 6, 5), '#e88a9a', Forme.placeSimple(0, 0.17, 0.17)],
+  ...[1, -1].flatMap(k => [
+    [Forme.sphere(0.044, 8, 6), '#a88d6e', Forme.placeSimple(k * 0.052, 0.062, -0.06, 0.6, 1, 1.25, -0.3)],
+    [Forme.sphere(0.018, 7, 5), '#c4ab8b', Forme.placeSimple(k * 0.055, 0.013, -0.03, 0.85, 0.65, 2.9)],
+    [Forme.cylindre(0.017, 0.013, 0.075, 6), '#b59a7a', Forme.placeSimple(k * 0.034, 0.045, 0.07)],
+    [Forme.sphere(0.015, 7, 5), '#c4ab8b', Forme.placeSimple(k * 0.034, 0.01, 0.08, 0.9, 0.7, 1.5)]
+  ])
 ]);
+/* deux longues pattes derrière, deux courtes devant : elles s'ouvrent et se referment à chaque bond */
+{
+  const ar = Genoux.pivot(0.085, -0.075),
+    av = Genoux.pivot(0.09, 0.065);
+  Genoux.marquer(rabbitGeo, { 11: ar, 12: ar, 13: av, 14: av, 15: ar, 16: ar, 17: av, 18: av });
+}
 const MAXRB = 60;
 const rockGeo = Forme.assembler([
   [Forme.sphere(0.13, 10, 8), '#aaa398', Forme.placeSimple(0, 0.05, 0, 1.1, 0.75, 1)],
@@ -148,19 +160,25 @@ const BVC = '#8a5a32';
 const beavGeo = Forme.assembler([
   [Forme.sphere(0.11, 12, 9), BVC, Forme.placeSimple(0, 0.11, 0, 1, 0.85, 1.35)],
   [Forme.sphere(0.075, 10, 8), BVC, Forme.placeSimple(0, 0.15, 0.15)],
-  [Forme.sphere(0.03, 8, 6), '#3a2414', Forme.placeSimple(0, 0.15, 0.225)],
-  [Forme.boite(0.032, 0.036, 0.01), '#ffffff', Forme.placeSimple(0, 0.11, 0.214)],
-  [Forme.sphere(0.02, 6, 5), '#ffffff', Forme.placeSimple(0.035, 0.19, 0.2)],
-  [Forme.sphere(0.02, 6, 5), '#ffffff', Forme.placeSimple(-0.035, 0.19, 0.2)],
-  [Forme.sphere(0.011, 6, 5), '#111111', Forme.placeSimple(0.038, 0.192, 0.215)],
-  [Forme.sphere(0.011, 6, 5), '#111111', Forme.placeSimple(-0.038, 0.192, 0.215)],
-  [Forme.sphere(0.02, 6, 5), '#6b4423', Forme.placeSimple(0.05, 0.21, 0.13)],
-  [Forme.sphere(0.02, 6, 5), '#6b4423', Forme.placeSimple(-0.05, 0.21, 0.13)],
-  [Forme.sphere(0.022, 6, 5), '#3a2414', Forme.placeSimple(0.06, 0.03, 0.1)],
-  [Forme.sphere(0.022, 6, 5), '#3a2414', Forme.placeSimple(-0.06, 0.03, 0.1)],
-  [Forme.sphere(0.026, 6, 5), '#3a2414', Forme.placeSimple(0.07, 0.03, -0.08)],
-  [Forme.sphere(0.026, 6, 5), '#3a2414', Forme.placeSimple(-0.07, 0.03, -0.08)]
+  [Forme.sphere(0.019, 8, 6), '#2a1a10', Forme.placeSimple(0, 0.163, 0.232, 1.2, 0.8, 0.8)],
+  [Forme.boite(0.024, 0.03, 0.008), '#e8a24a', Forme.placeSimple(0, 0.108, 0.218)],
+  [Forme.sphere(0.042, 9, 7), '#a8743f', Forme.placeSimple(0, 0.14, 0.195, 1.15, 0.8, 0.9)],
+  [Forme.sphere(0.0115, 6, 5), '#17110d', Forme.placeSimple(0.05, 0.183, 0.196)],
+  [Forme.sphere(0.0115, 6, 5), '#17110d', Forme.placeSimple(-0.05, 0.183, 0.196)],
+  [Forme.sphere(0.018, 6, 5), '#6b4423', Forme.placeSimple(0.055, 0.207, 0.125, 0.7, 1, 1)],
+  [Forme.sphere(0.018, 6, 5), '#6b4423', Forme.placeSimple(-0.055, 0.207, 0.125, 0.7, 1, 1)],
+  ...[1, -1].flatMap(k => [
+    [Forme.cylindre(0.021, 0.016, 0.075, 6), '#6b4423', Forme.placeSimple(k * 0.058, 0.045, 0.095)],
+    [Forme.sphere(0.02, 7, 5), '#3a2414', Forme.placeSimple(k * 0.058, 0.011, 0.107, 1, 0.55, 1.4)],
+    [Forme.cylindre(0.028, 0.02, 0.07, 6), '#6b4423', Forme.placeSimple(k * 0.068, 0.045, -0.075)],
+    [Forme.sphere(0.026, 7, 5), '#3a2414', Forme.placeSimple(k * 0.072, 0.012, -0.055, 1, 0.45, 1.75)]
+  ])
 ]);
+{
+  const P = [];
+  for (const k of [1, -1]) P.push(Genoux.pivot(0.08, 0.09, k), Genoux.pivot(0.08, 0.09, k), Genoux.pivot(0.08, -0.08, -k), Genoux.pivot(0.08, -0.08, -k));
+  Genoux.marquer(beavGeo, Object.fromEntries(P.map((m, i) => [9 + i, m])));
+}
 const beavMesh = new THREE.InstancedMesh(beavGeo, Forme.matiere(1), MAXBV);
 const beavTail = new THREE.InstancedMesh(
   Forme.assembler([

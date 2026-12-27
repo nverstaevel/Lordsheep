@@ -219,13 +219,16 @@ function draw(rdt) {
       let lift = 0,
         pitch = 0,
         sy = 1,
-        yaw = 0;
+        yaw = 0,
+        saut = 0;
       if (b.moving || (b.hp > 0 && b.hp < 0.72 && b.job !== 6)) {
         b.hp = ((b.hp || 0) + pdt * (b.job === 4 ? 2.6 : 1.9)) % 1;
         const ph = b.hp,
           k = Math.min(1, ph / 0.72);
         lift = Math.sin(k * Math.PI) * (b.job === 4 ? 0.13 : 0.08);
         pitch = -0.22 * Math.sin(k * 2 * Math.PI);
+        /* on pousse derrière, on s'étire, puis les longues pattes repassent devant */
+        if (ph < 0.72) saut = 1.35 * Math.cos(k * Math.PI) * Math.min(1, k * 7, (1 - k) * 9);
         if (ph > 0.72) sy = 1 - 0.1 * Math.sin(((ph - 0.72) / 0.28) * Math.PI);
       } else if (b.job === 1) {
         b.hp = 0;
@@ -244,6 +247,7 @@ function draw(rdt) {
       vp.copy(bp).multiplyScalar(R * (1 + Math.max(Planete.altitude(bp), 0)) + lift);
       orient(bp, Dessin.tourDeFace(b.vp, b.vh), vp, 1.25);
       pose(pitch, yaw, 0, sy * (1 - b.sk), 0);
+      if (saut) Genoux.balancer(m4, saut);
       rabbitMesh.setMatrixAt(ri++, m4);
     }
     rabbitMesh.count = ri;

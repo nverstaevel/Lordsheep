@@ -311,6 +311,7 @@ class Savane extends Chronique {
         const a = m.am * m.g * pasW(m.pas + (x > 0 ? 0 : Math.PI) + (z < 0 ? 0.7 : 0)),
           e = z > 0 ? m.ec : m.ec * 0.1;
         Dessin.attacher(_kC, _kB, x * 0.066, 0.625, z * 0.155 - 0.005, a - 0.12 * m.ec, 0, x * 0.62 * e);
+        Genoux.plier(_kC, knGiP, Genoux.pli(m.pas + (x > 0 ? 0 : Math.PI) + (z < 0 ? 0.7 : 0), m.am * m.g));
         Dessin.ajouter(knGiP, _kC);
       }
       Dessin.attacher(_kC, _kB, 0, 0.74, -0.205, 0.2 + 0.1 * Math.sin(now * 0.9 + ph), 0, 0.35 * Math.sin(now * 1.7 + ph));
@@ -635,6 +636,7 @@ class Savane extends Chronique {
           ? f.am * f.g2 * pasW(f.pas + (z < 0 ? Math.PI : 0) + x * 0.25)
           : f.am * f.g2 * Math.sin(f.pas + (x * z > 0 ? 0 : Math.PI)) + (gr && z > 0 ? 0.7 * Math.sin(now * 24 + x * 1.5) : 0);
         Dessin.attacher(_kC, _kB, x * 0.024, 0.058, z * 0.038 - 0.006, a, 0, 0);
+        if (run) Genoux.plier(_kC, knFeP, Genoux.pli(f.pas + (z < 0 ? Math.PI : 0) + x * 0.25, f.am * f.g2));
         Dessin.ajouter(knFeP, _kC);
       }
       Dessin.attacher(_kC, _kB, 0, 0.092, -0.066, run ? 0.1 : 0.55, 0.35 * Math.sin(now * (f.st === 'ecoute' ? 7 : 1.6)), 0);

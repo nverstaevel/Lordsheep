@@ -675,7 +675,7 @@ class VueContemplation {
         const [k, sw] = e.poserDromadaire(now, rdt);
         gestesJustes.poserEn(czCamelM, ci, e.rgi, Math.sin(now * 2.6 + e.ph) * 0.5);
         czCamelM.setMatrixAt(ci, _zM);
-        czCamelLegs(ci, k, sw);
+        czCamelLegs(ci, k, sw, e);
         ci++;
         continue;
       }

@@ -93,6 +93,31 @@ class MangerPourDeVrai {
     return n;
   }
 
+  /* les bêtes des pays (zèbre, gnou, renne, tapir…) : quelques bouchées arrachées d'un coup sec, puis on lève un peu la tête et l'on mâche.
+     Rend de combien la tête monte et de combien elle va de côté. Couché, on rumine. */
+  paturer(m, dt, couche) {
+    const o = m.paît || (m.paît = { t: 0, d: 0.7, n: 4, s: 1 });
+    o.t += dt;
+    if (couche) return [0, 0.06 * Math.sin(o.t * 5.5) * (Math.sin(o.t * 0.4 + (m.ph || 0)) > -0.2 ? 1 : 0)];
+    const x = o.t / o.d;
+    if (x >= 1) {
+      o.t = 0;
+      o.s = -o.s;
+      if (--o.n > 0) o.d = rnd(0.45, 0.95);
+      else if (o.n === 0) o.d = rnd(1.6, 3.4);
+      else {
+        o.n = Math.round(rnd(3, 7));
+        o.d = rnd(0.5, 0.9);
+      }
+      if (o.n > 0 && o.n < 7) this.voler({ vp: m.vp, head: m.h, sc: m.sc }, { sol: 'herbe' }, o);
+      return [0, 0];
+    }
+    if (o.n === 0)
+      return [-0.34 * Math.sin(Math.PI * Math.min(1, x * 3) * 0.5) * (x > 0.85 ? (1 - x) / 0.15 : 1), 0.07 * Math.sin(o.t * 9.5)];
+    const coup = x > 0.62 ? Math.sin((Math.PI * (x - 0.62)) / 0.38) : 0;
+    return [-0.2 * coup, 0.22 * o.s * coup + 0.05 * Math.sin(o.t * 5)];
+  }
+
   /* un brin, une motte, un lambeau ; et le petit bruit de l'herbe qu'on coupe */
   voler(e, k, o) {
     this.st.bouchees++;

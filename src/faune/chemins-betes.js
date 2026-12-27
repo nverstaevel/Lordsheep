@@ -648,15 +648,18 @@ const roQd = {
       0.006
     ),
     P: Forme.enNombreAvecContour(
-      Forme.assembler([
-        [Forme.cylindre(0.0123, 0.0145, 0.152, 6), '#f7f3ea', Forme.place(0, -0.076, 0)],
-        [Forme.sphere(0.0167, 6, 4), '#2a2420', Forme.place(0, -0.152, 0.0045, 1, 0.6, 1.3)],
-        ...[0.03, 0.058, 0.086, 0.112].map((y, i) => [
-          Forme.cylindre(0.0155 - 0.0015 * i, 0.015 - 0.0015 * i, 0.0075, 7),
-          '#2a2420',
-          Forme.place(0, -y, 0)
-        ])
-      ]),
+      Genoux.articuler(
+        Forme.assembler([
+          ...Carrures.patteSeule(0.0145, 0.152, '#f7f3ea', '#2a2420'),
+          ...[0.03, 0.058, 0.086, 0.112].map((y, i) => [
+            Forme.cylindre(0.0155 - 0.0015 * i, 0.015 - 0.0015 * i, 0.0075, 7),
+            '#2a2420',
+            Forme.place(0, -y, 0)
+          ])
+        ]),
+        -0.066,
+        { r: 0.0145, l: 0.152 }
+      ),
       RON.z * 4,
       0.005
     ),

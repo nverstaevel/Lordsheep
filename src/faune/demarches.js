@@ -16,6 +16,13 @@ class Demarches {
       ph = r.ph;
     _roul += P.s * Math.sin(ph) * w;
     _tilt += P.t * Math.sin(2 * ph + 0.8) * w + P.gt * Math.sin(ph) * g;
+    /* à l'affût, le ventre au ras de l'herbe : une épaule monte quand l'autre descend, la tête ne bouge pas */
+    if (r.f > 0.2 && r.f < 0.7 && r.a > 0.02) {
+      const u = Math.min(1, r.a * 4);
+      _roul += 0.075 * Math.sin(ph) * u;
+      _tilt += 0.05 * u;
+      this.st.affuts = (this.st.affuts || 0) + rdt;
+    }
     r.dm_n = P.n * Math.sin(2 * ph) * w + P.bas * w + 0.5 * P.gt * Math.sin(ph + 2.4) * g;
     let l = leg * (P.b * Math.abs(Math.sin(ph)) * w + P.gb * Math.max(0, Math.sin(ph + 1.1)) * g);
     /* on s'élance d'un ressort ; on s'arrête comme on est fait */

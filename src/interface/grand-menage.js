@@ -36,38 +36,19 @@ function mrPatte(P, corps, ar) {
   const g = P[0].parameters,
     h = g.height,
     r = (g.radiusTop + g.radiusBottom) / 2,
-    S = ar
-      ? [
-          [-0.5, 1.25, 0.1],
-          [-0.43, 1.15, 0.02],
-          [-0.4, 0.82, 0],
-          [-0.12, 0.78, -0.35],
-          [0.03, 1.02, -0.95],
-          [0.12, 0.95, -0.75],
-          [0.34, 1.75, 0],
-          [0.6, 1.9, 0.3]
-        ]
-      : [
-          [-0.5, 1.25, 0.1],
-          [-0.43, 1.15, 0.05],
-          [-0.4, 0.82, 0],
-          [-0.05, 0.8, 0],
-          [0.06, 1.05, 0.12],
-          [0.14, 0.95, 0],
-          [0.36, 1.4, 0],
-          [0.6, 1.6, 0]
-        ],
+    S = Carrures.profil(h, r, ar),
+    colonne = S === Carrures.COLONNE,
     N = 6,
     pos = [],
     col = [],
     c0 = new THREE.Color(P[1]),
     cb = new THREE.Color(corps),
-    sa = new THREE.Color(P[1]).multiplyScalar(0.42),
+    sa = new THREE.Color(P[1]).multiplyScalar(colonne ? 0.72 : 0.42),
     t = new THREE.Color();
   const pt = (k, j) => {
       const [y, q, z] = S[k],
         a = ((j + 0.5) / N) * TAU;
-      return [Math.cos(a) * r * q * (k > 5 ? 0.8 : 1), y * h, Math.sin(a) * r * q + z * r * 0.9];
+      return [Math.cos(a) * r * q * (k > 5 && !colonne ? 0.8 : 1), y * h, Math.sin(a) * r * q + z * r * 0.9];
     },
     tri = (a, b, c, u) => {
       for (const p of [a, b, c]) {
@@ -88,7 +69,9 @@ function mrPatte(P, corps, ar) {
     }
   }
   for (let j = 1; j < N - 1; j++) tri(pt(0, 0), pt(0, j), pt(0, j + 1), sa);
-  return [mrGeo(pos, col), P[1], P[2]];
+  const G = mrGeo(pos, col);
+  G.userData.patte = { h, r, S, colonne, pied: sa, bas: c0, corps: cb };
+  return [G, P[1], P[2]];
 }
 /* une queue d'oiseau : la planche devient un éventail de plumes */
 function mrQueue(parts) {

@@ -40,6 +40,8 @@ son/sons.js
 souvenirs/vu.js
 rendu/dessin.js
 rendu/forme.js
+rendu/carrures.js
+rendu/genoux.js
 noyau/sphere.js
 noyau/chronique.js
 monde/planete.js

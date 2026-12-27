@@ -118,15 +118,18 @@ const knGiC = Forme.enNombreAvecContour(
     4
   ),
   knGiP = Forme.enNombreAvecContour(
-    Forme.assembler([
-      [Forme.cylindre(0.021, 0.027, 0.33, 6), KNC.p, Forme.place(0, -0.155, 0)],
-      [Forme.sphere(0.024, 6, 5), KNC.p, Forme.place(0, -0.32, 0)],
-      [Forme.cylindre(0.019, 0.017, 0.29, 6), KNC.v, Forme.place(0, -0.46, 0)],
-      [Forme.cylindre(0.022, 0.025, 0.035, 6), KNC.n, Forme.place(0, -0.612, 0.003)],
-      [Forme.sphere(0.017, 5, 4), KNC.t, Forme.place(0.017, -0.1, 0.008, 0.4, 1.2, 1)],
-      [Forme.sphere(0.015, 5, 4), KNC.t, Forme.place(-0.018, -0.2, 0, 0.4, 1.2, 1)],
-      [Forme.sphere(0.014, 5, 4), KNC.t, Forme.place(0.012, -0.24, -0.014, 0.8, 1.1, 0.5)]
-    ]),
+    Genoux.articuler(
+      Forme.assembler([
+        [Forme.cylindre(0.021, 0.027, 0.33, 6), KNC.p, Forme.place(0, -0.155, 0)],
+        [Forme.sphere(0.024, 6, 5), KNC.p, Forme.place(0, -0.32, 0)],
+        [Forme.cylindre(0.019, 0.017, 0.29, 6), KNC.v, Forme.place(0, -0.46, 0)],
+        [Forme.cylindre(0.022, 0.025, 0.035, 6), KNC.n, Forme.place(0, -0.612, 0.003)],
+        [Forme.sphere(0.017, 5, 4), KNC.t, Forme.place(0.017, -0.1, 0.008, 0.4, 1.2, 1)],
+        [Forme.sphere(0.015, 5, 4), KNC.t, Forme.place(-0.018, -0.2, 0, 0.4, 1.2, 1)],
+        [Forme.sphere(0.014, 5, 4), KNC.t, Forme.place(0.012, -0.24, -0.014, 0.8, 1.1, 0.5)]
+      ]),
+      -0.32
+    ),
     16
   ),
   knGiQ = Forme.enNombreAvecContour(
@@ -219,10 +222,13 @@ const knFeC = Forme.enNombreAvecContour(
     0.005
   ),
   knFeP = Forme.enNombreAvecContour(
-    Forme.assembler([
-      [Forme.cylindre(0.0085, 0.009, 0.055, 5), '#f7e2ba', Forme.place(0, -0.026, 0)],
-      [Forme.sphere(0.0115, 6, 4), '#fff4de', Forme.place(0, -0.05, 0.004, 1, 0.7, 1.2)]
-    ]),
+    Genoux.articuler(
+      Forme.assembler([
+        [Forme.cylindre(0.0085, 0.009, 0.055, 5), '#f7e2ba', Forme.place(0, -0.026, 0)],
+        [Forme.sphere(0.0115, 6, 4), '#fff4de', Forme.place(0, -0.05, 0.004, 1, 0.7, 1.2)]
+      ]),
+      -0.028
+    ),
     8,
     0.004
   ),

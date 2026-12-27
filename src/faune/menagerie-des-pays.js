@@ -148,7 +148,7 @@ class MenagerieDesPays {
       [Forme.sphere(0.1, 8, 6), c2, Forme.placeSimple(0, 0.25, 0.1, 0.9, 1, 1)],
       [Forme.boite(0.03, 0.06, 0.26), c2, Forme.placeSimple(0, 0.31, 0.02)],
       [Forme.cone(0.075, 0.16, 7), c1, Forme.placeSimple(0, 0.19, 0.24, 1, 1, 1, Math.PI / 2)],
-      [Forme.cylindre(0.03, 0.03, 0.02, 8), '#d9a5a0', Forme.placeSimple(0, 0.19, 0.325, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.026, 0.028, 0.02, 9), '#b5877f', Forme.placeSimple(0, 0.19, 0.322, 1, 1, 1, Math.PI / 2)],
       ...Forme.yeux(0.035, 0.23, 0.24, 0.009),
       [Forme.cone(0.025, 0.05, 4), c2, Forme.placeSimple(0.045, 0.28, 0.17)],
       [Forme.cone(0.025, 0.05, 4), c2, Forme.placeSimple(-0.045, 0.28, 0.17)],
@@ -167,7 +167,7 @@ class MenagerieDesPays {
         [-0.06, 0.1],
         [0.06, -0.1],
         [-0.06, -0.1]
-      ].map(([x, z]) => [Forme.boite(0.035, 0.12, 0.035), c2, Forme.placeSimple(x, 0.06, z)]),
+      ].map(([x, z]) => [Forme.cylindre(0.0165, 0.0165, 0.14, 6), c2, Forme.placeSimple(x, 0.07, z)]),
       [Forme.cylindre(0.006, 0.004, 0.08, 4), c2, Forme.placeSimple(0, 0.24, -0.19, 1, 1, 1, -0.6)]
     ]);
   }

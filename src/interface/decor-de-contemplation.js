@@ -103,9 +103,9 @@ const czCamelGeo = Forme.assembler([
   [Forme.sphere(0.12, 12, 9), CAM, Forme.placeSimple(0, 0.63, -0.03, 0.95, 1.05, 1.25)],
   [Forme.sphere(0.07, 10, 8), CAMD, Forme.placeSimple(0, 0.73, -0.03, 1, 0.7, 1.3)],
   [Forme.sphere(0.075, 8, 6), CAM, Forme.placeSimple(0, 0.5, 0.19, 1, 1, 1.1)],
-  [Forme.cylindre(0.04, 0.05, 0.2, 7), CAM, Forme.placeSimple(0, 0.52, 0.29, 1, 1, 1, 1.15)],
-  [Forme.cylindre(0.032, 0.04, 0.26, 7), CAM, Forme.placeSimple(0, 0.66, 0.4, 1, 1, 1, -0.25)],
-  [Forme.sphere(0.03, 6, 5), CAML, Forme.placeSimple(0, 0.5, 0.34, 1.2, 1.4, 1)],
+  [Forme.cylindre(0.044, 0.062, 0.22, 8), CAM, Forme.placeSimple(0, 0.52, 0.29, 1, 1, 1, 1.15)],
+  [Forme.cylindre(0.034, 0.044, 0.26, 8), CAM, Forme.placeSimple(0, 0.66, 0.4, 1, 1, 1, -0.25)],
+  [Forme.sphere(0.047, 9, 7), CAM, Forme.placeSimple(0, 0.55, 0.385, 0.95, 1.15, 1.05)],
   [Forme.sphere(0.06, 10, 8), CAM, Forme.placeSimple(0, 0.81, 0.45, 0.85, 0.8, 1.35)],
   [Forme.sphere(0.042, 8, 6), CAML, Forme.placeSimple(0, 0.785, 0.53, 0.95, 0.85, 1.1)],
   [Forme.boite(0.05, 0.012, 0.03), CAMK, Forme.placeSimple(0, 0.762, 0.555)],
@@ -124,12 +124,15 @@ const czCamelGeo = Forme.assembler([
   [Forme.sphere(0.02, 6, 5), CAMK, Forme.placeSimple(0, 0.335, -0.212, 1, 1.6, 1)]
 ]);
 /* une patte : la hanche à l'origine, le pied en bas */
-const czCamelLegGeo = Forme.assembler([
-  [Forme.cylindre(0.036, 0.028, 0.22, 6), CAM, Forme.placeSimple(0, -0.1, 0)],
-  [Forme.sphere(0.03, 6, 5), CAMD, Forme.placeSimple(0, -0.215, 0.006, 1, 1, 1)],
-  [Forme.cylindre(0.023, 0.02, 0.18, 6), CAML, Forme.placeSimple(0, -0.31, 0)],
-  [Forme.sphere(0.036, 8, 6), CAMK, Forme.placeSimple(0, -0.4, 0.01, 1.1, 0.4, 1.35)]
-]);
+const czCamelLegGeo = Genoux.articuler(
+  Forme.assembler([
+    [Forme.cylindre(0.036, 0.028, 0.22, 6), CAM, Forme.placeSimple(0, -0.1, 0)],
+    [Forme.sphere(0.03, 6, 5), CAMD, Forme.placeSimple(0, -0.215, 0.006, 1, 1, 1)],
+    [Forme.cylindre(0.023, 0.02, 0.18, 6), CAML, Forme.placeSimple(0, -0.31, 0)],
+    [Forme.sphere(0.036, 8, 6), CAMK, Forme.placeSimple(0, -0.4, 0.01, 1.1, 0.4, 1.35)]
+  ]),
+  -0.215
+);
 const PGB = '#22252e',
   PGO = '#f2a922';
 const czPengGeo = Forme.assembler([
@@ -215,13 +218,17 @@ const CAMHIP = [
   [-0.075, -0.15]
 ];
 
-function czCamelLegs(ci, k, sw) {
+function czCamelLegs(ci, k, sw, e) {
+  /* la patte qui revient vers l'avant plie, l'autre porte */
+  const d = sw - (e.sw0 ?? sw);
+  e.sw0 = sw;
+  e.sws = (e.sws || 0) + ((Math.abs(d) > 1e-4 ? Math.sign(d) : 0) - (e.sws || 0)) * 0.3;
   for (let l = 0; l < 4; l++) {
     const [x, z] = CAMHIP[l],
       side = x > 0 ? 1 : -1,
       a = sw * 0.42 * side * (1 - k);
-    _zW.makeTranslation(x, 0.42, z).multiply(_zR.makeRotationX(a + k * (l < 2 ? 1.5 : -1.5)));
-    if (k > 0.01) _zW.multiply(_zR.makeScale(1, 1 - k * 0.45, 1));
+    _zW.makeTranslation(x, 0.42, z).multiply(_zR.makeRotationX(a - 1.35 * k));
+    Genoux.plier(_zW, czCamLeg[l], 0.75 * Math.max(0, -side * e.sws) * Math.sqrt(Math.max(0, 1 - sw * sw)) * (1 - k) + 2.6 * k);
     czCamLeg[l].setMatrixAt(ci, _zR.multiplyMatrices(_zM, _zW));
   }
 }

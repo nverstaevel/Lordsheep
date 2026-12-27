@@ -50,7 +50,18 @@ float vId = aId > .5 ? aId - 1. : float(gl_InstanceID);
 float vId = aId;
 #endif
 vOe = 0.;
-if (aO.y < -5.) { float vq = uVie * .55 + vId * 1.37 + aO.x * .31, vf = fract(vq), vh = fract(sin(floor(vq) * 12.9898 + vId * 4.1 + aO.x) * 43758.5), oa = (vh > .55 ? .75 : -.12) * smoothstep(0., .12, vf) * smoothstep(1., .8, vf) + (vh < .2 ? .5 * abs(sin(vf * 25.)) * step(vf, .25) : 0.), c = cos(oa), s = sin(oa); vec2 q = vec2(transformed.y - aO.z, transformed.z - .08); transformed.y = aO.z + c * q.x + s * q.y; transformed.z = .08 - s * q.x + c * q.y; transformed.x += aO.x * max(0., oa) * q.x * .35; }
+if (aO.y < -9.5) {
+#ifdef USE_INSTANCING
+  float bk = length(instanceMatrix[0].xyz) / max(1e-5, length(instanceMatrix[2].xyz)) - 1., ba = clamp(bk, -.08, .08) / .04 * (aO.y < -10.5 ? -1. : 1.), bc = cos(ba), bs = sin(ba); vec2 bq = vec2(transformed.y - aO.x, transformed.z - aO.z); transformed.x /= 1. + bk; transformed.y = aO.x + bc * bq.x - bs * bq.y; transformed.z = aO.z + bc * bq.y + bs * bq.x;
+#endif
+}
+else if (aO.y < -8.) {
+#ifdef USE_INSTANCING
+  /* le genou (genoux.js) : le pli voyage dans la largeur de la patte, qu'on lui rend ici */
+  float gk = clamp(length(instanceMatrix[0].xyz) / max(1e-5, length(instanceMatrix[2].xyz)) - 1., 0., .34), ga = gk / .12 * smoothstep(aO.z, -aO.z, transformed.y - aO.x), gc = cos(ga), gs = sin(ga); vec2 gq = vec2(transformed.y - aO.x, transformed.z); transformed.x /= 1. + gk; transformed.y = aO.x + gc * gq.x - gs * gq.y; transformed.z = gc * gq.y + gs * gq.x;
+#endif
+}
+else if (aO.y < -5.) { float vq = uVie * .55 + vId * 1.37 + aO.x * .31, vf = fract(vq), vh = fract(sin(floor(vq) * 12.9898 + vId * 4.1 + aO.x) * 43758.5), oa = (vh > .55 ? .75 : -.12) * smoothstep(0., .12, vf) * smoothstep(1., .8, vf) + (vh < .2 ? .5 * abs(sin(vf * 25.)) * step(vf, .25) : 0.), c = cos(oa), s = sin(oa); vec2 q = vec2(transformed.y - aO.z, transformed.z - .08); transformed.y = aO.z + c * q.x + s * q.y; transformed.z = .08 - s * q.x + c * q.y; transformed.x += aO.x * max(0., oa) * q.x * .35; }
 else if (aO.y < -1.5) {
 #ifdef USE_INSTANCING
   float vp = aO.x + dot(instanceMatrix[3].xyz, vec3(3.1, 1.7, 2.3));
