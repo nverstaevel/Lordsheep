@@ -189,11 +189,10 @@ addEventListener(
 function act(p, touch, sx = innerWidth / 2, sy = innerHeight / 2) {
   if (!p) {
     if (toucherLeCiel(sx, sy)) return;
-    if (vieNocturne.on && vieNocturne.k >= 1 && !sousLaTerre.on && !plongee.on) leCiel.ciel();
+    if (vieNocturne.on && vieNocturne.k >= 1 && !plongee.on) leCiel.ciel();
     return;
   }
 
-  if (sousLaTerre.on) return sousLaTerre.taper(sx, sy);
   contemplation.toucher(p, touch, sx, sy);
 }
 

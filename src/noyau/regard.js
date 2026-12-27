@@ -42,7 +42,6 @@ class Regard {
   }
 
   static suivre(e) {
-    if (e && sousLaTerre.on) sousLaTerre.sortir();
     confortDeVue.fol = e;
     confortDeVue.lost = 0;
     $('czFol').hidden = !e;

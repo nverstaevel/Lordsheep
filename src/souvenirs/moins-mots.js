@@ -57,7 +57,7 @@ function clmPush(...L) {
       Array.prototype.push.call(this, t);
       continue;
     }
-    if (calmeDesMots.t > 0 || this.length || contemplation.poemGap < 16 || histoires.on || sousLaTerre.on || !chaNeuf(t)) {
+    if (calmeDesMots.t > 0 || this.length || contemplation.poemGap < 16 || histoires.on || !chaNeuf(t)) {
       calmeDesMots.tu++;
       continue;
     }

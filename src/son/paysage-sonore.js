@@ -102,7 +102,7 @@ class PaysageSonore extends Systeme {
   }
 
   air() {
-    return sousLaTerre && sousLaTerre.on ? 520 : 20000 * Math.pow(0.15, this.n);
+    return 20000 * Math.pow(0.15, this.n);
   }
 
   /* une voix d'au-delà de la colline */

@@ -93,7 +93,7 @@ class Almanach extends Systeme {
       amS0.copy(amSp);
       amSp.copy(directionDuSoleil);
     }
-    if (sousLaTerre.on || histoires.on || chargement.on) return;
+    if (histoires.on || chargement.on) return;
     if (o.st === 'attend') {
       if ((o.w -= dt) > 0) return;
       o.w = 4;
@@ -169,7 +169,7 @@ class Almanach extends Systeme {
   dessiner(rdt, now) {
     for (const m of amAll) m.count = 0;
     const o = this,
-      la = o.st === 'la' && true && !relief.play && !(sousLaTerre.k >= 1),
+      la = o.st === 'la' && !relief.play,
       K = AMK[o.k],
       vc = contemplation.vc;
     {
@@ -412,7 +412,7 @@ document.body.insertAdjacentHTML(
 );
 document.head.insertAdjacentHTML(
   'beforeend',
-  '<style>#amB{position:fixed;left:50%;transform:translateX(-50%);bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px));z-index:28;max-width:92vw;animation:amIn 1.4s ease both;transition:opacity .9s}#amB[hidden]{display:none}body.his #amB,body.ouv #amB,body.ut #amB,body.ua #amB{display:none}@keyframes amIn{from{opacity:0}to{opacity:1}}#amCL p{margin:.5em 0;line-height:1.45}#amCL p b{display:block}#amCL p span{opacity:.75}@media (max-height:480px){#amB{bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px))}}</style>'
+  '<style>#amB{position:fixed;left:50%;transform:translateX(-50%);bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px));z-index:28;max-width:92vw;animation:amIn 1.4s ease both;transition:opacity .9s}#amB[hidden]{display:none}body.his #amB,body.ouv #amB,body.ua #amB{display:none}@keyframes amIn{from{opacity:0}to{opacity:1}}#amCL p{margin:.5em 0;line-height:1.45}#amCL p b{display:block}#amCL p span{opacity:.75}@media (max-height:480px){#amB{bottom:max(96px,calc(env(safe-area-inset-bottom) + 90px))}}</style>'
 );
 /* ---------- les acteurs ---------- */
 const amTor = Forme.enNombreAvecContour(

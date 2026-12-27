@@ -69,6 +69,6 @@ Elle se prépare alors derrière l’écran d’attente, ou plus tard, jamais à
 ## Où en est le remaniement
 
 Les états et leurs fonctions sont devenus des classes, les bêtes des espèces, et les abréviations partagées ont un vrai nom.
-Il reste de l’ancien style : des fonctions libres aux noms courts (`utOu`, `brDit`), et des champs d’une ou deux lettres (`p` : le lieu, `h` ou `head` : le cap, `st` : ce que la bête fait, `t` : depuis quand ou pour combien de temps, `sc` : la taille). On les reprend quand on touche à un morceau.
+Il reste de l’ancien style : des fonctions libres aux noms courts (`ssEau`, `brDit`), et des champs d’une ou deux lettres (`p` : le lieu, `h` ou `head` : le cap, `st` : ce que la bête fait, `t` : depuis quand ou pour combien de temps, `sc` : la taille). On les reprend quand on touche à un morceau.
 
 Les tests sont dans [`tests/`](../tests/LISEZMOI.md) : `node lancer.js` répond en une minute.

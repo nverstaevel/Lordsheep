@@ -346,7 +346,7 @@ function vieDeLaGoutte(dt) {
       cySet(G, 'nappe', 'nappe', 'sol');
       voyageDeLEau.entre(G);
     }
-  } else if (G.st === 'nappe' && voyageDeLEau.on) {
+  } else if (voyageDeLEau.descend(G)) {
     y = gr + 0.03;
     G.tt = 0;
   } else if (G.st === 'nappe') {

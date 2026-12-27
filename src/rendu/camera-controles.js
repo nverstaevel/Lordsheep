@@ -10,7 +10,7 @@ const faceAuCiel = new V3(),
 function camRot(sx, sy) {
   vueDegagee.toucher();
   if (dansLesNuages.on) return dansLesNuages.tournerDe(sx, sy);
-  if (sousLaTerre && sousLaTerre.on) return sousLaTerre.panneau(sx, sy);
+
   if (plongee.on) return plongee.tournerDe(sx, sy);
   if (vieNocturne.on) return vieNocturne.tournerDe(sx, sy);
   if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();

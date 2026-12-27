@@ -2188,11 +2188,17 @@ const BOOK = [
     '🚨',
     'L’appel de la méduse',
     'Une roue de lumière, pour que tout le monde regarde.',
-    'Dans la grande fosse, en touchant l’eau près d’une méduse rouge'
+    'Au-dessus de la grande fosse, à la loupe, la nuit'
   ],
   ['s_foremonte', '🫧', 'Remonter respirer', 'Il a encore un peu d’air. Juste ce qu’il faut.', 'Dans la grande fosse, avec le cachalot'],
-  ['s_fodumbo', '🐙', 'Celui qui nage avec les oreilles', 'Tout en bas, quelqu’un de très doux.', 'Au plus profond de la grande fosse'],
-  ['s_fobas', '🤍', 'Le village sous la baleine', 'Elle nourrit tout le monde, longtemps.', 'Au fond de la grande fosse'],
+  ['s_fodumbo', '🐙', 'Celui qui nage avec les oreilles', 'Tout en bas, quelqu’un de très doux.', 'Dans la grande fosse, à la loupe'],
+  [
+    's_fobas',
+    '🤍',
+    'Le village sous la baleine',
+    'Elle nourrit tout le monde, longtemps.',
+    'Au fond de la grande fosse, là où une baleine est tombée'
+  ],
   [
     's_airlieux',
     '🎻',
@@ -2309,10 +2315,10 @@ const BOOK = [
     '🐾',
     'Des pas au plafond',
     'Quelqu’un marche là-haut, et la terre tombe en miettes.',
-    'Restez sous la terre, là où passent des bêtes'
+    'À la loupe, sous la terre, là où passent des lapins'
   ],
   ['s_deseau', '💧', 'Le fond du terrier', 'La pluie finit toujours par descendre.', 'Sous la terre, par temps de pluie'],
-  ['s_desnid', '🍼', 'Le nid sous la terre', 'Au printemps, on y respire à plusieurs.', 'Ouvrez un terrier au printemps'],
+  ['s_desnid', '🍼', 'Le nid sous la terre', 'Au printemps, on y respire à plusieurs.', 'Un terrier à la loupe, au printemps'],
   ['s_brmarais', '🌾', 'Ni mare ni pré', 'Les roseaux ont presque tout bu.', 'Près d’un ancien bras de rivière, après quelques années'],
   [
     's_brpre',

@@ -4,7 +4,7 @@
   s.textContent = `
 #czTh{display:none;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 222px);z-index:26;width:50px;height:50px;padding:0;font-size:22px;opacity:.92}
 @media (pointer:coarse) and (max-width:700px) and (orientation:portrait){body.cozy #czTh{display:block}body.cozy #czBar #czMenu{display:none}}
-body.czquiet #czTh{opacity:.15}body.ouv #czTh{opacity:0!important}body.ua #czTh,body.ut #czTh,body.photo #czTh,body.phs #czTh,body.gu #czTh,body.cyc #czTh{display:none!important}
+body.czquiet #czTh{opacity:.15}body.ouv #czTh{opacity:0!important}body.ua #czTh,body.photo #czTh,body.phs #czTh,body.gu #czTh,body.cyc #czTh{display:none!important}
 #czBar .czb{min-height:44px;min-width:44px}.czov .head .czb{padding:2px 12px;flex:none}.czov .head{position:sticky;top:-27px;margin:-26px -30px 6px;padding:20px 30px 8px;background:#fffdf6;border-radius:22px 22px 0 0;z-index:4;align-items:center}.czov .head .czb{min-height:44px!important}
 #thO{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:#e6edf3}#thO button{justify-content:center;text-align:center;border:0;background:none;padding:6px 2px;min-height:44px;align-items:center;font-size:calc(15px * var(--czt,1));color:#3a4a5a}#thO button[aria-selected=true]{background:#fff;color:#1f3a5a;font-weight:600;box-shadow:0 1px 4px #0003}
 .czlist [data-o].thc{display:none!important}#czPanel .czdt.plat{border:0;background:none}#czPanel .czdt.plat>summary{display:none}#czPanel .czdt.plat>div{padding:0}

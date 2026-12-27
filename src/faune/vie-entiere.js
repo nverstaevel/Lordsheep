@@ -286,3 +286,4 @@ function vtPetit() {
 $('czvC').addEventListener('click', () => vieEntiere.film(reconnaissanceAnimaux.id));
 $('czpPe').addEventListener('click', vtPetit);
 vieEntiere.brancher();
+Systeme.garderLaPlace('UT');

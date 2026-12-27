@@ -1,21 +1,15 @@
 /* ================= v313 : la colonne d'eau =================
-   De la surface au grand fond, d'un seul geste : on entre juste sous les vagues, on descend en zoomant, et au-dessus de la fosse on continue de descendre sans que l'image se coupe.
+   De la surface au grand fond, d'un seul geste : on entre juste sous les vagues, on descend en zoomant.
    La lumière baisse avec les mètres. Et chaque soir la moitié de la mer monte : des bêtes grosses comme un grain de riz, et derrière elles tous ceux qui les mangent. À l'aube, tout redescend. */
 const COE_N = SUR_TELEPHONE ? 90 : 170;
 class ColonneDEau extends Systeme {
-  st = { descentes: 0 };
   nuit = 0;
-  /* ce que chacun monte, la nuit, dans la grande fosse */
-  static MONTENT = { focten: 1.5, fohache: 1.8, fosipho: 2.4, fomed: 0.4, foato: 1.1, fogul: 0.9, fodrag: 0.8, focal: 1.2 };
-  /* là où l'image de la mer et celle de la fosse se rejoignent */
-  static RACCORD = 1.7;
 
   constructor() {
     super('COE');
   }
 
   recommencer() {
-    for (const k in this.st) this.st[k] = 0;
     this.nuit = 0;
     coePl.visible = false;
   }
@@ -26,7 +20,7 @@ class ColonneDEau extends Systeme {
   }
 
   vivre(dt) {
-    const p = sousLaTerre.on && sousLaTerre.K ? sousLaTerre.K.p : contemplation.vc;
+    const p = contemplation.vc;
     this.nuit += (this.heure(p) - this.nuit) * Math.min(1, dt * 0.25);
   }
 
@@ -48,44 +42,9 @@ class ColonneDEau extends Systeme {
     return couleur.lerp(coeC, 0.85 * Sphere.adoucir(0.3, 0.95, metres));
   }
 
-  /* --- la fosse --- */
-  /* zoomer, ici, c'est descendre ; et remonter jusqu'en haut rend la mer */
-  zoomerFosse(f) {
-    const T = sousLaTerre;
-    if (T.Z < 1.3 && f < 1) T.Z = Math.min(1.35, T.Z / f);
-    const y0 = T.Y;
-    T.Y -= Math.log(f) * 2.4;
-    if (f < 1) this.st.descentes++;
-    T.borner();
-    if (f > 1 && (T.Y <= ColonneDEau.RACCORD - 0.4 || T.Y === y0)) T.sortir();
-  }
-
-  fondre(k) {
-    /* la fosse apparaît comme si l'eau s'assombrissait, au lieu de monter du bas de l'image */
-    utC.style.transform = 'none';
-    utC.style.opacity = k;
-    if (utC._m) {
-      utC._m = '';
-      utC.style.webkitMaskImage = utC.style.maskImage = '';
-    }
-  }
-
-  migrer(P) {
-    for (const b of P.B) {
-      const m = ColonneDEau.MONTENT[b.k];
-      if (!m) continue;
-      if (b.yj === undefined) b.yj = b.y0;
-      const y = Math.max(0.35, b.yj - m * this.nuit * (0.75 + 0.25 * Math.sin(b.ph)));
-      if (b.k === 'focal') {
-        b.y += y - b.y0;
-      }
-      b.y0 = y;
-    }
-  }
-
   /* le nuage qui monte : au fond le jour, à la surface la nuit, et chaque grain s'y allume un instant */
   dessiner(rdt, now) {
-    const vu = plongee.k > 0.4 && !sousLaTerre.on && !relief.play;
+    const vu = plongee.k > 0.4 && !relief.play;
     coePl.visible = vu;
     if (!vu) return;
     const c = camera.position,

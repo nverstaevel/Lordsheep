@@ -94,7 +94,6 @@ function vcmArbres() {
   return L;
 }
 const vcmLibre = () =>
-  !sousLaTerre.on &&
   !plongee.on &&
   !vieNocturne.on &&
   vieNocturne.k <= 0 &&

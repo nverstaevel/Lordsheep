@@ -16,7 +16,7 @@ class ChantsQuiSeRepondent extends Systeme {
   }
 
   ensuite(k, p, v) {
-    if (this.z || !(v > 0.2) || !RPK.has(k) || !p || !contemplation.vc || plongee.on || sousLaTerre.on || this.q.length) return;
+    if (this.z || !(v > 0.2) || !RPK.has(k) || !p || !contemplation.vc || plongee.on || this.q.length) return;
     const t = sortieAudio.ctx.currentTime;
     if ((this.c[k] || 0) > t || Math.random() > 0.45) return;
     this.c[k] = t + rnd(14, 26);

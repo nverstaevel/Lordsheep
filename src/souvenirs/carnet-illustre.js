@@ -29,7 +29,8 @@ class CarnetDessine extends Systeme {
     if (this.lu < 2) return;
     for (const q of this.Q) q.t -= dt;
     while (this.Q.length && this.Q[0].t < 0) this.Q.shift();
-    if ((this.t -= dt) > 0 || this.w || this.main || document.hidden || sousLaTerre.on || (plongee.k > 0 && plongee.k < 1)) return;
+    /* sous la loupe, on regarde ; le carnet dessinera après */
+    if (loupe.on || (this.t -= dt) > 0 || this.w || this.main || document.hidden || (plongee.k > 0 && plongee.k < 1)) return;
     this.t = 1.4;
     /* d'abord ce qui vient de se passer, puis qui est là */
     for (const q of this.Q)

@@ -155,7 +155,7 @@ class NuitDesLieux extends Systeme {
     if ((this.t -= dt) > 0) return;
     this.t = 5;
     const vc = contemplation.vc;
-    if (!Horloge.faitNuit(vc) || Planete.pleut(vc) || positionDeVue.d > 22 || plongee.on || sousLaTerre.on) return;
+    if (!Horloge.faitNuit(vc) || Planete.pleut(vc) || positionDeVue.d > 22 || plongee.on) return;
     const h = Math.abs(NuitQuiParle.heure(vc)),
       lieu = ChoeurDesLieux.pays(vc);
     this.t = rnd(11, 18) + 16 * h;

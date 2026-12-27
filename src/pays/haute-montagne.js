@@ -327,7 +327,7 @@ class HauteMontagne extends Systeme {
       (ecosysteme.si === 2 ? 1 : ecosysteme.si === 1 ? 0.55 : ecosysteme.si === 0 ? 0.7 : 0.4) *
       (Planete.pleut(this.m.top) ? 0 : 1) *
       clamp((24 - positionDeVue.d) / 5, 0, 1) *
-      (sousLaTerre.on || (vieNocturne.on && vieNocturne.k > 0.5) ? 0 : 1);
+      (vieNocturne.on && vieNocturne.k > 0.5 ? 0 : 1);
     this.kb = (this.kb || 0) + (kb - (this.kb || 0)) * Math.min(1, rdt * 0.6);
     haNap.visible = this.kb > 0.02;
     haNap.material.opacity = 0.92 * this.kb;

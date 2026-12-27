@@ -142,7 +142,6 @@ class DansLesNuages extends Systeme {
       plongee.k <= 0 &&
       !vieNocturne.on &&
       vieNocturne.k <= 0 &&
-      !sousLaTerre.on &&
       !relief.play &&
       !guideDiscret.on &&
       !anneeEntiere.on &&

@@ -66,3 +66,4 @@ class LeconsDuMonde extends Systeme {
 const leconsDuMonde = new LeconsDuMonde();
 
 leconsDuMonde.brancher();
+Systeme.garderLaPlace('DES');

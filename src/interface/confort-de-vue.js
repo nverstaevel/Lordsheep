@@ -17,7 +17,7 @@ class ConfortDeVue {
   doigt = 0;
 
   rapprocher(f) {
-    entreeSousLeSol.but = null;
+    remonterALaPlanete.but = null;
     if (dansLesNuages.on) {
       if (Math.abs((dansLesNuages.v0 = (contemplation.idle < 1.5 ? dansLesNuages.v0 : 0) + Math.log(f))) > 0.12) {
         dansLesNuages.v0 = 0;
@@ -26,15 +26,10 @@ class ConfortDeVue {
       contemplation.idle = 0;
       return;
     }
-    if (sousLaTerre && sousLaTerre.on) return sousLaTerre.zoomer(f);
     if (vieNocturne.on) {
       reveillerLaVue();
       if (vieNocturne.lock > 0) return;
       f = Math.pow(f, 1.3);
-      if (sousLaTerre.ac > 0 && f > 1) {
-        utInsiste(f);
-        return;
-      }
       const n = vieNocturne.D * f;
       if (n > 1.7) return vieNocturne.sortir();
       vieNocturne.D = clamp(n, 0.15, 1.7);
@@ -44,10 +39,6 @@ class ConfortDeVue {
       reveillerLaVue();
       if (plongee.lock > 0) return;
       const n = plongee.D * f;
-      if (sousLaTerre.ac > 0 && f > 1) {
-        utInsiste(f);
-        return;
-      }
       if (n > 1.5) return plongee.sortir();
       plongee.D = clamp(n, 0.3, 1.5);
       return;

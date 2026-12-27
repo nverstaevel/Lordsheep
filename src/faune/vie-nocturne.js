@@ -33,7 +33,6 @@ class VieNocturne {
   }
 
   sortir() {
-    if (sousLaTerre.on) sousLaTerre.sortir();
     if (!this.on) return;
     this.on = 0;
     this.tp = null;
@@ -121,8 +120,8 @@ class VieNocturne {
         faceAuCiel.lerp(this.tp, Math.min(1, rdt * 3.5)).normalize();
         nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
         if (Sphere.distance(faceAuCiel, this.tp) < 0.002) this.tp = null;
-      } else if (!sousLaTerre.on && !estSurTerreOuGlace(faceAuCiel)) this.sortir();
-      else if (!sousLaTerre.on) this.flaner(rdt);
+      } else if (!estSurTerreOuGlace(faceAuCiel)) this.sortir();
+      else this.flaner(rdt);
       Regard.relireLesAngles();
       positionDeVue.tth = null;
       if (this.k > 0.97) {

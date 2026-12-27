@@ -14,7 +14,7 @@ class AirEntreNous extends Systeme {
   }
 
   parent(p, F) {
-    if (!p || !sortieAudio || F !== sortieAudio.czF || !contemplation.vc || plongee.on || sousLaTerre.on) return F;
+    if (!p || !sortieAudio || F !== sortieAudio.czF || !contemplation.vc || plongee.on) return F;
     if (this.ctx !== sortieAudio.ctx) {
       this.ctx = sortieAudio.ctx;
       this.L = [

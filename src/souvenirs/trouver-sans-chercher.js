@@ -18,7 +18,7 @@ class Trouvailles extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const co = !relief.play && !dansLesNuages.on && !heureBleue.on && vieNocturne.k < 0.5 && plongee.k < 0.5 && !sousLaTerre.on;
+    const co = !relief.play && !dansLesNuages.on && !heureBleue.on && vieNocturne.k < 0.5 && plongee.k < 0.5;
     if ((this.t -= rdt) <= 0) {
       this.t = 2;
       let b = null,
@@ -117,7 +117,7 @@ const sgcO = Forme.enNombreAvecContour(
 for (let i = 0; i < 5; i++) trouvailles.g.push(glowSprite('#fff2b8'));
 /* le ciel aussi se touche */
 function toucherLeCiel(x, y) {
-  if (x === undefined || relief.play || plongee.on || sousLaTerre.on || chargement.on) return false;
+  if (x === undefined || relief.play || plongee.on || chargement.on) return false;
   if (dansLesNuages.on) {
     dansLesNuages.taper(x, y);
     return true;

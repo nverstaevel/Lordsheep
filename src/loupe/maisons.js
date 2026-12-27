@@ -123,9 +123,10 @@ const NOMS_DES_MAISONS = {
 class MaisonsSousLaTerre {
   static SEMEES = 420;
   graines = null;
+  rives = null;
 
   recommencer() {
-    this.graines = null;
+    this.graines = this.rives = null;
   }
 
   /* des lieux bien répartis, choisis une fois ; leur habitant se décide quand on passe */
@@ -155,6 +156,24 @@ class MaisonsSousLaTerre {
     return HABITANTS[k] ? k : null;
   }
 
+  /* les campagnols d'eau habitent les berges : un terrier de loin en loin, le long des ruisseaux */
+  berges() {
+    if (this.rives) return this.rives;
+    const L = (this.rives = []);
+    if (!ruisseaux.on) return L;
+    for (const { p } of ruisseaux.P) {
+      if (L.length >= 14 || L.some(q => Sphere.distance(q, p) < 0.3)) continue;
+      const q = Sphere.autourDe(
+        p,
+        0.03,
+        z => Planete.altitude(z) > NIVEAU_DES_TERRES && !Planete.estPolaire(z) && !ssAuBord(z) && !['mer', 'eau'].includes(Planete.pays(z)),
+        20
+      );
+      if (q) L.push(q.clone());
+    }
+    return L;
+  }
+
   /* les vraies maisons, celles dont on voit l'habitant dehors */
   vraies() {
     const t = souffleVivant.value;
@@ -167,6 +186,7 @@ class MaisonsSousLaTerre {
       if (HABITANTS[k]) L.push({ p: m.p, k, dedans: () => m.E.filter(m.d).length });
     }
     for (const n of vieDesFourmis.nests) L.push({ p: n.p, k: 'fourmi' });
+    for (const p of this.berges()) L.push({ p, k: 'rive' });
     if (ileVolcan.on && ileVolcan.c) L.push({ p: ileVolcan.c, k: 'volcan' });
     if (natureDesPays.S && natureDesPays.S.g) L.push({ p: natureDesPays.S.g, k: 'geyser' });
     if (grandeNuitDHiver.on)

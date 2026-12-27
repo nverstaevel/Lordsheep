@@ -98,21 +98,15 @@ class MusiqueDesLieux {
   avancer(now) {
     if (now < this.z || this.ctx !== sortieAudio.ctx) return;
     this.z = now + 0.25;
-    const k =
-      sousLaTerre.on && sousLaTerre.K
-        ? sousLaTerre.K.fosse
-          ? 'fosse'
-          : mlSous[sousLaTerre.K.k] || 'racines'
-        : plongee.on
-          ? 'eau'
-          : musique.cur === 'cimes' || musique.cur === 'mont'
-            ? 'air'
-            : '';
-    this.lp =
-      k === 'fosse'
-        ? lerp(5200, 1500, clamp(sousLaTerre.y / 7, 0, 1))
-        : { racines: 3400, sable: 2800, braises: 2600, grotte: 6500, gel: 9000, tourbe: 3200, abysses: 1900, eau: 5200 }[k] || 20000;
-    this.ec = { grotte: 0.55, gel: 0.3, air: 0.14, fosse: 0.26, eau: 0.16, abysses: 0.24, braises: 0.12 }[k] || 0;
+    const k = loupe.dessous()
+      ? mlSous[loupe.pays] || 'racines'
+      : plongee.on
+        ? 'eau'
+        : musique.cur === 'cimes' || musique.cur === 'mont'
+          ? 'air'
+          : '';
+    this.lp = { racines: 3400, sable: 2800, braises: 2600, grotte: 6500, gel: 9000, tourbe: 3200, abysses: 1900, eau: 5200 }[k] || 20000;
+    this.ec = { grotte: 0.55, gel: 0.3, air: 0.14, eau: 0.16, abysses: 0.24, braises: 0.12 }[k] || 0;
     this.f.frequency.setTargetAtTime(this.lp, now, 0.5);
     this.g.gain.setTargetAtTime(this.ec, now, 0.6);
     if (musique.cur && !this.vu[musique.cur]) {
@@ -157,13 +151,13 @@ const mlSous = {
     froche: 'sable',
     fcorail: 'sable',
     fabysse: 'abysses',
+    fosse: 'abysses',
     tourbe: 'tourbe'
   },
   mlBas = k => k in mlSV;
 const mlSV = { grotte: 1, gel: 1, braises: 1, sable: 1, racines: 1, abysses: 1, fond: 1 };
 function muLieu() {
-  if (!chargement.on && sousLaTerre.on && sousLaTerre.K)
-    return sousLaTerre.K.fosse ? (sousLaTerre.Y > 3.4 ? 'abysses' : 'fond') : mlSous[sousLaTerre.K.k] || 'racines';
+  if (!chargement.on && loupe.dessous()) return mlSous[loupe.pays] || 'racines';
   const w = muLieu1();
   if (chargement.on || !contemplation.C.tod || ['fond', 'abysses', 'orage', 'aurore', 'glace'].includes(w) || positionDeVue.d > 22)
     return w;

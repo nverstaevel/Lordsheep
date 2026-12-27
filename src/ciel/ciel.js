@@ -238,7 +238,6 @@ class Ciel extends Systeme {
         ecosysteme.f > 0.2 &&
         ecosysteme.f < 0.85 &&
         contemplation.vc.dot(directionDuSoleil) > 0.55 &&
-        !sousLaTerre.on &&
         !plongee.on &&
         !Planete.pleut(contemplation.vc)
       ) {
@@ -304,7 +303,7 @@ class Ciel extends Systeme {
     }
     /* de temps en temps, une constellation se dessine */
     this.t -= rdt;
-    if (ciDome.visible && sol && this.k > 0.7 && this.t <= 0 && !sousLaTerre.on) {
+    if (ciDome.visible && sol && this.k > 0.7 && this.t <= 0) {
       if (this.c) {
         this.c = null;
         this.t = 9;
@@ -334,22 +333,21 @@ class Ciel extends Systeme {
         b = ec ? _ci2.copy(sunBall.position).sub(camera.position).normalize() : this.c ? this.c.d : null;
       if (b) (this.b = this.b || new V3()).copy(b);
       this.lv +=
-        ((b && sol && contemplation.idle > 3 && contemplation.balade && !confortDeVue.fol && !sousLaTerre.on ? 0.92 : 0) - this.lv) *
-        Math.min(1, rdt * 0.7);
-      if (!sol || confortDeVue.fol || sousLaTerre.on) this.pn = 0;
+        ((b && sol && contemplation.idle > 3 && contemplation.balade && !confortDeVue.fol ? 0.92 : 0) - this.lv) * Math.min(1, rdt * 0.7);
+      if (!sol || confortDeVue.fol) this.pn = 0;
       else if (this.voulu) {
         this.voulu = 0;
         this.pn = 1;
       }
       this.pt += (this.pn - this.pt) * Math.min(1, rdt * 2.2);
-      if (sol && this.k > 0.7 && !this.av && !sousLaTerre.on) {
+      if (sol && this.k > 0.7 && !this.av) {
         this.av = 1;
         contemplation.noteQ.push('Touchez le ciel pour lever les yeux');
       }
     }
     /* la mer qui monte : un souffle blanc sous les nuages qui boivent */
     let n = 0;
-    if (co && positionDeVue.d < 24 && !(sousLaTerre.k >= 1))
+    if (co && positionDeVue.d < 24)
       for (const c of averses) {
         if (n >= 16) break;
         if (c.raining || Planete.altitude(c.p) > -0.01 || c.p.dot(directionDuSoleil) < 0.1 || c.p.dot(contemplation.vc) < 0.6) continue;

@@ -48,7 +48,7 @@ class EcoutePresEtLoin extends Systeme {
     const vc = contemplation.vc,
       E = this.e,
       m = paysageSonore.m.mont,
-      dv = plongee.on || sousLaTerre.on || chargement.on || enPause ? 0 : 1;
+      dv = plongee.on || chargement.on || enPause ? 0 : 1;
     if ((this.t -= d) <= 0) {
       this.t = 0.4;
       const k = m ? clamp(m.g * (m.d < 0.3 ? 1 : 0.5) * 1.5, 0, 0.55) : 0;

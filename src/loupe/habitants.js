@@ -36,6 +36,13 @@ class HabitantsDeLaLoupe {
     paille: () => Forme.assembler([[Forme.boite(0.3, 0.014, 0.022), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
     graine: () => Forme.assembler([[Forme.sphere(0.034, 7, 5), '#ffffff', Forme.placeSimple(0, 0, 0, 0.8, 1.25, 0.8)]]),
     racine: () => HabitantsDeLaLoupe.racine(),
+    perleDEau: () =>
+      Forme.assembler([
+        [Forme.sphere(0.075, 14, 10), '#3aa8ee', Forme.placeSimple(0, 0, 0)],
+        [new THREE.ConeGeometry(0.066, 0.12, 14), '#3aa8ee', Forme.placeSimple(0, 0.082, 0)],
+        [Forme.sphere(0.018, 7, 5), '#f2fbff', Forme.placeSimple(-0.03, 0.022, 0.062, 1, 1.5, 0.6)]
+      ]),
+    traceDEau: () => new THREE.SphereGeometry(1, 7, 5).scale(1, 1, 0.5),
     goutte: () => new THREE.SphereGeometry(0.1, 9, 7),
     poulpe: () =>
       Forme.assembler([
@@ -245,7 +252,15 @@ class HabitantsDeLaLoupe {
     vieSurLeTempsLong.revenir({ k: m.k, p: m.p, age: clk() / CZSEASON / 4 });
     if (m.k === 'fourmi' && profondeur > 1.3) L.push('utreine');
     if (m.k === 'lapin' && ecosysteme.si === 0) L.push('utpetits');
-    if (m.dedans && m.dedans() > 0) L.push('utmaison');
+    if (m.dedans) {
+      const n = m.dedans(),
+        v = this.vues.find(v => v.m === m);
+      if (n > 0) L.push('utmaison');
+      /* quelqu'un vient de rentrer, sous nos yeux */
+      if (n > (v.avant ?? n)) L.push('utretour');
+      v.avant = n;
+    }
+    if (HABITANTS[m.k].petits && ecosysteme.si === 0) L.push('desnid');
     this.visitees.add(m);
     if (this.visitees.size === 4) L.push('utmarche');
     return L;
@@ -275,6 +290,7 @@ class HabitantsDeLaLoupe {
       else if (h.palourdes) this.palourdes(now);
       else this.dormeurs(h, now);
     }
+    voyageDeLEau.peindre(this, now);
     for (const k in this.peuples) MondeDeLaLoupe.compter(this.peuples[k], this.peuples[k].n);
   }
 

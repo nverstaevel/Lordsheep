@@ -20,7 +20,6 @@ class AlbumDePhotos extends Systeme {
   dessiner() {
     if (this.on) {
       contemplation.idle = 0;
-      if (sousLaTerre.on) this.ouvrir(0);
     }
   }
 
@@ -39,7 +38,7 @@ class AlbumDePhotos extends Systeme {
     if (!!this.on === !!on) return;
     if (on) {
       if (!$('czPanel').hidden) ouvrirLaPause(false);
-      if (sousLaTerre.on || relief.play) return;
+      if (relief.play) return;
       this.on = 1;
       this.sp = enPause ? 0 : speed;
       reglerLaVitessepgSim(0);

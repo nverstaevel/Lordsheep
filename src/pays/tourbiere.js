@@ -506,8 +506,7 @@ class Tourbiere extends Systeme {
       (g0Pluie(this.c) ? 0.2 : 1) *
       clamp(1 - Math.abs(s - 0.04) / 0.3, 0, 1) *
       (ecosysteme.si === 2 ? 1.1 : ecosysteme.si === 1 ? 0.7 : 0.9) *
-      clamp((23 - positionDeVue.d) / 5, 0, 1) *
-      (sousLaTerre.on ? 0 : 1);
+      clamp((23 - positionDeVue.d) / 5, 0, 1);
     this.kb = (this.kb || 0) + (kb - (this.kb || 0)) * Math.min(1, rdt * 0.8);
     tbBru.forEach((b, i) => {
       const w = this.W[i];

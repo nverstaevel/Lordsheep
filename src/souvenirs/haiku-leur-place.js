@@ -129,7 +129,7 @@ function hkIci() {
 }
 /* un poème d'ici, ou rien */
 function hkPlace() {
-  if (sousLaTerre.on || plongee.on || dansLesNuages.on || heureBleue.on) return 0;
+  if (plongee.on || dansLesNuages.on || heureBleue.on) return 0;
   const s = hkIci(),
     C = contemplation.C,
     L = [],

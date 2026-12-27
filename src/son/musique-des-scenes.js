@@ -56,7 +56,7 @@ class MusiqueDesScenes extends Systeme {
   dessiner(rdt) {
     if ((this.z -= rdt) > 0) return;
     this.z = 0.3;
-    const h = sousLaTerre.on || plongee.on || chargement.on ? '' : MusiqueDesScenes.sujet();
+    const h = plongee.on || chargement.on ? '' : MusiqueDesScenes.sujet();
     if (h === this.h) this.depuis += 0.3;
     else if (this.k < 0.12 || !this.h) {
       this.h = h;

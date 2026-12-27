@@ -90,6 +90,12 @@ const COUCHES = {
     ['Calcaire', '#d8cbb0', 1.8, 'fossiles'],
     ['Basalte', '#4f4c59', 2, 'fissures']
   ],
+  fosse: [
+    ['Neige marine', '#4c4860', 0.9, 'vagues'],
+    ['Vase des grands fonds', '#383349', 2.1, 'stries'],
+    ['Basalte', '#2b2738', 2.1, 'fissures'],
+    ['Magma', '#d94f26', 1.3, 'lave']
+  ],
   fabysse: [
     ['Neige marine', '#8d8496', 0.7, 'vagues'],
     ['Vase des abysses', '#5e5468', 1.8, 'stries'],

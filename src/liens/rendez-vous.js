@@ -69,12 +69,12 @@ class RendezVous extends Systeme {
     this.t += dt;
     const L = this.liste(),
       nu = L[2] === 'nuit';
-    if (!this.ch && this.t > 26 && !sousLaTerre.on) {
+    if (!this.ch && this.t > 26) {
       this.ch = 1;
       contemplation.noteQ.push(L[3]);
     }
     if (this.st === 'attend') {
-      if ((this.w -= dt) > 0 || this.t < 40 || this.fait || sousLaTerre.on || plongee.on) return;
+      if ((this.w -= dt) > 0 || this.t < 40 || this.fait || plongee.on) return;
       this.w = 2;
       if (nu ? Horloge.faitNuit(contemplation.vc) : contemplation.vc.dot(directionDuSoleil) > 0.3) this.commencer();
       return;
@@ -145,7 +145,7 @@ class RendezVous extends Systeme {
   }
 
   dessiner(rdt, now) {
-    const la = !relief.play && this.st === 'la' && !(sousLaTerre.k >= 1),
+    const la = !relief.play && this.st === 'la',
       k = la ? this.liste()[0] : '',
       p = this.p;
     let n = 0,
@@ -560,7 +560,7 @@ $('czpFi').addEventListener('click', () => {
     contemplation.noteQ.unshift('Aucun fil encore : ils apparaissent quand on a croisé des voyageurs');
     return;
   }
-  if (sousLaTerre.on) sousLaTerre.sortir();
+
   if (vieNocturne.on) vieNocturne.sortir();
   Regard.suivre(null);
   confortDeVue.zd = 30;

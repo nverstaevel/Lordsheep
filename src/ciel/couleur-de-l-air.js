@@ -47,14 +47,14 @@ class CouleurDeLAir extends Systeme {
       k += 0.16;
       _cdaC.lerp(_cdaK.set('#a8b4c0'), 0.45);
     }
-    if (!this.on || relief.play || plongee.on || sousLaTerre.on) k = 0;
+    if (!this.on || relief.play || plongee.on) k = 0;
     const v = Math.min(1, rdt * 0.9);
     this.k += (k - this.k) * v;
     this.c.lerp(_cdaC, v);
     const c = camera.position.length(),
       pres = Math.max(0, c - R),
       horizon = Math.sqrt(Math.max(0.5, c * c - R * R));
-    AIRU.value.set(this.c.r, this.c.g, this.c.b, plongee.on || sousLaTerre.on ? 0 : this.k);
+    AIRU.value.set(this.c.r, this.c.g, this.c.b, plongee.on ? 0 : this.k);
     /* où l'air commence à se voir, et sur quelle épaisseur */
     AIRD.value.set(pres, Math.max(0.8, horizon - pres));
   }

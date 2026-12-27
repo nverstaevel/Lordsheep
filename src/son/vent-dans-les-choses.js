@@ -74,7 +74,7 @@ class VentDansLesChoses extends Systeme {
     if ((this.ft -= rdt) > 0) return;
     this.ft = 0.12;
     const now = sortieAudio.ctx.currentTime,
-      on = plongee.on || sousLaTerre.on || !commence || chargement.on || enPause || sndMode === 2 ? 0 : 1,
+      on = plongee.on || !commence || chargement.on || enPause || sndMode === 2 ? 0 : 1,
       z = on * clamp((21 - positionDeVue.d) / 6, 0, 1) * (1 - 0.6 * paysageSonore.n) * (leSilence.t > 0 ? 1.5 : 1),
       v = clamp((leVent - 0.35) / 1.4, 0, 1.2),
       ra = this.r < 1.6 ? this.f * Math.exp(-((this.r / 0.55) ** 2)) : 0,

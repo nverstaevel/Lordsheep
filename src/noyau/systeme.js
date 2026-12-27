@@ -62,6 +62,11 @@ class Systeme extends Chronique {
     lieu: 'centreDuPays'
   };
 
+  /** Un système retiré laisse sa place vide : chacun a son tirage au sort, dans l'ordre, et les planètes déjà gardées ne doivent pas changer. */
+  static garderLaPlace(nom) {
+    return new Systeme(nom).brancher();
+  }
+
   brancher() {
     const crochets = {
       k: this.nom,

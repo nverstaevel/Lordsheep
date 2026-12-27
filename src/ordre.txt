@@ -207,8 +207,6 @@ son/paysage-sonore.js
 interface/grand-confort.js
 faune/pattes-sol.js
 faune/vie-entiere.js
-sol/sous-la-terre.js
-sol/galeries-et-terriers.js
 ciel/ciel.js
 liens/rendez-vous.js
 interface/grand-menage.js
@@ -285,19 +283,16 @@ monde/couleur-soirs.js
 ciel/nuit-tout-pres.js
 souvenirs/film-annee.js
 sol/chaque-sol-dessous.js
-sol/dessous-tout.js
 rendu/plus-leger-encore.js
 rendu/tout-pres.js
 interface/boutons-discrets.js
 liens/calme.js
 monde/memes-betes.js
-sol/de-porte-en-porte.js
 monde/voyage-eau.js
 faune/temps-long.js
 pays/tourbiere.js
 pays/vie-de-la-tourbiere.js
 pays/haute-montagne.js
-mer/mer-profonde.js
 son/musique-lieux.js
 son/votre-oreille.js
 liens/air-entre-troupeaux.js
@@ -325,7 +320,6 @@ rendu/une-image-sur-deux.js
 faune/gestes-fins.js
 liens/regards-echanges.js
 souvenirs/apprendre.js
-sol/sous-sols-habites.js
 monde/rivieres-changent.js
 monde/apres-le-feu-et-la-crue.js
 souvenirs/annees-differentes.js

@@ -119,7 +119,7 @@ function flVa() {
   if (!p) return;
   if (anneeEntiere.on) uaStop();
   if (guideDiscret.on) guideDiscret.aller(0);
-  if (sousLaTerre.on) sousLaTerre.sortir();
+
   if (plongee.on) plongee.sortir();
   if (vieNocturne.on) vieNocturne.sortir();
   Regard.suivre(null);

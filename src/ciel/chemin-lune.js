@@ -22,7 +22,6 @@ class CheminDeLune extends Systeme {
         true &&
         !relief.play &&
         !plongee.on &&
-        !sousLaTerre.on &&
         positionDeVue.d < 21 &&
         amPleine() &&
         lune.visible &&

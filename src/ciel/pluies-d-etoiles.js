@@ -35,7 +35,7 @@ class PluiesDEtoiles extends Systeme {
 
   dessiner(rdt, now) {
     pdeM.count = 0;
-    if (!this.on || relief.play || plongee.on || sousLaTerre.on) return;
+    if (!this.on || relief.play || plongee.on) return;
     const A = PluiesDEtoiles.celleDuMoment(),
       nuit = adoucirEntre(-0.12, -0.3, contemplation.vc.dot(directionDuSoleil)),
       veut = A && ciDome.visible && nuit > 0.1 && !Planete.pleut(contemplation.vc) ? nuit : 0;

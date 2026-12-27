@@ -114,7 +114,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v455',
+      'Lordsheep v456',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -151,7 +151,7 @@ const FUP = [
   FUS = 12;
 function fuPart() {
   if (fluidite.on) return;
-  if (sousLaTerre.on) sousLaTerre.sortir();
+
   if (vieNocturne.on) vieNocturne.sortir();
   Regard.suivre(null);
   fluidite.sv = { d: positionDeVue.d, pr: performances.pr, sp: speed };

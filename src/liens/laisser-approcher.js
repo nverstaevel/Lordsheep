@@ -25,7 +25,7 @@ class Apprivoisement extends Systeme {
       vif = this.d - d > 0.9 || Math.abs(confortDeVue.vx) + Math.abs(confortDeVue.vy) > 1.1;
     this.d = d;
     this.ca = vif ? 0 : this.ca + 0.5;
-    if (d > 14.8 || plongee.on || sousLaTerre.on) return;
+    if (d > 14.8 || plongee.on) return;
     let e = null,
       bd = 0.07;
     for (const x of memoireDePlanete.P.values()) {

@@ -38,7 +38,7 @@ class MusiqueDuRegard extends Systeme {
     const f = confortDeVue.fol,
       e = f && (f.o && f.o.p ? f.o : null),
       pres = 1 - Sphere.adoucir(13.4, 19, positionDeVue.d),
-      sous = plongee.on || sousLaTerre.on || vieNocturne.on;
+      sous = plongee.on || loupe.dessous() || vieNocturne.on;
     let dort = 0,
       vite = 0;
     if (e) {

@@ -15,6 +15,7 @@ class Loupe extends Systeme {
   but = null;
   suivie = null;
   lues = new Set();
+  st = {};
   lieu = null;
   /* vers la droite de l'écran, et ce que le verre embrasse de la planète */
   droite = new V3(1, 0, 0);
@@ -180,7 +181,8 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
 
   /* tant que la planète finit de tourner, le verre reste sur le lieu ; dès qu'on y touche, il est à nous */
   seCaler() {
-    if (this.tenue || this.calme > 1) return (this.suivie = null);
+    const t = this.tenue;
+    if ((t && (!t.bouton || t.bouge)) || (this.calme > 1 && !voyageDeLEau.on)) return (this.suivie = null);
     const v = _nb.copy(this.suivie).multiplyScalar(Planete.rayonDuSol(this.suivie)).project(camera);
     this.aller(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
     this.vx = this.vy = 0;
@@ -223,6 +225,11 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
   /* la loupe regarde-t-elle la mer ? Alors la vie du fond se montre, comme au plongeur */
   enMer() {
     return !!this.on && !!this.monde && this.monde.eau > 0.05 && this.p < 1.6;
+  }
+
+  /* est-on descendu sous la surface ? La musique et l'air changent avec nous */
+  dessous() {
+    return !!this.on && this.p > 0.7;
   }
 
   descendre(p) {
@@ -287,7 +294,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       p = avant
         ? avant
             .clone()
-            .lerp(M.habitants.retenir(but.clone(), this.rayon), Math.min(1, rdt * 5))
+            .lerp(voyageDeLEau.on ? but : M.habitants.retenir(but.clone(), this.rayon), Math.min(1, rdt * 5))
             .normalize()
         : but;
     if (bord)
@@ -329,13 +336,32 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (this.p > 0.5) {
       if (sol) L.push(sol);
       if (ecosysteme.si === 3 && !M.mer) L.push('uthiver');
+      if (!M.mer && Planete.pleut(this.lieu)) L.push('deseau');
+      if (this.p < 1.5 && lapins.some(r => r.alive && Sphere.distance(r.p, this.lieu) < this.rayon * 0.7)) L.push('despas');
     }
+    if (this.pays === 'fosse') L.push(...this.grandFond());
     for (const k of L) {
       const cle = k + Math.round(this.lieu.x * 12) + Math.round(this.lieu.y * 12) + Math.round(this.lieu.z * 12);
       if (this.lues.has(cle)) continue;
       this.lues.add(cle);
-      sousLaTerre.noter(k, this.lieu);
+      this.noter(k, this.lieu);
     }
+  }
+
+  /* au-dessus de la grande fosse : ceux qui passent, tout en bas */
+  grandFond() {
+    const F = grandsFonds,
+      ici = p => !!p && Sphere.distance(p, this.lieu) < this.rayon * 1.2,
+      L = [];
+    if (Horloge.faitNuit(this.lieu)) L.push('foalarme');
+    if (F.F.p && F.F.st !== 'attend' && ici(F.F.p)) L.push('fobas');
+    if (F.D.some(d => ici(d.p))) L.push('fodumbo');
+    if (ici(F.C.p)) {
+      if (ici(F.K.p)) L.push('focalmar');
+      const k = { sonde: 'fosonde', remonte: 'foremonte' }[F.C.st];
+      if (k) L.push(k);
+    }
+    return L;
   }
 
   dessiner(rdt) {
@@ -373,8 +399,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
 
   /* après l'image de la planète, et jamais sur une photo */
   rendre() {
-    if (this.on && this.vue && !modePhoto.w && !carnetDessine.main && !carnetDessine.w)
-      this.monde.rendre(this.x, this.y, this.r, this.bouge);
+    if (this.on && this.vue && !modePhoto.w && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r, this.bouge);
   }
 }
 var loupe = new Loupe();

@@ -58,7 +58,7 @@ class ChapeauDeMontagne extends Systeme {
 
   dessiner(rdt, now) {
     ncM.count = 0;
-    if (this.k < 0.02 || !this.p || relief.play || plongee.on || sousLaTerre.k > 0.3) return;
+    if (this.k < 0.02 || !this.p || relief.play || plongee.on) return;
     const p = this.p,
       e = p.dot(directionDuSoleil),
       k = Sphere.adoucir(0, 1, this.k);

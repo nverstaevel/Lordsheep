@@ -71,7 +71,7 @@ class FilDUneVie extends Systeme {
   /* la visite d'après : on la retrouve là où elle est */
   dessiner(rdt) {
     if (this.re === null || !commence || chargement.on || !memoireDePlanete.on || relief.play) return;
-    if (confortDeVue.fol || (contemplation.idle < 5 && this.lu > 2) || vieNocturne.on || plongee.on || sousLaTerre.on) {
+    if (confortDeVue.fol || (contemplation.idle < 5 && this.lu > 2) || vieNocturne.on || plongee.on) {
       this.re = null;
       return;
     }

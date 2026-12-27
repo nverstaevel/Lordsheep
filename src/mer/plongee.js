@@ -191,8 +191,8 @@ class Plongee {
         faceAuCiel.lerp(this.tp, Math.min(1, rdt * 3.5)).normalize();
         nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
         if (Sphere.distance(faceAuCiel, this.tp) < 0.003) this.tp = null;
-      } else if (!sousLaTerre.on && Planete.altitude(faceAuCiel) > -0.012) this.sortir();
-      else if (!sousLaTerre.on) this.flaner(rdt);
+      } else if (Planete.altitude(faceAuCiel) > -0.012) this.sortir();
+      else this.flaner(rdt);
       Regard.relireLesAngles();
       positionDeVue.tth = null;
       if (this.k > 0.97) {
