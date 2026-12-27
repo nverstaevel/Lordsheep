@@ -12,8 +12,8 @@ const COUCHES = {
   ],
   foret: [
     ['Feuilles mortes', '#7a4a24', 0.22, 'feuilles'],
-    ['Humus', '#35241a', 0.62, 'radicelles'],
-    ['Terre des bois', '#64452d', 1.2, 'cailloux'],
+    ['Humus', '#4d3526', 0.62, 'radicelles'],
+    ['Terre des bois', '#7c5638', 1.2, 'cailloux'],
     ['Argile', '#a86f48', 1.1, 'stries'],
     ['Grès', '#c9a075', 1.3, 'fissures'],
     ['Eau souterraine', '#4d9fbd', 0.6, 'eau'],

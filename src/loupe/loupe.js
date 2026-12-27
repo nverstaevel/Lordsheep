@@ -8,14 +8,19 @@ class Loupe extends Systeme {
   y = 0;
   r = 110;
   /* la profondeur voulue, et celle où l'on est */
-  P = 0.35;
-  p = 0.35;
+  P = 0.2;
+  p = 0.2;
   k = 0;
   lieu = null;
+  /* vers la droite de l'écran, et ce que le verre embrasse de la planète */
+  droite = new V3(1, 0, 0);
+  rayon = 0.1;
   pays = null;
   monde = null;
   tenue = null;
 
+  /* tout en haut, la cime des arbres ; tout en bas, la roche */
+  static CIME = -0.55;
   static FOND = 5.2;
 
   constructor() {
@@ -106,7 +111,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     const R = this.reglette,
       regler = e => {
         const q = R.getBoundingClientRect();
-        this.descendre(clamp((e.clientY - q.top) / q.height, 0, 1) * Loupe.FOND);
+        this.descendre(lerp(Loupe.CIME, Loupe.FOND, clamp((e.clientY - q.top) / q.height, 0, 1)));
       };
     R.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -151,8 +156,8 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (this.on || !this.permise()) return;
     if (!this.monde) this.monde = new MondeDeLaLoupe();
     this.on = 1;
-    this.lieu = this.pays = null;
-    this.p = this.P = 0.35;
+    this.lieu = this.pays = this.dernier = null;
+    this.p = this.P = 0.2;
     this.boite.hidden = false;
     this.bouton.setAttribute('aria-pressed', 'true');
     this.bouton.setAttribute('aria-label', 'Ranger la loupe');
@@ -172,10 +177,11 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
 
   recommencer() {
     this.lieu = this.pays = null;
+    if (this.monde) this.monde.habitants.maisons.recommencer();
   }
 
   descendre(p) {
-    this.P = clamp(p, 0, Loupe.FOND);
+    this.P = clamp(p, Loupe.CIME, Loupe.FOND);
     contemplation.idle = 0;
   }
 
@@ -211,16 +217,32 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     return COUCHES[k] ? k : 'herbe';
   }
 
+  /* le point du sol sous ce point de l'écran : le relief compte, on vise deux fois */
+  static viser(x, y) {
+    const p = pickDir(x, y);
+    if (!p) return null;
+    p.normalize();
+    for (let i = 0; i < 3; i++) {
+      Loupe.BOULE.radius = Math.max(R * 0.98, Planete.rayonDuSol(p));
+      if (!ray.ray.intersectSphere(Loupe.BOULE, _nb)) break;
+      p.copy(_nb).normalize();
+    }
+    return p;
+  }
+
+  static BOULE = new THREE.Sphere(new V3(), 1);
+
   regarder(rdt) {
-    const p = pickDir(this.x, this.y),
+    const p = Loupe.viser(this.x, this.y),
       M = this.monde;
     if (!p) return false;
-    p.normalize();
-    const bord = pickDir(this.x + this.r * 0.5, this.y);
-    if (this.lieu && bord) {
-      const droite = _na.copy(bord.normalize()).sub(p),
-        large = droite.length() * 2;
-      if (large > 1e-5) M.glisse += (_nb.copy(p).sub(this.lieu).dot(droite.normalize()) / large) * 1;
+    const bord = Loupe.viser(this.x + this.r * 0.5, this.y);
+    if (bord) {
+      const large = this.droite.copy(bord).sub(p).length() * 2;
+      /* de loin comme de près, le verre montre un petit bout de pays */
+      this.rayon = clamp(large * 0.35, 0.05, 0.1);
+      this.droite.normalize();
+      if (this.lieu) M.glisse += _nb.copy(p).sub(this.lieu).dot(this.droite) / this.rayon;
     }
     this.lieu = p;
     const pays = Loupe.sol(p);
@@ -233,6 +255,13 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
         M.changer(pays);
       }
     } else this.attente = 0;
+    this.bouge = !this.dernier || this.dernier.distanceToSquared(p) > 1e-9;
+    if (this.bouge) {
+      M.installer(p, this.droite, this.rayon);
+      M.habitants.chercherLesArbres(p, this.droite, this.rayon);
+    }
+    this.dernier = p;
+    M.habitants.chercher(p, this.droite, this.rayon, rdt);
     return true;
   }
 
@@ -252,10 +281,11 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (!this.vue) return this.dire('');
     this.monde.cadrer(this.p, clamp(this.lieu.dot(directionDuSoleil) * 3 + 0.5, 0, 1));
     this.monde.vivre(souffleVivant.value);
-    const c = ParoiDesCouches.couche(this.pays, this.p);
-    this.dire(c[0]);
-    this.boite.style.setProperty('--p', (this.p / Loupe.FOND).toFixed(3));
-    this.reglette.setAttribute('aria-valuenow', Math.round((this.p / Loupe.FOND) * 100));
+    const c = ParoiDesCouches.couche(this.pays, Math.max(0, this.p));
+    this.dire(this.monde.habitants.nom(this.p) || c[0]);
+    const u = (this.p - Loupe.CIME) / (Loupe.FOND - Loupe.CIME);
+    this.boite.style.setProperty('--p', u.toFixed(3));
+    this.reglette.setAttribute('aria-valuenow', Math.round(u * 100));
     this.reglette.setAttribute('aria-valuetext', c[0]);
   }
 
@@ -266,7 +296,8 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
 
   /* après l'image de la planète, et jamais sur une photo */
   rendre() {
-    if (this.on && this.vue && !modePhoto.w && !carnetDessine.main && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r);
+    if (this.on && this.vue && !modePhoto.w && !carnetDessine.main && !carnetDessine.w)
+      this.monde.rendre(this.x, this.y, this.r, this.bouge);
   }
 }
 const loupe = new Loupe();

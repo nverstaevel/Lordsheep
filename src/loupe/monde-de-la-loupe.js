@@ -2,7 +2,7 @@
    Une vraie scène en relief, dessinée par-dessus la planète, dans le rond de la loupe : la surface du pays, et la paroi de terre dessous.
    Une unité vaut la moitié de la hauteur du verre. La terre s'enfonce vers le bas ; ce qui est creusé s'ouvre derrière la paroi. */
 class MondeDeLaLoupe {
-  static BRINS = 70;
+  static PAS = 32;
   static CAILLOUX = 26;
   static CREUX = 6;
   static GALERIES = 10;
@@ -23,8 +23,9 @@ class MondeDeLaLoupe {
     this.scene.add(this.lumiere, soleil);
     this.batirLeRond();
     this.batirLaParoi();
-    this.batirLaSurface();
+    this.batirLeDehors();
     this.batirLesCailloux();
+    this.habitants = new HabitantsDeLaLoupe(this);
   }
 
   /* hors du rond, rien ne se dessine : un masque invisible, tout devant */
@@ -87,25 +88,27 @@ class MondeDeLaLoupe {
   batirLaParoi() {
     const L = 3.6,
       H = ParoiDesCouches.HAUTE,
-      g = new THREE.PlaneGeometry(L, H, 24, 1);
+      g = (this.geometrieDeLaParoi = new THREE.PlaneGeometry(L, H, MondeDeLaLoupe.PAS, 1));
     g.translate(0, -H / 2, 0);
     const P = g.attributes.position;
+    this.bords = Array.from({ length: MondeDeLaLoupe.PAS + 1 }, (_, i) => ({ x: P.getX(i), y: 0 }));
     for (let i = 0; i < P.count; i++) P.setZ(i, MondeDeLaLoupe.creusement(P.getX(i)));
-    this.uParoi = { uCr: { value: this.creux }, uGa: { value: this.galeries }, uGl: { value: 0 }, uFond: { value: 0 } };
+    g.setAttribute('aTop', new THREE.BufferAttribute(new Float32Array(P.count), 1));
+    this.uParoi = { uCr: { value: this.creux }, uGa: { value: this.galeries }, uGl: { value: 0 }, uJo: { value: 1 } };
     const matiere = fond => {
       const m = new THREE.MeshBasicMaterial({ map: this.paroi.texture });
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, this.uParoi, { uFond: { value: fond } });
         sh.vertexShader = sh.vertexShader
-          .replace('void main() {', 'varying vec2 vLo; uniform float uGl; void main() {')
+          .replace('void main() {', 'varying vec2 vLo; varying float vSo; attribute float aTop; uniform float uGl; void main() {')
           .replace(
             '#include <uv_vertex>',
-            `vLo = position.xy; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. + position.y / ${H.toFixed(1)});`
+            `vLo = position.xy; vSo = aTop - position.y; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. - vSo / ${H.toFixed(1)});`
           );
         sh.fragmentShader = sh.fragmentShader
           .replace(
             'void main() {',
-            `varying vec2 vLo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
+            `varying vec2 vLo; varying float vSo; uniform float uJo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
             float creuse(vec2 p) {
               float d = 9.;
               for (int i = 0; i < ${MondeDeLaLoupe.CREUX}; i++) if (uCr[i].z > 0.) d = min(d, (length((p - uCr[i].xy) / uCr[i].zw) - 1.) * min(uCr[i].z, uCr[i].w));
@@ -114,12 +117,14 @@ class MondeDeLaLoupe {
             }
             void main() {
               float dc = creuse(vLo);
-              if (uFond < .5 && dc < 0.) discard;`
+              if (uFond < .5 ? dc < 0. : vSo < .3) discard;`
           )
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
             diffuseColor.rgb *= 1. - .16 * smoothstep(.55, 1.15, abs(vLo.x));
+            /* le bord prend la lumière du dehors ; dessous, la loupe éclaire */
+            diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.34, .42, .62), vec3(1.), uJo), smoothstep(.3, .05, vSo));
             if (uFond > .5) diffuseColor.rgb = mix(diffuseColor.rgb * .3, vec3(.09, .06, .05), .45);
             else diffuseColor.rgb = mix(vec3(.1, .07, .06), diffuseColor.rgb, smoothstep(.018, .03, dc));`
           );
@@ -135,28 +140,7 @@ class MondeDeLaLoupe {
 
   /* la paroi s'arrondit autour du regard */
   static creusement(x) {
-    return 0.16 * x * x;
-  }
-
-  batirLaSurface() {
-    this.ciel = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.MeshBasicMaterial());
-    this.ciel.position.set(0, 3, -5);
-    this.dessus = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6, 1, 1), new THREE.MeshBasicMaterial());
-    this.dessus.rotation.x = -Math.PI / 2;
-    this.dessus.position.set(0, 0, -2.35);
-    this.scene.add(this.ciel, this.dessus);
-    const g = Forme.assembler([
-      [Forme.cone(0.03, 0.24, 4), '#ffffff', matriceTournee(0, 0.09, 0, 1, 1, 1, 0.1, 0)],
-      [Forme.cone(0.026, 0.18, 4), '#e8e8e8', matriceTournee(0.03, 0.06, 0.01, 1, 1, 1, 0.4, 1.4)],
-      [Forme.cone(0.026, 0.19, 4), '#dddddd', matriceTournee(-0.03, 0.07, 0, 1, 1, 1, 0.4, -1.6)]
-    ]);
-    this.brins = this.peuple(g, MondeDeLaLoupe.BRINS, 0.006);
-    this.places = Array.from({ length: MondeDeLaLoupe.BRINS }, (_, i) => ({
-      x: (i * 0.618034 * 5) % 5,
-      z: 0.12 - 3 * Math.pow((i * 0.754877) % 1, 1.6),
-      t: 0.7 + 0.7 * ((i * 0.5698) % 1),
-      a: i * 2.4
-    }));
+    return 0.04 * x * x;
   }
 
   batirLesCailloux() {
@@ -175,6 +159,7 @@ class MondeDeLaLoupe {
   }
 
   changer(pays) {
+    this.neuve = true;
     this.pays = pays;
     const c = SOLC[pays] || SOLC.herbe;
     this.mer = /^f/.test(pays) && pays !== 'foret';
@@ -183,53 +168,153 @@ class MondeDeLaLoupe {
     this.paroi.peindre(pays, this.couleur);
   }
 
-  /* y : la profondeur du regard, 0 à la surface ; jour : 0 la nuit, 1 à midi */
-  cadrer(y, jour) {
-    const h = 0.9 - 0.7 * clamp(y / 1.2, 0, 1);
-    this.camera.position.set(0, -y + h, 3.62);
-    this.camera.lookAt(0, -y, 0);
-    const l = 0.42 + 0.58 * jour;
-    this.dessus.material.color.set(this.couleur).multiplyScalar(l);
-    this.ciel.material.color.set('#16223f').lerp(MondeDeLaLoupe.CIEL.set(this.mer ? '#3b9cc8' : '#aee0f4'), jour);
-    this.clarte = l;
-    this.fondu = y;
+  /* --- le dehors : la vraie planète, vue de tout près et coupée devant nous ---
+     Le verre a son propre œil, posé au ras du sol. Tout ce qui est devant la coupe disparaît : son image commence là. */
+  batirLeDehors() {
+    this.oeil = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+    this.image = new THREE.WebGLMultisampleRenderTarget(16, 16);
+    this.fondDuVerre = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.MeshBasicMaterial({ map: this.image.texture, depthWrite: false })
+    );
+    const d = 12;
+    this.fondDuVerre.position.z = -d;
+    this.fondDuVerre.scale.setScalar(d * Math.tan((this.oeil.fov * Math.PI) / 360));
+    this.fondDuVerre.renderOrder = -5;
+    this.camera.add(this.fondDuVerre);
   }
 
+  static ENCRE_FINE = 4.4;
+  static COUPE = 0.3;
   static CIEL = new THREE.Color();
+  static M = new THREE.Matrix4();
+  static PLAN = new THREE.Plane();
+  static Q = new THREE.Vector4();
+
+  /* le repère du verre sur la planète : x à droite, y vers le ciel, z vers nous ; une unité vaut le rayon du verre */
+  installer(p, droite, rayon) {
+    this.echelle = rayon * R;
+    const z = _nc.crossVectors(droite, p).normalize(),
+      centre = _nb
+        .copy(p)
+        .addScaledVector(z, rayon * MondeDeLaLoupe.COUPE)
+        .normalize(),
+      x = _na.crossVectors(centre, z).normalize().negate();
+    if (x.dot(droite) < 0) x.negate();
+    z.crossVectors(x, centre).normalize();
+    this.haut = Math.max(Planete.rayonDuSol(centre), 0);
+    (this.repere = this.repere || new THREE.Matrix4()).makeBasis(x, centre, z).scale(MondeDeLaLoupe.O.scale.setScalar(this.echelle));
+    this.repere.setPosition(centre.x * this.haut, centre.y * this.haut, centre.z * this.haut);
+    /* le haut de la paroi épouse le vrai relief */
+    const q = new V3();
+    for (const g of this.bords) {
+      q.copy(centre)
+        .addScaledVector(x, g.x * rayon)
+        .normalize();
+      const h = Planete.rayonDuSol(q);
+      g.y = (h * q.dot(centre) - this.haut) / this.echelle;
+    }
+    const P = this.geometrieDeLaParoi.attributes.position;
+    const N = MondeDeLaLoupe.PAS + 1,
+      T = this.geometrieDeLaParoi.attributes.aTop;
+    for (let i = 0; i < N; i++) {
+      const h = this.bords[i].y + 0.015;
+      P.setY(i, h);
+      T.setX(i, h);
+      T.setX(i + N, h);
+    }
+    P.needsUpdate = T.needsUpdate = true;
+  }
+
+  /* y : la profondeur du regard, 0 à la surface ; jour : 0 la nuit, 1 à midi */
+  cadrer(y, jour) {
+    const h = 1.25 - 0.95 * clamp(y / 1.3, 0, 1);
+    this.camera.position.set(0, -y + h, 3.62);
+    this.camera.lookAt(0, -y, 0);
+    this.jour = jour;
+    this.fondu = y;
+    this.fondDuVerre.visible = y < 1.6;
+  }
+
+  /* une image du dehors, toutes les deux ou trois images : le reste du temps, le verre garde la précédente */
+  photographier(points) {
+    if (!this.fondDuVerre.visible || !this.repere) return;
+    const t = Math.max(16, Math.round(points * renderer.getPixelRatio()));
+    if (this.image.width !== t) this.image.setSize(t, t);
+    const o = this.oeil,
+      c = this.camera;
+    c.updateMatrixWorld();
+    o.matrixAutoUpdate = false;
+    /* le même regard que celui du petit monde, posé sur la planète ; l'échelle passe dans la distance */
+    MondeDeLaLoupe.M.copy(this.repere).multiply(c.matrixWorld).decompose(o.position, o.quaternion, MondeDeLaLoupe.O.scale);
+    o.matrix.compose(o.position, o.quaternion, MondeDeLaLoupe.UN);
+    o.near = 0.05;
+    o.far = 40;
+    o.updateProjectionMatrix();
+    o.updateMatrixWorld(true);
+    this.couper(o);
+    const A = renderer.autoClear,
+      ras = rsK.value;
+    /* de si près, le trait d'encre doit s'affiner ; et le contour de la planète n'a rien à faire dans la coupe */
+    rsK.value = MondeDeLaLoupe.ENCRE_FINE;
+    planetHull.visible = false;
+    renderer.setRenderTarget(this.image);
+    renderer.setClearColor(
+      this.mer && this.sousLEau ? '#2f8fc0' : MondeDeLaLoupe.CIEL.set('#1c2a4c').lerp(_nC.set('#aee0f4'), this.jour),
+      1
+    );
+    renderer.autoClear = true;
+    scene.autoUpdate = false;
+    try {
+      fluidite.rendre(o);
+    } finally {
+      scene.autoUpdate = true;
+      rsK.value = ras;
+      planetHull.visible = true;
+      renderer.autoClear = A;
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(0x000000, 0);
+    }
+  }
+
+  static UN = new V3(1, 1, 1);
+
+  /* le premier plan de l'œil devient la coupe elle-même (projection oblique) : ce qui est devant n'est pas dessiné */
+  couper(o) {
+    const e = this.repere.elements,
+      n = _na.set(-e[8], -e[9], -e[10]).normalize(),
+      P = MondeDeLaLoupe.PLAN.setFromNormalAndCoplanarPoint(n, _nb.set(e[12], e[13], e[14])).applyMatrix4(o.matrixWorldInverse),
+      m = o.projectionMatrix.elements,
+      q = MondeDeLaLoupe.Q,
+      c = q.set((Math.sign(P.normal.x) + m[8]) / m[0], (Math.sign(P.normal.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]),
+      k = 2 / (P.normal.x * c.x + P.normal.y * c.y + P.normal.z * c.z + P.constant * c.w);
+    m[2] = P.normal.x * k;
+    m[6] = P.normal.y * k;
+    m[10] = P.normal.z * k + 1;
+    m[14] = P.constant * k;
+    o.projectionMatrixInverse.copy(o.projectionMatrix).invert();
+  }
 
   vivre(now) {
     this.uParoi.uGl.value = this.glisse;
-    const vus = this.fondu < 1.3;
-    this.dessus.visible = this.ciel.visible = vus;
+    this.uParoi.uJo.value = this.jour;
     let n = 0;
-    if (vus && this.herbeux) {
-      _nC.set(this.couleur).multiplyScalar(1.3 * this.clarte);
-      for (const b of this.places) {
-        const x = this.enroule(b.x, 5);
-        MondeDeLaLoupe.poser(
-          this.brins,
-          n,
-          x,
-          0,
-          b.z + (b.z > -0.1 ? MondeDeLaLoupe.creusement(x) : 0),
-          b.t,
-          b.a,
-          0.1 * Math.sin(now * 1.6 + b.a)
-        );
-        this.brins.setColorAt(n++, _nC);
-      }
-    }
-    MondeDeLaLoupe.compter(this.brins, n);
-    n = 0;
     for (const p of this.pierres) {
       const x = this.enroule(p.x, ParoiDesCouches.LARGE),
         c = ParoiDesCouches.couche(this.pays, -p.y);
-      if (['eau', 'flots', 'lave', 'bulles'].includes(c[3]) || this.estCreuse(x, p.y, 0.14)) continue;
+      if (['eau', 'flots', 'lave', 'bulles'].includes(c[3]) || p.y > this.sommet(x) - 0.2 || this.estCreuse(x, p.y, 0.14)) continue;
       MondeDeLaLoupe.poser(this.cailloux, n, x, p.y, MondeDeLaLoupe.creusement(x), p.t, p.a, p.a);
       _nC.set(c[1]).lerp(WHITE, 0.28);
       this.cailloux.setColorAt(n++, _nC);
     }
     MondeDeLaLoupe.compter(this.cailloux, n);
+    this.habitants.vivre(now);
+  }
+
+  /* la hauteur du sol, à cet endroit de la coupe */
+  sommet(x) {
+    const N = MondeDeLaLoupe.PAS;
+    return this.bords[Math.round(clamp(x / 3.6 + 0.5, 0, 1) * N)].y;
   }
 
   estCreuse(x, y, marge) {
@@ -257,7 +342,11 @@ class MondeDeLaLoupe {
   }
 
   /* x, y : le centre du verre, en points de l'écran ; r : son rayon */
-  rendre(x, y, r) {
+  rendre(x, y, r, bouge) {
+    this.tour = (this.tour || 0) + 1;
+    const tous = (bouge ? 2 : 3) + (performances.lent || cadenceAlternee.on ? 1 : 0);
+    if (this.tour % tous === 0 || this.neuve) this.photographier(r * 2);
+    this.neuve = false;
     const auto = renderer.autoClear;
     renderer.autoClear = false;
     renderer.setScissorTest(true);

@@ -491,6 +491,8 @@ faune/apaisement.js
 souvenirs/carnet.js
 loupe/couches.js
 loupe/monde-de-la-loupe.js
+loupe/maisons.js
+loupe/habitants.js
 loupe/loupe.js
 interface/pause.js
 interface/genese.js

@@ -17,9 +17,9 @@ class Fluidite {
   envoi = 0;
   etalon = 0;
 
-  rendre() {
+  rendre(oeil = camera) {
     const A = scene.children;
-    if (this.off) return renderer.render(scene, camera);
+    if (this.off) return renderer.render(scene, oeil);
     const t0 = performance.now();
     _fuC.length = 0;
     for (let i = 0; i < A.length; i++) {
@@ -29,7 +29,7 @@ class Fluidite {
     }
     scene.children = _fuC;
     try {
-      renderer.render(scene, camera);
+      renderer.render(scene, oeil);
     } finally {
       scene.children = A;
       this.envoi += performance.now() - t0;
@@ -114,7 +114,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v448',
+      'Lordsheep v449',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
