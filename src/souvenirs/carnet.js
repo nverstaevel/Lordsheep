@@ -521,7 +521,7 @@ const BOOK = [
     'Un soleil, puis une lune, puis cent étoiles qui s’envolent.',
     'Dans les prés, du printemps à l’automne'
   ],
-  ['ronce', '🫐', 'La ronce', 'Fleurs au printemps, mûres en fin d’été. Elle nourrit ceux qui la voyagent.', 'En lisière'],
+  ['ronce', '🫐', 'La ronce', 'Fleurs au printemps, mûres en fin d’été. Elle nourrit ceux qui la font voyager.', 'En lisière'],
   [
     's_cercle',
     '♾️',
@@ -2177,7 +2177,7 @@ const BOOK = [
     'De longues jambes, une tache rouge, et une voix qui porte loin.',
     'Dans la tourbière, du printemps à l’automne'
   ],
-  ['drosera', '✴️', 'La droséra', 'Ce n’est pas de la rosée.', 'Au bord des mares de la tourbière, de tout près'],
+  ['drosera', '✴️', 'Le droséra', 'Ce n’est pas de la rosée.', 'Au bord des mares de la tourbière, de tout près'],
   ['sarracenie', '🏺', 'La sarracénie', 'Un cornet, un couvercle, de la pluie au fond.', 'Dans la tourbière, de tout près'],
   ['linaigrette', '☁️', 'La linaigrette', 'Un petit nuage au bout d’une tige.', 'Dans la tourbière, à la fin du printemps'],
   ['s_tbdanse', '💃', 'La danse des grues', 'On salue, on saute ailes ouvertes, on tourne.', 'Dans la tourbière, surtout au printemps'],
@@ -2678,7 +2678,7 @@ const BOOK = [
     'Sur leur route, entre l’arbre et le nid'
   ],
   ['morpho', '🦋', 'Le morpho', 'Le bleu n’est pas une couleur : c’est un jeu de lumière.', 'Entre les arbres'],
-  ['jacana', '🪷', 'La jacana', 'Elle a les plus longs doigts du marais.', 'Sur les nénuphars'],
+  ['jacana', '🪷', 'Le jacana', 'Il a les plus longs doigts du marais.', 'Sur les nénuphars'],
   ['fromager', '🌳', 'Le fromager', 'Un arbre avec des murs et des lianes.', 'Dans la jungle'],
   ['heliconia', '🌺', 'L’héliconia', 'Une fleur dessinée pour un bec.', 'Dans la jungle'],
   ['nenugeant', '🪷', 'Le nénuphar géant', 'Un plateau rond, au bord relevé.', 'Sur le bras mort'],

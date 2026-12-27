@@ -4,6 +4,7 @@
 class LisieresQuiBougent extends Systeme {
   on = 1;
   essai = 10;
+  regard = 0;
   F = null;
   an = null;
   st = { devant: 0, derriere: 0 };
@@ -69,12 +70,25 @@ class LisieresQuiBougent extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     const an = memoireDePlanete.m ? memoireDePlanete.m.an : 0;
-    if (this.F && this.an === an) return;
+    if (this.F && this.an === an) {
+      if ((this.regard -= dt) <= 0) this.laisserLaPlace();
+      return;
+    }
     if (!this.monTour(dt)) return;
     /* après chaque hiver, la lisière n'est plus tout à fait au même endroit */
     this.essai = 6;
     this.an = an;
     this.peupler();
+  }
+
+  /* l'eau a pu bouger depuis : ce qui se retrouve dans un ruisseau ou un lac s'en va */
+  laisserLaPlace() {
+    this.regard = 5;
+    const auSec = o => Planete.convientALHerbe(o.p);
+    for (const f of this.F) {
+      f.A = f.A.filter(auSec);
+      f.D = f.D.filter(auSec);
+    }
   }
 
   dessiner(rdt, now) {

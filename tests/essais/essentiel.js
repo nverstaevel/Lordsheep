@@ -102,6 +102,9 @@ const EPREUVES = {
     const defauts = [],
       Planete = __ev('Planete');
     for (const s of __ev('vieuxSentiers').S) if (s.L.some(p => Planete.altitude(p) < 0)) defauts.push('un sentier dans la mer');
+    /* un lac peut avoir monté depuis : la lisière a cinq secondes pour s'en aller */
+    __ev('lisieresQuiBougent').F[0]?.A.push({ p: __ev('ruisseaux').P[0].p.clone() });
+    __vivre(120);
     for (const f of __ev('lisieresQuiBougent').F)
       if ([...f.A, ...f.D].some(o => !Planete.convientALHerbe(o.p))) defauts.push('une lisière hors de l’herbe');
     return defauts;
@@ -182,8 +185,10 @@ const EPREUVES = {
         return __ev('heureDuMonde') - h;
       };
     __ev('Regard.suivre')(null);
-    const plein = jour(false),
-      moitie = jour(true);
+    /* l'allure du jour change un peu avec l'heure : on compare à la moyenne d'avant et d'après */
+    const avantJour = jour(false),
+      moitie = jour(true),
+      plein = (avantJour + jour(false)) / 2;
     if (Math.abs(plein - moitie) > plein * 0.03) defauts.push(`jour ${plein.toFixed(3)} puis ${moitie.toFixed(3)}`);
     const ici = __ev('faceAuCiel'),
       avant = ici.clone();

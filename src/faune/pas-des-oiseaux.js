@@ -1,5 +1,5 @@
 /* ================= v382 : les pas des oiseaux =================
-   L'ibis, le courlis, la jacana, le corbeau glissaient, les pattes raides. Leurs deux pattes marchent maintenant à la vitesse du déplacement.
+   L'ibis, le courlis, le jacana, le corbeau glissaient, les pattes raides. Leurs deux pattes marchent maintenant à la vitesse du déplacement.
    Le modèle est d'un seul tenant : c'est le balancier des petites bêtes (genoux.js) qui sert, et la foulée se mesure à la distance vraiment parcourue. */
 class PasDesOiseaux {
   on = 1;

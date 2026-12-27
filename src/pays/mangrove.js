@@ -395,7 +395,7 @@ class Mangrove extends Systeme {
           { duel: 'Deux crabes se serrent la pince. Très fort', rentre: 'Le crabe rentre chez lui, de travers mais vite' }[m.st] ||
             (m.ma
               ? 'Le crabe violoniste salue, de sa pince trop grande : venez voir mon terrier'
-              : 'La crabe violoniste choisit : elle regarde qui salue le mieux')
+              : 'La femelle violoniste choisit : elle regarde qui salue le mieux')
         );
       else
         at(

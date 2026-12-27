@@ -561,7 +561,7 @@ class Tourbiere extends Systeme {
         L.push({
           k: 'drosera',
           p: d.p,
-          t: d.fe ? 'La feuille se referme, sans se presser' : 'Une droséra : ce n’est pas de la rosée, c’est de la colle'
+          t: d.fe ? 'La feuille se referme, sans se presser' : 'Un droséra : ce n’est pas de la rosée, c’est de la colle'
         });
       for (const d of this.P) L.push({ k: 'sarracenie', p: d.p, t: 'Une sarracénie. Le couvercle ne ferme jamais, c’est inutile' });
       if (this.bon) for (const b of this.B) L.push({ k: 'libellule', p: b.p, t: 'Une libellule rouge, immobile à toute vitesse' });

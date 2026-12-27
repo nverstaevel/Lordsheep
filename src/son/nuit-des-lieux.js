@@ -1,6 +1,6 @@
 /* ================= v418 : les voix de la nuit, lieu par lieu =================
    Le jour, chaque pays a son chœur. La nuit, il a une voix, une seule à la fois, et beaucoup de silence autour.
-   Le potou pleure sous la canopée, l'hyène demande quelque chose dans la savane, le ninoxe répète son nom dans le bush, le butor souffle dans une bouteille au bord de l'eau, et sous la glace un phoque glisse d'une note à l'autre. */
+   Le potou pleure sous la canopée, l'hyène demande quelque chose dans la savane, la ninoxe répète son nom dans le bush, le butor souffle dans une bouteille au bord de l'eau, et sous la glace un phoque glisse d'une note à l'autre. */
 const NDL = {
   foret: ['hulottine', 'petitduc'],
   herbe: ['petitduc', 'rale', 'engoulevent'],

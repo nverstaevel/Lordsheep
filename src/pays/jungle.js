@@ -1758,7 +1758,7 @@ class Jungle extends Chronique {
           : 'Une dendrobate. Ses couleurs disent : ne me mange pas'
       )
     );
-    at('jacana', this.I, 'La jacana marche sur les nénuphars. Ses doigts sont plus longs que ses soucis');
+    at('jacana', this.I, 'Le jacana marche sur les nénuphars. Ses doigts sont plus longs que ses soucis');
     for (const v of this.V) at('morpho', v, 'Le morpho : bleu dessus, brun dessous. Il clignote dans la forêt');
     const N = this.N;
     if (N && N.E)

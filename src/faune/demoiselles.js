@@ -1,6 +1,6 @@
 /* ================= v404 : demoiselles et grands æschnes =================
    Le long des rivières lentes, les demoiselles aux ailes sombres ont chacune leur brin d'herbe. Qu'un voisin s'approche, et l'on danse devant lui, ailes ouvertes, jusqu'à ce qu'il s'en aille.
-   Les couples forment un cœur, puis elle pond dans l'eau, au ras du courant. Plus haut, un grand æschne fait et refait le même trajet : il file, s'arrête net, regarde, repart. */
+   Les couples forment un cœur, puis elle pond dans l'eau, au ras du courant. Plus haut, une grande æschne fait et refait le même trajet : il file, s'arrête net, regarde, repart. */
 class Demoiselles extends Systeme {
   on = 1;
   essai = 6;
@@ -309,7 +309,7 @@ class Demoiselles extends Systeme {
           k: 'lieu',
           p: X.A.p,
           o: X.A,
-          t: X.A.st === 'arret' ? 'Le grand æschne s’est arrêté en l’air, pour regarder' : 'Un grand æschne fait sa ronde'
+          t: X.A.st === 'arret' ? 'La grande æschne s’est arrêtée en l’air, pour regarder' : 'Une grande æschne fait sa ronde'
         });
     }
   }

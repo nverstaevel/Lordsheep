@@ -22148,7 +22148,7 @@ HAIKUS.push(
   ['tamanoirdort', 'Il replie la nuit\nsur son long nez, et sa queue\nfait la couverture'],
   ['dendropere', 'Sur le dos du père,\nun têtard fait le voyage\nvers sa chambre d’eau'],
   ['fourmifeuille', 'La forêt se met\nen route, feuille après feuille,\nsur six petites pattes'],
-  ['jacana', 'Elle marche sur l’eau.\nLe miracle a de grands doigts\net des feuilles rondes'],
+  ['jacana', 'Il marche sur l’eau.\nLe miracle a de grands doigts\net des feuilles rondes'],
   ['morphoeclat', 'Bleu — plus rien — bleu — rien.\nLe morpho épelle son nom\nentre les arbres']
 );
 HAIKUS.push(
@@ -62761,7 +62761,7 @@ class Jungle extends Chronique {
           : 'Une dendrobate. Ses couleurs disent : ne me mange pas'
       )
     );
-    at('jacana', this.I, 'La jacana marche sur les nénuphars. Ses doigts sont plus longs que ses soucis');
+    at('jacana', this.I, 'Le jacana marche sur les nénuphars. Ses doigts sont plus longs que ses soucis');
     for (const v of this.V) at('morpho', v, 'Le morpho : bleu dessus, brun dessous. Il clignote dans la forêt');
     const N = this.N;
     if (N && N.E)
@@ -64806,7 +64806,7 @@ class Mangrove extends Systeme {
           { duel: 'Deux crabes se serrent la pince. Très fort', rentre: 'Le crabe rentre chez lui, de travers mais vite' }[m.st] ||
             (m.ma
               ? 'Le crabe violoniste salue, de sa pince trop grande : venez voir mon terrier'
-              : 'La crabe violoniste choisit : elle regarde qui salue le mieux')
+              : 'La femelle violoniste choisit : elle regarde qui salue le mieux')
         );
       else
         at(
@@ -85329,7 +85329,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v444',
+      'Lordsheep v445',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -110702,7 +110702,7 @@ class Tourbiere extends Systeme {
         L.push({
           k: 'drosera',
           p: d.p,
-          t: d.fe ? 'La feuille se referme, sans se presser' : 'Une droséra : ce n’est pas de la rosée, c’est de la colle'
+          t: d.fe ? 'La feuille se referme, sans se presser' : 'Un droséra : ce n’est pas de la rosée, c’est de la colle'
         });
       for (const d of this.P) L.push({ k: 'sarracenie', p: d.p, t: 'Une sarracénie. Le couvercle ne ferme jamais, c’est inutile' });
       if (this.bon) for (const b of this.B) L.push({ k: 'libellule', p: b.p, t: 'Une libellule rouge, immobile à toute vitesse' });
@@ -122596,7 +122596,7 @@ class MangerPourDeVrai {
 const mangerPourDeVrai = new MangerPourDeVrai();
 const _mgA = new V3();
 /* ================= v382 : les pas des oiseaux =================
-   L'ibis, le courlis, la jacana, le corbeau glissaient, les pattes raides. Leurs deux pattes marchent maintenant à la vitesse du déplacement.
+   L'ibis, le courlis, le jacana, le corbeau glissaient, les pattes raides. Leurs deux pattes marchent maintenant à la vitesse du déplacement.
    Le modèle est d'un seul tenant : c'est le balancier des petites bêtes (genoux.js) qui sert, et la foulée se mesure à la distance vraiment parcourue. */
 class PasDesOiseaux {
   on = 1;
@@ -139475,7 +139475,7 @@ Z2M.push(...pdpTous);
 papillonsDesPays.brancher();
 /* ================= v404 : demoiselles et grands æschnes =================
    Le long des rivières lentes, les demoiselles aux ailes sombres ont chacune leur brin d'herbe. Qu'un voisin s'approche, et l'on danse devant lui, ailes ouvertes, jusqu'à ce qu'il s'en aille.
-   Les couples forment un cœur, puis elle pond dans l'eau, au ras du courant. Plus haut, un grand æschne fait et refait le même trajet : il file, s'arrête net, regarde, repart. */
+   Les couples forment un cœur, puis elle pond dans l'eau, au ras du courant. Plus haut, une grande æschne fait et refait le même trajet : il file, s'arrête net, regarde, repart. */
 class Demoiselles extends Systeme {
   on = 1;
   essai = 6;
@@ -139784,7 +139784,7 @@ class Demoiselles extends Systeme {
           k: 'lieu',
           p: X.A.p,
           o: X.A,
-          t: X.A.st === 'arret' ? 'Le grand æschne s’est arrêté en l’air, pour regarder' : 'Un grand æschne fait sa ronde'
+          t: X.A.st === 'arret' ? 'La grande æschne s’est arrêtée en l’air, pour regarder' : 'Une grande æschne fait sa ronde'
         });
     }
   }
@@ -143442,7 +143442,7 @@ const npNappe = (() => {
 nuitsDePleineLune.brancher();
 /* ================= v418 : les voix de la nuit, lieu par lieu =================
    Le jour, chaque pays a son chœur. La nuit, il a une voix, une seule à la fois, et beaucoup de silence autour.
-   Le potou pleure sous la canopée, l'hyène demande quelque chose dans la savane, le ninoxe répète son nom dans le bush, le butor souffle dans une bouteille au bord de l'eau, et sous la glace un phoque glisse d'une note à l'autre. */
+   Le potou pleure sous la canopée, l'hyène demande quelque chose dans la savane, la ninoxe répète son nom dans le bush, le butor souffle dans une bouteille au bord de l'eau, et sous la glace un phoque glisse d'une note à l'autre. */
 const NDL = {
   foret: ['hulottine', 'petitduc'],
   herbe: ['petitduc', 'rale', 'engoulevent'],
@@ -145097,6 +145097,7 @@ bergesQuiAvancent.brancher();
 class LisieresQuiBougent extends Systeme {
   on = 1;
   essai = 10;
+  regard = 0;
   F = null;
   an = null;
   st = { devant: 0, derriere: 0 };
@@ -145162,12 +145163,25 @@ class LisieresQuiBougent extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     const an = memoireDePlanete.m ? memoireDePlanete.m.an : 0;
-    if (this.F && this.an === an) return;
+    if (this.F && this.an === an) {
+      if ((this.regard -= dt) <= 0) this.laisserLaPlace();
+      return;
+    }
     if (!this.monTour(dt)) return;
     /* après chaque hiver, la lisière n'est plus tout à fait au même endroit */
     this.essai = 6;
     this.an = an;
     this.peupler();
+  }
+
+  /* l'eau a pu bouger depuis : ce qui se retrouve dans un ruisseau ou un lac s'en va */
+  laisserLaPlace() {
+    this.regard = 5;
+    const auSec = o => Planete.convientALHerbe(o.p);
+    for (const f of this.F) {
+      f.A = f.A.filter(auSec);
+      f.D = f.D.filter(auSec);
+    }
   }
 
   dessiner(rdt, now) {
@@ -147724,7 +147738,7 @@ const BOOK = [
     'Un soleil, puis une lune, puis cent étoiles qui s’envolent.',
     'Dans les prés, du printemps à l’automne'
   ],
-  ['ronce', '🫐', 'La ronce', 'Fleurs au printemps, mûres en fin d’été. Elle nourrit ceux qui la voyagent.', 'En lisière'],
+  ['ronce', '🫐', 'La ronce', 'Fleurs au printemps, mûres en fin d’été. Elle nourrit ceux qui la font voyager.', 'En lisière'],
   [
     's_cercle',
     '♾️',
@@ -149380,7 +149394,7 @@ const BOOK = [
     'De longues jambes, une tache rouge, et une voix qui porte loin.',
     'Dans la tourbière, du printemps à l’automne'
   ],
-  ['drosera', '✴️', 'La droséra', 'Ce n’est pas de la rosée.', 'Au bord des mares de la tourbière, de tout près'],
+  ['drosera', '✴️', 'Le droséra', 'Ce n’est pas de la rosée.', 'Au bord des mares de la tourbière, de tout près'],
   ['sarracenie', '🏺', 'La sarracénie', 'Un cornet, un couvercle, de la pluie au fond.', 'Dans la tourbière, de tout près'],
   ['linaigrette', '☁️', 'La linaigrette', 'Un petit nuage au bout d’une tige.', 'Dans la tourbière, à la fin du printemps'],
   ['s_tbdanse', '💃', 'La danse des grues', 'On salue, on saute ailes ouvertes, on tourne.', 'Dans la tourbière, surtout au printemps'],
@@ -149881,7 +149895,7 @@ const BOOK = [
     'Sur leur route, entre l’arbre et le nid'
   ],
   ['morpho', '🦋', 'Le morpho', 'Le bleu n’est pas une couleur : c’est un jeu de lumière.', 'Entre les arbres'],
-  ['jacana', '🪷', 'La jacana', 'Elle a les plus longs doigts du marais.', 'Sur les nénuphars'],
+  ['jacana', '🪷', 'Le jacana', 'Il a les plus longs doigts du marais.', 'Sur les nénuphars'],
   ['fromager', '🌳', 'Le fromager', 'Un arbre avec des murs et des lianes.', 'Dans la jungle'],
   ['heliconia', '🌺', 'L’héliconia', 'Une fleur dessinée pour un bec.', 'Dans la jungle'],
   ['nenugeant', '🪷', 'Le nénuphar géant', 'Un plateau rond, au bord relevé.', 'Sur le bras mort'],

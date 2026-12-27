@@ -1258,7 +1258,7 @@ HAIKUS.push(
   ['tamanoirdort', 'Il replie la nuit\nsur son long nez, et sa queue\nfait la couverture'],
   ['dendropere', 'Sur le dos du père,\nun têtard fait le voyage\nvers sa chambre d’eau'],
   ['fourmifeuille', 'La forêt se met\nen route, feuille après feuille,\nsur six petites pattes'],
-  ['jacana', 'Elle marche sur l’eau.\nLe miracle a de grands doigts\net des feuilles rondes'],
+  ['jacana', 'Il marche sur l’eau.\nLe miracle a de grands doigts\net des feuilles rondes'],
   ['morphoeclat', 'Bleu — plus rien — bleu — rien.\nLe morpho épelle son nom\nentre les arbres']
 );
 HAIKUS.push(
