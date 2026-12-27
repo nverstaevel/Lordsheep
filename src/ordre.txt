@@ -457,6 +457,12 @@ mer/monts-sous-marins.js
 mer/anciennes-baleines.js
 mer/lumieres-des-abysses.js
 mer/tortues-au-large.js
+ciel/pluies-d-etoiles.js
+mer/nuits-de-pleine-lune.js
+son/nuit-des-lieux.js
+faune/chasseurs-de-nuit.js
+faune/regards-dans-la-nuit.js
+monde/rosee.js
 ciel/ciels-rares.js
 son/voix-de-chacun.js
 son/choeur-des-lieux.js

@@ -112,8 +112,10 @@ const luEau = sh => {
         float sp = smoothstep(.955, .985, dot(rr, uSun)) * smoothstep(.8, .25, nd) * smoothstep(-.1, .03, nd), sg = smoothstep(.6, 1., dot(reflect(-vv, lw), uSun)) * (go + ro); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.05, .8, .62) + vec3(.42, .2, .04), min(1., sg * .7 * lk)) + vec3(1., .82, .45) * sp * .8 * lk; float sm = smoothstep(.955, .985, dot(rr, -uSun)) * nt * uLu.y; gl_FragColor.rgb += vec3(.62, .74, 1.) * sm * .5 * lk; }`
   );
 };
+/* ce qu'il y a de lumière à renvoyer pour un œil : la lune, et un peu d'étoiles */
+const LUOL = { value: 1 };
 function nightPatch(sh) {
-  Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC });
+  Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC, uOl: LUOL });
   sh.uniforms.uSun = NIGHT_U;
   if (!sh.vieFait) souffleVivant.nuancer(sh);
   sh.vertexShader = sh.vertexShader
@@ -125,7 +127,7 @@ function nightPatch(sh) {
   sh.fragmentShader = sh.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
+      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
     )
     .replace(
       '#include <dithering_fragment>',
@@ -147,7 +149,7 @@ function nightPatch(sh) {
 #ifdef TOON
       re = .45 + .85 * smoothstep(.45, .95, dot(normal, normalize(vViewPosition)));
 #endif
-      gl_FragColor.rgb = max(gl_FragColor.rgb, mix(vec3(.84, .74, .34), vec3(.78, .95, .52), .4 * re) * re * smoothstep(.35, .9, nt)); }`
+      gl_FragColor.rgb = max(gl_FragColor.rgb, mix(vec3(.84, .74, .34), vec3(.78, .95, .52), .4 * re) * re * uOl * smoothstep(.35, .9, nt)); }`
     );
 }
 
