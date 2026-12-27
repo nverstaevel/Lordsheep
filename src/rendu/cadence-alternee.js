@@ -7,6 +7,8 @@ class CadenceAlternee {
   tour = 1;
   vie = 0;
   gestes = 0;
+  /* cette image n'a pas de gestes : presque rien n'a changé de place */
+  gestesAuRepos = false;
 
   /* faut-il alterner ? On s'y met quand le calcul déborde, on arrête quand il tient largement */
   decider() {
@@ -46,6 +48,7 @@ class CadenceAlternee {
       P.gestes = this.gestes;
       this.gestes = 0;
     }
+    this.gestesAuRepos = !P.gestes;
     return P;
   }
 }

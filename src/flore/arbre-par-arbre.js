@@ -1,6 +1,6 @@
 /* ================= v353 et v354 : arbre par arbre =================
    Cinq façons d'être un arbre : le chêne s'étale, le tremble monte, l'orme s'ouvre en vase, le hêtre s'arrondit, le merisier penche. Chacun a son écorce.
-   L'automne, chacun choisit son jour et sa couleur ; les feuilles s'en vont par paquets, et l'on découvre les branches. Quelques-uns gardent les leurs, brunes, jusqu'au printemps. */
+   L'automne, chacun choisit son jour et sa couleur ; les feuilles s'en vont houppe par houppe, et l'on découvre les branches. Quelques-uns gardent les leurs, brunes, jusqu'au printemps. */
 class ArbreParArbre extends Systeme {
   st = { rougis: 0, nus: 0, feuilles: 0 };
   t = 0;
@@ -66,7 +66,7 @@ class ArbreParArbre extends Systeme {
     return [x * l + (p === 4 ? 0.3 * k * h + 0.04 * k : 0), y + [-0.1 * k, 0.42, 0.1, 0.16, 0][p] * h, z * l];
   }
 
-  /* la couleur du feuillage ; la forme de l'arbre et ses trous voyagent avec elle */
+  /* la couleur du feuillage ; la forme de l'arbre et ce qu'il a perdu voyagent avec elle */
   feuillage(t, c) {
     const r = ArbreParArbre.rousseur(t);
     if (r > 0) {
@@ -166,7 +166,7 @@ const APC = [
     [1.04, 1.52, 2.9],
     [0.98, 0.8, 1.05]
   ].map(c => new THREE.Color(...c));
-/* la forme et les trous : lus dans la couleur de chaque arbre */
+/* la forme et les feuilles perdues : lues dans la couleur de chaque arbre */
 Houppes.numeroter(leafGeo);
 const apForme = (m, role) => {
   const avant = m.onBeforeCompile,
@@ -187,7 +187,7 @@ const apForme = (m, role) => {
   ${
     role === 'feuilles' || role === 'contour'
       ? ''
-      : /* l'été les branches se tiennent au-dedans ; elles s'étirent quand les feuilles s'en vont */ `if (position.y > .345) { ${role === 'contourTronc' ? 'transformed -= normalize(normal) * .012;' : ''} transformed = mix(vec3(0., .4, 0.), transformed, mix(.7, 1., vNu)); }`
+      : /* l'été les branches se tiennent au-dedans ; elles s'étirent quand les feuilles s'en vont */ `if (position.y > .345) { ${role === 'contourTronc' ? 'transformed -= normalize(normal) * .012;' : ''} transformed = mix(vec3(0., .4, 0.), transformed, mix(.66, 1., smoothstep(.3, .9, vNu))); }`
   }
   ${role === 'feuilles' || role === 'contour' ? Houppes.GL : 'transformed.xz *= mix(1., vPo < .5 ? 1.16 : vPo < 1.5 ? .84 : vPo < 2.5 ? 1.06 : vPo < 3.5 ? 1. : .92, smoothstep(.36, .2, transformed.y));'}
   { float ay = transformed.y, ak = smoothstep(.2, .42, ay), ah = max(0., ay - .3);
@@ -197,18 +197,7 @@ const apForme = (m, role) => {
     else if (vPo < 3.5) { transformed.xz *= 1. + .06 * ak; transformed.y += .16 * ah; }
     else transformed.x += .3 * ak * ah + .04 * ak; }`
       );
-    if (role === 'contour')
-      sh.vertexShader = sh.vertexShader.replace(
-        '#include <project_vertex>',
-        'if (vNu > .12) transformed = vec3(0.);\n#include <project_vertex>'
-      );
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNu, vPo; varying vec3 vLp;');
-    if (role === 'feuilles')
-      sh.fragmentShader = sh.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',
-        `#include <clipping_planes_fragment>
-  if (vNu > .02) { vec3 ac = floor(vLp * 27. + .55 * sin(vLp.yzx * 71.) + 40.); if (fract(sin(dot(ac, vec3(12.99, 78.23, 37.72))) * 4375.85) < vNu * 1.02) discard; }`
-      );
     if (role === 'tronc')
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <color_fragment>',

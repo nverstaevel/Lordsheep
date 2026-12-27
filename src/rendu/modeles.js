@@ -354,6 +354,8 @@ class CarteGraphique {
             a._ver = a.version;
             a._haut = a.count;
           } /* premier envoi : tout */
+          /* triée à l'image d'avant et rien de neuf : vuesAllegees décide s'il faut la renvoyer */
+          if (cadenceAlternee.gestesAuRepos && a._haut === 0 && a.version === a._ver) continue;
           if (a.version !== a._ver) a._haut = c;
           else if (c > a._haut) {
             a._haut = c;

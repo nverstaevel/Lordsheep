@@ -13,6 +13,51 @@ class VuesAllegees {
   k = 0;
   ids = new Map();
   S = [];
+  /* d'où l'on regardait au dernier tri complet */
+  ou = new V3();
+  sens = new THREE.Quaternion();
+
+  /* une image sans gestes, et l'objectif presque au même endroit : le tri d'avant vaut encore */
+  triEncoreBon() {
+    if (
+      cadenceAlternee.gestesAuRepos &&
+      this.ou.distanceToSquared(camera.position) < 0.02 &&
+      Math.abs(this.sens.dot(camera.quaternion)) > 0.99998
+    )
+      return true;
+    this.ou.copy(camera.position);
+    this.sens.copy(camera.quaternion);
+    return false;
+  }
+
+  /* la carte graphique a déjà la bonne liste : on la garde, sans rien recopier. Faux si quelqu'un a bougé. */
+  reprendre(g, n) {
+    if (g.nt !== n) return false;
+    const v = g.vt;
+    if (v && v < n) for (const a of g.A) if (a._ver !== a.version || a._haut !== 0) return false;
+    this.n += n;
+    this.k += v;
+    if (v) detailSelonDistance.mettre(g);
+    else for (const m of g.M) m._cache = this.tour;
+    if (v === n) return true;
+    g.n = 0;
+    g.C = g.M.map(m => m.count);
+    this.act.push(g);
+    for (const m of g.M) if (m.count) m.count = v;
+    return true;
+  }
+
+  /* la carte n'avait qu'une liste triée, et il faut maintenant tout le monde */
+  renvoyer(g, n) {
+    for (const a of g.A) {
+      if (a._haut !== 0 || a.version !== a._ver) continue;
+      a._haut = Math.min(n, a.count);
+      a.needsUpdate = true;
+      a._ver = a.version;
+      a.updateRange.offset = 0;
+      a.updateRange.count = a._haut * a.itemSize;
+    }
+  }
 
   groupes() {
     this.src = carteGraphique.L;
@@ -110,7 +155,8 @@ class VuesAllegees {
       _pF[q * 4 + 2] = p.normal.z;
       _pF[q * 4 + 3] = p.constant;
     }
-    const loin = hz ? Math.cos(Math.min(Math.PI, aD + 0.72)) : -2;
+    const garder = this.triEncoreBon(),
+      loin = hz ? Math.cos(Math.min(Math.PI, aD + 0.72)) : -2;
     for (const g of this.G) {
       if (g.non) continue;
       const M = g.M;
@@ -121,12 +167,18 @@ class VuesAllegees {
         if (n && m.count !== n) ok = 0;
         n = m.count;
       }
-      if (!n || !ok || g.t * n < 24) continue;
+      if (!n) continue;
+      if (!ok || g.t * n < 24) {
+        this.renvoyer(g, n);
+        continue;
+      }
       for (let i = 0; i < M.length; i++)
         if (M[i].geometry !== g.gs[i]) {
           this.attribut(g);
           break;
         }
+      if (garder && this.reprendre(g, n)) continue;
+      g.nt = -1;
       const E = g.k.array,
         V = g.V && g.V.length >= n ? g.V : (g.V = new Uint16Array(g.k.count));
       let v = 0;
@@ -178,12 +230,22 @@ class VuesAllegees {
       else for (const m of M) m._cache = this.tour;
       this.n += n;
       this.k += v;
-      if (v === n) continue;
+      if (v === n) {
+        this.renvoyer(g, n);
+        g.nt = n;
+        g.vt = v;
+        continue;
+      }
       let vu = 0;
       for (const a of g.A) if (a.count < n) vu = 1;
-      if (vu) continue;
+      if (vu) {
+        this.renvoyer(g, n);
+        continue;
+      }
       /* personne à montrer : rien à ranger, rien à remettre */
       g.n = v ? n : 0;
+      g.nt = n;
+      g.vt = v;
       g.C = M.map(m => m.count);
       this.act.push(g);
       if (!g.S) g.S = new Map();

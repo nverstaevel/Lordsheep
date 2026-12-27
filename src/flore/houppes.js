@@ -66,8 +66,12 @@ class Houppes {
     ).join('') +
     '  return vec4(0., .45, 0., 1.);\n}\n';
 
-  static GL = `{ vec4 hq = hoB(vPo, aBl); vec3 ho = aBl < .5 ? vec3(0., .45, 0.) : aBl < 1.5 ? vec3(.13, .38, .06) : aBl < 2.5 ? vec3(-.12, .4, -.05) : vec3(.02, .58, .04);
-    transformed = hq.xyz + (transformed - ho) * hq.w * vec3(1., ${Houppes.FORMES.map((f, p) => (p < 4 ? `vPo < ${p}.5 ? ` : '') + f.a.toFixed(2) + (p < 4 ? ' : ' : '')).join('')}, 1.); }`;
+  /* v443 : l'automne, les houppes s'en vont une par une, la cime d'abord, le cœur en dernier. Aucune ne se troue. */
+  static RESTE =
+    'float reste = 1. - (aBl < .5 ? smoothstep(.5, .98, vNu) : aBl < 1.5 ? smoothstep(.2, .66, vNu) : aBl < 2.5 ? smoothstep(.36, .82, vNu) : smoothstep(.02, .46, vNu));';
+
+  static GL = `{ ${Houppes.RESTE} vec4 hq = hoB(vPo, aBl); vec3 ho = aBl < .5 ? vec3(0., .45, 0.) : aBl < 1.5 ? vec3(.13, .38, .06) : aBl < 2.5 ? vec3(-.12, .4, -.05) : vec3(.02, .58, .04);
+    transformed = hq.xyz + (transformed - ho) * hq.w * reste * vec3(1., ${Houppes.FORMES.map((f, p) => (p < 4 ? `vPo < ${p}.5 ? ` : '') + f.a.toFixed(2) + (p < 4 ? ' : ' : '')).join('')}, 1.); }`;
 
   /* fins : où s'arrête chaque boule dans la liste des points */
   static numeroter(geo, fins) {
