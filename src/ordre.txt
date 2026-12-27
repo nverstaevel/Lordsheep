@@ -450,6 +450,13 @@ faune/petits-coleopteres.js
 faune/fils-de-la-vierge.js
 faune/flaque.js
 faune/souche-de-tres-pres.js
+mer/sous-les-vagues.js
+mer/remontees-d-eau-froide.js
+mer/anguilles.js
+mer/monts-sous-marins.js
+mer/anciennes-baleines.js
+mer/lumieres-des-abysses.js
+mer/tortues-au-large.js
 ciel/ciels-rares.js
 son/voix-de-chacun.js
 son/choeur-des-lieux.js

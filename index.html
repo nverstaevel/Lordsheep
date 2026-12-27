@@ -84563,7 +84563,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v408',
+      'Lordsheep v414',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -140432,6 +140432,1660 @@ const sdCapsules = Forme.enNombre(
 const sdTous = [sdCapsules, sdLichen, sdMycene, sdFil, sdGoutte, sdCloporte, sdSauteur];
 Z2M.push(sdCapsules, sdLichen, sdFil, sdGoutte, sdCloporte, sdSauteur);
 soucheDeTresPres.brancher();
+/* ================= v409 : sous les vagues =================
+   Ce que partagent les histoires de la mer : trouver un bon endroit, savoir si quelqu'un regarde, ne pas se coller à la vitre. */
+class SousLesVagues {
+  /* regarde-t-on par ici, d'assez près pour voir sous l'eau ? */
+  static vu(p, a) {
+    return !relief.play && Regard.estAutour(p, a) && (plongee.k > 0.2 || positionDeVue.d < 17);
+  }
+
+  /* tout près de la vitre, on s'efface au lieu de boucher la vue */
+  static recul(p, r, q) {
+    return plongee.k > 0.6 ? clamp((_svA.copy(p).multiplyScalar(r).distanceTo(camera.position) - q) / 0.2, 0.001, 1) : 1;
+  }
+
+  /* le meilleur endroit de la mer pour note(q) ; toujours le même pour une même planète */
+  static meilleur(n, graine, note) {
+    const g = meGraine(graine);
+    let b = null,
+      bs = 0;
+    for (let i = 0; i < n; i++) {
+      const z = 1 - (2 * (i + g())) / n,
+        a = i * 2.39996,
+        c = Math.sqrt(1 - z * z),
+        q = _svB.set(c * Math.cos(a), z, c * Math.sin(a)),
+        h = Planete.altitude(q);
+      if (h > -0.03 || Planete.estPolaire(q)) continue;
+      const s = note(q, h);
+      if (s > bs) {
+        bs = s;
+        b = q.clone();
+      }
+    }
+    return b;
+  }
+
+  /* faire de la place sur le fond : les plantes et les pierres qui gêneraient */
+  static degager(p, r) {
+    ocean.fl = ocean.fl.filter(f => Sphere.distance(f.p, p) > r);
+    ocean.key = '';
+  }
+
+  /* un point de la mer entre a et b, sans jamais couper par la terre */
+  static route(a, b, n = 40) {
+    const L = [a.clone()],
+      p = a.clone();
+    for (let i = 0; i < n * 3 && Sphere.distance(p, b) > 0.03; i++) {
+      let m = null,
+        ms = 9;
+      for (let j = 0; j < 14; j++) {
+        const q = Sphere.decaler(p, 0.022, j * 0.449, _svB);
+        if (Planete.altitude(q) > -0.018 || Planete.estPolaire(q)) continue;
+        const s = Sphere.distance(q, b) + (L.length > 2 && L.slice(-9, -1).some(x => Sphere.distance(x, q) < 0.016) ? 0.2 : 0);
+        if (s < ms) {
+          ms = s;
+          m = q.clone();
+        }
+      }
+      if (!m) break;
+      p.copy(m);
+      L.push(m);
+    }
+    return L;
+  }
+
+  static surRoute(L, u, out) {
+    const f = clamp(u, 0, 0.9999) * (L.length - 1),
+      i = Math.floor(f);
+    return out
+      .copy(L[i])
+      .lerp(L[Math.min(L.length - 1, i + 1)], f - i)
+      .normalize();
+  }
+}
+const _svA = new V3(),
+  _svB = new V3();
+/* ================= v409 : les remontées d'eau froide =================
+   À certains bords de la mer, au printemps, le vent pousse l'eau du dessus vers le large, et celle du fond monte prendre sa place. Elle est froide, et pleine de ce qui a dormi en bas.
+   Alors l'eau verdit d'un coup, les anchois arrivent en nuage, puis des sternes qui tombent du ciel comme des flèches. On le voit de très loin : une tache verte qui tourne sur la mer. */
+class RemonteesDEauFroide extends Systeme {
+  on = 1;
+  essai = 10;
+  c = null;
+  k = 0;
+  st = { printemps: 0, plongeons: 0, prises: 0 };
+
+  constructor() {
+    super('RMF');
+  }
+
+  recommencer() {
+    this.c = null;
+    this.essai = 10;
+    this.k = 0;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  peupler() {
+    /* un tombant : profond, avec la terre pas loin */
+    this.c = SousLesVagues.meilleur(700, 409, (q, h) => {
+      if (h < -0.085 || h > -0.045) return 0;
+      let t = 0;
+      for (let j = 0; j < 8; j++) t += Planete.altitude(Sphere.decaler(q, 0.13, j * 0.785, _rfA)) > 0.01 ? 1 : 0;
+      return t && t < 5 ? 2 - Math.abs(t - 3) * 0.4 : 0;
+    });
+    if (!this.c) return;
+    this.h = Sphere.capTire(this.c, () => 0.37);
+    this.V = Array.from({ length: RFN.volutes }, (_, i) => ({
+      a: i * 2.4,
+      u: (i * 0.618) % 1,
+      r: Math.sqrt((i + 0.5) / RFN.volutes),
+      s: 0.7 + 0.6 * ((i * 0.7549) % 1)
+    }));
+    this.P = Array.from({ length: RFN.taches }, (_, i) => ({
+      a: i * 2.4,
+      r: Math.sqrt((i + 0.3) / RFN.taches),
+      s: 0.6 + 0.7 * ((i * 0.618) % 1)
+    }));
+    this.A = Array.from({ length: RFN.anchois }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / RFN.anchois;
+      return { a: i * 2.4, y, c: Math.sqrt(1 - y * y), q: 0.55 + 0.45 * ((i * 0.618) % 1), f: 0 };
+    });
+    this.n = { x: 0, z: 0, y: 0.5, peur: 0 };
+    this.S = Array.from({ length: RFN.sternes }, (_, i) => ({
+      i,
+      a: i * 2.1,
+      st: 'cherche',
+      t: 3 + i * 2.3,
+      y: 1,
+      p: this.c.clone(),
+      h: this.h.clone(),
+      x: 0,
+      z: 0
+    }));
+  }
+
+  /* la force de la remontée : tout au printemps, presque rien l'hiver */
+  static saison() {
+    const s = ArbreParArbre.saison();
+    return clSs(0.1, 0.45, s) * clSs(1.7, 1.1, s) + 0.25 * clSs(2, 2.2, s) * clSs(2.9, 2.6, s);
+  }
+
+  sur(x, z, out) {
+    return out.copy(this.c).addScaledVector(this.h, z).addScaledVector(_rfC.crossVectors(this.c, this.h), -x).normalize();
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ocean.on) return;
+    if (!this.c) {
+      if ((this.essai -= dt) <= 0) {
+        this.essai = 15;
+        this.peupler();
+      }
+      return;
+    }
+    const b = RemonteesDEauFroide.saison(),
+      k0 = this.k;
+    this.k += (b - this.k) * Math.min(1, dt * 0.09);
+    if (k0 < 0.5 && this.k >= 0.5) this.st.printemps++;
+    if (this.k < 0.04 || !Regard.estAutour(this.c, 0.55)) return;
+    const now = (this.now = (this.now || 0) + dt),
+      n = this.n;
+    n.x = 0.05 * Math.sin(now * 0.11);
+    n.z = 0.05 * Math.cos(now * 0.083);
+    n.peur = Math.max(0, n.peur - dt * 0.45);
+    for (const s of this.S) this.sterne(s, dt, now);
+  }
+
+  /* la sterne : elle bat sur place, regarde, replie ses ailes et tombe */
+  sterne(s, dt, now) {
+    s.t -= dt;
+    const n = this.n,
+      jour = Horloge.soleil(this.c) > 0.02 && this.k > 0.35;
+    if (s.st === 'cherche') {
+      s.a += dt * (0.35 + 0.05 * s.i);
+      s.x = n.x + 0.05 * Math.sin(s.a) * (1 + 0.3 * Math.sin(now * 0.3 + s.i));
+      s.z = n.z + 0.05 * Math.cos(s.a) * (1 + 0.3 * Math.cos(now * 0.27 + s.i));
+      s.y += (0.42 + 0.05 * s.i - s.y) * Math.min(1, dt);
+      if (s.t <= 0 && jour) {
+        s.st = 'vise';
+        s.t = 1.5;
+      }
+    } else if (s.st === 'vise') {
+      if (s.t <= 0) {
+        s.st = 'tombe';
+        s.vy = 0;
+      }
+    } else if (s.st === 'tombe') {
+      s.vy += dt * 1.1;
+      s.y -= s.vy * dt;
+      if (s.y <= 0.02) {
+        s.y = -0.02;
+        s.st = 'dessous';
+        s.t = 0.7;
+        n.peur = 1;
+        s.pris = Math.random() < 0.55;
+        this.st.plongeons++;
+        this.sur(s.x, s.z, _rfB);
+        if (Regard.estPres(_rfB)) lancerGerbe(_rfB.clone().multiplyScalar(R + 0.03), _rfB, 7, '#ffffff');
+      }
+    } else if (s.st === 'dessous') {
+      s.y = -0.09 * Math.sin((s.t / 0.7) * Math.PI);
+      if (s.t <= 0) {
+        s.st = 'monte';
+        s.t = 6;
+        if (s.pris) this.st.prises++;
+      }
+    } else if (s.st === 'monte') {
+      s.y += dt * 0.11;
+      s.a += dt * 0.5;
+      s.x += dt * 0.012 * Math.cos(s.a);
+      s.z -= dt * 0.012 * Math.sin(s.a);
+      if (s.y > 0.42) {
+        s.st = 'cherche';
+        s.a = Math.atan2(s.x - n.x, s.z - n.z);
+        s.pris = 0;
+        s.t = rnd(5, 13);
+      }
+    }
+    this.sur(s.x, s.z, _rfA);
+    _rfB.copy(_rfA).sub(s.p).addScaledVector(_rfA, -_rfA.dot(_rfB));
+    if (_rfB.lengthSq() > 1e-12)
+      s.h
+        .lerp(_rfB.normalize(), Math.min(1, dt * 5))
+        .addScaledVector(_rfA, -s.h.dot(_rfA))
+        .normalize();
+    s.p.copy(_rfA);
+  }
+
+  dessiner(rdt, now) {
+    for (const m of rfTous) m.count = 0;
+    if (!this.c || this.k < 0.03 || relief.play || !Regard.estAutour(this.c, 0.9) || Regard.estCache(this.c)) return;
+    const k = this.k,
+      sous = plongee.k > 0.5;
+    /* la tache verte : des bras qui s'enroulent, vus d'en haut */
+    if (!sous)
+      for (const o of this.P) {
+        const a = o.a + o.r * 2.2 - now * 0.035 * (1.4 - o.r),
+          r = 0.115 * o.r;
+        this.sur(r * Math.sin(a), 0.72 * r * Math.cos(a), _rfA);
+        if (Planete.altitude(_rfA) > -0.02) continue;
+        Dessin.repereEn(_rfA, this.h, R + 0.019, k * o.s * (1.15 - 0.55 * o.r), 0, 0, a + 1.3);
+        Dessin.ajouter(rfTache, _zM);
+      }
+    if (!Regard.estAutour(this.c, 0.45)) return;
+    if (plongee.k > 0.2 || positionDeVue.d < 15) {
+      const f = dpSol(this.c),
+        ht = R - 0.07 - f;
+      for (const o of this.V) {
+        const u = (o.u + now * 0.028) % 1,
+          e = 0.02 + 0.055 * u * u,
+          a = o.a + now * 0.1 + u * 2;
+        this.sur(e * o.r * Math.sin(a), e * o.r * Math.cos(a), _rfA);
+        const r = f + ht * u;
+        Dessin.repereEn(
+          _rfA,
+          this.h,
+          r,
+          k * o.s * (0.5 + 1.4 * u) * Math.sin(Math.PI * Math.min(1, u * 1.15)) * SousLesVagues.recul(_rfA, r, 0.25),
+          0,
+          0,
+          a
+        );
+        Dessin.ajouter(rfVolute, _zM, _rfK.set('#c8e8f4').lerp(_rfV, u));
+      }
+      /* le nuage d'anchois : une boule qui se creuse quand une sterne la traverse */
+      const n = this.n,
+        w = now * 0.55,
+        ra = 0.155 * (1 + 0.45 * n.peur);
+      for (const o of this.A) {
+        const a = o.a + w * (0.7 + 0.5 * o.q),
+          q = o.q + (1 - o.q) * n.peur;
+        const x = ra * q * o.c * Math.sin(a),
+          z = ra * q * o.c * Math.cos(a);
+        this.sur(n.x + x / R, n.z + z / R, _rfA);
+        const r = R - 0.2 + 0.105 * o.y * q + 0.01 * Math.sin(now * 2 + o.a);
+        _rfB.copy(this.h).multiplyScalar(-Math.sin(a)).addScaledVector(_rfC.crossVectors(this.c, this.h), -Math.cos(a));
+        Dessin.repereEn(
+          _rfA,
+          _rfB,
+          r,
+          k * SousLesVagues.recul(_rfA, r, 0.12),
+          0.1 * Math.sin(now * 3 + o.a),
+          0,
+          0.16 * Math.sin(now * 14 + o.a * 3)
+        );
+        Dessin.ajouter(rfAnchois, _zM);
+      }
+    }
+    for (const s of this.S) {
+      const tombe = s.st === 'tombe',
+        ra = s.st === 'cherche' ? 0 : 0;
+      if (s.st === 'dessous' && !sous) continue;
+      Dessin.repereEn(
+        s.p,
+        s.h,
+        R + s.y,
+        1.5 * Math.min(1, k * 2),
+        tombe ? 1.45 : s.st === 'vise' ? 0.35 : s.st === 'monte' ? -0.3 : -0.05,
+        ra
+      );
+      _rfM.copy(_zM);
+      Dessin.ajouter(rfSterne, _rfM);
+      if (s.pris && s.st === 'monte') Dessin.ajouter(rfAnchois, Dessin.attacher(_rfN, _rfM, 0, -0.004, 0.062, 0, Math.PI / 2, 0));
+      const a =
+          tombe || s.st === 'dessous' ? -0.15 : s.st === 'vise' ? 0.3 + 0.8 * Math.sin(now * 21) : 0.15 + 0.6 * Math.sin(now * 8 + s.i * 2),
+        fl = tombe || s.st === 'dessous' ? 1.15 : 0.12;
+      for (const c of [1, -1])
+        Dessin.ajouter(c > 0 ? rfAileD : rfAileG, Dessin.attacher(_rfN, _rfM, c * 0.009, 0.004, 0.012, 0, c * fl, c * a));
+    }
+  }
+
+  raconter(L) {
+    if (!this.c || this.k < 0.3 || !Regard.estAutour(this.c, 0.4)) return;
+    L.push({
+      k: 'lieu',
+      p: this.c,
+      o: this,
+      t:
+        plongee.k > 0.5
+          ? 'L’eau du fond remonte. Elle est froide, et elle nourrit tout le monde'
+          : 'La mer a verdi : l’eau du fond est remontée'
+    });
+    for (const s of this.S)
+      if (plongee.k < 0.5)
+        L.push({
+          k: 'lieu',
+          p: s.p,
+          o: s,
+          t: s.st === 'vise' ? 'La sterne s’arrête en l’air. Elle a vu briller quelque chose' : 'Une sterne au-dessus de l’eau verte'
+        });
+  }
+}
+const remonteesDEauFroide = new RemonteesDEauFroide();
+const RFN = SUR_TELEPHONE ? { volutes: 26, taches: 15, anchois: 46, sternes: 3 } : { volutes: 52, taches: 26, anchois: 110, sternes: 5 };
+const _rfA = new V3(),
+  _rfB = new V3(),
+  _rfC = new V3(),
+  _rfM = new THREE.Matrix4(),
+  _rfN = new THREE.Matrix4(),
+  _rfK = new THREE.Color(),
+  _rfV = new THREE.Color('#a4e07a');
+const rfTache = Forme.enNombre(
+    Forme.assembler(
+      [
+        [0, 0, 0.17],
+        [0.13, 0.03, 0.12],
+        [-0.13, -0.02, 0.13],
+        [0.24, 0.08, 0.07]
+      ].map(([x, z, r]) => [Forme.sphere(r, 12, 4), '#7fd88a', Forme.place(x, 0, z, 1.25, 0.004, 0.62)])
+    ),
+    RFN.taches,
+    new THREE.MeshBasicMaterial({ color: '#8fe08c', transparent: true, opacity: 0.2, depthWrite: false })
+  ),
+  rfVolute = Forme.enNombre(
+    Forme.assembler(
+      [
+        [0, 0, 0, 0.034],
+        [0.026, 0.012, 0.008, 0.024],
+        [-0.022, 0.016, -0.01, 0.022],
+        [0.004, 0.028, -0.018, 0.019]
+      ].map(([x, y, z, r]) => [Forme.sphere(r, 9, 7), '#ffffff', Forme.place(x, y, z)])
+    ),
+    RFN.volutes,
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.26, depthWrite: false })
+  ),
+  rfAnchois = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.005, 7, 5), '#dfeaf0', Forme.place(0, 0, 0, 0.6, 0.9, 2.7)],
+      [Forme.sphere(0.0046, 7, 5), '#4a7a9a', Forme.place(0, 0.0016, 0.0002, 0.55, 0.7, 2.7)],
+      [Forme.cone(0.005, 0.009, 4), '#8fb0c2', Forme.place(0, 0, -0.0165, 0.35, 1, 1, Math.PI / 2)],
+      ...[1, -1].map(k => [Forme.sphere(0.0011, 5, 4), '#1b2028', Forme.place(k * 0.0025, 0.0008, 0.0095)])
+    ]),
+    RFN.anchois + RFN.sternes
+  ),
+  rfSterne = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.0125, 9, 7), '#fbfcfd', Forme.place(0, 0, 0, 0.85, 0.85, 2.1)],
+      [Forme.sphere(0.0092, 9, 7), '#fbfcfd', Forme.place(0, 0.004, 0.0285)],
+      [Forme.sphere(0.0088, 8, 5), '#20242c', Forme.place(0, 0.0072, 0.0285, 1, 0.68, 1.06)],
+      [Forme.cone(0.0026, 0.019, 5), '#e8542e', Forme.place(0, 0.0032, 0.045, 1, 1, 1, Math.PI / 2)],
+      ...[1, -1].map(k => [
+        Forme.cone(0.0038, 0.036, 4),
+        '#eef2f6',
+        Forme.place(k * 0.0055, 0.001, -0.04, 1, 1, 0.35, -Math.PI / 2, 0, k * 0.2)
+      ]),
+      ...Forme.yeux(0.0074, 0.0048, 0.0335, 0.0012)
+    ]),
+    RFN.sternes,
+    0.0013
+  ),
+  rfLAile = k =>
+    Forme.enNombreAvecContour(
+      Forme.assembler([
+        [Forme.sphere(0.02, 9, 4), '#cdd8e2', Forme.place(k * 0.018, 0, -0.002, 1, 0.09, 0.5)],
+        [Forme.sphere(0.02, 9, 4), '#dfe7ee', Forme.place(k * 0.045, 0, -0.008, 1.05, 0.07, 0.34, 0, k * 0.3)],
+        [Forme.sphere(0.008, 7, 4), '#4a525e', Forme.place(k * 0.062, 0.0002, -0.0135, 1, 0.12, 0.45, 0, k * 0.4)]
+      ]),
+      RFN.sternes,
+      0.0011
+    ),
+  rfAileD = rfLAile(1),
+  rfAileG = rfLAile(-1);
+const rfTous = [rfTache, rfVolute, rfAnchois, rfSterne, rfAileD, rfAileG];
+Z2M.push(rfTache, rfVolute, rfAnchois);
+remonteesDEauFroide.brancher();
+/* ================= v410 : les grands voyageurs =================
+   Au printemps, des anguilles pas plus larges qu'un brin d'herbe, transparentes, arrivent du large et remontent la rivière, à la file, par les nuits sans lune.
+   Elles y passeront des années, cachées sous la berge. Puis une nuit de pluie, à l'automne, celles qui sont devenues argentées redescendent et traversent l'océan entier, jusqu'à l'endroit où elles sont nées. On ne les revoit pas. */
+class Anguilles extends Systeme {
+  on = 1;
+  essai = 12;
+  M = null;
+  st = { arrivees: 0, departs: 0, rendues: 0 };
+
+  constructor() {
+    super('ANG');
+  }
+
+  recommencer() {
+    this.M = null;
+    this.essai = 12;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  peupler() {
+    const r = (ruisseaux.R || []).filter(r => r.P.length > 14).sort((a, b) => b.P.length - a.P.length)[0];
+    if (!r) return;
+    const P = r.P.slice();
+    if (Planete.altitude(P[0].p) > Planete.altitude(P[P.length - 1].p)) P.reverse();
+    /* de l'embouchure au plus profond de la mer voisine */
+    let m = null;
+    for (let d = 0.02; d < 0.16 && !m; d += 0.02)
+      for (let j = 0; j < 16 && !m; j++) {
+        const q = Sphere.decaler(P[0].p, d, j * 0.393, _agA);
+        if (Planete.altitude(q) < -0.025) m = q.clone();
+      }
+    if (!m) return;
+    const f = SousLesVagues.meilleur(500, 410, (q, h) => {
+      const d = Sphere.distance(q, m);
+      return d > 0.25 && d < 0.9 ? -h : 0;
+    });
+    if (!f) return;
+    const mer = SousLesVagues.route(m, f);
+    this.f = mer[mer.length - 1];
+    /* une seule route : la fosse, la mer, l'embouchure, la rivière */
+    this.M = [...mer.reverse(), ...P.slice(0, Math.floor(P.length * 0.7)).map(o => o.p)];
+    this.nm = mer.length;
+    this.P = P;
+    this.L = Array.from({ length: AGN.n }, (_, i) => ({
+      i,
+      u: 0,
+      w: i,
+      p: this.M[0].clone(),
+      h: Sphere.capTire(this.M[0], () => 0.3),
+      r: R,
+      k: 0,
+      ph: i * 2.4
+    }));
+    this.sens = 0;
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ocean.on) return;
+    if (!this.M) {
+      if ((this.essai -= dt) <= 0) {
+        this.essai = 16;
+        this.peupler();
+      }
+      return;
+    }
+    const s = ArbreParArbre.saison(),
+      nuit = Horloge.soleil(this.M[this.nm]) < 0.05,
+      veut = s > 0.15 && s < 0.95 ? 1 : s > 2.1 && s < 2.85 ? -1 : 0;
+    if (veut && veut !== this.sens && !this.L.some(o => o.k > 0.02)) {
+      this.sens = veut;
+      this.st[veut > 0 ? 'arrivees' : 'departs']++;
+      this.L.forEach(o => {
+        o.u = veut > 0 ? -0.012 * o.i : 1 + 0.012 * o.i;
+        o.fini = 0;
+      });
+    }
+    if (!veut && !this.L.some(o => !o.fini && o.k > 0.02)) this.sens = 0;
+    if (!this.sens) return;
+    const n = this.M.length - 1;
+    for (const o of this.L) {
+      if (o.fini) {
+        o.k = Math.max(0, o.k - dt * 0.4);
+        continue;
+      }
+      const enMer = o.u * n < this.nm,
+        /* en rivière on n'avance que la nuit ; le jour, sous la berge */
+        v = enMer ? 0.62 : nuit ? 0.34 : 0.02;
+      o.v = v;
+      o.u += (this.sens * dt * v * 1.35) / n;
+      o.w += dt * (1.5 + v * 12);
+      if ((this.sens > 0 && o.u >= 1) || (this.sens < 0 && o.u <= 0)) {
+        o.fini = 1;
+        if (this.sens < 0) this.st.rendues++;
+        continue;
+      }
+      o.k = o.u < 0 || o.u > 1 ? 0 : Math.min(1, o.k + dt * 0.5);
+      SousLesVagues.surRoute(this.M, o.u, _agA);
+      SousLesVagues.surRoute(this.M, clamp(o.u + (this.sens * 0.3) / n, 0, 0.9999), _agB);
+      _agB.addScaledVector(_agA, -_agA.dot(_agB));
+      if (_agB.lengthSq() > 1e-12)
+        o.h
+          .lerp(_agB.normalize(), Math.min(1, dt * 2.5))
+          .addScaledVector(_agA, -o.h.dot(_agA))
+          .normalize();
+      /* chacune à sa place dans la file, un peu à gauche, un peu à droite */
+      o.p
+        .copy(_agA)
+        .addScaledVector(_agC.crossVectors(_agA, o.h), (enMer ? 0.0045 : 0.0016) * Math.sin(o.ph + o.w * 0.12))
+        .normalize();
+      const y = enMer
+        ? clamp(R - (this.sens > 0 ? 0.13 : 0.3) + 0.03 * Math.sin(o.ph + o.w * 0.1), dpSol(o.p) + 0.05, R - 0.06)
+        : ruisseauxVivants.rayon(o.p) - 0.001;
+      o.r += (y - o.r) * Math.min(1, dt * 1.5);
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of agTous) m.count = 0;
+    if (!this.M || !this.sens || positionDeVue.d > 17) return;
+    const gr = this.sens < 0,
+      s = gr ? 1.5 : 0.75;
+    for (const o of this.L) {
+      if (o.k < 0.02 || !SousLesVagues.vu(o.p, 0.4) || Regard.estCache(o.p)) continue;
+      const k = o.k * s * SousLesVagues.recul(o.p, o.r, 0.2);
+      Dessin.repereEn(o.p, o.h, o.r, k);
+      _agM.copy(_zM);
+      /* le corps est une onde : chaque anneau suit celui de devant */
+      for (let j = 0; j < AGS; j++) {
+        const v = j / (AGS - 1),
+          f = x => 0.016 * (0.25 + x) * Math.sin(o.w * 1.6 - x * 5.2),
+          x = f(v),
+          dx = (f(v + 0.05) - f(v - 0.05)) / 0.1;
+        Dessin.attacher(_agN, _agM, x, 0, 0.055 - 0.125 * v, 0, -Math.atan2(dx, 0.125), 0);
+        const e = (1 - 0.72 * v * v) * (j ? 1 : 0.92);
+        _agN.scale(_agA.set(e, e, 1));
+        Dessin.ajouter(gr ? agArgent : agVerre, _agN);
+      }
+      Dessin.ajouter(
+        gr ? agTete : agTeteVerre,
+        Dessin.attacher(_agN, _agM, 0.004 * Math.sin(o.w * 1.6), 0, 0.064, 0, 0.12 * Math.sin(o.w * 1.6 + 1), 0)
+      );
+    }
+  }
+
+  raconter(L) {
+    if (!this.M || !this.sens || positionDeVue.d > 16) return;
+    for (const o of this.L)
+      if (o.k > 0.4 && Regard.estAutour(o.p, 0.12))
+        L.push({
+          k: 'lieu',
+          p: o.p,
+          o,
+          t:
+            this.sens > 0
+              ? o.u * (this.M.length - 1) < this.nm
+                ? 'Des civelles, claires comme du verre. Elles viennent de traverser l’océan'
+                : 'Les civelles remontent la rivière, à la file, la nuit'
+              : 'Une anguille argentée. Elle retourne là où elle est née, et n’en reviendra pas'
+        });
+  }
+}
+const anguilles = new Anguilles();
+const AGN = SUR_TELEPHONE ? { n: 7 } : { n: 12 },
+  AGS = 11;
+const _agA = new V3(),
+  _agB = new V3(),
+  _agC = new V3(),
+  _agM = new THREE.Matrix4(),
+  _agN = new THREE.Matrix4();
+const agAnneau = (c, v) =>
+    Forme.assembler([
+      [Forme.sphere(0.0062, 8, 6), c, Forme.place(0, 0, 0, 0.85, 1, 1.45)],
+      [Forme.sphere(0.0056, 7, 5), v, Forme.place(0, -0.0016, 0, 0.8, 0.85, 1.4)],
+      [Forme.boite(0.0012, 0.0045, 0.0145), c, Forme.place(0, 0.0065, 0)]
+    ]),
+  agLaTete = (c, v, y) =>
+    Forme.assembler([
+      [Forme.sphere(0.0066, 9, 7), c, Forme.place(0, 0, 0, 0.88, 0.9, 1.7)],
+      [Forme.sphere(0.0055, 8, 5), v, Forme.place(0, -0.0024, 0.0008, 0.85, 0.6, 1.6)],
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.0028, 7, 5), y, Forme.place(k * 0.0042, 0.0016, 0.0052)],
+        [Forme.sphere(0.0017, 6, 4), '#14181e', Forme.place(k * 0.0058, 0.0017, 0.0062)],
+        [Forme.sphere(0.005, 7, 4), c, Forme.place(k * 0.0075, -0.0005, -0.0095, 0.85, 0.12, 0.6, 0, 0, k * 0.4)]
+      ])
+    ]);
+const agArgent = Forme.enNombreAvecContour(agAnneau('#6d8296', '#eef4f8'), AGN.n * AGS, 0.0011),
+  agTete = Forme.enNombreAvecContour(agLaTete('#6d8296', '#eef4f8', '#f4f0d8'), AGN.n, 0.0011),
+  agMV = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false }),
+  agVerre = Forme.enNombre(agAnneau('#d8f0f4', '#f6fdff'), AGN.n * AGS, agMV),
+  agTeteVerre = Forme.enNombre(agLaTete('#d8f0f4', '#f6fdff', '#ffffff'), AGN.n, agMV);
+const agTous = [agArgent, agTete, agVerre, agTeteVerre];
+Z2M.push(agVerre, agTeteVerre);
+anguilles.brancher();
+/* ================= v411 : les monts sous la mer =================
+   Au milieu de la plaine du fond, un ancien volcan qui n'a jamais vu le jour. Le courant s'y cogne et monte : des éventails de corail lui tendent leurs filets, tous tournés du même côté.
+   Au-dessus du sommet, des carangues tournent en colonne ; et le matin, les requins-marteaux font leur ronde, avant de repartir au large pour la nuit. */
+class MontsSousMarins extends Systeme {
+  on = 1;
+  essai = 11;
+  c = null;
+  st = { rondes: 0, colonnes: 0 };
+
+  constructor() {
+    super('MSM');
+  }
+
+  recommencer() {
+    if (this.m) {
+      scene.remove(this.m);
+      this.m.geometry.dispose();
+    }
+    this.m = this.c = null;
+    this.essai = 11;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  peupler() {
+    this.c = SousLesVagues.meilleur(900, 411, (q, h) => {
+      if (h > -0.062) return 0;
+      let s = -h * 10;
+      for (let j = 0; j < 8; j++) {
+        const a = Planete.altitude(Sphere.decaler(q, 0.075, j * 0.785, _mtAx));
+        if (a > -0.05) return 0;
+        s -= Math.abs(a - h) * 3;
+      }
+      if (remonteesDEauFroide.c && Sphere.distance(remonteesDEauFroide.c, q) < 0.35) return 0;
+      if (grandsFonds.F && grandsFonds.F.p && Sphere.distance(grandsFonds.F.p, q) < 0.2) return 0;
+      if (ocean.sm.some(f => Sphere.distance(f.p, q) < 0.13)) return 0;
+      return Math.max(0, s);
+    });
+    if (!this.c) return;
+    this.h = Sphere.capTire(this.c, () => 0.61);
+    this.f = dpSol(this.c);
+    this.ht = Math.min(0.62, R - 0.24 - this.f);
+    SousLesVagues.degager(this.c, 0.062);
+    this.elever();
+    const g = meGraine(4110);
+    /* des éventails partout où ça descend, face au courant */
+    this.G = Array.from({ length: MUN.gorgones }, (_, i) => {
+      const a = i * 2.4,
+        q = 0.16 + 0.62 * Math.sqrt((i + 0.4) / MUN.gorgones);
+      return { a, q, s: 0.7 + 0.7 * g(), c: Math.floor(g() * 4), ph: g() * 9, y: this.hauteur(a, q) };
+    });
+    this.E = Array.from({ length: MUN.eponges }, (_, i) => {
+      const a = 1 + i * 2.4,
+        q = 0.1 + 0.8 * Math.sqrt((i + 0.3) / MUN.eponges);
+      return { a, q, s: 0.6 + 0.8 * g(), c: Math.floor(g() * 3), y: this.hauteur(a, q) };
+    });
+    this.C = Array.from({ length: MUN.carangues }, (_, i) => ({
+      a: i * 2.4,
+      y: (i + 0.5) / MUN.carangues,
+      r: 0.8 + 0.4 * ((i * 0.618) % 1),
+      ph: i
+    }));
+    this.S = Array.from({ length: 3 }, (_, i) => ({ i, a: i * 0.55, w: i * 3, k: 0 }));
+    this.k = 0;
+  }
+
+  /* la hauteur du mont dans la direction a, à la distance q (0 : sommet, 1 : pied) */
+  hauteur(a, q) {
+    const c = 0.09 * Math.sin(a * 5 + 1) * Math.sin(Math.PI * q) + 0.05 * Math.sin(a * 9 + q * 7);
+    return (
+      this.ht * Math.max(0, Math.pow(1 - q, 1.35) * 0.95 + 0.06 * Math.sin(q * 19) * (1 - q) + c * (1 - q) * Math.min(1, q * 6)) +
+      (q > 0.97 ? -0.05 : 0)
+    );
+  }
+
+  sur(a, q, out) {
+    return out
+      .copy(this.c)
+      .addScaledVector(this.h, (MUR0 * q * Math.cos(a)) / R)
+      .addScaledVector(_mtCx.crossVectors(this.c, this.h), (-MUR0 * q * Math.sin(a)) / R)
+      .normalize();
+  }
+
+  elever() {
+    const na = 12,
+      np = 30,
+      P = [],
+      K = [],
+      I = [],
+      T = ['#e8d2b0', '#b48a86', '#8a6a7c', '#6a587a', '#544c72'].map(c => new THREE.Color(c)),
+      p = new V3();
+    for (let i = 0; i <= na; i++)
+      for (let j = 0; j < np; j++) {
+        const a = ((j + (i % 2) * 0.5) / np) * TAU,
+          q = i / na;
+        this.sur(a, q, p);
+        const y = (i < na ? this.f : dpSol(p)) + this.hauteur(a, q);
+        P.push(p.x * y, p.y * y, p.z * y);
+        /* des bandes nettes, du sommet clair au pied sombre */
+        const c = T[clamp(Math.floor(q * 5 + 0.35 * Math.sin(j * 1.7)), 0, 4)];
+        K.push(c.r, c.g, c.b);
+      }
+    for (let i = 0; i < na; i++)
+      for (let j = 0; j < np; j++) {
+        const k = (j + 1) % np,
+          a = i * np + j,
+          b = i * np + k;
+        if (i % 2) I.push(a, a + np, b, b, a + np, b + np);
+        else I.push(a, a + np, b + np, a, b + np, b);
+      }
+    let G = new THREE.BufferGeometry();
+    G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    G.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+    G.setIndex(I);
+    G = G.toNonIndexed();
+    /* une facette, une couleur */
+    const k = G.attributes.color;
+    for (let i = 0; i < k.count; i += 3) for (const j of [1, 2]) k.setXYZ(i + j, k.getX(i), k.getY(i), k.getZ(i));
+    G.computeVertexNormals();
+    this.m = new THREE.Mesh(G, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide }));
+    this.m.visible = false;
+    scene.add(this.m);
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ocean.on) return;
+    if (!this.c) {
+      if ((this.essai -= dt) <= 0) {
+        this.essai = 17;
+        this.peupler();
+      }
+      return;
+    }
+    if (!Regard.estAutour(this.c, 0.5)) return;
+    const el = Horloge.soleil(this.c),
+      ronde = el > -0.02 && el < 0.75;
+    if (ronde && !this.ro) this.st.rondes++;
+    this.ro = ronde;
+    /* en colonne quand un marteau passe, en nuage lâche sinon */
+    const s = 0.5 + 0.5 * Math.sin((this.now = (this.now || 0) + dt) * 0.045);
+    if (this.k < 0.5 && s >= 0.5) this.st.colonnes++;
+    this.k = s;
+    for (const c of this.C) c.a += (dt * (0.24 + 0.32 * s)) / c.r;
+    for (const o of this.S) {
+      o.k = clamp(o.k + (ronde ? dt : -dt) * 0.12, 0, 1);
+      o.a += dt * 0.115;
+      o.w += dt * 2.6;
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of muTous) m.count = 0;
+    if (!this.c) return;
+    const vu = SousLesVagues.vu(this.c, 0.5);
+    this.m.visible = vu;
+    if (!vu || (plongee.k < 0.2 && positionDeVue.d > 15.5)) return;
+    const cour = 0.13 * Math.sin(now * 0.7);
+    for (const o of this.G) {
+      this.sur(o.a, o.q, _mtAx);
+      const r = this.f + o.y - 0.004;
+      Dessin.repereEn(
+        _mtAx,
+        this.h,
+        r,
+        o.s * SousLesVagues.recul(_mtAx, r, 0.16),
+        cour + 0.05 * Math.sin(now * 1.1 + o.ph),
+        0,
+        0.3 * Math.sin(o.ph)
+      );
+      Dessin.ajouter(muGorgone, _zM, _mtKx.set(MUTEINTES[o.c]));
+    }
+    for (const o of this.E) {
+      this.sur(o.a, o.q, _mtAx);
+      const r = this.f + o.y - 0.004;
+      Dessin.repereEn(_mtAx, this.h, r, o.s * SousLesVagues.recul(_mtAx, r, 0.16), 0, 0, o.a);
+      Dessin.ajouter(muEponge, _zM, _mtKx.set(['#f2c84a', '#e88a5a', '#c89ae0'][o.c]));
+    }
+    const haut = this.f + this.ht,
+      et = 0.12 + 0.16 * this.k;
+    for (const c of this.C) {
+      const q = ((0.17 + 0.14 * (1 - this.k) * Math.sin(c.ph * 1.3) + 0.06 * c.y) * c.r) / MUR0,
+        r = Math.min(R - 0.07, haut + 0.03 + et * c.y + 0.01 * Math.sin(now + c.ph));
+      this.sur(c.a, q, _mtAx);
+      _mtBx.copy(this.h).multiplyScalar(-Math.sin(c.a)).addScaledVector(_mtCx.crossVectors(this.c, this.h), -Math.cos(c.a));
+      Dessin.repereEn(_mtAx, _mtBx, r, SousLesVagues.recul(_mtAx, r, 0.16), 0, 0.15, 0.1 * Math.sin(now * 8 + c.ph));
+      Dessin.ajouter(muCarangue, _zM);
+    }
+    for (const o of this.S) {
+      if (o.k < 0.02) continue;
+      const q = (0.44 + 0.03 * Math.sin(o.a * 2 + o.i)) / MUR0,
+        r = Math.min(R - 0.1, this.f + this.ht * 0.72 + 0.04 * o.i + 0.03 * Math.sin(o.a * 1.7));
+      this.sur(o.a, q, _mtAx);
+      _mtBx.copy(this.h).multiplyScalar(-Math.sin(o.a)).addScaledVector(_mtCx.crossVectors(this.c, this.h), -Math.cos(o.a));
+      const i = muMarteau.count++;
+      Dessin.repereEn(_mtAx, _mtBx, r, 0.95 * o.k * SousLesVagues.recul(_mtAx, r, 0.32), 0, 0.12);
+      muMarteau.setMatrixAt(i, _zM);
+      rgSet(muMarteau, i, -o.w, 0.035, 0, 0, 0.12 * Math.sin(o.w * 0.5));
+    }
+  }
+
+  raconter(L) {
+    if (!this.c || !SousLesVagues.vu(this.c, 0.25) || plongee.k < 0.4) return;
+    L.push({ k: 'lieu', p: this.c, o: this, t: 'Une montagne que personne n’a gravie. Son sommet est sous la mer' });
+    if (this.S[0].k > 0.5)
+      L.push({ k: 'lieu', p: this.sur(this.S[0].a, 0.44 / MUR0, new V3()), o: this.S, t: 'Les requins-marteaux font leur ronde du matin' });
+  }
+}
+const montsSousMarins = new MontsSousMarins();
+const MUN = SUR_TELEPHONE ? { gorgones: 16, eponges: 14, carangues: 26 } : { gorgones: 34, eponges: 26, carangues: 64 },
+  MUR0 = 0.68,
+  MUTEINTES = ['#e8506a', '#f08a4a', '#c060c8', '#f4d05a'];
+const _mtAx = new V3(),
+  _mtBx = new V3(),
+  _mtCx = new V3(),
+  _mtKx = new THREE.Color();
+/* un éventail : un tronc qui se divise, et se divise encore, tout à plat */
+const muEventail = () => {
+  const P = [],
+    va = (x, y, a, l, w, n) => {
+      const x1 = x + l * Math.sin(a),
+        y1 = y + l * Math.cos(a);
+      P.push(Forme.branche(Forme.point(x, y, 0), Forme.point(x1, y1, 0), w, w * 0.75, '#ffffff'));
+      if (n < 4)
+        for (const k of n ? [-0.34, 0.34] : [-0.62, 0, 0.62])
+          va(x1, y1, a + k * (1 + 0.15 * Math.sin(P.length)), l * 0.78, w * 0.68, n + 1);
+    };
+  va(0, 0, 0, 0.026, 0.0042, 0);
+  return Forme.assembler(P);
+};
+const muGorgone = Forme.enNombre(muEventail(), MUN.gorgones, Forme.matiereBD({ side: THREE.DoubleSide })),
+  muEponge = Forme.enNombre(
+    Forme.assembler(
+      [
+        [0, 0, 0.055, 0.013],
+        [0.019, 0.006, 0.04, 0.011],
+        [-0.014, 0.012, 0.034, 0.01]
+      ].flatMap(([x, z, h, r]) => [
+        [Forme.cylindre(r, r * 0.62, h, 9), '#ffffff', Forme.place(x, h / 2, z)],
+        [Forme.cylindre(r * 0.62, r * 0.62, 0.002, 8), '#6a5a62', Forme.place(x, h + 0.0004, z)]
+      ])
+    ),
+    MUN.eponges
+  ),
+  muCarangue = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.014, 9, 7), '#c8d6de', Forme.place(0, 0, 0, 0.42, 0.95, 1.6)],
+      [Forme.sphere(0.0125, 8, 5), '#5a7f9c', Forme.place(0, 0.0045, 0, 0.4, 0.72, 1.55)],
+      [Forme.cone(0.003, 0.012, 4), '#f0cc5a', Forme.place(0, 0, -0.0245, 1, 1, 1, Math.PI / 2)],
+      ...[1, -1].map(k => [Forme.cone(0.0036, 0.017, 4), '#f0cc5a', Forme.place(0, k * 0.0065, -0.031, 0.4, 1, 1, -Math.PI / 2 - k * 0.7)]),
+      ...[1, -1].map(k => [Forme.sphere(0.0022, 6, 4), '#16202a', Forme.place(k * 0.0048, 0.0022, 0.0135)])
+    ]),
+    MUN.carangues
+  ),
+  muMarteau = recif.formeDePoisson(
+    0.52,
+    0.115,
+    0.1,
+    '#8d98a0',
+    '#76828c',
+    [
+      [Forme.sphere(0.5, 10, 6), '#8d98a0', Forme.placeSimple(0, 0.006, 0.265, 0.29, 0.034, 0.075)],
+      [Forme.sphere(0.5, 9, 6), '#e6eaea', Forme.placeSimple(0, -0.018, 0.02, 0.086, 0.09, 0.44)],
+      [Forme.cone(0.5, 1, 4), '#76828c', Forme.placeSimple(0, 0.09, 0.05, 0.02, 0.13, 0.08, -0.35)],
+      ...[1, -1].flatMap(k => [
+        [Forme.sphere(0.012, 7, 5), '#f4f0dc', Forme.placeSimple(k * 0.142, 0.008, 0.27)],
+        [Forme.sphere(0.007, 6, 4), '#16181e', Forme.placeSimple(k * 0.15, 0.009, 0.275)]
+      ])
+    ],
+    0.006,
+    3
+  );
+const muTous = [muGorgone, muEponge, muCarangue, muMarteau];
+Z2M.push(muGorgone, muEponge, muCarangue);
+montsSousMarins.brancher();
+/* ================= v412 : ce que laisse une baleine =================
+   Des années après, elle est encore là. D'abord les côtes, blanches, plantées dans la vase comme les couples d'un bateau. Puis des anémones dessus, des galathées dedans, des étoiles aux longs bras.
+   Puis on ne distingue plus l'os du corail. Quand un jardin finit, son squelette rejoint les autres, et la planète s'en souvient d'une visite à l'autre. */
+class AnciennesBaleines extends Systeme {
+  on = 1;
+  essai = 13;
+  L = null;
+  st = { nouvelles: 0 };
+
+  constructor() {
+    super('BAL');
+  }
+
+  recommencer() {
+    this.L = null;
+    this.essai = 13;
+    this.st.nouvelles = 0;
+  }
+
+  static an() {
+    return ecosysteme.year + ArbreParArbre.saison() / 4;
+  }
+
+  peupler() {
+    const m = memoireDePlanete.m,
+      S = m.OSB || (m.OSB = []);
+    if (!S.length) {
+      /* la première est tombée bien avant nous */
+      const p = SousLesVagues.meilleur(600, 412, (q, h) => {
+        if (h > -0.05 || h < -0.08) return 0;
+        for (const x of [remonteesDEauFroide.c, montsSousMarins.c, grandsFonds.F && grandsFonds.F.p, ...ocean.sm.map(f => f.p)])
+          if (x && Sphere.distance(x, q) < 0.16) return 0;
+        let s = 1;
+        for (let j = 0; j < 6; j++) s -= Math.abs(Planete.altitude(Sphere.decaler(q, 0.04, j * 1.047, _obA)) - h) * 8;
+        return Math.max(0, s);
+      });
+      if (!p) return;
+      S.push({ q: tl3(p), h: tl3(Sphere.capTire(p, () => 0.42)), a: +(AnciennesBaleines.an() - 4.2).toFixed(2) });
+      memoireDePlanete.sale = 1;
+    }
+    this.L = S.map((s, i) => this.reveiller(s, i));
+  }
+
+  reveiller(s, i) {
+    const p = tlV(s.q),
+      h = tlV(s.h),
+      o = { s, i, p, h, r: dpSol(p) };
+    SousLesVagues.degager(p, 0.058);
+    o.G = Array.from({ length: OBN.galathees }, (_, j) => ({ j, c: j % 2 ? 1 : -1, z: -0.2 + 0.09 * j, u: j, t: 2 + j, sort: 0 }));
+    return o;
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ocean.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
+    if (!this.L) {
+      if ((this.essai -= dt) <= 0) {
+        this.essai = 13;
+        this.peupler();
+      }
+      return;
+    }
+    /* un jardin s'achève : ses os restent */
+    const F = grandsFonds.F;
+    if (F && F.st === 'jardin' && F.t > 300 && !F.garde && F.p) {
+      F.garde = 1;
+      const S = memoireDePlanete.m.OSB;
+      if (!this.L.some(o => Sphere.distance(o.p, F.p) < 0.08)) {
+        const p = Sphere.decaler(F.p, 0.075, 2, new V3());
+        if (dpEau(p)) {
+          S.push({ q: tl3(p), h: tl3(Sphere.capTire(p, () => 0.8)), a: +AnciennesBaleines.an().toFixed(2) });
+          /* trois au plus : la plus vieille est devenue le fond lui-même */
+          if (S.length > 3) S.shift();
+          this.L = S.map((s, i) => this.reveiller(s, i));
+          memoireDePlanete.sale = 1;
+          this.st.nouvelles++;
+        }
+      }
+    }
+    for (const o of this.L) {
+      if (!Regard.estAutour(o.p, 0.3)) continue;
+      for (const g of o.G) {
+        g.t -= dt;
+        if (g.t <= 0) {
+          g.sort = g.sort ? 0 : 1;
+          g.t = g.sort ? rnd(4, 9) : rnd(3, 7);
+        }
+        g.u += (g.sort - g.u) * Math.min(1, dt * (g.sort ? 0.8 : 5));
+      }
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of obTous) m.count = 0;
+    if (!this.L) return;
+    for (const o of this.L) {
+      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && positionDeVue.d > 15.5)) continue;
+      const a = AnciennesBaleines.an() - o.s.a,
+        /* les os blanchissent, puis disparaissent sous la vie */
+        vie = clSs(0.4, 3.5, a),
+        foule = clSs(2.5, 7, a),
+        enfonce = 0.05 * clSs(1, 9, a);
+      Dessin.repereEn(o.p, o.h, o.r - enfonce, SousLesVagues.recul(o.p, o.r, 0.1), 0, 0.05);
+      _obM.copy(_zM);
+      Dessin.ajouter(obOs, _obM, _obK.set('#ffffff').lerp(_obV, foule * 0.85));
+      for (let j = 0; j < OBN.fleurs; j++) {
+        /* une anémone sur chaque côte, puis sur chaque vertèbre */
+        const k = clamp(vie * OBN.fleurs * 1.1 - j, 0, 1);
+        if (k <= 0) continue;
+        const c = j % 3 ? (j % 2 ? 1 : -1) : 0,
+          z = -0.32 + 0.6 * ((j * 0.618) % 1),
+          w = 0.12 * Math.cos(z * 2.4),
+          y = c ? 0.05 + 0.1 * ((j * 0.7549) % 1) : 0.02;
+        Dessin.attacher(
+          _obN,
+          _obM,
+          c * w * 1.05 * Math.sin((y / 0.19) * 2.5 + 0.15),
+          c ? y : 0.026,
+          z,
+          0.1 * Math.sin(now * 0.6 + j),
+          j,
+          -c * 1.1
+        );
+        _obN.scale(_obA.setScalar(k * (0.75 + 0.5 * ((j * 0.37) % 1)) * (1 + 0.05 * Math.sin(now * 0.9 + j * 2))));
+        Dessin.ajouter(j % 4 === 1 ? obEponge : obAnemone, _obN, _obK.set(['#f4b0c0', '#ffd8a0', '#f2f2ea', '#d89ae0'][j % 4]));
+      }
+      if (vie > 0.3)
+        for (const g of o.G) {
+          const x = g.c * (0.03 + 0.045 * g.u);
+          Dessin.attacher(
+            _obN,
+            _obM,
+            x,
+            enfonce + 0.006 + 0.002 * Math.abs(Math.sin(now * 8 * g.u + g.j)),
+            g.z,
+            0,
+            g.c * (Math.PI / 2 - 0.3 * Math.sin(now * 0.5 + g.j)),
+            0
+          );
+          Dessin.ajouter(obGalathee, _obN);
+        }
+      if (foule > 0.1)
+        for (let j = 0; j < 4; j++) {
+          Dessin.attacher(
+            _obN,
+            _obM,
+            0.1 * (j % 2 ? 1 : -1) * (0.6 + 0.2 * j),
+            0.004 + enfonce,
+            -0.28 + 0.18 * j,
+            0,
+            j + 0.1 * Math.sin(now * 0.2 + j),
+            0
+          );
+          _obN.scale(_obA.setScalar(foule * (0.8 + 0.12 * j)));
+          Dessin.ajouter(obOphiure, _obN);
+        }
+    }
+  }
+
+  raconter(L) {
+    if (!this.L || plongee.k < 0.4) return;
+    for (const o of this.L)
+      if (Regard.estAutour(o.p, 0.12)) {
+        const n = Math.max(0, Math.floor(AnciennesBaleines.an() - o.s.a));
+        L.push({
+          k: 'lieu',
+          p: o.p,
+          o,
+          t:
+            n < 1
+              ? 'Les os d’une baleine. La fête est finie, la maison reste'
+              : `Une baleine s’est couchée ici il y a ${n} an${n > 1 ? 's' : ''}. ${n > 5 ? 'On ne sait plus où finit l’os, où commence le jardin' : 'Elle nourrit encore'}`
+        });
+      }
+  }
+}
+const anciennesBaleines = new AnciennesBaleines();
+const OBN = SUR_TELEPHONE ? { fleurs: 16, galathees: 4 } : { fleurs: 28, galathees: 6 };
+const _obA = new V3(),
+  _obM = new THREE.Matrix4(),
+  _obN = new THREE.Matrix4(),
+  _obK = new THREE.Color(),
+  _obV = new THREE.Color('#9fb0a0');
+const obOs = Forme.enNombreAvecContour(
+    Forme.assembler([
+      ...Array.from({ length: 12 }, (_, i) => [
+        Forme.sphere(0.02, 8, 6),
+        i % 2 ? '#f2ead6' : '#e6dcc4',
+        Forme.place(0, 0.012, 0.24 - i * 0.055, 1 - 0.05 * Math.max(0, i - 6), 0.9 - 0.05 * Math.max(0, i - 6), 1)
+      ]),
+      ...Array.from({ length: 7 }, (_, i) =>
+        [1, -1].flatMap(k => {
+          const z = 0.2 - i * 0.062,
+            w = 0.125 * Math.cos(z * 2.4),
+            h = 0.19 * (1 - 0.06 * Math.abs(i - 2)) * (i === 3 && k > 0 ? 0.45 : 1),
+            p = u => Forme.point(k * w * Math.sin(u * 2.5 + 0.15), 0.008 + h * u, z - 0.03 * u);
+          return [0, 1, 2, 3].map(j => Forme.branche(p(j / 4), p((j + 1) / 4), 0.0075 - 0.0011 * j, 0.0064 - 0.0011 * j, '#f2ead6'));
+        })
+      ).flat(),
+      /* le crâne, long comme une barque renversée */
+      [Forme.sphere(0.07, 11, 8), '#efe6d0', Forme.place(0, 0.035, 0.34, 1, 0.65, 0.95)],
+      ...[1, -1].flatMap(k => [
+        Forme.branche(Forme.point(k * 0.05, 0.03, 0.36), Forme.point(k * 0.062, 0.02, 0.5), 0.016, 0.012, '#f2ead6'),
+        Forme.branche(Forme.point(k * 0.062, 0.02, 0.5), Forme.point(k * 0.008, 0.014, 0.62), 0.012, 0.007, '#e6dcc4'),
+        [Forme.sphere(0.02, 8, 6), '#4c4a5c', Forme.place(k * 0.052, 0.045, 0.345, 0.5, 0.8, 1)]
+      ]),
+      Forme.branche(Forme.point(0, 0.055, 0.38), Forme.point(0, 0.026, 0.6), 0.018, 0.007, '#efe6d0')
+    ]),
+    3,
+    0.0035
+  ),
+  obAnemone = Forme.enNombre(
+    Forme.assembler([
+      [Forme.cylindre(0.0085, 0.0065, 0.014, 8), '#ffffff', Forme.place(0, 0.007, 0)],
+      ...Array.from({ length: 9 }, (_, i) => {
+        const a = (i * TAU) / 9;
+        return Forme.branche(
+          Forme.point(0.006 * Math.sin(a), 0.013, 0.006 * Math.cos(a)),
+          Forme.point(0.016 * Math.sin(a), 0.026 - 0.004 * (i % 2), 0.016 * Math.cos(a)),
+          0.0019,
+          0.0008,
+          i % 2 ? '#ffffff' : '#fff0e0'
+        );
+      })
+    ]),
+    OBN.fleurs * 3
+  ),
+  obEponge = Forme.enNombre(
+    Forme.assembler([
+      [Forme.cylindre(0.012, 0.006, 0.028, 8), '#ffffff', Forme.place(0, 0.014, 0)],
+      [Forme.cylindre(0.0085, 0.0085, 0.002, 8), '#7a6a72', Forme.place(0, 0.0275, 0)]
+    ]),
+    OBN.fleurs * 3
+  ),
+  obGalathee = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.008, 8, 6), '#f0ece4', Forme.place(0, 0.004, 0, 0.8, 0.55, 1.25)],
+      ...[1, -1].flatMap(k => [
+        Forme.branche(Forme.point(k * 0.004, 0.004, 0.008), Forme.point(k * 0.011, 0.007, 0.022), 0.0016, 0.0014, '#f6f2ea'),
+        Forme.branche(Forme.point(k * 0.011, 0.007, 0.022), Forme.point(k * 0.006, 0.008, 0.034), 0.0022, 0.0008, '#ffffff'),
+        ...[0, 1, 2].map(i =>
+          Forme.branche(
+            Forme.point(k * 0.005, 0.004, 0.003 - 0.005 * i),
+            Forme.point(k * 0.015, -0.002, 0.004 - 0.008 * i),
+            0.0011,
+            0.0006,
+            '#e6e0d4'
+          )
+        ),
+        [Forme.sphere(0.0013, 5, 4), '#d86a5a', Forme.place(k * 0.0026, 0.0072, 0.0088)]
+      ])
+    ]),
+    3 * OBN.galathees
+  ),
+  obOphiure = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0085, 8, 5), '#e0784a', Forme.place(0, 0.003, 0, 1, 0.45, 1)],
+      ...Array.from({ length: 5 }, (_, i) => {
+        const p = u => {
+          const a = (i * TAU) / 5 + 0.55 * Math.sin(u * 3 + i);
+          return Forme.point((0.006 + 0.046 * u) * Math.sin(a), 0.0025 + 0.004 * Math.sin(u * 3), (0.006 + 0.046 * u) * Math.cos(a));
+        };
+        return [0, 1, 2, 3].map(j =>
+          Forme.branche(p(j / 4), p((j + 1) / 4), 0.0026 - 0.0005 * j, 0.0022 - 0.0005 * j, j % 2 ? '#f0a070' : '#e0784a')
+        );
+      }).flat()
+    ]),
+    12
+  );
+const obTous = [obOs, obAnemone, obEponge, obGalathee, obOphiure];
+Z2M.push(obAnemone, obEponge, obGalathee, obOphiure);
+anciennesBaleines.brancher();
+/* ================= v413 : les lumières des abysses =================
+   Là où le soleil n'arrive plus, tout le monde parle avec de la lumière. Un pyrosome, tube de mille petits êtres, se répond à lui-même d'un bout à l'autre.
+   De minuscules crustacés écrivent en montant des lignes de points bleus, chacun son écriture, et ses voisins l'imitent. Et si l'on touche l'eau, le noir s'allume en rond autour du doigt. */
+class LumieresDesAbysses extends Systeme {
+  on = 1;
+  c = null;
+  k = 0;
+  st = { lignes: 0, reponses: 0, touches: 0 };
+
+  constructor() {
+    super('LDA');
+  }
+
+  recommencer() {
+    this.c = null;
+    this.k = 0;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* fait-il assez noir ? la nuit partout, le jour seulement tout en bas */
+  static noir(p) {
+    return Math.max(
+      clSs(0.06, -0.12, p.dot(directionDuSoleil)),
+      plongee.k > 0.5 ? clSs(-0.055, -0.075, Planete.altitude(p)) * clSs(9.62, 9.4, plongee.r ?? 10) : 0
+    );
+  }
+
+  ancrer(vc) {
+    if (Planete.altitude(vc) > -0.045 || Planete.estPolaire(vc)) return;
+    this.c = vc.clone();
+    this.h = Sphere.capAuHasard(vc);
+    this.y = { x: 0.26, z: 0.1, a: rnd(0, TAU), w: 0, on: -1, t: 3 };
+    this.O = Array.from({ length: LDN.lignes }, (_, i) => ({ i, t: 2 + i * 1.3 + rnd(0, 4), u: -1, x: 0, z: 0, style: i % 3 }));
+    this.E = [];
+  }
+
+  sur(x, z, out) {
+    return out
+      .copy(this.c)
+      .addScaledVector(this.h, z / R)
+      .addScaledVector(_luC.crossVectors(this.c, this.h), -x / R)
+      .normalize();
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ocean.on) return;
+    const vc = contemplation.vc,
+      vu = plongee.k > 0.4;
+    if (!this.c || Sphere.distance(this.c, vc) > 0.1) {
+      this.k = Math.max(0, this.k - dt);
+      if (!this.k) {
+        this.c = null;
+        if (vu) this.ancrer(vc);
+      }
+      if (!this.c) return;
+    } else this.k += ((vu ? LumieresDesAbysses.noir(this.c) : 0) - this.k) * Math.min(1, dt * 1.2);
+    if (this.k < 0.03) return;
+    const y = this.y;
+    y.a += dt * 0.05;
+    y.x = 0.3 * Math.cos(y.a * 0.8);
+    y.z = 0.24 * Math.sin(y.a);
+    if (y.on >= 0) {
+      if ((y.on += dt * 0.42) > 1.35) {
+        y.on = -1;
+        /* une lueur appelle l'autre : il répond dans l'autre sens */
+        y.t = Math.random() < 0.5 ? 0.6 : rnd(4, 9);
+        y.sens = -(y.sens || 1);
+      }
+    } else if ((y.t -= dt) <= 0) {
+      y.on = 0;
+      this.st.reponses++;
+    }
+    for (const o of this.O) {
+      if (o.u >= 0) {
+        if ((o.u += dt * [0.2, 0.32, 0.15][o.style]) > 1.7) {
+          o.u = -1;
+          o.t = rnd(5, 14);
+        }
+        continue;
+      }
+      if ((o.t -= dt) > 0) continue;
+      o.u = 0;
+      o.x = rnd(-0.42, 0.42);
+      o.z = rnd(-0.42, 0.42);
+      this.st.lignes++;
+      /* les voisins s'y mettent, un peu en retard, dans la même écriture */
+      let r = 0.7;
+      for (const v of this.O)
+        if (v !== o && v.u < 0 && v.t > 3 && Math.random() < 0.45) {
+          v.t = r;
+          v.style = o.style;
+          r += 0.7;
+        }
+    }
+    for (const e of this.E) e.t += dt;
+    this.E = this.E.filter(e => e.t < 3.2);
+  }
+
+  toucher(p) {
+    if (!this.c || this.k < 0.15 || this.E.length > 2) return;
+    this.E.push({ p: p.clone(), t: 0, r: clamp((plongee.r || R - 0.2) - 0.14, dpSol(p) + 0.05, R - 0.08) });
+    this.st.touches++;
+  }
+
+  dessiner(rdt, now) {
+    for (const m of luTous) m.count = 0;
+    if (!this.c || this.k < 0.03 || relief.play || plongee.k < 0.3) return;
+    const f = dpSol(this.c),
+      k = this.k,
+      mi = clamp((plongee.r || R - 0.3) - 0.1, f + 0.16, R - 0.14);
+    /* le pyrosome */
+    const y = this.y;
+    this.sur(y.x, y.z, _luA);
+    _luB
+      .copy(this.h)
+      .multiplyScalar(Math.cos(y.a))
+      .addScaledVector(_luC.crossVectors(this.c, this.h), 0.8 * Math.sin(y.a) * 0.8)
+      .normalize();
+    const r = Math.max(dpSol(_luA) + 0.1, mi + 0.02 * Math.sin(now * 0.3)),
+      s = SousLesVagues.recul(_luA, r, 0.22);
+    Dessin.repereEn(_luA, _luB, r, s, 0.12 * Math.sin(now * 0.23), 0, 0);
+    _luM.copy(_zM);
+    Dessin.ajouter(luTube, _luM);
+    for (let i = 0; i < LDN.grains; i++) {
+      const u = (i + 0.5) / LDN.grains,
+        a = i * 2.4,
+        q = 0.036 - 0.012 * u,
+        d = y.on < 0 ? 9 : (y.sens > 0 ? u : 1 - u) - y.on,
+        /* la vague : un front net, une traîne douce */
+        l = 0.1 + 0.12 * Math.max(0, Math.sin(now * 0.7 + i)) + (d < 0.04 && d > -0.45 ? 1 + d * 2.1 : 0);
+      Dessin.attacher(_luN, _luM, q * Math.cos(a), q * Math.sin(a), 0.17 - 0.34 * u, 0, 0, 0);
+      _luN.scale(_luA.setScalar((0.55 + 0.9 * l) * k));
+      Dessin.ajouter(luPoint, _luN, _luK.set('#6af0d8').multiplyScalar(l * k));
+    }
+    /* les écritures bleues */
+    for (const o of this.O) {
+      if (o.u < 0) continue;
+      const n = LDN.points;
+      for (let j = 0; j < n; j++) {
+        const v = j / n,
+          d = o.u - v;
+        if (d < 0) continue;
+        const l = Math.exp(-d * 3.2) * Math.min(1, d * 25);
+        if (l < 0.04) continue;
+        /* droite, en vrille, ou en zigzag */
+        const e = [0.004, 0.022, 0.016][o.style],
+          x = o.x + e * Math.sin(v * [3, 13, 0][o.style]) + (o.style === 2 ? (j % 2 ? e : -e) : 0),
+          z = o.z + (o.style === 1 ? e * Math.cos(v * 13) : 0);
+        this.sur(x, z, _luA);
+        const r2 = Math.max(dpSol(_luA) + 0.05, mi - 0.14) + 0.26 * v;
+        if (r2 > R - 0.05) break;
+        Dessin.repereEn(_luA, this.h, r2, (0.6 + 0.9 * l) * SousLesVagues.recul(_luA, r2, 0.1));
+        Dessin.ajouter(luPoint, _zM, _luK.set('#5a9cff').multiplyScalar(l * k));
+      }
+    }
+    /* là où l'on a touché */
+    for (const e of this.E) {
+      Sphere.repere(e.p);
+      _luB.copy(_b1);
+      _luE.copy(_b2);
+      for (let i = 0; i < LDN.eclat; i++) {
+        const a = i * 2.4,
+          q = Math.sqrt((i + 0.5) / LDN.eclat),
+          d = e.t * 0.5 - q,
+          l = d < 0 ? 0 : Math.min(1.6, 1.8 * Math.exp(-d * 2.4)) * (0.6 + 0.4 * Math.sin(now * 9 + i));
+        if (l < 0.05) continue;
+        _luA
+          .copy(e.p)
+          .addScaledVector(_luB, 0.03 * q * Math.cos(a))
+          .addScaledVector(_luE, 0.03 * q * Math.sin(a))
+          .normalize();
+        Dessin.repereEn(_luA, _luB, e.r + 0.035 * Math.sin(i * 5.1), 0.5 + 0.9 * l);
+        Dessin.ajouter(luPoint, _zM, _luK.set(i % 4 ? '#6ad0ff' : '#b8ffe8').multiplyScalar(l * k));
+      }
+    }
+  }
+
+  raconter(L) {
+    if (!this.c || this.k < 0.4 || plongee.k < 0.5) return;
+    L.push({
+      k: 'lieu',
+      p: this.sur(this.y.x, this.y.z, new V3()),
+      o: this.y,
+      t: 'Un pyrosome. Une lueur part d’un bout, et l’autre bout répond'
+    });
+    const o = this.O.find(o => o.u > 0.2);
+    if (o) L.push({ k: 'lieu', p: this.sur(o.x, o.z, new V3()), o, t: 'Quelqu’un écrit en bleu, de bas en haut. Ses voisins recopient' });
+  }
+}
+const lumieresDesAbysses = new LumieresDesAbysses();
+const LDN = SUR_TELEPHONE ? { lignes: 5, points: 10, grains: 60, eclat: 60 } : { lignes: 9, points: 14, grains: 120, eclat: 130 };
+const _luA = new V3(),
+  _luB = new V3(),
+  _luC = new V3(),
+  _luE = new V3(),
+  _luM = new THREE.Matrix4(),
+  _luN = new THREE.Matrix4(),
+  _luK = new THREE.Color();
+const luPoint = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0034, 7, 5), '#ffffff', Forme.place(0, 0, 0)],
+      [Forme.sphere(0.0072, 8, 6), '#555555', Forme.place(0, 0, 0)],
+      [Forme.sphere(0.013, 8, 6), '#1e1e1e', Forme.place(0, 0, 0)]
+    ]),
+    LDN.lignes * LDN.points + LDN.grains + 3 * LDN.eclat,
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+  ),
+  luTube = Forme.enNombre(
+    Forme.assembler([
+      [new THREE.CylinderGeometry(0.026, 0.037, 0.35, 14, 1, true), '#cfeee8', Forme.place(0, 0, 0, 1, 1, 1, -Math.PI / 2)],
+      [Forme.sphere(0.026, 12, 6), '#dff6f0', Forme.place(0, 0, -0.175, 1, 1, 0.7)]
+    ]),
+    1,
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
+  );
+const luTous = [luPoint, luTube];
+Z2M.push(luPoint, luTube);
+lumieresDesAbysses.brancher();
+/* ================= v414 : de la plage au large, et retour =================
+   Cinq petites tortues ont trouvé la mer. Le premier hiver, on les perd de vue : elles dérivent au large, dans les algues. Puis on les retrouve dans l'herbier, grandes comme une assiette, un peu moins nombreuses chaque année.
+   Et un été, celles qui restent reviennent, sans s'être trompées, devant la plage où elles sont nées. Alors une autre histoire commence. */
+class TortuesAuLarge extends Systeme {
+  on = 1;
+  essai = 9;
+  L = null;
+  st = { retours: 0, gorgees: 0 };
+
+  constructor() {
+    super('TOL');
+  }
+
+  recommencer() {
+    this.L = null;
+    this.essai = 9;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  peupler() {
+    const t = alliances.T.find(t => t.b && t.b.mer),
+      m = memoireDePlanete.m;
+    if (!t) return;
+    const plage = t.b.mer;
+    /* le large, et l'herbier : deux adresses, une seule plage */
+    this.large = SousLesVagues.meilleur(500, 414, (q, h) => {
+      const d = Sphere.distance(q, plage);
+      return h < -0.06 && d > 0.3 && d < 0.8 ? 1 / d : 0;
+    });
+    this.herbier = SousLesVagues.meilleur(900, 415, (q, h) => {
+      const d = Sphere.distance(q, plage);
+      return h > -0.05 && d > 0.08 && d < 0.6 ? 1 / d : 0;
+    });
+    if (!this.large || !this.herbier) return;
+    this.plage = plage.clone();
+    if (!m.TOR) {
+      m.TOR = { a: +(AnciennesBaleines.an() - 0.6).toFixed(2) };
+      memoireDePlanete.sale = 1;
+    }
+    const c = this.but();
+    this.L = Array.from({ length: 5 }, (_, i) => {
+      const p = Sphere.decaler(c, 0.02 + 0.01 * i, i * 2.4, new V3());
+      return {
+        i,
+        p,
+        h: Sphere.capAuHasard(p),
+        r: R - 0.12,
+        rv: R - 0.12,
+        g: 0.03,
+        gh: 0.045,
+        w: i * 2,
+        q: p.clone(),
+        t: i,
+        k: 0,
+        air: 6 + i * 4,
+        vv: 0
+      };
+    });
+  }
+
+  age() {
+    return AnciennesBaleines.an() - memoireDePlanete.m.TOR.a;
+  }
+
+  /* où en est-on de l'histoire ? */
+  but() {
+    const a = this.age();
+    return a < 0.12 ? this.plage : a < 1 ? this.large : a < 3.25 ? this.herbier : this.plage;
+  }
+
+  static combien(a) {
+    return a < 0.6 ? 5 : a < 1.4 ? 4 : a < 2.4 ? 3 : 2;
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ocean.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
+    if (!this.L) {
+      if ((this.essai -= dt) <= 0) {
+        this.essai = 12;
+        this.peupler();
+      }
+      return;
+    }
+    const a = this.age();
+    if (a > 3.6) {
+      /* elles ont pondu ; d'autres prennent la suite */
+      memoireDePlanete.m.TOR.a = +AnciennesBaleines.an().toFixed(2);
+      memoireDePlanete.sale = 1;
+      this.st.retours++;
+      return;
+    }
+    const b = this.but(),
+      n = TortuesAuLarge.combien(a);
+    for (const o of this.L) {
+      o.k = clamp(o.k + (o.i < n ? dt : -dt) * 0.3, 0, 1);
+      if (o.k <= 0) continue;
+      const d = Sphere.distance(o.p, b);
+      o.t -= dt;
+      o.air -= dt;
+      if (d > 0.09) {
+        /* en route : tout droit, sans se presser ; si personne ne regarde, on y est déjà */
+        if (!Regard.estAutour(o.p, 0.6) && !Regard.estAutour(b, 0.6)) Sphere.decaler(b, 0.03, o.i * 2.4, o.p);
+        o.q.copy(b);
+        o.v = 0.011;
+      } else if (o.t <= 0) {
+        o.t = rnd(5, 12);
+        Sphere.decaler(b, rnd(0.01, 0.06), rnd(0, TAU), _tgA);
+        if (Planete.altitude(_tgA) < -0.02) o.q.copy(_tgA);
+        o.v = Math.random() < 0.3 ? 0.0015 : rnd(0.004, 0.008);
+        o.rv = clamp(rnd(dpSol(o.p) + 0.05, R - 0.07), R - 0.5, R - 0.07);
+      }
+      if (o.air < 0) {
+        /* une gorgée d'air */
+        o.rv = R - 0.02;
+        o.gh = 0.02;
+        if (o.r > R - 0.032) {
+          o.air = rnd(18, 32);
+          o.gh = 0.045;
+          o.rv = R - 0.16;
+          this.st.gorgees++;
+          if (Regard.estPres(o.p)) lancerGerbe(o.p.clone().multiplyScalar(R + 0.02), o.p, 3, '#ffffff');
+        }
+      }
+      _tgB.copy(o.p);
+      dpVa(o, o.q, o.v || 0.004, dt, 0.7);
+      if (Planete.altitude(o.p) > -0.013) {
+        o.p.copy(_tgB);
+        o.h.negate();
+        o.t = 0;
+      }
+      dpPlonge(o, o.rv, dt, 0.4);
+      o.w += dt * (0.8 + 170 * (o.v || 0));
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of tgTous) m.count = 0;
+    if (!this.L || positionDeVue.d > 17) return;
+    const a = this.age(),
+      s = 0.3 + 0.85 * clSs(0, 3.2, a);
+    /* leur radeau d'algues, la première année */
+    if (a > 0.1 && a < 1.05 && SousLesVagues.vu(this.large, 0.4))
+      for (let i = 0; i < TGN; i++) {
+        Sphere.decaler(this.large, 0.012 * Math.sqrt(i) + 0.003 * Math.sin(now * 0.2 + i), i * 2.4 + now * 0.01, _tgA);
+        Dessin.repereEn(
+          _tgA,
+          this.L[0].h,
+          R + 0.012 + 0.006 * Math.sin(now * 0.9 + i),
+          0.8 + 0.4 * ((i * 0.618) % 1),
+          0.05 * Math.sin(now + i),
+          0.05 * Math.cos(now * 0.8 + i),
+          i
+        );
+        Dessin.ajouter(tgAlgue, _zM);
+      }
+    for (const o of this.L) {
+      if (o.k <= 0 || !SousLesVagues.vu(o.p, 0.4) || Regard.estCache(o.p)) continue;
+      const b = Math.sin(o.w),
+        vif = Math.min(1, 0.35 + (o.v || 0) * 110);
+      Dessin.repereEn(o.p, o.h, o.r + 0.004 * b, s * o.k * SousLesVagues.recul(o.p, o.r, 0.2), o.pi || 0, 0.05 * Math.sin(now * 0.6 + o.i));
+      _tgM.copy(_zM);
+      Dessin.ajouter(tgCorps, _tgM);
+      Dessin.ajouter(
+        tgTete,
+        Dessin.attacher(_tgN, _tgM, 0, 0.006, 0.062, -0.1 + 0.08 * Math.sin(now * 0.5 + o.i), 0.2 * Math.sin(now * 0.31 + o.i * 2), 0)
+      );
+      for (const k of [1, -1]) {
+        /* un vol lent : la rame descend vite et remonte en douceur */
+        Dessin.ajouter(
+          k > 0 ? tgRameD : tgRameG,
+          Dessin.attacher(
+            _tgN,
+            _tgM,
+            k * 0.042,
+            0.004,
+            0.035,
+            0.35 * vif * Math.cos(o.w),
+            k * (0.25 - 0.3 * vif * Math.cos(o.w)),
+            k * vif * 0.75 * (b + 0.25 * Math.sin(2 * o.w))
+          )
+        );
+        Dessin.ajouter(tgPied, Dessin.attacher(_tgN, _tgM, k * 0.032, 0, -0.05, 0, k * (2.3 + 0.2 * Math.sin(o.w + 1)), 0));
+      }
+    }
+  }
+
+  raconter(L) {
+    if (!this.L) return;
+    const a = this.age(),
+      n = TortuesAuLarge.combien(a),
+      t =
+        a < 0.12
+          ? 'Les petites tortues quittent la plage. Elles retiennent l’adresse'
+          : a < 1
+            ? 'La première année, elles dérivent au large, dans les algues'
+            : a < 3.25
+              ? `De retour dans l’herbier. Elles sont ${n === 4 ? 'quatre' : n === 3 ? 'trois' : 'deux'} maintenant`
+              : 'Elle est revenue devant la plage où elle est née';
+    for (const o of this.L) if (o.k > 0.5 && SousLesVagues.vu(o.p, 0.12)) L.push({ k: 'lieu', p: o.p, o, t });
+  }
+}
+const tortuesAuLarge = new TortuesAuLarge();
+const TGN = SUR_TELEPHONE ? 9 : 15;
+const _tgA = new V3(),
+  _tgB = new V3(),
+  _tgM = new THREE.Matrix4(),
+  _tgN = new THREE.Matrix4();
+const tgCorps = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.05, 12, 8), '#7a5a34', Forme.place(0, 0.004, 0, 0.92, 0.42, 1.18)],
+      [Forme.sphere(0.049, 11, 7), '#f0dfae', Forme.place(0, -0.004, 0.001, 0.86, 0.34, 1.12)],
+      ...Array.from({ length: 5 }, (_, i) => [
+        Forme.cylindre(0.0125 - 0.001 * Math.abs(i - 1.5), 0.0145, 0.005, 6),
+        i % 2 ? '#a87a42' : '#b88a4e',
+        Forme.place(0, 0.0232 - 0.0022 * (i - 2) ** 2, 0.04 - 0.02 * i, 1, 1, 0.85, -0.22 * (i - 2) * -1)
+      ]),
+      ...[1, -1].flatMap(k =>
+        [0, 1, 2, 3].map(i => [
+          Forme.cylindre(0.012, 0.014, 0.004, 6),
+          i % 2 ? '#93683a' : '#a87a42',
+          Forme.place(k * 0.0255, 0.0185 - 0.0025 * Math.abs(i - 1.5) ** 2, 0.032 - 0.021 * i, 1, 1, 0.85, 0.12 * (1.5 - i), 0, -k * 0.55)
+        ])
+      )
+    ]),
+    5,
+    0.0026
+  ),
+  tgTete = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.sphere(0.0165, 10, 7), '#b89a5c', Forme.place(0, 0, 0.012, 0.85, 0.82, 1.15)],
+      [Forme.sphere(0.0125, 9, 6), '#f0dfae', Forme.place(0, -0.0045, 0.0125, 0.85, 0.6, 1.1)],
+      [Forme.cylindre(0.011, 0.0125, 0.022, 8), '#d8c088', Forme.place(0, -0.001, -0.004, 1, 1, 1, Math.PI / 2)],
+      [Forme.cone(0.0065, 0.01, 5), '#6a4f30', Forme.place(0, -0.0015, 0.0305, 1, 1, 0.8, Math.PI / 2 + 0.3)],
+      ...Forme.yeux(0.0125, 0.0035, 0.0185, 0.003)
+    ]),
+    5,
+    0.0022
+  ),
+  tgLaRame = k =>
+    Forme.enNombreAvecContour(
+      Forme.assembler([
+        [Forme.sphere(0.02, 9, 5), '#9a7a44', Forme.place(k * 0.02, 0, -0.002, 1.25, 0.17, 0.72, 0, k * 0.35)],
+        [Forme.sphere(0.02, 9, 5), '#b89a5c', Forme.place(k * 0.05, 0, -0.018, 1.25, 0.13, 0.5, 0, k * 0.7)],
+        ...[0, 1, 2].map(i => [
+          Forme.sphere(0.0045, 6, 4),
+          '#f0dfae',
+          Forme.place(k * (0.022 + 0.014 * i), 0.0025, -0.003 - 0.007 * i, 1.2, 0.3, 0.9)
+        ])
+      ]),
+      5,
+      0.0019
+    ),
+  tgRameD = tgLaRame(1),
+  tgRameG = tgLaRame(-1),
+  tgPied = Forme.enNombreAvecContour(
+    Forme.assembler([[Forme.sphere(0.014, 8, 5), '#9a7a44', Forme.place(0, 0, 0.014, 0.6, 0.18, 1.3)]]),
+    10,
+    0.0017
+  ),
+  tgAlgue = Forme.enNombre(
+    Forme.assembler([
+      ...Array.from({ length: 6 }, (_, i) =>
+        Forme.branche(
+          Forme.point(0, 0, 0),
+          Forme.point(0.06 * Math.sin(i * 1.05), 0.004 * (i % 2), 0.06 * Math.cos(i * 1.05)),
+          0.003,
+          0.0012,
+          '#a8842c'
+        )
+      ),
+      ...Array.from({ length: 14 }, (_, i) => [
+        Forme.sphere(0.009, 6, 4),
+        i % 3 ? '#c8a23a' : '#b08a2c',
+        Forme.place(
+          0.05 * Math.sqrt((i + 1) / 14) * Math.sin(i * 2.4),
+          0.002,
+          0.05 * Math.sqrt((i + 1) / 14) * Math.cos(i * 2.4),
+          1.3,
+          0.25,
+          0.6,
+          0,
+          i
+        )
+      ]),
+      ...Array.from({ length: 8 }, (_, i) => [
+        Forme.sphere(0.0034, 6, 5),
+        '#e8c860',
+        Forme.place(0.04 * Math.sin(i * 2.4 + 1), 0.005, 0.04 * Math.cos(i * 2.4 + 1) * ((i % 3) / 2 + 0.3))
+      ])
+    ]),
+    TGN
+  );
+const tgTous = [tgCorps, tgTete, tgRameD, tgRameG, tgPied, tgAlgue];
+Z2M.push(tgAlgue);
+tortuesAuLarge.brancher();
 /* ================= v366 : les ciels rares =================
    L'arc-en-ciel a maintenant sa physique : un second arc plus pâle aux couleurs renversées, entre les deux une bande plus sombre, et sous le premier un ciel plus clair, avec parfois de fins liserés mauves et verts.
    La nuit, la pleine lune fait le sien, presque blanc. Au matin, le soleil bas dans la brume dessine un arc sans couleurs. Autour de la lune, un anneau quand l'air est plein de glace ; et l'hiver, près des pôles, des nuages de nacre. */
