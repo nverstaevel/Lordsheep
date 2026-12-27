@@ -739,6 +739,7 @@ class VueContemplation {
           gestesJustes.poserEn(czAntM, ai, r);
           czAntM.setMatrixAt(ai++, _zM);
         }
+        robesDeFamille.qui.deer[di] = e;
         czDeerM.setMatrixAt(di++, _zM);
         e.porterLaNeige(0.465);
       }
@@ -1274,6 +1275,7 @@ class VueContemplation {
     regardPose.noter(k, p);
     memoireDePlanete.evenement(k);
     reconnaissanceAnimaux.evenement(k, p);
+    myosotis.retenir(k, p);
     betes.evN[k] = (betes.evN[k] || 0) + 1;
     if (p && p.dot(this.vc) < Math.cos(0.6)) return;
     if (p) regards.poserEn(p, 0.6, p, 1.8);

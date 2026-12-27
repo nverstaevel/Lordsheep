@@ -466,6 +466,12 @@ monde/rosee.js
 rendu/ombres-douces.js
 rendu/reflets-peints.js
 ciel/couleur-de-l-air.js
+souvenirs/vieux-sentiers.js
+monde/berges-qui-avancent.js
+flore/lisieres-qui-bougent.js
+souvenirs/myosotis.js
+faune/robes-de-famille.js
+souvenirs/ages-de-la-planete.js
 ciel/ciels-rares.js
 son/voix-de-chacun.js
 son/choeur-des-lieux.js

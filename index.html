@@ -9058,6 +9058,7 @@ class VueContemplation {
           gestesJustes.poserEn(czAntM, ai, r);
           czAntM.setMatrixAt(ai++, _zM);
         }
+        robesDeFamille.qui.deer[di] = e;
         czDeerM.setMatrixAt(di++, _zM);
         e.porterLaNeige(0.465);
       }
@@ -9593,6 +9594,7 @@ class VueContemplation {
     regardPose.noter(k, p);
     memoireDePlanete.evenement(k);
     reconnaissanceAnimaux.evenement(k, p);
+    myosotis.retenir(k, p);
     betes.evN[k] = (betes.evN[k] || 0) + 1;
     if (p && p.dot(this.vc) < Math.cos(0.6)) return;
     if (p) regards.poserEn(p, 0.6, p, 1.8);
@@ -18082,6 +18084,7 @@ class MenagerieDesPays {
       gestesJustes.poserEn(z2Sheep, i, r);
       z2Sheep.setMatrixAt(i, _zM);
       z2Sheep.setColorAt(i, _zc.set(s.col));
+      robesDeFamille.qui.sheep[i] = s;
       i++;
     }
     z2Sheep.count = i;
@@ -18159,6 +18162,7 @@ class MenagerieDesPays {
                 ? 0.5 * Math.sin(now * 7 + w.ph)
                 : 0.25 * Math.sin(now * 2 + w.ph)
       );
+      robesDeFamille.qui.wolf[i] = w;
       z2Wolf.setMatrixAt(i++, _zM);
       w.porterLaNeige(0.425, 1.05);
     }
@@ -68859,6 +68863,7 @@ class MemoireDePlanete extends Systeme {
       lkHtml() +
       lnJour() +
       tempsLong.enHtml() +
+      agesDeLaPlanete.enHtml() +
       '<h4 class="bkh">Ce qui s’est passé</h4>' +
       m.J.slice()
         .reverse()
@@ -84653,7 +84658,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v426',
+      'Lordsheep v432',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -143815,6 +143820,1015 @@ const couleurDeLAir = new CouleurDeLAir();
 const _cdaK = new THREE.Color(),
   _cdaC = new THREE.Color();
 couleurDeLAir.brancher();
+/* ================= v427 : les vieux sentiers =================
+   Un sentier qu'on ne prend plus ne s'efface pas. L'herbe y revient plus drue, le plantain s'installe là où la terre était tassée, et quelques pierres usées restent en ligne.
+   Il y en avait déjà avant nous : personne ne sait plus où ils menaient. Et ceux d'aujourd'hui, un jour, les rejoindront. */
+class VieuxSentiers extends Systeme {
+  on = 1;
+  essai = 8;
+  S = null;
+  t = 20;
+  st = { anciens: 0, oublies: 0 };
+
+  constructor() {
+    super('VXS');
+  }
+
+  recommencer() {
+    this.S = null;
+    this.essai = 8;
+    this.t = 20;
+    for (const k in this.st) this.st[k] = 0;
+  }
+
+  /* d'un creux à un autre, en contournant ce qui gêne */
+  tracer(a, b, g) {
+    const p = a.clone(),
+      L = [p.clone()],
+      d0 = Sphere.distance(a, b),
+      tour = (g() - 0.5) * 1.2;
+    for (let i = 0; i < 90 && Sphere.distance(p, b) > 0.012; i++) {
+      _vsA.copy(b).addScaledVector(p, -p.dot(b)).normalize();
+      const u = Sphere.distance(p, b) / d0;
+      _vsB.crossVectors(p, _vsA);
+      _vsA.addScaledVector(_vsB, tour * (u - 0.4) + 0.5 * Math.sin(p.x * 23 + p.z * 17)).normalize();
+      let ok = false;
+      for (const x of [0, 0.4, -0.4, 0.9, -0.9]) {
+        _vsC.copy(_vsA).applyAxisAngle(p, x).multiplyScalar(0.011).add(p).normalize();
+        if (Planete.altitude(_vsC) > NIVEAU_DES_TERRES + 0.003 && Planete.altitude(_vsC) < 0.12 && !Planete.estMouille(_vsC, 0.004)) {
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) return null;
+      p.copy(_vsC);
+      L.push(p.clone());
+    }
+    return L.length > 12 ? L : null;
+  }
+
+  peupler() {
+    const m = memoireDePlanete.m,
+      g = meGraine(((m && m.seed) || 7) + 427),
+      S = [];
+    /* ceux d'avant nous */
+    for (let i = 0; i < 70 && S.length < 2; i++) {
+      const z = 1.4 * g() - 0.7,
+        a = g() * TAU,
+        q = new V3(Math.sqrt(1 - z * z) * Math.cos(a), z, Math.sqrt(1 - z * z) * Math.sin(a));
+      if (!Planete.convientALHerbe(q) || S.some(s => Sphere.distance(s.L[0], q) < 0.5)) continue;
+      const b = Sphere.decaler(q, 0.2 + 0.18 * g(), g() * TAU, new V3());
+      if (!Planete.convientALHerbe(b)) continue;
+      const L = this.tracer(q, b, g);
+      if (L) S.push({ L, ans: 30 + Math.floor(g() * 60) });
+    }
+    /* ceux qu'on a vus vivre */
+    for (const s of (m && m.VS) || []) S.push({ L: s.p.map(tlV), an: s.an });
+    this.S = S.map((s, n) => this.garnir(s, n));
+    this.st.anciens = S.length;
+  }
+
+  /* des pierres, du plantain, de l'herbe plus verte */
+  garnir(s, n) {
+    const g = meGraine(4270 + n);
+    s.O = [];
+    for (let i = 1; i < s.L.length - 1; i++) {
+      const p = s.L[i],
+        h = s.L[i + 1].clone().sub(s.L[i - 1]);
+      h.addScaledVector(p, -h.dot(p)).normalize();
+      const x = new V3().crossVectors(p, h);
+      const pose = (k, l, e) => {
+        const q = p
+          .clone()
+          .addScaledVector(x, l)
+          .addScaledVector(h, (g() - 0.5) * 0.008)
+          .normalize();
+        if (arbres.some(t => Sphere.distance(t.p, q) < 0.012)) return;
+        s.O.push({ k, p: q, h: Sphere.capTire(q, g), y: Planete.rayonDuSol(q), e, ph: g() * 9 });
+      };
+      if (i % 3 === 0) pose('pierre', (i % 6 ? 1 : -1) * (0.0045 + 0.002 * g()), 0.7 + 0.7 * g());
+      if (i % 2) pose('plantain', (g() - 0.5) * 0.005, 0.75 + 0.5 * g());
+    }
+    s.c = s.L[s.L.length >> 1];
+    return s;
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !vieDesPlantes.on) return;
+    if (!this.S) {
+      if ((this.essai -= dt) <= 0) this.peupler();
+      return;
+    }
+    if ((this.t -= dt) > 0) return;
+    this.t = 11;
+    /* là où l'on a tant marché, l'herbe est plus verte */
+    for (const s of this.S)
+      if (s.c.dot(contemplation.vc) > 0.8)
+        for (let i = (this.tour = ((this.tour || 0) + 1) % 3); i < s.L.length; i += 3)
+          tracesDesSaisons.marquer(s.L[i], 0.009, TRA.vert, 0.5);
+    this.oublier();
+  }
+
+  static usure(p) {
+    const x = Math.floor((Math.atan2(p.z, p.x) / TAU + 0.5) * VGW) % VGW,
+      y = clamp(Math.floor((Math.asin(clamp(p.y, -1, 1)) / Math.PI + 0.5) * VGH), 0, VGH - 1);
+    return vgG[y * VGW + x];
+  }
+
+  /* une fois l'an, on regarde quels chemins ne servent plus */
+  oublier() {
+    const m = memoireDePlanete.m;
+    if (!m || !memoireDePlanete.on) return;
+    const C = m.VC || (m.VC = []);
+    if (this.an === m.an) return;
+    this.an = m.an;
+    for (const c of C) {
+      const L = c.map(tlV);
+      if (L.reduce((s, p) => s + VieuxSentiers.usure(p), 0) / L.length > 0.16) continue;
+      c.mort = 1;
+      m.VS = [...(m.VS || []), { p: c.slice(), an: m.an }].slice(-4);
+      this.S.push(this.garnir({ L, an: m.an }, this.S.length));
+      this.st.oublies++;
+      memoireDePlanete.noter('🌿', 'Un sentier ne sert plus. Le plantain le garde encore un peu.');
+    }
+    m.VC = C.filter(c => !c.mort);
+    /* et l'on retient ceux qui servent aujourd'hui */
+    for (const r of vieDesPlantes.pre || []) {
+      if (m.VC.length >= 5) break;
+      const e = (vieDesPlantes.eau || []).map(vgB0).sort((a, b) => b.dot(r) - a.dot(r))[0];
+      if (!e || Sphere.distance(e, r) > 0.4 || m.VC.some(c => Sphere.distance(tlV(c[c.length - 1]), r) < 0.05)) continue;
+      const L = this.tracer(e, r, () => 0.5);
+      if (L && L.reduce((s, p) => s + VieuxSentiers.usure(p), 0) / L.length > 0.22) m.VC.push(L.filter((_, i) => i % 2 === 0).map(tl3));
+    }
+    memoireDePlanete.sale = 1;
+  }
+
+  dessiner(rdt, now) {
+    for (const x of vsTous) x.count = 0;
+    if (!this.S || relief.play || positionDeVue.d > 19) return;
+    const hiver = ecosysteme.si === 3;
+    for (const s of this.S) {
+      if (s.c.dot(contemplation.vc) < 0.88) continue;
+      for (const o of s.O) {
+        if (!Regard.estAutour(o.p, 0.4) || Regard.estCache(o.p)) continue;
+        const pl = o.k === 'plantain';
+        if (pl && hiver) continue;
+        Dessin.repereEn(o.p, o.h, o.y - (pl ? 0 : 0.002), o.e * 1.5, pl ? 0.04 * leVent * Math.sin(now * 1.7 + o.ph) : 0);
+        Dessin.ajouterSiPlace(pl ? vsPlantain : vsPierre);
+      }
+    }
+  }
+
+  raconter(L) {
+    if (!this.S || positionDeVue.d > 16) return;
+    for (const s of this.S) {
+      const p = s.L.find(p => p.dot(contemplation.vc) > 0.9985);
+      if (p)
+        L.push({
+          k: 'lieu',
+          p,
+          o: s,
+          t: s.ans
+            ? 'Un très vieux sentier. Personne ne sait plus où il menait'
+            : 'On passait par ici. L’herbe revient, plus verte qu’à côté'
+        });
+    }
+  }
+}
+const vieuxSentiers = new VieuxSentiers();
+const _vsA = new V3(),
+  _vsB = new V3(),
+  _vsC = new V3();
+const vsPierre = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [new THREE.DodecahedronGeometry(0.0155, 0), '#a8a090', Forme.place(0, 0.004, 0, 1.25, 0.6, 0.95)],
+      [Forme.sphere(0.0125, 7, 4), '#7f9a58', Forme.place(-0.004, 0.0105, 0.002, 1, 0.25, 0.8)]
+    ]),
+    SUR_TELEPHONE ? 30 : 60,
+    0.0016
+  ),
+  vsPlantain = Forme.enNombre(
+    Forme.assembler([
+      ...[0, 1, 2, 3, 4, 5].map(i => [
+        Forme.sphere(0.0105, 7, 4),
+        i % 2 ? '#5f9a44' : '#6fae4c',
+        Forme.place(0.0115 * Math.sin(i * 1.047), 0.0028, 0.0115 * Math.cos(i * 1.047), 0.62, 0.16, 1.25, -0.22, i * 1.047)
+      ]),
+      ...[0, 1].flatMap(i => [
+        [Forme.cylindre(0.0007, 0.0009, 0.034, 4), '#8aa35a', Forme.place(0.003 - 0.006 * i, 0.017, 0.002 * i)],
+        [Forme.cylindre(0.0021, 0.0019, 0.013, 6), '#8a6a48', Forme.place(0.003 - 0.006 * i, 0.038, 0.002 * i)]
+      ])
+    ]),
+    SUR_TELEPHONE ? 60 : 110
+  );
+const vsTous = [vsPierre, vsPlantain];
+Z2M.push(vsPlantain);
+vieuxSentiers.brancher();
+/* ================= v428 : les rivières qui se déplacent =================
+   Dans un virage, l'eau pousse. Elle ronge la berge du dehors, où des mottes tombent et des racines pendent ; elle laisse ses galets sur la berge du dedans.
+   Chaque année la plage de galets s'élargit, les osiers s'y installent, et la rivière a bougé d'un pas sans que personne la voie bouger. */
+class BergesQuiAvancent extends Systeme {
+  on = 1;
+  essai = 7;
+  V = null;
+  st = { virages: 0, mottes: 0 };
+
+  constructor() {
+    super('BQA');
+  }
+
+  recommencer() {
+    this.V = null;
+    this.essai = 7;
+    this.st.mottes = 0;
+  }
+
+  /* les virages les plus serrés, là où le terrain est doux */
+  peupler() {
+    const C = [];
+    ruisseaux.R.forEach((r, ri) => {
+      for (let i = 4; i < r.P.length - 4; i++) {
+        const o = r.P[i];
+        if (o.lac || !o.p) continue;
+        _bvA
+          .copy(o.p)
+          .sub(r.P[i - 4].p)
+          .normalize();
+        _bvB
+          .copy(r.P[i + 4].p)
+          .sub(o.p)
+          .normalize();
+        const v = _bvC.crossVectors(_bvA, _bvB).dot(o.p);
+        if (Math.abs(v) < 0.3 || Planete.altitude(o.p) < 0.012 || Planete.altitude(o.p) > 0.1) continue;
+        C.push({ r, ri, i, v, o });
+      }
+    });
+    C.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+    const V = [];
+    for (const c of C) {
+      if (V.length >= (SUR_TELEPHONE ? 4 : 6)) break;
+      if (V.some(x => Sphere.distance(x.o.p, c.o.p) < 0.1)) continue;
+      V.push(this.garnir(c, V.length));
+    }
+    this.V = V;
+    this.st.virages = V.length;
+  }
+
+  garnir(c, n) {
+    const g = meGraine(4280 + n * 7),
+      /* v > 0 : on tourne à gauche ; le dedans du virage est de ce côté */
+      s = Math.sign(c.v),
+      G = [],
+      M = [];
+    for (let j = -3; j <= 3; j++) {
+      const q = c.r.P[c.i + j],
+        h = c.r.P[c.i + j + 1].p.clone().sub(c.r.P[c.i + j - 1].p);
+      h.addScaledVector(q.p, -h.dot(q.p)).normalize();
+      const x = new V3().crossVectors(q.p, h),
+        w = (q.w0 || 0.03) / R,
+        pli = 1 - Math.abs(j) / 4.2;
+      for (let k = 0; k < 5; k++) {
+        const u = (k + g()) / 5,
+          p = q.p
+            .clone()
+            .addScaledVector(x, s * (w * 0.75 + (0.003 + 0.017 * u) * (0.4 + pli)))
+            .addScaledVector(h, (g() - 0.5) * 0.01)
+            .normalize();
+        G.push({
+          p,
+          h: Sphere.capTire(p, g),
+          u,
+          e: 0.6 + 0.8 * g(),
+          c: Math.floor(g() * 4),
+          y: Planete.rayonDuSol(p),
+          os: k === 3 && j % 2 === 0
+        });
+      }
+      if (Math.abs(j) < 3) {
+        const p = q.p
+          .clone()
+          .addScaledVector(x, -s * (w * 1.02 + 0.002))
+          .normalize();
+        M.push({ p, h: x.clone().multiplyScalar(-s), y: Planete.rayonDuSol(p), ph: g() * 9, e: 0.8 + 0.4 * g(), t: g() * 60, k: 0 });
+      }
+    }
+    return { ...c, G, M, p: c.o.p, s0: Math.floor(g() * 5) };
+  }
+
+  /* de zéro à un, puis une crue emporte tout et cela recommence */
+  static age(v) {
+    const an = memoireDePlanete.m ? memoireDePlanete.m.an : 1;
+    return (((an + v.s0) % 9) + (ecosysteme.si + ecosysteme.f) / 4) / 9;
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play || !ruisseaux.on) return;
+    if (!this.V) {
+      if ((this.essai -= dt) <= 0) this.peupler();
+      return;
+    }
+    for (const v of this.V) {
+      if (!Regard.estAutour(v.p, 0.4)) continue;
+      const fort = v.o.r ? (v.o.r.k ?? 1) : 1;
+      for (const m of v.M) {
+        /* la motte penche, longtemps, puis se laisse aller */
+        m.t += dt * (0.4 + Math.max(0, fort - 0.7));
+        const c = m.t % 90;
+        if (c < (m.c0 || 0)) this.st.mottes++;
+        if (c > 84 && !(m.c0 > 84) && Regard.estPres(m.p))
+          lancerParticule(2, _bvA.copy(m.p).multiplyScalar(m.y + 0.02), m.p, 0, 0, 1.1, 0.07, '#fff');
+        m.c0 = c;
+        m.k = c > 84 ? (90 - c) / 6 : clSs(0, 8, c);
+        m.a = clSs(30, 84, c) * 0.55 + clSs(84, 87, c) * 1.1;
+      }
+    }
+  }
+
+  dessiner(rdt, now) {
+    for (const m of bqTous) m.count = 0;
+    if (!this.V || !ruisseaux.on || relief.play || positionDeVue.d > 18) return;
+    for (const v of this.V) {
+      if (!Regard.estAutour(v.p, 0.4) || Regard.estCache(v.p)) continue;
+      const a = BergesQuiAvancent.age(v),
+        k = 0.25 + 0.75 * Math.min(1, a * 1.4);
+      for (const o of v.G) {
+        const q = clamp((k - o.u * 0.8) * 5, 0, 1);
+        if (q < 0.02) continue;
+        Dessin.repereEn(o.p, o.h, o.y - 0.001, o.e * 1.35 * q);
+        Dessin.ajouter(bqGalet, _zM, _bvK.set(['#d8d0c0', '#b8b4ac', '#c8b8a0', '#a8a49c'][o.c]));
+        if (o.os && a > 0.45) {
+          const f = ecosysteme.si;
+          Dessin.repereEn(o.p, o.h, o.y, 1.5 * clamp((a - 0.45) * 2.4, 0, 1) * o.e, 0.05 * leVent * Math.sin(now * 1.5 + o.u * 9));
+          Dessin.ajouter(bqOsier, _zM, _bvK.set(f === 3 ? '#c89058' : f === 2 ? '#f0d070' : '#ffffff'));
+        }
+      }
+      for (const m of v.M) {
+        if (m.k < 0.02) continue;
+        Dessin.repereEn(m.p, m.h, m.y + 0.002, m.e * 1.25 * m.k, -m.a);
+        Dessin.ajouter(bqMotte, _zM, _bvK.set(ecosysteme.si === 2 ? '#f0dca0' : '#ffffff'));
+      }
+    }
+  }
+
+  raconter(L) {
+    if (!this.V || positionDeVue.d > 16) return;
+    for (const v of this.V)
+      if (v.p.dot(contemplation.vc) > 0.997)
+        L.push({
+          k: 'lieu',
+          p: v.p,
+          o: v,
+          t:
+            BergesQuiAvancent.age(v) > 0.45
+              ? 'La rivière s’est écartée d’un pas. Les osiers ont pris sa place'
+              : 'D’un côté elle prend, de l’autre elle donne. La rivière bouge'
+        });
+  }
+}
+const bergesQuiAvancent = new BergesQuiAvancent();
+const _bvA = new V3(),
+  _bvB = new V3(),
+  _bvC = new V3(),
+  _bvK = new THREE.Color();
+const bqGalet = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0125, 8, 5), '#ffffff', Forme.place(0, 0.002, 0, 1.2, 0.45, 0.9)],
+      [Forme.sphere(0.0085, 7, 5), '#e8e4dc', Forme.place(0.0165, 0.001, 0.007, 1, 0.5, 1.25)],
+      [Forme.sphere(0.0065, 7, 4), '#d4cec4', Forme.place(-0.012, 0.001, 0.012, 1.2, 0.5, 0.9)]
+    ]),
+    SUR_TELEPHONE ? 80 : 160
+  ),
+  bqOsier = Forme.enNombre(
+    Forme.assembler(
+      Array.from({ length: 6 }, (_, i) => {
+        const a = i * 1.05,
+          h = 0.075 + 0.02 * (i % 3),
+          b = Forme.point(0.018 * Math.sin(a), h, 0.018 * Math.cos(a));
+        return [
+          Forme.branche(Forme.point(0.003 * Math.sin(a), 0, 0.003 * Math.cos(a)), b, 0.0016, 0.0008, '#b8703c'),
+          ...[0.45, 0.7, 0.95].map(u => [
+            Forme.sphere(0.0058, 6, 4),
+            u > 0.6 ? '#a4c46c' : '#8ab05a',
+            Forme.place(0.021 * u * Math.sin(a) + 0.004, h * u, 0.021 * u * Math.cos(a), 0.5, 1.9, 0.5, 0.3, a)
+          ])
+        ];
+      }).flat()
+    ),
+    SUR_TELEPHONE ? 10 : 24
+  ),
+  bqMotte = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.boite(0.036, 0.014, 0.02), '#7a5a40', Forme.place(0, -0.004, 0.002, 1, 1, 1, 0.1, 0.08)],
+      [Forme.sphere(0.0165, 8, 4), '#7fb84e', Forme.place(-0.006, 0.0045, 0.001, 1.1, 0.3, 0.72)],
+      [Forme.sphere(0.013, 8, 4), '#6fa844', Forme.place(0.011, 0.0045, 0.002, 1, 0.3, 0.8)],
+      ...[-1, 0, 1].map(i =>
+        Forme.branche(Forme.point(i * 0.011, -0.008, 0.01), Forme.point(i * 0.013, -0.026, 0.016), 0.0011, 0.0004, '#c8a880')
+      )
+    ]),
+    SUR_TELEPHONE ? 20 : 32,
+    0.0015
+  );
+const bqTous = [bqGalet, bqOsier, bqMotte];
+Z2M.push(bqGalet, bqOsier);
+bergesQuiAvancent.brancher();
+/* ================= v429 : les forêts qui partent ailleurs =================
+   Une forêt a un devant et un derrière. Devant, dans l'herbe, le geai a enterré des glands, et de petits arbres se protègent du mouton dans les ronces.
+   Derrière, des troncs blancs debout, des souches, et les fleurs de la lumière revenue. Il suffit d'attendre assez longtemps pour la voir passer. */
+class LisieresQuiBougent extends Systeme {
+  on = 1;
+  essai = 10;
+  F = null;
+  an = null;
+  st = { devant: 0, derriere: 0 };
+
+  constructor() {
+    super('LQB');
+  }
+
+  recommencer() {
+    this.F = null;
+    this.essai = 10;
+    this.an = null;
+  }
+
+  /* les grands bois : on en cherche le cœur, puis le bord, du côté où ils vont et de celui qu'ils quittent */
+  peupler() {
+    const m = memoireDePlanete.m,
+      B = arbres.filter(t => !t.dead && !t.sap && t.amt >= 1 && Math.abs(t.p.y) < 0.85),
+      F = [];
+    const V = B.map(t => ({ t, n: B.reduce((s, o) => s + (o.p.dot(t.p) > 0.9925 ? 1 : 0), 0) })).sort(
+      (a, b) => b.n - a.n || a.t.p.x - b.t.p.x
+    );
+    for (const v of V) {
+      if (F.length >= 3 || v.n < 6) break;
+      if (F.some(f => Sphere.distance(f.c, v.t.p) < 0.4)) continue;
+      const g = meGraine(((m && m.seed) || 7) + 4290 + F.length),
+        c = v.t.p.clone(),
+        h = Sphere.capTire(c, g);
+      F.push({ c, h, A: this.bord(B, c, h, 1, g), D: this.bord(B, c, h, -1, g) });
+    }
+    this.F = F;
+    this.st.devant = F.reduce((s, f) => s + f.A.length, 0);
+    this.st.derriere = F.reduce((s, f) => s + f.D.length, 0);
+  }
+
+  bord(B, c, h, sens, g) {
+    const L = [],
+      x = new V3().crossVectors(c, h);
+    for (let i = 0; i < 46 && L.length < 13; i++) {
+      const a = (g() - 0.5) * 1.9;
+      _lqA
+        .copy(h)
+        .multiplyScalar(sens * Math.cos(a))
+        .addScaledVector(x, Math.sin(a));
+      /* on sort du bois dans cette direction, jusqu'au dernier arbre */
+      let d = 0.03,
+        fin = 0;
+      for (; d < 0.3; d += 0.012) {
+        _lqB.copy(c).multiplyScalar(Math.cos(d)).addScaledVector(_lqA, Math.sin(d)).normalize();
+        if (B.some(t => t.p.dot(_lqB) > 0.99935)) fin = d;
+        else if (d - fin > 0.06) break;
+      }
+      if (!fin) continue;
+      d = fin + 0.022 + 0.05 * g() * g();
+      const p = new V3().copy(c).multiplyScalar(Math.cos(d)).addScaledVector(_lqA, Math.sin(d)).normalize();
+      if (!Planete.convientALHerbe(p) || L.some(o => Sphere.distance(o.p, p) < 0.014) || arbres.some(t => !t.dead && t.p.dot(p) > 0.99985))
+        continue;
+      L.push({ p, h: Sphere.capTire(p, g), y: Planete.rayonDuSol(p), u: g(), k: Math.floor(g() * 3), ph: g() * 9, d: d - fin });
+    }
+    return L;
+  }
+
+  vivre(dt) {
+    if (!this.on || relief.play) return;
+    const an = memoireDePlanete.m ? memoireDePlanete.m.an : 0;
+    if (this.F && this.an === an) return;
+    if ((this.essai -= dt) > 0) return;
+    /* après chaque hiver, la lisière n'est plus tout à fait au même endroit */
+    this.essai = 6;
+    this.an = an;
+    this.peupler();
+  }
+
+  dessiner(rdt, now) {
+    for (const m of lqTous) m.count = 0;
+    if (!this.F || relief.play || positionDeVue.d > 19) return;
+    const s = ArbreParArbre.saison(),
+      te = s > 2 && s < 3 ? '#f0a850' : '#ffffff',
+      fl = clSs(0.6, 1, s) * clSs(2.3, 1.9, s);
+    for (const f of this.F) {
+      if (f.c.dot(contemplation.vc) < 0.8) continue;
+      for (const o of f.A) {
+        if (!Regard.estAutour(o.p, 0.4) || Regard.estCache(o.p)) continue;
+        /* plus il est loin du bois, plus il est jeune */
+        const k = clamp(1.25 - o.d * 13 + 0.3 * o.u, 0.35, 1.25);
+        Dessin.repereEn(o.p, o.h, o.y, 1.5 * k, 0.05 * leVent * Math.sin(now * 1.4 + o.ph));
+        if (s < 3 || o.k === 2) Dessin.ajouter(lqJeune, _zM, _lqK.set(te));
+        else Dessin.ajouter(lqNu, _zM);
+        if (o.k === 0) {
+          Dessin.repereEn(o.p, o.h, o.y, 1.25);
+          Dessin.ajouterSiPlace(lqRonce);
+        }
+      }
+      for (const o of f.D) {
+        if (!Regard.estAutour(o.p, 0.4) || Regard.estCache(o.p)) continue;
+        Dessin.repereEn(o.p, o.h, o.y - 0.003, 1.1 + 0.5 * o.u);
+        Dessin.ajouterSiPlace(o.k ? lqSouche : lqTronc);
+        if (fl > 0.02)
+          for (let i = 0; i < 3; i++) {
+            Sphere.decaler(o.p, 0.009 + 0.003 * i, o.ph + i * 2.1, _lqB);
+            Dessin.repereEn(
+              _lqB,
+              o.h,
+              Planete.rayonDuSol(_lqB),
+              1.35 * fl * (0.8 + 0.1 * i),
+              0.09 * leVent * Math.sin(now * 1.8 + o.ph + i),
+              0,
+              i * 2
+            );
+            Dessin.ajouterSiPlace(lqEpilobe);
+          }
+      }
+    }
+  }
+
+  raconter(L) {
+    if (!this.F || positionDeVue.d > 16) return;
+    for (const f of this.F)
+      for (const [T, t] of [
+        [f.A, 'Le bord de la forêt. C’est par ici qu’elle s’en va, un gland après l’autre'],
+        [f.D, 'La forêt était là. Il en reste des troncs blancs, et beaucoup de lumière']
+      ]) {
+        const o = T.find(o => o.p.dot(contemplation.vc) > 0.9985);
+        if (o) L.push({ k: 'lieu', p: o.p, o, t });
+      }
+  }
+}
+const lisieresQuiBougent = new LisieresQuiBougent();
+const _lqA = new V3(),
+  _lqB = new V3(),
+  _lqK = new THREE.Color();
+const lqTiges = Array.from({ length: 4 }, (_, i) => {
+  const a = i * 1.9 + 0.4,
+    y = 0.045 + 0.018 * i;
+  return Forme.branche(
+    Forme.point(0, y - 0.008, 0),
+    Forme.point(0.024 * Math.sin(a), y + 0.02, 0.024 * Math.cos(a)),
+    0.0016,
+    0.0008,
+    '#8a6a4c'
+  );
+});
+const lqJeune = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.cylindre(0.0016, 0.0032, 0.11, 5), '#8a6a4c', Forme.place(0, 0.055, 0)],
+      ...lqTiges,
+      ...[
+        [0, 0.118, 0, 0.03],
+        [0.021, 0.094, 0.006, 0.026],
+        [-0.018, 0.09, 0.012, 0.025],
+        [-0.002, 0.086, -0.02, 0.025],
+        [0.003, 0.144, -0.002, 0.021]
+      ].map(([x, y, z, r], i) => [Forme.sphere(r, 9, 6), i % 2 ? '#8cc255' : '#79b048', Forme.place(x, y, z, 1, 0.82, 1)])
+    ]),
+    SUR_TELEPHONE ? 16 : 30,
+    0.0018
+  ),
+  lqNu = Forme.enNombre(
+    Forme.assembler([[Forme.cylindre(0.0014, 0.0032, 0.12, 5), '#8a6a4c', Forme.place(0, 0.06, 0)], ...lqTiges]),
+    SUR_TELEPHONE ? 16 : 30
+  ),
+  lqRonce = Forme.enNombre(
+    Forme.assembler(
+      Array.from({ length: 5 }, (_, i) => {
+        const a = i * 1.257,
+          x = r => r * Math.sin(a),
+          z = r => r * Math.cos(a);
+        return [
+          Forme.branche(Forme.point(x(0.012), 0, z(0.012)), Forme.point(x(0.027), 0.026, z(0.027)), 0.0014, 0.0011, '#8a5a50'),
+          Forme.branche(Forme.point(x(0.027), 0.026, z(0.027)), Forme.point(x(0.046), 0.008, z(0.046)), 0.0011, 0.0006, '#9a6a5c'),
+          ...[0.02, 0.029, 0.039].map((r, j) => [
+            Forme.sphere(0.0062, 6, 4),
+            j % 2 ? '#4f8a44' : '#5f9a4c',
+            Forme.place(x(r), [0.016, 0.027, 0.017][j], z(r), 1, 0.35, 1)
+          ])
+        ];
+      }).flat()
+    ),
+    SUR_TELEPHONE ? 8 : 14
+  ),
+  lqSouche = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.cylindre(0.017, 0.022, 0.028, 9), '#a89a88', Forme.place(0, 0.013, 0)],
+      [Forme.cylindre(0.0155, 0.0155, 0.002, 9), '#d8c8a8', Forme.place(0, 0.0275, 0)],
+      [Forme.cylindre(0.0085, 0.0085, 0.0024, 9), '#c0ac88', Forme.place(0, 0.0279, 0)],
+      [Forme.sphere(0.0135, 8, 4), '#7fa858', Forme.place(-0.012, 0.0165, 0.007, 0.7, 0.9, 0.9)]
+    ]),
+    SUR_TELEPHONE ? 14 : 26,
+    0.0018
+  ),
+  lqTronc = Forme.enNombreAvecContour(
+    Forme.assembler([
+      [Forme.cylindre(0.0085, 0.0165, 0.21, 8), '#d4ccc0', Forme.place(0, 0.1, 0)],
+      [Forme.cone(0.0088, 0.03, 6), '#c4bab0', Forme.place(0.002, 0.217, 0, 1, 1, 1, 0.2, 0, 0.15)],
+      Forme.branche(Forme.point(0, 0.13, 0), Forme.point(0.043, 0.178, 0.01), 0.0052, 0.0016, '#c8beb2'),
+      Forme.branche(Forme.point(0, 0.155, 0), Forme.point(-0.031, 0.193, -0.014), 0.0045, 0.0014, '#c8beb2'),
+      [Forme.sphere(0.0052, 7, 5), '#4a3e38', Forme.place(0.002, 0.118, 0.0112, 0.85, 1.15, 0.4)]
+    ]),
+    SUR_TELEPHONE ? 10 : 18,
+    0.002
+  ),
+  lqEpilobe = Forme.enNombre(
+    Forme.assembler([
+      [Forme.cylindre(0.0008, 0.0012, 0.075, 4), '#8a9a5a', Forme.place(0, 0.037, 0)],
+      ...Array.from({ length: 9 }, (_, i) => [
+        Forme.sphere(0.0052 - 0.00034 * i, 6, 4),
+        i % 2 ? '#e070b8' : '#cc5aa6',
+        Forme.place((0.0055 - 0.0004 * i) * Math.sin(i * 2.4), 0.042 + 0.0044 * i, (0.0055 - 0.0004 * i) * Math.cos(i * 2.4), 1, 0.75, 1)
+      ]),
+      ...[0, 1, 2].map(i => [
+        Forme.sphere(0.0062, 6, 4),
+        '#6f9a4c',
+        Forme.place(0.005 * Math.sin(i * 2.1), 0.012 + 0.009 * i, 0.005 * Math.cos(i * 2.1), 0.5, 0.35, 1.3, 0, i * 2.1)
+      ])
+    ]),
+    SUR_TELEPHONE ? 30 : 66
+  );
+const lqTous = [lqJeune, lqNu, lqRonce, lqSouche, lqTronc, lqEpilobe];
+Z2M.push(lqNu, lqRonce, lqEpilobe);
+lisieresQuiBougent.brancher();
+/* ================= v430 : les lieux qui portent un souvenir =================
+   Une naissance, deux cerfs qui se mesurent, un arc-en-ciel : l'endroit où c'est arrivé ne l'oublie pas. Au printemps suivant, des myosotis y poussent.
+   On passe devant, on les touche, et l'endroit raconte. Au bout de quelques années il n'en reste qu'un, puis plus. */
+class Myosotis extends Systeme {
+  on = 1;
+  L = null;
+  st = { lieux: 0, nes: 0 };
+
+  constructor() {
+    super('MYO');
+  }
+
+  recommencer() {
+    this.L = null;
+  }
+
+  /* ce qui mérite qu'on s'en souvienne, et comment on le dira */
+  static MOTS = {
+    lamb: 'un agneau est né',
+    mere: 'une mère a défendu son petit',
+    alevin: 'des alevins ont éclos',
+    kit: 'des renardeaux sont sortis au jour',
+    duel: 'deux cerfs se sont mesurés',
+    fousaide: 'quelqu’un a aidé quelqu’un',
+    salut: 'on s’est salué longuement',
+    amitie: 'deux bêtes se sont trouvées',
+    adieu: 'on s’est dit adieu',
+    treefall: 'un grand arbre est tombé',
+    frtombe: 'un vieil arbre s’est couché',
+    choeuraube: 'l’aube a chanté tout entière',
+    honey: 'un ours a trouvé du miel',
+    foretnourrie: 'un ours a laissé un saumon à la forêt',
+    danse: 'une abeille a dit où étaient les fleurs',
+    essaim: 'la ruche est partie avec sa reine',
+    loupseul: 'un loup est arrivé seul',
+    chassecoucou: 'on a chassé le coucou',
+    geant: 'un petit oiseau a nourri plus grand que lui',
+    cercle: 'la terre a repris quelqu’un',
+    refleurit: 'tout a refleuri',
+    wallow: 'on s’est roulé dans la boue avec bonheur',
+    lambplay: 'les agneaux ont sauté pour rien',
+    howl: 'les loups ont chanté'
+  };
+
+  liste() {
+    const m = memoireDePlanete.m;
+    if (!m) return [];
+    if (!this.L || this.m !== m) {
+      this.m = m;
+      this.L = (m.LS || []).map(o => this.garnir(o));
+      this.st.lieux = this.L.length;
+    }
+    return this.L;
+  }
+
+  garnir(o) {
+    const p = tlV(o.p),
+      g = meGraine(Math.floor((o.p[0] + 1) * 4300 + (o.p[1] + 1) * 977)),
+      F = [];
+    for (let i = 0; i < 9; i++) {
+      const q = Sphere.decaler(p, 0.0035 + 0.011 * Math.sqrt((i + 0.4) / 9), i * 2.4 + 0.5 * g(), new V3());
+      if (Planete.convientAuxFleurs(q))
+        F.push({ p: q, h: Sphere.capTire(q, g), y: Planete.rayonDuSol(q), s: 0.8 + 0.5 * g(), ph: g() * 9 });
+    }
+    return { o, p, F };
+  }
+
+  /* la planète vient de voir quelque chose, ici */
+  retenir(k, p) {
+    const m = memoireDePlanete.m,
+      t = Myosotis.MOTS[k];
+    if (!this.on || !t || !m || !p || !p.isVector3 || relief.play) return;
+    const q = p.clone().normalize();
+    if (!Planete.convientAuxFleurs(q)) return;
+    const L = this.liste();
+    if (L.some(l => Sphere.distance(l.p, q) < 0.07 || (l.o.k === k && l.o.an === m.an))) return;
+    const o = { k, p: tl3(q), an: m.an, s: ecosysteme.si };
+    m.LS = [...(m.LS || []), o].slice(-14);
+    L.push(this.garnir(o));
+    while (L.length > 14) L.shift();
+    this.st.nes++;
+    this.st.lieux = L.length;
+    memoireDePlanete.sale = 1;
+  }
+
+  /* pas la même année ; puis beaucoup, puis de moins en moins */
+  static force(o) {
+    const a = memoireDePlanete.m.an - o.an;
+    if (a < 1) return 0;
+    const s = ArbreParArbre.saison();
+    return clSs(0.2, 0.55, s) * clSs(1.9, 1.4, s) * clamp(1.15 - (a - 1) * 0.12, 0, 1);
+  }
+
+  dessiner(rdt, now) {
+    myM.count = 0;
+    if (!this.on || relief.play || !memoireDePlanete.on || positionDeVue.d > 17) return;
+    for (const l of this.liste()) {
+      if (!Regard.estAutour(l.p, 0.4) || Regard.estCache(l.p)) continue;
+      const k = Myosotis.force(l.o);
+      if (k < 0.03) continue;
+      l.F.forEach((f, i) => {
+        const q = clamp((k * 1.2 - i / 9) * 5, 0, 1);
+        if (q < 0.03) return;
+        Dessin.repereEn(f.p, f.h, f.y, 1.7 * f.s * q, 0.07 * leVent * Math.sin(now * 1.9 + f.ph), 0.05 * Math.sin(now * 1.3 + f.ph));
+        Dessin.ajouterSiPlace(myM);
+      });
+    }
+  }
+
+  static quand(o) {
+    const a = memoireDePlanete.m.an - o.an;
+    return a < 1 ? 'Cette année' : a === 1 ? 'L’an passé' : a < 10 ? `Il y a ${a} ans` : 'Il y a longtemps';
+  }
+
+  raconter(L) {
+    if (!memoireDePlanete.m || positionDeVue.d > 16) return;
+    for (const l of this.liste())
+      if (l.p.dot(contemplation.vc) > 0.995 && Myosotis.force(l.o) > 0.1)
+        L.push({ k: 'lieu', p: l.p, o: l, t: `Des myosotis. ${Myosotis.quand(l.o)}, ici, ${Myosotis.MOTS[l.o.k]}` });
+  }
+}
+const myosotis = new Myosotis();
+const myM = Forme.enNombre(
+  Forme.assembler([
+    ...[0, 1, 2, 3].map(i => [
+      Forme.sphere(0.0066, 6, 4),
+      i % 2 ? '#6fa850' : '#82ba5e',
+      Forme.place(0.0062 * Math.sin(i * 1.57), 0.0045, 0.0062 * Math.cos(i * 1.57), 0.5, 0.25, 1.3, -0.45, i * 1.57)
+    ]),
+    ...[
+      [0, 0.0285, 0],
+      [0.0068, 0.0245, 0.003],
+      [-0.006, 0.0255, 0.0036],
+      [0.0008, 0.0232, -0.0068]
+    ].flatMap(([x, y, z]) => [
+      Forme.branche(Forme.point(0, 0.002, 0), Forme.point(x, y, z), 0.0006, 0.0005, '#7fae5c'),
+      ...[0, 1, 2, 3, 4].map(j => [
+        Forme.sphere(0.0019, 6, 4),
+        '#7db4f4',
+        Forme.place(x + 0.0025 * Math.sin(j * 1.257), y + 0.0008, z + 0.0025 * Math.cos(j * 1.257), 1, 0.4, 1)
+      ]),
+      [Forme.sphere(0.0011, 5, 4), '#ffe070', Forme.place(x, y + 0.0014, z)]
+    ])
+  ]),
+  SUR_TELEPHONE ? 40 : 80
+);
+Z2M.push(myM);
+myosotis.brancher();
+/* ================= v431 : les lignées et leurs traits =================
+   Une selle brune, un flanc clair, une épaule tachée : on les tient de sa mère, ou de son père, ou bien ils sautent une vie et reviennent.
+   À force de regarder un troupeau, on finit par y reconnaître les familles. */
+class RobesDeFamille extends Systeme {
+  on = 1;
+  st = { portes: 0, herites: 0 };
+  /* qui est la bête numéro i, dans l'ordre où on les dessine */
+  qui = { sheep: [], wolf: [], deer: [] };
+
+  constructor() {
+    super('RDF');
+  }
+
+  /* une tache par trait, posée juste au-dessus du poil : place, puis demi-axes. 1 : la selle, 2 : le flanc, 3 : l'épaule, 4 : la croupe */
+  static TRAITS = {
+    sheep: [
+      null,
+      [0, 0.383, -0.045, 0.11, 0.108, 0.115],
+      [-0.122, 0.302, 0.015, 0.1, 0.1, 0.1],
+      [0.122, 0.306, 0.03, 0.1, 0.1, 0.1],
+      [0, 0.299, -0.193, 0.096, 0.095, 0.095]
+    ],
+    wolf: [
+      null,
+      [0, 0.314, -0.03, 0.118, 0.118, 0.17],
+      [-0.015, 0.3, -0.03, 0.123, 0.11, 0.13],
+      [0.015, 0.306, 0.06, 0.123, 0.116, 0.14],
+      [0, 0.306, -0.077, 0.122, 0.12, 0.17]
+    ],
+    deer: [
+      null,
+      [0, 0.373, -0.02, 0.1, 0.102, 0.15],
+      [-0.014, 0.36, -0.02, 0.105, 0.095, 0.12],
+      [0.014, 0.366, 0.06, 0.105, 0.1, 0.13],
+      [0, 0.367, -0.072, 0.104, 0.104, 0.15]
+    ]
+  };
+  static COULEURS = {
+    sheep: ['#6a564a', '#c39a6c', '#fffaf0', '#9a8c84'],
+    wolf: ['#4a4e56', '#a58a70', '#d6d8dc', '#5e5248'],
+    deer: ['#7a4e30', '#d8a468', '#f0dcc0', '#94623c']
+  };
+  static MOTS = [
+    ['selle', 'flanc', 'épaule', 'croupe'],
+    [
+      ['sombre', 'rousse', 'claire', 'fauve'],
+      ['sombre', 'roux', 'clair', 'fauve'],
+      ['sombre', 'rousse', 'claire', 'fauve'],
+      ['sombre', 'rousse', 'claire', 'fauve']
+    ]
+  ];
+
+  /* un trait se décide une fois. Le nombre dit où, et de quelle couleur ; zéro : rien de particulier */
+  static neuf(g) {
+    return g() < 0.4 ? 0 : 1 + Math.floor(g() * 4) + 5 * Math.floor(g() * 4);
+  }
+
+  static deLignee(i, n = 0) {
+    if (i.tr !== undefined) return i.tr;
+    const g = meGraine(i.id * 431 + 17),
+      r = g(),
+      me = lnQ(i.me),
+      gm = me && lnQ(me.me),
+      x = n > 6 ? null : r < 0.55 ? me : r < 0.8 ? lnQ(i.pe) : r < 0.92 ? gm : null;
+    if (x) robesDeFamille.st.herites++;
+    i.tr = x ? RobesDeFamille.deLignee(x, n + 1) : RobesDeFamille.neuf(g);
+    memoireDePlanete.sale = 1;
+    return i.tr;
+  }
+
+  /* ceux qui n'ont pas de nom tiennent aussi de leur mère */
+  static de(e) {
+    if (e.me) return RobesDeFamille.deLignee(e.me);
+    if (e.rdf === undefined) {
+      const g = meGraine(Math.floor((e.ph || 0) * 9173) + 5),
+        me = e.mom || e.mere;
+      e.rdf = me && me !== e && g() < 0.7 ? RobesDeFamille.de(me) : RobesDeFamille.neuf(g);
+    }
+    return e.rdf;
+  }
+
+  static dit(t) {
+    const q = (t % 5) - 1;
+    return q < 0 ? '' : `${q === 1 ? 'un' : 'une'} ${RobesDeFamille.MOTS[0][q]} ${RobesDeFamille.MOTS[1][q][Math.floor(t / 5)]}`;
+  }
+
+  dessiner() {
+    rdM.count = 0;
+    if (!this.on || relief.play || !memoireDePlanete.on || positionDeVue.d > 17) return;
+    for (const [k, m] of [
+      ['sheep', z2Sheep],
+      ['wolf', z2Wolf],
+      ['deer', czDeerM]
+    ])
+      for (let i = 0; i < m.count; i++) {
+        const e = this.qui[k][i];
+        if (!e || !Regard.estAutour(e.p, 0.4)) continue;
+        const t = RobesDeFamille.de(e),
+          T = RobesDeFamille.TRAITS[k][t % 5];
+        if (!T) continue;
+        _rdA.fromArray(m.instanceMatrix.array, i * 16);
+        _rdB.makeScale(T[3], T[4], T[5]).setPosition(T[0], T[1], T[2]).premultiply(_rdA);
+        Dessin.ajouter(rdM, _rdB, _rdK.set(RobesDeFamille.COULEURS[k][Math.floor(t / 5)]));
+      }
+    this.st.portes = rdM.count;
+  }
+
+  /* on ne le dit que lorsque la mère portait la même */
+  relire(L) {
+    if (!memoireDePlanete.on || positionDeVue.d > 15) return;
+    for (const o of L) {
+      const i = o.o && o.o.me;
+      if (!i || !i.tr || !RobesDeFamille.TRAITS[i.k]) continue;
+      const me = lnQ(i.me),
+        d = RobesDeFamille.dit(i.tr);
+      if (d && me && me.tr === i.tr) o.t += ` · ${d}, comme sa mère`;
+    }
+  }
+}
+const robesDeFamille = new RobesDeFamille();
+const _rdA = new THREE.Matrix4(),
+  _rdB = new THREE.Matrix4(),
+  _rdK = new THREE.Color();
+const rdM = Forme.enNombre(Forme.sphere(1, 14, 10), SUR_TELEPHONE ? 26 : 48, Forme.matiereBD({ color: '#ffffff' }));
+Z2M.push(rdM);
+robesDeFamille.brancher();
+/* ================= v432 : les âges de la planète =================
+   Quand on relit le journal, les années se ressemblent d'abord, puis des époques apparaissent : l'âge des naissances, celui des grandes pluies, celui où la forêt est partie.
+   Le carnet les raconte, une phrase chacune. On ne sait qu'on a changé d'âge qu'une fois dans le suivant : alors son nom ne bouge plus, même quand le journal a oublié les détails. */
+class AgesDeLaPlanete extends Systeme {
+  static DUREE = 6;
+  an = null;
+
+  constructor() {
+    super('AGP');
+  }
+
+  recommencer() {
+    this.an = null;
+  }
+
+  vivre() {
+    const m = memoireDePlanete.m;
+    if (!m || !memoireDePlanete.on || this.an === m.an) return;
+    this.an = m.an;
+    this.lister(m);
+  }
+
+  /* ce qui donne son nom à une époque : un titre, une phrase, et combien elle pèse d'après ses années */
+  static NOMS = [
+    [
+      'L’âge des grandes eaux',
+      'Les lacs sont montés dans l’herbe, et les canards ont trouvé cela très bien.',
+      o => 4 * Math.max(0, o.c - 0.15)
+    ],
+    ['L’âge sec', 'On marchait longtemps pour boire. On buvait ensemble.', o => 4 * Math.max(0, -0.15 - o.c)],
+    [
+      'L’âge des cerfs',
+      'On en voyait partout, et les jeunes arbres n’avaient pas le temps de grandir.',
+      o => (o.D > 9 ? 0.25 * (o.D - 9) : 0)
+    ],
+    ['L’âge des loups', 'On les entendait chaque soir. Les prés étaient calmes.', o => (o.W > 5 ? 0.4 * (o.W - 5) : 0)],
+    ['L’âge des lapins', 'Les renards ne s’en sont pas plaints.', o => (o.L > 16 ? 0.12 * (o.L - 16) : 0)],
+    ['L’âge des jeunes arbres', 'Il en poussait là où l’on ne les attendait pas.', o => (o.J > 7 ? 0.14 * (o.J - 7) : 0)],
+    ['L’âge des naissances', 'Il y avait des petits dans tous les prés, et on ne s’entendait plus.', o => 0.13 * (o.n('🌱') - 5)],
+    ['L’âge des adieux', 'Beaucoup d’anciens se sont endormis. Les autres connaissaient le chemin.', o => 0.15 * (o.n('🍂') - 5)],
+    ['L’âge des sentiers perdus', 'On ne passait plus aux mêmes endroits, et l’herbe est revenue.', o => 0.9 * o.n('🌿')],
+    ['L’âge où la forêt marchait', 'Elle a pris d’un côté et laissé de l’autre, sans se presser.', o => 0.55 * o.n('🌲')],
+    ['L’âge des grands arbres', 'Ils avaient l’air de ne rien faire. Ils tenaient le ciel.', o => 0.4 * o.n('🌳')],
+    ['L’âge des amitiés', 'On ne se quittait plus, et cela se voyait de loin.', o => 0.35 * (o.n('💞') + o.n('🤝'))],
+    ['L’âge du feu', 'Tout a été noir, puis tout a été vert.', o => 1.2 * o.n('🔥')],
+    ['L’âge de l’île', 'Une terre a grandi au bout de la mer, et les oiseaux l’ont trouvée les premiers.', o => 1.5 * o.n('🌋')],
+    ['L’âge de la comète', 'Tout un hiver, on a levé la tête.', o => 0.9 * o.n('☄️')]
+  ];
+
+  /* les âges finis restent écrits dans la mémoire ; celui qui dure encore se devine */
+  lister(m) {
+    const D = AgesDeLaPlanete.DUREE,
+      G = m.AG || (m.AG = []),
+      fini = Math.floor((m.an - 1) / D);
+    let k = G.length ? G[G.length - 1].k + 1 : 0;
+    for (; k < fini; k++) {
+      const x = this.deviner(m, k, G);
+      if (!x) continue;
+      G.push({ k, ...x });
+      memoireDePlanete.sale = 1;
+    }
+    while (G.length > 30) G.shift();
+    const A = G.map(x => ({ ...x, de: x.k * D + 1, a: (x.k + 1) * D, fini: 1 })),
+      x = this.deviner(m, fini, G);
+    if (x && m.an % D !== 1) A.push({ ...x, de: fini * D + 1 });
+    return A;
+  }
+
+  deviner(m, k, G) {
+    const de = k * AgesDeLaPlanete.DUREE + 1,
+      dans = x => x.a >= de && x.a < de + AgesDeLaPlanete.DUREE,
+      J = m.J.filter(dans),
+      H = ((m.E && m.E.h) || []).filter(dans);
+    if (!J.length && !H.length) return null;
+    const moy = q => (H.length ? H.reduce((s, h) => s + (h[q] || 0), 0) / H.length : 0),
+      o = { c: moy('c'), D: moy('D'), W: moy('W'), J: moy('J'), L: moy('L'), n: e => J.filter(j => j.e === e).length },
+      /* on ne donne pas deux fois de suite le même nom */
+      pris = G.slice(-3).map(g => g.t);
+    const N = AgesDeLaPlanete.NOMS.map(([t, d, f]) => ({ t, d, w: f(o) * (pris.includes(t) ? 0.3 : 1) })).sort((a, b) => b.w - a.w);
+    return N[0].w > 0.35 ? { t: N[0].t, d: N[0].d } : { t: 'Un âge tranquille', d: 'Il n’est presque rien arrivé. C’était très bien.' };
+  }
+
+  enHtml() {
+    const m = memoireDePlanete.m;
+    if (!m) return '';
+    const A = this.lister(m).reverse();
+    if (!A.length) return '';
+    return (
+      '<h4 class="bkh">Les âges de la planète</h4>' +
+      A.map(
+        x =>
+          `<p><b>${meH(x.t)}</b> <small>${x.fini ? `années ${x.de} à ${x.a}` : `depuis l’année ${x.de}`}</small><br>${x.fini ? meH(x.d) : 'Il dure encore. On ne sait pas comment il finira.'}</p>`
+      ).join('')
+    );
+  }
+}
+const agesDeLaPlanete = new AgesDeLaPlanete();
+agesDeLaPlanete.brancher();
 /* ================= v366 : les ciels rares =================
    L'arc-en-ciel a maintenant sa physique : un second arc plus pâle aux couleurs renversées, entre les deux une bande plus sombre, et sous le premier un ciel plus clair, avec parfois de fins liserés mauves et verts.
    La nuit, la pleine lune fait le sien, presque blanc. Au matin, le soleil bas dans la brume dessine un arc sans couleurs. Autour de la lune, un anneau quand l'air est plein de glace ; et l'hiver, près des pôles, des nuages de nacre. */

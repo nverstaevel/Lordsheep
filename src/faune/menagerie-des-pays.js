@@ -58,6 +58,7 @@ class MenagerieDesPays {
       gestesJustes.poserEn(z2Sheep, i, r);
       z2Sheep.setMatrixAt(i, _zM);
       z2Sheep.setColorAt(i, _zc.set(s.col));
+      robesDeFamille.qui.sheep[i] = s;
       i++;
     }
     z2Sheep.count = i;
@@ -135,6 +136,7 @@ class MenagerieDesPays {
                 ? 0.5 * Math.sin(now * 7 + w.ph)
                 : 0.25 * Math.sin(now * 2 + w.ph)
       );
+      robesDeFamille.qui.wolf[i] = w;
       z2Wolf.setMatrixAt(i++, _zM);
       w.porterLaNeige(0.425, 1.05);
     }

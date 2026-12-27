@@ -346,6 +346,7 @@ class MemoireDePlanete extends Systeme {
       lkHtml() +
       lnJour() +
       tempsLong.enHtml() +
+      agesDeLaPlanete.enHtml() +
       '<h4 class="bkh">Ce qui s’est passé</h4>' +
       m.J.slice()
         .reverse()
