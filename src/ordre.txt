@@ -430,6 +430,13 @@ monde/nappe-de-brume.js
 monde/trois-neiges.js
 monde/givre-et-glace.js
 monde/retour-de-la-pluie.js
+monde/nappe-de-saison.js
+pays/foret-inondee.js
+pays/mare-de-saison.js
+pays/degel-de-la-toundra.js
+pays/deux-saisons-du-bush.js
+mer/grandes-marees.js
+pays/de-la-neige-aux-alpages.js
 ciel/ciels-rares.js
 son/voix-de-chacun.js
 son/choeur-des-lieux.js

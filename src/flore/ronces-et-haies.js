@@ -115,6 +115,17 @@ class RoncesEtHaies extends Systeme {
     }
   }
 
+  /* jusqu'où va le feuillage dans cette direction, pour des bosses [x, y, z, rayon] */
+  static peau(B, dx, dy, dz) {
+    let t = 0.1;
+    for (const [x, y, z, r] of B) {
+      const b = dx * x + dy * y + dz * z,
+        q = b * b - (x * x + y * y + z * z - r * r);
+      if (q > 0) t = Math.max(t, b + Math.sqrt(q));
+    }
+    return t;
+  }
+
   /* un point de la couronne : direction a, hauteur e ; on suit la bosse la plus en avant */
   static surLeBuisson(o, a, e) {
     const f = RHF[o.k],
@@ -122,13 +133,7 @@ class RoncesEtHaies extends Systeme {
       dx = Math.sin(a) * c,
       dy = Math.sin(e),
       dz = Math.cos(a) * c;
-    let t = 0.5;
-    for (const [x, y, z, r] of RHB) {
-      const b = dx * x + dy * y + dz * z,
-        q = b * b - (x * x + y * y + z * z - r * r);
-      if (q > 0) t = Math.max(t, b + Math.sqrt(q));
-    }
-    t *= f.r * o.s * 0.97;
+    const t = f.r * o.s * 0.97 * RoncesEtHaies.peau(RHB, dx, dy, dz);
     return _rhV.set(dx * t, f.y * o.s + dy * t * 0.93, dz * t);
   }
 
