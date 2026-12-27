@@ -85375,7 +85375,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v450',
+      'Lordsheep v451',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -151343,12 +151343,14 @@ class ParoiDesCouches {
 class MondeDeLaLoupe {
   static PAS = 32;
   static CAILLOUX = 26;
-  static CREUX = 6;
-  static GALERIES = 10;
+  static CREUX = 12;
+  static GALERIES = 20;
 
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
-  paroi = new ParoiDesCouches();
+  /* trois terres peintes à l'avance : quand un pays entre sous le verre, sa terre arrive par le bord avec lui */
+  parois = [new ParoiDesCouches()];
+  static PAROIS = 3;
   pays = 'herbe';
   /* de combien la terre a glissé sous le verre */
   glisse = 0;
@@ -151432,26 +151434,38 @@ class MondeDeLaLoupe {
     const P = g.attributes.position;
     this.bords = Array.from({ length: MondeDeLaLoupe.PAS + 1 }, (_, i) => ({ x: P.getX(i), y: 0 }));
     for (let i = 0; i < P.count; i++) P.setZ(i, MondeDeLaLoupe.creusement(P.getX(i)));
+    g.setAttribute('aPays', new THREE.BufferAttribute(new Float32Array(P.count * 3), 3));
     g.setAttribute('aTop', new THREE.BufferAttribute(new Float32Array(P.count), 1));
-    this.uParoi = { uCr: { value: this.creux }, uGa: { value: this.galeries }, uGl: { value: 0 }, uJo: { value: 1 } };
+    this.uParoi = {
+      uCr: { value: this.creux },
+      uGa: { value: this.galeries },
+      uGl: { value: 0 },
+      uJo: { value: 1 },
+      uVu: { value: new V3(1, 0, 0) },
+      uNb: { value: new THREE.Vector2() }
+    };
+    for (let i = 0; i < 3; i++) this.uParoi['uT' + i] = { value: this.parois[0].texture };
     const matiere = fond => {
-      const m = new THREE.MeshBasicMaterial({ map: this.paroi.texture });
+      const m = new THREE.MeshBasicMaterial({ map: this.parois[0].texture });
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, this.uParoi, { uFond: { value: fond } });
         sh.vertexShader = sh.vertexShader
-          .replace('void main() {', 'varying vec2 vLo; varying float vSo; attribute float aTop; uniform float uGl; void main() {')
+          .replace(
+            'void main() {',
+            'varying vec2 vLo; varying float vSo; varying vec3 vPa; attribute vec3 aPays; attribute float aTop; uniform float uGl; void main() {'
+          )
           .replace(
             '#include <uv_vertex>',
-            `vLo = position.xy; vSo = aTop - position.y; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. - vSo / ${H.toFixed(1)});`
+            `vPa = aPays; vLo = position.xy; vSo = aTop - position.y; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. - vSo / ${H.toFixed(1)});`
           );
         sh.fragmentShader = sh.fragmentShader
           .replace(
             'void main() {',
-            `varying vec2 vLo; varying float vSo; uniform float uJo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
+            `varying vec2 vLo; varying float vSo; varying vec3 vPa; uniform sampler2D uT0; uniform sampler2D uT1; uniform sampler2D uT2; uniform vec3 uVu; uniform vec2 uNb; uniform float uJo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
             float creuse(vec2 p) {
               float d = 9.;
-              for (int i = 0; i < ${MondeDeLaLoupe.CREUX}; i++) if (uCr[i].z > 0.) d = min(d, (length((p - uCr[i].xy) / uCr[i].zw) - 1.) * min(uCr[i].z, uCr[i].w));
-              for (int i = 0; i < ${MondeDeLaLoupe.GALERIES}; i++) if (uGa[i].y < 50.) { vec2 a = p - uGa[i].xy, b = uGa[i].zw - uGa[i].xy; d = min(d, length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - .1); }
+              for (int i = 0; i < ${MondeDeLaLoupe.CREUX}; i++) { if (float(i) >= uNb.x) break; d = min(d, (length((p - uCr[i].xy) / uCr[i].zw) - 1.) * min(uCr[i].z, uCr[i].w)); }
+              for (int i = 0; i < ${MondeDeLaLoupe.GALERIES}; i++) { if (float(i) >= uNb.y) break; vec2 a = p - uGa[i].xy, b = uGa[i].zw - uGa[i].xy; d = min(d, length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - .1); }
               return d;
             }
             void main() {
@@ -151460,7 +151474,14 @@ class MondeDeLaLoupe {
           )
           .replace(
             '#include <map_fragment>',
-            `#include <map_fragment>
+            `float ond = .2 * sin(vSo * 3.7) + .1 * sin(vSo * 9.);
+            vec3 pa = clamp((vPa + vec3(ond, -ond, 0.) - .5) * 3. + .5, 0., 1.);
+            pa /= max(.001, pa.x + pa.y + pa.z);
+            vec3 terre = vec3(0.);
+            if (uVu.x > .5) terre += pa.x * texture2D(uT0, vUv).rgb;
+            if (uVu.y > .5) terre += pa.y * texture2D(uT1, vUv).rgb;
+            if (uVu.z > .5) terre += pa.z * texture2D(uT2, vUv).rgb;
+            diffuseColor.rgb *= terre * mix(.35, 1., smoothstep(.5, .75, max(pa.x, max(pa.y, pa.z))));
             diffuseColor.rgb *= 1. - .16 * smoothstep(.55, 1.15, abs(vLo.x));
             /* le bord prend la lumière du dehors ; dessous, la loupe éclaire */
             diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.34, .42, .62), vec3(1.), uJo), smoothstep(.3, .05, vSo));
@@ -151497,14 +151518,62 @@ class MondeDeLaLoupe {
     return ((((x - this.glisse) % large) + large * 1.5) % large) - large / 2;
   }
 
+  /* une seule terre partout */
   changer(pays) {
-    this.neuve = true;
-    this.pays = pays;
-    const c = SOLC[pays] || SOLC.herbe;
-    this.mer = /^f/.test(pays) && pays !== 'foret';
-    this.herbeux = ['herbe', 'foret', 'jungle', 'savane', 'tourbe', 'mont', 'rouge'].includes(pays);
-    this.couleur = this.mer ? COUCHES[pays][0][1] : pays === 'lacgel' ? '#4aa6c8' : c[0];
-    this.paroi.peindre(pays, this.couleur);
+    for (const g of this.bords) g.pays = pays;
+    this.etendre(pays);
+  }
+
+  /* les terres le long de la coupe : chacune à sa vraie place, avec sa limite */
+  etendre(pays) {
+    if (this.pays !== pays) {
+      this.pays = pays;
+      this.mer = /^f/.test(pays) && pays !== 'foret';
+    }
+    this.compteur = (this.compteur || 0) + 1;
+    const N = MondeDeLaLoupe.PAS + 1,
+      A = this.geometrieDeLaParoi.attributes.aPays,
+      vues = this.uParoi.uVu.value.set(0, 0, 0);
+    let place = this.chercherLaParoi(pays);
+    /* du milieu vers les bords : si les terres sont trop nombreuses, c'est la plus lointaine qui attend */
+    const mil = N >> 1,
+      P = new Array(N);
+    for (const s of [1, -1]) {
+      let q = place;
+      for (let i = mil; i >= 0 && i < N; i += s) {
+        q = this.chercherLaParoi(this.bords[i].pays, q);
+        P[i] = q;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      for (let k = 0; k < 3; k++) {
+        A.array[i * 3 + k] = A.array[(i + N) * 3 + k] = k === P[i] ? 1 : 0;
+      }
+      vues.setComponent(P[i], 1);
+    }
+    A.needsUpdate = true;
+  }
+
+  /* la paroi déjà peinte de ce pays, ou la plus anciennement vue, repeinte */
+  chercherLaParoi(pays, sinon = 0) {
+    const L = this.parois;
+    let i = L.findIndex(p => p.pays === pays);
+    if (i < 0) {
+      if (L.length < MondeDeLaLoupe.PAROIS && L[0].pays) i = L.push(new ParoiDesCouches()) - 1;
+      else i = L.reduce((b, p, j) => ((p.vue || 0) < (L[b].vue || 0) ? j : b), 0);
+      if (L[i].vue === this.compteur) return sinon;
+      const mer = /^f/.test(pays) && pays !== 'foret';
+      L[i].peindre(pays, mer ? COUCHES[pays][0][1] : pays === 'lacgel' ? '#4aa6c8' : (SOLC[pays] || SOLC.herbe)[0]);
+      this.uParoi['uT' + i].value = L[i].texture;
+    }
+    L[i].vue = this.compteur;
+    return i;
+  }
+
+  static HERBEUX = ['herbe', 'foret', 'jungle', 'savane', 'tourbe'];
+
+  paysEn(x) {
+    return this.bords[Math.round(clamp(x / 3.6 + 0.5, 0, 1) * MondeDeLaLoupe.PAS)].pays || this.pays;
   }
 
   /* --- le dehors : la vraie planète, vue de tout près et coupée devant nous ---
@@ -151540,11 +151609,11 @@ class MondeDeLaLoupe {
 
   /* le repère du verre sur la planète : x à droite, y vers le ciel, z vers nous ; une unité vaut le rayon du verre */
   /* le vrai sol, même au fond de la mer ; sur la glace, on reste à la surface */
-  fond(q) {
-    return ['banquise', 'lacgel'].includes(this.pays) ? Planete.rayonDuSol(q) : R * (1 + Planete.altitude(q));
+  fond(q, pays) {
+    return pays === 'banquise' || pays === 'lacgel' ? Planete.rayonDuSol(q) : R * (1 + Planete.altitude(q));
   }
 
-  installer(p, droite, rayon) {
+  installer(p, droite, rayon, rdt) {
     this.echelle = rayon * R;
     const z = _nc.crossVectors(droite, p).normalize(),
       centre = _nb
@@ -151554,22 +151623,30 @@ class MondeDeLaLoupe {
       x = _na.crossVectors(centre, z).normalize().negate();
     if (x.dot(droite) < 0) x.negate();
     z.crossVectors(x, centre).normalize();
-    this.haut = this.fond(centre);
+    const ici = Loupe.sol(p),
+      but = this.fond(centre, ici);
+    /* le regard monte et descend doucement avec le relief, il ne saute pas d'une marche à l'autre */
+    if (!this.neuve) but === this.haut || (this.haut += (but - this.haut) * Math.min(1, rdt * 5));
+    else this.haut = but;
+    this.pose = Math.abs(but - this.haut) < 1e-4;
     /* la hauteur d'eau au-dessus du fond */
     this.eau = Math.max(0, (R - this.haut) / this.echelle);
     (this.repere = this.repere || new THREE.Matrix4()).makeBasis(x, centre, z).scale(MondeDeLaLoupe.O.scale.setScalar(this.echelle));
     this.repere.setPosition(centre.x * this.haut, centre.y * this.haut, centre.z * this.haut);
     /* le haut de la paroi épouse le vrai relief */
     const q = new V3();
-    for (const g of this.bords) {
+    this.bords.forEach((g, i) => {
       q.copy(centre)
         .addScaledVector(x, g.x * rayon)
         .normalize();
-      const h = this.fond(q),
+      if (i % 2 === 0 || !g.pays) g.pays = Loupe.sol(q);
+      const h = this.fond(q, g.pays),
         c = q.dot(centre);
       g.y = (h * c - this.haut) / this.echelle;
       g.eau = Math.max(g.y, (R * 0.998 * c - this.haut) / this.echelle);
-    }
+    });
+    for (let i = 1; i < MondeDeLaLoupe.PAS; i += 2) this.bords[i].pays = this.bords[i + 1].pays;
+    this.etendre(ici);
     const P = this.geometrieDeLaParoi.attributes.position;
     const N = MondeDeLaLoupe.PAS + 1,
       T = this.geometrieDeLaParoi.attributes.aTop;
@@ -151659,12 +151736,12 @@ class MondeDeLaLoupe {
   }
 
   vivre(now) {
-    this.uParoi.uGl.value = this.glisse;
+    this.uParoi.uGl.value = this.glisse % ParoiDesCouches.LARGE;
     this.uParoi.uJo.value = this.jour;
     let n = 0;
     for (const p of this.pierres) {
       const x = this.enroule(p.x, ParoiDesCouches.LARGE),
-        c = ParoiDesCouches.couche(this.pays, -p.y);
+        c = ParoiDesCouches.couche(this.paysEn(x), -p.y);
       if (['eau', 'flots', 'lave', 'bulles'].includes(c[3]) || p.y > this.sommet(x) - 0.2 || this.estCreuse(x, p.y, 0.14)) continue;
       MondeDeLaLoupe.poser(this.cailloux, n, x, p.y, MondeDeLaLoupe.creusement(x), p.t, p.a, p.a);
       _nC.set(c[1]).lerp(WHITE, 0.28);
@@ -151676,8 +151753,9 @@ class MondeDeLaLoupe {
 
   /* la hauteur du sol, à cet endroit de la coupe */
   sommet(x) {
-    const N = MondeDeLaLoupe.PAS;
-    return this.bords[Math.round(clamp(x / 3.6 + 0.5, 0, 1) * N)].y;
+    const u = clamp(x / 3.6 + 0.5, 0, 0.9999) * MondeDeLaLoupe.PAS,
+      i = Math.floor(u);
+    return lerp(this.bords[i].y, this.bords[i + 1].y, u - i);
   }
 
   estCreuse(x, y, marge) {
@@ -151707,7 +151785,7 @@ class MondeDeLaLoupe {
   /* x, y : le centre du verre, en points de l'écran ; r : son rayon */
   rendre(x, y, r, bouge) {
     this.tour = (this.tour || 0) + 1;
-    const tous = (bouge ? 2 : 3) + (performances.lent || cadenceAlternee.on ? 1 : 0);
+    const tous = (bouge ? 1 : 3) + (performances.lent || cadenceAlternee.on ? 1 : 0);
     if (this.tour % tous === 0 || this.neuve) this.photographier(r * 2);
     this.neuve = false;
     const auto = renderer.autoClear;
@@ -151874,7 +151952,8 @@ class MaisonsSousLaTerre {
     const t = souffleVivant.value;
     if (this.liste && t - this.quand < 2 && t >= this.quand) return this.liste;
     this.quand = t;
-    const L = (this.liste = []);
+    const anciennes = this.liste || [],
+      L = [];
     for (const m of betesDeChaqueMonde.les()) {
       const k = m.k === 'sable' ? (m.q === 'gerboise' ? 'gerboise' : 'sable') : m.q === 'hamster' ? 'hamster' : m.k;
       if (HABITANTS[k]) L.push({ p: m.p, k, dedans: () => m.E.filter(m.d).length });
@@ -151884,31 +151963,22 @@ class MaisonsSousLaTerre {
     if (natureDesPays.S && natureDesPays.S.g) L.push({ p: natureDesPays.S.g, k: 'geyser' });
     if (grandeNuitDHiver.on)
       for (const D of grandeNuitDHiver.D) if (D.k === 'ours' || D.k === 'herisson') L.push({ p: D.p, k: D.k, dedans: () => gnQui(D) });
-    return L;
+    /* une maison déjà connue reste la même : sinon elle se refermerait sous nos yeux */
+    this.liste = L.map(m => {
+      const a = anciennes.find(o => o.k === m.k && o.p.distanceToSquared(m.p) < 1e-5);
+      return a ? Object.assign(a, m) : m;
+    });
+    return this.liste;
   }
 
-  /* la maison la plus proche, à moins de loin */
-  pres(p, loin) {
-    let b = null,
-      d = loin;
-    for (const m of this.vraies()) {
-      const a = Sphere.distance(m.p, p) * 0.7;
-      if (a < d) {
-        d = a;
-        b = m;
-      }
-    }
+  /* les maisons à moins de loin : d'abord les vraies, puis celles que l'on a semées, de la plus proche à la plus lointaine */
+  autour(p, loin) {
     if (!this.graines) this.semer();
-    for (const g of this.graines) {
-      if (g.k === null || g.p.dot(p) < 0.9) continue;
-      const a = Sphere.distance(g.p, p);
-      if (a >= d) continue;
-      if (g.k === undefined) g.k = MaisonsSousLaTerre.genre(g.p);
-      if (!g.k) continue;
-      d = a;
-      b = g;
-    }
-    return b;
+    const c = Math.cos(loin),
+      proches = L => L.filter(m => m.p.dot(p) > c).sort((a, b) => b.p.dot(p) - a.p.dot(p)),
+      G = proches(this.graines);
+    for (const g of G) if (g.k === undefined) g.k = MaisonsSousLaTerre.genre(g.p);
+    return [...proches(this.vraies()), ...G.filter(g => g.k)];
   }
 
   static nom(k) {
@@ -151925,8 +151995,10 @@ class HabitantsDeLaLoupe {
     this.monde = monde;
     this.peuples = {};
     this.maisons = new MaisonsSousLaTerre();
-    this.maison = null;
-    this.ouverture = 0;
+    this.vues = [];
+    this.arrive = 1;
+    /* la maison en cours suit le relief : elle est creusée sous son vrai sol */
+    this.dy = 0;
   }
 
   /* --- les modèles --- */
@@ -152068,56 +152140,89 @@ class HabitantsDeLaLoupe {
   poser(quoi, max, trait, x, y, z, taille, tour, penche, tangue, couleur = WHITE) {
     const m = this.peuple(quoi, max, trait);
     if (m.n >= max) return;
-    MondeDeLaLoupe.poser(m, m.n, x, y, z, taille, tour, penche, tangue);
+    MondeDeLaLoupe.poser(m, m.n, x, y + this.dy, z, taille, tour, penche, tangue);
     m.setColorAt(m.n++, couleur);
   }
 
   /* --- chercher la maison, ouvrir la terre --- */
   chercher(p, droite, rayon, rdt) {
-    const m = this.maisons.pres(p, rayon * (this.maison ? 1.25 : 1.05));
-    if (m !== this.maison && (this.ouverture -= rdt * 5) <= 0) {
-      this.maison = m;
-      this.ouverture = 0;
-    } else if (m && m === this.maison) this.ouverture = Math.min(1, this.ouverture + rdt * 1.6);
-    this.ouverture = Math.max(0, this.ouverture);
-    if (this.maison) this.x = clamp(_na.copy(this.maison.p).sub(p).dot(droite) / rayon, -1.6, 1.6);
-    const e = this.ouverture * this.ouverture * (3 - 2 * this.ouverture),
-      P = this.maison && PLANS[HABITANTS[this.maison.k].plan];
-    this.e = e;
-    this.plan = P;
-    this.monde.creux.forEach((c, i) => {
-      const q = P && P.chambres[i];
-      if (q && e > 0.02) c.set(this.x + q[0], q[1], q[2] * e, q[3] * e);
-      else c.set(0, 0, -1, -1);
-    });
-    this.monde.galeries.forEach((g, i) => {
-      const q = P && P.galeries[i];
-      if (q && e > 0.6) g.set(this.x + q[0], q[1], this.x + q[2], q[3]);
-      else g.set(0, 99, 0, 99);
-    });
+    /* chaque maison a sa place sur la planète : la coupe la traverse, elle s'ouvre et se referme avec le chemin, pas avec une horloge */
+    const avant = (this.avant = this.avant || new V3()).crossVectors(droite, p).normalize(),
+      placer = v => {
+        _na.copy(v.m.p).sub(p).divideScalar(rayon);
+        v.x = _na.dot(droite);
+        const z = Math.abs(_na.dot(avant));
+        v.g = 1 - adoucirEntre(0.55, 0.85, z);
+        return Math.abs(v.x) < 2.2 && v.g > 0;
+      },
+      V = (this.vues = this.vues.filter(placer));
+    for (const m of this.maisons.autour(p, rayon * 2.4)) {
+      if (V.length >= 2) break;
+      const v = { m, t: 0, plan: PLANS[HABITANTS[m.k].plan] };
+      if (V.some(w => w.m === m) || !placer(v) || V.some(w => Math.abs(w.x - v.x) < 1.5)) continue;
+      /* celle qui arrive par le bord est déjà ouverte */
+      if (this.arrive || Math.abs(v.x) > 1.4 || v.g < 0.1) v.t = 1;
+      V.push(v);
+    }
+    this.arrive = 0;
+    let c = 0,
+      a = 0;
+    const M = this.monde;
+    for (const v of V) {
+      v.t = Math.min(1, v.t + rdt * 1.2);
+      v.y = M.sommet(v.x);
+      const e = (v.e = v.g * adoucirEntre(0, 1, v.t));
+      if (e < 0.03) continue;
+      for (const q of v.plan.chambres) if (c < M.creux.length) M.creux[c++].set(v.x + q[0], v.y + q[1], q[2] * e, q[3] * e);
+      const l = clamp((e - 0.25) / 0.6, 0, 1);
+      if (l > 0)
+        for (const q of v.plan.galeries)
+          if (a < M.galeries.length) M.galeries[a++].set(v.x + q[0], v.y + q[1], v.x + lerp(q[0], q[2], l), v.y + lerp(q[1], q[3], l));
+    }
+    M.uParoi.uNb.value.set(c, a);
+    for (; c < M.creux.length; c++) M.creux[c].set(0, 0, -1, -1);
+    for (; a < M.galeries.length; a++) M.galeries[a].set(0, 99, 0, 99);
   }
+
+  /* la loupe s'attarde sur ce qu'elle trouve : autour d'une maison, le regard bouge moins que le doigt */
+  retenir(but, rayon) {
+    const v = this.vues.find(v => v.e > 0.5 && v.m.p.distanceTo(but) < rayon * HabitantsDeLaLoupe.RETENUE);
+    if (!v) return but;
+    const u = v.m.p.distanceTo(but) / (rayon * HabitantsDeLaLoupe.RETENUE);
+    return but.lerp(v.m.p, 1 - u * u).normalize();
+  }
+
+  static RETENUE = 1.1;
 
   /* le nom de la maison, quand on l'a sous les yeux */
   nom(profondeur) {
-    if (!this.maison || this.ouverture < 0.7 || Math.abs(this.x) > 0.75) return '';
-    const y = -this.plan.chambres[0][1],
-      k = this.maison.k;
-    if (Math.abs(profondeur - y) > 0.85) return '';
-    /* ce que l'on découvre à la loupe entre aussi dans le carnet */
-    if (this.notee !== this.maison) {
-      this.notee = this.maison;
-      const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
-      if (cle) sousLaTerre.noter(cle, this.maison.p);
+    for (const v of this.vues) {
+      if (v.e < 0.7 || Math.abs(v.x) > 0.75 || Math.abs(profondeur + v.y + v.plan.chambres[0][1]) > 0.85) continue;
+      const k = v.m.k;
+      /* ce que l'on découvre à la loupe entre aussi dans le carnet */
+      if (this.notee !== v.m) {
+        this.notee = v.m;
+        const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
+        if (cle) sousLaTerre.noter(cle, v.m.p);
+      }
+      return MaisonsSousLaTerre.nom(k);
     }
-    return MaisonsSousLaTerre.nom(k);
+    return '';
   }
 
   vivre(now) {
     for (const k in this.peuples) this.peuples[k].n = 0;
+    this.dy = 0;
     const M = this.monde;
     this.vers(now);
     this.racines();
-    if (this.maison && this.e > 0.05) {
+    for (const v of this.vues) {
+      if (v.e < 0.05) continue;
+      this.maison = v.m;
+      this.x = v.x;
+      this.e = v.e;
+      this.plan = v.plan;
+      this.dy = v.y;
       const h = HABITANTS[this.maison.k];
       if (h.fourmis) this.fourmis(h, now);
       else if (h.taupe) this.taupe(now);
@@ -152272,11 +152377,11 @@ class HabitantsDeLaLoupe {
   }
 
   fourmi(x, y, z, angle, taille, couleur) {
-    const m = this.peuple('fourmi', 60, 0.0035),
+    const m = this.peuple('fourmi', 100, 0.0035),
       o = MondeDeLaLoupe.O;
-    if (m.n >= 60) return;
+    if (m.n >= 100) return;
     /* elle marche sur la paroi du fond : le dos vers nous, la tête en avant */
-    o.position.set(x, y, z);
+    o.position.set(x, y + this.dy, z);
     o.quaternion.setFromAxisAngle(HabitantsDeLaLoupe.Z, angle).multiply(HabitantsDeLaLoupe.DE_PROFIL);
     o.scale.setScalar(taille);
     o.updateMatrix();
@@ -152294,8 +152399,8 @@ class HabitantsDeLaLoupe {
   /* elle va, elle s'arrête, elle creuse ; quatre heures de travail, quatre heures de sieste */
   taupe(now) {
     const e = this.e,
-      t = (now * 0.09 + this.maison.graine) % 2,
-      dort = Math.floor(now / 60 + this.maison.graine) % 3 === 0;
+      t = (now * 0.09 + (this.maison.graine || 0)) % 2,
+      dort = Math.floor(now / 60 + (this.maison.graine || 0)) % 3 === 0;
     if (dort) this.poser('taupe', 2, 0.014, this.x, -1.36, -0.25, 1.05 * e * (1 + 0.02 * Math.sin(now * 1.6)), 0.3, 0, 0);
     else {
       const u = t < 1 ? t : 2 - t,
@@ -152429,11 +152534,10 @@ class HabitantsDeLaLoupe {
   /* des vers un peu partout dans la bonne terre : moitié dedans, moitié dehors */
   vers(now) {
     const M = this.monde;
-    if (!M.herbeux || M.pays === 'mont' || M.pays === 'rouge') return;
     for (let i = 0; i < 6; i++) {
       const x = M.enroule(i * 0.618 * ParoiDesCouches.LARGE, ParoiDesCouches.LARGE) + 0.03 * Math.sin(now * 0.3 + i * 2),
         y = M.sommet(x) - 0.4 - 1.1 * ((i * 0.7549) % 1);
-      if (M.estCreuse(x, y, 0.22)) continue;
+      if (!MondeDeLaLoupe.HERBEUX.includes(M.paysEn(x)) || M.estCreuse(x, y, 0.22)) continue;
       this.poser(
         'ver',
         12,
@@ -152458,7 +152562,11 @@ class HabitantsDeLaLoupe {
       const x = _na.dot(droite) / rayon,
         z = Math.sqrt(Math.max(0, _na.lengthSq() / (rayon * rayon) - x * x));
       if (Math.abs(x) < 1.6 && z < 0.9)
-        L.push({ x, k: clamp((t.amt || 1) * (1.15 - 0.4 * z), 0.4, 1.3), sens: L.length % 2 ? 0 : Math.PI });
+        L.push({
+          x,
+          k: clamp((t.amt || 1) * (1.15 - 0.4 * z), 0.4, 1.3) * (1 - adoucirEntre(0.65, 0.9, z)),
+          sens: t.p.x * 997 - Math.floor(t.p.x * 997) > 0.5 ? 0 : Math.PI
+        });
       if (L.length >= 6) break;
     }
   }
@@ -152630,7 +152738,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (this.on || !this.permise()) return;
     if (!this.monde) this.monde = new MondeDeLaLoupe();
     this.on = 1;
-    this.lieu = this.pays = this.dernier = null;
+    this.lieu = this.pays = null;
     this.p = this.P = 0.2;
     this.boite.hidden = false;
     this.bouton.setAttribute('aria-pressed', 'true');
@@ -152717,34 +152825,41 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
   static BOULE = new THREE.Sphere(new V3(), 1);
 
   regarder(rdt) {
-    const p = Loupe.viser(this.x, this.y),
+    const but = Loupe.viser(this.x, this.y),
       M = this.monde;
-    if (!p) return false;
-    const bord = Loupe.viser(this.x + this.r * 0.5, this.y);
-    if (bord) {
-      const large = this.droite.copy(bord).sub(p).length() * 2;
-      /* de loin comme de près, le verre montre un petit bout de pays */
-      this.rayon = clamp(large * 0.35, 0.05, 0.1);
-      this.droite.normalize();
-      if (this.lieu) M.glisse += _nb.copy(p).sub(this.lieu).dot(this.droite) / this.rayon;
+    if (!but) return false;
+    const bord = Loupe.viser(this.x + this.r * 0.5, this.y) || Loupe.viser(this.x - this.r * 0.5, this.y);
+    /* le regard rejoint le doigt en douceur : le paysage défile, il ne saute pas */
+    const avant = this.lieu,
+      p = avant
+        ? avant
+            .clone()
+            .lerp(M.habitants.retenir(but.clone(), this.rayon), Math.min(1, rdt * 5))
+            .normalize()
+        : but;
+    if (bord)
+      this.droite
+        .copy(bord)
+        .sub(but)
+        .multiplyScalar(Loupe.viser(this.x + this.r * 0.5, this.y) ? 1 : -1);
+    this.droite.addScaledVector(p, -p.dot(this.droite)).normalize();
+    /* le grossissement ne dépend que de la distance de la planète, jamais de l'endroit */
+    const a = Loupe.viser(innerWidth / 2, innerHeight / 2),
+      b = Loupe.viser(innerWidth / 2 + this.r * 0.5, innerHeight / 2);
+    if (a && b) this.rayon = clamp(a.distanceTo(b) * 0.8, 0.06, 0.12);
+    if (avant) M.glisse += _nb.copy(p).sub(avant).dot(this.droite) / this.rayon;
+    this.bouge = !avant || avant.distanceToSquared(p) > 1e-9;
+    if (!avant) {
+      M.neuve = true;
+      M.habitants.arrive = 1;
+      M.habitants.vues = [];
     }
     this.lieu = p;
-    const pays = Loupe.sol(p);
-    if (pays !== this.pays) {
-      /* on ne change de terre que si l'on s'y arrête un instant, sauf la première fois */
-      this.attente = (this.attente || 0) + rdt;
-      if (!this.pays || this.attente > 0.12) {
-        this.pays = pays;
-        this.attente = 0;
-        M.changer(pays);
-      }
-    } else this.attente = 0;
-    this.bouge = !this.dernier || this.dernier.distanceToSquared(p) > 1e-9;
-    if (this.bouge) {
-      M.installer(p, this.droite, this.rayon);
+    if (this.bouge || !M.pose) {
+      M.installer(p, this.droite, this.rayon, rdt);
       M.habitants.chercherLesArbres(p, this.droite, this.rayon);
     }
-    this.dernier = p;
+    this.pays = M.pays;
     M.habitants.chercher(p, this.droite, this.rayon, rdt);
     return true;
   }

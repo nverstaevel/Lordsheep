@@ -156,7 +156,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (this.on || !this.permise()) return;
     if (!this.monde) this.monde = new MondeDeLaLoupe();
     this.on = 1;
-    this.lieu = this.pays = this.dernier = null;
+    this.lieu = this.pays = null;
     this.p = this.P = 0.2;
     this.boite.hidden = false;
     this.bouton.setAttribute('aria-pressed', 'true');
@@ -243,34 +243,41 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
   static BOULE = new THREE.Sphere(new V3(), 1);
 
   regarder(rdt) {
-    const p = Loupe.viser(this.x, this.y),
+    const but = Loupe.viser(this.x, this.y),
       M = this.monde;
-    if (!p) return false;
-    const bord = Loupe.viser(this.x + this.r * 0.5, this.y);
-    if (bord) {
-      const large = this.droite.copy(bord).sub(p).length() * 2;
-      /* de loin comme de près, le verre montre un petit bout de pays */
-      this.rayon = clamp(large * 0.35, 0.05, 0.1);
-      this.droite.normalize();
-      if (this.lieu) M.glisse += _nb.copy(p).sub(this.lieu).dot(this.droite) / this.rayon;
+    if (!but) return false;
+    const bord = Loupe.viser(this.x + this.r * 0.5, this.y) || Loupe.viser(this.x - this.r * 0.5, this.y);
+    /* le regard rejoint le doigt en douceur : le paysage défile, il ne saute pas */
+    const avant = this.lieu,
+      p = avant
+        ? avant
+            .clone()
+            .lerp(M.habitants.retenir(but.clone(), this.rayon), Math.min(1, rdt * 5))
+            .normalize()
+        : but;
+    if (bord)
+      this.droite
+        .copy(bord)
+        .sub(but)
+        .multiplyScalar(Loupe.viser(this.x + this.r * 0.5, this.y) ? 1 : -1);
+    this.droite.addScaledVector(p, -p.dot(this.droite)).normalize();
+    /* le grossissement ne dépend que de la distance de la planète, jamais de l'endroit */
+    const a = Loupe.viser(innerWidth / 2, innerHeight / 2),
+      b = Loupe.viser(innerWidth / 2 + this.r * 0.5, innerHeight / 2);
+    if (a && b) this.rayon = clamp(a.distanceTo(b) * 0.8, 0.06, 0.12);
+    if (avant) M.glisse += _nb.copy(p).sub(avant).dot(this.droite) / this.rayon;
+    this.bouge = !avant || avant.distanceToSquared(p) > 1e-9;
+    if (!avant) {
+      M.neuve = true;
+      M.habitants.arrive = 1;
+      M.habitants.vues = [];
     }
     this.lieu = p;
-    const pays = Loupe.sol(p);
-    if (pays !== this.pays) {
-      /* on ne change de terre que si l'on s'y arrête un instant, sauf la première fois */
-      this.attente = (this.attente || 0) + rdt;
-      if (!this.pays || this.attente > 0.12) {
-        this.pays = pays;
-        this.attente = 0;
-        M.changer(pays);
-      }
-    } else this.attente = 0;
-    this.bouge = !this.dernier || this.dernier.distanceToSquared(p) > 1e-9;
-    if (this.bouge) {
-      M.installer(p, this.droite, this.rayon);
+    if (this.bouge || !M.pose) {
+      M.installer(p, this.droite, this.rayon, rdt);
       M.habitants.chercherLesArbres(p, this.droite, this.rayon);
     }
-    this.dernier = p;
+    this.pays = M.pays;
     M.habitants.chercher(p, this.droite, this.rayon, rdt);
     return true;
   }

@@ -4,12 +4,14 @@
 class MondeDeLaLoupe {
   static PAS = 32;
   static CAILLOUX = 26;
-  static CREUX = 6;
-  static GALERIES = 10;
+  static CREUX = 12;
+  static GALERIES = 20;
 
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
-  paroi = new ParoiDesCouches();
+  /* trois terres peintes à l'avance : quand un pays entre sous le verre, sa terre arrive par le bord avec lui */
+  parois = [new ParoiDesCouches()];
+  static PAROIS = 3;
   pays = 'herbe';
   /* de combien la terre a glissé sous le verre */
   glisse = 0;
@@ -93,26 +95,38 @@ class MondeDeLaLoupe {
     const P = g.attributes.position;
     this.bords = Array.from({ length: MondeDeLaLoupe.PAS + 1 }, (_, i) => ({ x: P.getX(i), y: 0 }));
     for (let i = 0; i < P.count; i++) P.setZ(i, MondeDeLaLoupe.creusement(P.getX(i)));
+    g.setAttribute('aPays', new THREE.BufferAttribute(new Float32Array(P.count * 3), 3));
     g.setAttribute('aTop', new THREE.BufferAttribute(new Float32Array(P.count), 1));
-    this.uParoi = { uCr: { value: this.creux }, uGa: { value: this.galeries }, uGl: { value: 0 }, uJo: { value: 1 } };
+    this.uParoi = {
+      uCr: { value: this.creux },
+      uGa: { value: this.galeries },
+      uGl: { value: 0 },
+      uJo: { value: 1 },
+      uVu: { value: new V3(1, 0, 0) },
+      uNb: { value: new THREE.Vector2() }
+    };
+    for (let i = 0; i < 3; i++) this.uParoi['uT' + i] = { value: this.parois[0].texture };
     const matiere = fond => {
-      const m = new THREE.MeshBasicMaterial({ map: this.paroi.texture });
+      const m = new THREE.MeshBasicMaterial({ map: this.parois[0].texture });
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, this.uParoi, { uFond: { value: fond } });
         sh.vertexShader = sh.vertexShader
-          .replace('void main() {', 'varying vec2 vLo; varying float vSo; attribute float aTop; uniform float uGl; void main() {')
+          .replace(
+            'void main() {',
+            'varying vec2 vLo; varying float vSo; varying vec3 vPa; attribute vec3 aPays; attribute float aTop; uniform float uGl; void main() {'
+          )
           .replace(
             '#include <uv_vertex>',
-            `vLo = position.xy; vSo = aTop - position.y; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. - vSo / ${H.toFixed(1)});`
+            `vPa = aPays; vLo = position.xy; vSo = aTop - position.y; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. - vSo / ${H.toFixed(1)});`
           );
         sh.fragmentShader = sh.fragmentShader
           .replace(
             'void main() {',
-            `varying vec2 vLo; varying float vSo; uniform float uJo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
+            `varying vec2 vLo; varying float vSo; varying vec3 vPa; uniform sampler2D uT0; uniform sampler2D uT1; uniform sampler2D uT2; uniform vec3 uVu; uniform vec2 uNb; uniform float uJo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
             float creuse(vec2 p) {
               float d = 9.;
-              for (int i = 0; i < ${MondeDeLaLoupe.CREUX}; i++) if (uCr[i].z > 0.) d = min(d, (length((p - uCr[i].xy) / uCr[i].zw) - 1.) * min(uCr[i].z, uCr[i].w));
-              for (int i = 0; i < ${MondeDeLaLoupe.GALERIES}; i++) if (uGa[i].y < 50.) { vec2 a = p - uGa[i].xy, b = uGa[i].zw - uGa[i].xy; d = min(d, length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - .1); }
+              for (int i = 0; i < ${MondeDeLaLoupe.CREUX}; i++) { if (float(i) >= uNb.x) break; d = min(d, (length((p - uCr[i].xy) / uCr[i].zw) - 1.) * min(uCr[i].z, uCr[i].w)); }
+              for (int i = 0; i < ${MondeDeLaLoupe.GALERIES}; i++) { if (float(i) >= uNb.y) break; vec2 a = p - uGa[i].xy, b = uGa[i].zw - uGa[i].xy; d = min(d, length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - .1); }
               return d;
             }
             void main() {
@@ -121,7 +135,14 @@ class MondeDeLaLoupe {
           )
           .replace(
             '#include <map_fragment>',
-            `#include <map_fragment>
+            `float ond = .2 * sin(vSo * 3.7) + .1 * sin(vSo * 9.);
+            vec3 pa = clamp((vPa + vec3(ond, -ond, 0.) - .5) * 3. + .5, 0., 1.);
+            pa /= max(.001, pa.x + pa.y + pa.z);
+            vec3 terre = vec3(0.);
+            if (uVu.x > .5) terre += pa.x * texture2D(uT0, vUv).rgb;
+            if (uVu.y > .5) terre += pa.y * texture2D(uT1, vUv).rgb;
+            if (uVu.z > .5) terre += pa.z * texture2D(uT2, vUv).rgb;
+            diffuseColor.rgb *= terre * mix(.35, 1., smoothstep(.5, .75, max(pa.x, max(pa.y, pa.z))));
             diffuseColor.rgb *= 1. - .16 * smoothstep(.55, 1.15, abs(vLo.x));
             /* le bord prend la lumière du dehors ; dessous, la loupe éclaire */
             diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.34, .42, .62), vec3(1.), uJo), smoothstep(.3, .05, vSo));
@@ -158,14 +179,62 @@ class MondeDeLaLoupe {
     return ((((x - this.glisse) % large) + large * 1.5) % large) - large / 2;
   }
 
+  /* une seule terre partout */
   changer(pays) {
-    this.neuve = true;
-    this.pays = pays;
-    const c = SOLC[pays] || SOLC.herbe;
-    this.mer = /^f/.test(pays) && pays !== 'foret';
-    this.herbeux = ['herbe', 'foret', 'jungle', 'savane', 'tourbe', 'mont', 'rouge'].includes(pays);
-    this.couleur = this.mer ? COUCHES[pays][0][1] : pays === 'lacgel' ? '#4aa6c8' : c[0];
-    this.paroi.peindre(pays, this.couleur);
+    for (const g of this.bords) g.pays = pays;
+    this.etendre(pays);
+  }
+
+  /* les terres le long de la coupe : chacune à sa vraie place, avec sa limite */
+  etendre(pays) {
+    if (this.pays !== pays) {
+      this.pays = pays;
+      this.mer = /^f/.test(pays) && pays !== 'foret';
+    }
+    this.compteur = (this.compteur || 0) + 1;
+    const N = MondeDeLaLoupe.PAS + 1,
+      A = this.geometrieDeLaParoi.attributes.aPays,
+      vues = this.uParoi.uVu.value.set(0, 0, 0);
+    let place = this.chercherLaParoi(pays);
+    /* du milieu vers les bords : si les terres sont trop nombreuses, c'est la plus lointaine qui attend */
+    const mil = N >> 1,
+      P = new Array(N);
+    for (const s of [1, -1]) {
+      let q = place;
+      for (let i = mil; i >= 0 && i < N; i += s) {
+        q = this.chercherLaParoi(this.bords[i].pays, q);
+        P[i] = q;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      for (let k = 0; k < 3; k++) {
+        A.array[i * 3 + k] = A.array[(i + N) * 3 + k] = k === P[i] ? 1 : 0;
+      }
+      vues.setComponent(P[i], 1);
+    }
+    A.needsUpdate = true;
+  }
+
+  /* la paroi déjà peinte de ce pays, ou la plus anciennement vue, repeinte */
+  chercherLaParoi(pays, sinon = 0) {
+    const L = this.parois;
+    let i = L.findIndex(p => p.pays === pays);
+    if (i < 0) {
+      if (L.length < MondeDeLaLoupe.PAROIS && L[0].pays) i = L.push(new ParoiDesCouches()) - 1;
+      else i = L.reduce((b, p, j) => ((p.vue || 0) < (L[b].vue || 0) ? j : b), 0);
+      if (L[i].vue === this.compteur) return sinon;
+      const mer = /^f/.test(pays) && pays !== 'foret';
+      L[i].peindre(pays, mer ? COUCHES[pays][0][1] : pays === 'lacgel' ? '#4aa6c8' : (SOLC[pays] || SOLC.herbe)[0]);
+      this.uParoi['uT' + i].value = L[i].texture;
+    }
+    L[i].vue = this.compteur;
+    return i;
+  }
+
+  static HERBEUX = ['herbe', 'foret', 'jungle', 'savane', 'tourbe'];
+
+  paysEn(x) {
+    return this.bords[Math.round(clamp(x / 3.6 + 0.5, 0, 1) * MondeDeLaLoupe.PAS)].pays || this.pays;
   }
 
   /* --- le dehors : la vraie planète, vue de tout près et coupée devant nous ---
@@ -201,11 +270,11 @@ class MondeDeLaLoupe {
 
   /* le repère du verre sur la planète : x à droite, y vers le ciel, z vers nous ; une unité vaut le rayon du verre */
   /* le vrai sol, même au fond de la mer ; sur la glace, on reste à la surface */
-  fond(q) {
-    return ['banquise', 'lacgel'].includes(this.pays) ? Planete.rayonDuSol(q) : R * (1 + Planete.altitude(q));
+  fond(q, pays) {
+    return pays === 'banquise' || pays === 'lacgel' ? Planete.rayonDuSol(q) : R * (1 + Planete.altitude(q));
   }
 
-  installer(p, droite, rayon) {
+  installer(p, droite, rayon, rdt) {
     this.echelle = rayon * R;
     const z = _nc.crossVectors(droite, p).normalize(),
       centre = _nb
@@ -215,22 +284,30 @@ class MondeDeLaLoupe {
       x = _na.crossVectors(centre, z).normalize().negate();
     if (x.dot(droite) < 0) x.negate();
     z.crossVectors(x, centre).normalize();
-    this.haut = this.fond(centre);
+    const ici = Loupe.sol(p),
+      but = this.fond(centre, ici);
+    /* le regard monte et descend doucement avec le relief, il ne saute pas d'une marche à l'autre */
+    if (!this.neuve) but === this.haut || (this.haut += (but - this.haut) * Math.min(1, rdt * 5));
+    else this.haut = but;
+    this.pose = Math.abs(but - this.haut) < 1e-4;
     /* la hauteur d'eau au-dessus du fond */
     this.eau = Math.max(0, (R - this.haut) / this.echelle);
     (this.repere = this.repere || new THREE.Matrix4()).makeBasis(x, centre, z).scale(MondeDeLaLoupe.O.scale.setScalar(this.echelle));
     this.repere.setPosition(centre.x * this.haut, centre.y * this.haut, centre.z * this.haut);
     /* le haut de la paroi épouse le vrai relief */
     const q = new V3();
-    for (const g of this.bords) {
+    this.bords.forEach((g, i) => {
       q.copy(centre)
         .addScaledVector(x, g.x * rayon)
         .normalize();
-      const h = this.fond(q),
+      if (i % 2 === 0 || !g.pays) g.pays = Loupe.sol(q);
+      const h = this.fond(q, g.pays),
         c = q.dot(centre);
       g.y = (h * c - this.haut) / this.echelle;
       g.eau = Math.max(g.y, (R * 0.998 * c - this.haut) / this.echelle);
-    }
+    });
+    for (let i = 1; i < MondeDeLaLoupe.PAS; i += 2) this.bords[i].pays = this.bords[i + 1].pays;
+    this.etendre(ici);
     const P = this.geometrieDeLaParoi.attributes.position;
     const N = MondeDeLaLoupe.PAS + 1,
       T = this.geometrieDeLaParoi.attributes.aTop;
@@ -320,12 +397,12 @@ class MondeDeLaLoupe {
   }
 
   vivre(now) {
-    this.uParoi.uGl.value = this.glisse;
+    this.uParoi.uGl.value = this.glisse % ParoiDesCouches.LARGE;
     this.uParoi.uJo.value = this.jour;
     let n = 0;
     for (const p of this.pierres) {
       const x = this.enroule(p.x, ParoiDesCouches.LARGE),
-        c = ParoiDesCouches.couche(this.pays, -p.y);
+        c = ParoiDesCouches.couche(this.paysEn(x), -p.y);
       if (['eau', 'flots', 'lave', 'bulles'].includes(c[3]) || p.y > this.sommet(x) - 0.2 || this.estCreuse(x, p.y, 0.14)) continue;
       MondeDeLaLoupe.poser(this.cailloux, n, x, p.y, MondeDeLaLoupe.creusement(x), p.t, p.a, p.a);
       _nC.set(c[1]).lerp(WHITE, 0.28);
@@ -337,8 +414,9 @@ class MondeDeLaLoupe {
 
   /* la hauteur du sol, à cet endroit de la coupe */
   sommet(x) {
-    const N = MondeDeLaLoupe.PAS;
-    return this.bords[Math.round(clamp(x / 3.6 + 0.5, 0, 1) * N)].y;
+    const u = clamp(x / 3.6 + 0.5, 0, 0.9999) * MondeDeLaLoupe.PAS,
+      i = Math.floor(u);
+    return lerp(this.bords[i].y, this.bords[i + 1].y, u - i);
   }
 
   estCreuse(x, y, marge) {
@@ -368,7 +446,7 @@ class MondeDeLaLoupe {
   /* x, y : le centre du verre, en points de l'écran ; r : son rayon */
   rendre(x, y, r, bouge) {
     this.tour = (this.tour || 0) + 1;
-    const tous = (bouge ? 2 : 3) + (performances.lent || cadenceAlternee.on ? 1 : 0);
+    const tous = (bouge ? 1 : 3) + (performances.lent || cadenceAlternee.on ? 1 : 0);
     if (this.tour % tous === 0 || this.neuve) this.photographier(r * 2);
     this.neuve = false;
     const auto = renderer.autoClear;

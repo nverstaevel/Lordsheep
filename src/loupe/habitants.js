@@ -6,8 +6,10 @@ class HabitantsDeLaLoupe {
     this.monde = monde;
     this.peuples = {};
     this.maisons = new MaisonsSousLaTerre();
-    this.maison = null;
-    this.ouverture = 0;
+    this.vues = [];
+    this.arrive = 1;
+    /* la maison en cours suit le relief : elle est creusée sous son vrai sol */
+    this.dy = 0;
   }
 
   /* --- les modèles --- */
@@ -149,56 +151,89 @@ class HabitantsDeLaLoupe {
   poser(quoi, max, trait, x, y, z, taille, tour, penche, tangue, couleur = WHITE) {
     const m = this.peuple(quoi, max, trait);
     if (m.n >= max) return;
-    MondeDeLaLoupe.poser(m, m.n, x, y, z, taille, tour, penche, tangue);
+    MondeDeLaLoupe.poser(m, m.n, x, y + this.dy, z, taille, tour, penche, tangue);
     m.setColorAt(m.n++, couleur);
   }
 
   /* --- chercher la maison, ouvrir la terre --- */
   chercher(p, droite, rayon, rdt) {
-    const m = this.maisons.pres(p, rayon * (this.maison ? 1.25 : 1.05));
-    if (m !== this.maison && (this.ouverture -= rdt * 5) <= 0) {
-      this.maison = m;
-      this.ouverture = 0;
-    } else if (m && m === this.maison) this.ouverture = Math.min(1, this.ouverture + rdt * 1.6);
-    this.ouverture = Math.max(0, this.ouverture);
-    if (this.maison) this.x = clamp(_na.copy(this.maison.p).sub(p).dot(droite) / rayon, -1.6, 1.6);
-    const e = this.ouverture * this.ouverture * (3 - 2 * this.ouverture),
-      P = this.maison && PLANS[HABITANTS[this.maison.k].plan];
-    this.e = e;
-    this.plan = P;
-    this.monde.creux.forEach((c, i) => {
-      const q = P && P.chambres[i];
-      if (q && e > 0.02) c.set(this.x + q[0], q[1], q[2] * e, q[3] * e);
-      else c.set(0, 0, -1, -1);
-    });
-    this.monde.galeries.forEach((g, i) => {
-      const q = P && P.galeries[i];
-      if (q && e > 0.6) g.set(this.x + q[0], q[1], this.x + q[2], q[3]);
-      else g.set(0, 99, 0, 99);
-    });
+    /* chaque maison a sa place sur la planète : la coupe la traverse, elle s'ouvre et se referme avec le chemin, pas avec une horloge */
+    const avant = (this.avant = this.avant || new V3()).crossVectors(droite, p).normalize(),
+      placer = v => {
+        _na.copy(v.m.p).sub(p).divideScalar(rayon);
+        v.x = _na.dot(droite);
+        const z = Math.abs(_na.dot(avant));
+        v.g = 1 - adoucirEntre(0.55, 0.85, z);
+        return Math.abs(v.x) < 2.2 && v.g > 0;
+      },
+      V = (this.vues = this.vues.filter(placer));
+    for (const m of this.maisons.autour(p, rayon * 2.4)) {
+      if (V.length >= 2) break;
+      const v = { m, t: 0, plan: PLANS[HABITANTS[m.k].plan] };
+      if (V.some(w => w.m === m) || !placer(v) || V.some(w => Math.abs(w.x - v.x) < 1.5)) continue;
+      /* celle qui arrive par le bord est déjà ouverte */
+      if (this.arrive || Math.abs(v.x) > 1.4 || v.g < 0.1) v.t = 1;
+      V.push(v);
+    }
+    this.arrive = 0;
+    let c = 0,
+      a = 0;
+    const M = this.monde;
+    for (const v of V) {
+      v.t = Math.min(1, v.t + rdt * 1.2);
+      v.y = M.sommet(v.x);
+      const e = (v.e = v.g * adoucirEntre(0, 1, v.t));
+      if (e < 0.03) continue;
+      for (const q of v.plan.chambres) if (c < M.creux.length) M.creux[c++].set(v.x + q[0], v.y + q[1], q[2] * e, q[3] * e);
+      const l = clamp((e - 0.25) / 0.6, 0, 1);
+      if (l > 0)
+        for (const q of v.plan.galeries)
+          if (a < M.galeries.length) M.galeries[a++].set(v.x + q[0], v.y + q[1], v.x + lerp(q[0], q[2], l), v.y + lerp(q[1], q[3], l));
+    }
+    M.uParoi.uNb.value.set(c, a);
+    for (; c < M.creux.length; c++) M.creux[c].set(0, 0, -1, -1);
+    for (; a < M.galeries.length; a++) M.galeries[a].set(0, 99, 0, 99);
   }
+
+  /* la loupe s'attarde sur ce qu'elle trouve : autour d'une maison, le regard bouge moins que le doigt */
+  retenir(but, rayon) {
+    const v = this.vues.find(v => v.e > 0.5 && v.m.p.distanceTo(but) < rayon * HabitantsDeLaLoupe.RETENUE);
+    if (!v) return but;
+    const u = v.m.p.distanceTo(but) / (rayon * HabitantsDeLaLoupe.RETENUE);
+    return but.lerp(v.m.p, 1 - u * u).normalize();
+  }
+
+  static RETENUE = 1.1;
 
   /* le nom de la maison, quand on l'a sous les yeux */
   nom(profondeur) {
-    if (!this.maison || this.ouverture < 0.7 || Math.abs(this.x) > 0.75) return '';
-    const y = -this.plan.chambres[0][1],
-      k = this.maison.k;
-    if (Math.abs(profondeur - y) > 0.85) return '';
-    /* ce que l'on découvre à la loupe entre aussi dans le carnet */
-    if (this.notee !== this.maison) {
-      this.notee = this.maison;
-      const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
-      if (cle) sousLaTerre.noter(cle, this.maison.p);
+    for (const v of this.vues) {
+      if (v.e < 0.7 || Math.abs(v.x) > 0.75 || Math.abs(profondeur + v.y + v.plan.chambres[0][1]) > 0.85) continue;
+      const k = v.m.k;
+      /* ce que l'on découvre à la loupe entre aussi dans le carnet */
+      if (this.notee !== v.m) {
+        this.notee = v.m;
+        const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
+        if (cle) sousLaTerre.noter(cle, v.m.p);
+      }
+      return MaisonsSousLaTerre.nom(k);
     }
-    return MaisonsSousLaTerre.nom(k);
+    return '';
   }
 
   vivre(now) {
     for (const k in this.peuples) this.peuples[k].n = 0;
+    this.dy = 0;
     const M = this.monde;
     this.vers(now);
     this.racines();
-    if (this.maison && this.e > 0.05) {
+    for (const v of this.vues) {
+      if (v.e < 0.05) continue;
+      this.maison = v.m;
+      this.x = v.x;
+      this.e = v.e;
+      this.plan = v.plan;
+      this.dy = v.y;
       const h = HABITANTS[this.maison.k];
       if (h.fourmis) this.fourmis(h, now);
       else if (h.taupe) this.taupe(now);
@@ -353,11 +388,11 @@ class HabitantsDeLaLoupe {
   }
 
   fourmi(x, y, z, angle, taille, couleur) {
-    const m = this.peuple('fourmi', 60, 0.0035),
+    const m = this.peuple('fourmi', 100, 0.0035),
       o = MondeDeLaLoupe.O;
-    if (m.n >= 60) return;
+    if (m.n >= 100) return;
     /* elle marche sur la paroi du fond : le dos vers nous, la tête en avant */
-    o.position.set(x, y, z);
+    o.position.set(x, y + this.dy, z);
     o.quaternion.setFromAxisAngle(HabitantsDeLaLoupe.Z, angle).multiply(HabitantsDeLaLoupe.DE_PROFIL);
     o.scale.setScalar(taille);
     o.updateMatrix();
@@ -375,8 +410,8 @@ class HabitantsDeLaLoupe {
   /* elle va, elle s'arrête, elle creuse ; quatre heures de travail, quatre heures de sieste */
   taupe(now) {
     const e = this.e,
-      t = (now * 0.09 + this.maison.graine) % 2,
-      dort = Math.floor(now / 60 + this.maison.graine) % 3 === 0;
+      t = (now * 0.09 + (this.maison.graine || 0)) % 2,
+      dort = Math.floor(now / 60 + (this.maison.graine || 0)) % 3 === 0;
     if (dort) this.poser('taupe', 2, 0.014, this.x, -1.36, -0.25, 1.05 * e * (1 + 0.02 * Math.sin(now * 1.6)), 0.3, 0, 0);
     else {
       const u = t < 1 ? t : 2 - t,
@@ -510,11 +545,10 @@ class HabitantsDeLaLoupe {
   /* des vers un peu partout dans la bonne terre : moitié dedans, moitié dehors */
   vers(now) {
     const M = this.monde;
-    if (!M.herbeux || M.pays === 'mont' || M.pays === 'rouge') return;
     for (let i = 0; i < 6; i++) {
       const x = M.enroule(i * 0.618 * ParoiDesCouches.LARGE, ParoiDesCouches.LARGE) + 0.03 * Math.sin(now * 0.3 + i * 2),
         y = M.sommet(x) - 0.4 - 1.1 * ((i * 0.7549) % 1);
-      if (M.estCreuse(x, y, 0.22)) continue;
+      if (!MondeDeLaLoupe.HERBEUX.includes(M.paysEn(x)) || M.estCreuse(x, y, 0.22)) continue;
       this.poser(
         'ver',
         12,
@@ -539,7 +573,11 @@ class HabitantsDeLaLoupe {
       const x = _na.dot(droite) / rayon,
         z = Math.sqrt(Math.max(0, _na.lengthSq() / (rayon * rayon) - x * x));
       if (Math.abs(x) < 1.6 && z < 0.9)
-        L.push({ x, k: clamp((t.amt || 1) * (1.15 - 0.4 * z), 0.4, 1.3), sens: L.length % 2 ? 0 : Math.PI });
+        L.push({
+          x,
+          k: clamp((t.amt || 1) * (1.15 - 0.4 * z), 0.4, 1.3) * (1 - adoucirEntre(0.65, 0.9, z)),
+          sens: t.p.x * 997 - Math.floor(t.p.x * 997) > 0.5 ? 0 : Math.PI
+        });
       if (L.length >= 6) break;
     }
   }

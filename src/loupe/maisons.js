@@ -147,7 +147,8 @@ class MaisonsSousLaTerre {
     const t = souffleVivant.value;
     if (this.liste && t - this.quand < 2 && t >= this.quand) return this.liste;
     this.quand = t;
-    const L = (this.liste = []);
+    const anciennes = this.liste || [],
+      L = [];
     for (const m of betesDeChaqueMonde.les()) {
       const k = m.k === 'sable' ? (m.q === 'gerboise' ? 'gerboise' : 'sable') : m.q === 'hamster' ? 'hamster' : m.k;
       if (HABITANTS[k]) L.push({ p: m.p, k, dedans: () => m.E.filter(m.d).length });
@@ -157,31 +158,22 @@ class MaisonsSousLaTerre {
     if (natureDesPays.S && natureDesPays.S.g) L.push({ p: natureDesPays.S.g, k: 'geyser' });
     if (grandeNuitDHiver.on)
       for (const D of grandeNuitDHiver.D) if (D.k === 'ours' || D.k === 'herisson') L.push({ p: D.p, k: D.k, dedans: () => gnQui(D) });
-    return L;
+    /* une maison déjà connue reste la même : sinon elle se refermerait sous nos yeux */
+    this.liste = L.map(m => {
+      const a = anciennes.find(o => o.k === m.k && o.p.distanceToSquared(m.p) < 1e-5);
+      return a ? Object.assign(a, m) : m;
+    });
+    return this.liste;
   }
 
-  /* la maison la plus proche, à moins de loin */
-  pres(p, loin) {
-    let b = null,
-      d = loin;
-    for (const m of this.vraies()) {
-      const a = Sphere.distance(m.p, p) * 0.7;
-      if (a < d) {
-        d = a;
-        b = m;
-      }
-    }
+  /* les maisons à moins de loin : d'abord les vraies, puis celles que l'on a semées, de la plus proche à la plus lointaine */
+  autour(p, loin) {
     if (!this.graines) this.semer();
-    for (const g of this.graines) {
-      if (g.k === null || g.p.dot(p) < 0.9) continue;
-      const a = Sphere.distance(g.p, p);
-      if (a >= d) continue;
-      if (g.k === undefined) g.k = MaisonsSousLaTerre.genre(g.p);
-      if (!g.k) continue;
-      d = a;
-      b = g;
-    }
-    return b;
+    const c = Math.cos(loin),
+      proches = L => L.filter(m => m.p.dot(p) > c).sort((a, b) => b.p.dot(p) - a.p.dot(p)),
+      G = proches(this.graines);
+    for (const g of G) if (g.k === undefined) g.k = MaisonsSousLaTerre.genre(g.p);
+    return [...proches(this.vraies()), ...G.filter(g => g.k)];
   }
 
   static nom(k) {
