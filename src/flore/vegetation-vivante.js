@@ -562,8 +562,7 @@ function vgSim(dt) {
     if (arbres.length > vegetationVivante.foret) vieDesPlantes.tomber();
   }
   /* les renards : la faim, les petits, le départ */
-  const F = betes.foxes,
-    few = lapins.length < 7;
+  const F = betes.foxes;
   for (const f of F) {
     f.en = clamp((f.en ?? 0.7) - dt * vegetationVivante.jeune * (f.st === 'sleep' ? 0.55 : 1), 0, 1);
     if (f.sc < 1.35) f.sc = Math.min(1.35, f.sc + dt * 0.0032);

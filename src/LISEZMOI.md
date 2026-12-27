@@ -11,7 +11,7 @@ python3 tools/assembler.py --verifier   # dit si elle est à jour
 
 | Dossier | Ce qu’il contient |
 |---|---|
-| `noyau` | les briques communes : `Sphere`, `Chronique`, `Systeme`, `Etat`, `Regard`, `OiseauDeScene` |
+| `noyau` | les briques communes : `Sphere`, `Chronique`, `Systeme`, `Etat`, `Regard`, `Amorti`, `OiseauDeScene` |
 | `monde` | `Planete`, `Horloge`, le relief, l’eau, le temps qu’il fait, les climats |
 | `especes` | `Animal`, puis une classe par espèce avec ses gestes : `Ours`, `Renard`, `Manchot`… |
 | `faune` | les groupes et les grandes scènes : ruche, fourmilière, meute, printemps, hiver |
@@ -45,6 +45,7 @@ const cascade = new Cascade().brancher();
 ## Règles de style
 
 - Des noms complets, en français, tirés du monde : `estSonHeure`, `balayer`, `commencerAChanter`.
+- Un fichier dit ce qu’il contient : `courant-des-ruisseaux.js`, pas `ruisseaux-2.js`.
 - Une méthode fait une chose. Les nombres qui comptent ont un nom.
 - La simulation (`vivre`) ne dessine rien, le dessin (`dessiner`) ne décide rien.
 - Remanier ne change rien à l’écran : même planète, mêmes tests, même fluidité.
@@ -55,4 +56,4 @@ const cascade = new Cascade().brancher();
 Les états et leurs fonctions sont devenus des classes, les bêtes des espèces, et les abréviations partagées ont un vrai nom.
 Il reste de l’ancien style : des fonctions libres aux noms courts (`czSim2`, `ceVie`), et des champs d’une ou deux lettres (`p` : le lieu, `h` ou `head` : le cap, `st` : ce que la bête fait, `t` : depuis quand ou pour combien de temps, `sc` : la taille). On les reprend quand on touche à un morceau.
 
-Les tests sont dans `tests/`.
+Les tests sont dans [`tests/`](../tests/LISEZMOI.md) : `node lancer.js` répond en une minute.

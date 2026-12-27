@@ -2,10 +2,13 @@
 
 ```
 cd tests && npm install
-node lancer.js                     # tous les essais, une dizaine de minutes
+node methodes.js                   # quelques secondes : chaque méthode appelée existe
+node lancer.js                     # l'essentiel, une minute : après chaque changement
+node lancer.js --tout              # tous les essais, une dizaine de minutes : avant de livrer
 node lancer.js lumiere manchots    # seulement ceux-là
 ```
 
+- `essais/essentiel.js` : une seule page ouverte, une question par épreuve, une réponse par oui ou non. C'est là qu'on ajoute une épreuve quand on ajoute une part du monde.
 - `essais/` : chaque fichier ouvre la page dans un vrai navigateur, fait vivre la planète, et regarde si quelque chose casse.
 - `methodes.js` : vérifie que chaque méthode appelée existe (quelques secondes, à lancer d’abord).
 - `temoin.js` : le filet du remaniement. Même hasard, même horloge : deux versions doivent donner **exactement** le même monde, objet par objet.

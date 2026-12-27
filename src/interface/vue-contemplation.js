@@ -927,22 +927,25 @@ class VueContemplation {
       for (let i = 0; i <= AUN; i++) {
         const a = (i / AUN) * TAU,
           cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.025 * Math.sin(a * 8 - now * 0.6),
-          br = ak * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
           x = Math.sin(cl) * Math.cos(a),
           y = -Math.cos(cl),
-          z = Math.sin(cl) * Math.sin(a);
+          z = Math.sin(cl) * Math.sin(a),
+          /* elle pâlit là où le soleil est levé */
+          nuit = clamp((0.12 - x * directionDuSoleil.x - y * directionDuSoleil.y - z * directionDuSoleil.z) / 0.3, 0, 1),
+          br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
+          haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
         for (const [j, rr, c] of [
-          [0, R * 1.1, [0.15, 1, 0.45]],
-          [1, R * 1.1 + 3.2 + 0.8 * Math.sin(a * 4 + now * 0.4), [0.6, 0.2, 1]]
+          [0, R * 1.08, [0.03, 0.2, 0.1]],
+          [1, R * 1.08 + haut * 0.2, [0.18, 1, 0.5]],
+          [2, R * 1.08 + haut, [0, 0, 0]]
         ]) {
-          const o = (i * 2 + j) * 3,
-            kk = j ? br * 0.35 : br;
+          const o = (i * 3 + j) * 3;
           P[o] = x * rr;
           P[o + 1] = y * rr;
           P[o + 2] = z * rr;
-          Cc[o] = c[0] * kk;
-          Cc[o + 1] = c[1] * kk;
-          Cc[o + 2] = c[2] * kk;
+          Cc[o] = c[0] * br;
+          Cc[o + 1] = c[1] * br;
+          Cc[o + 2] = c[2] * br;
         }
       }
       czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;

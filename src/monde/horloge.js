@@ -1,7 +1,6 @@
 /** L'heure et la saison, dites avec les mots du monde plutôt qu'avec des calculs d'angle. */
 class Horloge {
   static DUREE_JOUR = 90;
-  static DUREE_SAISON = 72;
   static SAISONS = ['printemps', 'été', 'automne', 'hiver'];
 
   static get saison() {

@@ -178,23 +178,11 @@ class Animal {
     Object.assign(this, etat);
   }
 
-  /** Le cap, tangent au sol. */
-  versOu() {
-    return this.h || this.head;
-  }
-  distanceA(lieu) {
-    return Sphere.distance(this.p, lieu);
-  }
-
   avancer(vitesse, dt) {
     Animal.faireAvancer(this, vitesse, dt);
   }
   tourner(angle) {
     Animal.faireTourner(this, angle);
-  }
-  /** Se tourne vers un lieu ; part = 1 pour y faire face tout de suite. */
-  seTournerVers(lieu, part = 1) {
-    Animal.orienter(this, lieu, part);
   }
 
   avancerDansLeTroupeau(dir, spd, dt, ok) {
@@ -3374,7 +3362,6 @@ class Regard {
 /** L'heure et la saison, dites avec les mots du monde plutôt qu'avec des calculs d'angle. */
 class Horloge {
   static DUREE_JOUR = 90;
-  static DUREE_SAISON = 72;
   static SAISONS = ['printemps', 'été', 'automne', 'hiver'];
 
   static get saison() {
@@ -6882,10 +6869,7 @@ const _snowC = new THREE.Color('#eef4ff'),
   _autC = new THREE.Color('#b8a046'),
   _sickC = new THREE.Color('#9c8450'),
   _sumC = new THREE.Color('#3f9a3c'),
-  _sprC = new THREE.Color('#7ad85e'),
-  _au1 = new THREE.Color('#e8822e'),
-  _au2 = new THREE.Color('#e0b030'),
-  _au3 = new THREE.Color('#c8552a');
+  _sprC = new THREE.Color('#7ad85e');
 const CHS = 0.7; /* échelle des personnages : un mouton doit tenir à huit dans sa bergerie */
 function orient(p, head, pos, sc) {
   sc *= CHS;
@@ -8754,22 +8738,25 @@ class VueContemplation {
       for (let i = 0; i <= AUN; i++) {
         const a = (i / AUN) * TAU,
           cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.025 * Math.sin(a * 8 - now * 0.6),
-          br = ak * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
           x = Math.sin(cl) * Math.cos(a),
           y = -Math.cos(cl),
-          z = Math.sin(cl) * Math.sin(a);
+          z = Math.sin(cl) * Math.sin(a),
+          /* elle pâlit là où le soleil est levé */
+          nuit = clamp((0.12 - x * directionDuSoleil.x - y * directionDuSoleil.y - z * directionDuSoleil.z) / 0.3, 0, 1),
+          br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
+          haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
         for (const [j, rr, c] of [
-          [0, R * 1.1, [0.15, 1, 0.45]],
-          [1, R * 1.1 + 3.2 + 0.8 * Math.sin(a * 4 + now * 0.4), [0.6, 0.2, 1]]
+          [0, R * 1.08, [0.03, 0.2, 0.1]],
+          [1, R * 1.08 + haut * 0.2, [0.18, 1, 0.5]],
+          [2, R * 1.08 + haut, [0, 0, 0]]
         ]) {
-          const o = (i * 2 + j) * 3,
-            kk = j ? br * 0.35 : br;
+          const o = (i * 3 + j) * 3;
           P[o] = x * rr;
           P[o + 1] = y * rr;
           P[o + 2] = z * rr;
-          Cc[o] = c[0] * kk;
-          Cc[o + 1] = c[1] * kk;
-          Cc[o + 2] = c[2] * kk;
+          Cc[o] = c[0] * br;
+          Cc[o + 1] = c[1] * br;
+          Cc[o + 2] = c[2] * br;
         }
       }
       czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
@@ -9619,19 +9606,15 @@ scene.add(czRain);
   );
   czRain.add(m);
 });
-/* aurore australe : un ruban ondulant autour du pôle Sud, toujours dans la nuit */
+/* aurore australe : un ruban ondulant autour du pôle Sud. Trois rangs : le bas s'allume, le cœur brille, le haut s'efface */
 const AUN = 110,
   czAur = (() => {
     const g = new THREE.BufferGeometry(),
-      pos = new Float32Array((AUN + 1) * 2 * 3),
-      colA = new Float32Array((AUN + 1) * 2 * 3),
+      pos = new Float32Array((AUN + 1) * 3 * 3),
+      colA = new Float32Array((AUN + 1) * 3 * 3),
       idx = [];
     for (let i = 0; i < AUN; i++) {
-      const a = i * 2,
-        b = a + 1,
-        c = a + 2,
-        d = a + 3;
-      idx.push(a, c, b, b, c, d);
+      for (const a of [i * 3, i * 3 + 1]) idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
     }
     g.setIndex(idx);
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -19147,7 +19130,6 @@ class Orages {
   vis = 0;
   th = [];
   lines = [];
-  lT = 0;
   n = {};
 
   /* le vent tourne autour d'un axe qui se promène : partout un souffle tangent à la planète */
@@ -19595,7 +19577,6 @@ class Reveries {
   jelly = [];
   motes = [];
   surfT = 4;
-  goldT = 0;
   n = {};
 
   plusProche(p, r, exc) {
@@ -24085,8 +24066,7 @@ function vgSim(dt) {
     if (arbres.length > vegetationVivante.foret) vieDesPlantes.tomber();
   }
   /* les renards : la faim, les petits, le départ */
-  const F = betes.foxes,
-    few = lapins.length < 7;
+  const F = betes.foxes;
   for (const f of F) {
     f.en = clamp((f.en ?? 0.7) - dt * vegetationVivante.jeune * (f.st === 'sleep' ? 0.55 : 1), 0, 1);
     if (f.sc < 1.35) f.sc = Math.min(1.35, f.sc + dt * 0.0032);
@@ -49818,8 +49798,7 @@ class GrandPrintemps extends Chronique {
         .addScaledVector(G.ax, s * r)
         .normalize();
     if (G.st === 'nage') {
-      const couve = ecosysteme.si === 0 && ecosysteme.f > 0.5 && G.n >= 2 && G.nid,
-        pere = ecosysteme.si === 1;
+      const couve = ecosysteme.si === 0 && ecosysteme.f > 0.5 && G.n >= 2 && G.nid;
       if (couve && !G.niv) {
         G.niv = 1;
         this.noter('grebenid', G.nid);
@@ -83881,7 +83860,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v375',
+      'Lordsheep v378',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -85467,8 +85446,7 @@ class Littoral extends Systeme {
         e = ltBord(S, rep ? 0.024 : n, l1),
         va = ltVague(l1, t),
         dv = ltVague(l1, t + 0.12) - va,
-        but = rep ? e - 0.2 - 0.035 * (b.i % 3) : e + va - b.m - 0.02 + (dv > 0 ? 0.012 : -0.03),
-        ol = b.l;
+        but = rep ? e - 0.2 - 0.035 * (b.i % 3) : e + va - b.m - 0.02 + (dv > 0 ? 0.012 : -0.03);
       if (S.fly > 0) {
         b.al = Math.min(1, b.al + dt * 2.2);
       } else b.al = Math.max(0, b.al - dt * 1.3);

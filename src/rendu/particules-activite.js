@@ -144,10 +144,7 @@ const _snowC = new THREE.Color('#eef4ff'),
   _autC = new THREE.Color('#b8a046'),
   _sickC = new THREE.Color('#9c8450'),
   _sumC = new THREE.Color('#3f9a3c'),
-  _sprC = new THREE.Color('#7ad85e'),
-  _au1 = new THREE.Color('#e8822e'),
-  _au2 = new THREE.Color('#e0b030'),
-  _au3 = new THREE.Color('#c8552a');
+  _sprC = new THREE.Color('#7ad85e');
 const CHS = 0.7; /* échelle des personnages : un mouton doit tenir à huit dans sa bergerie */
 function orient(p, head, pos, sc) {
   sc *= CHS;

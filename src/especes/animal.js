@@ -7,23 +7,11 @@ class Animal {
     Object.assign(this, etat);
   }
 
-  /** Le cap, tangent au sol. */
-  versOu() {
-    return this.h || this.head;
-  }
-  distanceA(lieu) {
-    return Sphere.distance(this.p, lieu);
-  }
-
   avancer(vitesse, dt) {
     Animal.faireAvancer(this, vitesse, dt);
   }
   tourner(angle) {
     Animal.faireTourner(this, angle);
-  }
-  /** Se tourne vers un lieu ; part = 1 pour y faire face tout de suite. */
-  seTournerVers(lieu, part = 1) {
-    Animal.orienter(this, lieu, part);
   }
 
   avancerDansLeTroupeau(dir, spd, dt, ok) {

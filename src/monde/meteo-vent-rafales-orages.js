@@ -12,7 +12,6 @@ class Orages {
   vis = 0;
   th = [];
   lines = [];
-  lT = 0;
   n = {};
 
   /* le vent tourne autour d'un axe qui se promène : partout un souffle tangent à la planète */

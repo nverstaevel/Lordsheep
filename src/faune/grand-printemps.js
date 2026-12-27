@@ -81,8 +81,7 @@ class GrandPrintemps extends Chronique {
         .addScaledVector(G.ax, s * r)
         .normalize();
     if (G.st === 'nage') {
-      const couve = ecosysteme.si === 0 && ecosysteme.f > 0.5 && G.n >= 2 && G.nid,
-        pere = ecosysteme.si === 1;
+      const couve = ecosysteme.si === 0 && ecosysteme.f > 0.5 && G.n >= 2 && G.nid;
       if (couve && !G.niv) {
         G.niv = 1;
         this.noter('grebenid', G.nid);

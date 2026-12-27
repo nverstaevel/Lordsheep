@@ -6,7 +6,6 @@ class Reveries {
   jelly = [];
   motes = [];
   surfT = 4;
-  goldT = 0;
   n = {};
 
   plusProche(p, r, exc) {

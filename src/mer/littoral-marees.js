@@ -134,8 +134,7 @@ class Littoral extends Systeme {
         e = ltBord(S, rep ? 0.024 : n, l1),
         va = ltVague(l1, t),
         dv = ltVague(l1, t + 0.12) - va,
-        but = rep ? e - 0.2 - 0.035 * (b.i % 3) : e + va - b.m - 0.02 + (dv > 0 ? 0.012 : -0.03),
-        ol = b.l;
+        but = rep ? e - 0.2 - 0.035 * (b.i % 3) : e + va - b.m - 0.02 + (dv > 0 ? 0.012 : -0.03);
       if (S.fly > 0) {
         b.al = Math.min(1, b.al + dt * 2.2);
       } else b.al = Math.max(0, b.al - dt * 1.3);

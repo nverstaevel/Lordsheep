@@ -258,19 +258,15 @@ scene.add(czRain);
   );
   czRain.add(m);
 });
-/* aurore australe : un ruban ondulant autour du pôle Sud, toujours dans la nuit */
+/* aurore australe : un ruban ondulant autour du pôle Sud. Trois rangs : le bas s'allume, le cœur brille, le haut s'efface */
 const AUN = 110,
   czAur = (() => {
     const g = new THREE.BufferGeometry(),
-      pos = new Float32Array((AUN + 1) * 2 * 3),
-      colA = new Float32Array((AUN + 1) * 2 * 3),
+      pos = new Float32Array((AUN + 1) * 3 * 3),
+      colA = new Float32Array((AUN + 1) * 3 * 3),
       idx = [];
     for (let i = 0; i < AUN; i++) {
-      const a = i * 2,
-        b = a + 1,
-        c = a + 2,
-        d = a + 3;
-      idx.push(a, c, b, b, c, d);
+      for (const a of [i * 3, i * 3 + 1]) idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
     }
     g.setIndex(idx);
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
