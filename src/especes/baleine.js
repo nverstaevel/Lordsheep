@@ -12,7 +12,9 @@ class Baleine extends Animal {
     [-0.09, 0],
     [-0.16, 0]
   ];
-  static FOND = -0.012;
+  static FOND = -0.018;
+  /* quand elle respire, seul son dos sort de l'eau */
+  static DOS = 0.24;
 
   garderLeLarge(dt) {
     this.eviterLaBanquise(dt);
@@ -241,7 +243,8 @@ class Baleine extends Animal {
     const haut = m.st === 'surface' || m.st === 'rise' || m.fi;
     const p2 = this.r;
     this.st = m.st === 'surface' ? 'surface' : 'swim';
-    this.r += ((haut ? R - 0.03 : m.st === 'saut' ? R - 0.3 : Math.max(m.r + 0.22, R - 0.5)) - this.r) * Math.min(1, dt * 0.8);
+    this.r +=
+      ((haut ? R - Baleine.DOS * this.sc : m.st === 'saut' ? R - 0.3 : Math.max(m.r + 0.22, R - 0.5)) - this.r) * Math.min(1, dt * 0.8);
     this.pitch += (clamp(((p2 - this.r) / Math.max(dt, 0.01)) * 0.8, -0.4, 0.4) - this.pitch) * Math.min(1, dt * 1.5);
     if (this.st === 'surface' && (this.so = (this.so || 1.5) - dt) <= 0) {
       this.so = 3.2;

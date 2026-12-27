@@ -308,11 +308,11 @@ class VueContemplation {
         w.st === 'swim'
           ? R - 0.62
           : w.st === 'rise'
-            ? R - 0.1
+            ? R - Baleine.DOS - 0.06
             : w.st === 'surface'
-              ? R - 0.02
+              ? R - Baleine.DOS
               : w.st === 'dive' && w.t > 2.3
-                ? R + 0.02
+                ? R - 0.12
                 : R - 0.78;
       if (w.st === 'saut') {
         const k = 1 - w.t / 3.4,
@@ -366,6 +366,11 @@ class VueContemplation {
           surface: 'dive',
           dive: 'swim'
         }[w.st];
+        /* trop près d'une rive, elle attend l'eau libre pour remonter */
+        if (n === 'rise' && w.touche) {
+          w.t = 3;
+          continue;
+        }
         w.st = n;
         w.t = { saut: 3.4, rise: 4, surface: 8, dive: 4.5, swim: rnd(22, 40) }[n];
       }

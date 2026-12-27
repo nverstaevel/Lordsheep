@@ -27,6 +27,25 @@ const GM = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 1
 GM.minFilter = GM.magFilter = THREE.NearestFilter;
 GM.generateMipmaps = false;
 GM.needsUpdate = true;
+/* les mêmes trois tons pour le sol, mais fondus l'un dans l'autre : sur une grande pente douce, un palier net découperait des plaques */
+const GMSOL = (() => {
+  const n = 64,
+    d = new Uint8Array(n * 4),
+    fondu = (x, c) => {
+      const u = Math.min(1, Math.max(0, (x - c) / 0.26 + 0.5));
+      return u * u * (3 - 2 * u);
+    };
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) / n,
+      v = 105 + 80 * fondu(x, 1 / 3) + 70 * fondu(x, 2 / 3);
+    d.set([v, v, v, 255], i * 4);
+  }
+  const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.needsUpdate = true;
+  return t;
+})();
 const NIGHT_U = { value: directionDuSoleil };
 class SouffleVivant {
   value = 0;
@@ -404,7 +423,7 @@ trTex.wrapS = THREE.RepeatWrapping;
 trTex.magFilter = trTex.minFilter = THREE.LinearFilter;
 trTex.needsUpdate = true;
 
-const planetMat = Forme.matiereBD({ vertexColors: true });
+const planetMat = Forme.matiereBD({ vertexColors: true, gradientMap: GMSOL });
 planetMat.onBeforeCompile = sh => {
   texturesSol.adapterDessin(sh);
   sh.fragmentShader = sh.fragmentShader.replace(
