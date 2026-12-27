@@ -229,6 +229,7 @@ function czOuvre() {
     if (v) reglerLaDureeDuJour(v);
   });
   confortDeVue.initialiser();
+  mesurerDEmblee();
 }
 $('czpRes').addEventListener('click', () => ouvrirLaPause(false));
 $('czpBook').addEventListener('click', () => ouvrirLeCarnet(true));

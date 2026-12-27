@@ -60,11 +60,15 @@ function boucle() {
       phrasesDeBallade.n++;
     }
 
+    const t1 = performance.now();
     if (commence) {
       contemplation.dessiner(rdt);
       czNotes(rdt);
     }
+    const t2 = performance.now();
     draw(rdt);
+    fluidite.gestes += t2 - t1;
+    fluidite.image3D += performance.now() - t2;
   };
   window.__frame = rdt => {
     frameStep(rdt);

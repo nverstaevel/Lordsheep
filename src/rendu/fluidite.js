@@ -11,9 +11,16 @@ class Fluidite {
   jm = 0;
   sv = null;
 
+  /* où passe le temps d'une image : les gestes, puis tout le dessin en 3D, dont l'envoi à la carte graphique */
+  gestes = 0;
+  image3D = 0;
+  envoi = 0;
+  etalon = 0;
+
   rendre() {
     const A = scene.children;
     if (this.off) return renderer.render(scene, camera);
+    const t0 = performance.now();
     _fuC.length = 0;
     for (let i = 0; i < A.length; i++) {
       const c = A[i];
@@ -25,6 +32,7 @@ class Fluidite {
       renderer.render(scene, camera);
     } finally {
       scene.children = A;
+      this.envoi += performance.now() - t0;
     }
   }
 
@@ -47,6 +55,7 @@ class Fluidite {
     this.t = 0;
     this.L = [];
     this.js = this.jn = 0;
+    this.etalon = phnTest();
     const pr = P[2] ? 1 : this.sv.pr;
     if (performances.pr !== pr) {
       performances.pr = pr;
@@ -63,6 +72,11 @@ class Fluidite {
     this.t += Math.min(ms, 400) / 1000;
     camRot(ms * 0.00006, 0);
     if (this.t > 2.5) this.L.push([ms, js]);
+    else {
+      /* le temps que la caméra arrive : on ne compte pas encore */
+      this.gestes = this.image3D = this.envoi = 0;
+      this.vie0 = phrasesDeBallade.sim;
+    }
     const tot = FUP.length * FUS,
       fait = this.i * FUS + this.t;
     $('fuT').textContent = P[0];
@@ -77,6 +91,10 @@ class Fluidite {
         v: P[0],
         ips: Math.round((1000 * m.length) / m.reduce((a, b) => a + b, 0)),
         pire: Math.round(m[Math.floor(m.length * 0.95)]),
+        detail: [phrasesDeBallade.sim - this.vie0, this.gestes, this.image3D - this.envoi, this.envoi]
+          .map(x => (x / L.length).toFixed(1))
+          .join(' + '),
+        etalon: this.etalon.toFixed(1),
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
         app: I.calls,
         tri: Math.round(I.triangles / 1000),
@@ -88,11 +106,14 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v439',
+      'Lordsheep v440',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
-      ...this.R.map(r => `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}`)
+      ...this.R.map(
+        r =>
+          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}`
+      )
     ].join('\n');
   }
 
@@ -133,6 +154,24 @@ function fuPart() {
   $('fuB').hidden = false;
   ouvrirLaPause(false);
   fluidite.suivre();
+}
+
+/* une adresse qui finit par ?mesure : le relevé se lance tout seul, toujours au-dessus de la terre la plus éclairée */
+function mesurerDEmblee() {
+  if (!/[?&#]mesure\b/.test(location.search + location.hash)) return;
+  const auMieux = { d: -2, p: null };
+  for (let i = 0; i < 400; i++) {
+    const y = 1 - (2 * i + 1) / 400,
+      r = Math.sqrt(1 - y * y),
+      p = new V3(r * Math.cos(i * 2.4), y, r * Math.sin(i * 2.4)),
+      d = p.dot(directionDuSoleil);
+    if (d > auMieux.d && Planete.altitude(p) > NIVEAU_DES_TERRES && !Planete.estPolaire(p)) Object.assign(auMieux, { d, p });
+  }
+  setTimeout(() => {
+    arrivee.finir();
+    if (auMieux.p) Regard.viser(auMieux.p);
+    fuPart();
+  }, 2500);
 }
 
 function fuRange() {
