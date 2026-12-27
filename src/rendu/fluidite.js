@@ -55,6 +55,11 @@ class Fluidite {
     this.t = 0;
     this.L = [];
     this.js = this.jn = 0;
+    this.appels = this.triangles = 0;
+    /* chaque vue repart du même lieu : on compare des vues, pas des paysages */
+    faceAuCiel.copy(this.lieu);
+    nordDeLaVue.copy(this.nord);
+    camRot(0, 0);
     this.etalon = phnTest();
     const pr = P[2] ? 1 : this.sv.pr;
     if (performances.pr !== pr) {
@@ -71,8 +76,11 @@ class Fluidite {
     const P = FUP[this.i];
     this.t += Math.min(ms, 400) / 1000;
     camRot(ms * 0.00006, 0);
-    if (this.t > 2.5) this.L.push([ms, js]);
-    else {
+    if (this.t > 2.5) {
+      this.L.push([ms, js]);
+      this.appels += renderer.info.render.calls;
+      this.triangles += renderer.info.render.triangles;
+    } else {
       /* le temps que la caméra arrive : on ne compte pas encore */
       this.gestes = this.image3D = this.envoi = 0;
       this.vie0 = phrasesDeBallade.sim;
@@ -85,8 +93,7 @@ class Fluidite {
     if (this.t >= FUS) {
       const L = this.L,
         m = L.map(x => x[0]).sort((a, b) => a - b),
-        j = L.map(x => x[1]),
-        I = renderer.info.render;
+        j = L.map(x => x[1]);
       this.R.push({
         v: P[0],
         ips: Math.round((1000 * m.length) / m.reduce((a, b) => a + b, 0)),
@@ -97,8 +104,8 @@ class Fluidite {
         alterne: cadenceAlternee.on,
         etalon: this.etalon.toFixed(1),
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
-        app: I.calls,
-        tri: Math.round(I.triangles / 1000),
+        app: Math.round(this.appels / L.length),
+        tri: Math.round(this.triangles / L.length / 1000),
         pr: +renderer.getPixelRatio().toFixed(2)
       });
       this.suivre();
@@ -107,7 +114,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v445',
+      'Lordsheep v446',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -150,6 +157,8 @@ function fuPart() {
   phrasesDeBallade.commencer();
   fluidite.on = 1;
   fluidite.i = -1;
+  fluidite.lieu = faceAuCiel.clone();
+  fluidite.nord = nordDeLaVue.clone();
   fluidite.R = [];
   $('fuR').hidden = true;
   $('fuB').hidden = false;
@@ -171,7 +180,8 @@ function mesurerDEmblee() {
   setTimeout(() => {
     arrivee.finir();
     if (auMieux.p) Regard.viser(auMieux.p);
-    fuPart();
+    /* le temps d'arriver au-dessus de ce lieu : c'est de là que partira chaque vue */
+    setTimeout(fuPart, 1500);
   }, 2500);
 }
 

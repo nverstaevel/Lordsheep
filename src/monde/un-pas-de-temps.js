@@ -12,7 +12,8 @@ function sim(dt) {
 
 function vivreUnPas(dt) {
   T += dt;
-  heureDuMonde += dt * czDayK * journeeEntiere.ralentir();
+  /* pendant une mesure de fluidité, le soleil attend : toutes les vues ont la même lumière */
+  if (!fluidite.on) heureDuMonde += dt * czDayK * journeeEntiere.ralentir();
 
   if (lapins.length < 4 && ecosysteme.grow >= 0.9 && (rabbitImmT -= dt) <= 0) {
     rabbitImmT = 120;

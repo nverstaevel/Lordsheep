@@ -49,10 +49,12 @@ function boucle() {
     const part = cadenceAlternee.partager(rdt);
     if (!enPause && part.vie) {
       let dt = part.vie * speed * (heureBleue.on ? 0.45 : 1);
-      const pm = speed > 1 || rdt > 0.034 ? 0.1 : 0.05,
-        t0 = performance.now();
-      while (dt > 0) {
-        const s = Math.min(pm, dt);
+      const pm = speed > 1 || rdt > 0.034 || cadenceAlternee.on ? 0.1 : 0.05,
+        t0 = performance.now(),
+        /* des pas égaux : un reste d'un millième de seconde coûterait autant qu'un pas entier */
+        pas = dt / Math.max(1, Math.ceil(dt / pm - 0.2));
+      while (dt > 1e-6) {
+        const s = Math.min(pas, dt);
         sim(s);
         dt -= s;
         if (pm > 0.05 && performance.now() - t0 > 7) break;
