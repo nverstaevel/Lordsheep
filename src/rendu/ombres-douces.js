@@ -58,7 +58,7 @@ class OmbresDouces extends Systeme {
 
   dessiner() {
     omdM.count = 0;
-    if (!this.on || relief.play || plongee.on || positionDeVue.d > 18 || !hulls.length) return;
+    if (!this.on || relief.play || plongee.on || Dessin.auLoin(18) || !hulls.length) return;
     const vc = contemplation.vc,
       nuit = vc.dot(directionDuSoleil) < -0.06,
       force = nuit ? 0.42 * Horloge.lune() : 0.86,

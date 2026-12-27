@@ -463,7 +463,7 @@ function dessinDesAlliances(rdt, now) {
   alOnM.visible = false;
   if (!alliances.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.8),
+    cv = Regard.cone(0.8),
     see = p => p.dot(vc) > cv && !Regard.estCache(p),
     put = Dessin.ajouterSiPlace,
     loc = (x, y, z, s, c, m, ry = 0, rx = 0, rz = 0) => {

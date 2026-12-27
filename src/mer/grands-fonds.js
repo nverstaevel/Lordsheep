@@ -285,7 +285,7 @@ class GrandsFonds extends Systeme {
           _dA.copy(_zM);
           return s;
         };
-      if (this.c.dot(contemplation.vc) > 0.5 && (pl || distanceDeLaMer() < 17)) {
+      if (this.c.dot(contemplation.vc) > 0.5 && !Dessin.auLoin(pl ? 99 : 17, distanceDeLaMer())) {
         const nk = clamp(0.45 - this.c.dot(directionDuSoleil) * 1.4, 0.35, 1);
         const L = this.L,
           bx = _d2.crossVectors(L.p, L.h).normalize().clone();
@@ -449,7 +449,7 @@ class GrandsFonds extends Systeme {
         }
       }
       const X = this.R;
-      if (X.st !== 'loin' && (pl || distanceDeLaMer() < 18)) {
+      if (X.st !== 'loin' && !Dessin.auLoin(pl ? 99 : 18, distanceDeLaMer())) {
         X.gr = 4;
         if (pose(X, 1.15 * Math.max(0.02, X.k), (X.pi || 0) * 0.5, 0.05 * Math.sin(now * 0.5), 0.05 * Math.sin(now * 1.1))) {
           Dessin.ajouter(dpRbC, _dA);

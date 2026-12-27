@@ -105,7 +105,7 @@ class TortuesAuLarge extends Systeme {
       } else if (o.t <= 0) {
         o.t = rnd(5, 12);
         Sphere.decaler(b, rnd(0.01, 0.06), rnd(0, TAU), _tgA);
-        if (Planete.altitude(_tgA) < -0.02) o.q.copy(_tgA);
+        if (Planete.altitude(_tgA) < (Planete.merDuFroid(_tgA) ? -0.04 : -0.02)) o.q.copy(_tgA);
         o.v = Math.random() < 0.3 ? 0.0015 : rnd(0.004, 0.008);
         o.rv = clamp(rnd(dpSol(o.p) + 0.05, R - 0.07), R - 0.5, R - 0.07);
       }
@@ -135,7 +135,7 @@ class TortuesAuLarge extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of tgTous) m.count = 0;
-    if (!this.L || distanceDeLaMer() > 17) return;
+    if (!this.L || Dessin.auLoin(17, distanceDeLaMer())) return;
     const a = this.age(),
       s = 0.3 + 0.85 * adoucirEntre(0, 3.2, a);
     /* leur radeau d'algues, la première année */

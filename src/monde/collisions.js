@@ -6,7 +6,7 @@ class Collisions {
 
   obstacles() {
     const vc = contemplation.vc,
-      cv = Math.cos(0.9),
+      cv = Regard.cone(0.9),
       O = [];
     for (const t of arbres) {
       if (t.dead || !(t.amt >= 1 || t.sap) || t.p.dot(vc) < cv) continue;
@@ -64,7 +64,7 @@ class Collisions {
   propager(dt) {
     const A = [],
       vc = contemplation.vc,
-      cv = Math.cos(1);
+      cv = Regard.cone(1);
     const add = (x, r, ok, cls, no) => {
       if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no]);
     };

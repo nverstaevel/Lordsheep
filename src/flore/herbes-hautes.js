@@ -81,7 +81,7 @@ class HerbesHautes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of hhAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 22) return;
+    if (!this.ok || relief.play || Dessin.auLoin(22)) return;
     const [H, or, couche] = HerbesHautes.saison(),
       loin = positionDeVue.d > 17.5;
     for (const o of this.L) {

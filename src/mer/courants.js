@@ -228,7 +228,7 @@ class Courants extends Systeme {
   /* --- à l'image --- */
   dessiner(rdt, now) {
     for (const m of crAll) m.count = 0;
-    if (!this.pose || relief.play || distanceDeLaMer() > 22) return;
+    if (!this.pose || relief.play || Dessin.auLoin(22, distanceDeLaMer())) return;
     const vc = contemplation.vc;
     if (this.mc.dot(vc) > 0.8)
       for (const j of this.M) {

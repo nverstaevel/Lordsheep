@@ -54,7 +54,7 @@ class TroisNeiges extends Systeme {
     tngG.count = 0;
     const k = clamp((leVent - 0.85) * 1.6, 0, 1) * this.poudre * Math.min(1, ecosysteme.snow * 1.5) * (1 - this.fonte),
       vc = contemplation.vc;
-    if (relief.play || k < 0.05 || positionDeVue.d > 16.5 || climatEn(vc) === 'mer') return;
+    if (relief.play || k < 0.05 || Dessin.auLoin(16.5) || climatEn(vc) === 'mer') return;
     const w = _tn1.copy(orages.ax).cross(vc).normalize();
     if (w.lengthSq() < 0.5) return;
     const l = _tn2.crossVectors(vc, w).normalize();

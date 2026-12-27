@@ -113,7 +113,7 @@ class FilsDeLaVierge extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of fvTous) m.count = 0;
-    if (!this.L || !(this.k > 0.02) || relief.play || positionDeVue.d > 17 || !Regard.estAutour(this.c, 0.4)) return;
+    if (!this.L || !(this.k > 0.02) || relief.play || Dessin.auLoin(17) || !Regard.estAutour(this.c, 0.4)) return;
     const s = ArbreParArbre.saison(),
       ro = this.k * adoucirEntre(0.62, 0.3, this.el);
     for (const o of this.L) {

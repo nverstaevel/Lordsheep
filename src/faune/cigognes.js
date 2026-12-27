@@ -185,7 +185,7 @@ class Cigognes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cigTous) m.count = 0;
-    if (!this.N || relief.play || positionDeVue.d > 21) return;
+    if (!this.N || relief.play || Dessin.auLoin(21)) return;
     const N = this.N,
       y0 = Planete.rayonDuSol(N.p);
     if (!Regard.estAutour(N.p, 0.75)) return;

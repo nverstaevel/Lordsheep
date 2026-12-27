@@ -157,7 +157,7 @@ class ForetInondee extends Systeme {
       c = this.N.c;
     if (relief.play || (k < 0.02 && v < 0.03)) return (this.N.m.visible = false);
     this.N.regler(0.004 + 0.116 * k, 0, Math.max(v, k > 0.02 && k < 0.98 && ArbreParArbre.saison() > 2 ? 0.6 : 0));
-    if (!Regard.estAutour(c, 0.5) || positionDeVue.d > 20) return;
+    if (!Regard.estAutour(c, 0.5) || Dessin.auLoin(20)) return;
     if (k > 0.15) {
       for (const o of this.P) {
         const d = this.N.profondeur(o.p);

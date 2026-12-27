@@ -211,7 +211,7 @@ class Batisseurs extends Systeme {
   /* --- à l'image --- */
   dessiner() {
     btTer.count = 0;
-    if (relief.play || positionDeVue.d > 20) return;
+    if (relief.play || Dessin.auLoin(20)) return;
     for (const g of this.terriers) {
       if (g.p.dot(contemplation.vc) < 0.9) continue;
       const k = Math.min(1, g.k);

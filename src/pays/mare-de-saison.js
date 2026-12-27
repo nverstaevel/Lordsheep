@@ -150,7 +150,7 @@ class MareDeSaison extends Systeme {
     const e = this.e || 0,
       c = this.N.c;
     this.N.regler(0.001 + 0.05 * e, 0, 1);
-    if (!Regard.estAutour(c, 0.45) || positionDeVue.d > 20) return;
+    if (!Regard.estAutour(c, 0.45) || Dessin.auLoin(20)) return;
     if (positionDeVue.d < 17) {
       const serre = 1 - e;
       for (const o of this.P) {

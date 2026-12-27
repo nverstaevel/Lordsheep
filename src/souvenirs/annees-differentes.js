@@ -98,7 +98,7 @@ class AnneesDifferentes extends Systeme {
     if (!k || relief.play || positionDeVue.d > 26 || plongee.k > 0.5) return;
     const vc = contemplation.vc,
       an = ecosysteme.si + ecosysteme.f,
-      see = p => p.dot(vc) > 0.6 && !Regard.estCache(p);
+      see = p => p.dot(vc) > Regard.cone(0.93) && !Regard.estCache(p);
     if (k === 'papillons') {
       const s = Sphere.adoucir(0.35, 0.8, an) * (1 - Sphere.adoucir(1.8, 2.3, an));
       if (s > 0.02) {

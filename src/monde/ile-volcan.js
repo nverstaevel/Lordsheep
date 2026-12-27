@@ -206,7 +206,7 @@ class IleVolcan extends Systeme {
     if (this.on && !relief.play && this.c.dot(contemplation.vc) > 0.35) {
       const g = this.g,
         s = this.largeur(),
-        see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
+        see = p => p.dot(contemplation.vc) > Regard.cone(1) && !Regard.estCache(p),
         loin = positionDeVue.d,
         A = this.A,
         vert = clamp((A - 0.35) / 2.2, 0, 1),

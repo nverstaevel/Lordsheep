@@ -233,7 +233,7 @@ class ChasseursDeNuit extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cnTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 18) return;
+    if (relief.play || Dessin.auLoin(18)) return;
     if (this.E)
       for (const e of this.E) {
         if (!e.la || !Regard.estAutour(e.p, 0.4) || Regard.estCache(e.p)) continue;

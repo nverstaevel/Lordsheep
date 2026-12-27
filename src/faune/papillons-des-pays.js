@@ -151,7 +151,7 @@ class PapillonsDesPays extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of pdpTous) m.count = 0;
-    if (!this.L || relief.play || positionDeVue.d > 17) return;
+    if (!this.L || relief.play || Dessin.auLoin(17)) return;
     for (const o of this.L) {
       if (!o.la || !Regard.estAutour(o.p, 0.4) || Regard.estCache(o.p)) continue;
       const vol = o.st !== 'pose',

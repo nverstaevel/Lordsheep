@@ -404,13 +404,13 @@ class Tourbiere extends Systeme {
       jour = clamp((s + 0.12) / 0.3, 0, 1),
       sn = clamp(ecosysteme.snow * (1 - climats.aleatoire(this.c)), 0, 1),
       gel = Planete.estGelee(this.c) || sn > 0.55,
-      pr = positionDeVue.d < 17 && Regard.estAutour(this.c, 0.45);
+      pr = Regard.estAutour(this.c, 0.45) && Dessin.presence(17);
     tbEau.material.color.setScalar(0.4 + 0.75 * jour).lerp(_tbK.set('#dcecf4'), gel ? 0.75 : 0);
     for (const o of this.M) {
       Dessin.repereEn(o.p, Dessin.tourDeFace(o.p, o.h), Planete.rayonDuSol(o.p) + 0.008, 1.15 * o.s);
       Dessin.ajouter(tbMou, _zM, _tbK.set(o.c).lerp(_am0.set('#f2f7fb'), sn * 0.75));
     }
-    if (positionDeVue.d < 21)
+    if (!Dessin.auLoin(21))
       for (const o of this.S) {
         Dessin.repereEn(
           o.p,
@@ -423,7 +423,7 @@ class Tourbiere extends Systeme {
         Dessin.ajouter(tbCar, _zM, _tbK.set(ecosysteme.si === 2 ? '#ffd090' : ecosysteme.si === 3 ? '#e8d8c0' : '#ffffff'));
       }
     const lk = ecosysteme.si === 0 ? clamp((ecosysteme.f - 0.35) * 4, 0, 1) : ecosysteme.si === 1 ? clamp((1 - ecosysteme.f) * 4, 0, 1) : 0;
-    if (lk > 0.02 && positionDeVue.d < 21)
+    if (lk > 0.02 && !Dessin.auLoin(21))
       for (const o of this.L) {
         Dessin.repereEn(
           o.p,
@@ -435,6 +435,7 @@ class Tourbiere extends Systeme {
         );
         Dessin.ajouter(tbLin, _zM);
       }
+    Dessin.fondu = pr || 1;
     if (pr && ecosysteme.si < 3) {
       for (const o of this.D) {
         Dessin.repereEn(o.p, Dessin.tourDeFace(o.p, o.h), Planete.rayonDuSol(o.p) + 0.009, 1.35 * o.s);
@@ -481,13 +482,14 @@ class Tourbiere extends Systeme {
           }
         }
     }
+    Dessin.fondu = 1;
     for (const g of this.G) {
       if (g.st === 'loin' || g.p.dot(vc) < 0.3) continue;
       if (!g.vp) g.vp = g.p.clone();
       else Dessin.suivreLeSol(g.vp, g.p, Math.min(1, rdt * 9));
       g.danserEtSePoser(rdt, now);
     }
-    if (this.bon && positionDeVue.d < 19 && !g0Pluie(this.c))
+    if (this.bon && !g0Pluie(this.c) && !Dessin.auLoin(19))
       for (const b of this.B) {
         if (!b.vp || b.vp.dot(b.p) < 0.999) b.vp = b.p.clone();
         else Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 14));

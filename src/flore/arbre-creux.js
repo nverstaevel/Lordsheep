@@ -101,7 +101,7 @@ class ArbreCreux extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cxTous) m.count = 0;
-    if (!this.p || relief.play || positionDeVue.d > 24 || this.p.dot(contemplation.vc) < 0.7 || Regard.estCache(this.p)) return;
+    if (!this.p || relief.play || Dessin.auLoin(24) || this.p.dot(contemplation.vc) < 0.7 || Regard.estCache(this.p)) return;
     const s = ArbreParArbre.saison(),
       nuit = this.nuit,
       S = 1.3,
@@ -119,7 +119,7 @@ class ArbreCreux extends Systeme {
         Dessin.ajouter(cxFeuil, _cxN.scale(_cxV.setScalar(r * (0.35 + 0.65 * f))), _cxC);
       }
     }
-    if (positionDeVue.d > 17) return;
+    if (Dessin.auLoin(17)) return;
     const dans = (m, x, y, z, k, rx = 0, ry = 0, rz = 0, c) =>
       Dessin.ajouter(m, Dessin.attacher(_cxN, _cxM, x, y, z, rx, ry, rz).scale(_cxV.setScalar(k)), c);
     /* en haut : la chouette. Le jour dans le trou, la nuit sur le bord cassé */

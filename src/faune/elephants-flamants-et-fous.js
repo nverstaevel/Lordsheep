@@ -522,7 +522,7 @@ function dessinDeLaLagune(rdt, now) {
   for (const m of svAll) m.count = 0;
   if (!savaneEtLagune.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.85),
+    cv = Regard.cone(0.85),
     k7 = Math.min(1, rdt * 7),
     k3 = Math.min(1, rdt * 3),
     see = p => p.dot(vc) > cv && !Regard.estCache(p),

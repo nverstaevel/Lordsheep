@@ -78,7 +78,7 @@ class Rosee extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of rsTous) m.count = 0;
-    if (this.k < 0.02 || relief.play || positionDeVue.d > 15.5) return;
+    if (this.k < 0.02 || relief.play || Dessin.auLoin(15.5)) return;
     const e = this.c.dot(directionDuSoleil),
       jour = adoucirEntre(-0.06, 0.08, e),
       si = this.k;

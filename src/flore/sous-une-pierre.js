@@ -126,7 +126,7 @@ class SousUnePierre extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of spAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 21) return;
+    if (!this.ok || relief.play || Dessin.auLoin(21)) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.8 || Regard.estCache(o.p)) continue;
       const g = Planete.rayonDuSol(o.p),

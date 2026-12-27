@@ -182,10 +182,10 @@ class Mangrove extends Systeme {
     mgBoue.visible = mgEau.visible = vis;
     if (vis) {
       this.dessinerNappe(now);
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8),
-        pro = positionDeVue.d < 17.5;
+        pro = Dessin.presence(17.5);
       for (const E of this.E)
         if (see(E.p)) {
           Dessin.repereEn(E.p, E.h, mgY(E.p), E.s);
@@ -213,6 +213,7 @@ class Mangrove extends Systeme {
           Dessin.repereEn(y.p, y.h, mgY(y.p) - 0.003, 0.5 + 1.5 * y.k, w, w);
           Dessin.ajouter(mgPo, _zM);
         }
+      Dessin.fondu = pro || 1;
       if (pro)
         for (const m of this.C) {
           if (!see(m.b)) continue;
@@ -275,6 +276,7 @@ class Mangrove extends Systeme {
           _mC.scale(_m1.set(1, 0.25 + 1.1 * d, 1));
           Dessin.ajouter(mgPeN, _mC);
         }
+      Dessin.fondu = 1;
       for (const o of this.I.M)
         if (see(o.p)) {
           const v = o.u < 1,

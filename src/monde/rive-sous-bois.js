@@ -73,7 +73,7 @@ class SousBois {
 
   dessiner(rdt, now) {
     const vc = contemplation.vc,
-      cv = Math.cos(0.95),
+      cv = Regard.cone(0.95),
       wk = leVent;
     let i = 0,
       j = 0,

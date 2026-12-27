@@ -92,7 +92,7 @@ class ToilesDesHeures extends Systeme {
 
   dessiner(rdt, now) {
     tdFeuille.count = 0;
-    if (!petitsMondesDeNuit.on || relief.play || positionDeVue.d > 17) return;
+    if (!petitsMondesDeNuit.on || relief.play || Dessin.auLoin(17)) return;
     for (const W of petitsMondesDeNuit.W) {
       const f = W.fe;
       if (!f || W.p.dot(contemplation.vc) < 0.9) continue;

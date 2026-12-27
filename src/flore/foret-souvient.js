@@ -127,7 +127,7 @@ class ForetQuiSeSouvient extends Systeme {
         si = ecosysteme.si,
         f = ecosysteme.f,
         W = leVent,
-        det = positionDeVue.d < 19,
+        det = Dessin.presence(19),
         tb = this.ch > 0 ? foD(0.3, 2.6, this.ch) : 0,
         brule = this.feu && this.ch > 0 ? foD(2, 9, this.ch) : 0,
         neige = ecosysteme.snow;
@@ -253,6 +253,7 @@ class ForetQuiSeSouvient extends Systeme {
         }
       }
       if (det) {
+        Dessin.fondu = det;
         const hv = si === 3 ? 0.55 : 1;
         for (const o of L.he) {
           const k = foD(0.03 + 0.008 * o.i, 0.6 + 0.008 * o.i, a) * (1 - 0.55 * omb) * hv;

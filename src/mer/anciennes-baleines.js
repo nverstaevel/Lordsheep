@@ -93,7 +93,7 @@ class AnciennesBaleines extends Systeme {
     for (const m of obTous) m.count = 0;
     if (!this.L) return;
     for (const o of this.L) {
-      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) continue;
+      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && Dessin.auLoin(15.5, distanceDeLaMer()))) continue;
       const a = AnciennesBaleines.an() - o.s.a,
         /* les os blanchissent, puis disparaissent sous la vie */
         vie = adoucirEntre(0.4, 3.5, a),

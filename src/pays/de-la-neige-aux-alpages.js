@@ -158,9 +158,11 @@ class DeLaNeigeAuxAlpages extends Systeme {
         gel = Math.max(1 - A(d - 0.15, d + 0.2, s), A(2.7, 3.1, s));
       this.N.regler(0.005 + 0.012 * A(d - 0.1, d + 0.25, s) * (1 - 0.35 * A(1.5, 2.5, s)), gel, 0.6);
     }
-    if (positionDeVue.d > 20) return;
-    const pres = positionDeVue.d < 17.5;
+    if (Dessin.auLoin(20)) return;
+    const pres = Dessin.presence(17.5),
+      tout = Dessin.fondu;
     for (const o of this.L) {
+      Dessin.fondu = tout;
       if (o.p.dot(contemplation.vc) < 0.86 || Regard.estCache(o.p)) continue;
       /* la plaque de neige qui reste, et ce qui la perce */
       const n = A(-0.35, 0, s - o.d + 0.3) * (1 - A(o.d - 0.05, o.d + 0.3, s));
@@ -171,6 +173,7 @@ class DeLaNeigeAuxAlpages extends Systeme {
         }
       }
       if (!pres) continue;
+      Dessin.fondu = pres;
       const cr = A(o.d - 0.12, o.d + 0.1, s) * (1 - A(o.d + 0.32, o.d + 0.55, s)),
         al = A(o.d + 0.35, o.d + 0.7, s) * (1 - A(2.1, 2.55, s));
       if (cr < 0.04 && al < 0.04) continue;

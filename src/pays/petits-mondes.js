@@ -367,9 +367,10 @@ class PetitsMondes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of moAll) m.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 17.5) return;
+    if (!this.on || relief.play || Dessin.auLoin(17.5)) return;
     const vc = contemplation.vc,
-      pres = positionDeVue.d < 14.6 || vieNocturne.k > 0,
+      pres = vieNocturne.k > 0 ? 1 : Dessin.presence(14.6),
+      tout = Dessin.fondu,
       cv = Math.cos(pres ? 0.3 : 0.22),
       see = p => p.dot(vc) > cv,
       ng = 1 - 0.55 * clamp(ecosysteme.snow * 1.4, 0, 1),
@@ -389,7 +390,7 @@ class PetitsMondes extends Systeme {
         Dessin.ajouter(moCou, _moM, _moK);
         if (c.s && pres && ecosysteme.si < 2) {
           Dessin.attacher(_moN, _moM, 0, 0.01, 0, 0.05 * leVent * Math.sin(now * 2 + c.v * 30));
-          pmSc(_moN, c.s);
+          pmSc(_moN, c.s * pres);
           Dessin.ajouter(moSpo, _moN);
         }
       }
@@ -410,6 +411,7 @@ class PetitsMondes extends Systeme {
         Dessin.ajouter(moVes, _moM);
       }
       if (!pres) continue;
+      Dessin.fondu = pres;
       for (const l of o.L) moBrin(l, now, ng);
       for (const x of o.X) {
         if (x.k < 0.05) continue;
@@ -441,6 +443,7 @@ class PetitsMondes extends Systeme {
       }
     }
     if (pres) {
+      Dessin.fondu = pres;
       for (const P of this.P) {
         if (!see(P.c)) continue;
         for (const l of P.L) moBrin(l, now, ng);

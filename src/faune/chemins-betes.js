@@ -206,7 +206,7 @@ class CheminsDesBetes extends Systeme {
     for (const m of roAll) m.count = 0;
     if (this.on && !relief.play) {
       const C = this.C,
-        cv = Math.cos(0.85),
+        cv = Regard.cone(0.85),
         k8 = Math.min(1, rdt * 8);
       for (const m of C.M) {
         m.suivreEnDouceur(k8);

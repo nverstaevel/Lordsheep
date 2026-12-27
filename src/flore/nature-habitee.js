@@ -108,10 +108,10 @@ class NatureHabitee extends Systeme {
   dessiner(rdt, now) {
     for (const m of hbAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(1),
+      const cv = Regard.cone(1),
         loin = positionDeVue.d,
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
-      if (loin < 19)
+      if (!Dessin.auLoin(19))
         for (const a of this.A)
           if (a.k > 0.03 && see(a.p)) {
             const v = a.u < 1;
@@ -128,7 +128,7 @@ class NatureHabitee extends Systeme {
             _zM.scale(_hb1.set(1, v || Math.sin(now * 2 + a.ph) > 0.8 ? 0.4 + 2.6 * Math.abs(Math.sin(now * 47 + a.ph)) : 1, 1));
             Dessin.ajouter(hbAbA, _zM);
           }
-      if (loin < 24) {
+      if (!Dessin.auLoin(24)) {
         for (const C of this.C)
           if (see(C.t.p) && C.k.some(k => k > 0.02)) {
             ntBase(C.t, _hbA);
@@ -211,7 +211,7 @@ class NatureHabitee extends Systeme {
         }
       }
       if (this.K && see(natureDesPays.cb)) {
-        if (loin < 17) {
+        if (!Dessin.auLoin(17)) {
           for (const s of this.S) {
             Dessin.suivreLeSol(s.vp, s.p, Math.min(1, rdt * 14));
             const f = s.f,
@@ -250,6 +250,7 @@ class NatureHabitee extends Systeme {
           }
         }
       }
+      Dessin.fondu = 1;
       const K = this.K;
       if (K && see(K.p) && (K.st !== 'loin' || K.u < 1)) {
         const pl = K.st === 'plane',
@@ -270,12 +271,12 @@ class NatureHabitee extends Systeme {
         if (see(o.p) && o.mi > 0.05) {
           const m = o.st === 'vient' || o.st === 'part',
             po = m ? Math.sin(now * 2.6 + o.ph) : 0,
-            r = o.st === 'pose' || o.st === 'saut' || o.st === 'monte' ? R - 0.015 : R - 0.03;
+            r = o.st === 'pose' || o.st === 'saut' || o.st === 'monte' ? R - 0.015 : R - 0.06 - 0.6 * (1 - o.mi);
           Dessin.repereEn(
             o.p,
             o.h,
             r + o.y + (m ? 0.05 * po : 0),
-            1.25 * o.mi,
+            4.5,
             m ? 1.35 - 0.5 * po : o.st === 'pose' ? 0.04 * Math.sin(now * 1.3 + o.ph) : 0.5,
             o.st === 'pose' ? 0.07 * Math.sin(now * 0.9 + o.ph) : 0,
             o.st === 'pose' ? 0.7 * Math.sin(Dessin.parPaliers(now * 0.4 + o.i) * 2) : 0
@@ -288,8 +289,8 @@ class NatureHabitee extends Systeme {
         Dessin.repereEn(
           Q.p,
           Q.h,
-          (po ? R - 0.015 : R - 0.05) + Q.y,
-          1.3 * Q.mi,
+          (po ? R - 0.015 : R - 0.09 - 0.6 * (1 - Q.mi)) + Q.y,
+          2.9,
           po ? 0 : 0.12 * Math.sin(now * 1.8),
           po ? 0.16 * Math.sin(Dessin.parPaliers(now * 0.15) * 3) : 0,
           0,
@@ -297,7 +298,7 @@ class NatureHabitee extends Systeme {
         );
         Dessin.ajouter(hbPhC, _zM);
       }
-      if (loin < 22)
+      if (!Dessin.auLoin(22))
         for (const o of this.D)
           if (o.k > 0.04 && see(o.p)) {
             const b = o.vo ? 1.05 * Math.sin(now * 13 + o.ph) + 0.15 : 0.75 + 0.5 * Math.sin(now * 1.6 + o.ph);
@@ -566,6 +567,16 @@ class NatureHabitee extends Systeme {
       }
   }
 
+  /* un endroit de mer libre, à cette distance : jamais sous la glace */
+  auLarge(c, d, a) {
+    const o = new V3();
+    for (let i = 0; i < 12; i++) {
+      Sphere.decaler(c, d, a + i * 0.5, o);
+      if (Planete.altitude(o) < -0.012 && !Planete.estPolaire(o) && !Planete.estGelee(o)) return o;
+    }
+    return Sphere.decaler(c, 0.05, a, o);
+  }
+
   glacer(dt) {
     const libre = natureDesPays.B.find(b => b.t > 7 && b.k > 0.72 && !b.occ && Math.abs(b.p.y) > 0.5);
     if (libre && !this.P.length && !(this.Q && this.Q.b === libre)) {
@@ -576,21 +587,21 @@ class NatureHabitee extends Systeme {
           new ManchotVoyageur({
             i,
             b: libre,
-            p: Sphere.decaler(libre.p, 0.13 + 0.012 * i, 1 + i * 0.08, new V3()),
+            p: this.auLarge(libre.p, 0.15 + 0.02 * i, 1 + i * 0.14),
             h: Sphere.capAuHasard(libre.p),
             y: 0,
             st: 'vient',
             t: 1 + i * 0.9,
             u: 0,
             ph: rnd(0, 9),
-            mi: 1
+            mi: 0
           })
       );
     } else if (libre && !this.Q && natureDesPays.B.length > 1) {
       libre.occ = 1;
       this.Q = new PhoqueVoyageur({
         b: libre,
-        p: Sphere.decaler(libre.p, 0.12, 3, new V3()),
+        p: this.auLarge(libre.p, 0.15, 3),
         h: Sphere.capAuHasard(libre.p),
         y: 0,
         st: 'vient',
@@ -598,7 +609,7 @@ class NatureHabitee extends Systeme {
         u: 0,
         ph: rnd(0, 9),
         i: 0,
-        mi: 1
+        mi: 0
       });
     }
     const pas = (o, v, seal) => {
@@ -611,6 +622,8 @@ class NatureHabitee extends Systeme {
       if (o.st === 'vient') {
         Animal.tournerVers(o, b.p, dt * 3);
         if ((o.t -= dt) > 0) return;
+        /* il remonte du fond, à sa taille */
+        o.mi = Math.min(1, o.mi + dt * 0.6);
         const d = Sphere.distance(o.p, b.p);
         if (d < 0.034 * b.s + 0.008) {
           o.st = 'monte';
@@ -621,7 +634,7 @@ class NatureHabitee extends Systeme {
         o.u = Math.min(1, o.u + dt / 0.7);
         o.monterSurLaGlace(_hb1, seal);
         o.p.copy(o.a).lerp(_hb1, o.u).normalize();
-        o.y = hbY(b) * o.u + 0.16 * Math.sin(Math.PI * o.u);
+        o.y = hbY(b) * o.u + 0.35 * Math.sin(Math.PI * o.u);
         if (o.u >= 1) {
           o.st = 'pose';
           this.noter(seal ? 'phoqueglace' : 'bacdeglace', o.p);
@@ -635,7 +648,7 @@ class NatureHabitee extends Systeme {
           o.st = 'saut';
           o.u = 0;
           o.a = o.p.clone();
-          o.b1 = Sphere.decaler(o.p, 0.035, o.i * 0.9, new V3());
+          o.b1 = Sphere.decaler(b.p, 0.055 * largeurDeLIceberg(b) + 0.012, (o.i * TAU) / 5 + 0.5, new V3());
           Animal.tournerVers(o, o.b1, 9);
           if (!o.i && !seal) this.noter('terminus', o.p);
         }
@@ -643,7 +656,7 @@ class NatureHabitee extends Systeme {
         if ((o.t -= dt) > 0) return;
         o.u = Math.min(1, o.u + dt / 0.6);
         o.p.copy(o.a).lerp(o.b1, o.u).normalize();
-        o.y = hbY(b) * (1 - o.u) + 0.12 * Math.sin(Math.PI * o.u);
+        o.y = hbY(b) * (1 - o.u) + 0.3 * Math.sin(Math.PI * o.u);
         if (o.u >= 1) {
           o.st = 'part';
           o.u = 0;
@@ -656,7 +669,7 @@ class NatureHabitee extends Systeme {
           .copy(o.p)
           .addScaledVector(o.h, dt * v)
           .normalize();
-        if (Planete.altitude(_hb1) < -0.012) o.p.copy(_hb1);
+        if (Planete.altitude(_hb1) < -0.012 && !Planete.estPolaire(_hb1)) o.p.copy(_hb1);
         else o.h.negate();
         o.h.addScaledVector(o.p, -o.p.dot(o.h)).normalize();
         o.mi = clamp(3 - o.u * 3, 0, 1);

@@ -124,7 +124,7 @@ class VieuxArbres extends Systeme {
   /* --- à l'image --- */
   dessiner(rdt, now) {
     for (const m of vxAll) m.count = 0;
-    if (relief.play || positionDeVue.d > 19) return;
+    if (relief.play || Dessin.auLoin(19)) return;
     const vc = contemplation.vc;
     for (const o of this.L) {
       const t = o.t;
@@ -142,7 +142,11 @@ class VieuxArbres extends Systeme {
       const k = Sphere.adoucir(0.5, 0.7, t.vx);
       if (k < 0.03) continue;
       this.surLeTronc(vxCr, t, S, g, o.a, 0.19, S * k, 0.98);
-      if (k > 0.9 && positionDeVue.d < 16) this.locataire(o, S, g, rdt, now);
+      if (k > 0.9 && positionDeVue.d < 19) {
+        Dessin.fondu = Dessin.presence(16);
+        this.locataire(o, S, g, rdt, now);
+        Dessin.fondu = Dessin.presence(19);
+      }
     }
     for (const m of vxAll) if (m.count) m.instanceMatrix.needsUpdate = true;
   }

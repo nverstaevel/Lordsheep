@@ -30,9 +30,40 @@ class Dessin {
     return _zM;
   }
 
+  /* Rien ne disparaît d'un coup quand on s'éloigne : passé la limite, on rapetisse doucement jusqu'à n'être plus rien. */
+  static FONDU = 3;
+  /** Combien on est encore là, à cette distance : 1 tout entier, 0 plus du tout. */
+  static presence(limite, d = positionDeVue.d) {
+    return 1 - Sphere.adoucir(limite, limite + Dessin.FONDU, d);
+  }
+
+  /** Trop loin pour être dessiné ? Sinon, ce qui suit est dessiné à la bonne taille. */
+  static auLoin(limite, d) {
+    const k = Dessin.presence(limite, d);
+    Dessin.fondu = k || 1;
+    _zp.set(0, 0, 0);
+    return k <= 0;
+  }
+
+  static fondu = 1;
+
+  /* autour de ses pattes, pour que la tête et les ailes suivent le corps */
+  static rapetisser(M4) {
+    const k = Dessin.fondu,
+      e = _dsLoin.copy(M4).elements;
+    for (let i = 0; i < 11; i++) if (i % 4 < 3) e[i] *= k;
+    if (Math.abs(e[12] - _zp.x) + Math.abs(e[13] - _zp.y) + Math.abs(e[14] - _zp.z) < 0.7) {
+      e[12] = lerp(_zp.x, e[12], k);
+      e[13] = lerp(_zp.y, e[13], k);
+      e[14] = lerp(_zp.z, e[14], k);
+    }
+    return _dsLoin;
+  }
+
   static ajouter(m, M4, c) {
     const i = m.count;
     if (i >= m.instanceMatrix.count) return -1;
+    if (Dessin.fondu < 1) M4 = Dessin.rapetisser(M4);
     if (m.pas) pasDesOiseaux.marcher(m, i, (M4 = _dsPas.copy(M4)));
     m.setMatrixAt(i, M4);
     if (c) m.setColorAt(i, c);
@@ -49,7 +80,8 @@ class Dessin {
   static aile(mesh, i, side, a, y, fold) {
     _zW.makeTranslation(0, y, 0).multiply(_zR.makeRotationZ(side * a));
     if (fold) _zW.multiply(_zR.makeScale(1 - 0.5 * fold, 1, 1));
-    mesh.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW));
+    _zR.multiplyMatrices(_zM, _zW);
+    mesh.setMatrixAt(i, Dessin.fondu < 1 ? Dessin.rapetisser(_zR) : _zR);
   }
 
   static tourDeFace(p, h) {
@@ -108,10 +140,11 @@ class Dessin {
   static ajouterSiPlace(m, c) {
     const i = m.count;
     if (i >= m.instanceMatrix.count) return -1;
-    m.setMatrixAt(i, _zM);
+    m.setMatrixAt(i, Dessin.fondu < 1 ? Dessin.rapetisser(_zM) : _zM);
     if (c) m.setColorAt(i, c);
     m.count++;
     return i;
   }
 }
-const _dsPas = new THREE.Matrix4();
+const _dsPas = new THREE.Matrix4(),
+  _dsLoin = new THREE.Matrix4();

@@ -353,7 +353,7 @@ function vieDeLAutomne(dt) {
 function dessinDeLAutomne(rdt, now) {
   for (const m of otAll) m.count = 0;
   if (grandAutomne.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     grandAutomne.dorer(now, see);
     grandAutomne.dessinerChants(now, see);

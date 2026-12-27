@@ -294,7 +294,7 @@ class VueContemplation {
       const ahead = _zt.copy(w.p).addScaledVector(w.h, 0.12).normalize();
       if (
         w.mg
-          ? Planete.altitude(ahead) > -0.018
+          ? Planete.altitude(ahead) > (Planete.merDuFroid(ahead) ? -0.037 : -0.018)
           : Planete.altitude(ahead) > -0.035 ||
             Planete.estPolaire(ahead) ||
             (recif.on && recif.S.some(S => S.p.dot(ahead) > Math.cos(0.27))) ||
@@ -303,6 +303,7 @@ class VueContemplation {
         Animal.faireTourner(w, dt * 0.9);
       else Animal.faireTourner(w, Math.sin(T * 0.05 + w.id * 3) * dt * 0.08);
       Animal.faireAvancer(w, (w.st === 'surface' ? 0.006 : 0.012) * vk, dt);
+      w.garderLeLarge(dt);
       const tgR =
         w.st === 'swim'
           ? R - 0.62
@@ -976,6 +977,7 @@ class VueContemplation {
       this.shootT = rnd(9, 22);
       etoileFilante();
     }
+    Dessin.fondu = 1;
     betes.dessiner(rdt, now, vc, day);
     this.cadrer(rdtVue);
     this.dessinerInterface(rdt);

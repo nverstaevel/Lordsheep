@@ -126,7 +126,7 @@ class DegelDeLaToundra extends Systeme {
       eau = A(0.12, 0.6, s) * (1 - 0.45 * A(1.2, 2, s)) + (s > 2.4 ? 0.2 * A(2.4, 2.9, s) : 0),
       gel = Math.max(1 - A(0.15, 0.5, s), A(2.45, 2.95, s));
     for (const n of this.N) n.regler(0.002 + 0.021 * eau, gel, A(0.3, 0.5, s) * (1 - A(2.5, 2.9, s)));
-    if (positionDeVue.d > 19) return;
+    if (Dessin.auLoin(19)) return;
     /* les glaçons du dégel, qui tournent et rapetissent */
     const gl = A(0.18, 0.32, s) * (1 - A(0.55, 1.05, s));
     if (gl > 0.03)

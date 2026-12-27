@@ -50,7 +50,7 @@ class Cincle extends Systeme {
 
   dessiner(rdt, now) {
     cinM.count = cinA.count = cinP.count = 0;
-    if (relief.play || !ruisseaux.on || positionDeVue.d > 20) return;
+    if (relief.play || !ruisseaux.on || Dessin.auLoin(20)) return;
     for (const o of this.O) {
       if (o.f.p.dot(contemplation.vc) < 0.94) continue;
       for (const p of o.P) {

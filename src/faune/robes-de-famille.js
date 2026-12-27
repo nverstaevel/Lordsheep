@@ -86,7 +86,7 @@ class RobesDeFamille extends Systeme {
 
   dessiner() {
     rdM.count = 0;
-    if (!this.on || relief.play || !memoireDePlanete.on || positionDeVue.d > 17) return;
+    if (!this.on || relief.play || !memoireDePlanete.on || Dessin.auLoin(17)) return;
     for (const [k, m] of [
       ['sheep', z2Sheep],
       ['wolf', z2Wolf],

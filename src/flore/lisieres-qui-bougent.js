@@ -93,7 +93,7 @@ class LisieresQuiBougent extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of lqTous) m.count = 0;
-    if (!this.F || relief.play || positionDeVue.d > 19) return;
+    if (!this.F || relief.play || Dessin.auLoin(19)) return;
     const s = ArbreParArbre.saison(),
       te = s > 2 && s < 3 ? '#f0a850' : '#ffffff',
       fl = adoucirEntre(0.6, 1, s) * adoucirEntre(2.3, 1.9, s);

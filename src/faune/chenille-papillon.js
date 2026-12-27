@@ -95,7 +95,7 @@ class DeLaChenilleAuPapillon extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cpAll) m.count = 0;
-    if (!petitsMondesDeNuit.on || relief.play || positionDeVue.d > 17) return;
+    if (!petitsMondesDeNuit.on || relief.play || Dessin.auLoin(17)) return;
     for (const P of petitsMondesDeNuit.P) {
       if (P.p.dot(contemplation.vc) < 0.9) continue;
       const ve = 0.05 * leVent * Math.sin(now * 1.5 + P.ph);

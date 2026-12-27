@@ -135,7 +135,7 @@ class FilsDuMonde extends Systeme {
   dessiner(rdt, now) {
     for (const m of lnAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(1),
+      const cv = Regard.cone(1),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         loin = positionDeVue.d;
       const G = this.B;

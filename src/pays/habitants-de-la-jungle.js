@@ -1316,7 +1316,7 @@ const _jH2 = new THREE.Matrix4();
 function dessinDeLaJungle(rdt, now) {
   for (const m of jgAll) m.count = 0;
   if (jungle.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     jgEau.visible = jgBou.visible = jungle.B.dot(contemplation.vc) > 0.3;
     if (jungle.c.dot(contemplation.vc) > 0.3) {

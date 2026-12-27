@@ -89,7 +89,7 @@ class ApresLAverse extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of avsAll) m.count = 0;
-    if (relief.play || positionDeVue.d > 17) return;
+    if (relief.play || Dessin.auLoin(17)) return;
     for (const g of this.L) {
       if (g.p.dot(contemplation.vc) < 0.93) continue;
       const E = AVSE[g.sp],

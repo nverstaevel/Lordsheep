@@ -3,7 +3,7 @@
 class SousLesVagues {
   /* regarde-t-on par ici, d'assez près pour voir sous l'eau ? */
   static vu(p, a) {
-    return !relief.play && Regard.estAutour(p, a) && (plongee.k > 0.2 || distanceDeLaMer() < 17);
+    return !relief.play && Regard.estAutour(p, a) && !Dessin.auLoin(plongee.k > 0.2 ? 99 : 17, distanceDeLaMer());
   }
 
   /* tout près de la vitre, on s'efface au lieu de boucher la vue */

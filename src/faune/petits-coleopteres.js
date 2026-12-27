@@ -202,7 +202,7 @@ class PetitsColeopteres extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cpTous) m.count = 0;
-    if (!this.L || relief.play || positionDeVue.d > 16) return;
+    if (!this.L || relief.play || Dessin.auLoin(16)) return;
     if (this.bon) {
       for (const o of this.C) {
         if (!o.k || o.st === 'cherche' || !Regard.estAutour(o.p, 0.3) || Regard.estCache(o.p)) continue;

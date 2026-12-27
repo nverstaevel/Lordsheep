@@ -13,7 +13,7 @@ class BrumesDEau extends Systeme {
 
   dessiner(rdt, now) {
     brsM.count = 0;
-    if (relief.play || !ruisseaux.on || positionDeVue.d > 22 || !ruisseaux.L.length) return;
+    if (relief.play || !ruisseaux.on || Dessin.auLoin(22) || !ruisseaux.L.length) return;
     for (const l of ruisseaux.L) {
       const e = l.c.dot(directionDuSoleil);
       if (l.c.dot(contemplation.vc) < 0.94) continue;

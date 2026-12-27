@@ -139,7 +139,7 @@ class RoncesEtHaies extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of rhTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 24) return;
+    if (relief.play || Dessin.auLoin(24)) return;
     this.arceaux(now);
     if (!this.L) return;
     const nei = ecosysteme.snow,

@@ -46,7 +46,7 @@ class SouvenirsDeLaForet extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of souAll) m.count = 0;
-    if (!memoireDePlanete.on || relief.play || positionDeVue.d > 24 || !this.L.length) return;
+    if (!memoireDePlanete.on || relief.play || Dessin.auLoin(24) || !this.L.length) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.66 || Regard.estCache(o.p)) continue;
       const a = souAge(o);

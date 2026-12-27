@@ -102,7 +102,7 @@ class SousFeuilles extends Systeme {
   dessiner(rdt, now) {
     SBU.value.set(now, clamp(leVent, 0.3, 1.6), relief.play ? 0 : 1, 0);
     sbBru.count = 0;
-    if (relief.play || positionDeVue.d > 19) return;
+    if (relief.play || Dessin.auLoin(19)) return;
     if ((this.tb -= rdt) <= 0) {
       this.tb = 0.4;
       if (this.fraicheur(contemplation.vc) > 0.05) {

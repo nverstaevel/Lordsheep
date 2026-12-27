@@ -303,7 +303,7 @@ class BandesDeMangoustes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of bmgTous) m.count = 0;
-    if (!this.B || relief.play || positionDeVue.d > 19) return;
+    if (!this.B || relief.play || Dessin.auLoin(19)) return;
     for (const d of this.D) {
       if (!Regard.estAutour(d.p, 0.45)) continue;
       Dessin.repereEn(d.p, d.h, Planete.rayonDuSol(d.p) - 0.01, d.s * 1.9);

@@ -18,6 +18,19 @@ class Regard {
     return p.dot(contemplation.vc) > Math.cos(a);
   }
 
+  /* jusqu'où regarder autour du point visé : au moins cet angle, et toujours un peu plus loin que l'horizon,
+     pour que rien ne surgisse ni ne s'efface à son bord */
+  static cone(angle) {
+    const d = positionDeVue.d;
+    if (Regard._d !== d) {
+      Regard._d = d;
+      /* de près, l'horizon est à deux pas : inutile de chercher loin derrière */
+      const horizon = Math.acos(Math.min(1, R / d)) + 0.12 + 0.26 * Sphere.adoucir(14, 18, d);
+      Regard._cos = Math.cos(horizon);
+    }
+    return Math.min(Math.cos(angle), Regard._cos);
+  }
+
   static estCache(p) {
     return hidC > -1 && p.dot(_hcm) < hidC;
   }

@@ -276,7 +276,7 @@ class Animal {
   monterSurLaGlace(out, seal) {
     const b = this.b,
       a = (this.i * TAU) / 5 + 0.5,
-      r = (seal ? 0.021 : 0.0235) * b.s * Math.cbrt(Math.max(0.01, b.k));
+      r = (seal ? 0.027 : 0.026) * largeurDeLIceberg(b);
     return Sphere.decaler(b.p, r, a, out);
   }
 

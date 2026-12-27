@@ -196,7 +196,7 @@ class NatureDesPays extends Systeme {
   dessiner(rdt, now) {
     for (const m of ntAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(1),
+      const cv = Regard.cone(1),
         loin = positionDeVue.d,
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8);
@@ -255,7 +255,7 @@ class NatureDesPays extends Systeme {
           Dessin.ajouter(ntVap, _zM);
         }
       }
-      if (S && loin < 19)
+      if (S && !Dessin.auLoin(19))
         for (const m of this.K) {
           m.suivreEnDouceur(m.st === 'saute' || m.st === 'sort' ? 1 : k8);
           if (!see(m.vp)) continue;
@@ -296,9 +296,10 @@ class NatureDesPays extends Systeme {
             Dessin.ajouter(ntBon, _nB);
           }
         }
+      Dessin.fondu = 1;
       for (const b of this.B)
         if (see(b.p)) {
-          const s = b.s * (0.25 + 0.75 * Math.cbrt(Math.max(0, b.k)));
+          const s = largeurDeLIceberg(b);
           Dessin.repereEn(
             b.p,
             b.f,
@@ -310,7 +311,7 @@ class NatureDesPays extends Systeme {
           Dessin.ajouter(ntGla, _zM);
         }
       /* le vent qui passe : une vague qui couche les tiges, l'une après l'autre */
-      if (loin < 21) {
+      if (!Dessin.auLoin(21)) {
         const vent = (o, a) => {
             if (!o.h) {
               orages.vitesse(o.p, _n1);
@@ -350,7 +351,7 @@ class NatureDesPays extends Systeme {
           }
       }
       const D = this.D;
-      if (D && loin < 22 && see(D.c)) {
+      if (D && see(D.c) && !Dessin.auLoin(22)) {
         if (D.k > 0.02)
           for (const o of D.F) {
             const k = clamp(D.k * 1.5 - o.d, 0, 1);
@@ -669,7 +670,7 @@ class NatureDesPays extends Systeme {
         if (!Planete.estPolaire(_n3.copy(q).addScaledVector(_n2, 0.07).normalize())) continue;
         const p = q.clone(),
           h = _n2.negate().clone();
-        this.B.push({ p, h, f: Sphere.capAuHasard(p), k: 1, y: 0.25, v: 0, t: 0, s: rnd(0.75, 1.15), ph: rnd(0, 9), i: i & 7 });
+        this.B.push({ p, h, f: Sphere.capAuHasard(p), k: 1, y: 0.25, v: 0, t: 0, s: rnd(1.7, 2.2), ph: rnd(0, 9), i: i & 7 });
         Sons.bruit('glace', p);
         lancerGerbe(2, p, ['#ffffff', '#dff6ff'], 12, 0.7, 0.9, 1.4, 0.06, 1.6);
         this.noter('icebergnait', p);

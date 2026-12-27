@@ -87,7 +87,7 @@ class EauDePres extends Systeme {
   dessiner(rdt, now) {
     EDP.value.set(this.clair, clamp(leVent, 0.2, 1.6), now, relief.play || positionDeVue.d > 21 ? 0 : 1);
     edGe.count = 0;
-    if (relief.play || !ruisseaux.on || positionDeVue.d > 15) return;
+    if (relief.play || !ruisseaux.on || Dessin.auLoin(15)) return;
     for (const g of this.G) {
       const ok = this.propice(g.l);
       if ((g.t -= rdt) <= 0 && ok) this.filer(g);

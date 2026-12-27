@@ -140,7 +140,15 @@ class NuitsDePleineLune extends Systeme {
   dessiner(rdt, now) {
     npPoisson.count = 0;
     npNappe.visible = false;
-    if (!this.c || !this.k || relief.play || distanceDeLaMer() > 17 || !Regard.estAutour(this.c, 0.45) || Regard.estCache(this.c)) return;
+    if (
+      !this.c ||
+      !this.k ||
+      relief.play ||
+      Dessin.auLoin(17, distanceDeLaMer()) ||
+      !Regard.estAutour(this.c, 0.45) ||
+      Regard.estCache(this.c)
+    )
+      return;
     const m = NuitsDePleineLune.montee(this.v);
     this.napper(m);
     for (const o of this.P) {

@@ -357,7 +357,7 @@ class Naissances {
         const q = Sphere.chercherLieu(
             q =>
               Planete.altitude(q) < -0.045 &&
-              (wa === 'chaud' ? Math.abs(q.y) < 0.32 : q.y * sg > 0.5 && q.y * sg < 0.8) &&
+              (wa === 'chaud' ? Math.abs(q.y) < 0.32 : q.y * sg > 0.5 && q.y * sg < 0.7) &&
               !Planete.estGelee(q),
             1200
           ),

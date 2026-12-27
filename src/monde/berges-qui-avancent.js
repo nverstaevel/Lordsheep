@@ -120,7 +120,7 @@ class BergesQuiAvancent extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of bqTous) m.count = 0;
-    if (!this.V || !ruisseaux.on || relief.play || positionDeVue.d > 18) return;
+    if (!this.V || !ruisseaux.on || relief.play || Dessin.auLoin(18)) return;
     for (const v of this.V) {
       if (!Regard.estAutour(v.p, 0.4) || Regard.estCache(v.p)) continue;
       const a = BergesQuiAvancent.age(v),

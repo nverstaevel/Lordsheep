@@ -1183,7 +1183,7 @@ class BushAustralien extends Chronique {
   dessiner(rdt, now) {
     for (const m of ozAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
       ozEau.visible = ozBou.visible = this.B.dot(contemplation.vc) > 0.3;
       if (this.c.dot(contemplation.vc) > 0.3) {

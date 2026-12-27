@@ -99,7 +99,7 @@ class VieDeSouche extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of schAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 23) return;
+    if (!this.ok || relief.play || Dessin.auLoin(23)) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.75 || Regard.estCache(o.p)) continue;
       const a = VieDeSouche.age(o),
@@ -134,7 +134,9 @@ class VieDeSouche extends Systeme {
           Dessin.repereEn(_so2, o.h, g + 0.02, 0.9 * rj, 0.06 * leVent * Math.sin(now * 2 + y), 0, y);
           Dessin.ajouter(schR, _zM, _souK.set(si === 2 ? '#e8b050' : '#ffffff'));
         }
-      if (positionDeVue.d < 17) this.habitants(o, g, haut, now, si, nei);
+      Dessin.fondu = Dessin.presence(17);
+      if (Dessin.fondu > 0) this.habitants(o, g, haut, now, si, nei);
+      Dessin.fondu = Dessin.presence(23);
     }
     for (const m of schAll) {
       m.instanceMatrix.needsUpdate = true;

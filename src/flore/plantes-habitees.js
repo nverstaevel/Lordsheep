@@ -205,7 +205,7 @@ function ntBase(t, out) {
 }
 /* ---------- le bac de glace ---------- */
 
-const hbY = b => 0.035 + 0.05 * b.s * Math.cbrt(Math.max(0, b.k));
+const hbY = b => 0.058 * largeurDeLIceberg(b);
 /* ---------- la rémiz ---------- */
 
 /* ---------- le blé : en bas les souris, en haut la crécerelle ---------- */

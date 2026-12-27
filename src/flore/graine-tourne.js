@@ -64,7 +64,7 @@ class SamaresEtSemis extends Systeme {
 
   dessiner(rdt, now) {
     smM.count = smP.count = 0;
-    if (relief.play || positionDeVue.d > 20) return;
+    if (relief.play || Dessin.auLoin(20)) return;
     for (const g of this.L) {
       const vol = g.y > 0.012;
       Dessin.repereEn(

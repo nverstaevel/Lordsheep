@@ -248,7 +248,7 @@ class BordDeMer extends Systeme {
     bmLam.visible = false;
     if (vu && this.c.dot(contemplation.vc) > 0.5) {
       const loin = distanceDeLaMer(),
-        see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
+        see = p => p.dot(contemplation.vc) > Regard.cone(1) && !Regard.estCache(p),
         n = this.nombre();
       if (this.T > 0.02) {
         const p = this.pointEn(0.72, 0, _bm1),

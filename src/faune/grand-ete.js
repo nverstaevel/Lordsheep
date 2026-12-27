@@ -1017,7 +1017,7 @@ class GrandEte extends Chronique {
   dessiner(rdt, now) {
     for (const m of etAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
       if (this.c) etBoue.visible = etEau.visible = this.c.dot(contemplation.vc) > 0.3;
       this.dessinerCigales(now, see);

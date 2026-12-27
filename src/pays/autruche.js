@@ -146,7 +146,7 @@ class Autruches extends Systeme {
   dessiner(rdt, now) {
     for (const k in atM) atM[k].count = 0;
     const F = this.F;
-    if (!F || relief.play || positionDeVue.d > 22 || F.A[0].p.dot(contemplation.vc) < 0.93) return;
+    if (!F || relief.play || Dessin.auLoin(22) || F.A[0].p.dot(contemplation.vc) < 0.93) return;
     F.A.forEach((e, i) => {
       const nuit = F.st === 'nuit',
         om = F.st === 'ombre' && !i,

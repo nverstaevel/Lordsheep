@@ -57,7 +57,7 @@ function vieDesHetres() {
 }
 function dessinDesHetres(rdt, now) {
   jaM.count = jaF.count = jaR.count = 0;
-  if (relief.play || positionDeVue.d > 24) return;
+  if (relief.play || Dessin.auLoin(24)) return;
   const f = ecosysteme.f,
     bl = ecosysteme.si === 0 ? Sphere.adoucir(0.12, 0.35, f) * (1 - Sphere.adoucir(0.85, 1, f)) : 0,
     fe =

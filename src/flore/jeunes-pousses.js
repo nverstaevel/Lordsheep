@@ -137,7 +137,7 @@ class JeunesPousses extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of jpTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 18) return;
+    if (relief.play || Dessin.auLoin(18)) return;
     for (const t of arbres)
       if (t.sap && !t.dead && t.amt < 0.62 && t.p.dot(contemplation.vc) > 0.95 && !Regard.estCache(t.p)) {
         const c = JPC[ArbreParArbre.port(t)];

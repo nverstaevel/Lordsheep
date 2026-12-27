@@ -211,7 +211,7 @@ class Flaque extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of flqTous) m.count = 0;
-    if (!this.c || relief.play || positionDeVue.d > 18 || !Regard.estAutour(this.c, 0.5)) return;
+    if (!this.c || relief.play || Dessin.auLoin(18) || !Regard.estAutour(this.c, 0.5)) return;
     const y = this.y,
       r = this.bord(),
       nei = Planete.estEnneige(this.c),

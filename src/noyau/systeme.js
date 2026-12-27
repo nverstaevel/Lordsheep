@@ -63,7 +63,12 @@ class Systeme extends Chronique {
   };
 
   brancher() {
-    const crochets = { k: this.nom, reset: () => this.recommencer(), sim: dt => this.vivre(dt), frame: (dt, t) => this.dessiner(dt, t) };
+    const crochets = {
+      k: this.nom,
+      reset: () => this.recommencer(),
+      sim: dt => this.vivre(dt),
+      frame: (dt, t) => ((Dessin.fondu = 1), this.dessiner(dt, t), (Dessin.fondu = 1))
+    };
     for (const [ancien, methode] of Object.entries(Systeme.CROCHETS))
       if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
     REGISTRE.push(crochets);

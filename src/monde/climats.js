@@ -76,6 +76,7 @@ class Climats extends Systeme {
     for (const t of arbres) t.cl_w = undefined;
     for (const g of herbes) g.cl_w = undefined;
     this.nu = arbres.length;
+    buildIce();
   }
 
   /* à quel point un endroit est chaud toute l'année ; en haut des montagnes, l'hiver reprend ses droits */

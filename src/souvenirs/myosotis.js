@@ -93,7 +93,7 @@ class Myosotis extends Systeme {
 
   dessiner(rdt, now) {
     myM.count = 0;
-    if (!this.on || relief.play || !memoireDePlanete.on || positionDeVue.d > 17) return;
+    if (!this.on || relief.play || !memoireDePlanete.on || Dessin.auLoin(17)) return;
     for (const l of this.liste()) {
       if (!Regard.estAutour(l.p, 0.4) || Regard.estCache(l.p)) continue;
       const k = Myosotis.force(l.o);

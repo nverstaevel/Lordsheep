@@ -99,7 +99,7 @@ class SoucheDeTresPres extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of sdTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 16) return;
+    if (relief.play || Dessin.auLoin(16)) return;
     for (const o of this.L) {
       const p = o.s.p;
       if (!Regard.estAutour(p, 0.22) || Regard.estCache(p)) continue;

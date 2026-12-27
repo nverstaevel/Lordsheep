@@ -583,7 +583,7 @@ function dessinDeLOcean(rdt, now) {
   }
   teintesDuRecif.value = now;
   const vc = contemplation.vc,
-    cv = Math.cos(0.95),
+    cv = Regard.cone(0.95),
     pl = plongee.k > 0.8,
     k9 = Math.min(1, rdt * 9);
   {

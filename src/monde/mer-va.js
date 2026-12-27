@@ -170,7 +170,7 @@ class Marees extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of mrAll) m.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 23 || vieNocturne.k > 0.5) return;
+    if (!this.on || relief.play || Dessin.auLoin(23) || vieNocturne.k > 0.5) return;
     const n = littoral.n,
       cv = Math.cos(clamp(0.18 + (positionDeVue.d - 12) * 0.05, 0.3, 0.62));
     for (const m of this.C) {

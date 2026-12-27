@@ -30,7 +30,7 @@ class PlantesGrimpantes extends Systeme {
 
   dessiner(rdt, now) {
     liL.count = liU.count = 0;
-    if (relief.play || positionDeVue.d > 19) return;
+    if (relief.play || Dessin.auLoin(19)) return;
     const an = (memoireDePlanete.m && memoireDePlanete.m.an) || 1,
       pose = (t, a, y, s, m, c) => {
         const S = Dessin.hauteurDuTronc(t);

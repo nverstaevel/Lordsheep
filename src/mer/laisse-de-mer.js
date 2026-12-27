@@ -201,7 +201,7 @@ class LaisseDeMer extends Systeme {
   dessiner(rdt, now) {
     for (const m of ldmTous) m.count = 0;
     mrLai.count = 0;
-    if (relief.play || distanceDeLaMer() > 19 || !this.visibles || vieNocturne.k > 0.5) return;
+    if (relief.play || Dessin.auLoin(19, distanceDeLaMer()) || !this.visibles || vieNocturne.k > 0.5) return;
     const n = littoral.n;
     for (const l of this.visibles) {
       if (Planete.estEnneige(l.p)) continue;

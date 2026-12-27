@@ -278,7 +278,7 @@ class Profondeurs extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of prAll) m.count = 0;
-    if (!this.on || relief.play || distanceDeLaMer() > 20) return;
+    if (!this.on || relief.play || Dessin.auLoin(20, distanceDeLaMer())) return;
     const vc = contemplation.vc;
     for (const F of this.F) {
       if (F.c.dot(vc) < 0.84) continue;

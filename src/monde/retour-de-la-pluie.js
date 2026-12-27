@@ -118,7 +118,7 @@ class RetourDeLaPluie extends Systeme {
   dessiner(rdt, now) {
     for (const m of rplAll) m.count = 0;
     const R = this.R;
-    if (!R || relief.play || positionDeVue.d > 17) return;
+    if (!R || relief.play || Dessin.auLoin(17)) return;
     const age = clamp((190 - R.t) / 30, 0, 1);
     for (const g of R.G) {
       if (g.t < 0 || g.t > g.l) continue;

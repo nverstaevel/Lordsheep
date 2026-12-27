@@ -817,7 +817,7 @@ function dessinDuRecif(rdt, now) {
   if (!recif.on || relief.play) return;
   teintesDuRecif.value = now;
   const vc = contemplation.vc,
-    cv = Math.cos(0.85),
+    cv = Regard.cone(0.85),
     pl = plongee.k > 0.8;
   let S = null;
   const met = (m, x, y, r, a, sc, p = 0, ro = 0, yw = 0, sy = 1) => {

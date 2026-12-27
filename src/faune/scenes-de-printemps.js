@@ -340,7 +340,7 @@ function vieDuPrintemps(dt) {
 function dessinDuPrintemps(rdt, now) {
   for (const m of epAll) m.count = 0;
   if (grandPrintemps.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     grandPrintemps.dessinerGrebes(now, see);
     grandPrintemps.dessinerLievres(rdt, now, see);

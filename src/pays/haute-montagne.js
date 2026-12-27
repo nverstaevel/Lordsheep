@@ -255,7 +255,7 @@ class HauteMontagne extends Systeme {
             ? clamp(1 - ecosysteme.f * 3, 0, 1)
             : 0;
     this.kf = kf;
-    if (kf > 0.03 && positionDeVue.d < 18.5)
+    if (kf > 0.03 && !Dessin.auLoin(18.5))
       for (const o of this.F) {
         if (o.p.dot(vc) < 0.8 || Planete.altitude(o.p) > texturesSol.value - 0.005) continue;
         Dessin.repereEn(
@@ -268,7 +268,7 @@ class HauteMontagne extends Systeme {
         );
         Dessin.ajouter(haFl[o.k], _zM);
       }
-    if (positionDeVue.d < 20) {
+    if (!Dessin.auLoin(20)) {
       for (const o of this.C) {
         if (!o.r) continue;
         if (!o.vp) o.vp = o.p.clone();
@@ -290,7 +290,7 @@ class HauteMontagne extends Systeme {
           }
       }
       const T = this.T;
-      if (T && positionDeVue.d < 16) {
+      if (T && !Dessin.auLoin(16)) {
         if (!T.vp) T.vp = T.p.clone();
         else Dessin.suivreLeSol(T.vp, T.p, Math.min(1, rdt * 10));
         /* il se tient contre la pente */ const e = 0.004,

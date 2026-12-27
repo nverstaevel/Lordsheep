@@ -53,7 +53,7 @@ class PeuDeLaine extends Systeme {
 
   dessiner(rdt, now) {
     lnM.count = lnO.count = lneA.count = 0;
-    if (relief.play || positionDeVue.d > 20) return;
+    if (relief.play || Dessin.auLoin(20)) return;
     const cote = (l, d, y, s, m) => {
       _gx1
         .copy(l.t.p)

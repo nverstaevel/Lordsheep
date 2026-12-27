@@ -100,7 +100,7 @@ class DeuxSaisonsDuBush extends Systeme {
       return;
     }
     if (this.N) this.N.regler(0.001 + 0.038 * (this.e || 0), 0, 1);
-    if (positionDeVue.d > 20) return;
+    if (Dessin.auLoin(20)) return;
     const see = p => p.dot(contemplation.vc) > 0.85 && !Regard.estCache(p);
     for (const o of this.M) {
       if (!see(o.p)) continue;

@@ -140,7 +140,7 @@ class Clairieres extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of clAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 20) return;
+    if (!this.ok || relief.play || Dessin.auLoin(20)) return;
     const s = ecosysteme.si + ecosysteme.f,
       vert = Sphere.adoucir(0.15, 0.7, s) * (1 - Sphere.adoucir(2.5, 2.95, s)),
       fl = Sphere.adoucir(0.75, 1.15, s) * (1 - Sphere.adoucir(2.05, 2.4, s)),

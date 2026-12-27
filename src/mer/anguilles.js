@@ -116,7 +116,7 @@ class Anguilles extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of agTous) m.count = 0;
-    if (!this.M || !this.sens || distanceDeLaMer() > 17) return;
+    if (!this.M || !this.sens || Dessin.auLoin(17, distanceDeLaMer())) return;
     const gr = this.sens < 0,
       s = gr ? 1.5 : 0.75;
     for (const o of this.L) {

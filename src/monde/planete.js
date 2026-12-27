@@ -14,12 +14,16 @@ class Planete {
     return Math.abs(q.y) > POLE;
   }
 
+  /* la mer ne prend en glace que loin des tropiques, et jamais au bord d'un pays chaud */
+  static merDuFroid(q) {
+    return Math.abs(q.y) > 0.52 && climats.aleatoire(q) < 0.2;
+  }
+
   static estGelee(q) {
     const h = Planete.altitude(q);
     if (h > NIVEAU_DES_TERRES) return false;
     if (Planete.estPolaire(q)) return true;
-    if (h <= -0.035) return false;
-    return ecosysteme.frozen;
+    return ecosysteme.frozen && h > -0.035 && Planete.merDuFroid(q);
   }
 
   static estTerre(q) {

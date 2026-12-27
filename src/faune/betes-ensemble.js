@@ -333,7 +333,7 @@ function czFrame4(rdt, now) {
       0,
       fl ? 0.3 : 0
     );
-    Dessin.repereEn(h.p, Dessin.tourDeFace(h.p, h.h), r, TAILLES.heron, pitch, 0, 0, 1);
+    Dessin.repereEn(h.p, Dessin.tourDeFace(h.p, h.h), Planete.estGelee(h.p) ? Math.max(r, R + 0.022) : r, TAILLES.heron, pitch, 0, 0, 1);
     z2Heron.setMatrixAt(i, _zM);
     if (fl) {
       const a = Math.sin(now * 5 + h.id) * 0.7;

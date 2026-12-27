@@ -293,12 +293,12 @@ const ntMkS = Forme.enNombreAvecContour(
 /* ---------- la glace, les champs, le désert ---------- */
 const ntGla = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cone(0.3, 0.5, 6), '#f4fbff', Forme.place(-0.06, 0.16, 0, 1.1, 1, 0.85)],
-    [Forme.cone(0.2, 0.36, 5), '#e2f3fc', Forme.place(0.18, 0.1, 0.06, 1, 1, 0.9)],
-    [Forme.cone(0.15, 0.3, 5), '#ffffff', Forme.place(-0.24, 0.07, 0.1)],
-    [Forme.boite(0.55, 0.1, 0.4), '#d4ecf8', Forme.place(0.02, -0.02, 0, 1, 1, 1, 0, 0.3)],
-    [Forme.cone(0.4, 0.55, 7), '#8fd0ec', Forme.place(0, -0.31, 0, 1, 1, 0.85, Math.PI)],
-    [Forme.boite(0.012, 0.3, 0.02), '#9adcf2', Forme.place(0.03, 0.14, 0.2, 1, 1, 1, 0.5)]
+    /* un sommet au milieu, et tout autour un large rebord où l'on peut se tenir */
+    [Forme.cone(0.16, 0.5, 6), '#f4fbff', Forme.place(-0.02, 0.28, 0, 1.1, 1, 0.9)],
+    [Forme.cone(0.11, 0.3, 5), '#e2f3fc', Forme.place(0.09, 0.18, 0.05)],
+    [Forme.cone(0.09, 0.24, 5), '#ffffff', Forme.place(-0.11, 0.16, 0.06)],
+    [Forme.cylindre(0.4, 0.44, 0.12, 9), '#e4f4fc', Forme.place(0, 0, 0)],
+    [Forme.cone(0.4, 0.55, 7), '#8fd0ec', Forme.place(0, -0.31, 0, 1, 1, 0.85, Math.PI)]
   ]),
   3,
   0.01

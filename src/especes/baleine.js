@@ -1,4 +1,47 @@
 class Baleine extends Animal {
+  /* la queue comprise, elle reste dans l'eau libre : au bord de la glace elle glisse vers le large et fait demi-tour */
+  static LIMITE = 0.74;
+  garderLeLarge(dt) {
+    this.eviterLaBanquise(dt);
+    this.chercherLeCreux(dt);
+    /* jamais plus près de la rive qu'à l'instant d'avant */
+    const h = Planete.altitude(this.p);
+    if (this.ici && h > -0.036 && h > this.ici.h && Sphere.distance(this.ici.p, this.p) < 0.05) this.p.copy(this.ici.p);
+    else this.ici = { p: this.ici ? this.ici.p.copy(this.p) : this.p.clone(), h };
+  }
+
+  chercherLeCreux(dt) {
+    for (const s of [0.13, 0, -0.11]) {
+      _va
+        .copy(this.p)
+        .addScaledVector(this.h, s * 1.15)
+        .normalize();
+      if (Planete.altitude(_va) < (Planete.merDuFroid(_va) ? -0.042 : -0.034)) continue;
+      /* le fond remonte : elle cherche autour d'elle l'eau la plus profonde */
+      let creux = 1;
+      for (let i = 0; i < 10; i++) {
+        const z = Planete.altitude(Sphere.decaler(this.p, 0.13, i * 0.628, _vb));
+        if (z < creux && Math.abs(_vb.y) < Baleine.LIMITE + 0.02) {
+          creux = z;
+          _vc.copy(_vb);
+        }
+      }
+      if (creux > -0.02) return;
+      if (s >= 0) Animal.tournerVers(this, _vc, dt * 0.9);
+      this.p.addScaledVector(_vc.sub(this.p), Math.min(1, dt * 0.17)).normalize();
+      return;
+    }
+  }
+
+  eviterLaBanquise(dt) {
+    const trop = Math.abs(this.p.y) - Baleine.LIMITE;
+    if (trop < -0.02) return;
+    Animal.tournerVers(this, _va.set(this.p.x, 0, this.p.z).normalize(), dt * 0.6);
+    if (trop <= 0) return;
+    this.p.y -= Math.sign(this.p.y) * Math.min(trop, dt * 0.05);
+    this.p.normalize();
+  }
+
   /* la baleine tourne sous les sardines en soufflant un rideau de bulles, puis monte au milieu, la gueule ouverte */
   soufflerSonFilet(dt) {
     const f = this.fi,
@@ -78,6 +121,7 @@ class Baleine extends Animal {
       }
       return;
     }
+    this.garderLeLarge(dt);
     /* la montée */ const k = clamp(f.t / 2.6, 0, 1.6);
     if (f.t < 1.2) go(f.c, clamp(d * 1.2, 0.01, 0.07), 5);
     this.ro *= 1 - Math.min(1, dt * 3);

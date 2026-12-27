@@ -251,7 +251,7 @@ class FruitsMurs extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of fmAll) m.count = 0;
-    if (relief.play || positionDeVue.d > 21) return;
+    if (relief.play || Dessin.auLoin(21)) return;
     const s = ecosysteme.si + ecosysteme.f,
       fl = Sphere.adoucir(0.3, 0.42, s) * (1 - Sphere.adoucir(0.72, 0.9, s)),
       gr = Sphere.adoucir(0.85, 1.85, s),

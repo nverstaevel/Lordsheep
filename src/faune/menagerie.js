@@ -497,12 +497,23 @@ class Menagerie {
     }
     for (const pod of this.dolph) {
       const ahead = _zt.copy(pod.p).addScaledVector(pod.h, 0.15).normalize();
-      if (!okDeep(ahead) && !(pod.hunt && !(pod.out > 0))) Animal.faireTourner(pod, dt * (pod.hunt ? 1.8 : 1.1));
+      if (!okDeep(ahead) && (!(pod.hunt && !(pod.out > 0)) || Planete.estGelee(ahead)))
+        Animal.faireTourner(pod, dt * (pod.hunt ? 1.8 : 1.1));
       else Animal.faireTourner(pod, Math.sin(T * 0.07) * dt * 0.1);
+      const fond = Planete.altitude(pod.p);
+      _zz.copy(pod.p);
       Animal.faireAvancer(pod, 0.02, dt);
+      /* au bord de la glace, on tourne sur place plutôt que de passer dessous */
+      if (Planete.merDuFroid(pod.p) && Planete.altitude(pod.p) > Math.max(-0.045, fond)) pod.p.copy(_zz);
       _zx.crossVectors(pod.p, pod.h);
       for (const d of pod.m) {
-        d.p.copy(pod.p).addScaledVector(pod.h, d.dy).addScaledVector(_zx, d.dx).normalize();
+        d.se = (d.se ?? 1) + ((d.pris ? 0.1 : 1) - (d.se ?? 1)) * Math.min(1, dt * 0.8);
+        d.p
+          .copy(pod.p)
+          .addScaledVector(pod.h, d.dy * d.se)
+          .addScaledVector(_zx, d.dx * d.se)
+          .normalize();
+        d.pris = Planete.estGelee(d.p) || (d.pris && d.se > 0.2);
         const t0 = d.t;
         d.t -= dt;
         if (t0 > 0 && d.t <= 0) {
@@ -713,7 +724,8 @@ class Menagerie {
       si = 0;
     for (const fam of this.ducks) {
       const m = fam.mom,
-        bob = R + 0.012 * Math.sin(now * 2 + m.ph);
+        glace = Planete.estGelee(m.p),
+        bob = glace ? R + 0.022 : R + 0.012 * Math.sin(now * 2 + m.ph);
       if (fam.kind === 'swan') {
         Dessin.repereEn(m.p, Dessin.tourDeFace(m.p, m.head), bob, m.sc, 0, Math.sin(now + 1) * 0.04);
         if (si < 4) {
@@ -746,7 +758,7 @@ class Menagerie {
         Dessin.repereEn(
           k.p,
           Dessin.tourDeFace(k.p, k.head),
-          R + 0.01 * Math.sin(now * 2.6 + k.ph),
+          glace ? R + 0.022 : R + 0.01 * Math.sin(now * 2.6 + k.ph),
           fam.kind === 'swan' ? k.sc : ecosysteme.si === 0 ? 1.05 + ecosysteme.f * 0.4 : 1.5,
           k.plongerLaTete(now),
           Math.sin(now * 2 + k.ph) * 0.08
@@ -759,7 +771,7 @@ class Menagerie {
         } else if (ki < 12) {
           if (ecosysteme.si <= 1) z2Kid.setMatrixAt(ki++, _zM);
           else if (di < 6) {
-            Dessin.repereEn(k.p, Dessin.tourDeFace(k.p, k.head), R + 0.01 * Math.sin(now * 2.6 + k.ph), 1.4, 0, 0);
+            Dessin.repereEn(k.p, Dessin.tourDeFace(k.p, k.head), glace ? R + 0.022 : R + 0.01 * Math.sin(now * 2.6 + k.ph), 1.4, 0, 0);
             poserLeSquelette(z2Duck, di, 0, 0, 0, 0, Dessin.regardVague(now, k.ph, 0.7));
             z2Duck.setMatrixAt(di++, _zM);
           }

@@ -130,7 +130,7 @@ class NuitVivante extends Systeme {
 
   dessiner(rdt, now) {
     nvLu.count = nvHa.count = 0;
-    if (!this.F.length || relief.play || positionDeVue.d > 22) return;
+    if (!this.F.length || relief.play || Dessin.auLoin(22)) return;
     for (const f of this.F) {
       if (f.p.dot(contemplation.vc) < 0.8) continue;
       const b = Math.pow(0.5 + 0.5 * Math.sin(now * 1.7 + f.i * 0.55), 2.2) * this.ff,

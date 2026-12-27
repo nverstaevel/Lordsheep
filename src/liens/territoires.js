@@ -37,7 +37,7 @@ class Territoires extends Systeme {
 
   dessiner() {
     trTer.count = trGri.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 21) return;
+    if (!this.on || relief.play || Dessin.auLoin(21)) return;
     const nb = Planete.estEnneige(contemplation.vc);
     for (const b of this.B) {
       if (b.f < 0.04 || b.p.dot(contemplation.vc) < 0.8) continue;

@@ -188,7 +188,7 @@ class Toundra extends Systeme {
   dessiner(rdt, now) {
     for (const m of tuAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8),
         b = this.bl,

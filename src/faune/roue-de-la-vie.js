@@ -525,7 +525,7 @@ class RoueDeLaVie {
   }
 
   vivreBousiers(dt) {
-    const cv = Math.cos(0.9);
+    const cv = Regard.cone(0.9);
     for (const e of [...betes.flock, ...contemplation.walkers, ...betesDesPays.boars, ...betes.bears, ...betes.foxes, ...betes.hogs]) {
       if (e.kind === 'peng' || e.lamb || e.p.dot(contemplation.vc) < cv) continue;
       if (e.grn > 0) {

@@ -163,7 +163,7 @@ class MareEnUneSaison extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of muAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 18) return;
+    if (!this.ok || relief.play || Dessin.auLoin(18)) return;
     const a = MareEnUneSaison.age();
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.9) continue;

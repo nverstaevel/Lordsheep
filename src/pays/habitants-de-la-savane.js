@@ -591,7 +591,7 @@ function vieDeLaSavane(dt) {
 function dessinDeLaSavane(rdt, now) {
   for (const m of knAll) m.count = 0;
   if (savane.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     for (const A of savane.A)
       if (see(A.p)) {

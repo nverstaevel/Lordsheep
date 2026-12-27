@@ -596,7 +596,7 @@ class Animal {
   monterSurLaGlace(out, seal) {
     const b = this.b,
       a = (this.i * TAU) / 5 + 0.5,
-      r = (seal ? 0.021 : 0.0235) * b.s * Math.cbrt(Math.max(0.01, b.k));
+      r = (seal ? 0.027 : 0.026) * largeurDeLIceberg(b);
     return Sphere.decaler(b.p, r, a, out);
   }
 
@@ -1205,6 +1205,49 @@ class Aigle extends Animal {
   }
 }
 class Baleine extends Animal {
+  /* la queue comprise, elle reste dans l'eau libre : au bord de la glace elle glisse vers le large et fait demi-tour */
+  static LIMITE = 0.74;
+  garderLeLarge(dt) {
+    this.eviterLaBanquise(dt);
+    this.chercherLeCreux(dt);
+    /* jamais plus près de la rive qu'à l'instant d'avant */
+    const h = Planete.altitude(this.p);
+    if (this.ici && h > -0.036 && h > this.ici.h && Sphere.distance(this.ici.p, this.p) < 0.05) this.p.copy(this.ici.p);
+    else this.ici = { p: this.ici ? this.ici.p.copy(this.p) : this.p.clone(), h };
+  }
+
+  chercherLeCreux(dt) {
+    for (const s of [0.13, 0, -0.11]) {
+      _va
+        .copy(this.p)
+        .addScaledVector(this.h, s * 1.15)
+        .normalize();
+      if (Planete.altitude(_va) < (Planete.merDuFroid(_va) ? -0.042 : -0.034)) continue;
+      /* le fond remonte : elle cherche autour d'elle l'eau la plus profonde */
+      let creux = 1;
+      for (let i = 0; i < 10; i++) {
+        const z = Planete.altitude(Sphere.decaler(this.p, 0.13, i * 0.628, _vb));
+        if (z < creux && Math.abs(_vb.y) < Baleine.LIMITE + 0.02) {
+          creux = z;
+          _vc.copy(_vb);
+        }
+      }
+      if (creux > -0.02) return;
+      if (s >= 0) Animal.tournerVers(this, _vc, dt * 0.9);
+      this.p.addScaledVector(_vc.sub(this.p), Math.min(1, dt * 0.17)).normalize();
+      return;
+    }
+  }
+
+  eviterLaBanquise(dt) {
+    const trop = Math.abs(this.p.y) - Baleine.LIMITE;
+    if (trop < -0.02) return;
+    Animal.tournerVers(this, _va.set(this.p.x, 0, this.p.z).normalize(), dt * 0.6);
+    if (trop <= 0) return;
+    this.p.y -= Math.sign(this.p.y) * Math.min(trop, dt * 0.05);
+    this.p.normalize();
+  }
+
   /* la baleine tourne sous les sardines en soufflant un rideau de bulles, puis monte au milieu, la gueule ouverte */
   soufflerSonFilet(dt) {
     const f = this.fi,
@@ -1284,6 +1327,7 @@ class Baleine extends Animal {
       }
       return;
     }
+    this.garderLeLarge(dt);
     /* la montée */ const k = clamp(f.t / 2.6, 0, 1.6);
     if (f.t < 1.2) go(f.c, clamp(d * 1.2, 0.01, 0.07), 5);
     this.ro *= 1 - Math.min(1, dt * 3);
@@ -3472,6 +3516,19 @@ class Regard {
     return p.dot(contemplation.vc) > Math.cos(a);
   }
 
+  /* jusqu'où regarder autour du point visé : au moins cet angle, et toujours un peu plus loin que l'horizon,
+     pour que rien ne surgisse ni ne s'efface à son bord */
+  static cone(angle) {
+    const d = positionDeVue.d;
+    if (Regard._d !== d) {
+      Regard._d = d;
+      /* de près, l'horizon est à deux pas : inutile de chercher loin derrière */
+      const horizon = Math.acos(Math.min(1, R / d)) + 0.12 + 0.26 * Sphere.adoucir(14, 18, d);
+      Regard._cos = Math.cos(horizon);
+    }
+    return Math.min(Math.cos(angle), Regard._cos);
+  }
+
   static estCache(p) {
     return hidC > -1 && p.dot(_hcm) < hidC;
   }
@@ -3965,9 +4022,40 @@ class Dessin {
     return _zM;
   }
 
+  /* Rien ne disparaît d'un coup quand on s'éloigne : passé la limite, on rapetisse doucement jusqu'à n'être plus rien. */
+  static FONDU = 3;
+  /** Combien on est encore là, à cette distance : 1 tout entier, 0 plus du tout. */
+  static presence(limite, d = positionDeVue.d) {
+    return 1 - Sphere.adoucir(limite, limite + Dessin.FONDU, d);
+  }
+
+  /** Trop loin pour être dessiné ? Sinon, ce qui suit est dessiné à la bonne taille. */
+  static auLoin(limite, d) {
+    const k = Dessin.presence(limite, d);
+    Dessin.fondu = k || 1;
+    _zp.set(0, 0, 0);
+    return k <= 0;
+  }
+
+  static fondu = 1;
+
+  /* autour de ses pattes, pour que la tête et les ailes suivent le corps */
+  static rapetisser(M4) {
+    const k = Dessin.fondu,
+      e = _dsLoin.copy(M4).elements;
+    for (let i = 0; i < 11; i++) if (i % 4 < 3) e[i] *= k;
+    if (Math.abs(e[12] - _zp.x) + Math.abs(e[13] - _zp.y) + Math.abs(e[14] - _zp.z) < 0.7) {
+      e[12] = lerp(_zp.x, e[12], k);
+      e[13] = lerp(_zp.y, e[13], k);
+      e[14] = lerp(_zp.z, e[14], k);
+    }
+    return _dsLoin;
+  }
+
   static ajouter(m, M4, c) {
     const i = m.count;
     if (i >= m.instanceMatrix.count) return -1;
+    if (Dessin.fondu < 1) M4 = Dessin.rapetisser(M4);
     if (m.pas) pasDesOiseaux.marcher(m, i, (M4 = _dsPas.copy(M4)));
     m.setMatrixAt(i, M4);
     if (c) m.setColorAt(i, c);
@@ -3984,7 +4072,8 @@ class Dessin {
   static aile(mesh, i, side, a, y, fold) {
     _zW.makeTranslation(0, y, 0).multiply(_zR.makeRotationZ(side * a));
     if (fold) _zW.multiply(_zR.makeScale(1 - 0.5 * fold, 1, 1));
-    mesh.setMatrixAt(i, _zR.multiplyMatrices(_zM, _zW));
+    _zR.multiplyMatrices(_zM, _zW);
+    mesh.setMatrixAt(i, Dessin.fondu < 1 ? Dessin.rapetisser(_zR) : _zR);
   }
 
   static tourDeFace(p, h) {
@@ -4043,13 +4132,14 @@ class Dessin {
   static ajouterSiPlace(m, c) {
     const i = m.count;
     if (i >= m.instanceMatrix.count) return -1;
-    m.setMatrixAt(i, _zM);
+    m.setMatrixAt(i, Dessin.fondu < 1 ? Dessin.rapetisser(_zM) : _zM);
     if (c) m.setColorAt(i, c);
     m.count++;
     return i;
   }
 }
-const _dsPas = new THREE.Matrix4();
+const _dsPas = new THREE.Matrix4(),
+  _dsLoin = new THREE.Matrix4();
 /** Les pièces dont tout est fait : des volumes simples, assemblés, puis dessinés en nombre. */
 class Forme {
   static sphere(r, w = 12, h = 9) {
@@ -4764,12 +4854,16 @@ class Planete {
     return Math.abs(q.y) > POLE;
   }
 
+  /* la mer ne prend en glace que loin des tropiques, et jamais au bord d'un pays chaud */
+  static merDuFroid(q) {
+    return Math.abs(q.y) > 0.52 && climats.aleatoire(q) < 0.2;
+  }
+
   static estGelee(q) {
     const h = Planete.altitude(q);
     if (h > NIVEAU_DES_TERRES) return false;
     if (Planete.estPolaire(q)) return true;
-    if (h <= -0.035) return false;
-    return ecosysteme.frozen;
+    return ecosysteme.frozen && h > -0.035 && Planete.merDuFroid(q);
   }
 
   static estTerre(q) {
@@ -7249,6 +7343,7 @@ function newWorld() {
   buildIce();
 }
 const iceMat = Forme.matiereBD({ color: '#e2f3ff', transparent: true, opacity: 0, depthWrite: false });
+const _iceQ = new V3();
 let iceMesh = null,
   capMesh = null;
 const capMat = Forme.matiereBD({ color: '#eef8ff', emissive: '#4d5d72' });
@@ -7294,7 +7389,9 @@ function buildIce() {
       const h = hv[f + k];
       if (h < -0.035 || h > 0.006) ok = false;
       if (h < 0) w = true;
-      if (Math.abs(dirs[(f + k) * 3 + 1]) <= POLE - 0.004) pl = false;
+      const y = Math.abs(dirs[(f + k) * 3 + 1]);
+      if (y <= POLE - 0.004) pl = false;
+      if (y <= 0.52 || !Planete.merDuFroid(_iceQ.fromArray(dirs, (f + k) * 3))) ok = false;
     }
     if (!ok || !w || pl) continue;
     for (let k = 0; k < 3; k++) {
@@ -8939,7 +9036,7 @@ class VueContemplation {
       const ahead = _zt.copy(w.p).addScaledVector(w.h, 0.12).normalize();
       if (
         w.mg
-          ? Planete.altitude(ahead) > -0.018
+          ? Planete.altitude(ahead) > (Planete.merDuFroid(ahead) ? -0.037 : -0.018)
           : Planete.altitude(ahead) > -0.035 ||
             Planete.estPolaire(ahead) ||
             (recif.on && recif.S.some(S => S.p.dot(ahead) > Math.cos(0.27))) ||
@@ -8948,6 +9045,7 @@ class VueContemplation {
         Animal.faireTourner(w, dt * 0.9);
       else Animal.faireTourner(w, Math.sin(T * 0.05 + w.id * 3) * dt * 0.08);
       Animal.faireAvancer(w, (w.st === 'surface' ? 0.006 : 0.012) * vk, dt);
+      w.garderLeLarge(dt);
       const tgR =
         w.st === 'swim'
           ? R - 0.62
@@ -9621,6 +9719,7 @@ class VueContemplation {
       this.shootT = rnd(9, 22);
       etoileFilante();
     }
+    Dessin.fondu = 1;
     betes.dessiner(rdt, now, vc, day);
     this.cadrer(rdtVue);
     this.dessinerInterface(rdt);
@@ -14773,12 +14872,23 @@ class Menagerie {
     }
     for (const pod of this.dolph) {
       const ahead = _zt.copy(pod.p).addScaledVector(pod.h, 0.15).normalize();
-      if (!okDeep(ahead) && !(pod.hunt && !(pod.out > 0))) Animal.faireTourner(pod, dt * (pod.hunt ? 1.8 : 1.1));
+      if (!okDeep(ahead) && (!(pod.hunt && !(pod.out > 0)) || Planete.estGelee(ahead)))
+        Animal.faireTourner(pod, dt * (pod.hunt ? 1.8 : 1.1));
       else Animal.faireTourner(pod, Math.sin(T * 0.07) * dt * 0.1);
+      const fond = Planete.altitude(pod.p);
+      _zz.copy(pod.p);
       Animal.faireAvancer(pod, 0.02, dt);
+      /* au bord de la glace, on tourne sur place plutôt que de passer dessous */
+      if (Planete.merDuFroid(pod.p) && Planete.altitude(pod.p) > Math.max(-0.045, fond)) pod.p.copy(_zz);
       _zx.crossVectors(pod.p, pod.h);
       for (const d of pod.m) {
-        d.p.copy(pod.p).addScaledVector(pod.h, d.dy).addScaledVector(_zx, d.dx).normalize();
+        d.se = (d.se ?? 1) + ((d.pris ? 0.1 : 1) - (d.se ?? 1)) * Math.min(1, dt * 0.8);
+        d.p
+          .copy(pod.p)
+          .addScaledVector(pod.h, d.dy * d.se)
+          .addScaledVector(_zx, d.dx * d.se)
+          .normalize();
+        d.pris = Planete.estGelee(d.p) || (d.pris && d.se > 0.2);
         const t0 = d.t;
         d.t -= dt;
         if (t0 > 0 && d.t <= 0) {
@@ -14989,7 +15099,8 @@ class Menagerie {
       si = 0;
     for (const fam of this.ducks) {
       const m = fam.mom,
-        bob = R + 0.012 * Math.sin(now * 2 + m.ph);
+        glace = Planete.estGelee(m.p),
+        bob = glace ? R + 0.022 : R + 0.012 * Math.sin(now * 2 + m.ph);
       if (fam.kind === 'swan') {
         Dessin.repereEn(m.p, Dessin.tourDeFace(m.p, m.head), bob, m.sc, 0, Math.sin(now + 1) * 0.04);
         if (si < 4) {
@@ -15022,7 +15133,7 @@ class Menagerie {
         Dessin.repereEn(
           k.p,
           Dessin.tourDeFace(k.p, k.head),
-          R + 0.01 * Math.sin(now * 2.6 + k.ph),
+          glace ? R + 0.022 : R + 0.01 * Math.sin(now * 2.6 + k.ph),
           fam.kind === 'swan' ? k.sc : ecosysteme.si === 0 ? 1.05 + ecosysteme.f * 0.4 : 1.5,
           k.plongerLaTete(now),
           Math.sin(now * 2 + k.ph) * 0.08
@@ -15035,7 +15146,7 @@ class Menagerie {
         } else if (ki < 12) {
           if (ecosysteme.si <= 1) z2Kid.setMatrixAt(ki++, _zM);
           else if (di < 6) {
-            Dessin.repereEn(k.p, Dessin.tourDeFace(k.p, k.head), R + 0.01 * Math.sin(now * 2.6 + k.ph), 1.4, 0, 0);
+            Dessin.repereEn(k.p, Dessin.tourDeFace(k.p, k.head), glace ? R + 0.022 : R + 0.01 * Math.sin(now * 2.6 + k.ph), 1.4, 0, 0);
             poserLeSquelette(z2Duck, di, 0, 0, 0, 0, Dessin.regardVague(now, k.ph, 0.7));
             z2Duck.setMatrixAt(di++, _zM);
           }
@@ -18265,7 +18376,7 @@ function czFrame4(rdt, now) {
       0,
       fl ? 0.3 : 0
     );
-    Dessin.repereEn(h.p, Dessin.tourDeFace(h.p, h.h), r, TAILLES.heron, pitch, 0, 0, 1);
+    Dessin.repereEn(h.p, Dessin.tourDeFace(h.p, h.h), Planete.estGelee(h.p) ? Math.max(r, R + 0.022) : r, TAILLES.heron, pitch, 0, 0, 1);
     z2Heron.setMatrixAt(i, _zM);
     if (fl) {
       const a = Math.sin(now * 5 + h.id) * 0.7;
@@ -18965,7 +19076,9 @@ class MenagerieDesPays {
         land = o.st === 'bank' || o.st === 'slide',
         ice = Planete.estGelee(o.vp);
       const r =
-        land || ice ? Planete.rayonDuSol(o.vp) + (o.st === 'slide' ? 0.01 : 0) : R - (fl ? 0.01 : 0.028) + Math.sin(now * 2 + o.ph) * 0.006;
+        land || ice
+          ? Math.max(Planete.rayonDuSol(o.vp), ice ? R + 0.022 : 0) + (o.st === 'slide' ? 0.01 : 0)
+          : R - (fl ? 0.01 : 0.028) + Math.sin(now * 2 + o.ph) * 0.006;
       poserLeSquelette(z3Otter, i, now * (o.st === 'float' ? 1 : 7) + o.ph, o.st === 'float' ? 0.012 : 0.035, 0, 0);
       Dessin.repereEn(
         o.vp,
@@ -19644,7 +19757,7 @@ class Collisions {
 
   obstacles() {
     const vc = contemplation.vc,
-      cv = Math.cos(0.9),
+      cv = Regard.cone(0.9),
       O = [];
     for (const t of arbres) {
       if (t.dead || !(t.amt >= 1 || t.sap) || t.p.dot(vc) < cv) continue;
@@ -19702,7 +19815,7 @@ class Collisions {
   propager(dt) {
     const A = [],
       vc = contemplation.vc,
-      cv = Math.cos(1);
+      cv = Regard.cone(1);
     const add = (x, r, ok, cls, no) => {
       if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no]);
     };
@@ -26976,7 +27089,7 @@ class SousBois {
 
   dessiner(rdt, now) {
     const vc = contemplation.vc,
-      cv = Math.cos(0.95),
+      cv = Regard.cone(0.95),
       wk = leVent;
     let i = 0,
       j = 0,
@@ -32690,7 +32803,7 @@ class RoueDeLaVie {
   }
 
   vivreBousiers(dt) {
-    const cv = Math.cos(0.9);
+    const cv = Regard.cone(0.9);
     for (const e of [...betes.flock, ...contemplation.walkers, ...betesDesPays.boars, ...betes.bears, ...betes.foxes, ...betes.hogs]) {
       if (e.kind === 'peng' || e.lamb || e.p.dot(contemplation.vc) < cv) continue;
       if (e.grn > 0) {
@@ -38062,7 +38175,7 @@ function dessinDuCercleDeVie(rdt, now) {
   for (const m of ceAll) m.count = 0;
   if (!cercleDeVie.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.8),
+    cv = Regard.cone(0.8),
     see = p => p.dot(vc) > cv && !Regard.estCache(p),
     put = Dessin.ajouterSiPlace,
     loc = (x, y, z, s, c, m, ry = 0, rx = 0) => {
@@ -39278,7 +39391,7 @@ function dessinDesAlliances(rdt, now) {
   alOnM.visible = false;
   if (!alliances.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.8),
+    cv = Regard.cone(0.8),
     see = p => p.dot(vc) > cv && !Regard.estCache(p),
     put = Dessin.ajouterSiPlace,
     loc = (x, y, z, s, c, m, ry = 0, rx = 0, rz = 0) => {
@@ -40398,7 +40511,7 @@ function dessinDuRecif(rdt, now) {
   if (!recif.on || relief.play) return;
   teintesDuRecif.value = now;
   const vc = contemplation.vc,
-    cv = Math.cos(0.85),
+    cv = Regard.cone(0.85),
     pl = plongee.k > 0.8;
   let S = null;
   const met = (m, x, y, r, a, sc, p = 0, ro = 0, yw = 0, sy = 1) => {
@@ -41244,7 +41357,7 @@ function dessinDeLOcean(rdt, now) {
   }
   teintesDuRecif.value = now;
   const vc = contemplation.vc,
-    cv = Math.cos(0.95),
+    cv = Regard.cone(0.95),
     pl = plongee.k > 0.8,
     k9 = Math.min(1, rdt * 9);
   {
@@ -43224,7 +43337,7 @@ function dessinDeLaLagune(rdt, now) {
   for (const m of svAll) m.count = 0;
   if (!savaneEtLagune.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.85),
+    cv = Regard.cone(0.85),
     k7 = Math.min(1, rdt * 7),
     k3 = Math.min(1, rdt * 3),
     see = p => p.dot(vc) > cv && !Regard.estCache(p),
@@ -43979,7 +44092,7 @@ class Naissances {
         const q = Sphere.chercherLieu(
             q =>
               Planete.altitude(q) < -0.045 &&
-              (wa === 'chaud' ? Math.abs(q.y) < 0.32 : q.y * sg > 0.5 && q.y * sg < 0.8) &&
+              (wa === 'chaud' ? Math.abs(q.y) < 0.32 : q.y * sg > 0.5 && q.y * sg < 0.7) &&
               !Planete.estGelee(q),
             1200
           ),
@@ -44822,7 +44935,7 @@ function dessinDesMigrations(rdt, now) {
   for (const m of vjAll) m.count = 0;
   if (!naissances.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.85),
+    cv = Regard.cone(0.85),
     see = p => p.dot(vc) > cv,
     F = savaneEtLagune.F;
   if (F && F.N)
@@ -46859,7 +46972,7 @@ function dessinDesBetesDeNuit(rdt, now) {
   for (const m of pmAll) m.count = 0;
   if (!petitsMondesDeNuit.on || relief.play) return;
   const vc = contemplation.vc,
-    pre = positionDeVue.d < 17 || vieNocturne.k > 0,
+    pre = vieNocturne.k > 0 ? 1 : Dessin.presence(17),
     cv = Math.cos(vieNocturne.k > 0.5 ? 0.3 : 0.55),
     see = p => p.dot(vc) > cv,
     lisse = (e, k) => {
@@ -46868,6 +46981,7 @@ function dessinDesBetesDeNuit(rdt, now) {
       return e.vp;
     };
   if (pre) {
+    Dessin.fondu = pre;
     for (const W of petitsMondesDeNuit.W) {
       if (!see(W.p)) continue;
       const g = Planete.rayonDuSol(W.p),
@@ -47129,6 +47243,7 @@ function dessinDesBetesDeNuit(rdt, now) {
       pmHalo(_g7b, Planete.rayonDuSol(_g7b) + 0.2 + 0.02 * Math.sin(now + q.w * 9), 0.04 + 0.1 * q.d, '#ff9ad8', 0.5 * f);
     }
   }
+  Dessin.fondu = 1;
   vieNocturne.dessinerHerbe(rdt, now);
   for (const m of pmAll)
     if (m.count) {
@@ -50185,7 +50300,7 @@ class GrandeNuitDHiver extends Chronique {
       h = 0,
       s = 0,
       f = 0,
-      cv = Math.cos(0.8);
+      cv = Regard.cone(0.8);
     const see = p => p.dot(vc) > cv && !Regard.estCache(p);
     if (on)
       for (const x of this.D) {
@@ -52436,7 +52551,7 @@ function vieDuPrintemps(dt) {
 function dessinDuPrintemps(rdt, now) {
   for (const m of epAll) m.count = 0;
   if (grandPrintemps.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     grandPrintemps.dessinerGrebes(now, see);
     grandPrintemps.dessinerLievres(rdt, now, see);
@@ -53531,7 +53646,7 @@ class GrandEte extends Chronique {
   dessiner(rdt, now) {
     for (const m of etAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
       if (this.c) etBoue.visible = etEau.visible = this.c.dot(contemplation.vc) > 0.3;
       this.dessinerCigales(now, see);
@@ -55553,7 +55668,7 @@ function vieDeLAutomne(dt) {
 function dessinDeLAutomne(rdt, now) {
   for (const m of otAll) m.count = 0;
   if (grandAutomne.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     grandAutomne.dorer(now, see);
     grandAutomne.dessinerChants(now, see);
@@ -58537,7 +58652,7 @@ function vieDeLaSavane(dt) {
 function dessinDeLaSavane(rdt, now) {
   for (const m of knAll) m.count = 0;
   if (savane.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     for (const A of savane.A)
       if (see(A.p)) {
@@ -59815,7 +59930,7 @@ class BushAustralien extends Chronique {
   dessiner(rdt, now) {
     for (const m of ozAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
       ozEau.visible = ozBou.visible = this.B.dot(contemplation.vc) > 0.3;
       if (this.c.dot(contemplation.vc) > 0.3) {
@@ -64158,7 +64273,7 @@ const _jH2 = new THREE.Matrix4();
 function dessinDeLaJungle(rdt, now) {
   for (const m of jgAll) m.count = 0;
   if (jungle.on && !relief.play) {
-    const cv = Math.cos(0.85),
+    const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
     jgEau.visible = jgBou.visible = jungle.B.dot(contemplation.vc) > 0.3;
     if (jungle.c.dot(contemplation.vc) > 0.3) {
@@ -64315,7 +64430,12 @@ class Systeme extends Chronique {
   };
 
   brancher() {
-    const crochets = { k: this.nom, reset: () => this.recommencer(), sim: dt => this.vivre(dt), frame: (dt, t) => this.dessiner(dt, t) };
+    const crochets = {
+      k: this.nom,
+      reset: () => this.recommencer(),
+      sim: dt => this.vivre(dt),
+      frame: (dt, t) => ((Dessin.fondu = 1), this.dessiner(dt, t), (Dessin.fondu = 1))
+    };
     for (const [ancien, methode] of Object.entries(Systeme.CROCHETS))
       if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
     REGISTRE.push(crochets);
@@ -64615,10 +64735,10 @@ class Mangrove extends Systeme {
     mgBoue.visible = mgEau.visible = vis;
     if (vis) {
       this.dessinerNappe(now);
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8),
-        pro = positionDeVue.d < 17.5;
+        pro = Dessin.presence(17.5);
       for (const E of this.E)
         if (see(E.p)) {
           Dessin.repereEn(E.p, E.h, mgY(E.p), E.s);
@@ -64646,6 +64766,7 @@ class Mangrove extends Systeme {
           Dessin.repereEn(y.p, y.h, mgY(y.p) - 0.003, 0.5 + 1.5 * y.k, w, w);
           Dessin.ajouter(mgPo, _zM);
         }
+      Dessin.fondu = pro || 1;
       if (pro)
         for (const m of this.C) {
           if (!see(m.b)) continue;
@@ -64708,6 +64829,7 @@ class Mangrove extends Systeme {
           _mC.scale(_m1.set(1, 0.25 + 1.1 * d, 1));
           Dessin.ajouter(mgPeN, _mC);
         }
+      Dessin.fondu = 1;
       for (const o of this.I.M)
         if (see(o.p)) {
           const v = o.u < 1,
@@ -65997,7 +66119,7 @@ class FilsDuMonde extends Systeme {
   dessiner(rdt, now) {
     for (const m of lnAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(1),
+      const cv = Regard.cone(1),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         loin = positionDeVue.d;
       const G = this.B;
@@ -66901,7 +67023,7 @@ class Toundra extends Systeme {
   dessiner(rdt, now) {
     for (const m of tuAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(0.85),
+      const cv = Regard.cone(0.85),
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8),
         b = this.bl,
@@ -68376,7 +68498,7 @@ class GrandsFonds extends Systeme {
           _dA.copy(_zM);
           return s;
         };
-      if (this.c.dot(contemplation.vc) > 0.5 && (pl || distanceDeLaMer() < 17)) {
+      if (this.c.dot(contemplation.vc) > 0.5 && !Dessin.auLoin(pl ? 99 : 17, distanceDeLaMer())) {
         const nk = clamp(0.45 - this.c.dot(directionDuSoleil) * 1.4, 0.35, 1);
         const L = this.L,
           bx = _d2.crossVectors(L.p, L.h).normalize().clone();
@@ -68540,7 +68662,7 @@ class GrandsFonds extends Systeme {
         }
       }
       const X = this.R;
-      if (X.st !== 'loin' && (pl || distanceDeLaMer() < 18)) {
+      if (X.st !== 'loin' && !Dessin.auLoin(pl ? 99 : 18, distanceDeLaMer())) {
         X.gr = 4;
         if (pose(X, 1.15 * Math.max(0.02, X.k), (X.pi || 0) * 0.5, 0.05 * Math.sin(now * 0.5), 0.05 * Math.sin(now * 1.1))) {
           Dessin.ajouter(dpRbC, _dA);
@@ -69872,7 +69994,7 @@ class NatureDesPays extends Systeme {
   dessiner(rdt, now) {
     for (const m of ntAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(1),
+      const cv = Regard.cone(1),
         loin = positionDeVue.d,
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8);
@@ -69931,7 +70053,7 @@ class NatureDesPays extends Systeme {
           Dessin.ajouter(ntVap, _zM);
         }
       }
-      if (S && loin < 19)
+      if (S && !Dessin.auLoin(19))
         for (const m of this.K) {
           m.suivreEnDouceur(m.st === 'saute' || m.st === 'sort' ? 1 : k8);
           if (!see(m.vp)) continue;
@@ -69972,9 +70094,10 @@ class NatureDesPays extends Systeme {
             Dessin.ajouter(ntBon, _nB);
           }
         }
+      Dessin.fondu = 1;
       for (const b of this.B)
         if (see(b.p)) {
-          const s = b.s * (0.25 + 0.75 * Math.cbrt(Math.max(0, b.k)));
+          const s = largeurDeLIceberg(b);
           Dessin.repereEn(
             b.p,
             b.f,
@@ -69986,7 +70109,7 @@ class NatureDesPays extends Systeme {
           Dessin.ajouter(ntGla, _zM);
         }
       /* le vent qui passe : une vague qui couche les tiges, l'une après l'autre */
-      if (loin < 21) {
+      if (!Dessin.auLoin(21)) {
         const vent = (o, a) => {
             if (!o.h) {
               orages.vitesse(o.p, _n1);
@@ -70026,7 +70149,7 @@ class NatureDesPays extends Systeme {
           }
       }
       const D = this.D;
-      if (D && loin < 22 && see(D.c)) {
+      if (D && see(D.c) && !Dessin.auLoin(22)) {
         if (D.k > 0.02)
           for (const o of D.F) {
             const k = clamp(D.k * 1.5 - o.d, 0, 1);
@@ -70345,7 +70468,7 @@ class NatureDesPays extends Systeme {
         if (!Planete.estPolaire(_n3.copy(q).addScaledVector(_n2, 0.07).normalize())) continue;
         const p = q.clone(),
           h = _n2.negate().clone();
-        this.B.push({ p, h, f: Sphere.capAuHasard(p), k: 1, y: 0.25, v: 0, t: 0, s: rnd(0.75, 1.15), ph: rnd(0, 9), i: i & 7 });
+        this.B.push({ p, h, f: Sphere.capAuHasard(p), k: 1, y: 0.25, v: 0, t: 0, s: rnd(1.7, 2.2), ph: rnd(0, 9), i: i & 7 });
         Sons.bruit('glace', p);
         lancerGerbe(2, p, ['#ffffff', '#dff6ff'], 12, 0.7, 0.9, 1.4, 0.06, 1.6);
         this.noter('icebergnait', p);
@@ -70751,12 +70874,12 @@ const ntMkS = Forme.enNombreAvecContour(
 /* ---------- la glace, les champs, le désert ---------- */
 const ntGla = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cone(0.3, 0.5, 6), '#f4fbff', Forme.place(-0.06, 0.16, 0, 1.1, 1, 0.85)],
-    [Forme.cone(0.2, 0.36, 5), '#e2f3fc', Forme.place(0.18, 0.1, 0.06, 1, 1, 0.9)],
-    [Forme.cone(0.15, 0.3, 5), '#ffffff', Forme.place(-0.24, 0.07, 0.1)],
-    [Forme.boite(0.55, 0.1, 0.4), '#d4ecf8', Forme.place(0.02, -0.02, 0, 1, 1, 1, 0, 0.3)],
-    [Forme.cone(0.4, 0.55, 7), '#8fd0ec', Forme.place(0, -0.31, 0, 1, 1, 0.85, Math.PI)],
-    [Forme.boite(0.012, 0.3, 0.02), '#9adcf2', Forme.place(0.03, 0.14, 0.2, 1, 1, 1, 0.5)]
+    /* un sommet au milieu, et tout autour un large rebord où l'on peut se tenir */
+    [Forme.cone(0.16, 0.5, 6), '#f4fbff', Forme.place(-0.02, 0.28, 0, 1.1, 1, 0.9)],
+    [Forme.cone(0.11, 0.3, 5), '#e2f3fc', Forme.place(0.09, 0.18, 0.05)],
+    [Forme.cone(0.09, 0.24, 5), '#ffffff', Forme.place(-0.11, 0.16, 0.06)],
+    [Forme.cylindre(0.4, 0.44, 0.12, 9), '#e4f4fc', Forme.place(0, 0, 0)],
+    [Forme.cone(0.4, 0.55, 7), '#8fd0ec', Forme.place(0, -0.31, 0, 1, 1, 0.85, Math.PI)]
   ]),
   3,
   0.01
@@ -70885,6 +71008,8 @@ natureDesPays.brancher();
    les manchots prennent l'iceberg comme on prend le bac ; la rémiz tisse un nid qui pend du saule ; les souris montent aux épis sous la crécerelle ;
    et les belles-dames, nées du désert en fleurs, traversent la planète jusqu'à la lavande. */
 
+/* il fond, et son rebord avec lui */
+const largeurDeLIceberg = b => b.s * (0.25 + 0.75 * Math.cbrt(Math.max(0, b.k)));
 const HBN = SUR_TELEPHONE ? { ab: 5, me: 2, ma: 3, so: 3, bd: 7, ce: 7 } : { ab: 10, me: 3, ma: 5, so: 5, bd: 14, ce: 12 },
   HBV = () => ({ on: 0, st: {}, A: [], M: [], C: [], P: [], Q: null, R: null, S: [], K: null, D: [], ds: 'dort', dt: 0, vt: 0, nj: 0 });
 class NatureHabitee extends Systeme {
@@ -70997,10 +71122,10 @@ class NatureHabitee extends Systeme {
   dessiner(rdt, now) {
     for (const m of hbAll) m.count = 0;
     if (this.on && !relief.play) {
-      const cv = Math.cos(1),
+      const cv = Regard.cone(1),
         loin = positionDeVue.d,
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
-      if (loin < 19)
+      if (!Dessin.auLoin(19))
         for (const a of this.A)
           if (a.k > 0.03 && see(a.p)) {
             const v = a.u < 1;
@@ -71017,7 +71142,7 @@ class NatureHabitee extends Systeme {
             _zM.scale(_hb1.set(1, v || Math.sin(now * 2 + a.ph) > 0.8 ? 0.4 + 2.6 * Math.abs(Math.sin(now * 47 + a.ph)) : 1, 1));
             Dessin.ajouter(hbAbA, _zM);
           }
-      if (loin < 24) {
+      if (!Dessin.auLoin(24)) {
         for (const C of this.C)
           if (see(C.t.p) && C.k.some(k => k > 0.02)) {
             ntBase(C.t, _hbA);
@@ -71100,7 +71225,7 @@ class NatureHabitee extends Systeme {
         }
       }
       if (this.K && see(natureDesPays.cb)) {
-        if (loin < 17) {
+        if (!Dessin.auLoin(17)) {
           for (const s of this.S) {
             Dessin.suivreLeSol(s.vp, s.p, Math.min(1, rdt * 14));
             const f = s.f,
@@ -71139,6 +71264,7 @@ class NatureHabitee extends Systeme {
           }
         }
       }
+      Dessin.fondu = 1;
       const K = this.K;
       if (K && see(K.p) && (K.st !== 'loin' || K.u < 1)) {
         const pl = K.st === 'plane',
@@ -71159,12 +71285,12 @@ class NatureHabitee extends Systeme {
         if (see(o.p) && o.mi > 0.05) {
           const m = o.st === 'vient' || o.st === 'part',
             po = m ? Math.sin(now * 2.6 + o.ph) : 0,
-            r = o.st === 'pose' || o.st === 'saut' || o.st === 'monte' ? R - 0.015 : R - 0.03;
+            r = o.st === 'pose' || o.st === 'saut' || o.st === 'monte' ? R - 0.015 : R - 0.06 - 0.6 * (1 - o.mi);
           Dessin.repereEn(
             o.p,
             o.h,
             r + o.y + (m ? 0.05 * po : 0),
-            1.25 * o.mi,
+            4.5,
             m ? 1.35 - 0.5 * po : o.st === 'pose' ? 0.04 * Math.sin(now * 1.3 + o.ph) : 0.5,
             o.st === 'pose' ? 0.07 * Math.sin(now * 0.9 + o.ph) : 0,
             o.st === 'pose' ? 0.7 * Math.sin(Dessin.parPaliers(now * 0.4 + o.i) * 2) : 0
@@ -71177,8 +71303,8 @@ class NatureHabitee extends Systeme {
         Dessin.repereEn(
           Q.p,
           Q.h,
-          (po ? R - 0.015 : R - 0.05) + Q.y,
-          1.3 * Q.mi,
+          (po ? R - 0.015 : R - 0.09 - 0.6 * (1 - Q.mi)) + Q.y,
+          2.9,
           po ? 0 : 0.12 * Math.sin(now * 1.8),
           po ? 0.16 * Math.sin(Dessin.parPaliers(now * 0.15) * 3) : 0,
           0,
@@ -71186,7 +71312,7 @@ class NatureHabitee extends Systeme {
         );
         Dessin.ajouter(hbPhC, _zM);
       }
-      if (loin < 22)
+      if (!Dessin.auLoin(22))
         for (const o of this.D)
           if (o.k > 0.04 && see(o.p)) {
             const b = o.vo ? 1.05 * Math.sin(now * 13 + o.ph) + 0.15 : 0.75 + 0.5 * Math.sin(now * 1.6 + o.ph);
@@ -71455,6 +71581,16 @@ class NatureHabitee extends Systeme {
       }
   }
 
+  /* un endroit de mer libre, à cette distance : jamais sous la glace */
+  auLarge(c, d, a) {
+    const o = new V3();
+    for (let i = 0; i < 12; i++) {
+      Sphere.decaler(c, d, a + i * 0.5, o);
+      if (Planete.altitude(o) < -0.012 && !Planete.estPolaire(o) && !Planete.estGelee(o)) return o;
+    }
+    return Sphere.decaler(c, 0.05, a, o);
+  }
+
   glacer(dt) {
     const libre = natureDesPays.B.find(b => b.t > 7 && b.k > 0.72 && !b.occ && Math.abs(b.p.y) > 0.5);
     if (libre && !this.P.length && !(this.Q && this.Q.b === libre)) {
@@ -71465,21 +71601,21 @@ class NatureHabitee extends Systeme {
           new ManchotVoyageur({
             i,
             b: libre,
-            p: Sphere.decaler(libre.p, 0.13 + 0.012 * i, 1 + i * 0.08, new V3()),
+            p: this.auLarge(libre.p, 0.15 + 0.02 * i, 1 + i * 0.14),
             h: Sphere.capAuHasard(libre.p),
             y: 0,
             st: 'vient',
             t: 1 + i * 0.9,
             u: 0,
             ph: rnd(0, 9),
-            mi: 1
+            mi: 0
           })
       );
     } else if (libre && !this.Q && natureDesPays.B.length > 1) {
       libre.occ = 1;
       this.Q = new PhoqueVoyageur({
         b: libre,
-        p: Sphere.decaler(libre.p, 0.12, 3, new V3()),
+        p: this.auLarge(libre.p, 0.15, 3),
         h: Sphere.capAuHasard(libre.p),
         y: 0,
         st: 'vient',
@@ -71487,7 +71623,7 @@ class NatureHabitee extends Systeme {
         u: 0,
         ph: rnd(0, 9),
         i: 0,
-        mi: 1
+        mi: 0
       });
     }
     const pas = (o, v, seal) => {
@@ -71500,6 +71636,8 @@ class NatureHabitee extends Systeme {
       if (o.st === 'vient') {
         Animal.tournerVers(o, b.p, dt * 3);
         if ((o.t -= dt) > 0) return;
+        /* il remonte du fond, à sa taille */
+        o.mi = Math.min(1, o.mi + dt * 0.6);
         const d = Sphere.distance(o.p, b.p);
         if (d < 0.034 * b.s + 0.008) {
           o.st = 'monte';
@@ -71510,7 +71648,7 @@ class NatureHabitee extends Systeme {
         o.u = Math.min(1, o.u + dt / 0.7);
         o.monterSurLaGlace(_hb1, seal);
         o.p.copy(o.a).lerp(_hb1, o.u).normalize();
-        o.y = hbY(b) * o.u + 0.16 * Math.sin(Math.PI * o.u);
+        o.y = hbY(b) * o.u + 0.35 * Math.sin(Math.PI * o.u);
         if (o.u >= 1) {
           o.st = 'pose';
           this.noter(seal ? 'phoqueglace' : 'bacdeglace', o.p);
@@ -71524,7 +71662,7 @@ class NatureHabitee extends Systeme {
           o.st = 'saut';
           o.u = 0;
           o.a = o.p.clone();
-          o.b1 = Sphere.decaler(o.p, 0.035, o.i * 0.9, new V3());
+          o.b1 = Sphere.decaler(b.p, 0.055 * largeurDeLIceberg(b) + 0.012, (o.i * TAU) / 5 + 0.5, new V3());
           Animal.tournerVers(o, o.b1, 9);
           if (!o.i && !seal) this.noter('terminus', o.p);
         }
@@ -71532,7 +71670,7 @@ class NatureHabitee extends Systeme {
         if ((o.t -= dt) > 0) return;
         o.u = Math.min(1, o.u + dt / 0.6);
         o.p.copy(o.a).lerp(o.b1, o.u).normalize();
-        o.y = hbY(b) * (1 - o.u) + 0.12 * Math.sin(Math.PI * o.u);
+        o.y = hbY(b) * (1 - o.u) + 0.3 * Math.sin(Math.PI * o.u);
         if (o.u >= 1) {
           o.st = 'part';
           o.u = 0;
@@ -71545,7 +71683,7 @@ class NatureHabitee extends Systeme {
           .copy(o.p)
           .addScaledVector(o.h, dt * v)
           .normalize();
-        if (Planete.altitude(_hb1) < -0.012) o.p.copy(_hb1);
+        if (Planete.altitude(_hb1) < -0.012 && !Planete.estPolaire(_hb1)) o.p.copy(_hb1);
         else o.h.negate();
         o.h.addScaledVector(o.p, -o.p.dot(o.h)).normalize();
         o.mi = clamp(3 - o.u * 3, 0, 1);
@@ -72028,7 +72166,7 @@ function ntBase(t, out) {
 }
 /* ---------- le bac de glace ---------- */
 
-const hbY = b => 0.035 + 0.05 * b.s * Math.cbrt(Math.max(0, b.k));
+const hbY = b => 0.058 * largeurDeLIceberg(b);
 /* ---------- la rémiz ---------- */
 
 /* ---------- le blé : en bas les souris, en haut la crécerelle ---------- */
@@ -72347,7 +72485,7 @@ class FeuEtRepousse extends Systeme {
   dessiner(rdt, now) {
     for (const m of feAll) m.count = 0;
     if (this.on && !relief.play && this.c.dot(contemplation.vc) > 0.5) {
-      const see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
+      const see = p => p.dot(contemplation.vc) > Regard.cone(1) && !Regard.estCache(p),
         loin = positionDeVue.d,
         nei = ecosysteme.snow,
         feu = (p, y, s, i) => {
@@ -73203,7 +73341,7 @@ class BordDeMer extends Systeme {
     bmLam.visible = false;
     if (vu && this.c.dot(contemplation.vc) > 0.5) {
       const loin = distanceDeLaMer(),
-        see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
+        see = p => p.dot(contemplation.vc) > Regard.cone(1) && !Regard.estCache(p),
         n = this.nombre();
       if (this.T > 0.02) {
         const p = this.pointEn(0.72, 0, _bm1),
@@ -74783,7 +74921,7 @@ class IleVolcan extends Systeme {
     if (this.on && !relief.play && this.c.dot(contemplation.vc) > 0.35) {
       const g = this.g,
         s = this.largeur(),
-        see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
+        see = p => p.dot(contemplation.vc) > Regard.cone(1) && !Regard.estCache(p),
         loin = positionDeVue.d,
         A = this.A,
         vert = clamp((A - 0.35) / 2.2, 0, 1),
@@ -77016,7 +77154,7 @@ class CheminsDesBetes extends Systeme {
     for (const m of roAll) m.count = 0;
     if (this.on && !relief.play) {
       const C = this.C,
-        cv = Math.cos(0.85),
+        cv = Regard.cone(0.85),
         k8 = Math.min(1, rdt * 8);
       for (const m of C.M) {
         m.suivreEnDouceur(k8);
@@ -79483,9 +79621,10 @@ class PetitsMondes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of moAll) m.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 17.5) return;
+    if (!this.on || relief.play || Dessin.auLoin(17.5)) return;
     const vc = contemplation.vc,
-      pres = positionDeVue.d < 14.6 || vieNocturne.k > 0,
+      pres = vieNocturne.k > 0 ? 1 : Dessin.presence(14.6),
+      tout = Dessin.fondu,
       cv = Math.cos(pres ? 0.3 : 0.22),
       see = p => p.dot(vc) > cv,
       ng = 1 - 0.55 * clamp(ecosysteme.snow * 1.4, 0, 1),
@@ -79505,7 +79644,7 @@ class PetitsMondes extends Systeme {
         Dessin.ajouter(moCou, _moM, _moK);
         if (c.s && pres && ecosysteme.si < 2) {
           Dessin.attacher(_moN, _moM, 0, 0.01, 0, 0.05 * leVent * Math.sin(now * 2 + c.v * 30));
-          pmSc(_moN, c.s);
+          pmSc(_moN, c.s * pres);
           Dessin.ajouter(moSpo, _moN);
         }
       }
@@ -79526,6 +79665,7 @@ class PetitsMondes extends Systeme {
         Dessin.ajouter(moVes, _moM);
       }
       if (!pres) continue;
+      Dessin.fondu = pres;
       for (const l of o.L) moBrin(l, now, ng);
       for (const x of o.X) {
         if (x.k < 0.05) continue;
@@ -79557,6 +79697,7 @@ class PetitsMondes extends Systeme {
       }
     }
     if (pres) {
+      Dessin.fondu = pres;
       for (const P of this.P) {
         if (!see(P.c)) continue;
         for (const l of P.L) moBrin(l, now, ng);
@@ -85362,7 +85503,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v453',
+      'Lordsheep v454',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -87059,13 +87200,13 @@ class Littoral extends Systeme {
     for (const m of ltAll) m.count = 0;
     this.niveau();
     const S = this.S;
-    if (!this.on || !S || !S.ok || relief.play || distanceDeLaMer() > 22) {
+    if (!this.on || !S || !S.ok || relief.play || Dessin.auLoin(22, distanceDeLaMer())) {
       for (const m of ltAll) m.instanceMatrix.needsUpdate = true;
       return;
     }
-    const see = p => p.dot(contemplation.vc) > 0.6 && !Regard.estCache(p),
+    const see = p => p.dot(contemplation.vc) > Regard.cone(0.93) && !Regard.estCache(p),
       n = this.n,
-      det = distanceDeLaMer() < 18.5,
+      det = Dessin.presence(18.5, distanceDeLaMer()),
       gel = Planete.estGelee(S.c),
       eau = R + n;
     const po = (o, y, s, a = 0, b = 0, sy) => {
@@ -87094,6 +87235,7 @@ class Littoral extends Systeme {
         Dessin.ajouter(ltAlg, po(g, r, g.s, 0.25 * w * g.k, 0.2 * Math.cos(now * 0.7 + g.ph) * g.k, Math.min(0.26 + 0.85 * g.k, 1.1)));
       }
     if (!det) return ltFin();
+    Dessin.fondu = det;
     for (const x of S.X)
       if (see(x.p)) {
         po(x, ltSol(x.p) + x.y + 0.002, x.s);
@@ -87799,7 +87941,7 @@ class ForetQuiSeSouvient extends Systeme {
         si = ecosysteme.si,
         f = ecosysteme.f,
         W = leVent,
-        det = positionDeVue.d < 19,
+        det = Dessin.presence(19),
         tb = this.ch > 0 ? foD(0.3, 2.6, this.ch) : 0,
         brule = this.feu && this.ch > 0 ? foD(2, 9, this.ch) : 0,
         neige = ecosysteme.snow;
@@ -87925,6 +88067,7 @@ class ForetQuiSeSouvient extends Systeme {
         }
       }
       if (det) {
+        Dessin.fondu = det;
         const hv = si === 3 ? 0.55 : 1;
         for (const o of L.he) {
           const k = foD(0.03 + 0.008 * o.i, 0.6 + 0.008 * o.i, a) * (1 - 0.55 * omb) * hv;
@@ -90649,7 +90792,7 @@ class RivieresVivantes extends Systeme {
     riB.visible = this.M.length > 0;
     const vc = contemplation.vc,
       see = (p, c = 0.55) => p.dot(vc) > c && !Regard.estCache(p),
-      pres = positionDeVue.d < 24;
+      pres = !Dessin.auLoin(21);
     if ((this.ft -= rdt) <= 0) {
       this.ft = 0.25;
       if (this.nap > 0.02) this.crue();
@@ -90700,7 +90843,7 @@ class RivieresVivantes extends Systeme {
           }
         }
     }
-    if (positionDeVue.d < 19)
+    if (!Dessin.auLoin(19))
       for (const b of this.O) {
         if (!see(b.p, 0.7)) continue;
         Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 14));
@@ -93332,7 +93475,7 @@ class Iles extends Systeme {
       });
     }
     if (positionDeVue.d < 21) {
-      const see = e => (e.I.pr || e.vi) && e.p.dot(vc) > 0.8,
+      const see = e => (e.I.pr || e.vi) && e.p.dot(vc) > Regard.cone(0.64),
         S = Math.min(1, rdt * 9);
       for (const f of this.F) {
         if (!see(f) || f.st === 'dessous') continue;
@@ -94186,7 +94329,7 @@ class Profondeurs extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of prAll) m.count = 0;
-    if (!this.on || relief.play || distanceDeLaMer() > 20) return;
+    if (!this.on || relief.play || Dessin.auLoin(20, distanceDeLaMer())) return;
     const vc = contemplation.vc;
     for (const F of this.F) {
       if (F.c.dot(vc) < 0.84) continue;
@@ -101718,6 +101861,7 @@ class Climats extends Systeme {
     for (const t of arbres) t.cl_w = undefined;
     for (const g of herbes) g.cl_w = undefined;
     this.nu = arbres.length;
+    buildIce();
   }
 
   /* à quel point un endroit est chaud toute l'année ; en haut des montagnes, l'hiver reprend ses droits */
@@ -102902,7 +103046,7 @@ class VieuxArbres extends Systeme {
   /* --- à l'image --- */
   dessiner(rdt, now) {
     for (const m of vxAll) m.count = 0;
-    if (relief.play || positionDeVue.d > 19) return;
+    if (relief.play || Dessin.auLoin(19)) return;
     const vc = contemplation.vc;
     for (const o of this.L) {
       const t = o.t;
@@ -102920,7 +103064,11 @@ class VieuxArbres extends Systeme {
       const k = Sphere.adoucir(0.5, 0.7, t.vx);
       if (k < 0.03) continue;
       this.surLeTronc(vxCr, t, S, g, o.a, 0.19, S * k, 0.98);
-      if (k > 0.9 && positionDeVue.d < 16) this.locataire(o, S, g, rdt, now);
+      if (k > 0.9 && positionDeVue.d < 19) {
+        Dessin.fondu = Dessin.presence(16);
+        this.locataire(o, S, g, rdt, now);
+        Dessin.fondu = Dessin.presence(19);
+      }
     }
     for (const m of vxAll) if (m.count) m.instanceMatrix.needsUpdate = true;
   }
@@ -103197,7 +103345,7 @@ class ArbreCreux extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cxTous) m.count = 0;
-    if (!this.p || relief.play || positionDeVue.d > 24 || this.p.dot(contemplation.vc) < 0.7 || Regard.estCache(this.p)) return;
+    if (!this.p || relief.play || Dessin.auLoin(24) || this.p.dot(contemplation.vc) < 0.7 || Regard.estCache(this.p)) return;
     const s = ArbreParArbre.saison(),
       nuit = this.nuit,
       S = 1.3,
@@ -103215,7 +103363,7 @@ class ArbreCreux extends Systeme {
         Dessin.ajouter(cxFeuil, _cxN.scale(_cxV.setScalar(r * (0.35 + 0.65 * f))), _cxC);
       }
     }
-    if (positionDeVue.d > 17) return;
+    if (Dessin.auLoin(17)) return;
     const dans = (m, x, y, z, k, rx = 0, ry = 0, rz = 0, c) =>
       Dessin.ajouter(m, Dessin.attacher(_cxN, _cxM, x, y, z, rx, ry, rz).scale(_cxV.setScalar(k)), c);
     /* en haut : la chouette. Le jour dans le trou, la nuit sur le bord cassé */
@@ -103680,7 +103828,7 @@ class RoncesEtHaies extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of rhTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 24) return;
+    if (relief.play || Dessin.auLoin(24)) return;
     this.arceaux(now);
     if (!this.L) return;
     const nei = ecosysteme.snow,
@@ -110612,13 +110760,13 @@ class Tourbiere extends Systeme {
       jour = clamp((s + 0.12) / 0.3, 0, 1),
       sn = clamp(ecosysteme.snow * (1 - climats.aleatoire(this.c)), 0, 1),
       gel = Planete.estGelee(this.c) || sn > 0.55,
-      pr = positionDeVue.d < 17 && Regard.estAutour(this.c, 0.45);
+      pr = Regard.estAutour(this.c, 0.45) && Dessin.presence(17);
     tbEau.material.color.setScalar(0.4 + 0.75 * jour).lerp(_tbK.set('#dcecf4'), gel ? 0.75 : 0);
     for (const o of this.M) {
       Dessin.repereEn(o.p, Dessin.tourDeFace(o.p, o.h), Planete.rayonDuSol(o.p) + 0.008, 1.15 * o.s);
       Dessin.ajouter(tbMou, _zM, _tbK.set(o.c).lerp(_am0.set('#f2f7fb'), sn * 0.75));
     }
-    if (positionDeVue.d < 21)
+    if (!Dessin.auLoin(21))
       for (const o of this.S) {
         Dessin.repereEn(
           o.p,
@@ -110631,7 +110779,7 @@ class Tourbiere extends Systeme {
         Dessin.ajouter(tbCar, _zM, _tbK.set(ecosysteme.si === 2 ? '#ffd090' : ecosysteme.si === 3 ? '#e8d8c0' : '#ffffff'));
       }
     const lk = ecosysteme.si === 0 ? clamp((ecosysteme.f - 0.35) * 4, 0, 1) : ecosysteme.si === 1 ? clamp((1 - ecosysteme.f) * 4, 0, 1) : 0;
-    if (lk > 0.02 && positionDeVue.d < 21)
+    if (lk > 0.02 && !Dessin.auLoin(21))
       for (const o of this.L) {
         Dessin.repereEn(
           o.p,
@@ -110643,6 +110791,7 @@ class Tourbiere extends Systeme {
         );
         Dessin.ajouter(tbLin, _zM);
       }
+    Dessin.fondu = pr || 1;
     if (pr && ecosysteme.si < 3) {
       for (const o of this.D) {
         Dessin.repereEn(o.p, Dessin.tourDeFace(o.p, o.h), Planete.rayonDuSol(o.p) + 0.009, 1.35 * o.s);
@@ -110689,13 +110838,14 @@ class Tourbiere extends Systeme {
           }
         }
     }
+    Dessin.fondu = 1;
     for (const g of this.G) {
       if (g.st === 'loin' || g.p.dot(vc) < 0.3) continue;
       if (!g.vp) g.vp = g.p.clone();
       else Dessin.suivreLeSol(g.vp, g.p, Math.min(1, rdt * 9));
       g.danserEtSePoser(rdt, now);
     }
-    if (this.bon && positionDeVue.d < 19 && !g0Pluie(this.c))
+    if (this.bon && !g0Pluie(this.c) && !Dessin.auLoin(19))
       for (const b of this.B) {
         if (!b.vp || b.vp.dot(b.p) < 0.999) b.vp = b.p.clone();
         else Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 14));
@@ -111647,7 +111797,7 @@ class HauteMontagne extends Systeme {
             ? clamp(1 - ecosysteme.f * 3, 0, 1)
             : 0;
     this.kf = kf;
-    if (kf > 0.03 && positionDeVue.d < 18.5)
+    if (kf > 0.03 && !Dessin.auLoin(18.5))
       for (const o of this.F) {
         if (o.p.dot(vc) < 0.8 || Planete.altitude(o.p) > texturesSol.value - 0.005) continue;
         Dessin.repereEn(
@@ -111660,7 +111810,7 @@ class HauteMontagne extends Systeme {
         );
         Dessin.ajouter(haFl[o.k], _zM);
       }
-    if (positionDeVue.d < 20) {
+    if (!Dessin.auLoin(20)) {
       for (const o of this.C) {
         if (!o.r) continue;
         if (!o.vp) o.vp = o.p.clone();
@@ -111682,7 +111832,7 @@ class HauteMontagne extends Systeme {
           }
       }
       const T = this.T;
-      if (T && positionDeVue.d < 16) {
+      if (T && !Dessin.auLoin(16)) {
         if (!T.vp) T.vp = T.p.clone();
         else Dessin.suivreLeSol(T.vp, T.p, Math.min(1, rdt * 10));
         /* il se tient contre la pente */ const e = 0.004,
@@ -113817,7 +113967,7 @@ class Pistes extends Systeme {
 
   dessiner(rdt, now) {
     for (const k in pisG) pisG[k].count = 0;
-    if (relief.play || positionDeVue.d > 19 || plongee.k > 0.5) return;
+    if (relief.play || Dessin.auLoin(19) || plongee.k > 0.5) return;
     for (const x of this.L) {
       if (x.p.dot(contemplation.vc) < 0.72 || Regard.estCache(x.p) || Planete.estEnneige(x.p)) continue;
       const u = Math.min(1, x.a * 0.8, (x.v - x.a) / 12);
@@ -114900,7 +115050,7 @@ class SouvenirsDeLaForet extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of souAll) m.count = 0;
-    if (!memoireDePlanete.on || relief.play || positionDeVue.d > 24 || !this.L.length) return;
+    if (!memoireDePlanete.on || relief.play || Dessin.auLoin(24) || !this.L.length) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.66 || Regard.estCache(o.p)) continue;
       const a = souAge(o);
@@ -115255,7 +115405,7 @@ class VieDeSouche extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of schAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 23) return;
+    if (!this.ok || relief.play || Dessin.auLoin(23)) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.75 || Regard.estCache(o.p)) continue;
       const a = VieDeSouche.age(o),
@@ -115290,7 +115440,9 @@ class VieDeSouche extends Systeme {
           Dessin.repereEn(_so2, o.h, g + 0.02, 0.9 * rj, 0.06 * leVent * Math.sin(now * 2 + y), 0, y);
           Dessin.ajouter(schR, _zM, _souK.set(si === 2 ? '#e8b050' : '#ffffff'));
         }
-      if (positionDeVue.d < 17) this.habitants(o, g, haut, now, si, nei);
+      Dessin.fondu = Dessin.presence(17);
+      if (Dessin.fondu > 0) this.habitants(o, g, haut, now, si, nei);
+      Dessin.fondu = Dessin.presence(23);
     }
     for (const m of schAll) {
       m.instanceMatrix.needsUpdate = true;
@@ -115928,7 +116080,7 @@ class SousUnePierre extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of spAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 21) return;
+    if (!this.ok || relief.play || Dessin.auLoin(21)) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.8 || Regard.estCache(o.p)) continue;
       const g = Planete.rayonDuSol(o.p),
@@ -116195,7 +116347,7 @@ class DeLaChenilleAuPapillon extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cpAll) m.count = 0;
-    if (!petitsMondesDeNuit.on || relief.play || positionDeVue.d > 17) return;
+    if (!petitsMondesDeNuit.on || relief.play || Dessin.auLoin(17)) return;
     for (const P of petitsMondesDeNuit.P) {
       if (P.p.dot(contemplation.vc) < 0.9) continue;
       const ve = 0.05 * leVent * Math.sin(now * 1.5 + P.ph);
@@ -116357,7 +116509,7 @@ class ToilesDesHeures extends Systeme {
 
   dessiner(rdt, now) {
     tdFeuille.count = 0;
-    if (!petitsMondesDeNuit.on || relief.play || positionDeVue.d > 17) return;
+    if (!petitsMondesDeNuit.on || relief.play || Dessin.auLoin(17)) return;
     for (const W of petitsMondesDeNuit.W) {
       const f = W.fe;
       if (!f || W.p.dot(contemplation.vc) < 0.9) continue;
@@ -116548,7 +116700,7 @@ class MareEnUneSaison extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of muAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 18) return;
+    if (!this.ok || relief.play || Dessin.auLoin(18)) return;
     const a = MareEnUneSaison.age();
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.9) continue;
@@ -117457,7 +117609,7 @@ class RegardsEchanges extends Systeme {
     this.A = this.B;
     this.B = A;
     A.length = 0;
-    if ((this.t -= rdt) > 0 || relief.play || positionDeVue.d > 19 || this.A.length < 4) return;
+    if ((this.t -= rdt) > 0 || relief.play || Dessin.auLoin(19) || this.A.length < 4) return;
     this.t = rnd(0.7, 1.3);
     const L = this.A,
       n = L.length / 2,
@@ -118467,7 +118619,7 @@ class AnneesDifferentes extends Systeme {
     if (!k || relief.play || positionDeVue.d > 26 || plongee.k > 0.5) return;
     const vc = contemplation.vc,
       an = ecosysteme.si + ecosysteme.f,
-      see = p => p.dot(vc) > 0.6 && !Regard.estCache(p);
+      see = p => p.dot(vc) > Regard.cone(0.93) && !Regard.estCache(p);
     if (k === 'papillons') {
       const s = Sphere.adoucir(0.35, 0.8, an) * (1 - Sphere.adoucir(1.8, 2.3, an));
       if (s > 0.02) {
@@ -119407,7 +119559,7 @@ class Territoires extends Systeme {
 
   dessiner() {
     trTer.count = trGri.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 21) return;
+    if (!this.on || relief.play || Dessin.auLoin(21)) return;
     const nb = Planete.estEnneige(contemplation.vc);
     for (const b of this.B) {
       if (b.f < 0.04 || b.p.dot(contemplation.vc) < 0.8) continue;
@@ -119957,7 +120109,7 @@ class Marees extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of mrAll) m.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 23 || vieNocturne.k > 0.5) return;
+    if (!this.on || relief.play || Dessin.auLoin(23) || vieNocturne.k > 0.5) return;
     const n = littoral.n,
       cv = Math.cos(clamp(0.18 + (positionDeVue.d - 12) * 0.05, 0.3, 0.62));
     for (const m of this.C) {
@@ -120482,7 +120634,7 @@ class LaisseDeMer extends Systeme {
   dessiner(rdt, now) {
     for (const m of ldmTous) m.count = 0;
     mrLai.count = 0;
-    if (relief.play || distanceDeLaMer() > 19 || !this.visibles || vieNocturne.k > 0.5) return;
+    if (relief.play || Dessin.auLoin(19, distanceDeLaMer()) || !this.visibles || vieNocturne.k > 0.5) return;
     const n = littoral.n;
     for (const l of this.visibles) {
       if (Planete.estEnneige(l.p)) continue;
@@ -121818,7 +121970,7 @@ class NuitVivante extends Systeme {
 
   dessiner(rdt, now) {
     nvLu.count = nvHa.count = 0;
-    if (!this.F.length || relief.play || positionDeVue.d > 22) return;
+    if (!this.F.length || relief.play || Dessin.auLoin(22)) return;
     for (const f of this.F) {
       if (f.p.dot(contemplation.vc) < 0.8) continue;
       const b = Math.pow(0.5 + 0.5 * Math.sin(now * 1.7 + f.i * 0.55), 2.2) * this.ff,
@@ -123377,7 +123529,7 @@ class PeuDeLaine extends Systeme {
 
   dessiner(rdt, now) {
     lnM.count = lnO.count = lneA.count = 0;
-    if (relief.play || positionDeVue.d > 20) return;
+    if (relief.play || Dessin.auLoin(20)) return;
     const cote = (l, d, y, s, m) => {
       _gx1
         .copy(l.t.p)
@@ -123962,7 +124114,7 @@ class SamaresEtSemis extends Systeme {
 
   dessiner(rdt, now) {
     smM.count = smP.count = 0;
-    if (relief.play || positionDeVue.d > 20) return;
+    if (relief.play || Dessin.auLoin(20)) return;
     for (const g of this.L) {
       const vol = g.y > 0.012;
       Dessin.repereEn(
@@ -124078,7 +124230,7 @@ function vieDesHetres() {
 }
 function dessinDesHetres(rdt, now) {
   jaM.count = jaF.count = jaR.count = 0;
-  if (relief.play || positionDeVue.d > 24) return;
+  if (relief.play || Dessin.auLoin(24)) return;
   const f = ecosysteme.f,
     bl = ecosysteme.si === 0 ? Sphere.adoucir(0.12, 0.35, f) * (1 - Sphere.adoucir(0.85, 1, f)) : 0,
     fe =
@@ -124387,7 +124539,7 @@ class PlantesGrimpantes extends Systeme {
 
   dessiner(rdt, now) {
     liL.count = liU.count = 0;
-    if (relief.play || positionDeVue.d > 19) return;
+    if (relief.play || Dessin.auLoin(19)) return;
     const an = (memoireDePlanete.m && memoireDePlanete.m.an) || 1,
       pose = (t, a, y, s, m, c) => {
         const S = Dessin.hauteurDuTronc(t);
@@ -124546,7 +124698,7 @@ class GrainesVoyageuses extends Systeme {
 
   dessiner(rdt, now) {
     bdM.count = bdB.count = 0;
-    if (relief.play || positionDeVue.d > 21) return;
+    if (relief.play || Dessin.auLoin(21)) return;
     const vv = ecosysteme.si === 3 ? 0.55 : ecosysteme.si === 0 ? 0.55 + 0.45 * ecosysteme.f : 1;
     for (const b of this.P) {
       if (b.p.dot(contemplation.vc) < 0.9) continue;
@@ -124651,7 +124803,7 @@ class TorrentEtDelta extends Systeme {
 
   dessiner(rdt, now) {
     dlE.count = dlB.count = dlO.count = 0;
-    if (relief.play || !ruisseaux.on || !this.T || positionDeVue.d > 24) return;
+    if (relief.play || !ruisseaux.on || !this.T || Dessin.auLoin(24)) return;
     const nu = 1 - 0.6 * Horloge.partDeNuit(contemplation.vc);
     if (ruisseaux.ice < 0.7)
       for (const o of this.T) {
@@ -124831,7 +124983,7 @@ class Cincle extends Systeme {
 
   dessiner(rdt, now) {
     cinM.count = cinA.count = cinP.count = 0;
-    if (relief.play || !ruisseaux.on || positionDeVue.d > 20) return;
+    if (relief.play || !ruisseaux.on || Dessin.auLoin(20)) return;
     for (const o of this.O) {
       if (o.f.p.dot(contemplation.vc) < 0.94) continue;
       for (const p of o.P) {
@@ -125050,7 +125202,7 @@ class BrumesDEau extends Systeme {
 
   dessiner(rdt, now) {
     brsM.count = 0;
-    if (relief.play || !ruisseaux.on || positionDeVue.d > 22 || !ruisseaux.L.length) return;
+    if (relief.play || !ruisseaux.on || Dessin.auLoin(22) || !ruisseaux.L.length) return;
     for (const l of ruisseaux.L) {
       const e = l.c.dot(directionDuSoleil);
       if (l.c.dot(contemplation.vc) < 0.94) continue;
@@ -125228,7 +125380,7 @@ class SousFeuilles extends Systeme {
   dessiner(rdt, now) {
     SBU.value.set(now, clamp(leVent, 0.3, 1.6), relief.play ? 0 : 1, 0);
     sbBru.count = 0;
-    if (relief.play || positionDeVue.d > 19) return;
+    if (relief.play || Dessin.auLoin(19)) return;
     if ((this.tb -= rdt) <= 0) {
       this.tb = 0.4;
       if (this.fraicheur(contemplation.vc) > 0.05) {
@@ -125779,7 +125931,7 @@ class JeunesPousses extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of jpTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 18) return;
+    if (relief.play || Dessin.auLoin(18)) return;
     for (const t of arbres)
       if (t.sap && !t.dead && t.amt < 0.62 && t.p.dot(contemplation.vc) > 0.95 && !Regard.estCache(t.p)) {
         const c = JPC[ArbreParArbre.port(t)];
@@ -125952,7 +126104,7 @@ class HerbesHautes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of hhAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 22) return;
+    if (!this.ok || relief.play || Dessin.auLoin(22)) return;
     const [H, or, couche] = HerbesHautes.saison(),
       loin = positionDeVue.d > 17.5;
     for (const o of this.L) {
@@ -126408,7 +126560,7 @@ class FruitsMurs extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of fmAll) m.count = 0;
-    if (relief.play || positionDeVue.d > 21) return;
+    if (relief.play || Dessin.auLoin(21)) return;
     const s = ecosysteme.si + ecosysteme.f,
       fl = Sphere.adoucir(0.3, 0.42, s) * (1 - Sphere.adoucir(0.72, 0.9, s)),
       gr = Sphere.adoucir(0.85, 1.85, s),
@@ -126677,7 +126829,7 @@ class Clairieres extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of clAll) m.count = 0;
-    if (!this.ok || relief.play || positionDeVue.d > 20) return;
+    if (!this.ok || relief.play || Dessin.auLoin(20)) return;
     const s = ecosysteme.si + ecosysteme.f,
       vert = Sphere.adoucir(0.15, 0.7, s) * (1 - Sphere.adoucir(2.5, 2.95, s)),
       fl = Sphere.adoucir(0.75, 1.15, s) * (1 - Sphere.adoucir(2.05, 2.4, s)),
@@ -127000,7 +127152,7 @@ class ApresLAverse extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of avsAll) m.count = 0;
-    if (relief.play || positionDeVue.d > 17) return;
+    if (relief.play || Dessin.auLoin(17)) return;
     for (const g of this.L) {
       if (g.p.dot(contemplation.vc) < 0.93) continue;
       const E = AVSE[g.sp],
@@ -127354,7 +127506,7 @@ class EauDePres extends Systeme {
   dessiner(rdt, now) {
     EDP.value.set(this.clair, clamp(leVent, 0.2, 1.6), now, relief.play || positionDeVue.d > 21 ? 0 : 1);
     edGe.count = 0;
-    if (relief.play || !ruisseaux.on || positionDeVue.d > 15) return;
+    if (relief.play || !ruisseaux.on || Dessin.auLoin(15)) return;
     for (const g of this.G) {
       const ok = this.propice(g.l);
       if ((g.t -= rdt) <= 0 && ok) this.filer(g);
@@ -127748,7 +127900,7 @@ class SentiersDeNeige extends Systeme {
   /* deux bourrelets de part et d'autre du passage */
   dessiner() {
     senM.count = 0;
-    if (relief.play || !this.L.length || positionDeVue.d > 22) return;
+    if (relief.play || !this.L.length || Dessin.auLoin(22)) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.96) continue;
       _pl3.crossVectors(o.p, o.h).normalize();
@@ -130212,7 +130364,7 @@ class Batisseurs extends Systeme {
   /* --- à l'image --- */
   dessiner() {
     btTer.count = 0;
-    if (relief.play || positionDeVue.d > 20) return;
+    if (relief.play || Dessin.auLoin(20)) return;
     for (const g of this.terriers) {
       if (g.p.dot(contemplation.vc) < 0.9) continue;
       const k = Math.min(1, g.k);
@@ -130422,7 +130574,7 @@ class Autruches extends Systeme {
   dessiner(rdt, now) {
     for (const k in atM) atM[k].count = 0;
     const F = this.F;
-    if (!F || relief.play || positionDeVue.d > 22 || F.A[0].p.dot(contemplation.vc) < 0.93) return;
+    if (!F || relief.play || Dessin.auLoin(22) || F.A[0].p.dot(contemplation.vc) < 0.93) return;
     F.A.forEach((e, i) => {
       const nuit = F.st === 'nuit',
         om = F.st === 'ombre' && !i,
@@ -132706,7 +132858,7 @@ class Courants extends Systeme {
   /* --- à l'image --- */
   dessiner(rdt, now) {
     for (const m of crAll) m.count = 0;
-    if (!this.pose || relief.play || distanceDeLaMer() > 22) return;
+    if (!this.pose || relief.play || Dessin.auLoin(22, distanceDeLaMer())) return;
     const vc = contemplation.vc;
     if (this.mc.dot(vc) > 0.8)
       for (const j of this.M) {
@@ -133837,7 +133989,7 @@ class SuiteDeLaBaleine extends Systeme {
     for (const m of sdbTous) m.count = 0;
     const F = grandsFonds.on && grandsFonds.F;
     if (relief.play || !F || !this.V || !F.p || F.st === 'attend' || F.st === 'coule') return;
-    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && distanceDeLaMer() > 16)) return;
+    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && Dessin.auLoin(16, distanceDeLaMer()))) return;
     const pl = plongee.k > 0.6,
       u = _sd1.crossVectors(F.p, F.h).normalize(),
       ici = (x, z) =>
@@ -134678,7 +134830,7 @@ class TroisNeiges extends Systeme {
     tngG.count = 0;
     const k = clamp((leVent - 0.85) * 1.6, 0, 1) * this.poudre * Math.min(1, ecosysteme.snow * 1.5) * (1 - this.fonte),
       vc = contemplation.vc;
-    if (relief.play || k < 0.05 || positionDeVue.d > 16.5 || climatEn(vc) === 'mer') return;
+    if (relief.play || k < 0.05 || Dessin.auLoin(16.5) || climatEn(vc) === 'mer') return;
     const w = _tn1.copy(orages.ax).cross(vc).normalize();
     if (w.lengthSq() < 0.5) return;
     const l = _tn2.crossVectors(vc, w).normalize();
@@ -135032,7 +135184,7 @@ class RetourDeLaPluie extends Systeme {
   dessiner(rdt, now) {
     for (const m of rplAll) m.count = 0;
     const R = this.R;
-    if (!R || relief.play || positionDeVue.d > 17) return;
+    if (!R || relief.play || Dessin.auLoin(17)) return;
     const age = clamp((190 - R.t) / 30, 0, 1);
     for (const g of R.G) {
       if (g.t < 0 || g.t > g.l) continue;
@@ -135563,7 +135715,7 @@ class ForetInondee extends Systeme {
       c = this.N.c;
     if (relief.play || (k < 0.02 && v < 0.03)) return (this.N.m.visible = false);
     this.N.regler(0.004 + 0.116 * k, 0, Math.max(v, k > 0.02 && k < 0.98 && ArbreParArbre.saison() > 2 ? 0.6 : 0));
-    if (!Regard.estAutour(c, 0.5) || positionDeVue.d > 20) return;
+    if (!Regard.estAutour(c, 0.5) || Dessin.auLoin(20)) return;
     if (k > 0.15) {
       for (const o of this.P) {
         const d = this.N.profondeur(o.p);
@@ -135891,7 +136043,7 @@ class MareDeSaison extends Systeme {
     const e = this.e || 0,
       c = this.N.c;
     this.N.regler(0.001 + 0.05 * e, 0, 1);
-    if (!Regard.estAutour(c, 0.45) || positionDeVue.d > 20) return;
+    if (!Regard.estAutour(c, 0.45) || Dessin.auLoin(20)) return;
     if (positionDeVue.d < 17) {
       const serre = 1 - e;
       for (const o of this.P) {
@@ -136212,7 +136364,7 @@ class DegelDeLaToundra extends Systeme {
       eau = A(0.12, 0.6, s) * (1 - 0.45 * A(1.2, 2, s)) + (s > 2.4 ? 0.2 * A(2.4, 2.9, s) : 0),
       gel = Math.max(1 - A(0.15, 0.5, s), A(2.45, 2.95, s));
     for (const n of this.N) n.regler(0.002 + 0.021 * eau, gel, A(0.3, 0.5, s) * (1 - A(2.5, 2.9, s)));
-    if (positionDeVue.d > 19) return;
+    if (Dessin.auLoin(19)) return;
     /* les glaçons du dégel, qui tournent et rapetissent */
     const gl = A(0.18, 0.32, s) * (1 - A(0.55, 1.05, s));
     if (gl > 0.03)
@@ -136557,7 +136709,7 @@ class DeuxSaisonsDuBush extends Systeme {
       return;
     }
     if (this.N) this.N.regler(0.001 + 0.038 * (this.e || 0), 0, 1);
-    if (positionDeVue.d > 20) return;
+    if (Dessin.auLoin(20)) return;
     const see = p => p.dot(contemplation.vc) > 0.85 && !Regard.estCache(p);
     for (const o of this.M) {
       if (!see(o.p)) continue;
@@ -136930,7 +137082,7 @@ class GrandesMarees extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of gmTous) m.count = 0;
-    if (!this.L || relief.play || distanceDeLaMer() > 21) return;
+    if (!this.L || relief.play || Dessin.auLoin(21, distanceDeLaMer())) return;
     const n = littoral.n;
     /* la forêt noyée : elle ne sort que si l'eau est passée dessous */
     if (n < -0.048)
@@ -137254,9 +137406,11 @@ class DeLaNeigeAuxAlpages extends Systeme {
         gel = Math.max(1 - A(d - 0.15, d + 0.2, s), A(2.7, 3.1, s));
       this.N.regler(0.005 + 0.012 * A(d - 0.1, d + 0.25, s) * (1 - 0.35 * A(1.5, 2.5, s)), gel, 0.6);
     }
-    if (positionDeVue.d > 20) return;
-    const pres = positionDeVue.d < 17.5;
+    if (Dessin.auLoin(20)) return;
+    const pres = Dessin.presence(17.5),
+      tout = Dessin.fondu;
     for (const o of this.L) {
+      Dessin.fondu = tout;
       if (o.p.dot(contemplation.vc) < 0.86 || Regard.estCache(o.p)) continue;
       /* la plaque de neige qui reste, et ce qui la perce */
       const n = A(-0.35, 0, s - o.d + 0.3) * (1 - A(o.d - 0.05, o.d + 0.3, s));
@@ -137267,6 +137421,7 @@ class DeLaNeigeAuxAlpages extends Systeme {
         }
       }
       if (!pres) continue;
+      Dessin.fondu = pres;
       const cr = A(o.d - 0.12, o.d + 0.1, s) * (1 - A(o.d + 0.32, o.d + 0.55, s)),
         al = A(o.d + 0.35, o.d + 0.7, s) * (1 - A(2.1, 2.55, s));
       if (cr < 0.04 && al < 0.04) continue;
@@ -138258,7 +138413,7 @@ class BandesDeMangoustes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of bmgTous) m.count = 0;
-    if (!this.B || relief.play || positionDeVue.d > 19) return;
+    if (!this.B || relief.play || Dessin.auLoin(19)) return;
     for (const d of this.D) {
       if (!Regard.estAutour(d.p, 0.45)) continue;
       Dessin.repereEn(d.p, d.h, Planete.rayonDuSol(d.p) - 0.01, d.s * 1.9);
@@ -138592,7 +138747,7 @@ class GestesAppris extends Systeme {
     for (const m of gapTous) m.count = 0;
     const K = natureDesPays.K,
       S = natureDesPays.S;
-    if (!S || !K || relief.play || positionDeVue.d > 18 || !Regard.estAutour(S.c, 0.4)) return;
+    if (!S || !K || relief.play || Dessin.auLoin(18) || !Regard.estAutour(S.c, 0.4)) return;
     for (const m of K) {
       const c = m.gap;
       if (!c || c.voir || c.et === 'va' || c.r < 0.05) continue;
@@ -138882,7 +139037,7 @@ class Cigognes extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cigTous) m.count = 0;
-    if (!this.N || relief.play || positionDeVue.d > 21) return;
+    if (!this.N || relief.play || Dessin.auLoin(21)) return;
     const N = this.N,
       y0 = Planete.rayonDuSol(N.p);
     if (!Regard.estAutour(N.p, 0.75)) return;
@@ -139356,7 +139511,7 @@ class PapillonsDesPays extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of pdpTous) m.count = 0;
-    if (!this.L || relief.play || positionDeVue.d > 17) return;
+    if (!this.L || relief.play || Dessin.auLoin(17)) return;
     for (const o of this.L) {
       if (!o.la || !Regard.estAutour(o.p, 0.4) || Regard.estCache(o.p)) continue;
       const vol = o.st !== 'pose',
@@ -139764,7 +139919,7 @@ class Demoiselles extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of demTous) m.count = 0;
-    if (!this.R || relief.play || positionDeVue.d > 17) return;
+    if (!this.R || relief.play || Dessin.auLoin(17)) return;
     for (const X of this.R) {
       if (!Regard.estAutour(X.c, 0.4)) continue;
       const s = ArbreParArbre.saison();
@@ -140131,7 +140286,7 @@ class PetitsColeopteres extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cpTous) m.count = 0;
-    if (!this.L || relief.play || positionDeVue.d > 16) return;
+    if (!this.L || relief.play || Dessin.auLoin(16)) return;
     if (this.bon) {
       for (const o of this.C) {
         if (!o.k || o.st === 'cherche' || !Regard.estAutour(o.p, 0.3) || Regard.estCache(o.p)) continue;
@@ -140441,7 +140596,7 @@ class FilsDeLaVierge extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of fvTous) m.count = 0;
-    if (!this.L || !(this.k > 0.02) || relief.play || positionDeVue.d > 17 || !Regard.estAutour(this.c, 0.4)) return;
+    if (!this.L || !(this.k > 0.02) || relief.play || Dessin.auLoin(17) || !Regard.estAutour(this.c, 0.4)) return;
     const s = ArbreParArbre.saison(),
       ro = this.k * adoucirEntre(0.62, 0.3, this.el);
     for (const o of this.L) {
@@ -140759,7 +140914,7 @@ class Flaque extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of flqTous) m.count = 0;
-    if (!this.c || relief.play || positionDeVue.d > 18 || !Regard.estAutour(this.c, 0.5)) return;
+    if (!this.c || relief.play || Dessin.auLoin(18) || !Regard.estAutour(this.c, 0.5)) return;
     const y = this.y,
       r = this.bord(),
       nei = Planete.estEnneige(this.c),
@@ -141227,7 +141382,7 @@ class SoucheDeTresPres extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of sdTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 16) return;
+    if (relief.play || Dessin.auLoin(16)) return;
     for (const o of this.L) {
       const p = o.s.p;
       if (!Regard.estAutour(p, 0.22) || Regard.estCache(p)) continue;
@@ -141450,7 +141605,7 @@ soucheDeTresPres.brancher();
 class SousLesVagues {
   /* regarde-t-on par ici, d'assez près pour voir sous l'eau ? */
   static vu(p, a) {
-    return !relief.play && Regard.estAutour(p, a) && (plongee.k > 0.2 || distanceDeLaMer() < 17);
+    return !relief.play && Regard.estAutour(p, a) && !Dessin.auLoin(plongee.k > 0.2 ? 99 : 17, distanceDeLaMer());
   }
 
   /* tout près de la vitre, on s'efface au lieu de boucher la vue */
@@ -141967,7 +142122,7 @@ class Anguilles extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of agTous) m.count = 0;
-    if (!this.M || !this.sens || distanceDeLaMer() > 17) return;
+    if (!this.M || !this.sens || Dessin.auLoin(17, distanceDeLaMer())) return;
     const gr = this.sens < 0,
       s = gr ? 1.5 : 0.75;
     for (const o of this.L) {
@@ -142196,7 +142351,7 @@ class MontsSousMarins extends Systeme {
     if (!this.c) return;
     const vu = SousLesVagues.vu(this.c, 0.5);
     this.m.visible = vu;
-    if (!vu || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) return;
+    if (!vu || (plongee.k < 0.2 && Dessin.auLoin(15.5, distanceDeLaMer()))) return;
     const cour = 0.13 * Math.sin(now * 0.7);
     for (const o of this.G) {
       this.sur(o.a, o.q, _mtAx);
@@ -142410,7 +142565,7 @@ class AnciennesBaleines extends Systeme {
     for (const m of obTous) m.count = 0;
     if (!this.L) return;
     for (const o of this.L) {
-      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) continue;
+      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && Dessin.auLoin(15.5, distanceDeLaMer()))) continue;
       const a = AnciennesBaleines.an() - o.s.a,
         /* les os blanchissent, puis disparaissent sous la vie */
         vie = adoucirEntre(0.4, 3.5, a),
@@ -142911,7 +143066,7 @@ class TortuesAuLarge extends Systeme {
       } else if (o.t <= 0) {
         o.t = rnd(5, 12);
         Sphere.decaler(b, rnd(0.01, 0.06), rnd(0, TAU), _tgA);
-        if (Planete.altitude(_tgA) < -0.02) o.q.copy(_tgA);
+        if (Planete.altitude(_tgA) < (Planete.merDuFroid(_tgA) ? -0.04 : -0.02)) o.q.copy(_tgA);
         o.v = Math.random() < 0.3 ? 0.0015 : rnd(0.004, 0.008);
         o.rv = clamp(rnd(dpSol(o.p) + 0.05, R - 0.07), R - 0.5, R - 0.07);
       }
@@ -142941,7 +143096,7 @@ class TortuesAuLarge extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of tgTous) m.count = 0;
-    if (!this.L || distanceDeLaMer() > 17) return;
+    if (!this.L || Dessin.auLoin(17, distanceDeLaMer())) return;
     const a = this.age(),
       s = 0.3 + 0.85 * adoucirEntre(0, 3.2, a);
     /* leur radeau d'algues, la première année */
@@ -143379,7 +143534,15 @@ class NuitsDePleineLune extends Systeme {
   dessiner(rdt, now) {
     npPoisson.count = 0;
     npNappe.visible = false;
-    if (!this.c || !this.k || relief.play || distanceDeLaMer() > 17 || !Regard.estAutour(this.c, 0.45) || Regard.estCache(this.c)) return;
+    if (
+      !this.c ||
+      !this.k ||
+      relief.play ||
+      Dessin.auLoin(17, distanceDeLaMer()) ||
+      !Regard.estAutour(this.c, 0.45) ||
+      Regard.estCache(this.c)
+    )
+      return;
     const m = NuitsDePleineLune.montee(this.v);
     this.napper(m);
     for (const o of this.P) {
@@ -143913,7 +144076,7 @@ class ChasseursDeNuit extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of cnTous) m.count = 0;
-    if (relief.play || positionDeVue.d > 18) return;
+    if (relief.play || Dessin.auLoin(18)) return;
     if (this.E)
       for (const e of this.E) {
         if (!e.la || !Regard.estAutour(e.p, 0.4) || Regard.estCache(e.p)) continue;
@@ -144316,7 +144479,7 @@ class Rosee extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of rsTous) m.count = 0;
-    if (this.k < 0.02 || relief.play || positionDeVue.d > 15.5) return;
+    if (this.k < 0.02 || relief.play || Dessin.auLoin(15.5)) return;
     const e = this.c.dot(directionDuSoleil),
       jour = adoucirEntre(-0.06, 0.08, e),
       si = this.k;
@@ -144456,7 +144619,7 @@ class OmbresDouces extends Systeme {
 
   dessiner() {
     omdM.count = 0;
-    if (!this.on || relief.play || plongee.on || positionDeVue.d > 18 || !hulls.length) return;
+    if (!this.on || relief.play || plongee.on || Dessin.auLoin(18) || !hulls.length) return;
     const vc = contemplation.vc,
       nuit = vc.dot(directionDuSoleil) < -0.06,
       force = nuit ? 0.42 * Horloge.lune() : 0.86,
@@ -144892,7 +145055,7 @@ class VieuxSentiers extends Systeme {
 
   dessiner(rdt, now) {
     for (const x of vsTous) x.count = 0;
-    if (!this.S || relief.play || positionDeVue.d > 19) return;
+    if (!this.S || relief.play || Dessin.auLoin(19)) return;
     const hiver = ecosysteme.si === 3;
     for (const s of this.S) {
       if (s.c.dot(contemplation.vc) < 0.88) continue;
@@ -145073,7 +145236,7 @@ class BergesQuiAvancent extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of bqTous) m.count = 0;
-    if (!this.V || !ruisseaux.on || relief.play || positionDeVue.d > 18) return;
+    if (!this.V || !ruisseaux.on || relief.play || Dessin.auLoin(18)) return;
     for (const v of this.V) {
       if (!Regard.estAutour(v.p, 0.4) || Regard.estCache(v.p)) continue;
       const a = BergesQuiAvancent.age(v),
@@ -145253,7 +145416,7 @@ class LisieresQuiBougent extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of lqTous) m.count = 0;
-    if (!this.F || relief.play || positionDeVue.d > 19) return;
+    if (!this.F || relief.play || Dessin.auLoin(19)) return;
     const s = ArbreParArbre.saison(),
       te = s > 2 && s < 3 ? '#f0a850' : '#ffffff',
       fl = adoucirEntre(0.6, 1, s) * adoucirEntre(2.3, 1.9, s);
@@ -145493,7 +145656,7 @@ class Myosotis extends Systeme {
 
   dessiner(rdt, now) {
     myM.count = 0;
-    if (!this.on || relief.play || !memoireDePlanete.on || positionDeVue.d > 17) return;
+    if (!this.on || relief.play || !memoireDePlanete.on || Dessin.auLoin(17)) return;
     for (const l of this.liste()) {
       if (!Regard.estAutour(l.p, 0.4) || Regard.estCache(l.p)) continue;
       const k = Myosotis.force(l.o);
@@ -145634,7 +145797,7 @@ class RobesDeFamille extends Systeme {
 
   dessiner() {
     rdM.count = 0;
-    if (!this.on || relief.play || !memoireDePlanete.on || positionDeVue.d > 17) return;
+    if (!this.on || relief.play || !memoireDePlanete.on || Dessin.auLoin(17)) return;
     for (const [k, m] of [
       ['sheep', z2Sheep],
       ['wolf', z2Wolf],

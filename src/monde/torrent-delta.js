@@ -35,7 +35,7 @@ class TorrentEtDelta extends Systeme {
 
   dessiner(rdt, now) {
     dlE.count = dlB.count = dlO.count = 0;
-    if (relief.play || !ruisseaux.on || !this.T || positionDeVue.d > 24) return;
+    if (relief.play || !ruisseaux.on || !this.T || Dessin.auLoin(24)) return;
     const nu = 1 - 0.6 * Horloge.partDeNuit(contemplation.vc);
     if (ruisseaux.ice < 0.7)
       for (const o of this.T) {

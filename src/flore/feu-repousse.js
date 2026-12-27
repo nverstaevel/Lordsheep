@@ -297,7 +297,7 @@ class FeuEtRepousse extends Systeme {
   dessiner(rdt, now) {
     for (const m of feAll) m.count = 0;
     if (this.on && !relief.play && this.c.dot(contemplation.vc) > 0.5) {
-      const see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
+      const see = p => p.dot(contemplation.vc) > Regard.cone(1) && !Regard.estCache(p),
         loin = positionDeVue.d,
         nei = ecosysteme.snow,
         feu = (p, y, s, i) => {

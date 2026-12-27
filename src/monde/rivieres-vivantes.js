@@ -91,7 +91,7 @@ class RivieresVivantes extends Systeme {
     riB.visible = this.M.length > 0;
     const vc = contemplation.vc,
       see = (p, c = 0.55) => p.dot(vc) > c && !Regard.estCache(p),
-      pres = positionDeVue.d < 24;
+      pres = !Dessin.auLoin(21);
     if ((this.ft -= rdt) <= 0) {
       this.ft = 0.25;
       if (this.nap > 0.02) this.crue();
@@ -142,7 +142,7 @@ class RivieresVivantes extends Systeme {
           }
         }
     }
-    if (positionDeVue.d < 19)
+    if (!Dessin.auLoin(19))
       for (const b of this.O) {
         if (!see(b.p, 0.7)) continue;
         Dessin.suivreLeSol(b.vp, b.p, Math.min(1, rdt * 14));

@@ -220,13 +220,13 @@ class Littoral extends Systeme {
     for (const m of ltAll) m.count = 0;
     this.niveau();
     const S = this.S;
-    if (!this.on || !S || !S.ok || relief.play || distanceDeLaMer() > 22) {
+    if (!this.on || !S || !S.ok || relief.play || Dessin.auLoin(22, distanceDeLaMer())) {
       for (const m of ltAll) m.instanceMatrix.needsUpdate = true;
       return;
     }
-    const see = p => p.dot(contemplation.vc) > 0.6 && !Regard.estCache(p),
+    const see = p => p.dot(contemplation.vc) > Regard.cone(0.93) && !Regard.estCache(p),
       n = this.n,
-      det = distanceDeLaMer() < 18.5,
+      det = Dessin.presence(18.5, distanceDeLaMer()),
       gel = Planete.estGelee(S.c),
       eau = R + n;
     const po = (o, y, s, a = 0, b = 0, sy) => {
@@ -255,6 +255,7 @@ class Littoral extends Systeme {
         Dessin.ajouter(ltAlg, po(g, r, g.s, 0.25 * w * g.k, 0.2 * Math.cos(now * 0.7 + g.ph) * g.k, Math.min(0.26 + 0.85 * g.k, 1.1)));
       }
     if (!det) return ltFin();
+    Dessin.fondu = det;
     for (const x of S.X)
       if (see(x.p)) {
         po(x, ltSol(x.p) + x.y + 0.002, x.s);

@@ -68,6 +68,7 @@ function newWorld() {
   buildIce();
 }
 const iceMat = Forme.matiereBD({ color: '#e2f3ff', transparent: true, opacity: 0, depthWrite: false });
+const _iceQ = new V3();
 let iceMesh = null,
   capMesh = null;
 const capMat = Forme.matiereBD({ color: '#eef8ff', emissive: '#4d5d72' });
@@ -113,7 +114,9 @@ function buildIce() {
       const h = hv[f + k];
       if (h < -0.035 || h > 0.006) ok = false;
       if (h < 0) w = true;
-      if (Math.abs(dirs[(f + k) * 3 + 1]) <= POLE - 0.004) pl = false;
+      const y = Math.abs(dirs[(f + k) * 3 + 1]);
+      if (y <= POLE - 0.004) pl = false;
+      if (y <= 0.52 || !Planete.merDuFroid(_iceQ.fromArray(dirs, (f + k) * 3))) ok = false;
     }
     if (!ok || !w || pl) continue;
     for (let k = 0; k < 3; k++) {

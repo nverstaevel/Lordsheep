@@ -458,7 +458,7 @@ function dessinDesMigrations(rdt, now) {
   for (const m of vjAll) m.count = 0;
   if (!naissances.on || relief.play) return;
   const vc = contemplation.vc,
-    cv = Math.cos(0.85),
+    cv = Regard.cone(0.85),
     see = p => p.dot(vc) > cv,
     F = savaneEtLagune.F;
   if (F && F.N)

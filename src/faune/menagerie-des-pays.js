@@ -574,7 +574,9 @@ class MenagerieDesPays {
         land = o.st === 'bank' || o.st === 'slide',
         ice = Planete.estGelee(o.vp);
       const r =
-        land || ice ? Planete.rayonDuSol(o.vp) + (o.st === 'slide' ? 0.01 : 0) : R - (fl ? 0.01 : 0.028) + Math.sin(now * 2 + o.ph) * 0.006;
+        land || ice
+          ? Math.max(Planete.rayonDuSol(o.vp), ice ? R + 0.022 : 0) + (o.st === 'slide' ? 0.01 : 0)
+          : R - (fl ? 0.01 : 0.028) + Math.sin(now * 2 + o.ph) * 0.006;
       poserLeSquelette(z3Otter, i, now * (o.st === 'float' ? 1 : 7) + o.ph, o.st === 'float' ? 0.012 : 0.035, 0, 0);
       Dessin.repereEn(
         o.vp,

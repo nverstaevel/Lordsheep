@@ -413,7 +413,7 @@ class GrandeNuitDHiver extends Chronique {
       h = 0,
       s = 0,
       f = 0,
-      cv = Math.cos(0.8);
+      cv = Regard.cone(0.8);
     const see = p => p.dot(vc) > cv && !Regard.estCache(p);
     if (on)
       for (const x of this.D) {

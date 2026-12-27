@@ -144,7 +144,7 @@ class VieuxSentiers extends Systeme {
 
   dessiner(rdt, now) {
     for (const x of vsTous) x.count = 0;
-    if (!this.S || relief.play || positionDeVue.d > 19) return;
+    if (!this.S || relief.play || Dessin.auLoin(19)) return;
     const hiver = ecosysteme.si === 3;
     for (const s of this.S) {
       if (s.c.dot(contemplation.vc) < 0.88) continue;

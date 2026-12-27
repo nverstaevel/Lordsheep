@@ -74,7 +74,7 @@ class GrainesVoyageuses extends Systeme {
 
   dessiner(rdt, now) {
     bdM.count = bdB.count = 0;
-    if (relief.play || positionDeVue.d > 21) return;
+    if (relief.play || Dessin.auLoin(21)) return;
     const vv = ecosysteme.si === 3 ? 0.55 : ecosysteme.si === 0 ? 0.55 + 0.45 * ecosysteme.f : 1;
     for (const b of this.P) {
       if (b.p.dot(contemplation.vc) < 0.9) continue;

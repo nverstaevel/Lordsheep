@@ -168,7 +168,7 @@ class GestesAppris extends Systeme {
     for (const m of gapTous) m.count = 0;
     const K = natureDesPays.K,
       S = natureDesPays.S;
-    if (!S || !K || relief.play || positionDeVue.d > 18 || !Regard.estAutour(S.c, 0.4)) return;
+    if (!S || !K || relief.play || Dessin.auLoin(18) || !Regard.estAutour(S.c, 0.4)) return;
     for (const m of K) {
       const c = m.gap;
       if (!c || c.voir || c.et === 'va' || c.r < 0.05) continue;

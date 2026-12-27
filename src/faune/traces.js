@@ -90,7 +90,7 @@ class Pistes extends Systeme {
 
   dessiner(rdt, now) {
     for (const k in pisG) pisG[k].count = 0;
-    if (relief.play || positionDeVue.d > 19 || plongee.k > 0.5) return;
+    if (relief.play || Dessin.auLoin(19) || plongee.k > 0.5) return;
     for (const x of this.L) {
       if (x.p.dot(contemplation.vc) < 0.72 || Regard.estCache(x.p) || Planete.estEnneige(x.p)) continue;
       const u = Math.min(1, x.a * 0.8, (x.v - x.a) / 12);

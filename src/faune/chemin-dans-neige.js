@@ -59,7 +59,7 @@ class SentiersDeNeige extends Systeme {
   /* deux bourrelets de part et d'autre du passage */
   dessiner() {
     senM.count = 0;
-    if (relief.play || !this.L.length || positionDeVue.d > 22) return;
+    if (relief.play || !this.L.length || Dessin.auLoin(22)) return;
     for (const o of this.L) {
       if (o.p.dot(contemplation.vc) < 0.96) continue;
       _pl3.crossVectors(o.p, o.h).normalize();

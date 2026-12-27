@@ -222,7 +222,7 @@ class Demoiselles extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of demTous) m.count = 0;
-    if (!this.R || relief.play || positionDeVue.d > 17) return;
+    if (!this.R || relief.play || Dessin.auLoin(17)) return;
     for (const X of this.R) {
       if (!Regard.estAutour(X.c, 0.4)) continue;
       const s = ArbreParArbre.saison();

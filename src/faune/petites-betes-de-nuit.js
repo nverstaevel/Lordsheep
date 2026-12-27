@@ -762,7 +762,7 @@ function dessinDesBetesDeNuit(rdt, now) {
   for (const m of pmAll) m.count = 0;
   if (!petitsMondesDeNuit.on || relief.play) return;
   const vc = contemplation.vc,
-    pre = positionDeVue.d < 17 || vieNocturne.k > 0,
+    pre = vieNocturne.k > 0 ? 1 : Dessin.presence(17),
     cv = Math.cos(vieNocturne.k > 0.5 ? 0.3 : 0.55),
     see = p => p.dot(vc) > cv,
     lisse = (e, k) => {
@@ -771,6 +771,7 @@ function dessinDesBetesDeNuit(rdt, now) {
       return e.vp;
     };
   if (pre) {
+    Dessin.fondu = pre;
     for (const W of petitsMondesDeNuit.W) {
       if (!see(W.p)) continue;
       const g = Planete.rayonDuSol(W.p),
@@ -1032,6 +1033,7 @@ function dessinDesBetesDeNuit(rdt, now) {
       pmHalo(_g7b, Planete.rayonDuSol(_g7b) + 0.2 + 0.02 * Math.sin(now + q.w * 9), 0.04 + 0.1 * q.d, '#ff9ad8', 0.5 * f);
     }
   }
+  Dessin.fondu = 1;
   vieNocturne.dessinerHerbe(rdt, now);
   for (const m of pmAll)
     if (m.count) {

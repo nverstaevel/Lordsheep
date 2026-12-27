@@ -445,7 +445,7 @@ class Iles extends Systeme {
       });
     }
     if (positionDeVue.d < 21) {
-      const see = e => (e.I.pr || e.vi) && e.p.dot(vc) > 0.8,
+      const see = e => (e.I.pr || e.vi) && e.p.dot(vc) > Regard.cone(0.64),
         S = Math.min(1, rdt * 9);
       for (const f of this.F) {
         if (!see(f) || f.st === 'dessous') continue;
