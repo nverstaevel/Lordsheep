@@ -21,6 +21,16 @@ SRC = RACINE / 'src'
 REDIRECTION = 'page/redirection.html'
 INFOS = 'page/infos.html'
 
+# Une seule retouche à une bibliothèque, faite dans la page et pas dans le fichier d'origine.
+# Three.js r128 redécrit la forme de chaque troupe (InstancedMesh) à chaque image, même quand elle n'a pas changé de tampons.
+RETOUCHES = {
+    'bibliotheques/three.min.js': (
+        '!0===r.isInstancedMesh&&(_=!0)',
+        '!0===r.isInstancedMesh&&(c.jm=n.get(r.instanceMatrix),c.jc=r.instanceColor?n.get(r.instanceColor):null,'
+        'c.im===c.jm&&c.ic===c.jc||(_=!0,c.im=c.jm,c.ic=c.jc))',
+    )
+}
+
 
 def integrer(texte):
     """Met dans la page les fichiers qu'elle cite."""
@@ -29,7 +39,13 @@ def integrer(texte):
         contenu = (RACINE / m[2]).read_bytes()
         if m[1] == 'base64':
             return base64.b64encode(contenu).decode()
-        return html.escape(contenu.decode('utf-8'), quote=False) if m[1] == 'html' else contenu.decode('utf-8')
+        contenu = contenu.decode('utf-8')
+        if m[2] in RETOUCHES:
+            avant, apres = RETOUCHES[m[2]]
+            if contenu.count(avant) != 1:
+                sys.exit(f'La retouche de {m[2]} ne trouve plus sa place')
+            contenu = contenu.replace(avant, apres)
+        return html.escape(contenu, quote=False) if m[1] == 'html' else contenu
 
     return re.sub(r'\{\{(texte|html|base64):([\w./-]+)\}\}', fichier, texte)
 

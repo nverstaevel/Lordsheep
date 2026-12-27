@@ -166,39 +166,30 @@ function upright(p, r, sx, sy, sz, spin) {
 
 let anim = 0;
 
-function draw(rdt) {
-  anim += rdt;
-  const pdt = enPause ? 0 : rdt * Math.min(speed, 2);
-  vanim += pdt;
-  avancerLesParticules(pdt);
-  let gi = 0;
-  SEAS_U.value.set(ecosysteme.snow, ecosysteme.aut, ecosysteme.dry, ecosysteme.freeze);
-  if (iceMesh) {
-    iceMat.opacity = ecosysteme.freeze * 0.92;
-    iceMesh.visible = ecosysteme.freeze > 0.02;
+/* Les lapins, l'herbe, les arbres et les rochers : ils prennent la même cadence que les gestes. Quand la vie et les gestes alternent,
+   leur dernière place sert deux fois, et la carte graphique n'a rien de nouveau à recevoir. */
+class NatureADessiner {
+  dt = 0;
+  pdt = 0;
+  vue = new V3();
+
+  avancer(rdt, pdt) {
+    this.dt += rdt;
+    this.pdt += pdt;
+    /* une vue qui file d'un coup montre des arbres que l'on n'avait pas posés */
+    if (cadenceAlternee.gestesAuRepos && this.vue.dot(horizon.d) > 0.9996) return;
+    this.vue.copy(horizon.d);
+    poserLesLapins(this.dt, this.pdt);
+    lesBarrages.dessinerFaune(this.dt);
+    poserLHerbe(this.pdt);
+    poserLesArbres(this.pdt);
+    poserLesRochers(this.pdt);
+    this.dt = this.pdt = 0;
   }
-  stormMat.color.set('#8e99ad').lerp(_snowC, ecosysteme.snow * 0.8);
-  {
-    const op = vieNocturne.k > 0.3 ? 1 : clamp((positionDeVue.d - 15) / 13, 0.32, 1);
-    stormMat.opacity = op;
-    stormInk.opacity = op;
-    stormMat.depthWrite = op > 0.95;
-  }
-  for (const st of averses) {
-    const k = 0.65 + st.water * 0.55;
-    place(st.g, st.p, 2.7);
-    st.g.scale.setScalar(1);
-    st.body.scale.setScalar(k);
-    st.body.position.y = Math.sin(anim * 0.8 + st.t) * 0.06;
-    const sn = !!st.sn;
-    st.rain.visible = !!st.raining && !sn;
-    st.snow.visible = !!st.raining && sn;
-    if (meteo.on && !relief.play) st.rain.visible = st.snow.visible = false;
-    const off = sn ? (anim * 0.9) % 0.8 : (anim * 7) % 0.76;
-    st.rain.position.y = -off;
-    st.snow.position.y = -off;
-    st.snow.position.x = Math.sin(anim * 1.3) * 0.05;
-  }
+}
+const natureADessiner = new NatureADessiner();
+
+function poserLesLapins(rdt, pdt) {
   {
     let ri = 0;
     for (const b of lapins) {
@@ -253,21 +244,23 @@ function draw(rdt) {
     rabbitMesh.count = ri;
     rabbitMesh.instanceMatrix.needsUpdate = true;
   }
-  lesBarrages.dessinerFaune(rdt);
-  const gcol = (g, k) => {
-    _pc.copy(grassBase[k] || WHITE);
-    const cw = humeurDuClimat(g),
-      cf = 1 - cw,
-      dk = (cw > 0.05 ? ecosysteme.dry * cf + Math.max(0, climats.surfaceUn(g)) * cw : ecosysteme.dry) * (g.wet > 0 || g.nw ? 0.15 : 1);
-    if (dk) _pc.lerp(_dryC, dk * 0.7);
-    if (ecosysteme.aut) _pc.lerp(_autC, ecosysteme.aut * 0.45 * cf);
-    if (g.hp < 1) _pc.lerp(_sickC, (1 - g.hp) * 0.7);
-    if (g.bloom > 0) _pc.lerp(k % 2 ? _bloomC : _bloom2C, 0.75);
-    if (ecosysteme.snow) _pc.lerp(_snowC, ecosysteme.snow * 0.8 * cf);
-    return _pc;
-  };
-  vieDeLaHoule(rdt);
-  leVent = 0.45 + orages.s * 0.95 + 0.12 * Math.sin(anim * 0.7) * orages.gust;
+}
+
+function teinteDuBrin(g, k) {
+  _pc.copy(grassBase[k] || WHITE);
+  const cw = humeurDuClimat(g),
+    cf = 1 - cw,
+    dk = (cw > 0.05 ? ecosysteme.dry * cf + Math.max(0, climats.surfaceUn(g)) * cw : ecosysteme.dry) * (g.wet > 0 || g.nw ? 0.15 : 1);
+  if (dk) _pc.lerp(_dryC, dk * 0.7);
+  if (ecosysteme.aut) _pc.lerp(_autC, ecosysteme.aut * 0.45 * cf);
+  if (g.hp < 1) _pc.lerp(_sickC, (1 - g.hp) * 0.7);
+  if (g.bloom > 0) _pc.lerp(k % 2 ? _bloomC : _bloom2C, 0.75);
+  if (ecosysteme.snow) _pc.lerp(_snowC, ecosysteme.snow * 0.8 * cf);
+  return _pc;
+}
+
+function poserLHerbe(pdt) {
+  let gi = 0;
   const gw = !performances.lowFx;
   /* l'herbe qu'on ne voit pas garde sa place et sa couleur ; tout est revu quand un pied naît ou meurt, et de temps en temps */
   const revoir = herbes.length !== grassMesh.vues || (grassMesh.pas = ((grassMesh.pas || 0) + 1) % 90) === 0;
@@ -286,15 +279,16 @@ function draw(rdt) {
         sy = a <= 0 ? 0.3 : (0.7 + (k % 3) * 0.25) * (1 - 0.35 * b * ((k + 1) % 2));
       upright(t, R * (1 + g.h[k]), sc, sc * sy, sc, b ? Math.sin(anim * 30 + k) * 0.4 * b : 0);
       if (gw && a > 0) m4.multiply(_lm.makeRotationX(Math.sin(anim * 2.1 + gi * 0.7 + t.x * 3) * 0.11 * leVent + (gq ? gq * 0.35 : 0)));
-      grassMesh.setColorAt(gi, gcol(g, gi));
+      grassMesh.setColorAt(gi, teinteDuBrin(g, gi));
       grassMesh.setMatrixAt(gi++, m4);
     });
   }
   if (grassMesh.instanceColor) grassMesh.instanceColor.needsUpdate = true;
   grassMesh.count = gi;
   grassMesh.instanceMatrix.needsUpdate = true;
-  horizon.mettreAJour();
-  confortDeVue.cacherCeQuiEstDerriere();
+}
+
+function poserLesArbres(pdt) {
   let ti = 0,
     si = 0;
   for (const t of arbres) {
@@ -351,6 +345,9 @@ function draw(rdt) {
   treeMesh.instanceMatrix.needsUpdate = true;
   stumpMesh.count = si;
   stumpMesh.instanceMatrix.needsUpdate = true;
+}
+
+function poserLesRochers(pdt) {
   rochers.forEach((t, i) => {
     if (t.shk) t.shk = Math.max(0, t.shk - pdt * 4);
     const k = t.amt < 1 ? 0.55 : 0.42 + Math.min(t.amt, 3) * 0.3,
@@ -361,6 +358,45 @@ function draw(rdt) {
   });
   rockMesh.count = rochers.length;
   rockMesh.instanceMatrix.needsUpdate = true;
+}
+
+function draw(rdt) {
+  anim += rdt;
+  const pdt = enPause ? 0 : rdt * Math.min(speed, 2);
+  vanim += pdt;
+  avancerLesParticules(pdt);
+  SEAS_U.value.set(ecosysteme.snow, ecosysteme.aut, ecosysteme.dry, ecosysteme.freeze);
+  if (iceMesh) {
+    iceMat.opacity = ecosysteme.freeze * 0.92;
+    iceMesh.visible = ecosysteme.freeze > 0.02;
+  }
+  stormMat.color.set('#8e99ad').lerp(_snowC, ecosysteme.snow * 0.8);
+  {
+    const op = vieNocturne.k > 0.3 ? 1 : clamp((positionDeVue.d - 15) / 13, 0.32, 1);
+    stormMat.opacity = op;
+    stormInk.opacity = op;
+    stormMat.depthWrite = op > 0.95;
+  }
+  for (const st of averses) {
+    const k = 0.65 + st.water * 0.55;
+    place(st.g, st.p, 2.7);
+    st.g.scale.setScalar(1);
+    st.body.scale.setScalar(k);
+    st.body.position.y = Math.sin(anim * 0.8 + st.t) * 0.06;
+    const sn = !!st.sn;
+    st.rain.visible = !!st.raining && !sn;
+    st.snow.visible = !!st.raining && sn;
+    if (meteo.on && !relief.play) st.rain.visible = st.snow.visible = false;
+    const off = sn ? (anim * 0.9) % 0.8 : (anim * 7) % 0.76;
+    st.rain.position.y = -off;
+    st.snow.position.y = -off;
+    st.snow.position.x = Math.sin(anim * 1.3) * 0.05;
+  }
+  vieDeLaHoule(rdt);
+  leVent = 0.45 + orages.s * 0.95 + 0.12 * Math.sin(anim * 0.7) * orages.gust;
+  horizon.mettreAJour();
+  confortDeVue.cacherCeQuiEstDerriere();
+  natureADessiner.avancer(rdt, pdt);
   for (const e of effects) {
     e.t += rdt;
     e.f(e, Math.min(1, e.t / e.life));
@@ -402,6 +438,7 @@ function draw(rdt) {
     g.scale.setScalar((g.userData.s0 || (g.userData.s0 = g.scale.x)) * Math.max(0.02, k));
   }
   avancerLaCamera(rdt);
+  ordreDeDessin.avancer();
   carteGraphique.trier();
   grandSoin.auparavant();
   grandSoin.cacher();

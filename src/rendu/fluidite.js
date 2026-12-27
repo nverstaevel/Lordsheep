@@ -114,7 +114,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v446',
+      'Lordsheep v447',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -145,7 +145,8 @@ const FUP = [
     ['Un pays', 17, 0],
     ['Tout près', 12.8, 0],
     ['La planète, image légère', 24, 1],
-    ['Tout près, image légère', 12.8, 1]
+    /* la première vue, une seconde fois : si elle a ralenti, c'est que le téléphone chauffe */
+    ['Toute la planète, à la fin', 24, 0]
   ],
   FUS = 12;
 function fuPart() {
@@ -206,7 +207,7 @@ function fuAvis(R) {
   const n = R.slice(0, 3),
     bas = Math.min(...n.map(r => r.ips)),
     calc = Math.max(...n.map(r => r.calc)),
-    gain = Math.max(R[3].ips - R[0].ips, R[4].ips - R[2].ips);
+    gain = R[3].ips - R[4].ips;
   if (bas >= 50) return 'Tout est fluide. Rien à changer.';
   if (gain >= 6) return 'C’est la finesse de l’image qui pèse. Le réglage « Image : économe » aidera déjà.';
   if (calc > 12) return 'C’est la vie des bêtes qui pèse : trop de calcul par image.';

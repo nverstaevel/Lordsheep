@@ -247,6 +247,7 @@ souvenirs/photos.js
 interface/grande-revision.js
 rendu/calcul-leger.js
 rendu/cadence-alternee.js
+rendu/ordre-de-dessin.js
 souvenirs/longues-contemplations.js
 interface/confort-pouce.js
 monde/meteo.js
