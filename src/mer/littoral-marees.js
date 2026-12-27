@@ -46,7 +46,7 @@ class Littoral extends Systeme {
       n = this.n,
       T = this.T,
       bas = T < 0.4,
-      pr = S.c.dot(contemplation.vc) > 0.97 && positionDeVue.d < 18;
+      pr = S.c.dot(contemplation.vc) > 0.97 && distanceDeLaMer() < 18;
     S.t = (S.t || 0) + dt;
     const t = S.t;
     if (pr) {
@@ -220,13 +220,13 @@ class Littoral extends Systeme {
     for (const m of ltAll) m.count = 0;
     this.niveau();
     const S = this.S;
-    if (!this.on || !S || !S.ok || relief.play || positionDeVue.d > 22) {
+    if (!this.on || !S || !S.ok || relief.play || distanceDeLaMer() > 22) {
       for (const m of ltAll) m.instanceMatrix.needsUpdate = true;
       return;
     }
     const see = p => p.dot(contemplation.vc) > 0.6 && !Regard.estCache(p),
       n = this.n,
-      det = positionDeVue.d < 18.5,
+      det = distanceDeLaMer() < 18.5,
       gel = Planete.estGelee(S.c),
       eau = R + n;
     const po = (o, y, s, a = 0, b = 0, sy) => {
@@ -351,7 +351,7 @@ class Littoral extends Systeme {
 
   raconter(L) {
     const S = this.S;
-    if (!S || !S.ok || positionDeVue.d > 18 || S.c.dot(contemplation.vc) < 0.95) return;
+    if (!S || !S.ok || distanceDeLaMer() > 18 || S.c.dot(contemplation.vc) < 0.95) return;
     const at = (k, o, t) => L.push({ k, p: o.p, o, t });
     for (const m of S.M) at('maree', m, 'Une mare : tout un monde que la mer a oublié');
     for (const c of S.C)

@@ -179,7 +179,7 @@ class GrandLarge extends Systeme {
         Dessin.repereEn(a.p, a.h, y + 0.008, 1.7, 0.04 * Math.sin(now * 0.9 + a.ph));
         lrTo.setMatrixAt(t++, _zM);
       }
-      if (a.p.dot(vc) > 0.985 && positionDeVue.d < 17 && !a.v) {
+      if (a.p.dot(vc) > 0.985 && distanceDeLaMer() < 17 && !a.v) {
         a.v = 1;
         this.noter('lrradeau', a.p);
       }

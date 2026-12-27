@@ -64,7 +64,7 @@ class MonteeDuSoir extends Systeme {
       nuit = Sphere.adoucir(0.12, -0.14, vc.dot(directionDuSoleil));
     if (this.n < 0.5 && nuit >= 0.5) this.st.montees++;
     this.n = nuit;
-    const vu = plongee.k > 0.2 || (positionDeVue.d < 16 && nuit > 0.1);
+    const vu = plongee.k > 0.2 || (distanceDeLaMer() < 16 && nuit > 0.1);
     if (!this.c || Sphere.distance(this.c, vc) > 0.14) {
       this.k = Math.max(0, this.k - dt * 1.4);
       if (this.k <= 0) {
@@ -201,9 +201,9 @@ class MonteeDuSoir extends Systeme {
 
   /* depuis la surface : de grandes taches pâles qui s'ouvrent et se referment sous l'eau noire */
   lueurs(now, n, ici) {
-    if (n < 0.15 || positionDeVue.d > 16) return;
+    if (n < 0.15 || distanceDeLaMer() > 16) return;
     mdsG.visible = true;
-    mdsG.material.opacity = 0.5 * n * this.k * clamp(16 - positionDeVue.d, 0, 1);
+    mdsG.material.opacity = 0.5 * n * this.k * clamp(16 - distanceDeLaMer(), 0, 1);
     const a = mdsG.geometry.attributes.position;
     for (let i = 0; i < MDS.g; i++) {
       const o = this.N[i % 3],

@@ -587,7 +587,7 @@ function dessinDeLOcean(rdt, now) {
     pl = plongee.k > 0.8,
     k9 = Math.min(1, rdt * 9);
   {
-    const z = plongee.k > 0 ? 0 : clamp((15 - positionDeVue.d) / 2, 0, 1);
+    const z = plongee.k > 0 ? 0 : clamp((15 - distanceDeLaMer()) / 2, 0, 1);
     if (z > 0 && estEnPleineMer(faceAuCiel, -0.012)) vagues.r.value[2].set(faceAuCiel.x, faceAuCiel.y, faceAuCiel.z, 0.19 * z);
     else vagues.r.value[2].w = Math.max(0, vagues.r.value[2].w - rdt * 0.3);
   }
@@ -666,7 +666,7 @@ function dessinDeLOcean(rdt, now) {
     ocPoM.setColorAt(i, ocCo);
   }
   for (const A of ocean.A) {
-    if (A.p.dot(vc) < Math.cos(0.5) || !(pl || positionDeVue.d < 16)) continue;
+    if (A.p.dot(vc) < Math.cos(0.5) || !(pl || distanceDeLaMer() < 16)) continue;
     for (const f of A.F) {
       if (f.e < 0.03) continue;
       const i = ocAnM.count++;
@@ -677,7 +677,7 @@ function dessinDeLOcean(rdt, now) {
       ocAnM.setMatrixAt(i, _zM);
     }
   }
-  if (ocean.L && ocean.L.p.dot(vc) > Math.cos(0.5) && (pl || positionDeVue.d < 16))
+  if (ocean.L && ocean.L.p.dot(vc) > Math.cos(0.5) && (pl || distanceDeLaMer() < 16))
     for (const f of ocean.L.F) {
       if (!f.vp) {
         f.vp = f.p.clone();

@@ -167,7 +167,7 @@ class RemonteesDEauFroide extends Systeme {
         Dessin.ajouter(rfTache, _zM);
       }
     if (!Regard.estAutour(this.c, 0.45)) return;
-    if (plongee.k > 0.2 || positionDeVue.d < 15) {
+    if (plongee.k > 0.2 || distanceDeLaMer() < 15) {
       const f = dpSol(this.c),
         ht = R - 0.07 - f;
       for (const o of this.V) {

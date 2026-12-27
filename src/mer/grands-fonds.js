@@ -249,7 +249,7 @@ class GrandsFonds extends Systeme {
     this.vivreChute(dt);
     if ((this.vt -= dt) <= 0) {
       this.vt = 1;
-      if (plongee.on || positionDeVue.d < 14.5) {
+      if (plongee.on || distanceDeLaMer() < 14.5) {
         const v = (k, p, a = 0.08) => p && Regard.estAutour(p, a) && Carnet.inscrire(k);
         v('lanterne', L.p);
         v('baudroie', B.p, 0.06);
@@ -285,7 +285,7 @@ class GrandsFonds extends Systeme {
           _dA.copy(_zM);
           return s;
         };
-      if (this.c.dot(contemplation.vc) > 0.5 && (pl || positionDeVue.d < 17)) {
+      if (this.c.dot(contemplation.vc) > 0.5 && (pl || distanceDeLaMer() < 17)) {
         const nk = clamp(0.45 - this.c.dot(directionDuSoleil) * 1.4, 0.35, 1);
         const L = this.L,
           bx = _d2.crossVectors(L.p, L.h).normalize().clone();
@@ -449,7 +449,7 @@ class GrandsFonds extends Systeme {
         }
       }
       const X = this.R;
-      if (X.st !== 'loin' && (pl || positionDeVue.d < 18)) {
+      if (X.st !== 'loin' && (pl || distanceDeLaMer() < 18)) {
         X.gr = 4;
         if (pose(X, 1.15 * Math.max(0.02, X.k), (X.pi || 0) * 0.5, 0.05 * Math.sin(now * 0.5), 0.05 * Math.sin(now * 1.1))) {
           Dessin.ajouter(dpRbC, _dA);
@@ -465,7 +465,7 @@ class GrandsFonds extends Systeme {
   }
 
   raconter(L) {
-    if (!this.on || relief.play || !(plongee.k > 0.3 || positionDeVue.d < 16)) return;
+    if (!this.on || relief.play || !(plongee.k > 0.3 || distanceDeLaMer() < 16)) return;
     const at = (k, o, t, p) => t && L.push({ k, p: p || o.p, o, r: o.r, t }),
       W = this.C,
       F = this.F,
@@ -514,7 +514,7 @@ class GrandsFonds extends Systeme {
   }
 
   toucher(p) {
-    if (!this.on || !(plongee.k > 0.3 || positionDeVue.d < 15)) return;
+    if (!this.on || !(plongee.k > 0.3 || distanceDeLaMer() < 15)) return;
     const n = (o, a) => Sphere.distance(o.p, p) < a;
     if (n(this.K, 0.03) && this.K.st === 'derive') {
       this.K.st = 'fuit';

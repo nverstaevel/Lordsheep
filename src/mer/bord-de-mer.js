@@ -228,14 +228,14 @@ class BordDeMer extends Systeme {
     this.vivreFalaise(dt, pr);
     if ((this.vt -= dt) <= 0) {
       this.vt = 1;
-      if (positionDeVue.d < 16 && Regard.estAutour(this.c, 0.16)) {
+      if (distanceDeLaMer() < 16 && Regard.estAutour(this.c, 0.16)) {
         Carnet.inscrire('etoilemer');
         Carnet.inscrire('anemone');
         Carnet.inscrire('huitrier');
         Carnet.inscrire('ermite');
         if (this.G[0].k > 0.5) Carnet.inscrire('gravelot');
       }
-      if (positionDeVue.d < 17 && Regard.estAutour(this.F.p, 0.12) && this.M[0].k > 0.5) {
+      if (distanceDeLaMer() < 17 && Regard.estAutour(this.F.p, 0.12) && this.M[0].k > 0.5) {
         Carnet.inscrire('macareux');
         Carnet.inscrire('mouette');
       }
@@ -247,7 +247,7 @@ class BordDeMer extends Systeme {
     const vu = this.on && !relief.play;
     bmLam.visible = false;
     if (vu && this.c.dot(contemplation.vc) > 0.5) {
-      const loin = positionDeVue.d,
+      const loin = distanceDeLaMer(),
         see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
         n = this.nombre();
       if (this.T > 0.02) {

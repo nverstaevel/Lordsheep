@@ -116,7 +116,7 @@ class Anguilles extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of agTous) m.count = 0;
-    if (!this.M || !this.sens || positionDeVue.d > 17) return;
+    if (!this.M || !this.sens || distanceDeLaMer() > 17) return;
     const gr = this.sens < 0,
       s = gr ? 1.5 : 0.75;
     for (const o of this.L) {
@@ -143,7 +143,7 @@ class Anguilles extends Systeme {
   }
 
   raconter(L) {
-    if (!this.M || !this.sens || positionDeVue.d > 16) return;
+    if (!this.M || !this.sens || distanceDeLaMer() > 16) return;
     for (const o of this.L)
       if (o.k > 0.4 && Regard.estAutour(o.p, 0.12))
         L.push({

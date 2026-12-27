@@ -69,7 +69,7 @@ class RecifDeNuit extends Systeme {
     if (relief.play || !recif.on) return;
     this.S = null;
     for (const S of recif.S) {
-      if (S.p.dot(contemplation.vc) < 0.985 || (plongee.k < 0.2 && positionDeVue.d > 15.5)) continue;
+      if (S.p.dot(contemplation.vc) < 0.985 || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) continue;
       if (!S.nuit) this.peupler(S);
       this.S = S;
       const N = S.nuit,
@@ -143,7 +143,7 @@ class RecifDeNuit extends Systeme {
     const S = this.S,
       N = S.nuit,
       pl = plongee.k > 0.6,
-      z = plongee.k > 0.2 ? 1 : clamp((15.5 - positionDeVue.d) / 1.2, 0, 1),
+      z = plongee.k > 0.2 ? 1 : clamp((15.5 - distanceDeLaMer()) / 1.2, 0, 1),
       met = (m, x, y, r, a, sc, p = 0, ro = 0, sy = 1, c) => {
         recif.vitesse(S, x, y, _rdn1);
         const s = sc * z * (pl ? clamp((_rdn2.copy(_rdn1).multiplyScalar(r).distanceTo(camera.position) - 0.1) / 0.18, 0.001, 1) : 1);
@@ -168,7 +168,7 @@ class RecifDeNuit extends Systeme {
           _rdnK.set(p.c)
         );
       }
-    if (N.k > 0.03 || positionDeVue.d < 13)
+    if (N.k > 0.03 || distanceDeLaMer() < 13)
       for (const f of N.F) {
         const i = met(
           rdnS,

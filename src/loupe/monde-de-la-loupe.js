@@ -182,6 +182,14 @@ class MondeDeLaLoupe {
     this.fondDuVerre.scale.setScalar(d * Math.tan((this.oeil.fov * Math.PI) / 360));
     this.fondDuVerre.renderOrder = -5;
     this.camera.add(this.fondDuVerre);
+    /* la tranche d'eau, entre la surface et le fond */
+    this.tranche = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.6, 1, MondeDeLaLoupe.PAS, 1),
+      new THREE.MeshBasicMaterial({ color: '#2f9fd0', transparent: true, opacity: 0.32, depthWrite: false })
+    );
+    this.tranche.frustumCulled = false;
+    this.tranche.renderOrder = -4;
+    this.scene.add(this.tranche);
   }
 
   static ENCRE_FINE = 4.4;
@@ -192,6 +200,11 @@ class MondeDeLaLoupe {
   static Q = new THREE.Vector4();
 
   /* le repère du verre sur la planète : x à droite, y vers le ciel, z vers nous ; une unité vaut le rayon du verre */
+  /* le vrai sol, même au fond de la mer ; sur la glace, on reste à la surface */
+  fond(q) {
+    return ['banquise', 'lacgel'].includes(this.pays) ? Planete.rayonDuSol(q) : R * (1 + Planete.altitude(q));
+  }
+
   installer(p, droite, rayon) {
     this.echelle = rayon * R;
     const z = _nc.crossVectors(droite, p).normalize(),
@@ -202,7 +215,9 @@ class MondeDeLaLoupe {
       x = _na.crossVectors(centre, z).normalize().negate();
     if (x.dot(droite) < 0) x.negate();
     z.crossVectors(x, centre).normalize();
-    this.haut = Math.max(Planete.rayonDuSol(centre), 0);
+    this.haut = this.fond(centre);
+    /* la hauteur d'eau au-dessus du fond */
+    this.eau = Math.max(0, (R - this.haut) / this.echelle);
     (this.repere = this.repere || new THREE.Matrix4()).makeBasis(x, centre, z).scale(MondeDeLaLoupe.O.scale.setScalar(this.echelle));
     this.repere.setPosition(centre.x * this.haut, centre.y * this.haut, centre.z * this.haut);
     /* le haut de la paroi épouse le vrai relief */
@@ -211,8 +226,10 @@ class MondeDeLaLoupe {
       q.copy(centre)
         .addScaledVector(x, g.x * rayon)
         .normalize();
-      const h = Planete.rayonDuSol(q);
-      g.y = (h * q.dot(centre) - this.haut) / this.echelle;
+      const h = this.fond(q),
+        c = q.dot(centre);
+      g.y = (h * c - this.haut) / this.echelle;
+      g.eau = Math.max(g.y, (R * 0.998 * c - this.haut) / this.echelle);
     }
     const P = this.geometrieDeLaParoi.attributes.position;
     const N = MondeDeLaLoupe.PAS + 1,
@@ -224,16 +241,24 @@ class MondeDeLaLoupe {
       T.setX(i + N, h);
     }
     P.needsUpdate = T.needsUpdate = true;
+    const E = this.tranche.geometry.attributes.position;
+    for (let i = 0; i < N; i++) {
+      E.setY(i, this.bords[i].eau);
+      E.setY(i + N, this.bords[i].y);
+    }
+    E.needsUpdate = true;
   }
 
   /* y : la profondeur du regard, 0 à la surface ; jour : 0 la nuit, 1 à midi */
   cadrer(y, jour) {
-    const h = 1.25 - 0.95 * clamp(y / 1.3, 0, 1);
+    const h = this.eau > 0.3 ? 0.25 : 1.25 - 0.95 * clamp(y / 1.3, 0, 1);
     this.camera.position.set(0, -y + h, 3.62);
     this.camera.lookAt(0, -y, 0);
     this.jour = jour;
     this.fondu = y;
     this.fondDuVerre.visible = y < 1.6;
+    this.tranche.visible = this.fondDuVerre.visible && this.eau > 0.02;
+    this.tranche.material.color.set('#17406e').lerp(MondeDeLaLoupe.CIEL.set('#38acd8'), jour);
   }
 
   /* une image du dehors, toutes les deux ou trois images : le reste du temps, le verre garde la précédente */
@@ -258,11 +283,9 @@ class MondeDeLaLoupe {
     /* de si près, le trait d'encre doit s'affiner ; et le contour de la planète n'a rien à faire dans la coupe */
     rsK.value = MondeDeLaLoupe.ENCRE_FINE;
     planetHull.visible = false;
+    if (this.eau > 0.02) vagues.hm.color.set('#1b4a7a').lerp(MondeDeLaLoupe.CIEL.set('#4fb6dc'), this.jour);
     renderer.setRenderTarget(this.image);
-    renderer.setClearColor(
-      this.mer && this.sousLEau ? '#2f8fc0' : MondeDeLaLoupe.CIEL.set('#1c2a4c').lerp(_nC.set('#aee0f4'), this.jour),
-      1
-    );
+    renderer.setClearColor(MondeDeLaLoupe.CIEL.set('#1c2a4c').lerp(_nC.set('#aee0f4'), this.jour), 1);
     renderer.autoClear = true;
     scene.autoUpdate = false;
     try {
@@ -271,6 +294,7 @@ class MondeDeLaLoupe {
       scene.autoUpdate = true;
       rsK.value = ras;
       planetHull.visible = true;
+      vagues.hm.color.set(ENCRE);
       renderer.autoClear = A;
       renderer.setRenderTarget(null);
       renderer.setClearColor(0x000000, 0);

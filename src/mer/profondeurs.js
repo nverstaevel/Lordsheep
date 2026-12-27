@@ -257,7 +257,7 @@ class Profondeurs extends Systeme {
     }
     if ((this.vt -= dt) <= 0) {
       this.vt = 1;
-      if (positionDeVue.d < 15.5) {
+      if (distanceDeLaMer() < 15.5) {
         for (const F of this.F)
           if (F.c.dot(vc) > 0.993) {
             Carnet.inscrire('kelpgeant');
@@ -278,7 +278,7 @@ class Profondeurs extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of prAll) m.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 20) return;
+    if (!this.on || relief.play || distanceDeLaMer() > 20) return;
     const vc = contemplation.vc;
     for (const F of this.F) {
       if (F.c.dot(vc) < 0.84) continue;
@@ -401,7 +401,7 @@ class Profondeurs extends Systeme {
   }
 
   raconter(L) {
-    if (!this.on || positionDeVue.d > 15.5) return;
+    if (!this.on || distanceDeLaMer() > 15.5) return;
     for (const F of this.F) {
       if (F.c.dot(contemplation.vc) > 0.985) {
         L.push({

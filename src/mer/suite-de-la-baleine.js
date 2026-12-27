@@ -154,7 +154,7 @@ class SuiteDeLaBaleine extends Systeme {
     for (const m of sdbTous) m.count = 0;
     const F = grandsFonds.on && grandsFonds.F;
     if (relief.play || !F || !this.V || !F.p || F.st === 'attend' || F.st === 'coule') return;
-    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && positionDeVue.d > 16)) return;
+    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && distanceDeLaMer() > 16)) return;
     const pl = plongee.k > 0.6,
       u = _sd1.crossVectors(F.p, F.h).normalize(),
       ici = (x, z) =>

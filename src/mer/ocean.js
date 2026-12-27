@@ -1137,7 +1137,7 @@ class Ocean {
   }
 
   peuplerLaFlore() {
-    const z = plongee.k > 0 ? 1 : clamp((15.6 - positionDeVue.d) / 1.2, 0, 1),
+    const z = plongee.k > 0 ? 1 : clamp((15.6 - distanceDeLaMer()) / 1.2, 0, 1),
       vc = contemplation.vc;
     if (z <= 0) {
       if (this.key !== '') {
@@ -1297,7 +1297,7 @@ class Ocean {
       requin: this.Q.some(s => n(s.p, 0.22)),
       orque: !!this.K && n(this.K.p, 0.3),
       thon: !!this.T && n(this.T.p, 0.25),
-      barracuda: !!this.B && n(this.B.p, 0.13) && (plongee.k > 0.5 || positionDeVue.d < 14),
+      barracuda: !!this.B && n(this.B.p, 0.13) && (plongee.k > 0.5 || distanceDeLaMer() < 14),
       poulpe: plongee.k > 0.5 && this.P.some(o => n(o.p, 0.07)),
       anguille: plongee.k > 0.5 && this.A.some(o => n(o.p, 0.08)),
       langouste: plongee.k > 0.5 && !!this.L && n(this.L.p, 0.07),

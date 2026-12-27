@@ -107,7 +107,7 @@ class Nurseries extends Systeme {
     if ((this.ct = (this.ct || 0) - dt) < 0) {
       this.ct = 0.7;
       const s = Sphere.plusProche(this.L, contemplation.vc, 0.2, () => true);
-      this.S = s && (plongee.k > 0.2 || positionDeVue.d < 15) ? s : null;
+      this.S = s && (plongee.k > 0.2 || distanceDeLaMer() < 15) ? s : null;
       if (this.S) this.peupler(this.S);
     }
     const S = this.S;
@@ -264,7 +264,7 @@ class Nurseries extends Systeme {
     const S = this.S;
     if (relief.play || !S || !S.B || S.p.dot(contemplation.vc) < 0.975) return;
     const pl = plongee.k > 0.6,
-      z = plongee.k > 0.2 ? 1 : clamp((15 - positionDeVue.d) / 1.2, 0, 1),
+      z = plongee.k > 0.2 ? 1 : clamp((15 - distanceDeLaMer()) / 1.2, 0, 1),
       pres = (p, r, q) => (pl ? clamp((_nur2.copy(p).multiplyScalar(r).distanceTo(camera.position) - q) / 0.16, 0.001, 1) : 1) * z,
       cap = a => _nur3.set(0, 0, 0).addScaledVector(S.u, Math.cos(a)).addScaledVector(S.v, Math.sin(a));
     for (const b of S.B) {

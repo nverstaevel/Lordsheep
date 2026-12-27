@@ -135,7 +135,7 @@ class TortuesAuLarge extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of tgTous) m.count = 0;
-    if (!this.L || positionDeVue.d > 17) return;
+    if (!this.L || distanceDeLaMer() > 17) return;
     const a = this.age(),
       s = 0.3 + 0.85 * adoucirEntre(0, 3.2, a);
     /* leur radeau d'algues, la première année */

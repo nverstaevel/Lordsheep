@@ -228,7 +228,7 @@ class Courants extends Systeme {
   /* --- à l'image --- */
   dessiner(rdt, now) {
     for (const m of crAll) m.count = 0;
-    if (!this.pose || relief.play || positionDeVue.d > 22) return;
+    if (!this.pose || relief.play || distanceDeLaMer() > 22) return;
     const vc = contemplation.vc;
     if (this.mc.dot(vc) > 0.8)
       for (const j of this.M) {
@@ -273,7 +273,7 @@ class Courants extends Systeme {
 
   /* des filets d'écume, à peine : c'est ce qui rend le courant visible */
   filets(rdt, now, vc) {
-    if (plongee.k > 0.5 || positionDeVue.d > 17.5 || Planete.altitude(vc) > 0.03) return;
+    if (plongee.k > 0.5 || distanceDeLaMer() > 17.5 || Planete.altitude(vc) > 0.03) return;
     if (this.E.length < CRN.ec && Math.random() < rdt * 9) {
       const q = Sphere.autourDe(vc, 0.34, q => Planete.altitude(q) < -0.022 && !Planete.estGelee(q) && !Planete.estPolaire(q), 3);
       if (q) this.E.push({ p: q, h: Sphere.capAuHasard(q), t: 0, d: rnd(7, 13), s: rnd(0.6, 1.3) });
@@ -293,7 +293,7 @@ class Courants extends Systeme {
   }
 
   raconter(L) {
-    if (!this.pose || positionDeVue.d > 18) return;
+    if (!this.pose || distanceDeLaMer() > 18) return;
     const vc = contemplation.vc;
     if (this.mc.dot(vc) > 0.96) L.push({ k: 'jelly', p: this.mc, o: this, t: 'Un essaim de méduses. Elles vont où va l’eau' });
     for (const c of this.C)

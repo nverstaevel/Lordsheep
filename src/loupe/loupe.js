@@ -111,7 +111,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     const R = this.reglette,
       regler = e => {
         const q = R.getBoundingClientRect();
-        this.descendre(lerp(Loupe.CIME, Loupe.FOND, clamp((e.clientY - q.top) / q.height, 0, 1)));
+        this.descendre(lerp(this.cime(), Loupe.FOND, clamp((e.clientY - q.top) / q.height, 0, 1)));
       };
     R.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -180,8 +180,18 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (this.monde) this.monde.habitants.maisons.recommencer();
   }
 
+  /* en mer, on peut remonter jusqu'à la surface */
+  cime() {
+    return Loupe.CIME - Math.min(2.5, (this.monde && this.monde.eau) || 0);
+  }
+
+  /* la loupe regarde-t-elle la mer ? Alors la vie du fond se montre, comme au plongeur */
+  enMer() {
+    return !!this.on && !!this.monde && this.monde.eau > 0.05 && this.p < 1.6;
+  }
+
   descendre(p) {
-    this.P = clamp(p, Loupe.CIME, Loupe.FOND);
+    this.P = clamp(p, this.cime(), Loupe.FOND);
     contemplation.idle = 0;
   }
 
@@ -282,8 +292,8 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     this.monde.cadrer(this.p, clamp(this.lieu.dot(directionDuSoleil) * 3 + 0.5, 0, 1));
     this.monde.vivre(souffleVivant.value);
     const c = ParoiDesCouches.couche(this.pays, Math.max(0, this.p));
-    this.dire(this.monde.habitants.nom(this.p) || c[0]);
-    const u = (this.p - Loupe.CIME) / (Loupe.FOND - Loupe.CIME);
+    this.dire(this.p < -0.3 && this.monde.eau > 0.35 ? 'La mer' : this.monde.habitants.nom(this.p) || c[0]);
+    const u = clamp((this.p - this.cime()) / (Loupe.FOND - this.cime()), 0, 1);
     this.boite.style.setProperty('--p', u.toFixed(3));
     this.reglette.setAttribute('aria-valuenow', Math.round(u * 100));
     this.reglette.setAttribute('aria-valuetext', c[0]);
@@ -300,5 +310,9 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       this.monde.rendre(this.x, this.y, this.r, this.bouge);
   }
 }
-const loupe = new Loupe();
+var loupe = new Loupe();
 loupe.brancher();
+/* à quelle distance voit-on la mer : à celle de la caméra, ou tout près quand la loupe est dessus */
+function distanceDeLaMer() {
+  return loupe && loupe.enMer() ? Math.min(positionDeVue.d, 12.8) : positionDeVue.d;
+}

@@ -144,16 +144,16 @@ class VagueQuiDeferle extends Systeme {
     this.ct = 0.5;
     for (const s of this.S) s.loin = s.c.dot(contemplation.vc) < 0.982;
     this.S = this.S.filter(s => !(s.loin && s.k < 0.02));
-    if (positionDeVue.d < 15.2) this.choisir();
+    if (distanceDeLaMer() < 15.2) this.choisir();
   }
 
   dessiner(rdt, now) {
     vqdG.count = 0;
-    const vu = !relief.play && positionDeVue.d < 15.6 && this.S.length && plongee.k < 0.4 && vieNocturne.k < 0.5;
+    const vu = !relief.play && distanceDeLaMer() < 15.6 && this.S.length && plongee.k < 0.4 && vieNocturne.k < 0.5;
     vqdM.visible = !!vu;
     if (!vu) return;
     const n = littoral.n,
-      z = clamp((15.4 - positionDeVue.d) / 1.2, 0, 1),
+      z = clamp((15.4 - distanceDeLaMer()) / 1.2, 0, 1),
       force = clamp(0.5 + vagues.c.value * 0.8, 0.5, 1.25),
       P = vqdPos.array,
       N = vqdNor.array,

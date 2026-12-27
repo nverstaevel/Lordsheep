@@ -128,7 +128,7 @@ class GrandesMarees extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of gmTous) m.count = 0;
-    if (!this.L || relief.play || positionDeVue.d > 21) return;
+    if (!this.L || relief.play || distanceDeLaMer() > 21) return;
     const n = littoral.n;
     /* la forêt noyée : elle ne sort que si l'eau est passée dessous */
     if (n < -0.048)

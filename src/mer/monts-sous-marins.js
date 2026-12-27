@@ -152,7 +152,7 @@ class MontsSousMarins extends Systeme {
     if (!this.c) return;
     const vu = SousLesVagues.vu(this.c, 0.5);
     this.m.visible = vu;
-    if (!vu || (plongee.k < 0.2 && positionDeVue.d > 15.5)) return;
+    if (!vu || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) return;
     const cour = 0.13 * Math.sin(now * 0.7);
     for (const o of this.G) {
       this.sur(o.a, o.q, _mtAx);

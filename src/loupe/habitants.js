@@ -30,6 +30,33 @@ class HabitantsDeLaLoupe {
     paille: () => Forme.assembler([[Forme.boite(0.3, 0.014, 0.022), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
     graine: () => Forme.assembler([[Forme.sphere(0.034, 7, 5), '#ffffff', Forme.placeSimple(0, 0, 0, 0.8, 1.25, 0.8)]]),
     racine: () => HabitantsDeLaLoupe.racine(),
+    goutte: () => new THREE.SphereGeometry(0.1, 9, 7),
+    poulpe: () =>
+      Forme.assembler([
+        [Forme.sphere(0.13, 12, 9), '#d9694a', Forme.placeSimple(0, 0.24, -0.02, 1, 1.15, 0.95)],
+        [Forme.sphere(0.09, 10, 7), '#d9694a', Forme.placeSimple(0, 0.1, 0.03, 1.1, 0.9, 1)],
+        ...[1, -1].flatMap(k => [
+          [Forme.sphere(0.032, 8, 6), '#fff4d8', Forme.placeSimple(k * 0.065, 0.17, 0.1)],
+          [Forme.sphere(0.017, 6, 5), '#1a1210', Forme.placeSimple(k * 0.068, 0.17, 0.126, 1.4, 0.8, 1)]
+        ]),
+        ...[-3, -2, -1, 1, 2, 3].flatMap(k =>
+          [0, 1, 2, 3, 4].map(j => [
+            Forme.sphere(0.04 * (1 - j * 0.16), 7, 5),
+            j % 2 ? '#e88a68' : '#d9694a',
+            Forme.placeSimple(
+              k * (0.045 + j * 0.028),
+              0.05 - 0.02 * Math.min(j, 2) + 0.02 * Math.sin(j * 1.6 + k),
+              0.08 + 0.02 * j - 0.025 * Math.abs(k)
+            )
+          ])
+        )
+      ]),
+    palourde: () =>
+      Forme.assembler([
+        [Forme.sphere(0.12, 12, 8), '#f4e2c8', Forme.placeSimple(0, 0.02, 0, 1.15, 0.5, 0.85)],
+        [Forme.sphere(0.115, 12, 8), '#e2b48a', Forme.placeSimple(0, -0.02, 0, 1.15, 0.5, 0.85)],
+        [Forme.cylindre(0.02, 0.026, 0.3, 7), '#f0b8a0', Forme.placeSimple(0.03, 0.17, 0)]
+      ]),
     pointe: () => Forme.assembler([[Forme.cone(0.09, 0.5, 6), '#ffffff', Forme.placeSimple(0, 0.25, 0)]])
   };
 
@@ -154,8 +181,16 @@ class HabitantsDeLaLoupe {
   /* le nom de la maison, quand on l'a sous les yeux */
   nom(profondeur) {
     if (!this.maison || this.ouverture < 0.7 || Math.abs(this.x) > 0.75) return '';
-    const y = -this.plan.chambres[0][1];
-    return Math.abs(profondeur - y) < 0.85 ? MaisonsSousLaTerre.nom(this.maison.k) : '';
+    const y = -this.plan.chambres[0][1],
+      k = this.maison.k;
+    if (Math.abs(profondeur - y) > 0.85) return '';
+    /* ce que l'on découvre à la loupe entre aussi dans le carnet */
+    if (this.notee !== this.maison) {
+      this.notee = this.maison;
+      const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
+      if (cle) sousLaTerre.noter(cle, this.maison.p);
+    }
+    return MaisonsSousLaTerre.nom(k);
   }
 
   vivre(now) {
@@ -168,6 +203,9 @@ class HabitantsDeLaLoupe {
       if (h.fourmis) this.fourmis(h, now);
       else if (h.taupe) this.taupe(now);
       else if (h.pierres) this.grotte();
+      else if (h.chaud) this.cheminee(h, now);
+      else if (h.poulpe) this.poulpe(now);
+      else if (h.palourdes) this.palourdes(now);
       else this.dormeurs(h, now);
     }
     for (const k in this.peuples) MondeDeLaLoupe.compter(this.peuples[k], this.peuples[k].n);
@@ -213,7 +251,7 @@ class HabitantsDeLaLoupe {
     }
     for (let i = 0; i < n; i++) {
       const seul = n === 1,
-        s = h.taille * e * (seul ? 1 : 1 - 0.08 * (i % 3)),
+        s = h.taille * 0.76 * e * (seul ? 1 : 1 - 0.08 * (i % 3)),
         x = x0 + (seul ? 0 : (i - (n - 1) / 2) * 0.23),
         res = Math.sin(now * (h.hiver && ecosysteme.si === 3 ? 0.7 : 1.5) + i * 0.6);
       this.poser(
@@ -226,7 +264,7 @@ class HabitantsDeLaLoupe {
         s * (1 + 0.018 * res),
         0.35 * Math.sin(g * 1.3 + i * 2.1),
         0,
-        0.7
+        0.5
       );
     }
     /* les petits, au printemps et en été : ils se serrent là où il fait chaud */
@@ -240,7 +278,7 @@ class HabitantsDeLaLoupe {
           x0 + (n ? 0.3 : 0) + (i - (k - 1) / 2) * 0.13,
           sol + 0.02,
           -0.12 + 0.05 * (i % 2),
-          h.taille * 0.36 * e * (1 + 0.03 * Math.sin(now * 2.6 + i)),
+          h.taille * 0.32 * e * (1 + 0.03 * Math.sin(now * 2.6 + i)),
           0.6 * Math.sin(i * 2.1),
           0,
           0.6 + 0.04 * Math.sin(now * 1.1 + i * 2)
@@ -372,6 +410,89 @@ class HabitantsDeLaLoupe {
         0.3 * (i - 1.5),
         0.2 * Math.sin(now * 0.8 + i)
       );
+  }
+
+  /* ce qui monte dans la cheminée : la lave, ou l'eau bouillante */
+  cheminee(h, now) {
+    const e = this.e,
+      [cx, cy, cl, ch] = this.plan.chambres[0];
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.4,
+        r = Math.sqrt((i + 0.5) / 46);
+      _nC.set(h.chaud[i % 3]);
+      this.poser(
+        'goutte',
+        90,
+        0,
+        this.x + cx + r * cl * 0.86 * Math.cos(a),
+        cy + r * ch * 0.8 * Math.sin(a) + 0.03 * Math.sin(now * 1.2 + i),
+        -0.32 + 0.1 * Math.sin(i),
+        2.7 * e,
+        0,
+        0,
+        0,
+        _nC
+      );
+    }
+    for (let i = 0; i < 26; i++) {
+      const u = (i / 26 + now * 0.05) % 1,
+        y = lerp(-1.85, 0.02, u);
+      _nC.set(h.chaud[i % 3]);
+      this.poser(
+        'goutte',
+        90,
+        0,
+        this.x - 0.03 + 0.045 * Math.sin(i * 2.4 + now),
+        y,
+        -0.12,
+        (0.75 + 0.3 * Math.sin(i * 1.7)) * e,
+        0,
+        0,
+        0,
+        _nC
+      );
+    }
+    for (let i = 0; i < 9; i++) {
+      _nC.set(h.chaud[i % 3]);
+      this.poser('goutte', 90, 0, this.x + 0.08 + i * 0.085, -1.32 - 0.05 * Math.sin(i), -0.14, 0.7 * e, 0, 0, 0, _nC);
+    }
+  }
+
+  poulpe(now) {
+    const [cx, cy] = this.plan.chambres[0],
+      r = 1 + 0.05 * Math.sin(now * 1.3);
+    this.poser(
+      'poulpe',
+      2,
+      0.014,
+      this.x + cx - 0.03,
+      cy - 0.12,
+      -0.22,
+      0.85 * this.e * r,
+      0.3 * Math.sin(now * 0.4),
+      0.05 * Math.sin(now * 0.7),
+      0
+    );
+    /* devant sa porte, les coquilles qu'il a vidées */
+    for (let i = 0; i < 4; i++)
+      this.poser('palourde', 8, 0.01, this.x + cx + 0.3 + i * 0.09, cy - 0.16 - 0.01 * i, -0.2 - 0.05 * i, 0.45 * this.e, i, 0.6, 0.4);
+  }
+
+  palourdes(now) {
+    this.plan.chambres.forEach(([x, y], i) =>
+      this.poser(
+        'palourde',
+        8,
+        0.01,
+        this.x + x,
+        y - 0.03,
+        -0.16,
+        (0.95 + 0.03 * Math.sin(now * 1.1 + i * 2)) * this.e,
+        0.4 * Math.sin(i * 2.1),
+        0,
+        0.2
+      )
+    );
   }
 
   grotte() {

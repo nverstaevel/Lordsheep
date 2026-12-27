@@ -55,6 +55,26 @@ const PLANS = {
       [-0.7, -0.72, -0.75, 0.1]
     ]
   },
+  cheminee: {
+    chambres: [
+      [0, -2.3, 1.05, 0.62],
+      [0.75, -1.35, 0.3, 0.16]
+    ],
+    galeries: [
+      [0, -1.8, -0.06, -0.9],
+      [-0.06, -0.9, 0.02, 0.1],
+      [-0.03, -1.3, 0.6, -1.35]
+    ]
+  },
+  trou: { chambres: [[0, -0.5, 0.46, 0.3]], galeries: [[0.25, -0.35, 0.5, 0.05]] },
+  coquilles: {
+    chambres: [
+      [-0.65, -0.42, 0.17, 0.13],
+      [0.05, -0.62, 0.2, 0.15],
+      [0.7, -0.38, 0.16, 0.12]
+    ],
+    galeries: []
+  },
   grotte: { chambres: [[0, -1.7, 0.95, 0.62]], galeries: [[0.6, -1.3, 0.95, -0.7]] }
 };
 
@@ -76,9 +96,17 @@ const HABITANTS = {
   termite: { plan: 'fourmiliere', fourmis: '#e8c48a' },
   feuilles: { plan: 'fourmiliere', fourmis: '#a8432a', verts: 1 },
   terre: { plan: 'taupiniere', taupe: 1 },
-  grotte: { plan: 'grotte', pierres: 1 }
+  grotte: { plan: 'grotte', pierres: 1 },
+  volcan: { plan: 'cheminee', chaud: ['#ff7a2a', '#ffb03a', '#ffe07a'] },
+  geyser: { plan: 'cheminee', chaud: ['#4aaed0', '#7fd0e8', '#d8f4fc'] },
+  poulpe: { plan: 'trou', poulpe: 1 },
+  palourde: { plan: 'coquilles', palourdes: 1 }
 };
 const NOMS_DES_MAISONS = {
+  volcan: 'La cheminée du volcan',
+  geyser: 'La marmite du geyser',
+  poulpe: 'La maison du poulpe',
+  palourde: 'Les palourdes',
   ours: 'La tanière de l’ours',
   herisson: 'Le nid du hérisson',
   sable: 'Le terrier du fennec',
@@ -107,6 +135,8 @@ class MaisonsSousLaTerre {
   }
 
   static genre(p) {
+    const mer = { froche: 'poulpe', fcorail: 'poulpe', fsable: 'palourde' }[ssLieu(p)];
+    if (mer) return mer;
     if (ssLieu(p) || ssAuBord(p) || Planete.altitude(p) < NIVEAU_DES_TERRES) return null;
     const k = ssGenre(p);
     return HABITANTS[k] ? k : null;
@@ -123,6 +153,8 @@ class MaisonsSousLaTerre {
       if (HABITANTS[k]) L.push({ p: m.p, k, dedans: () => m.E.filter(m.d).length });
     }
     for (const n of vieDesFourmis.nests) L.push({ p: n.p, k: 'fourmi' });
+    if (ileVolcan.on && ileVolcan.c) L.push({ p: ileVolcan.c, k: 'volcan' });
+    if (natureDesPays.S && natureDesPays.S.g) L.push({ p: natureDesPays.S.g, k: 'geyser' });
     if (grandeNuitDHiver.on)
       for (const D of grandeNuitDHiver.D) if (D.k === 'ours' || D.k === 'herisson') L.push({ p: D.p, k: D.k, dedans: () => gnQui(D) });
     return L;

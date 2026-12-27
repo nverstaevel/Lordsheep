@@ -30814,7 +30814,7 @@ class Ocean {
   }
 
   peuplerLaFlore() {
-    const z = plongee.k > 0 ? 1 : clamp((15.6 - positionDeVue.d) / 1.2, 0, 1),
+    const z = plongee.k > 0 ? 1 : clamp((15.6 - distanceDeLaMer()) / 1.2, 0, 1),
       vc = contemplation.vc;
     if (z <= 0) {
       if (this.key !== '') {
@@ -30974,7 +30974,7 @@ class Ocean {
       requin: this.Q.some(s => n(s.p, 0.22)),
       orque: !!this.K && n(this.K.p, 0.3),
       thon: !!this.T && n(this.T.p, 0.25),
-      barracuda: !!this.B && n(this.B.p, 0.13) && (plongee.k > 0.5 || positionDeVue.d < 14),
+      barracuda: !!this.B && n(this.B.p, 0.13) && (plongee.k > 0.5 || distanceDeLaMer() < 14),
       poulpe: plongee.k > 0.5 && this.P.some(o => n(o.p, 0.07)),
       anguille: plongee.k > 0.5 && this.A.some(o => n(o.p, 0.08)),
       langouste: plongee.k > 0.5 && !!this.L && n(this.L.p, 0.07),
@@ -41252,7 +41252,7 @@ function dessinDeLOcean(rdt, now) {
     pl = plongee.k > 0.8,
     k9 = Math.min(1, rdt * 9);
   {
-    const z = plongee.k > 0 ? 0 : clamp((15 - positionDeVue.d) / 2, 0, 1);
+    const z = plongee.k > 0 ? 0 : clamp((15 - distanceDeLaMer()) / 2, 0, 1);
     if (z > 0 && estEnPleineMer(faceAuCiel, -0.012)) vagues.r.value[2].set(faceAuCiel.x, faceAuCiel.y, faceAuCiel.z, 0.19 * z);
     else vagues.r.value[2].w = Math.max(0, vagues.r.value[2].w - rdt * 0.3);
   }
@@ -41331,7 +41331,7 @@ function dessinDeLOcean(rdt, now) {
     ocPoM.setColorAt(i, ocCo);
   }
   for (const A of ocean.A) {
-    if (A.p.dot(vc) < Math.cos(0.5) || !(pl || positionDeVue.d < 16)) continue;
+    if (A.p.dot(vc) < Math.cos(0.5) || !(pl || distanceDeLaMer() < 16)) continue;
     for (const f of A.F) {
       if (f.e < 0.03) continue;
       const i = ocAnM.count++;
@@ -41342,7 +41342,7 @@ function dessinDeLOcean(rdt, now) {
       ocAnM.setMatrixAt(i, _zM);
     }
   }
-  if (ocean.L && ocean.L.p.dot(vc) > Math.cos(0.5) && (pl || positionDeVue.d < 16))
+  if (ocean.L && ocean.L.p.dot(vc) > Math.cos(0.5) && (pl || distanceDeLaMer() < 16))
     for (const f of ocean.L.F) {
       if (!f.vp) {
         f.vp = f.p.clone();
@@ -68357,7 +68357,7 @@ class GrandsFonds extends Systeme {
     this.vivreChute(dt);
     if ((this.vt -= dt) <= 0) {
       this.vt = 1;
-      if (plongee.on || positionDeVue.d < 14.5) {
+      if (plongee.on || distanceDeLaMer() < 14.5) {
         const v = (k, p, a = 0.08) => p && Regard.estAutour(p, a) && Carnet.inscrire(k);
         v('lanterne', L.p);
         v('baudroie', B.p, 0.06);
@@ -68393,7 +68393,7 @@ class GrandsFonds extends Systeme {
           _dA.copy(_zM);
           return s;
         };
-      if (this.c.dot(contemplation.vc) > 0.5 && (pl || positionDeVue.d < 17)) {
+      if (this.c.dot(contemplation.vc) > 0.5 && (pl || distanceDeLaMer() < 17)) {
         const nk = clamp(0.45 - this.c.dot(directionDuSoleil) * 1.4, 0.35, 1);
         const L = this.L,
           bx = _d2.crossVectors(L.p, L.h).normalize().clone();
@@ -68557,7 +68557,7 @@ class GrandsFonds extends Systeme {
         }
       }
       const X = this.R;
-      if (X.st !== 'loin' && (pl || positionDeVue.d < 18)) {
+      if (X.st !== 'loin' && (pl || distanceDeLaMer() < 18)) {
         X.gr = 4;
         if (pose(X, 1.15 * Math.max(0.02, X.k), (X.pi || 0) * 0.5, 0.05 * Math.sin(now * 0.5), 0.05 * Math.sin(now * 1.1))) {
           Dessin.ajouter(dpRbC, _dA);
@@ -68573,7 +68573,7 @@ class GrandsFonds extends Systeme {
   }
 
   raconter(L) {
-    if (!this.on || relief.play || !(plongee.k > 0.3 || positionDeVue.d < 16)) return;
+    if (!this.on || relief.play || !(plongee.k > 0.3 || distanceDeLaMer() < 16)) return;
     const at = (k, o, t, p) => t && L.push({ k, p: p || o.p, o, r: o.r, t }),
       W = this.C,
       F = this.F,
@@ -68622,7 +68622,7 @@ class GrandsFonds extends Systeme {
   }
 
   toucher(p) {
-    if (!this.on || !(plongee.k > 0.3 || positionDeVue.d < 15)) return;
+    if (!this.on || !(plongee.k > 0.3 || distanceDeLaMer() < 15)) return;
     const n = (o, a) => Sphere.distance(o.p, p) < a;
     if (n(this.K, 0.03) && this.K.st === 'derive') {
       this.K.st = 'fuit';
@@ -73200,14 +73200,14 @@ class BordDeMer extends Systeme {
     this.vivreFalaise(dt, pr);
     if ((this.vt -= dt) <= 0) {
       this.vt = 1;
-      if (positionDeVue.d < 16 && Regard.estAutour(this.c, 0.16)) {
+      if (distanceDeLaMer() < 16 && Regard.estAutour(this.c, 0.16)) {
         Carnet.inscrire('etoilemer');
         Carnet.inscrire('anemone');
         Carnet.inscrire('huitrier');
         Carnet.inscrire('ermite');
         if (this.G[0].k > 0.5) Carnet.inscrire('gravelot');
       }
-      if (positionDeVue.d < 17 && Regard.estAutour(this.F.p, 0.12) && this.M[0].k > 0.5) {
+      if (distanceDeLaMer() < 17 && Regard.estAutour(this.F.p, 0.12) && this.M[0].k > 0.5) {
         Carnet.inscrire('macareux');
         Carnet.inscrire('mouette');
       }
@@ -73219,7 +73219,7 @@ class BordDeMer extends Systeme {
     const vu = this.on && !relief.play;
     bmLam.visible = false;
     if (vu && this.c.dot(contemplation.vc) > 0.5) {
-      const loin = positionDeVue.d,
+      const loin = distanceDeLaMer(),
         see = p => p.dot(contemplation.vc) > 0.54 && !Regard.estCache(p),
         n = this.nombre();
       if (this.T > 0.02) {
@@ -85375,7 +85375,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v449',
+      'Lordsheep v450',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -86898,7 +86898,7 @@ class Littoral extends Systeme {
       n = this.n,
       T = this.T,
       bas = T < 0.4,
-      pr = S.c.dot(contemplation.vc) > 0.97 && positionDeVue.d < 18;
+      pr = S.c.dot(contemplation.vc) > 0.97 && distanceDeLaMer() < 18;
     S.t = (S.t || 0) + dt;
     const t = S.t;
     if (pr) {
@@ -87072,13 +87072,13 @@ class Littoral extends Systeme {
     for (const m of ltAll) m.count = 0;
     this.niveau();
     const S = this.S;
-    if (!this.on || !S || !S.ok || relief.play || positionDeVue.d > 22) {
+    if (!this.on || !S || !S.ok || relief.play || distanceDeLaMer() > 22) {
       for (const m of ltAll) m.instanceMatrix.needsUpdate = true;
       return;
     }
     const see = p => p.dot(contemplation.vc) > 0.6 && !Regard.estCache(p),
       n = this.n,
-      det = positionDeVue.d < 18.5,
+      det = distanceDeLaMer() < 18.5,
       gel = Planete.estGelee(S.c),
       eau = R + n;
     const po = (o, y, s, a = 0, b = 0, sy) => {
@@ -87203,7 +87203,7 @@ class Littoral extends Systeme {
 
   raconter(L) {
     const S = this.S;
-    if (!S || !S.ok || positionDeVue.d > 18 || S.c.dot(contemplation.vc) < 0.95) return;
+    if (!S || !S.ok || distanceDeLaMer() > 18 || S.c.dot(contemplation.vc) < 0.95) return;
     const at = (k, o, t) => L.push({ k, p: o.p, o, t });
     for (const m of S.M) at('maree', m, 'Une mare : tout un monde que la mer a oublié');
     for (const c of S.C)
@@ -94178,7 +94178,7 @@ class Profondeurs extends Systeme {
     }
     if ((this.vt -= dt) <= 0) {
       this.vt = 1;
-      if (positionDeVue.d < 15.5) {
+      if (distanceDeLaMer() < 15.5) {
         for (const F of this.F)
           if (F.c.dot(vc) > 0.993) {
             Carnet.inscrire('kelpgeant');
@@ -94199,7 +94199,7 @@ class Profondeurs extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of prAll) m.count = 0;
-    if (!this.on || relief.play || positionDeVue.d > 20) return;
+    if (!this.on || relief.play || distanceDeLaMer() > 20) return;
     const vc = contemplation.vc;
     for (const F of this.F) {
       if (F.c.dot(vc) < 0.84) continue;
@@ -94322,7 +94322,7 @@ class Profondeurs extends Systeme {
   }
 
   raconter(L) {
-    if (!this.on || positionDeVue.d > 15.5) return;
+    if (!this.on || distanceDeLaMer() > 15.5) return;
     for (const F of this.F) {
       if (F.c.dot(contemplation.vc) > 0.985) {
         L.push({
@@ -104444,7 +104444,7 @@ class GrandLarge extends Systeme {
         Dessin.repereEn(a.p, a.h, y + 0.008, 1.7, 0.04 * Math.sin(now * 0.9 + a.ph));
         lrTo.setMatrixAt(t++, _zM);
       }
-      if (a.p.dot(vc) > 0.985 && positionDeVue.d < 17 && !a.v) {
+      if (a.p.dot(vc) > 0.985 && distanceDeLaMer() < 17 && !a.v) {
         a.v = 1;
         this.noter('lrradeau', a.p);
       }
@@ -120411,7 +120411,7 @@ class LaisseDeMer extends Systeme {
     if ((this.ct = (this.ct || 0) - dt) < 0) {
       this.ct = 1.1;
       this.visibles = [];
-      if (positionDeVue.d < 19)
+      if (distanceDeLaMer() < 19)
         for (const l of marees.L) {
           if (l.p.dot(contemplation.vc) < 0.94) continue;
           if (l.lm !== this.maree && !Planete.estGelee(l.p)) this.deposer(l);
@@ -120434,7 +120434,7 @@ class LaisseDeMer extends Systeme {
     const l = this.lieu,
       jour = l && l.p.dot(directionDuSoleil) > 0.05;
     if (!this.O.length) {
-      if (jour && positionDeVue.d < 17 && littoral.n < this.haut - 0.012 && (this.att = (this.att || 0) + dt) > 9) {
+      if (jour && distanceDeLaMer() < 17 && littoral.n < this.haut - 0.012 && (this.att = (this.att || 0) + dt) > 9) {
         this.att = 0;
         const de = Sphere.decaler(l.p, 0.3, rnd(0, TAU), new V3());
         this.O = Array.from({ length: LDM.o }, (_, i) => new Tournepierre(i, Sphere.decaler(de, 0.01 * i, i * 2.1, new V3())));
@@ -120443,7 +120443,7 @@ class LaisseDeMer extends Systeme {
       return;
     }
     const pose = this.visibles && this.visibles.flatMap(v => v.D || []);
-    if (!l || !jour || positionDeVue.d > 20) for (const o of this.O) if (o.st !== 'part') this.envoler(o);
+    if (!l || !jour || distanceDeLaMer() > 20) for (const o of this.O) if (o.st !== 'part') this.envoler(o);
     for (const o of this.O) {
       o.t += dt;
       if (o.st === 'part') {
@@ -120509,7 +120509,7 @@ class LaisseDeMer extends Systeme {
   }
 
   toucher(p) {
-    if (positionDeVue.d > 17) return;
+    if (distanceDeLaMer() > 17) return;
     let b = null,
       bd = 0.014;
     for (const l of this.visibles || [])
@@ -120527,7 +120527,7 @@ class LaisseDeMer extends Systeme {
   dessiner(rdt, now) {
     for (const m of ldmTous) m.count = 0;
     mrLai.count = 0;
-    if (relief.play || positionDeVue.d > 19 || !this.visibles || vieNocturne.k > 0.5) return;
+    if (relief.play || distanceDeLaMer() > 19 || !this.visibles || vieNocturne.k > 0.5) return;
     const n = littoral.n;
     for (const l of this.visibles) {
       if (Planete.estEnneige(l.p)) continue;
@@ -120569,7 +120569,7 @@ class LaisseDeMer extends Systeme {
     }
     /* les puces de mer : la nuit, ou quand on soulève l'algue */
     const la = this.saut > 0 && this.sautLa ? this.sautLa : this.lieu && this.lieu.p.dot(directionDuSoleil) < -0.03 ? this.lieu.d : null;
-    if (la && positionDeVue.d < 15.5 && la.k > 0.5) {
+    if (la && distanceDeLaMer() < 15.5 && la.k > 0.5) {
       const vif = this.saut > 0 ? 1 : 0.55;
       for (let i = 0; i < LDM.p; i++) {
         const T0 = 0.5 + 0.35 * ((i * 0.618) % 1),
@@ -120625,7 +120625,7 @@ class LaisseDeMer extends Systeme {
   }
 
   raconter(L) {
-    if (positionDeVue.d > 17) return;
+    if (distanceDeLaMer() > 17) return;
     const o = this.O.find(o => o.st === 'marche');
     if (o) L.push({ k: 'lieu', p: o.p, o, t: 'Un tournepierre. Il soulève tout, il n’oublie rien' });
     const NOMS = {
@@ -120894,16 +120894,16 @@ class VagueQuiDeferle extends Systeme {
     this.ct = 0.5;
     for (const s of this.S) s.loin = s.c.dot(contemplation.vc) < 0.982;
     this.S = this.S.filter(s => !(s.loin && s.k < 0.02));
-    if (positionDeVue.d < 15.2) this.choisir();
+    if (distanceDeLaMer() < 15.2) this.choisir();
   }
 
   dessiner(rdt, now) {
     vqdG.count = 0;
-    const vu = !relief.play && positionDeVue.d < 15.6 && this.S.length && plongee.k < 0.4 && vieNocturne.k < 0.5;
+    const vu = !relief.play && distanceDeLaMer() < 15.6 && this.S.length && plongee.k < 0.4 && vieNocturne.k < 0.5;
     vqdM.visible = !!vu;
     if (!vu) return;
     const n = littoral.n,
-      z = clamp((15.4 - positionDeVue.d) / 1.2, 0, 1),
+      z = clamp((15.4 - distanceDeLaMer()) / 1.2, 0, 1),
       force = clamp(0.5 + vagues.c.value * 0.8, 0.5, 1.25),
       P = vqdPos.array,
       N = vqdNor.array,
@@ -132751,7 +132751,7 @@ class Courants extends Systeme {
   /* --- à l'image --- */
   dessiner(rdt, now) {
     for (const m of crAll) m.count = 0;
-    if (!this.pose || relief.play || positionDeVue.d > 22) return;
+    if (!this.pose || relief.play || distanceDeLaMer() > 22) return;
     const vc = contemplation.vc;
     if (this.mc.dot(vc) > 0.8)
       for (const j of this.M) {
@@ -132796,7 +132796,7 @@ class Courants extends Systeme {
 
   /* des filets d'écume, à peine : c'est ce qui rend le courant visible */
   filets(rdt, now, vc) {
-    if (plongee.k > 0.5 || positionDeVue.d > 17.5 || Planete.altitude(vc) > 0.03) return;
+    if (plongee.k > 0.5 || distanceDeLaMer() > 17.5 || Planete.altitude(vc) > 0.03) return;
     if (this.E.length < CRN.ec && Math.random() < rdt * 9) {
       const q = Sphere.autourDe(vc, 0.34, q => Planete.altitude(q) < -0.022 && !Planete.estGelee(q) && !Planete.estPolaire(q), 3);
       if (q) this.E.push({ p: q, h: Sphere.capAuHasard(q), t: 0, d: rnd(7, 13), s: rnd(0.6, 1.3) });
@@ -132816,7 +132816,7 @@ class Courants extends Systeme {
   }
 
   raconter(L) {
-    if (!this.pose || positionDeVue.d > 18) return;
+    if (!this.pose || distanceDeLaMer() > 18) return;
     const vc = contemplation.vc;
     if (this.mc.dot(vc) > 0.96) L.push({ k: 'jelly', p: this.mc, o: this, t: 'Un essaim de méduses. Elles vont où va l’eau' });
     for (const c of this.C)
@@ -133022,7 +133022,7 @@ class Nurseries extends Systeme {
     if ((this.ct = (this.ct || 0) - dt) < 0) {
       this.ct = 0.7;
       const s = Sphere.plusProche(this.L, contemplation.vc, 0.2, () => true);
-      this.S = s && (plongee.k > 0.2 || positionDeVue.d < 15) ? s : null;
+      this.S = s && (plongee.k > 0.2 || distanceDeLaMer() < 15) ? s : null;
       if (this.S) this.peupler(this.S);
     }
     const S = this.S;
@@ -133179,7 +133179,7 @@ class Nurseries extends Systeme {
     const S = this.S;
     if (relief.play || !S || !S.B || S.p.dot(contemplation.vc) < 0.975) return;
     const pl = plongee.k > 0.6,
-      z = plongee.k > 0.2 ? 1 : clamp((15 - positionDeVue.d) / 1.2, 0, 1),
+      z = plongee.k > 0.2 ? 1 : clamp((15 - distanceDeLaMer()) / 1.2, 0, 1),
       pres = (p, r, q) => (pl ? clamp((_nur2.copy(p).multiplyScalar(r).distanceTo(camera.position) - q) / 0.16, 0.001, 1) : 1) * z,
       cap = a => _nur3.set(0, 0, 0).addScaledVector(S.u, Math.cos(a)).addScaledVector(S.v, Math.sin(a));
     for (const b of S.B) {
@@ -133471,7 +133471,7 @@ class RecifDeNuit extends Systeme {
     if (relief.play || !recif.on) return;
     this.S = null;
     for (const S of recif.S) {
-      if (S.p.dot(contemplation.vc) < 0.985 || (plongee.k < 0.2 && positionDeVue.d > 15.5)) continue;
+      if (S.p.dot(contemplation.vc) < 0.985 || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) continue;
       if (!S.nuit) this.peupler(S);
       this.S = S;
       const N = S.nuit,
@@ -133545,7 +133545,7 @@ class RecifDeNuit extends Systeme {
     const S = this.S,
       N = S.nuit,
       pl = plongee.k > 0.6,
-      z = plongee.k > 0.2 ? 1 : clamp((15.5 - positionDeVue.d) / 1.2, 0, 1),
+      z = plongee.k > 0.2 ? 1 : clamp((15.5 - distanceDeLaMer()) / 1.2, 0, 1),
       met = (m, x, y, r, a, sc, p = 0, ro = 0, sy = 1, c) => {
         recif.vitesse(S, x, y, _rdn1);
         const s = sc * z * (pl ? clamp((_rdn2.copy(_rdn1).multiplyScalar(r).distanceTo(camera.position) - 0.1) / 0.18, 0.001, 1) : 1);
@@ -133570,7 +133570,7 @@ class RecifDeNuit extends Systeme {
           _rdnK.set(p.c)
         );
       }
-    if (N.k > 0.03 || positionDeVue.d < 13)
+    if (N.k > 0.03 || distanceDeLaMer() < 13)
       for (const f of N.F) {
         const i = met(
           rdnS,
@@ -133882,7 +133882,7 @@ class SuiteDeLaBaleine extends Systeme {
     for (const m of sdbTous) m.count = 0;
     const F = grandsFonds.on && grandsFonds.F;
     if (relief.play || !F || !this.V || !F.p || F.st === 'attend' || F.st === 'coule') return;
-    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && positionDeVue.d > 16)) return;
+    if (F.p.dot(contemplation.vc) < 0.97 || (plongee.k < 0.2 && distanceDeLaMer() > 16)) return;
     const pl = plongee.k > 0.6,
       u = _sd1.crossVectors(F.p, F.h).normalize(),
       ici = (x, z) =>
@@ -134135,7 +134135,7 @@ class MonteeDuSoir extends Systeme {
       nuit = Sphere.adoucir(0.12, -0.14, vc.dot(directionDuSoleil));
     if (this.n < 0.5 && nuit >= 0.5) this.st.montees++;
     this.n = nuit;
-    const vu = plongee.k > 0.2 || (positionDeVue.d < 16 && nuit > 0.1);
+    const vu = plongee.k > 0.2 || (distanceDeLaMer() < 16 && nuit > 0.1);
     if (!this.c || Sphere.distance(this.c, vc) > 0.14) {
       this.k = Math.max(0, this.k - dt * 1.4);
       if (this.k <= 0) {
@@ -134272,9 +134272,9 @@ class MonteeDuSoir extends Systeme {
 
   /* depuis la surface : de grandes taches pâles qui s'ouvrent et se referment sous l'eau noire */
   lueurs(now, n, ici) {
-    if (n < 0.15 || positionDeVue.d > 16) return;
+    if (n < 0.15 || distanceDeLaMer() > 16) return;
     mdsG.visible = true;
-    mdsG.material.opacity = 0.5 * n * this.k * clamp(16 - positionDeVue.d, 0, 1);
+    mdsG.material.opacity = 0.5 * n * this.k * clamp(16 - distanceDeLaMer(), 0, 1);
     const a = mdsG.geometry.attributes.position;
     for (let i = 0; i < MDS.g; i++) {
       const o = this.N[i % 3],
@@ -136975,7 +136975,7 @@ class GrandesMarees extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of gmTous) m.count = 0;
-    if (!this.L || relief.play || positionDeVue.d > 21) return;
+    if (!this.L || relief.play || distanceDeLaMer() > 21) return;
     const n = littoral.n;
     /* la forêt noyée : elle ne sort que si l'eau est passée dessous */
     if (n < -0.048)
@@ -141495,7 +141495,7 @@ soucheDeTresPres.brancher();
 class SousLesVagues {
   /* regarde-t-on par ici, d'assez près pour voir sous l'eau ? */
   static vu(p, a) {
-    return !relief.play && Regard.estAutour(p, a) && (plongee.k > 0.2 || positionDeVue.d < 17);
+    return !relief.play && Regard.estAutour(p, a) && (plongee.k > 0.2 || distanceDeLaMer() < 17);
   }
 
   /* tout près de la vitre, on s'efface au lieu de boucher la vue */
@@ -141733,7 +141733,7 @@ class RemonteesDEauFroide extends Systeme {
         Dessin.ajouter(rfTache, _zM);
       }
     if (!Regard.estAutour(this.c, 0.45)) return;
-    if (plongee.k > 0.2 || positionDeVue.d < 15) {
+    if (plongee.k > 0.2 || distanceDeLaMer() < 15) {
       const f = dpSol(this.c),
         ht = R - 0.07 - f;
       for (const o of this.V) {
@@ -142012,7 +142012,7 @@ class Anguilles extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of agTous) m.count = 0;
-    if (!this.M || !this.sens || positionDeVue.d > 17) return;
+    if (!this.M || !this.sens || distanceDeLaMer() > 17) return;
     const gr = this.sens < 0,
       s = gr ? 1.5 : 0.75;
     for (const o of this.L) {
@@ -142039,7 +142039,7 @@ class Anguilles extends Systeme {
   }
 
   raconter(L) {
-    if (!this.M || !this.sens || positionDeVue.d > 16) return;
+    if (!this.M || !this.sens || distanceDeLaMer() > 16) return;
     for (const o of this.L)
       if (o.k > 0.4 && Regard.estAutour(o.p, 0.12))
         L.push({
@@ -142241,7 +142241,7 @@ class MontsSousMarins extends Systeme {
     if (!this.c) return;
     const vu = SousLesVagues.vu(this.c, 0.5);
     this.m.visible = vu;
-    if (!vu || (plongee.k < 0.2 && positionDeVue.d > 15.5)) return;
+    if (!vu || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) return;
     const cour = 0.13 * Math.sin(now * 0.7);
     for (const o of this.G) {
       this.sur(o.a, o.q, _mtAx);
@@ -142455,7 +142455,7 @@ class AnciennesBaleines extends Systeme {
     for (const m of obTous) m.count = 0;
     if (!this.L) return;
     for (const o of this.L) {
-      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && positionDeVue.d > 15.5)) continue;
+      if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && distanceDeLaMer() > 15.5)) continue;
       const a = AnciennesBaleines.an() - o.s.a,
         /* les os blanchissent, puis disparaissent sous la vie */
         vie = adoucirEntre(0.4, 3.5, a),
@@ -142986,7 +142986,7 @@ class TortuesAuLarge extends Systeme {
 
   dessiner(rdt, now) {
     for (const m of tgTous) m.count = 0;
-    if (!this.L || positionDeVue.d > 17) return;
+    if (!this.L || distanceDeLaMer() > 17) return;
     const a = this.age(),
       s = 0.3 + 0.85 * adoucirEntre(0, 3.2, a);
     /* leur radeau d'algues, la première année */
@@ -143424,7 +143424,7 @@ class NuitsDePleineLune extends Systeme {
   dessiner(rdt, now) {
     npPoisson.count = 0;
     npNappe.visible = false;
-    if (!this.c || !this.k || relief.play || positionDeVue.d > 17 || !Regard.estAutour(this.c, 0.45) || Regard.estCache(this.c)) return;
+    if (!this.c || !this.k || relief.play || distanceDeLaMer() > 17 || !Regard.estAutour(this.c, 0.45) || Regard.estCache(this.c)) return;
     const m = NuitsDePleineLune.montee(this.v);
     this.napper(m);
     for (const o of this.P) {
@@ -143489,7 +143489,7 @@ class NuitsDePleineLune extends Systeme {
   }
 
   raconter(L) {
-    if (!this.c || this.k < 0.5 || positionDeVue.d > 17 || !Regard.estAutour(this.c, 0.2)) return;
+    if (!this.c || this.k < 0.5 || distanceDeLaMer() > 17 || !Regard.estAutour(this.c, 0.2)) return;
     L.push({
       k: 'lieu',
       p: this.sur(0, this.P[0].z0, new V3()),
@@ -151521,6 +151521,14 @@ class MondeDeLaLoupe {
     this.fondDuVerre.scale.setScalar(d * Math.tan((this.oeil.fov * Math.PI) / 360));
     this.fondDuVerre.renderOrder = -5;
     this.camera.add(this.fondDuVerre);
+    /* la tranche d'eau, entre la surface et le fond */
+    this.tranche = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.6, 1, MondeDeLaLoupe.PAS, 1),
+      new THREE.MeshBasicMaterial({ color: '#2f9fd0', transparent: true, opacity: 0.32, depthWrite: false })
+    );
+    this.tranche.frustumCulled = false;
+    this.tranche.renderOrder = -4;
+    this.scene.add(this.tranche);
   }
 
   static ENCRE_FINE = 4.4;
@@ -151531,6 +151539,11 @@ class MondeDeLaLoupe {
   static Q = new THREE.Vector4();
 
   /* le repère du verre sur la planète : x à droite, y vers le ciel, z vers nous ; une unité vaut le rayon du verre */
+  /* le vrai sol, même au fond de la mer ; sur la glace, on reste à la surface */
+  fond(q) {
+    return ['banquise', 'lacgel'].includes(this.pays) ? Planete.rayonDuSol(q) : R * (1 + Planete.altitude(q));
+  }
+
   installer(p, droite, rayon) {
     this.echelle = rayon * R;
     const z = _nc.crossVectors(droite, p).normalize(),
@@ -151541,7 +151554,9 @@ class MondeDeLaLoupe {
       x = _na.crossVectors(centre, z).normalize().negate();
     if (x.dot(droite) < 0) x.negate();
     z.crossVectors(x, centre).normalize();
-    this.haut = Math.max(Planete.rayonDuSol(centre), 0);
+    this.haut = this.fond(centre);
+    /* la hauteur d'eau au-dessus du fond */
+    this.eau = Math.max(0, (R - this.haut) / this.echelle);
     (this.repere = this.repere || new THREE.Matrix4()).makeBasis(x, centre, z).scale(MondeDeLaLoupe.O.scale.setScalar(this.echelle));
     this.repere.setPosition(centre.x * this.haut, centre.y * this.haut, centre.z * this.haut);
     /* le haut de la paroi épouse le vrai relief */
@@ -151550,8 +151565,10 @@ class MondeDeLaLoupe {
       q.copy(centre)
         .addScaledVector(x, g.x * rayon)
         .normalize();
-      const h = Planete.rayonDuSol(q);
-      g.y = (h * q.dot(centre) - this.haut) / this.echelle;
+      const h = this.fond(q),
+        c = q.dot(centre);
+      g.y = (h * c - this.haut) / this.echelle;
+      g.eau = Math.max(g.y, (R * 0.998 * c - this.haut) / this.echelle);
     }
     const P = this.geometrieDeLaParoi.attributes.position;
     const N = MondeDeLaLoupe.PAS + 1,
@@ -151563,16 +151580,24 @@ class MondeDeLaLoupe {
       T.setX(i + N, h);
     }
     P.needsUpdate = T.needsUpdate = true;
+    const E = this.tranche.geometry.attributes.position;
+    for (let i = 0; i < N; i++) {
+      E.setY(i, this.bords[i].eau);
+      E.setY(i + N, this.bords[i].y);
+    }
+    E.needsUpdate = true;
   }
 
   /* y : la profondeur du regard, 0 à la surface ; jour : 0 la nuit, 1 à midi */
   cadrer(y, jour) {
-    const h = 1.25 - 0.95 * clamp(y / 1.3, 0, 1);
+    const h = this.eau > 0.3 ? 0.25 : 1.25 - 0.95 * clamp(y / 1.3, 0, 1);
     this.camera.position.set(0, -y + h, 3.62);
     this.camera.lookAt(0, -y, 0);
     this.jour = jour;
     this.fondu = y;
     this.fondDuVerre.visible = y < 1.6;
+    this.tranche.visible = this.fondDuVerre.visible && this.eau > 0.02;
+    this.tranche.material.color.set('#17406e').lerp(MondeDeLaLoupe.CIEL.set('#38acd8'), jour);
   }
 
   /* une image du dehors, toutes les deux ou trois images : le reste du temps, le verre garde la précédente */
@@ -151597,11 +151622,9 @@ class MondeDeLaLoupe {
     /* de si près, le trait d'encre doit s'affiner ; et le contour de la planète n'a rien à faire dans la coupe */
     rsK.value = MondeDeLaLoupe.ENCRE_FINE;
     planetHull.visible = false;
+    if (this.eau > 0.02) vagues.hm.color.set('#1b4a7a').lerp(MondeDeLaLoupe.CIEL.set('#4fb6dc'), this.jour);
     renderer.setRenderTarget(this.image);
-    renderer.setClearColor(
-      this.mer && this.sousLEau ? '#2f8fc0' : MondeDeLaLoupe.CIEL.set('#1c2a4c').lerp(_nC.set('#aee0f4'), this.jour),
-      1
-    );
+    renderer.setClearColor(MondeDeLaLoupe.CIEL.set('#1c2a4c').lerp(_nC.set('#aee0f4'), this.jour), 1);
     renderer.autoClear = true;
     scene.autoUpdate = false;
     try {
@@ -151610,6 +151633,7 @@ class MondeDeLaLoupe {
       scene.autoUpdate = true;
       rsK.value = ras;
       planetHull.visible = true;
+      vagues.hm.color.set(ENCRE);
       renderer.autoClear = A;
       renderer.setRenderTarget(null);
       renderer.setClearColor(0x000000, 0);
@@ -151758,6 +151782,26 @@ const PLANS = {
       [-0.7, -0.72, -0.75, 0.1]
     ]
   },
+  cheminee: {
+    chambres: [
+      [0, -2.3, 1.05, 0.62],
+      [0.75, -1.35, 0.3, 0.16]
+    ],
+    galeries: [
+      [0, -1.8, -0.06, -0.9],
+      [-0.06, -0.9, 0.02, 0.1],
+      [-0.03, -1.3, 0.6, -1.35]
+    ]
+  },
+  trou: { chambres: [[0, -0.5, 0.46, 0.3]], galeries: [[0.25, -0.35, 0.5, 0.05]] },
+  coquilles: {
+    chambres: [
+      [-0.65, -0.42, 0.17, 0.13],
+      [0.05, -0.62, 0.2, 0.15],
+      [0.7, -0.38, 0.16, 0.12]
+    ],
+    galeries: []
+  },
   grotte: { chambres: [[0, -1.7, 0.95, 0.62]], galeries: [[0.6, -1.3, 0.95, -0.7]] }
 };
 
@@ -151779,9 +151823,17 @@ const HABITANTS = {
   termite: { plan: 'fourmiliere', fourmis: '#e8c48a' },
   feuilles: { plan: 'fourmiliere', fourmis: '#a8432a', verts: 1 },
   terre: { plan: 'taupiniere', taupe: 1 },
-  grotte: { plan: 'grotte', pierres: 1 }
+  grotte: { plan: 'grotte', pierres: 1 },
+  volcan: { plan: 'cheminee', chaud: ['#ff7a2a', '#ffb03a', '#ffe07a'] },
+  geyser: { plan: 'cheminee', chaud: ['#4aaed0', '#7fd0e8', '#d8f4fc'] },
+  poulpe: { plan: 'trou', poulpe: 1 },
+  palourde: { plan: 'coquilles', palourdes: 1 }
 };
 const NOMS_DES_MAISONS = {
+  volcan: 'La cheminée du volcan',
+  geyser: 'La marmite du geyser',
+  poulpe: 'La maison du poulpe',
+  palourde: 'Les palourdes',
   ours: 'La tanière de l’ours',
   herisson: 'Le nid du hérisson',
   sable: 'Le terrier du fennec',
@@ -151810,6 +151862,8 @@ class MaisonsSousLaTerre {
   }
 
   static genre(p) {
+    const mer = { froche: 'poulpe', fcorail: 'poulpe', fsable: 'palourde' }[ssLieu(p)];
+    if (mer) return mer;
     if (ssLieu(p) || ssAuBord(p) || Planete.altitude(p) < NIVEAU_DES_TERRES) return null;
     const k = ssGenre(p);
     return HABITANTS[k] ? k : null;
@@ -151826,6 +151880,8 @@ class MaisonsSousLaTerre {
       if (HABITANTS[k]) L.push({ p: m.p, k, dedans: () => m.E.filter(m.d).length });
     }
     for (const n of vieDesFourmis.nests) L.push({ p: n.p, k: 'fourmi' });
+    if (ileVolcan.on && ileVolcan.c) L.push({ p: ileVolcan.c, k: 'volcan' });
+    if (natureDesPays.S && natureDesPays.S.g) L.push({ p: natureDesPays.S.g, k: 'geyser' });
     if (grandeNuitDHiver.on)
       for (const D of grandeNuitDHiver.D) if (D.k === 'ours' || D.k === 'herisson') L.push({ p: D.p, k: D.k, dedans: () => gnQui(D) });
     return L;
@@ -151893,6 +151949,33 @@ class HabitantsDeLaLoupe {
     paille: () => Forme.assembler([[Forme.boite(0.3, 0.014, 0.022), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
     graine: () => Forme.assembler([[Forme.sphere(0.034, 7, 5), '#ffffff', Forme.placeSimple(0, 0, 0, 0.8, 1.25, 0.8)]]),
     racine: () => HabitantsDeLaLoupe.racine(),
+    goutte: () => new THREE.SphereGeometry(0.1, 9, 7),
+    poulpe: () =>
+      Forme.assembler([
+        [Forme.sphere(0.13, 12, 9), '#d9694a', Forme.placeSimple(0, 0.24, -0.02, 1, 1.15, 0.95)],
+        [Forme.sphere(0.09, 10, 7), '#d9694a', Forme.placeSimple(0, 0.1, 0.03, 1.1, 0.9, 1)],
+        ...[1, -1].flatMap(k => [
+          [Forme.sphere(0.032, 8, 6), '#fff4d8', Forme.placeSimple(k * 0.065, 0.17, 0.1)],
+          [Forme.sphere(0.017, 6, 5), '#1a1210', Forme.placeSimple(k * 0.068, 0.17, 0.126, 1.4, 0.8, 1)]
+        ]),
+        ...[-3, -2, -1, 1, 2, 3].flatMap(k =>
+          [0, 1, 2, 3, 4].map(j => [
+            Forme.sphere(0.04 * (1 - j * 0.16), 7, 5),
+            j % 2 ? '#e88a68' : '#d9694a',
+            Forme.placeSimple(
+              k * (0.045 + j * 0.028),
+              0.05 - 0.02 * Math.min(j, 2) + 0.02 * Math.sin(j * 1.6 + k),
+              0.08 + 0.02 * j - 0.025 * Math.abs(k)
+            )
+          ])
+        )
+      ]),
+    palourde: () =>
+      Forme.assembler([
+        [Forme.sphere(0.12, 12, 8), '#f4e2c8', Forme.placeSimple(0, 0.02, 0, 1.15, 0.5, 0.85)],
+        [Forme.sphere(0.115, 12, 8), '#e2b48a', Forme.placeSimple(0, -0.02, 0, 1.15, 0.5, 0.85)],
+        [Forme.cylindre(0.02, 0.026, 0.3, 7), '#f0b8a0', Forme.placeSimple(0.03, 0.17, 0)]
+      ]),
     pointe: () => Forme.assembler([[Forme.cone(0.09, 0.5, 6), '#ffffff', Forme.placeSimple(0, 0.25, 0)]])
   };
 
@@ -152017,8 +152100,16 @@ class HabitantsDeLaLoupe {
   /* le nom de la maison, quand on l'a sous les yeux */
   nom(profondeur) {
     if (!this.maison || this.ouverture < 0.7 || Math.abs(this.x) > 0.75) return '';
-    const y = -this.plan.chambres[0][1];
-    return Math.abs(profondeur - y) < 0.85 ? MaisonsSousLaTerre.nom(this.maison.k) : '';
+    const y = -this.plan.chambres[0][1],
+      k = this.maison.k;
+    if (Math.abs(profondeur - y) > 0.85) return '';
+    /* ce que l'on découvre à la loupe entre aussi dans le carnet */
+    if (this.notee !== this.maison) {
+      this.notee = this.maison;
+      const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
+      if (cle) sousLaTerre.noter(cle, this.maison.p);
+    }
+    return MaisonsSousLaTerre.nom(k);
   }
 
   vivre(now) {
@@ -152031,6 +152122,9 @@ class HabitantsDeLaLoupe {
       if (h.fourmis) this.fourmis(h, now);
       else if (h.taupe) this.taupe(now);
       else if (h.pierres) this.grotte();
+      else if (h.chaud) this.cheminee(h, now);
+      else if (h.poulpe) this.poulpe(now);
+      else if (h.palourdes) this.palourdes(now);
       else this.dormeurs(h, now);
     }
     for (const k in this.peuples) MondeDeLaLoupe.compter(this.peuples[k], this.peuples[k].n);
@@ -152076,7 +152170,7 @@ class HabitantsDeLaLoupe {
     }
     for (let i = 0; i < n; i++) {
       const seul = n === 1,
-        s = h.taille * e * (seul ? 1 : 1 - 0.08 * (i % 3)),
+        s = h.taille * 0.76 * e * (seul ? 1 : 1 - 0.08 * (i % 3)),
         x = x0 + (seul ? 0 : (i - (n - 1) / 2) * 0.23),
         res = Math.sin(now * (h.hiver && ecosysteme.si === 3 ? 0.7 : 1.5) + i * 0.6);
       this.poser(
@@ -152089,7 +152183,7 @@ class HabitantsDeLaLoupe {
         s * (1 + 0.018 * res),
         0.35 * Math.sin(g * 1.3 + i * 2.1),
         0,
-        0.7
+        0.5
       );
     }
     /* les petits, au printemps et en été : ils se serrent là où il fait chaud */
@@ -152103,7 +152197,7 @@ class HabitantsDeLaLoupe {
           x0 + (n ? 0.3 : 0) + (i - (k - 1) / 2) * 0.13,
           sol + 0.02,
           -0.12 + 0.05 * (i % 2),
-          h.taille * 0.36 * e * (1 + 0.03 * Math.sin(now * 2.6 + i)),
+          h.taille * 0.32 * e * (1 + 0.03 * Math.sin(now * 2.6 + i)),
           0.6 * Math.sin(i * 2.1),
           0,
           0.6 + 0.04 * Math.sin(now * 1.1 + i * 2)
@@ -152235,6 +152329,89 @@ class HabitantsDeLaLoupe {
         0.3 * (i - 1.5),
         0.2 * Math.sin(now * 0.8 + i)
       );
+  }
+
+  /* ce qui monte dans la cheminée : la lave, ou l'eau bouillante */
+  cheminee(h, now) {
+    const e = this.e,
+      [cx, cy, cl, ch] = this.plan.chambres[0];
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.4,
+        r = Math.sqrt((i + 0.5) / 46);
+      _nC.set(h.chaud[i % 3]);
+      this.poser(
+        'goutte',
+        90,
+        0,
+        this.x + cx + r * cl * 0.86 * Math.cos(a),
+        cy + r * ch * 0.8 * Math.sin(a) + 0.03 * Math.sin(now * 1.2 + i),
+        -0.32 + 0.1 * Math.sin(i),
+        2.7 * e,
+        0,
+        0,
+        0,
+        _nC
+      );
+    }
+    for (let i = 0; i < 26; i++) {
+      const u = (i / 26 + now * 0.05) % 1,
+        y = lerp(-1.85, 0.02, u);
+      _nC.set(h.chaud[i % 3]);
+      this.poser(
+        'goutte',
+        90,
+        0,
+        this.x - 0.03 + 0.045 * Math.sin(i * 2.4 + now),
+        y,
+        -0.12,
+        (0.75 + 0.3 * Math.sin(i * 1.7)) * e,
+        0,
+        0,
+        0,
+        _nC
+      );
+    }
+    for (let i = 0; i < 9; i++) {
+      _nC.set(h.chaud[i % 3]);
+      this.poser('goutte', 90, 0, this.x + 0.08 + i * 0.085, -1.32 - 0.05 * Math.sin(i), -0.14, 0.7 * e, 0, 0, 0, _nC);
+    }
+  }
+
+  poulpe(now) {
+    const [cx, cy] = this.plan.chambres[0],
+      r = 1 + 0.05 * Math.sin(now * 1.3);
+    this.poser(
+      'poulpe',
+      2,
+      0.014,
+      this.x + cx - 0.03,
+      cy - 0.12,
+      -0.22,
+      0.85 * this.e * r,
+      0.3 * Math.sin(now * 0.4),
+      0.05 * Math.sin(now * 0.7),
+      0
+    );
+    /* devant sa porte, les coquilles qu'il a vidées */
+    for (let i = 0; i < 4; i++)
+      this.poser('palourde', 8, 0.01, this.x + cx + 0.3 + i * 0.09, cy - 0.16 - 0.01 * i, -0.2 - 0.05 * i, 0.45 * this.e, i, 0.6, 0.4);
+  }
+
+  palourdes(now) {
+    this.plan.chambres.forEach(([x, y], i) =>
+      this.poser(
+        'palourde',
+        8,
+        0.01,
+        this.x + x,
+        y - 0.03,
+        -0.16,
+        (0.95 + 0.03 * Math.sin(now * 1.1 + i * 2)) * this.e,
+        0.4 * Math.sin(i * 2.1),
+        0,
+        0.2
+      )
+    );
   }
 
   grotte() {
@@ -152408,7 +152585,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     const R = this.reglette,
       regler = e => {
         const q = R.getBoundingClientRect();
-        this.descendre(lerp(Loupe.CIME, Loupe.FOND, clamp((e.clientY - q.top) / q.height, 0, 1)));
+        this.descendre(lerp(this.cime(), Loupe.FOND, clamp((e.clientY - q.top) / q.height, 0, 1)));
       };
     R.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -152477,8 +152654,18 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     if (this.monde) this.monde.habitants.maisons.recommencer();
   }
 
+  /* en mer, on peut remonter jusqu'à la surface */
+  cime() {
+    return Loupe.CIME - Math.min(2.5, (this.monde && this.monde.eau) || 0);
+  }
+
+  /* la loupe regarde-t-elle la mer ? Alors la vie du fond se montre, comme au plongeur */
+  enMer() {
+    return !!this.on && !!this.monde && this.monde.eau > 0.05 && this.p < 1.6;
+  }
+
   descendre(p) {
-    this.P = clamp(p, Loupe.CIME, Loupe.FOND);
+    this.P = clamp(p, this.cime(), Loupe.FOND);
     contemplation.idle = 0;
   }
 
@@ -152579,8 +152766,8 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     this.monde.cadrer(this.p, clamp(this.lieu.dot(directionDuSoleil) * 3 + 0.5, 0, 1));
     this.monde.vivre(souffleVivant.value);
     const c = ParoiDesCouches.couche(this.pays, Math.max(0, this.p));
-    this.dire(this.monde.habitants.nom(this.p) || c[0]);
-    const u = (this.p - Loupe.CIME) / (Loupe.FOND - Loupe.CIME);
+    this.dire(this.p < -0.3 && this.monde.eau > 0.35 ? 'La mer' : this.monde.habitants.nom(this.p) || c[0]);
+    const u = clamp((this.p - this.cime()) / (Loupe.FOND - this.cime()), 0, 1);
     this.boite.style.setProperty('--p', u.toFixed(3));
     this.reglette.setAttribute('aria-valuenow', Math.round(u * 100));
     this.reglette.setAttribute('aria-valuetext', c[0]);
@@ -152597,8 +152784,12 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       this.monde.rendre(this.x, this.y, this.r, this.bouge);
   }
 }
-const loupe = new Loupe();
+var loupe = new Loupe();
 loupe.brancher();
+/* à quelle distance voit-on la mer : à celle de la caméra, ou tout près quand la loupe est dessus */
+function distanceDeLaMer() {
+  return loupe && loupe.enMer() ? Math.min(positionDeVue.d, 12.8) : positionDeVue.d;
+}
 const PAGES_DU_CARNET = Object.fromEntries(BOOK.map(b => [b[0], b]));
 contemplation.book = {};
 contemplation.bookC = {};

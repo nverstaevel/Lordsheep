@@ -85,7 +85,7 @@ class LaisseDeMer extends Systeme {
     if ((this.ct = (this.ct || 0) - dt) < 0) {
       this.ct = 1.1;
       this.visibles = [];
-      if (positionDeVue.d < 19)
+      if (distanceDeLaMer() < 19)
         for (const l of marees.L) {
           if (l.p.dot(contemplation.vc) < 0.94) continue;
           if (l.lm !== this.maree && !Planete.estGelee(l.p)) this.deposer(l);
@@ -108,7 +108,7 @@ class LaisseDeMer extends Systeme {
     const l = this.lieu,
       jour = l && l.p.dot(directionDuSoleil) > 0.05;
     if (!this.O.length) {
-      if (jour && positionDeVue.d < 17 && littoral.n < this.haut - 0.012 && (this.att = (this.att || 0) + dt) > 9) {
+      if (jour && distanceDeLaMer() < 17 && littoral.n < this.haut - 0.012 && (this.att = (this.att || 0) + dt) > 9) {
         this.att = 0;
         const de = Sphere.decaler(l.p, 0.3, rnd(0, TAU), new V3());
         this.O = Array.from({ length: LDM.o }, (_, i) => new Tournepierre(i, Sphere.decaler(de, 0.01 * i, i * 2.1, new V3())));
@@ -117,7 +117,7 @@ class LaisseDeMer extends Systeme {
       return;
     }
     const pose = this.visibles && this.visibles.flatMap(v => v.D || []);
-    if (!l || !jour || positionDeVue.d > 20) for (const o of this.O) if (o.st !== 'part') this.envoler(o);
+    if (!l || !jour || distanceDeLaMer() > 20) for (const o of this.O) if (o.st !== 'part') this.envoler(o);
     for (const o of this.O) {
       o.t += dt;
       if (o.st === 'part') {
@@ -183,7 +183,7 @@ class LaisseDeMer extends Systeme {
   }
 
   toucher(p) {
-    if (positionDeVue.d > 17) return;
+    if (distanceDeLaMer() > 17) return;
     let b = null,
       bd = 0.014;
     for (const l of this.visibles || [])
@@ -201,7 +201,7 @@ class LaisseDeMer extends Systeme {
   dessiner(rdt, now) {
     for (const m of ldmTous) m.count = 0;
     mrLai.count = 0;
-    if (relief.play || positionDeVue.d > 19 || !this.visibles || vieNocturne.k > 0.5) return;
+    if (relief.play || distanceDeLaMer() > 19 || !this.visibles || vieNocturne.k > 0.5) return;
     const n = littoral.n;
     for (const l of this.visibles) {
       if (Planete.estEnneige(l.p)) continue;
@@ -243,7 +243,7 @@ class LaisseDeMer extends Systeme {
     }
     /* les puces de mer : la nuit, ou quand on soulève l'algue */
     const la = this.saut > 0 && this.sautLa ? this.sautLa : this.lieu && this.lieu.p.dot(directionDuSoleil) < -0.03 ? this.lieu.d : null;
-    if (la && positionDeVue.d < 15.5 && la.k > 0.5) {
+    if (la && distanceDeLaMer() < 15.5 && la.k > 0.5) {
       const vif = this.saut > 0 ? 1 : 0.55;
       for (let i = 0; i < LDM.p; i++) {
         const T0 = 0.5 + 0.35 * ((i * 0.618) % 1),
@@ -299,7 +299,7 @@ class LaisseDeMer extends Systeme {
   }
 
   raconter(L) {
-    if (positionDeVue.d > 17) return;
+    if (distanceDeLaMer() > 17) return;
     const o = this.O.find(o => o.st === 'marche');
     if (o) L.push({ k: 'lieu', p: o.p, o, t: 'Un tournepierre. Il soulève tout, il n’oublie rien' });
     const NOMS = {
