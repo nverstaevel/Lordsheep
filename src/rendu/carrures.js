@@ -261,7 +261,7 @@ class Carrures {
         if (!A.some(a => B.some(b => a.distanceTo(b) < r))) break;
         j++;
       }
-      if (j - i >= 2) {
+      if (j - i >= 1) {
         const Q = [];
         for (let k = i; k <= j; k++) {
           const p = L[k][0].parameters,

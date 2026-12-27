@@ -308,23 +308,39 @@ const alNiM = Forme.enNombreAvecContour(
   );
 const alToM = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.1, 12, 7), '#ffffff', Forme.placeSimple(0, 0.035, 0, 0.9, 0.45, 1.12)],
-      [Forme.sphere(0.09, 10, 5), '#efe2b8', Forme.placeSimple(0, 0.022, 0, 0.92, 0.28, 1.12)],
-      ...[
-        [0, 0.035],
-        [0, -0.045],
-        [0.045, -0.005],
-        [-0.045, -0.005]
-      ].map(([x, z]) => [Forme.sphere(0.026, 6, 4), '#c8c0a8', Forme.placeSimple(x, 0.066 - Math.abs(x) * 0.22, z, 1, 0.45, 1)]),
-      [Forme.sphere(0.032, 8, 6), '#cfe0a8', Forme.placeSimple(0, 0.04, 0.135, 0.9, 0.85, 1.15)],
-      [Forme.sphere(0.006, 5, 4), '#111111', Forme.placeSimple(0.021, 0.05, 0.152)],
-      [Forme.sphere(0.006, 5, 4), '#111111', Forme.placeSimple(-0.021, 0.05, 0.152)]
+      /* v384 : une carapace en cœur, ses écailles et son rebord, un cou, un bec */
+      [Forme.sphere(0.1, 12, 7), '#a89a80', Forme.placeSimple(0, 0.034, 0, 0.88, 0.42, 1.1)],
+      [Forme.sphere(0.1, 14, 5), '#e6dcc0', Forme.placeSimple(0, 0.029, -0.002, 0.96, 0.16, 1.2)],
+      [Forme.sphere(0.09, 10, 5), '#efe2b8', Forme.placeSimple(0, 0.02, 0, 0.9, 0.26, 1.12)],
+      ...[0.07, 0.024, -0.024, -0.068].map((z, i) => [
+        Forme.sphere(0.026, 6, 4),
+        i % 2 ? '#f6eed6' : '#ffffff',
+        Forme.placeSimple(0, 0.0715 - z * z * 3.4, z, 0.98, 0.42, 0.88, z * 4.6)
+      ]),
+      ...[1, -1].flatMap(k =>
+        [0.045, -0.004, -0.052].map((z, i) => [
+          Forme.sphere(0.03, 6, 4),
+          i % 2 ? '#ffffff' : '#f2e8cc',
+          Forme.place(k * (0.049 - Math.abs(z) * 0.12), 0.0635 - z * z * 3.4, z, 1, 0.42, 0.82, z * 4.6, 0, -k * 0.55)
+        ])
+      ),
+      [Forme.sphere(0.024, 8, 6), '#dbe6b8', Forme.placeSimple(0, 0.036, 0.112, 0.9, 0.8, 1.3)],
+      [Forme.sphere(0.03, 9, 7), '#cfe0a8', Forme.placeSimple(0, 0.045, 0.143, 0.88, 0.85, 1.12)],
+      [Forme.cone(0.013, 0.02, 6), '#8f8a68', Forme.placeSimple(0, 0.04, 0.178, 1, 1, 0.8, Math.PI / 2 + 0.35)],
+      [Forme.sphere(0.0062, 6, 5), '#111111', Forme.placeSimple(0.0215, 0.052, 0.156)],
+      [Forme.sphere(0.0062, 6, 5), '#111111', Forme.placeSimple(-0.0215, 0.052, 0.156)]
     ]),
     26,
     0.008
   ),
   alToF = Forme.enNombre(
-    Forme.assembler([[Forme.sphere(0.05, 7, 5), '#ffffff', Forme.placeSimple(0.045, 0, -0.012, 1.25, 0.16, 0.5)]]),
+    Poignets.donner(
+      Forme.assembler([
+        [Forme.sphere(0.05, 8, 5), '#ffffff', Forme.placeSimple(0.03, 0, 0, 0.72, 0.2, 0.42)],
+        [Forme.sphere(0.05, 9, 5), '#e2dcc4', Forme.place(0.064, 0, -0.014, 0.95, 0.13, 0.34, 0, 0.34, 0)]
+      ]),
+      0.8
+    ),
     104
   );
 const alCrM = Forme.enNombreAvecContour(

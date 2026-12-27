@@ -32,7 +32,7 @@ const pgK = Forme.enNombreAvecContour(
     [Forme.sphere(0.088, 11, 9), '#a9adb4', Forme.placeSimple(0, 0.115, 0, 1, 1.2, 0.95)],
     [Forme.sphere(0.07, 9, 7), '#c9ccd2', Forme.placeSimple(0, 0.105, 0.028, 0.9, 1.15, 0.75)],
     [Forme.sphere(0.054, 10, 8), '#23262e', Forme.placeSimple(0, 0.245, 0.008)],
-    [Forme.sphere(0.043, 9, 7), PGW, Forme.placeSimple(0, 0.242, 0.022, 0.98, 0.86, 0.82)],
+    [Forme.sphere(0.043, 9, 7), PGW, Forme.placeSimple(0, 0.24, 0.03, 0.96, 0.86, 0.86)],
     [Forme.cone(0.01, 0.035, 5), '#2a2622', Forme.placeSimple(0, 0.238, 0.064, 1, 1, 1, Math.PI / 2 + 0.15)],
     ...Forme.yeux(0.022, 0.256, 0.053, 0.007),
     [Forme.boite(0.03, 0.01, 0.045), '#3a3632', Forme.placeSimple(0.03, 0.006, 0.02)],
