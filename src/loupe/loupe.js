@@ -357,7 +357,9 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     this.monde.cadrer(this.p, clamp(this.lieu.dot(directionDuSoleil) * 3 + 0.5, 0, 1));
     this.monde.vivre(souffleVivant.value);
     const c = ParoiDesCouches.couche(this.pays, Math.max(0, this.p));
-    this.dire(this.p < -0.3 && this.monde.eau > 0.35 ? 'La mer' : this.monde.habitants.nom(this.p) || c[0]);
+    this.dire(
+      this.p < -0.3 && this.monde.eau > 0.35 ? 'La mer' : this.monde.habitants.herbe.nom(this.p) || this.monde.habitants.nom(this.p) || c[0]
+    );
     const u = clamp((this.p - this.cime()) / (Loupe.FOND - this.cime()), 0, 1);
     this.boite.style.setProperty('--p', u.toFixed(3));
     this.reglette.setAttribute('aria-valuenow', Math.round(u * 100));

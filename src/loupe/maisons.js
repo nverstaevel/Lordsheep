@@ -92,6 +92,8 @@ const HABITANTS = {
   sable: { plan: 'terrier', qui: 'fennec', taille: 0.66, nuit: 1, petits: 1, lit: '' },
   gerboise: { plan: 'nid', qui: 'gerboise', taille: 0.42, nuit: 1, lit: 'paille' },
   hamster: { plan: 'nid', qui: 'hamster', taille: 0.46, nuit: 1, hiver: 1, lit: 'paille', graines: 1 },
+  loir: { plan: 'nid', qui: 'loir', taille: 0.5, long: 1, lit: 'feuilles', graines: 1 },
+  rive: { plan: 'terrier', qui: 'campagnol', taille: 0.52, nuit: 1, lit: 'paille' },
   fourmi: { plan: 'fourmiliere', fourmis: '#5a2a18' },
   termite: { plan: 'fourmiliere', fourmis: '#e8c48a' },
   feuilles: { plan: 'fourmiliere', fourmis: '#a8432a', verts: 1 },
@@ -107,6 +109,8 @@ const NOMS_DES_MAISONS = {
   geyser: 'La marmite du geyser',
   poulpe: 'La maison du poulpe',
   palourde: 'Les palourdes',
+  loir: 'Le nid du loir',
+  rive: 'Le terrier du campagnol',
   ours: 'La tanière de l’ours',
   herisson: 'Le nid du hérisson',
   sable: 'Le terrier du fennec',
@@ -146,7 +150,8 @@ class MaisonsSousLaTerre {
     const mer = { froche: 'poulpe', fcorail: 'poulpe', fsable: 'palourde' }[ssLieu(p)];
     if (mer) return mer;
     if (ssLieu(p) || ssAuBord(p) || Planete.altitude(p) < NIVEAU_DES_TERRES) return null;
-    const k = ssGenre(p);
+    /* dans les bois, un nid sur trois est celui du loir */
+    const k = Planete.paysDuSousSol(p) === 'foret' && Math.abs(p.x * 997) % 1 < 0.33 ? 'loir' : ssGenre(p);
     return HABITANTS[k] ? k : null;
   }
 

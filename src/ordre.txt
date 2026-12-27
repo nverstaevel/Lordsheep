@@ -493,6 +493,7 @@ loupe/couches.js
 loupe/monde-de-la-loupe.js
 loupe/maisons.js
 loupe/habitants.js
+loupe/petits-de-l-herbe.js
 loupe/loupe.js
 loupe/lever-les-yeux.js
 interface/pause.js

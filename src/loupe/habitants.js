@@ -6,6 +6,7 @@ class HabitantsDeLaLoupe {
     this.monde = monde;
     this.peuples = {};
     this.maisons = new MaisonsSousLaTerre();
+    this.herbe = new PetitsDeLHerbe(this);
     this.vues = [];
     this.visitees = new Set();
     this.arrive = 1;
@@ -21,6 +22,8 @@ class HabitantsDeLaLoupe {
     wombat: () => HabitantsDeLaLoupe.boule('#8a7660', '#a8947c'),
     fennec: () => HabitantsDeLaLoupe.boule('#f0d09a', '#fffaf0', 0.05, '#e0b878', 'grandes'),
     mulot: () => HabitantsDeLaLoupe.boule('#b8845a', '#fff0e0', 0, null, 'rondes'),
+    loir: () => HabitantsDeLaLoupe.boule('#9a9aa4', '#f4f2ee', 0.075, '#8a8a96', 'rondes'),
+    campagnol: () => HabitantsDeLaLoupe.boule('#7a5a40', '#d8c0a0', 0, null, 'rondes'),
     hamster: () => HabitantsDeLaLoupe.boule('#d8a058', '#fff4e0', 0, null, 'rondes'),
     gerboise: () => HabitantsDeLaLoupe.boule('#e0b880', '#fffaf0', 0, '#c89a64', 'rondes'),
     blaireau: () => gnDM.blaireau.geometry,
@@ -232,11 +235,14 @@ class HabitantsDeLaLoupe {
   pages(profondeur) {
     const L = [];
     if (profondeur > 0.3 && profondeur < 2 && (this.troncs || []).some(t => Math.abs(t.x) < 0.8 && t.k > 0.5)) L.push('utracine');
+    L.push(...this.herbe.pages(profondeur));
     if (!this.nom(profondeur)) return L;
     const { m } = this.vues.find(v => v.e >= 0.7 && Math.abs(v.x) <= 0.75),
       cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[m.k] || SSE[m.k];
     if (cle) L.push(cle);
     if (m.k === 'terre') L.push('uttaupe');
+    if (m.k === 'loir') L.push('utloir');
+    vieSurLeTempsLong.revenir({ k: m.k, p: m.p, age: clk() / CZSEASON / 4 });
     if (m.k === 'fourmi' && profondeur > 1.3) L.push('utreine');
     if (m.k === 'lapin' && ecosysteme.si === 0) L.push('utpetits');
     if (m.dedans && m.dedans() > 0) L.push('utmaison');
@@ -250,7 +256,8 @@ class HabitantsDeLaLoupe {
     this.dy = 0;
     const M = this.monde;
     this.vers(now);
-    this.racines();
+    this.racines(now);
+    this.herbe.vivre(now);
     for (const v of this.vues) {
       if (v.e < 0.05) continue;
       this.vue = v;
@@ -283,7 +290,7 @@ class HabitantsDeLaLoupe {
     if (m.dedans) return Math.min(h.foule || 2, m.dedans());
     const hiver = ecosysteme.si === 3,
       jour = this.monde.jour > 0.45,
-      dort = (h.hiver && hiver) || (h.nuit ? jour : !jour);
+      dort = (h.long && ecosysteme.si !== 1) || (h.hiver && hiver) || (h.nuit ? jour : !jour);
     return dort ? h.foule || 1 : 0;
   }
 
@@ -613,12 +620,13 @@ class HabitantsDeLaLoupe {
     }
   }
 
-  racines() {
+  racines(now) {
     const M = this.monde;
     for (const t of this.troncs || []) {
       const y = M.sommet(t.x) - 0.04;
       if (M.estCreuse(t.x, y - 0.5, 0.1) || M.estCreuse(t.x, y - 1, 0.14) || M.estCreuse(t.x, y - 1.5, 0.1)) t.court = 1;
       this.poser('racine', 6, 0.016, t.x, y, MondeDeLaLoupe.creusement(t.x) + 0.02, t.k * (t.court ? 0.4 : 0.8), t.sens, 0, 0);
+      if (!t.court && t.k > 0.5) this.herbe.autourDesRacines(t, y, now);
     }
   }
 }

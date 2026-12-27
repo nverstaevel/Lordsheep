@@ -88,6 +88,37 @@ require('../navigateur')({ vp: { width: 390, height: 780 } }).then(async h => {
       } catch (x) {
         L.push(k + ' ' + x.message);
       }
+    /* tout le petit peuple de l'herbe et des racines se montre */
+    const H = M.habitants,
+      vus = new Set();
+    for (const k in H.constructor.MODELES)
+      try {
+        H.peuple(k, 4);
+      } catch (x) {
+        L.push('modèle ' + k + ' ' + x.message);
+      }
+    M.eau = 0;
+    M.cadrer(0, 1);
+    /* sans maison dessous : une racine s'arrête au-dessus d'une chambre */
+    H.vues = [];
+    M.creux.forEach(c => c.set(0, 0, -1, -1));
+    M.galeries.forEach(g => g.set(0, 99, 0, 99));
+    H.pose = false;
+    H.herbe.sortir();
+    for (const k in H.herbe.dehors) H.herbe.dehors[k] = 1;
+    H.troncs = [
+      { x: -0.3, k: 1, sens: 0 },
+      { x: 0.4, k: 1, sens: Math.PI }
+    ];
+    for (const pays of ['herbe', 'foret', 'savane', 'plage']) {
+      M.changer(pays);
+      for (M.glisse = 0; M.glisse < 3.2; M.glisse += 0.8) {
+        M.vivre(2);
+        H.herbe.vus.forEach(v => vus.add(v.nom));
+        H.pages(0.9).forEach(k => vus.add(k));
+      }
+    }
+    if (!['La sauterelle', 'Le petit crabe', 'utcigale', 'utmycel'].every(k => vus.has(k))) L.push('manquent : ' + [...vus].join());
     return L;
   });
   ok('sols : ' + mal.join(), !mal.length);
