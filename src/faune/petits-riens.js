@@ -14,6 +14,8 @@ class PetitsRiens extends Chronique {
 
   partir(k, e, g, o) {
     if (!e.rg || e.rg.rn || e.rnj) return null;
+    /* une scène à plusieurs ne s'interrompt pas pour se gratter */
+    if (e.cra && Membres.ENVIES[e.cra.k]) return null;
     if (g === 'feuille' || g === 'queue') {
       this.jeu(e, g);
       return e.rnj;

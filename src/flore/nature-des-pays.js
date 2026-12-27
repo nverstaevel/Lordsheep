@@ -573,6 +573,7 @@ class NatureDesPays extends Systeme {
     for (const m of this.K) {
       m.t -= dt;
       m.moving = 0;
+      if (m.gap && gestesAppris.tenir(m, dt)) continue;
       if (m.st === 'terre') {
         if (m.tg && (Animal.allerA(m, m.tg, 0.016, dt, 4, S.ok) || m.bl > 2)) {
           m.tg = null;

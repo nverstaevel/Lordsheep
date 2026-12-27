@@ -437,6 +437,12 @@ pays/degel-de-la-toundra.js
 pays/deux-saisons-du-bush.js
 mer/grandes-marees.js
 pays/de-la-neige-aux-alpages.js
+liens/memoire-de-la-matriarche.js
+liens/politesse-des-loups.js
+pays/rencontre-de-bandes.js
+pays/bandes-de-mangoustes.js
+pays/gestes-appris.js
+faune/cigognes.js
 ciel/ciels-rares.js
 son/voix-de-chacun.js
 son/choeur-des-lieux.js
