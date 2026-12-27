@@ -5055,11 +5055,17 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.05, .28, .9) * bl * lk;
       float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
-      { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk; }
+      { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk;
+#ifndef SOLP
+        /* à contre-jour : le corps s'assombrit un peu, son bord prend feu */
+        vec3 vq = normalize(vViewPosition); float bj = smoothstep(.1, .8, dot(-vq, sv)) * jr * smoothstep(-.06, .1, nd), f2 = pow(1. - max(0., dot(normal, vq)), 2.6); gl_FragColor.rgb *= 1. - .2 * bj * (1. - f2) * (go + ro * .5); gl_FragColor.rgb += mix(vec3(1., .95, .8), vec3(1., .74, .36), min(1., go + ro)) * f2 * bj * (.3 + .55 * (go + ro)) * lk;
+#endif
+      }
 #endif
       if (nt > .05) for (int i = 0; i < ${LUPN}; i++) if (uPt[i].w > 0.) { float a = smoothstep(uPt[i].w, 0., distance(vWP, uPt[i].xyz)); gl_FragColor.rgb += (lb * 1.6 + .03) * uPc[i] * a * a * nt; }
       gl_FragColor.rgb *= mix(vec3(1.), uTs, min(lk, 1.) * jr); gl_FragColor.rgb += lb * vec3(.75, .85, 1.1) * uLu.z * (.35 + nt) * lk;
-      /*LUEAU*/ vec3 hx = max(gl_FragColor.rgb - .84, 0.); gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(.84)) + .15 * (1. - exp(-hx / .15)); }`;
+      /*LUEAU*/ if (uAir.w > .01) { float ax = (distance(cameraPosition, vWP) - uAid.x) / uAid.y; gl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, uAir.w * smoothstep(.12, 1.15, ax) * step(length(vWP), 14.)); }
+      vec3 hx = max(gl_FragColor.rgb - .84, 0.); gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(.84)) + .15 * (1. - exp(-hx / .15)); }`;
 /* le chemin de lumière sur la mer : soleil bas, ou pleine lune */
 const luEau = sh => {
   sh.fragmentShader = sh.fragmentShader.replace(
@@ -5070,8 +5076,11 @@ const luEau = sh => {
 };
 /* ce qu'il y a de lumière à renvoyer pour un œil : la lune, et un peu d'étoiles */
 const LUOL = { value: 1 };
+/* l'air entre l'œil et les choses (couleur-de-l-air.js) : sa teinte et son épaisseur ; où il commence, sur quelle distance */
+const AIRU = { value: new THREE.Vector4(0, 0, 0, 0) },
+  AIRD = { value: new THREE.Vector2(0, 1) };
 function nightPatch(sh) {
-  Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC, uOl: LUOL });
+  Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC, uOl: LUOL, uAir: AIRU, uAid: AIRD });
   sh.uniforms.uSun = NIGHT_U;
   if (!sh.vieFait) souffleVivant.nuancer(sh);
   sh.vertexShader = sh.vertexShader
@@ -5083,7 +5092,7 @@ function nightPatch(sh) {
   sh.fragmentShader = sh.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
+      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl; uniform vec4 uAir; uniform vec2 uAid;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
     )
     .replace(
       '#include <dithering_fragment>',
@@ -5121,11 +5130,25 @@ const LUEUR = {
 };
 const rsK = { value: 0 },
   HULLK =
-    '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));',
+    '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));' +
+    /* le trait s'amincit du côté de la lumière, s'appuie du côté de l'ombre, et tremble un peu, comme une main */
+    '\nvec3 hkn = normal;\n#ifdef USE_INSTANCING\nhkn = mat3(instanceMatrix) * hkn;\n#endif\nhk *= mix(1.3, .62, smoothstep(-.5, .8, dot(normalize(hkn), uEn))) * (1. + .16 * sin(dot(position, vec3(67., 53., 61.))));' +
+    '\nvAir = uAir.w * smoothstep(.2, 1.1, (distance(cameraPosition, hkw.xyz) - uAid.x) / uAid.y);',
   hkSh = sh => {
     sh.uniforms.uRs = rsK;
+    Object.assign(sh.uniforms, { uEn: NIGHT_U, uAir: AIRU, uAid: AIRD });
+    /* au loin, l'encre se dissout dans l'air */
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vAir; uniform vec4 uAir;')
+      .replace(
+        '#include <dithering_fragment>',
+        '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, min(.85, vAir * 1.5));'
+      );
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uRs;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uRs; uniform vec3 uEn; uniform vec4 uAir; uniform vec2 uAid; varying float vAir;'
+      )
       .replace('#include <begin_vertex>', HULLK);
   };
 
@@ -5195,12 +5218,15 @@ for (let i = 0; i < NV; i++) {
 const accN = new Float32Array(NU * 3),
   vjit = new Float32Array(NU);
 for (let u = 0; u < NU; u++) vjit[u] = ((Math.sin(u * 12.9898) * 43758.5453) % 1) * 0.05;
+/* l'ombre des feuilles, lue en cinq points : la carte est grossière, et sans cela ses bords feraient des marches */
+const OMFGL = `float omFe(sampler2D m, vec3 p) { vec2 u = vec2(atan(p.z, p.x) / 6.2831853 + .5, asin(clamp(p.y, -1., 1.)) / 3.1415927 + .5), d = vec2(.0013 / max(.2, sqrt(1. - p.y * p.y)), .0026); return texture2D(m, u).a * .32 + .17 * (texture2D(m, u + d * vec2(1., .4)).a + texture2D(m, u + d * vec2(-1., -.4)).a + texture2D(m, u + d * vec2(-.4, 1.)).a + texture2D(m, u + d * vec2(.4, -1.)).a); }`;
 class TexturesSol {
   value = 9;
 
   adapterDessin(sh) {
     nightPatch(sh);
     lumiereAurore.nuancer(sh, 0);
+    sh.fragmentShader = '#define SOLP\n' + sh.fragmentShader;
     sh.uniforms.uTr = TRU;
     sh.uniforms.uSeas = SEAS_U;
     sh.uniforms.uNei = NEIU;
@@ -5219,6 +5245,7 @@ class TexturesSol {
         'uniform vec3 uSun;',
         `uniform vec3 uSun;
 uniform vec4 uSeas; uniform vec4 uNei; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
+${OMFGL}
 vec4 soT(vec3 p, vec3 w) { vec4 c = vec4(0.); if (w.x > .004) c += texture2D(uSoT, p.zy) * w.x; if (w.y > .004) c += texture2D(uSoT, p.xz) * w.y; if (w.z > .004) c += texture2D(uSoT, p.xy) * w.z; return c; }
 float sh3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float sn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
@@ -5250,7 +5277,7 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
       float bo = smoothstep(.12, .42, tc.g + (n - .5) * .3); if (bo > .01) { vec3 bc = vec3(.68, .58, .46) * shade; if (distance(cameraPosition, vWP) < 7.) { vec2 q = sFen(vWP * 11.); bc *= (.93 + .14 * q.y) * (1. - .5 * (1. - smoothstep(.05, .11, q.x)) * smoothstep(.2, .55, tc.g)); } c = mix(c, bc, bo * .85); }
       gl_FragColor.rgb = mix(gl_FragColor.rgb, c, land); }
     /* v325 : l'ombre des feuillages, décalée par le soleil, et ses trous de lumière */
-    float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = texture2D(uTrc, vec2(atan(sp.z, sp.x) / 6.2831853 + .5, asin(sp.y) / 3.1415927 + .5)).a * smoothstep(.02, .16, sbN) * land;
+    float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = omFe(uTrc, sp) * smoothstep(.02, .16, sbN) * land;
       if (cv > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.5, .66, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(30., 14., distance(cameraPosition, vWP)); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.62, .71, .8), vec3(1.2, 1.12, .9), tr), cv); } }
     float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re + uNei.z * (.55 * smoothstep(.25, .75, texture2D(uTrc, uC).a) + .12 * (sn3(vWP * 17.) - .5)), .05, 1.7); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
@@ -5570,6 +5597,7 @@ waterMat.onBeforeCompile = sh => {
   vagues.adapterDessin(sh);
   lumiereAurore.nuancer(sh, 1);
   luEau(sh);
+  sh.fragmentShader = '#define SOLP\n' + sh.fragmentShader;
   sh.uniforms.uTr = TRU;
   sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute vec3 aFd; varying vec3 vFd; void main() { vFd = aFd;');
   sh.fragmentShader = sh.fragmentShader
@@ -13293,6 +13321,11 @@ const RIGDO = 'rigOeil(transformed, aO, iC.w, vb, step(.8, iB.y) * smoothstep(-.
 const VIE_ARTICULEE = VIEGL.replace('VDORT', RIGDO).replace('VEPIS', '0.');
 const RIGK = { B: 0, L: 1, N: 2, H: 3, T: 4, W: 5, S: 6, Q: 7, O: 3, P: 3 };
 /* J : cou [y, z], tête [y, z], hanche y, queue [y, z], pli de la nuque (0..1), allonge du cou */
+/* v424, sous les arbres : la même ombre et les mêmes taches de soleil passent du sol au dos des bêtes */
+const SOUS_LES_ARBRES = `
+{ vec3 aW = normalize(vWP); float aS = dot(aW, uSun); if (aS > .02 && uFeu.z > .5 && distance(cameraPosition, vWP) < 16.) { vec3 ap = normalize(aW + (uSun - aW * aS) * min(.05, .022 / (aS + .12))); float av = omFe(uTrc, ap) * smoothstep(.02, .16, aS);
+  if (av > .02) { vec3 aq = vWP * 9. + uFeu.y * .3 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float at = smoothstep(.5, .85, .5 + .5 * sin(aq.x + 1.7 * sin(aq.y * .8)) * sin(aq.z * 1.1 + 1.4 * sin(aq.x * .7)) + .12 * sin(aq.y * 2.3)); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.66, .73, .82), vec3(1.22, 1.13, .9), at), av); } } }
+`;
 function rigGeo(g0, tags, J, iA, iB, iC) {
   const N = g0.attributes.position.count,
     P = g0.attributes.position,
@@ -13447,7 +13480,7 @@ function rigUp(mesh, tags, J) {
   mat.onBeforeCompile = sh => {
     sh.vieFait = 1;
     nightPatch(sh);
-    Object.assign(sh.uniforms, U);
+    Object.assign(sh.uniforms, U, { uTrc: { value: trTex }, uFeu: SBU });
     souffleVivant.nuancer(sh, VIE_ARTICULEE);
     sh.vertexShader = sh.vertexShader
       .replace(VIE_ARTICULEE, '\n@VIE@')
@@ -13460,8 +13493,11 @@ function rigUp(mesh, tags, J) {
       .replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIE_ARTICULEE + '{ vec3 n0')
       .replace('@VIE@', '');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vPel; varying vec3 vPeP;')
-      .replace('#include <color_fragment>', '#include <color_fragment>' + PELGL);
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec4 vPel; varying vec3 vPeP; uniform sampler2D uTrc; uniform vec4 uFeu;\n' + OMFGL
+      )
+      .replace('#include <color_fragment>', '#include <color_fragment>' + PELGL + SOUS_LES_ARBRES);
   };
   mat.customProgramCacheKey = () => 'nightrig';
   mesh.geometry = g;
@@ -84617,7 +84653,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v420',
+      'Lordsheep v426',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -143437,6 +143473,348 @@ const rsVoile = Forme.enNombre(
 const rsTous = [rsVoile, rsGouttes, rsEclat];
 Z2M.push(rsVoile, rsGouttes, rsEclat);
 rosee.brancher();
+/* ================= v421 : des ombres douces =================
+   Sans ombre, une bête flotte. Chacune a maintenant la sienne, posée sur le sol, sans bord dur : ronde et courte à midi, longue et pâle le soir, bleue sous la lune.
+   Quand un oiseau s'envole, son ombre le quitte et pâlit. */
+class OmbresDouces extends Systeme {
+  on = 1;
+  B = null;
+  st = { ombres: 0 };
+
+  constructor() {
+    super('OMD');
+  }
+
+  /* tous les corps qui marchent : leur largeur, leur longueur, leur hauteur, et la couleur qu'on en voit de loin */
+  static corps() {
+    if (OmbresDouces.C) return OmbresDouces.C;
+    const L = [];
+    for (const [m] of hulls) if (m.rig || OmbresDouces.AUSSI().includes(m)) L.push(OmbresDouces.mesurer(m));
+    return (OmbresDouces.C = L);
+  }
+
+  static AUSSI() {
+    return [cnOrycte];
+  }
+
+  static mesurer(m) {
+    const g = m.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox,
+      C = g.attributes.color,
+      P = g.attributes.position,
+      c = new THREE.Color(0, 0, 0);
+    /* chaque facette compte selon sa taille : le corps pèse plus que le bec */
+    let n = 0;
+    if (C && !g.index)
+      for (let i = 0; i < C.count; i += 3) {
+        _omdP.fromBufferAttribute(P, i);
+        const a = _omdS
+          .fromBufferAttribute(P, i + 1)
+          .sub(_omdP)
+          .cross(_omdT.fromBufferAttribute(P, i + 2).sub(_omdP))
+          .length();
+        c.r += a * C.getX(i);
+        c.g += a * C.getY(i);
+        c.b += a * C.getZ(i);
+        n += a;
+      }
+    if (n) c.multiplyScalar(1 / n);
+    return { m, l: 0.4 * (b.max.x - b.min.x), z: 0.42 * (b.max.z - b.min.z), cz: 0.5 * (b.max.z + b.min.z), h: b.max.y, c };
+  }
+
+  dessiner() {
+    omdM.count = 0;
+    if (!this.on || relief.play || plongee.on || positionDeVue.d > 18 || !hulls.length) return;
+    const vc = contemplation.vc,
+      nuit = vc.dot(directionDuSoleil) < -0.06,
+      force = nuit ? 0.42 * Horloge.lune() : 0.86,
+      a0 = Math.cos(0.12 + 0.03 * positionDeVue.d);
+    for (const C of OmbresDouces.corps()) {
+      const M = C.m.instanceMatrix.array;
+      for (let i = 0; i < C.m.count && omdM.count < OMDN; i++) {
+        const o = i * 16;
+        _omdP.set(M[o + 12], M[o + 13], M[o + 14]);
+        const r = _omdP.length();
+        if (r < R) continue;
+        _omdP.multiplyScalar(1 / r);
+        if (_omdP.dot(vc) < a0) continue;
+        this.poser(C, M, o, r, nuit, force);
+      }
+    }
+    this.st.ombres = omdM.count;
+  }
+
+  poser(C, M, o, r, nuit, force) {
+    const p = _omdP,
+      g = Planete.rayonDuSol(p);
+    if (g < R + 0.012) return;
+    const haut = Math.max(0, r - g - 0.03),
+      a = force * clamp(1 - haut / 1.3, 0, 1);
+    if (a < 0.03) return;
+    /* le sens de la lumière, à plat sur le sol */
+    _omdS.copy(directionDuSoleil);
+    if (nuit) _omdS.negate();
+    const e = _omdS.dot(p);
+    _omdS.addScaledVector(p, -e);
+    if (_omdS.lengthSq() < 1e-6) _omdS.copy(Sphere.capAuHasard(p));
+    _omdS.normalize();
+    _omdT.crossVectors(p, _omdS);
+    const ech = Math.hypot(M[o + 4], M[o + 5], M[o + 6]),
+      jour = clSs(0.0, 0.16, e),
+      pente = Math.min(2, Math.sqrt(Math.max(0, 1 - e * e)) / Math.max(0.2, e)) * jour,
+      d = C.h * ech * 0.62 * pente;
+    /* le corps et sa traînée se fondent en une seule ellipse */
+    const xs = (M[o] * _omdS.x + M[o + 1] * _omdS.y + M[o + 2] * _omdS.z) * C.l,
+      xt = (M[o] * _omdT.x + M[o + 1] * _omdT.y + M[o + 2] * _omdT.z) * C.l,
+      zs = (M[o + 8] * _omdS.x + M[o + 9] * _omdS.y + M[o + 10] * _omdS.z) * C.z,
+      zt = (M[o + 8] * _omdT.x + M[o + 9] * _omdT.y + M[o + 10] * _omdT.z) * C.z,
+      ss = xs * xs + zs * zs + d * d * 0.22,
+      tt = xt * xt + zt * zt,
+      st = xs * xt + zs * zt,
+      k = Math.sqrt((ss - tt) * (ss - tt) * 0.25 + st * st),
+      m = (ss + tt) / 2,
+      an = 0.5 * Math.atan2(2 * st, ss - tt),
+      flou = 1.25 + haut * 0.8,
+      u = Math.sqrt(m + k) * flou,
+      v = Math.sqrt(Math.max(1e-6, m - k)) * flou,
+      loin = -(d * 0.36 + haut * pente);
+    _omdC
+      .copy(p)
+      .addScaledVector(_omdS, loin / R)
+      .addScaledVector(_omdU.set(M[o + 8], M[o + 9], M[o + 10]), C.cz / R)
+      .normalize();
+    const y = Planete.rayonDuSol(_omdC) + 0.007;
+    if (y < R + 0.018) return;
+    _omdU
+      .copy(_omdS)
+      .multiplyScalar(Math.cos(an) * u)
+      .addScaledVector(_omdT, Math.sin(an) * u);
+    _omdV
+      .copy(_omdS)
+      .multiplyScalar(-Math.sin(an) * v)
+      .addScaledVector(_omdT, Math.cos(an) * v);
+    this.coucher(_omdU, y);
+    this.coucher(_omdV, y);
+    _omdM.makeBasis(_omdU, _omdC, _omdV).setPosition(_omdP.copy(_omdC).multiplyScalar(y));
+    /* plus elle s'étire, plus elle pâlit */
+    omdK.setRGB(a * (0.55 + 0.45 / (1 + 0.6 * pente)) * (nuit ? 1 : 0.55 + 0.45 * jour), 0, 0);
+    Dessin.ajouter(omdM, _omdM, omdK);
+  }
+
+  /* l'axe de l'ombre suit la pente */
+  coucher(a, y) {
+    _omdQ
+      .copy(_omdC)
+      .addScaledVector(a, 0.7 / R)
+      .normalize();
+    const y2 = Math.min(y + 0.6 * a.length(), Math.max(y - 0.6 * a.length(), Planete.rayonDuSol(_omdQ) + 0.007));
+    a.copy(_omdQ)
+      .multiplyScalar(y2)
+      .addScaledVector(_omdC, -y)
+      .multiplyScalar(1 / 0.7);
+  }
+}
+const ombresDouces = new OmbresDouces();
+const OMDN = SUR_TELEPHONE ? 48 : 90;
+const _omdP = new V3(),
+  _omdS = new V3(),
+  _omdT = new V3(),
+  _omdU = new V3(),
+  _omdV = new V3(),
+  _omdC = new V3(),
+  _omdQ = new V3(),
+  _omdM = new THREE.Matrix4(),
+  omdK = new THREE.Color();
+/* elles assombrissent ce qui est dessous, elles ne le recouvrent pas */
+const omdM = Forme.enNombre(
+  new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2),
+  OMDN,
+  new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -6,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.ZeroFactor,
+    blendDst: THREE.SrcColorFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+    vertexShader:
+      'varying vec2 vO; varying float vA; void main() { vO = position.xz; vA = instanceColor.r; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+    fragmentShader:
+      'varying vec2 vO; varying float vA; void main() { float d = 1. - length(vO); float a = d * d * (3. - 2. * d) * vA * 1.25; gl_FragColor = vec4(mix(vec3(1.), vec3(.24, .27, .46), min(a, .9)), 1.); }'
+  })
+);
+omdM.renderOrder = -3;
+Z2M.push(omdM);
+ombresDouces.brancher();
+/* ================= v423 : des reflets dans l'eau calme =================
+   Un cygne, sur un lac sans vent, a toujours quelqu'un sous lui. Le reflet n'est pas une copie : quelques touches de la même couleur, qui tremblent et se défont en s'éloignant.
+   Que le vent se lève, et il n'y a plus personne. */
+class RefletsPeints extends Systeme {
+  on = 1;
+  k = 0;
+  st = { reflets: 0 };
+
+  constructor() {
+    super('RFP');
+  }
+
+  dessiner(rdt, now) {
+    rpxM.count = 0;
+    const calme =
+      this.on && !relief.play && !plongee.on && positionDeVue.d < 17 && ruisseaux.on && ruisseaux.L && ruisseaux.ice < 0.2 && hulls.length
+        ? clSs(1.7, 1.05, leVent) * (Planete.pleut(contemplation.vc) ? 0 : 1)
+        : 0;
+    this.k += (calme - this.k) * Math.min(1, rdt * 0.8);
+    if (this.k < 0.03) return;
+    rpxM.material.uniforms.uT.value = now;
+    const L = ruisseaux.L.filter(l => l.c.dot(contemplation.vc) > 0.96);
+    for (const C of OmbresDouces.corps()) {
+      const M = C.m.instanceMatrix.array;
+      for (let i = 0; i < C.m.count && rpxM.count < RPN; i++) {
+        const o = i * 16;
+        _rpxP.set(M[o + 12], M[o + 13], M[o + 14]);
+        const r = _rpxP.length();
+        if (r < R) continue;
+        _rpxP.multiplyScalar(1 / r);
+        if (_rpxP.dot(contemplation.vc) < 0.965) continue;
+        const l = L.find(l => Sphere.distance(_rpxP, l.c) < l.r + 0.012);
+        /* sur un lac ; ou sur une anse, là où la mer est basse et tranquille */
+        if (l) this.refleter(C, M, o, r, R * (1 + l.lv) + 0.0205);
+        else if (r < R + 0.2 && Planete.altitude(_rpxP) < 0.001) this.refleter(C, M, o, r, R + 0.024);
+      }
+    }
+    this.st.reflets = rpxM.count;
+  }
+
+  refleter(C, M, o, r, y) {
+    const jour = clSs(-0.15, 0.2, _rpxP.dot(directionDuSoleil)),
+      haut = r - y;
+    if (haut < -0.12 || haut > 0.35) return;
+    /* le reflet descend toujours vers celui qui regarde */
+    _rpxD.copy(_rpxP).multiplyScalar(-y).add(camera.position).normalize();
+    const s = _rpxD.dot(_rpxP);
+    _rpxD.addScaledVector(_rpxP, -s).normalize();
+    _rpxX.crossVectors(_rpxP, _rpxD);
+    const ech = Math.hypot(M[o + 4], M[o + 5], M[o + 6]),
+      h = C.h * ech * 0.85,
+      cot = Math.min(1.7, Math.sqrt(Math.max(0, 1 - s * s)) / Math.max(0.25, s)),
+      z = Math.abs(M[o + 8] * _rpxX.x + M[o + 9] * _rpxX.y + M[o + 10] * _rpxX.z) * C.z,
+      x = Math.abs(M[o] * _rpxX.x + M[o + 1] * _rpxX.y + M[o + 2] * _rpxX.z) * C.l,
+      w = Math.max(x, z) * 0.95,
+      lon = Math.max(0.03, h * cot + Math.max(0, haut) * cot);
+    _rpxM.makeBasis(_rpxX.multiplyScalar(w), _rpxP, _rpxD.multiplyScalar(lon));
+    _rpxM.setPosition(_rpxP.multiplyScalar(y));
+    Dessin.ajouter(rpxM, _rpxM, rpxK.copy(C.c).multiplyScalar(0.28 + 0.72 * jour));
+    rpxM.material.uniforms.uK.value = this.k;
+  }
+}
+const refletsPeints = new RefletsPeints();
+const RPN = SUR_TELEPHONE ? 16 : 30;
+const _rpxP = new V3(),
+  _rpxD = new V3(),
+  _rpxX = new V3(),
+  _rpxM = new THREE.Matrix4(),
+  rpxK = new THREE.Color();
+const rpxM = Forme.enNombre(
+  new THREE.PlaneGeometry(2, 1, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5),
+  RPN,
+  new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 }, uK: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -8,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.SrcAlphaFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+    vertexShader:
+      'varying vec2 vO; varying vec3 vC; varying float vI; void main() { vO = position.xz; vC = instanceColor; vI = dot(instanceMatrix[3].xyz, vec3(3.1, 1.7, 2.3)); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float uT, uK; varying vec2 vO; varying vec3 vC; varying float vI; void main() {
+      float y = vO.y, x = vO.x + (.07 + .3 * y) * sin(y * 19. - uT * 2.1 + vI) + .08 * sin(y * 41. + uT * 1.3);
+      float w = .92 * sqrt(max(0., 1. - y * y * .85)), a = smoothstep(w, w * .72, abs(x));
+      a *= mix(1., smoothstep(-.15, .35, sin(y * 46. - uT * 1.6 + 2. * sin(vO.x * 2. + vI))), smoothstep(.12, .6, y)) * (1. - smoothstep(.55, 1., y));
+      gl_FragColor = vec4(vC * .92, a * .72 * uK); }`
+  })
+);
+rpxM.renderOrder = 3;
+Z2M.push(rpxM);
+refletsPeints.brancher();
+/* ================= v426 : la couleur de l'air =================
+   Entre nous et les collines, il y a de l'air, et l'air a une couleur : rose au lever, presque rien à midi, miel le soir, puis violet, puis bleu profond.
+   Il s'épaissit avec la brume et la pluie. Ce qui est loin s'y dissout un peu, et l'on sent la distance. */
+class CouleurDeLAir extends Systeme {
+  on = 1;
+  k = 0;
+  c = new THREE.Color('#bfe0f2');
+  st = {};
+
+  constructor() {
+    super('CDA');
+  }
+
+  /* [hauteur du soleil, couleur, épaisseur], du plus noir au plus clair ; le matin et le soir n'ont pas le même air */
+  static MATIN = [
+    [-0.5, '#1b2858', 0.34],
+    [-0.16, '#4a5590', 0.36],
+    [-0.02, '#eab4b4', 0.4],
+    [0.14, '#ffdcc0', 0.38],
+    [0.4, '#cfe8f0', 0.26],
+    [0.8, '#c4e4f4', 0.2]
+  ];
+  static SOIR = [
+    [-0.5, '#1b2858', 0.34],
+    [-0.16, '#5a4a8c', 0.38],
+    [-0.02, '#d8849c', 0.42],
+    [0.14, '#ffbf78', 0.42],
+    [0.4, '#ffe6bc', 0.28],
+    [0.8, '#c4e4f4', 0.2]
+  ];
+
+  static melange(T, e, out) {
+    let i = 0;
+    while (i < T.length - 2 && e > T[i + 1][0]) i++;
+    const a = T[i],
+      b = T[i + 1],
+      u = clamp((e - a[0]) / (b[0] - a[0]), 0, 1);
+    out.set(a[1]).lerp(_cdaK.set(b[1]), u);
+    return lerp(a[2], b[2], u);
+  }
+
+  dessiner(rdt) {
+    const vc = contemplation.vc,
+      T = Horloge.montee({ p: vc }) > 0 ? CouleurDeLAir.MATIN : CouleurDeLAir.SOIR;
+    let k = CouleurDeLAir.melange(T, vc.dot(directionDuSoleil), _cdaC);
+    if (Planete.pleut(vc)) {
+      k += 0.16;
+      _cdaC.lerp(_cdaK.set('#a8b4c0'), 0.45);
+    }
+    if (!this.on || relief.play || plongee.on || sousLaTerre.on) k = 0;
+    const v = Math.min(1, rdt * 0.9);
+    this.k += (k - this.k) * v;
+    this.c.lerp(_cdaC, v);
+    const c = camera.position.length(),
+      pres = Math.max(0, c - R),
+      horizon = Math.sqrt(Math.max(0.5, c * c - R * R));
+    AIRU.value.set(this.c.r, this.c.g, this.c.b, plongee.on || sousLaTerre.on ? 0 : this.k);
+    /* où l'air commence à se voir, et sur quelle épaisseur */
+    AIRD.value.set(pres, Math.max(0.8, horizon - pres));
+  }
+}
+const couleurDeLAir = new CouleurDeLAir();
+const _cdaK = new THREE.Color(),
+  _cdaC = new THREE.Color();
+couleurDeLAir.brancher();
 /* ================= v366 : les ciels rares =================
    L'arc-en-ciel a maintenant sa physique : un second arc plus pâle aux couleurs renversées, entre les deux une bande plus sombre, et sous le premier un ciel plus clair, avec parfois de fins liserés mauves et verts.
    La nuit, la pleine lune fait le sien, presque blanc. Au matin, le soleil bas dans la brume dessine un arc sans couleurs. Autour de la lune, un anneau quand l'air est plein de glace ; et l'hiver, près des pôles, des nuages de nacre. */

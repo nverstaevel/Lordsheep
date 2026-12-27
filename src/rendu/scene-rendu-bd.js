@@ -99,11 +99,17 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.05, .28, .9) * bl * lk;
       float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
-      { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk; }
+      { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk;
+#ifndef SOLP
+        /* à contre-jour : le corps s'assombrit un peu, son bord prend feu */
+        vec3 vq = normalize(vViewPosition); float bj = smoothstep(.1, .8, dot(-vq, sv)) * jr * smoothstep(-.06, .1, nd), f2 = pow(1. - max(0., dot(normal, vq)), 2.6); gl_FragColor.rgb *= 1. - .2 * bj * (1. - f2) * (go + ro * .5); gl_FragColor.rgb += mix(vec3(1., .95, .8), vec3(1., .74, .36), min(1., go + ro)) * f2 * bj * (.3 + .55 * (go + ro)) * lk;
+#endif
+      }
 #endif
       if (nt > .05) for (int i = 0; i < ${LUPN}; i++) if (uPt[i].w > 0.) { float a = smoothstep(uPt[i].w, 0., distance(vWP, uPt[i].xyz)); gl_FragColor.rgb += (lb * 1.6 + .03) * uPc[i] * a * a * nt; }
       gl_FragColor.rgb *= mix(vec3(1.), uTs, min(lk, 1.) * jr); gl_FragColor.rgb += lb * vec3(.75, .85, 1.1) * uLu.z * (.35 + nt) * lk;
-      /*LUEAU*/ vec3 hx = max(gl_FragColor.rgb - .84, 0.); gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(.84)) + .15 * (1. - exp(-hx / .15)); }`;
+      /*LUEAU*/ if (uAir.w > .01) { float ax = (distance(cameraPosition, vWP) - uAid.x) / uAid.y; gl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, uAir.w * smoothstep(.12, 1.15, ax) * step(length(vWP), 14.)); }
+      vec3 hx = max(gl_FragColor.rgb - .84, 0.); gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(.84)) + .15 * (1. - exp(-hx / .15)); }`;
 /* le chemin de lumière sur la mer : soleil bas, ou pleine lune */
 const luEau = sh => {
   sh.fragmentShader = sh.fragmentShader.replace(
@@ -114,8 +120,11 @@ const luEau = sh => {
 };
 /* ce qu'il y a de lumière à renvoyer pour un œil : la lune, et un peu d'étoiles */
 const LUOL = { value: 1 };
+/* l'air entre l'œil et les choses (couleur-de-l-air.js) : sa teinte et son épaisseur ; où il commence, sur quelle distance */
+const AIRU = { value: new THREE.Vector4(0, 0, 0, 0) },
+  AIRD = { value: new THREE.Vector2(0, 1) };
 function nightPatch(sh) {
-  Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC, uOl: LUOL });
+  Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC, uOl: LUOL, uAir: AIRU, uAid: AIRD });
   sh.uniforms.uSun = NIGHT_U;
   if (!sh.vieFait) souffleVivant.nuancer(sh);
   sh.vertexShader = sh.vertexShader
@@ -127,7 +136,7 @@ function nightPatch(sh) {
   sh.fragmentShader = sh.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
+      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl; uniform vec4 uAir; uniform vec2 uAid;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
     )
     .replace(
       '#include <dithering_fragment>',
@@ -165,11 +174,25 @@ const LUEUR = {
 };
 const rsK = { value: 0 },
   HULLK =
-    '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));',
+    '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));' +
+    /* le trait s'amincit du côté de la lumière, s'appuie du côté de l'ombre, et tremble un peu, comme une main */
+    '\nvec3 hkn = normal;\n#ifdef USE_INSTANCING\nhkn = mat3(instanceMatrix) * hkn;\n#endif\nhk *= mix(1.3, .62, smoothstep(-.5, .8, dot(normalize(hkn), uEn))) * (1. + .16 * sin(dot(position, vec3(67., 53., 61.))));' +
+    '\nvAir = uAir.w * smoothstep(.2, 1.1, (distance(cameraPosition, hkw.xyz) - uAid.x) / uAid.y);',
   hkSh = sh => {
     sh.uniforms.uRs = rsK;
+    Object.assign(sh.uniforms, { uEn: NIGHT_U, uAir: AIRU, uAid: AIRD });
+    /* au loin, l'encre se dissout dans l'air */
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vAir; uniform vec4 uAir;')
+      .replace(
+        '#include <dithering_fragment>',
+        '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, min(.85, vAir * 1.5));'
+      );
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uRs;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uRs; uniform vec3 uEn; uniform vec4 uAir; uniform vec2 uAid; varying float vAir;'
+      )
       .replace('#include <begin_vertex>', HULLK);
   };
 
@@ -239,12 +262,15 @@ for (let i = 0; i < NV; i++) {
 const accN = new Float32Array(NU * 3),
   vjit = new Float32Array(NU);
 for (let u = 0; u < NU; u++) vjit[u] = ((Math.sin(u * 12.9898) * 43758.5453) % 1) * 0.05;
+/* l'ombre des feuilles, lue en cinq points : la carte est grossière, et sans cela ses bords feraient des marches */
+const OMFGL = `float omFe(sampler2D m, vec3 p) { vec2 u = vec2(atan(p.z, p.x) / 6.2831853 + .5, asin(clamp(p.y, -1., 1.)) / 3.1415927 + .5), d = vec2(.0013 / max(.2, sqrt(1. - p.y * p.y)), .0026); return texture2D(m, u).a * .32 + .17 * (texture2D(m, u + d * vec2(1., .4)).a + texture2D(m, u + d * vec2(-1., -.4)).a + texture2D(m, u + d * vec2(-.4, 1.)).a + texture2D(m, u + d * vec2(.4, -1.)).a); }`;
 class TexturesSol {
   value = 9;
 
   adapterDessin(sh) {
     nightPatch(sh);
     lumiereAurore.nuancer(sh, 0);
+    sh.fragmentShader = '#define SOLP\n' + sh.fragmentShader;
     sh.uniforms.uTr = TRU;
     sh.uniforms.uSeas = SEAS_U;
     sh.uniforms.uNei = NEIU;
@@ -263,6 +289,7 @@ class TexturesSol {
         'uniform vec3 uSun;',
         `uniform vec3 uSun;
 uniform vec4 uSeas; uniform vec4 uNei; uniform vec4 uTr; uniform sampler2D uWear; uniform sampler2D uTrc; uniform vec4 uFeu; uniform float uSl; uniform float uFin; uniform float uMe; uniform vec4 uCl[5]; uniform float uCs[5]; uniform sampler2D uSoT; uniform float uSoK;
+${OMFGL}
 vec4 soT(vec3 p, vec3 w) { vec4 c = vec4(0.); if (w.x > .004) c += texture2D(uSoT, p.zy) * w.x; if (w.y > .004) c += texture2D(uSoT, p.xz) * w.y; if (w.z > .004) c += texture2D(uSoT, p.xy) * w.z; return c; }
 float sh3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float sn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
@@ -294,7 +321,7 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
       float bo = smoothstep(.12, .42, tc.g + (n - .5) * .3); if (bo > .01) { vec3 bc = vec3(.68, .58, .46) * shade; if (distance(cameraPosition, vWP) < 7.) { vec2 q = sFen(vWP * 11.); bc *= (.93 + .14 * q.y) * (1. - .5 * (1. - smoothstep(.05, .11, q.x)) * smoothstep(.2, .55, tc.g)); } c = mix(c, bc, bo * .85); }
       gl_FragColor.rgb = mix(gl_FragColor.rgb, c, land); }
     /* v325 : l'ombre des feuillages, décalée par le soleil, et ses trous de lumière */
-    float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = texture2D(uTrc, vec2(atan(sp.z, sp.x) / 6.2831853 + .5, asin(sp.y) / 3.1415927 + .5)).a * smoothstep(.02, .16, sbN) * land;
+    float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = omFe(uTrc, sp) * smoothstep(.02, .16, sbN) * land;
       if (cv > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.5, .66, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(30., 14., distance(cameraPosition, vWP)); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.62, .71, .8), vec3(1.2, 1.12, .9), tr), cv); } }
     float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re + uNei.z * (.55 * smoothstep(.25, .75, texture2D(uTrc, uC).a) + .12 * (sn3(vWP * 17.) - .5)), .05, 1.7); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
@@ -614,6 +641,7 @@ waterMat.onBeforeCompile = sh => {
   vagues.adapterDessin(sh);
   lumiereAurore.nuancer(sh, 1);
   luEau(sh);
+  sh.fragmentShader = '#define SOLP\n' + sh.fragmentShader;
   sh.uniforms.uTr = TRU;
   sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute vec3 aFd; varying vec3 vFd; void main() { vFd = aFd;');
   sh.fragmentShader = sh.fragmentShader

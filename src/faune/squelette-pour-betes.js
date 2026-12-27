@@ -37,6 +37,11 @@ const RIGDO = 'rigOeil(transformed, aO, iC.w, vb, step(.8, iB.y) * smoothstep(-.
 const VIE_ARTICULEE = VIEGL.replace('VDORT', RIGDO).replace('VEPIS', '0.');
 const RIGK = { B: 0, L: 1, N: 2, H: 3, T: 4, W: 5, S: 6, Q: 7, O: 3, P: 3 };
 /* J : cou [y, z], tête [y, z], hanche y, queue [y, z], pli de la nuque (0..1), allonge du cou */
+/* v424, sous les arbres : la même ombre et les mêmes taches de soleil passent du sol au dos des bêtes */
+const SOUS_LES_ARBRES = `
+{ vec3 aW = normalize(vWP); float aS = dot(aW, uSun); if (aS > .02 && uFeu.z > .5 && distance(cameraPosition, vWP) < 16.) { vec3 ap = normalize(aW + (uSun - aW * aS) * min(.05, .022 / (aS + .12))); float av = omFe(uTrc, ap) * smoothstep(.02, .16, aS);
+  if (av > .02) { vec3 aq = vWP * 9. + uFeu.y * .3 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float at = smoothstep(.5, .85, .5 + .5 * sin(aq.x + 1.7 * sin(aq.y * .8)) * sin(aq.z * 1.1 + 1.4 * sin(aq.x * .7)) + .12 * sin(aq.y * 2.3)); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.66, .73, .82), vec3(1.22, 1.13, .9), at), av); } } }
+`;
 function rigGeo(g0, tags, J, iA, iB, iC) {
   const N = g0.attributes.position.count,
     P = g0.attributes.position,
@@ -191,7 +196,7 @@ function rigUp(mesh, tags, J) {
   mat.onBeforeCompile = sh => {
     sh.vieFait = 1;
     nightPatch(sh);
-    Object.assign(sh.uniforms, U);
+    Object.assign(sh.uniforms, U, { uTrc: { value: trTex }, uFeu: SBU });
     souffleVivant.nuancer(sh, VIE_ARTICULEE);
     sh.vertexShader = sh.vertexShader
       .replace(VIE_ARTICULEE, '\n@VIE@')
@@ -204,8 +209,11 @@ function rigUp(mesh, tags, J) {
       .replace('#include <begin_vertex>\n{ vec3 n0', '#include <begin_vertex>\n' + VIE_ARTICULEE + '{ vec3 n0')
       .replace('@VIE@', '');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vPel; varying vec3 vPeP;')
-      .replace('#include <color_fragment>', '#include <color_fragment>' + PELGL);
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec4 vPel; varying vec3 vPeP; uniform sampler2D uTrc; uniform vec4 uFeu;\n' + OMFGL
+      )
+      .replace('#include <color_fragment>', '#include <color_fragment>' + PELGL + SOUS_LES_ARBRES);
   };
   mat.customProgramCacheKey = () => 'nightrig';
   mesh.geometry = g;
