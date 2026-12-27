@@ -65,7 +65,7 @@ class BandesDeMangoustes extends Systeme {
   peupler() {
     const c0 = savaneEtLagune.on && savaneEtLagune.G && savaneEtLagune.G.c0;
     if (!c0) return;
-    const g = meGraine(Math.abs(Math.floor(c0.y * 99991)) + 399),
+    const g = hasardSeme(Math.abs(Math.floor(c0.y * 99991)) + 399),
       D = [];
     for (let i = 0; i < 240 && D.length < 3; i++) {
       const p = Sphere.decaler(c0, 0.06 + 0.24 * g(), g() * TAU, new V3());
@@ -87,7 +87,7 @@ class BandesDeMangoustes extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.B) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 6;
       return this.peupler();
     }

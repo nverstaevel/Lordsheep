@@ -24,7 +24,7 @@ const hbAbC = Forme.enNombreAvecContour(
     HBN.ab,
     new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false })
   );
-const hbOis = (c, v, b, L, n, sup = []) =>
+const oiseauDesHaies = (c, v, b, L, n, sup = []) =>
   Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.sphere(0.021, 9, 7), c, Forme.place(0, 0.03, 0, 0.92, 0.95, 1.3)],
@@ -39,14 +39,16 @@ const hbOis = (c, v, b, L, n, sup = []) =>
     n,
     0.003
   );
-const hbMeC = hbOis('#25222b', '#2e2a35', '#ffab2e', 0.034, HBN.me),
-  hbReC = hbOis('#c08a5a', '#f2e6d2', '#4a4650', 0.022, 6, [[Forme.boite(0.03, 0.0065, 0.012), '#1e1a1c', Forme.place(0, 0.054, 0.0225)]]),
-  hbCrC = hbOis('#b8663a', '#f0d8b4', '#4a4650', 0.05, 1, [
+const hbMeC = oiseauDesHaies('#25222b', '#2e2a35', '#ffab2e', 0.034, HBN.me),
+  hbReC = oiseauDesHaies('#c08a5a', '#f2e6d2', '#4a4650', 0.022, 6, [
+    [Forme.boite(0.03, 0.0065, 0.012), '#1e1a1c', Forme.place(0, 0.054, 0.0225)]
+  ]),
+  hbCrC = oiseauDesHaies('#b8663a', '#f0d8b4', '#4a4650', 0.05, 1, [
     [Forme.sphere(0.0155, 8, 6), '#8f9ab0', Forme.place(0, 0.0565, 0.015, 1.05, 0.8, 1)],
     [Forme.boite(0.015, 0.0035, 0.01), '#25222b', Forme.place(0, 0.034, -0.072, 1, 1, 1, 0.18)]
   ]);
 const hbAi = [0, 1].map(j => Forme.enNombreAvecContour(jgAi[j].geometry, 16, 0.003)),
-  hbVole = (M4, bat, plie, c, sz = 1) => {
+  battreDesAilesEn = (M4, bat, plie, c, sz = 1) => {
     if (_osV) {
       bat = osBat(_osV, bat);
       const t = gestesDuQuotidien.t - (_osV.uT ?? -9);

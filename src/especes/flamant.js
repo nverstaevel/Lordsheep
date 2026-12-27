@@ -8,7 +8,7 @@ class Flamant extends Animal {
     if (r) {
       _va.crossVectors(n.p, n.h);
       _vb.copy(n.p).addScaledVector(_va, r).normalize();
-      if (!okLag(_vb)) _vb.copy(n.p).addScaledVector(_va, -r).normalize();
+      if (!convientALaLagune(_vb)) _vb.copy(n.p).addScaledVector(_va, -r).normalize();
     } else _vb.copy(n.p);
     const d = Sphere.distance(this.p, _vb);
     if (d > 0.002) {

@@ -109,7 +109,7 @@ function bsAngle() {
   return Math.atan2(_bsA.dot(_bsB), _bsA.dot(nordDeLaVue));
 }
 
-const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+const reduceMotion = () => pourTous.mouvementsDoux(),
   bsD = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 const bsPtr = () => {
@@ -188,7 +188,7 @@ addEventListener(
 );
 function act(p, touch, sx = innerWidth / 2, sy = innerHeight / 2) {
   if (!p) {
-    if (sgCiel(sx, sy)) return;
+    if (toucherLeCiel(sx, sy)) return;
     if (vieNocturne.on && vieNocturne.k >= 1 && !sousLaTerre.on && !plongee.on) leCiel.ciel();
     return;
   }

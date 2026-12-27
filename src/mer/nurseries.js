@@ -282,7 +282,7 @@ class Nurseries extends Systeme {
       Dessin.repereEn(_nur1, cap(f.a), r, t * pres(_nur1, r, 0.08), clamp((S.cache ? 0.4 : 0) * (f.y > 0.08 ? 1 : 0), 0, 1));
       nurA.setMatrixAt(j, _zM);
       nurA.setColorAt(j, _nurK.set(f.g === 1 ? '#ffe6a0' : f.g ? '#d8f0ff' : '#ffffff'));
-      rgSet(nurA, j, -f.w, 0.004 + 0.02 * Math.min(1, Math.hypot(f.vx, f.vz) * 6), 0, 0);
+      poserLeSquelette(nurA, j, -f.w, 0.004 + 0.02 * Math.min(1, Math.hypot(f.vx, f.vz) * 6), 0, 0);
       nurA.count++;
     }
     for (const s of S.P) {
@@ -337,7 +337,7 @@ class Nurseries extends Systeme {
         0
       );
       nurM.setMatrixAt(i, _zM);
-      rgSet(nurM, i, -H.w, 0.03, 0, 0);
+      poserLeSquelette(nurM, i, -H.w, 0.03, 0, 0);
     }
     for (const m of nurTous)
       if (m.count) {

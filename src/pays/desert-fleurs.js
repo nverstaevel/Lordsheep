@@ -22,7 +22,7 @@ class DesertEnFleurs extends Systeme {
     if (relief.play || !biomes.des) return;
     const D = biomes.des;
     if (!this.L) {
-      const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 273),
+      const rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 273),
         T = Array.from({ length: 7 }, () => ({
           p: Sphere.decaler(D.p, D.r * 0.8 * Math.sqrt(rn()), rn() * TAU, new V3()),
           r: 0.03 + 0.035 * rn(),

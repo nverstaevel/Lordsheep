@@ -24,7 +24,7 @@ class Rosee extends Systeme {
     const s = ArbreParArbre.saison(),
       el = p.dot(directionDuSoleil);
     if (s < 0.15 || s > 2.8 || leVent > 1.35 || Planete.pleut(p) || Planete.estEnneige(p)) return 0;
-    return monte ? clSs(-0.62, -0.2, el) * clSs(0.42, 0.2, el) : 0;
+    return monte ? adoucirEntre(-0.62, -0.2, el) * adoucirEntre(0.42, 0.2, el) : 0;
   }
 
   semer(vc) {
@@ -80,7 +80,7 @@ class Rosee extends Systeme {
     for (const m of rsTous) m.count = 0;
     if (this.k < 0.02 || relief.play || positionDeVue.d > 15.5) return;
     const e = this.c.dot(directionDuSoleil),
-      jour = clSs(-0.06, 0.08, e),
+      jour = adoucirEntre(-0.06, 0.08, e),
       si = this.k;
     for (const o of this.T) {
       o.v = (o.v ?? 1) + (o.w - (o.v ?? 1)) * Math.min(1, rdt * 4);

@@ -21,7 +21,7 @@ class MareDeSaison extends Systeme {
   peupler() {
     const c0 = savaneEtLagune.on && savaneEtLagune.G && (savaneEtLagune.G.c0 || savaneEtLagune.G.c);
     if (!c0) return;
-    const g = meGraine(Math.abs(Math.floor(c0.x * 99991)) + 392),
+    const g = hasardSeme(Math.abs(Math.floor(c0.x * 99991)) + 392),
       ok = q =>
         Planete.altitude(q) > NIVEAU_DES_TERRES + 0.004 &&
         !Planete.estMouille(q, 0.012) &&
@@ -62,13 +62,13 @@ class MareDeSaison extends Systeme {
 
   /* 1 : pleine, 0 : à sec */
   static but() {
-    return clSs(0.62, -0.35, clSec('savane'));
+    return adoucirEntre(0.62, -0.35, clSec('savane'));
   }
 
   vivre(dt) {
     if (relief.play) return;
     if (!this.N) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 6;
       return this.peupler();
     }

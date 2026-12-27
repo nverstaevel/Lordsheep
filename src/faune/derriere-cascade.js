@@ -54,7 +54,7 @@ class Cincle extends Systeme {
     for (const o of this.O) {
       if (o.f.p.dot(contemplation.vc) < 0.94) continue;
       for (const p of o.P) {
-        Dessin.repereEn(p, tgFixe(p), Planete.rayonDuSol(p) + 0.03, 1);
+        Dessin.repereEn(p, directionStable(p), Planete.rayonDuSol(p) + 0.03, 1);
         Dessin.ajouter(cinP, _zM);
       }
       if (o.st === 'nid' || o.f.p.dot(directionDuSoleil) < -0.12) continue;
@@ -64,7 +64,7 @@ class Cincle extends Systeme {
         _pl1.copy(o.a).lerp(o.b, k).normalize();
         _pl2.copy(o.b).sub(o.a);
         _pl2.addScaledVector(_pl1, -_pl2.dot(_pl1));
-        if (_pl2.lengthSq() < 1e-9) _pl2.copy(tgFixe(_pl1));
+        if (_pl2.lengthSq() < 1e-9) _pl2.copy(directionStable(_pl1));
         Dessin.repereEn(_pl1, _pl2.normalize(), lerp(o.ya, o.yb, k) + 0.07 * Math.sin(Math.PI * k), 1.35, -0.1);
         ra = 1.1 * Math.sin(now * 34);
       } else {
@@ -94,7 +94,7 @@ class Cincle extends Systeme {
   fait() {
     this.src = ruisseaux.F;
     this.O = [];
-    const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 260);
+    const rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 260);
     for (const f of ruisseaux.F.slice(0, 4)) {
       const n = new V3().copy(f.foot.d),
         sd = new V3().crossVectors(f.foot.p, n).normalize(),

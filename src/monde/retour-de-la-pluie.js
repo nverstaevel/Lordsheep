@@ -26,7 +26,7 @@ class RetourDeLaPluie extends Systeme {
     if ((this.ct -= dt) > 0) return;
     const d = 2 - this.ct,
       vc = contemplation.vc,
-      k = clA(vc);
+      k = climatEn(vc);
     this.ct = 2;
     for (const z in this.soif) {
       const s = clSec(z),
@@ -50,7 +50,7 @@ class RetourDeLaPluie extends Systeme {
   }
 
   convient(q) {
-    return clA(q) in this.soif && Planete.altitude(q) > NIVEAU_DES_TERRES + 0.003 && !(relief.on && Planete.estTropRaide(q));
+    return climatEn(q) in this.soif && Planete.altitude(q) > NIVEAU_DES_TERRES + 0.003 && !(relief.on && Planete.estTropRaide(q));
   }
 
   ouvrir(vc, k) {

@@ -71,8 +71,8 @@ class PhrasesDeBallade {
 
   commencer() {
     this.sp = speed;
-    setSpeed(1);
-    czBarSync();
+    reglerLaVitessepgSim(1);
+    relireLaBarre();
     this.c0 = phnTest();
     this.sim = this.n = 0;
   }
@@ -82,8 +82,8 @@ class PhrasesDeBallade {
     this.s = this.sim / Math.max(1, this.n);
     this.c1 = phnTest();
     if (this.sp > 1) {
-      setSpeed(this.sp);
-      czBarSync();
+      reglerLaVitessepgSim(this.sp);
+      relireLaBarre();
     }
   }
 

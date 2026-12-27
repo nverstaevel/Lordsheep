@@ -30,7 +30,7 @@ function gqPose(G, q, o) {
     k = G.k,
     d = G.d;
   if (!GQT[k]) return;
-  const u = rnDoux(rnBosse(t, 0.1, 0.7, d - 0.8, d - 0.1)),
+  const u = rnDoux(monterPuisRedescendre(t, 0.1, 0.7, d - 0.8, d - 0.1)),
     chat = G.b === 'fox' || G.b === 'wolf' || G.b === 'lynx',
     bas = q.f > 0.5;
   if (k === 'ebroue') {
@@ -65,17 +65,17 @@ function gqVif(G, r, rdt) {
   const t = G.t,
     k = G.k;
   if (k === 'ebroue') {
-    /* la secousse part de la tête et descend jusqu'à la queue */ const a = rnBosse(t, 0.1, 0.35, 0.9, 1.3),
-      b = rnBosse(t, 0.35, 0.65, 1.3, 1.75);
+    /* la secousse part de la tête et descend jusqu'à la queue */ const a = monterPuisRedescendre(t, 0.1, 0.35, 0.9, 1.3),
+      b = monterPuisRedescendre(t, 0.35, 0.65, 1.3, 1.75);
     r.y += 0.5 * a * Math.sin(t * 40);
     _roul += 0.2 * b * Math.sin(t * 40 - 1.2);
-    r.hm_qv = 0.9 * rnBosse(t, 0.7, 0.9, 1.5, 1.85) * Math.sin(t * 40 - 2.4);
+    r.hm_qv = 0.9 * monterPuisRedescendre(t, 0.7, 0.9, 1.5, 1.85) * Math.sin(t * 40 - 2.4);
   } else if (k === 'pietine') {
     const v = Math.sin(t * 5.2);
-    r.a = Math.max(r.a, 0.26 * rnBosse(t, 0.2, 0.5, G.d - 0.7, G.d - 0.2));
+    r.a = Math.max(r.a, 0.26 * monterPuisRedescendre(t, 0.2, 0.5, G.d - 0.7, G.d - 0.2));
     r.ph += rdt * 5.2 * (v > 0 ? 1 : 0.25);
   } else if (k === 'ventre') {
-    const u = rnBosse(t, 0.9, 1.3, G.d - 1.3, G.d - 0.8);
+    const u = monterPuisRedescendre(t, 0.9, 1.3, G.d - 1.3, G.d - 0.8);
     _roul += 0.045 * u * Math.sin(t * 17);
     r.a = Math.max(r.a, 0.3 * u);
     r.ph += rdt * 17 * u;

@@ -272,23 +272,23 @@ class MenagerieDesPays {
       fl3Start,
       z8Start,
       z9Start,
-      zaStart,
-      vgStart,
-      zsStart,
-      zgStart,
-      rvStart,
+      departDesAbeilles,
+      departDeLaVegetation,
+      departDesSuricates,
+      departDesGrillons,
+      departDeLaRive,
       cfFade,
       () => Regard.suivre(null),
-      cyStart,
+      departDeLaGoutte,
       wvBake,
-      eaStart,
-      ceStart,
-      alStart,
-      rcStart,
-      ocStart,
-      svStart,
-      vjStart,
-      pmStart,
+      departDesGensDeLEtang,
+      departDuCercleDeVie,
+      departDesAlliances,
+      departDuRecif,
+      departDeLOcean,
+      departDeLaLagune,
+      departDesMigrations,
+      departDesBetesDeNuit,
       () => {
         reveries.duelT = rnd(30, 70);
       }
@@ -404,32 +404,32 @@ class MenagerieDesPays {
     sommeilDuCalcul.mesurerSysteme(z5Frame, rdt, now);
     sommeilDuCalcul.mesurerSysteme(z8Frame, rdt, now);
     sommeilDuCalcul.mesurerSysteme(z9Frame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(zaFrame, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesAbeilles, rdt, now);
     vieDesPlantes.dessiner();
-    sommeilDuCalcul.mesurerSysteme(zsFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(pgFrame, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesSuricates, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesManchots, rdt, now);
     sousBois.dessiner(rdt, now);
-    mtFrame(rdt, now);
+    dessinDesMontagnes(rdt, now);
     ruisseaux.dessiner(rdt, now);
     eauDuMonde.dessiner(rdt, now);
-    sommeilDuCalcul.mesurerSysteme(eaFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(ceFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(alFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(rcFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(ocFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(svFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(vjFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(pmFrame, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesGensDeLEtang, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDuCercleDeVie, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesAlliances, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDuRecif, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDeLOcean, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDeLaLagune, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesMigrations, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDesBetesDeNuit, rdt, now);
     grandJardin.dessiner(rdt, now);
-    plFrame();
-    sommeilDuCalcul.mesurerSysteme(pfFrame, rdt, now);
+    dessinDesPlaces();
+    sommeilDuCalcul.mesurerSysteme(dessinDesPetitesFamilles, rdt, now);
     grandeNuitDHiver.dessiner(rdt, now);
-    sommeilDuCalcul.mesurerSysteme(epFrame, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDuPrintemps, rdt, now);
     grandEte.dessiner(rdt, now);
-    sommeilDuCalcul.mesurerSysteme(otFrame, rdt, now);
-    sommeilDuCalcul.mesurerSysteme(knFrame, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDeLAutomne, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDeLaSavane, rdt, now);
     bushAustralien.dessiner(rdt, now);
-    sommeilDuCalcul.mesurerSysteme(jgFrame, rdt, now);
+    sommeilDuCalcul.mesurerSysteme(dessinDeLaJungle, rdt, now);
     for (const g of REGISTRE)
       if (sommeilDuCalcul.ok.has(g.k)) sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now);
       else g.frame(rdt, now);
@@ -575,7 +575,7 @@ class MenagerieDesPays {
         ice = Planete.estGelee(o.vp);
       const r =
         land || ice ? Planete.rayonDuSol(o.vp) + (o.st === 'slide' ? 0.01 : 0) : R - (fl ? 0.01 : 0.028) + Math.sin(now * 2 + o.ph) * 0.006;
-      rgSet(z3Otter, i, now * (o.st === 'float' ? 1 : 7) + o.ph, o.st === 'float' ? 0.012 : 0.035, 0, 0);
+      poserLeSquelette(z3Otter, i, now * (o.st === 'float' ? 1 : 7) + o.ph, o.st === 'float' ? 0.012 : 0.035, 0, 0);
       Dessin.repereEn(
         o.vp,
         Dessin.tourDeFace(o.vp, o.h),
@@ -593,7 +593,7 @@ class MenagerieDesPays {
       if (l.st === 'hide') continue;
       if (!l.vp || l.st === 'run' || l.st === 'dart') l.vp = l.p.clone();
       else Dessin.suivreLeSol(l.vp, l.p, Math.min(1, rdt * 10));
-      rgSet(z3Liz, i, now * 22, l.moving ? 0.022 : 0.003, 0, 0);
+      poserLeSquelette(z3Liz, i, now * 22, l.moving ? 0.022 : 0.003, 0, 0);
       Dessin.repereEn(
         l.vp,
         Dessin.tourDeFace(l.vp, l.head),
@@ -614,7 +614,7 @@ class MenagerieDesPays {
       const k = p.t / p.life,
         s = p.s * Math.min(1, p.t / 4 + 0.3) * (k > 0.6 ? 1 - ((k - 0.6) / 0.4) * 0.9 : 1);
       _zt.copy(p.p).cross(UP);
-      Dessin.repereEn(p.p, _zt.lengthSq() > 1e-6 ? _zt.normalize() : tgFixe(p.p), Planete.rayonDuSol(p.p) + 0.002, s);
+      Dessin.repereEn(p.p, _zt.lengthSq() > 1e-6 ? _zt.normalize() : directionStable(p.p), Planete.rayonDuSol(p.p) + 0.002, s);
       z3Pud.setMatrixAt(i, _zM);
       z3Pud.setColorAt(i, _zc.set(ecosysteme.si === 3 ? '#dff1ff' : '#7fc4ef'));
       i++;

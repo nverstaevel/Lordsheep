@@ -34,7 +34,7 @@ class ModePhoto {
     g.drawImage(v, m, m);
     foPapier(g, W, H, m, b);
     const nom = memoireDePlanete.m ? memoireDePlanete.m.nom : 'La planète',
-      an = memoireDePlanete.m ? meOrd(memoireDePlanete.m.an) + ' année' : '',
+      an = memoireDePlanete.m ? enOrdinal(memoireDePlanete.m.an) + ' année' : '',
       o = contemplation
         .lookAll()
         .filter(o => o.p && o.p.dot(faceAuCiel) > Math.cos(0.09))
@@ -118,7 +118,7 @@ function phCiel(g, W, H) {
     r.addColorStop(1, '#11162f');
     g.fillStyle = r;
     g.fillRect(0, 0, W, H);
-    const al = meGraine(7),
+    const al = hasardSeme(7),
       k = Math.max(1, W / 900);
     for (let i = 0; i < 260; i++) {
       g.globalAlpha = nuit * (0.35 + 0.65 * al());
@@ -148,14 +148,14 @@ if (phCl)
       $('phE').textContent = '⬇ Enregistrer';
     }, 2500);
   });
-const phFerme = () => {
+const fermerLaPhoto = () => {
   $('phO').hidden = true;
 };
 $('czPho').addEventListener('click', () => albumDePhotos.ouvrir(1));
 $('czpPh').addEventListener('click', () => albumDePhotos.ouvrir(1));
-$('phX').addEventListener('click', phFerme);
+$('phX').addEventListener('click', fermerLaPhoto);
 $('phO').addEventListener('click', e => {
-  if (e.target.id === 'phO') phFerme();
+  if (e.target.id === 'phO') fermerLaPhoto();
 });
 $('phS').addEventListener('click', () => {
   navigator.share({ files: [new File([modePhoto.b], modePhoto.n, { type: 'image/jpeg' })] }).catch(() => {});
@@ -188,7 +188,7 @@ class DouceurDuDoigt {
     }
     if (this.t <= 0) {
       this.fin = 1;
-      setSpeed(0);
+      reglerLaVitessepgSim(0);
       $('doV').style.opacity = 1;
       $('doV').classList.add('nuit');
       $('doT').hidden = false;
@@ -217,10 +217,10 @@ function doReveil() {
   $('doV').style.opacity = 0;
   $('doT').hidden = true;
   doSon(1);
-  setSpeed(1);
+  reglerLaVitessepgSim(1);
   if (sortieAudio && sortieAudio.ctx) sortieAudio.ctx.resume();
   douceurDuDoigt.mettre(0);
-  czBarSync();
+  relireLaBarre();
   contemplation.noteQ.unshift('Bonjour. Rien n’a bougé');
 }
 
@@ -366,7 +366,7 @@ function guSuite() {
 /* on repart sur le premier temps d'une mesure, si la musique joue */
 
 $('czpGu').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   guideDiscret.aller(1);
 });
 $('guX').addEventListener('click', () => guideDiscret.aller(0));
@@ -386,8 +386,10 @@ $('czpRz').addEventListener('click', () => {
     $(id).dispatchEvent(new Event('change'));
   }
   confortDeVue.reglerLeTexte(1, 1);
+  pourTous.choisir('net', 'auto', 1);
+  pourTous.choisir('doux', 'auto', 1);
   confortDeVue.reglerLaFinesse('auto', 1);
-  czSetDay(CZDAY.includes(4) ? 4 : CZDAY[0]);
+  reglerLaDureeDuJour(CZDAY.includes(4) ? 4 : CZDAY[0]);
   store.set('czDay', czDayMin);
   musique.ch = 'auto';
   oreilleDuPromeneur.non = {};

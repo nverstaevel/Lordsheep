@@ -607,8 +607,8 @@ class Savane extends Chronique {
             : f.st === 'souffle'
               ? 0.5 * Math.sin(now * 1.2)
               : 0;
-      f.hd = gjVers(f.hd, hd, 6);
-      f.ny = gjVers(f.ny, ny, 6);
+      f.hd = glisserVers(f.hd, hd, 6);
+      f.ny = glisserVers(f.ny, ny, 6);
       Dessin.repereEn(
         f.vp,
         Dessin.tourDeFace(f.vp, f.h),
@@ -884,12 +884,12 @@ class Savane extends Chronique {
       R.g = (R.g || 0) + ((R.moving ? 1 : 0) - (R.g || 0)) * Math.min(1, rdt * 7);
       R.up += ((b === 'dresse' ? 1 : 0) - R.up) * Math.min(1, rdt * 3.5);
       R.do = (R.do || 0) + ((dort ? 1 : 0) - (R.do || 0)) * Math.min(1, rdt * 2.5);
-      R.hd = gjVers(
+      R.hd = glisserVers(
         R.hd,
         b === 'mange' ? 0.55 + 0.16 * Math.sin(now * 8) : dort ? 0.35 : b === 'ecoute' ? -0.5 : b === 'dresse' ? -0.3 : 0.12,
         5
       );
-      R.ny = gjVers(R.ny, b === 'ecoute' ? 0.3 * Math.sin(now * 2) : R.moving ? 0.22 * Math.sin(R.pas * 0.5) : 0, 5);
+      R.ny = glisserVers(R.ny, b === 'ecoute' ? 0.3 * Math.sin(now * 2) : R.moving ? 0.22 * Math.sin(R.pas * 0.5) : 0, 5);
       const s = R.sc;
       Dessin.repereEn(
         R.vp,
@@ -937,7 +937,7 @@ class Savane extends Chronique {
     }
     if (Q.ray && see(Q.ray.p) && Q.ray.m > 0.03) {
       const q = Q.ray;
-      Dessin.repereEn(q.p, q.h, gfHaut(q, q.y), 1.5 * Math.cbrt(q.m), q.y * 4, q.y * 3);
+      Dessin.repereEn(q.p, q.h, hauteurDesPattes(q, q.y), 1.5 * Math.cbrt(q.m), q.y * 4, q.y * 3);
       Dessin.ajouter(knRay, _zM);
     }
     if (see(A.p)) {

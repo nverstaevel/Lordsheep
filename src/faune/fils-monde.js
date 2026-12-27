@@ -39,7 +39,7 @@ class FilsDuMonde extends Systeme {
         u: 0,
         M: Array.from({ length: LNN.gu }, (_, i) => {
           const [q, y] = lnPerch(E, i, !b);
-          return { i, ...ozOis(q), y, ny: 0, ch: 0 };
+          return { i, ...nouvelOiseau(q), y, ny: 0, ch: 0 };
         })
       };
       for (const o of this.B.M) o.p.copy(lnPerch(E, o.i, !b)[0]);
@@ -148,7 +148,7 @@ class FilsDuMonde extends Systeme {
             Dessin.repereEn(
               o.p,
               o.h,
-              gfHaut(o, o.y),
+              hauteurDesPattes(o, o.y),
               1.55,
               v ? 0.05 : -0.25,
               v ? 0.12 * Math.sin(now * 1.3 + o.ph) : 0,
@@ -362,10 +362,10 @@ class FilsDuMonde extends Systeme {
     for (const o of G.M) {
       if (o.nx) {
         if ((o.dl -= dt) <= 0) {
-          ozVol(o, o.nx[0], o.nx[1], o.nT);
+          commencerLEnvol(o, o.nx[0], o.nx[1], o.nT);
           o.nx = null;
         }
-      } else if (G.st !== 'vol') ozFil(o, dt, 0.12);
+      } else if (G.st !== 'vol') poursuivreLeVol(o, dt, 0.12);
     }
     const po = G.M.every(o => o.u >= 1 && !o.nx);
     if (G.st === 'perche') {
@@ -387,13 +387,13 @@ class FilsDuMonde extends Systeme {
         if (o.ch) return;
         o.ch = 1;
         o.ba = [q, y];
-        ozVol(o, Sphere.decaler(q, rnd(0.02, 0.04), rnd(0, 6), new V3()), y + rnd(0.05, 0.25), 0.55);
+        commencerLEnvol(o, Sphere.decaler(q, rnd(0.02, 0.04), rnd(0, 6), new V3()), y + rnd(0.05, 0.25), 0.55);
         if (Math.random() < 0.3) this.noter('guepierchasse', q);
       }
       for (const o of G.M)
         if (o.ch === 1 && o.u >= 1) {
           o.ch = 2;
-          ozVol(o, o.ba[0], o.ba[1], 0.7);
+          commencerLEnvol(o, o.ba[0], o.ba[1], 0.7);
         } else if (o.ch === 2 && o.u >= 1) o.ch = 0;
       if (!jour && !G.dn && po) {
         G.dn = 1;
@@ -480,7 +480,7 @@ class FilsDuMonde extends Systeme {
         D.t = 100;
         D.F = [];
         for (let i = 0; i < LNN.or; i++) {
-          const q = Sphere.autourDe(b, 0.2, jgOk, 12);
+          const q = Sphere.autourDe(b, 0.2, convientALaJungle, 12);
           if (q)
             D.F.push({
               p: q,

@@ -68,7 +68,7 @@ class Renard extends Animal {
       } else {
         this.st = 'eat';
         this.t = Math.max(1, m.t - 0.5);
-        pfTour(this, m.p, 1);
+        tournerLeCorps(this, m.p, 1);
       }
       return true;
     }
@@ -99,7 +99,7 @@ class Renard extends Animal {
     }
     this.moving = 0;
     if (this.t > 0.8) {
-      pfTour(this, m.p, dt, 2);
+      tournerLeCorps(this, m.p, dt, 2);
       return true;
     }
     if (this.t <= 0) {
@@ -108,7 +108,7 @@ class Renard extends Animal {
       this.st = 'pounce';
       this.jump = 0;
       this.mouse = 1;
-      if (m.st === 'sit') pfTour(m, this.p, 1);
+      if (m.st === 'sit') tournerLeCorps(m, this.p, 1);
     }
     return true;
   }

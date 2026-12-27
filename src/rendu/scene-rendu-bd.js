@@ -263,7 +263,12 @@ const accN = new Float32Array(NU * 3),
   vjit = new Float32Array(NU);
 for (let u = 0; u < NU; u++) vjit[u] = ((Math.sin(u * 12.9898) * 43758.5453) % 1) * 0.05;
 /* l'ombre des feuilles, lue en cinq points : la carte est grossière, et sans cela ses bords feraient des marches */
-const OMFGL = `float omFe(sampler2D m, vec3 p) { vec2 u = vec2(atan(p.z, p.x) / 6.2831853 + .5, asin(clamp(p.y, -1., 1.)) / 3.1415927 + .5), d = vec2(.0013 / max(.2, sqrt(1. - p.y * p.y)), .0026); return texture2D(m, u).a * .32 + .17 * (texture2D(m, u + d * vec2(1., .4)).a + texture2D(m, u + d * vec2(-1., -.4)).a + texture2D(m, u + d * vec2(-.4, 1.)).a + texture2D(m, u + d * vec2(.4, -1.)).a); }`;
+/* l'ombre douce des feuillages : le même point lu un peu autour de lui, moins souvent sur un téléphone */
+const OMFGL = `float omFe(sampler2D m, vec3 p) { vec2 u = vec2(atan(p.z, p.x) / 6.2831853 + .5, asin(clamp(p.y, -1., 1.)) / 3.1415927 + .5), d = vec2(.0013 / max(.2, sqrt(1. - p.y * p.y)), .0026); ${
+  SUR_TELEPHONE
+    ? 'return texture2D(m, u).a * .4 + .3 * (texture2D(m, u + d * vec2(.8, .7)).a + texture2D(m, u + d * vec2(-.8, -.7)).a);'
+    : 'return texture2D(m, u).a * .32 + .17 * (texture2D(m, u + d * vec2(1., .4)).a + texture2D(m, u + d * vec2(-1., -.4)).a + texture2D(m, u + d * vec2(-.4, 1.)).a + texture2D(m, u + d * vec2(.4, -1.)).a);'
+} }`;
 class TexturesSol {
   value = 9;
 

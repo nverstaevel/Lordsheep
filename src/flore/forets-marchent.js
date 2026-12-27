@@ -53,7 +53,7 @@ class ForetsEnMarche extends Systeme {
   /* de quel côté cette forêt-là s'en va : le vent porte les graines, toujours un peu du même côté */
   sens(p, v) {
     if (!this.D) {
-      const r = meGraine(((memoireDePlanete.m.seed || 7) * 31) | 0);
+      const r = hasardSeme(((memoireDePlanete.m.seed || 7) * 31) | 0);
       this.D = new V3(r() - 0.5, r() - 0.5, r() - 0.5).normalize();
     }
     return v.copy(this.D).addScaledVector(p, -this.D.dot(p)).normalize();
@@ -68,7 +68,7 @@ class ForetsEnMarche extends Systeme {
     }
     const F = m.FR || (m.FR = { P: [], R: [], a: 0, r: 0 }),
       c = liensDuMonde.centre(),
-      L = frBord(),
+      L = arbresDeLisiere(),
       av = L.filter(x => x.k > 0.1).sort((a, b) => b.k + Math.random() - a.k - Math.random()),
       ar = L.filter(x => x.k < -0.1).sort((a, b) => a.k + Math.random() - b.k - Math.random());
     let n = c > 0.4 ? 3 : c < -0.4 ? 1 : 2,
@@ -79,7 +79,7 @@ class ForetsEnMarche extends Systeme {
       if (a >= n || arbres.length >= MAXT) break;
       const q = x.t.p.clone().addScaledVector(x.o, rnd(0.036, 0.06)).normalize();
       if (!frBon(q)) continue;
-      addRes(arbres, MAXT, q, silence ? 3 : 0.1);
+      ajouterRessource(arbres, MAXT, q, silence ? 3 : 0.1);
       const t = arbres[arbres.length - 1];
       if (!silence) t.sap = true;
       t.fr_m = 1;
@@ -141,9 +141,9 @@ const frBon = q => {
 };
 
 /* les arbres de lisière, et vers où elle regarde */
-function frBord() {
+function arbresDeLisiere() {
   const L = [],
-    T = arbres.filter(t => !t.dead && t.amt >= 1.5 && !t.doy && clW1(t) < 0.5 && Planete.altitude(t.p) > 0.02 && !t.fr_d),
+    T = arbres.filter(t => !t.dead && t.amt >= 1.5 && !t.doy && humeurDuClimat(t) < 0.5 && Planete.altitude(t.p) > 0.02 && !t.fr_d),
     v = new V3(),
     s = new V3();
   for (const t of T) {
@@ -187,7 +187,7 @@ function frPose() {
   for (const a of F.P) {
     const q = frV(a);
     if (arbres.length < MAXT && !arbres.some(t => Sphere.distance(t.p, q) < 0.012)) {
-      addRes(arbres, MAXT, q, 3);
+      ajouterRessource(arbres, MAXT, q, 3);
       arbres[arbres.length - 1].fr_m = 1;
     }
   }

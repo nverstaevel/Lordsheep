@@ -101,7 +101,7 @@ class AlliancesEtRuses {
             Planete.estLibrePourPousser(g.p) &&
             !vgBusy(g.p)
           ) {
-            addRes(arbres, MAXT, g.p, 0.1);
+            ajouterRessource(arbres, MAXT, g.p, 0.1);
             const t = arbres[arbres.length - 1];
             t.sap = true;
             t.age = 0;

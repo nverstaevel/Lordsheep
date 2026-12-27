@@ -78,7 +78,7 @@ document.head.insertAdjacentHTML(
 document.body.insertAdjacentHTML('beforeend', '<div id="bleX" role="status" hidden></div>');
 function bleVa() {
   if (heureBleue.on) return;
-  czPanel(false);
+  ouvrirLaPause(false);
   Regard.suivre(null);
   if (guideDiscret.on) guideDiscret.aller(0);
   if (anneeEntiere.on) uaStop();

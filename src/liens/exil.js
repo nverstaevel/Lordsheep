@@ -100,7 +100,7 @@ class Exil extends Systeme {
 
   lancer() {
     const X = this.X,
-      c = caLance(X.k, X.e, 'exil', { d: 200, te: 0 });
+      c = lancerEnvie(X.k, X.e, 'exil', { d: 200, te: 0 });
     if (c) c.d = 200;
     return c;
   }
@@ -120,7 +120,7 @@ class Exil extends Systeme {
   }
 
   finir() {
-    if (this.X.e.cra && this.X.e.cra.k === 'exil') caFin(this.X.e);
+    if (this.X.e.cra && this.X.e.cra.k === 'exil') finirEnvie(this.X.e);
     this.X = null;
     this.t = rnd(260, 420);
   }
@@ -208,7 +208,7 @@ class Exil extends Systeme {
     }
     /* accueil : nez contre nez, longtemps */
     if (!X.h2 && Retrouvailles.libre(k, p) && !p.cra) {
-      const r = caLance(k, p, 'ami', { o: e, d: 14 });
+      const r = lancerEnvie(k, p, 'ami', { o: e, d: 14 });
       if (r) r.v = 'museau';
       X.h2 = 1;
     }
@@ -224,7 +224,7 @@ class Exil extends Systeme {
   /* on le chasse : tête basse, deux pas, rien de plus */
   repousser(k, p, e) {
     if (!Retrouvailles.libre(k, p) || p.cra) return;
-    caLance(k, p, 'doute', { d: 5, v: [e] });
+    lancerEnvie(k, p, 'doute', { d: 5, v: [e] });
   }
 
   accueillir(k, e, X, p) {

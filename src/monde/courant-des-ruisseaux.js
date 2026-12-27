@@ -88,7 +88,7 @@ scene.add(ruArc);
   )
 );
 
-function ruSim(dt) {
+function vieDesRuisseaux(dt) {
   if (!ruisseaux.on || !relief.on) return;
   if ((ruisseaux.t += dt) > 0.25) {
     ruisseaux.vivreUnPas(ruisseaux.t);

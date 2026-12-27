@@ -87,7 +87,7 @@ const CADIT = {
   ami: 'est avec son ami',
   frotte: 'a trouvé où se gratter'
 };
-const caNom = e => (e && e.me ? CAN[e.me.c] || null : null);
+const motDeCaractere = e => (e && e.me ? CAN[e.me.c] || null : null);
 const caGroupe = (k, e) =>
   k === 'sheep'
     ? betes.flock.filter(s => s.hd === e.hd && !s.lamb)
@@ -143,7 +143,7 @@ function caCoin(k, e) {
     }
   }
   if (i.coi) {
-    const q = tlV(i.coi);
+    const q = depuisTroisNombres(i.coi);
     if (ok(q) && Sphere.distance(q, e.p) < 0.32) return q;
   }
   const t = Sphere.plusProche(
@@ -154,7 +154,7 @@ function caCoin(k, e) {
   );
   const q = t ? Sphere.decaler(t.p, 0.05, rnd(0, TAU), new V3()) : Sphere.autourDe(e.p, 0.1, ok, 12);
   if (!q || !ok(q)) return null;
-  i.coi = tl3(q);
+  i.coi = enTroisNombres(q);
   memoireDePlanete.sale = 1;
   return q;
 }
@@ -192,7 +192,7 @@ function caIntrigue(k, e) {
   }
   return pick(L)[0];
 }
-const caLibre = (k, e) =>
+const estLibrePourUneEnvie = (k, e) =>
   !(e.al > 0) &&
   !(e.run > 0) &&
   !e.adieu &&
@@ -212,13 +212,13 @@ const caLibre = (k, e) =>
       : !Horloge.faitNuit(e.p) && ['graze', 'idle', 'walk', 'look'].includes(e.st)) &&
   !orages.entrer(e.p, 'blizzard');
 /* une envie commence */
-function caLance(k, e, quoi, o) {
+function lancerEnvie(k, e, quoi, o) {
   const K = MOUVEMENTS[k],
     ok = K.ok(e),
     c = { k: quoi, b: k, t: 0, ph: 0, d: CAD_[quoi] * rnd(0.85, 1.15), o: null, p: null, s: Math.random() < 0.5 ? -1 : 1, q: {}, ...o };
   if (['ami', 'blotti', 'invite', 'appelle'].includes(quoi) && !c.o) {
     c.o = caAmi(k, e);
-    if (!c.o || Sphere.distance(c.o.p, e.p) > 0.3 || !caLibre(k, c.o)) return null;
+    if (!c.o || Sphere.distance(c.o.p, e.p) > 0.3 || !estLibrePourUneEnvie(k, c.o)) return null;
   }
   if (quoi === 'approche' && !c.o) {
     c.o = caIntrigue(k, e);
@@ -277,11 +277,11 @@ function caLance(k, e, quoi, o) {
   caracteres.n[quoi] = (caracteres.n[quoi] || 0) + 1;
   return c;
 }
-function caFin(e) {
+function finirEnvie(e) {
   const c = e.cra;
   if (!c) return;
   e.cra = null;
-  if (c.o && c.o.cra && c.o.cra.o === e && c.o.cra.sec) caFin(c.o);
+  if (c.o && c.o.cra && c.o.cra.o === e && c.o.cra.sec) finirEnvie(c.o);
   e.tg = e.goal = null;
   e.done = false;
   e.moving = 0;

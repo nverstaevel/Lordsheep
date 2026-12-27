@@ -42,7 +42,7 @@ function toOu(k, e, o, v, out) {
 function toFrotte(k, e, c, dt, t, q, va, tourne) {
   const T = c.o2;
   if (!T || T.dead) {
-    caFin(e);
+    finirEnvie(e);
     return false;
   }
   const K = MOUVEMENTS[k],

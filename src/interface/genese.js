@@ -141,7 +141,7 @@ async function czCharge(apres) {
     contemplation.vc.set(0.36, 0.3, 0.88).normalize();
     faceAuCiel.copy(contemplation.vc);
     const suite = () => {
-      memoireDePlanete.rnd = meGraine(memoireDePlanete.m.seed + pas++ * 7919);
+      memoireDePlanete.rnd = hasardSeme(memoireDePlanete.m.seed + pas++ * 7919);
       return memoireDePlanete.semer(() => Gn.next());
     };
     /* chaque étape a son propre tirage : un détail qui change à l'une ne déplace pas les suivantes */ for (
@@ -152,6 +152,15 @@ async function czCharge(apres) {
       const [k, m] = x.value;
       ldPas(k, m);
       if (m || performance.now() - t > 110) {
+        await souffle();
+        t = performance.now();
+      }
+    }
+    const P = Systeme.preparer();
+    for (let x = P.next(); !x.done;) {
+      memoireDePlanete.rnd = hasardSeme(memoireDePlanete.m.seed + pas++ * 7919);
+      x = memoireDePlanete.semer(() => P.next());
+      if (performance.now() - t > 110) {
         await souffle();
         t = performance.now();
       }
@@ -205,7 +214,7 @@ function czOuvre() {
   arrivee.partir();
   contemplation.idle = 99;
   contemplation.camT = 2;
-  czBarSync();
+  relireLaBarre();
   if (!calmeDesMots.peu || !memoireDePlanete.m || memoireDePlanete.m.vis <= 1)
     Array.prototype.push.call(
       contemplation.noteQ,
@@ -217,13 +226,13 @@ function czOuvre() {
     contemplation.book = Object.assign(v || {}, contemplation.book);
   });
   store.get('czDay').then(v => {
-    if (v) czSetDay(v);
+    if (v) reglerLaDureeDuJour(v);
   });
   confortDeVue.initialiser();
 }
-$('czpRes').addEventListener('click', () => czPanel(false));
-$('czpBook').addEventListener('click', () => czBookOpen(true));
-$('czbX').addEventListener('click', () => czBookOpen(false));
+$('czpRes').addEventListener('click', () => ouvrirLaPause(false));
+$('czpBook').addEventListener('click', () => ouvrirLeCarnet(true));
+$('czbX').addEventListener('click', () => ouvrirLeCarnet(false));
 $('czpJou').addEventListener('click', () => memoireDePlanete.ouvrir(true));
 $('czjX').addEventListener('click', () => memoireDePlanete.ouvrir(false));
 $('czJou').addEventListener('click', e => {
@@ -238,7 +247,7 @@ $('czjR').addEventListener('click', () => {
   $('czPanel').hidden = true;
   czCharge(() => {
     play();
-    czBarSync();
+    relireLaBarre();
   });
 });
 $('czpNew').addEventListener('click', () => {
@@ -246,31 +255,31 @@ $('czpNew').addEventListener('click', () => {
   $('czPanel').hidden = true;
   czCharge(() => {
     play();
-    czBarSync();
+    relireLaBarre();
   });
 });
 const CZDAY = [2.5, 4, 8];
 let czDayMin = 4;
-function czSetDay(m) {
+function reglerLaDureeDuJour(m) {
   czDayMin = CZDAY.includes(m) ? m : 4;
   czDayK = DAY / (czDayMin * 60);
   $('czpDayV').textContent = `${String(czDayMin).replace('.', ',')} min`;
 }
 $('czpCy').addEventListener('click', () => {
   $('czPanel').hidden = true;
-  czBarSync();
+  relireLaBarre();
   eauDuMonde.deposer();
 });
 $('czpDg').addEventListener('click', () => eauDuMonde.montrer(!(eauDuMonde.show && !cercleDeVie.show)));
 $('czpVg').addEventListener('click', () => cercleDeVie.montrer(!cercleDeVie.show));
 $('czpMi').addEventListener('click', () => {
   $('czPanel').hidden = true;
-  czBarSync();
+  relireLaBarre();
   naissances.suivre();
 });
 $('czpVi').addEventListener('click', () => {
   $('czPanel').hidden = true;
-  czBarSync();
+  relireLaBarre();
   cercleDeVie.suivre();
 });
 $('cyX').addEventListener('click', () => eauDuMonde.montrer(false));
@@ -281,16 +290,16 @@ $('czDrop').addEventListener('click', () => {
 });
 $('czpMt').addEventListener('click', () => {
   $('czPanel').hidden = true;
-  czBarSync();
+  relireLaBarre();
   mtBirth();
 });
 $('czpDay').addEventListener('click', () => {
-  czSetDay(CZDAY[(CZDAY.indexOf(czDayMin) + 1) % CZDAY.length]);
+  reglerLaDureeDuJour(CZDAY[(CZDAY.indexOf(czDayMin) + 1) % CZDAY.length]);
   store.set('czDay', czDayMin);
 });
 for (const id of ['czPanel', 'czBook'])
   $(id).addEventListener('click', e => {
-    if (e.target.id === id) id === 'czBook' ? czBookOpen(false) : czPanel(false);
+    if (e.target.id === id) id === 'czBook' ? ouvrirLeCarnet(false) : ouvrirLaPause(false);
   });
 addEventListener(
   'keydown',
@@ -305,42 +314,42 @@ addEventListener(
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (!$('phO').hidden) phFerme();
+      if (!$('phO').hidden) fermerLaPhoto();
       else if (!$('phsG').hidden) $('phsG').hidden = true;
       else if (albumDePhotos.on) albumDePhotos.ouvrir(0);
       else if (!$('dsO').hidden) carnetDessine.ouvrir(false);
-      else if (!$('hisP').hidden) hiFerme();
-      else if (!$('amC').hidden) amOuvre(false);
+      else if (!$('hisP').hidden) fermerLHistoire();
+      else if (!$('amC').hidden) ouvrirLAlmanach(false);
       else if (guideDiscret.on) guideDiscret.aller(0);
-      else if (sonsDAmbiance.on) fsVa();
-      else if (!$('czVie').hidden) vlFerme();
+      else if (sonsDAmbiance.on) basculerPleinEcran();
+      else if (!$('czVie').hidden) fermerUneVie();
       else if (!$('czJou').hidden) memoireDePlanete.ouvrir(false);
-      else if (!$('czBook').hidden) czBookOpen(false);
+      else if (!$('czBook').hidden) ouvrirLeCarnet(false);
       else if (plongee.on && $('czPanel').hidden) plongee.sortir();
-      else czPanel($('czPanel').hidden);
+      else ouvrirLaPause($('czPanel').hidden);
       return;
     }
     if (!$('czPanel').hidden) return;
     if (e.key === ' ' && !e.target.closest('button')) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      setSpeed(enPause ? czMenuSpd || 1 : 0);
-      czBarSync();
+      reglerLaVitessepgSim(enPause ? czMenuSpd || 1 : 0);
+      relireLaBarre();
       return;
     }
     if (e.key === 'c' || e.key === 'C') {
-      czPanel(true);
-      czBookOpen(true);
+      ouvrirLaPause(true);
+      ouvrirLeCarnet(true);
     }
-    if (e.key === 'f' || e.key === 'F') fsVa();
+    if (e.key === 'f' || e.key === 'F') basculerPleinEcran();
     if (e.key === 'p' || e.key === 'P') albumDePhotos.on ? psClic() : albumDePhotos.ouvrir(1);
-    czPoke();
-    if (!czClavierDeVue(e)) e.stopImmediatePropagation();
+    reveillerLaVue();
+    if (!clavierDeLaVue(e)) e.stopImmediatePropagation();
   },
   true
 );
 /* au clavier : les flèches tournent la planète, + et − rapprochent ou éloignent */
-function czClavierDeVue(e) {
+function clavierDeLaVue(e) {
   if (e.target.closest('input,textarea,select') || document.querySelector('.czov:not([hidden])')) return false;
   const pas = (0.07 * positionDeVue.d) / 26,
     sens = { ArrowLeft: [pas, 0], ArrowRight: [-pas, 0], ArrowUp: [0, pas], ArrowDown: [0, -pas] }[e.key];
@@ -349,10 +358,10 @@ function czClavierDeVue(e) {
     camRot(...sens);
   } else if (e.key === '+' || e.key === '=') confortDeVue.rapprocher(0.9);
   else if (e.key === '-') confortDeVue.rapprocher(1.1);
-  else return false;
+  else return pourTous.touche(e);
   return true;
 }
-function czBarSync() {
+function relireLaBarre() {
   $('czBal').setAttribute('aria-pressed', contemplation.balade);
   $('czPoe').setAttribute('aria-pressed', contemplation.poems);
   $('czpPo').setAttribute('aria-pressed', contemplation.poems);
@@ -364,31 +373,31 @@ function czBarSync() {
 $('czBal').addEventListener('click', () => {
   contemplation.balade = !contemplation.balade;
   contemplation.idle = 99;
-  czBarSync();
+  relireLaBarre();
 });
 $('czPoe').addEventListener('click', () => {
   contemplation.poems = !contemplation.poems;
   if (!contemplation.poems) $('poem').classList.remove('on');
   else contemplation.poemT = 2;
-  czBarSync();
+  relireLaBarre();
 });
 $('czSpd').addEventListener('click', () => {
   const seq = [1, 2, 4, 0];
   const cur = enPause ? 0 : speed;
-  setSpeed(seq[(seq.indexOf(cur) + 1) % seq.length]);
-  czBarSync();
+  reglerLaVitessepgSim(seq[(seq.indexOf(cur) + 1) % seq.length]);
+  relireLaBarre();
 });
 $('czSnd').addEventListener('click', () => {
   audioInit();
   sndMode = (sndMode + 1) % 3;
   applySnd();
-  czBarSync();
+  relireLaBarre();
   muPret();
 });
-$('czMenu').addEventListener('click', () => czPanel(true));
-canvas.addEventListener('pointerdown', czPoke);
-canvas.addEventListener('wheel', czPoke, { passive: true });
-addEventListener('keydown', czPoke);
+$('czMenu').addEventListener('click', () => ouvrirLaPause(true));
+canvas.addEventListener('pointerdown', reveillerLaVue);
+canvas.addEventListener('wheel', reveillerLaVue, { passive: true });
+addEventListener('keydown', reveillerLaVue);
 {
   let hideT = 0;
   const wake = () => {

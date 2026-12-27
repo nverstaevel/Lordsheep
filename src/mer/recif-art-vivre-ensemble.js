@@ -427,7 +427,7 @@ const rcMuM = (() => {
     ...Forme.yeux(0.022, 0.02, 0.365, 0.006),
     [Forme.sphere(0.03, 8, 5), '#e8d874', Forme.placeSimple(0, -0.018, 0.345, 0.72, 0.4, 1.4)]
   );
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), vieDuRecif.nombre(1), 0.007), 'Q'.repeat(P.length - 1) + 'T', {
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), vieDuRecif.nombre(1), 0.007), 'Q'.repeat(P.length - 1) + 'T', {
     hip: 0.34,
     t: [-0.012, 0.3],
     tl: 0.06
@@ -501,7 +501,7 @@ const rcPgM = (() => {
       [-0.02, 0.012]
     ].map(([x, z]) => [Forme.cylindre(0.0035, 0.002, 0.022, 4), '#c94a2a', Forme.placeSimple(x, 0.011, z)])
   ];
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), vieDuRecif.nombre(2), 0.004), 'B'.repeat(P.length - 4) + 'LLLL', {
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), vieDuRecif.nombre(2), 0.004), 'B'.repeat(P.length - 4) + 'LLLL', {
     hip: 0.022
   });
 })();
@@ -561,7 +561,7 @@ const rcMaM = (() => {
         )
       ]
     );
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), 1, 0.01), 'B'.repeat(10) + 'WWWWWW', { hip: 0.2, w: [0.1, 0] });
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), 1, 0.01), 'B'.repeat(10) + 'WWWWWW', { hip: 0.2, w: [0.1, 0] });
 })();
 const rcOeM = Forme.enNombreAvecContour(
   Forme.assembler(
@@ -607,7 +607,7 @@ const rcTous = [
 const RCG = 21,
   RCE = 1.7;
 
-function rcStart() {
+function departDuRecif() {
   recif.recommencer();
   if (!alliances.on) return;
   recif.on = 1;
@@ -743,7 +743,7 @@ function rcStart() {
   if (recif.S.length) refresh();
 }
 
-function rcSim(dt) {
+function journeeDuRecif(dt) {
   if (!recif.on || relief.play) return;
   if (recif.cy !== ecosysteme.year) {
     recif.cy = ecosysteme.year;
@@ -812,7 +812,7 @@ function rcSim(dt) {
   }
 }
 
-function rcFrame(rdt, now) {
+function dessinDuRecif(rdt, now) {
   for (const m of rcTous) m.count = 0;
   if (!recif.on || relief.play) return;
   teintesDuRecif.value = now;
@@ -849,7 +849,7 @@ function rcFrame(rdt, now) {
         o.y || 0
       );
       if (i >= 0) {
-        rgSet(m, i, -f.w * 2.2, am * (0.5 + Math.min(1, f.sp * 5)), 0, 0, 0, 0, 0, o.j || 0);
+        poserLeSquelette(m, i, -f.w * 2.2, am * (0.5 + Math.min(1, f.sp * 5)), 0, 0, 0, 0, 0, o.j || 0);
         if (o.c) {
           m.setColorAt(i, o.c);
           m.ic = 1;
@@ -934,7 +934,7 @@ function rcFrame(rdt, now) {
         (1 - k) * 0.35 * Math.sin(now * 0.45 + u.ph)
       );
       if (i >= 0)
-        rgSet(
+        poserLeSquelette(
           rcMuM,
           i,
           -u.w * 1.3,
@@ -961,7 +961,7 @@ function rcFrame(rdt, now) {
             1.15 * Math.min(1, t.g * 1.5),
             -0.12
           );
-        if (i >= 0) rgSet(rcGoM, i, now * (t.fl > 0 ? 40 : 3), t.fl > 0 ? 0.016 : 0.002, 0, 0);
+        if (i >= 0) poserLeSquelette(rcGoM, i, now * (t.fl > 0 ? 40 : 3), t.fl > 0 ? 0.016 : 0.002, 0, 0);
       }
       if (t.k > 0.03) {
         const q = t.a + 0.8,
@@ -1006,7 +1006,7 @@ function rcFrame(rdt, now) {
           v * 1.15 * (1 - 0.35 * h.rk),
           h.st === 'mange' ? 0.2 + 0.15 * Math.sin(now * 5) : h.st === 'tate' ? 0.15 * Math.sin(now * 7) : 0
         );
-      if (i >= 0) rgSet(rcPgM, i, h.w, h.vit > 0.004 ? 0.6 : 0, 0, 0);
+      if (i >= 0) poserLeSquelette(rcPgM, i, h.w, h.vit > 0.004 ? 0.6 : 0, 0, 0);
       if (h.z) {
         const j = met(
           rcCqM,
@@ -1055,7 +1055,7 @@ function rcFrame(rdt, now) {
     if (m.st === 'saut') p = -0.75 * Math.cos(Math.PI * clamp(m.sj || 0, 0, 1));
     const i = met(rcMaM, m.x, m.y, r, m.a, 0.82, p + 0.05 * Math.sin(m.w), m.bk + (m.st === 'saut' ? 0.3 : 0));
     if (i >= 0) {
-      rgSet(rcMaM, i, 0, 0, 0, (m.st === 'soin' ? 0.14 : 0.42) * Math.sin(m.w * 1.5) + 0.06);
+      poserLeSquelette(rcMaM, i, 0, 0, 0, (m.st === 'soin' ? 0.14 : 0.42) * Math.sin(m.w * 1.5) + 0.06);
       _xN.copy(_zM);
       for (const e of m.E) {
         const j = rcReM.count,
@@ -1068,7 +1068,7 @@ function rcFrame(rdt, now) {
         );
         _xM.premultiply(_xN);
         rcReM.setMatrixAt(j, _xM);
-        rgSet(rcReM, j, -now * (6 + q * 5), 0.003 + q * 0.009, 0, 0);
+        poserLeSquelette(rcReM, j, -now * (6 + q * 5), 0.003 + q * 0.009, 0, 0);
         rcReM.count++;
       }
     }

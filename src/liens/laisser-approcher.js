@@ -44,7 +44,7 @@ class Apprivoisement extends Systeme {
       c = i.cf || 0;
     if (vif) {
       if (v < 1 && c < 0.7 && priOk(k, e)) {
-        const x = MOUVEMENTS[k] ? caLance(k, e, 'ecart', {}) || caLance(k, e, 'guette', {}) : cxLance(k, e, 'guette', {});
+        const x = MOUVEMENTS[k] ? lancerEnvie(k, e, 'ecart', {}) || lancerEnvie(k, e, 'guette', {}) : lancerMouvement(k, e, 'guette', {});
         if (x) this.noter('priecart', e.p);
       }
       i.cf = Math.max(0, c - 0.02);
@@ -67,10 +67,10 @@ class Apprivoisement extends Systeme {
       if (K) {
         const a = K.d + 0.05,
           q = e.p.clone().multiplyScalar(Math.cos(a)).addScaledVector(_pi2, Math.sin(a)).normalize();
-        x = K.ok(e)(q) ? caLance(k, e, 'approche', { o: { p: q }, d: 14 }) : null;
+        x = K.ok(e)(q) ? lancerEnvie(k, e, 'approche', { o: { p: q }, d: 14 }) : null;
       } else {
-        cxTour(e, _pi2.clone(), 0.5);
-        x = cxLance(k, e, 'guette', {});
+        tournerLaTeteVers(e, _pi2.clone(), 0.5);
+        x = lancerMouvement(k, e, 'guette', {});
       }
       this.cd = x ? 45 : 8;
       if (x) this.noter('privient', e.p);
@@ -103,6 +103,7 @@ const PRV = {
   },
   _pi1 = new V3(),
   _pi2 = new V3();
-const priOk = (k, e) => (MOUVEMENTS[k] ? !e.cra && caLibre(k, e) : MOUVEMENTS_DE_TOUS[k] ? cxLib(k, e) : false);
+const priOk = (k, e) =>
+  MOUVEMENTS[k] ? !e.cra && estLibrePourUneEnvie(k, e) : MOUVEMENTS_DE_TOUS[k] ? estLibrePourUnMouvement(k, e) : false;
 
 apprivoisement.brancher();

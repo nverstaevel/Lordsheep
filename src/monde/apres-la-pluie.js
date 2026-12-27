@@ -74,7 +74,7 @@ class ApresLaPluie extends Systeme {
     if (relief.play || !this.M.length || !(rdt < 0.2)) return;
     for (const t of this.M) {
       /* la feuille s'ébroue quand le vent la prend */
-      const g = czGustAt(t.p);
+      const g = rafaleEn(t.p);
       if (g > 0.55 && t.eg > 0.15 && !(t.sec > 0)) {
         t.sec = 4;
         t.eg *= 0.75;

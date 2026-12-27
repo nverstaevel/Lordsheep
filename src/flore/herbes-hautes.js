@@ -20,7 +20,7 @@ class HerbesHautes extends Systeme {
 
   static terre(q) {
     return (
-      okGraze(q) &&
+      convientAuPaturage(q) &&
       !Planete.estMouille(q, 0.006) &&
       !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.022) &&
       !rochers.some(r => Sphere.distance(r.p, q) < 0.022)
@@ -33,18 +33,18 @@ class HerbesHautes extends Systeme {
     for (let i = S.length; i < HHN; i++) {
       const q = Sphere.chercherLieu(
         q =>
-          okGraze(q) &&
-          clW1({ p: q }) < 0.5 &&
+          convientAuPaturage(q) &&
+          humeurDuClimat({ p: q }) < 0.5 &&
           Planete.bruitDeForet(q) < 0.4 &&
-          S.every(o => Sphere.distance(tlV(o), q) > 0.45) &&
+          S.every(o => Sphere.distance(depuisTroisNombres(o), q) > 0.45) &&
           [0, 1, 2, 3, 4, 5].filter(j => HerbesHautes.terre(Sphere.decaler(q, 0.05, j * 1.05, _hhA))).length > 4,
         200
       );
       if (!q) break;
-      S.push(tl3(q));
+      S.push(enTroisNombres(q));
       memoireDePlanete.sale = 1;
     }
-    for (const s of S) this.L.push(this.planter(tlV(s)));
+    for (const s of S) this.L.push(this.planter(depuisTroisNombres(s)));
     this.st.pres = this.L.length;
     this.ok = 1;
   }

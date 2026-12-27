@@ -19,7 +19,7 @@ class PetitsMondes extends Systeme {
       let q = null;
       for (let i = 0; i < 12 && !q; i++) {
         const x = Sphere.decaler(t.p, 0.042, rnd(0, TAU), new V3());
-        if (pmBas(x) && lib(x, 0.035) && arbres.every(o => o.p.dot(x) < Math.cos(0.034))) q = x;
+        if (convientEnPlaine(x) && lib(x, 0.035) && arbres.every(o => o.p.dot(x) < Math.cos(0.034))) q = x;
       }
       if (!q) continue;
       const o = {
@@ -60,7 +60,7 @@ class PetitsMondes extends Systeme {
       if (o.i % 3 === 0)
         for (let i = 0; i < 2; i++) {
           const p = Sphere.decaler(q, rnd(0.012, 0.016), rnd(0, TAU), new V3());
-          if (pmBas(p)) o.V.push({ p, h: Sphere.capAuHasard(p), z: rnd(0.9, 1.4), u: 0, c: 0, pmy: 0.03 });
+          if (convientEnPlaine(p)) o.V.push({ p, h: Sphere.capAuHasard(p), z: rnd(0.9, 1.4), u: 0, c: 0, pmy: 0.03 });
         }
       if (o.i % 2)
         for (let i = 0; i < MOC.x; i++) {
@@ -73,7 +73,7 @@ class PetitsMondes extends Systeme {
     /* le pré : sauterelles et mantes */ for (let n = 0; n < MOC.p; n++) {
       const c = Sphere.chercherLieu(
         q =>
-          pmBas(q) &&
+          convientEnPlaine(q) &&
           Planete.bruitDeForet(q) < 0.1 &&
           !Planete.estDesert(q) &&
           this.P.every(o => Sphere.distance(o.c, q) > 0.3) &&
@@ -238,7 +238,7 @@ class PetitsMondes extends Systeme {
       for (const o of P.S) {
         o.k = clamp(o.k + (ete && !(o.mort > this.ti) ? 0.3 : -0.3) * dt, 0, 1);
         if (o.st === 'saut') {
-          if (ozFil(o, dt, 0.3)) {
+          if (poursuivreLeVol(o, dt, 0.3)) {
             o.st = 'pose';
             o.y = 0;
             o.t = rnd(2, 11);

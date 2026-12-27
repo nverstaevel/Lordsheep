@@ -45,11 +45,11 @@ class ApresLAverse extends Systeme {
         : pick(['rose', 'coprin']);
     let q = null;
     if (bois) {
-      const T = arbres.filter(t => !t.dead && t.amt >= 1.5 && clW1(t) < 0.6 && t.p.dot(vc) > 0.965);
+      const T = arbres.filter(t => !t.dead && t.amt >= 1.5 && humeurDuClimat(t) < 0.6 && t.p.dot(vc) > 0.965);
       for (let i = 0; i < 8 && !q && T.length; i++)
         q = Sphere.autourDe(pick(T).p, 0.04, z => sousBois.convient(z) && Planete.convientAuxCerfs(z), 4);
-    } else q = Sphere.autourDe(vc, 0.16, z => okGraze(z) && Planete.bruitDeForet(z) < 0.3 && Planete.estLibrePourPousser(z), 20);
-    if (!q || clW1({ p: q }) > 0.5 || Planete.altitude(q) < 0.024 || this.L.some(g => Sphere.distance(g.p, q) < 0.03)) return;
+    } else q = Sphere.autourDe(vc, 0.16, z => convientAuPaturage(z) && Planete.bruitDeForet(z) < 0.3 && Planete.estLibrePourPousser(z), 20);
+    if (!q || humeurDuClimat({ p: q }) > 0.5 || Planete.altitude(q) < 0.024 || this.L.some(g => Sphere.distance(g.p, q) < 0.03)) return;
     const E = AVSE[sp],
       n = E.n + Math.floor(Math.random() * 3),
       g = { sp, p: q, h: Sphere.capAuHasard(q), t: -rnd(6, 16), k: 1, C: [] };

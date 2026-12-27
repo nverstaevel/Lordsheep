@@ -262,7 +262,7 @@ SSH.goutteV = (b, P, g, dt, now, h) => {
   for (let i = 0; i < voyageDeLEau.T.length; i += 5) {
     const [x, y] = voyageDeLEau.T[i],
       k = i / voyageDeLEau.T.length;
-    utO(g, x, y, 0.012 * k, 0.014 * k, 0, '#8fd6f470', 0);
+    ovaleALEncre(g, x, y, 0.012 * k, 0.014 * k, 0, '#8fd6f470', 0);
   }
   const x = voyageDeLEau.x,
     y = voyageDeLEau.y,
@@ -283,7 +283,7 @@ SSH.goutteV = (b, P, g, dt, now, h) => {
   g.strokeStyle = ENCRE;
   g.lineWidth = 0.006;
   g.stroke();
-  utO(g, x - 0.011, y + 0.001, 0.006, 0.009, 0.3, '#e8f8ff', 0);
+  ovaleALEncre(g, x - 0.011, y + 0.001, 0.006, 0.009, 0.3, '#e8f8ff', 0);
   h('goutteV', x, y, 0.06);
 };
 UTTX.goutteV = 'La goutte. Elle n’est pas pressée';

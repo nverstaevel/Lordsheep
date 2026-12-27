@@ -41,7 +41,7 @@ class MontsSousMarins extends Systeme {
     this.ht = Math.min(0.62, R - 0.24 - this.f);
     SousLesVagues.degager(this.c, 0.062);
     this.elever();
-    const g = meGraine(4110);
+    const g = hasardSeme(4110);
     /* des éventails partout où ça descend, face au courant */
     this.G = Array.from({ length: MUN.gorgones }, (_, i) => {
       const a = i * 2.4,
@@ -124,7 +124,7 @@ class MontsSousMarins extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !ocean.on) return;
     if (!this.c) {
-      if ((this.essai -= dt) <= 0) {
+      if (this.monTour(dt)) {
         this.essai = 17;
         this.peupler();
       }
@@ -193,7 +193,7 @@ class MontsSousMarins extends Systeme {
       const i = muMarteau.count++;
       Dessin.repereEn(_mtAx, _mtBx, r, 0.95 * o.k * SousLesVagues.recul(_mtAx, r, 0.32), 0, 0.12);
       muMarteau.setMatrixAt(i, _zM);
-      rgSet(muMarteau, i, -o.w, 0.035, 0, 0, 0.12 * Math.sin(o.w * 0.5));
+      poserLeSquelette(muMarteau, i, -o.w, 0.035, 0, 0, 0.12 * Math.sin(o.w * 0.5));
     }
   }
 

@@ -7,7 +7,7 @@ const _sA = new THREE.Matrix4(),
 
 const svLibre = q =>
   Planete.convientAuxElephants(q) && !(vieDesSuricates.C && vieDesSuricates.C.p.dot(q) > Math.cos(0.16)); /* pas sur les terriers */
-const okLag = q => {
+const convientALaLagune = q => {
   const h = Planete.altitude(q);
   return h > -0.026 && h < 0.005 && !Planete.estPolaire(q) && !Planete.estGelee(q);
 };
@@ -16,7 +16,7 @@ const okFo = q => Planete.altitude(q) < -0.016;
 const ELA = '#8f8a8c',
   ELB = '#a39c9b',
   ELD = '#6f6a6d';
-const svElM = rigUp(
+const svElM = monterLeSquelette(
   Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.sphere(0.26, 14, 10), ELA, Forme.placeSimple(0, 0.62, -0.02, 0.86, 0.88, 1.32)],
@@ -263,7 +263,7 @@ const svAll = [
 ];
 const svK = cercleDeVie.couleurs('#ffffff', '#ffd9df', '#ff8fa4', '#c9bfc0', '#a8844a', '#6e5228', '#b9afae');
 
-function svStart() {
+function departDeLaLagune() {
   savaneEtLagune.recommencer();
   if (!cercleDeVie.on && !alliances.on) return;
   savaneEtLagune.on = 1;
@@ -334,7 +334,7 @@ function svStart() {
       savaneEtLagune.D = Animal.naitreOiseau(q, svHaut(q), { st: 'perche', cf: 0.75, cd: rnd(12, 22), cri: 0, pc: q }, Drongo);
       let n = null;
       for (let i = 0; i < 80 && !n; i++) {
-        const q = Sphere.autourDe(vieDesSuricates.C.p, 0.3, okSu, 8);
+        const q = Sphere.autourDe(vieDesSuricates.C.p, 0.3, convientAuxSuricates, 8);
         if (q && q.dot(vieDesSuricates.C.p) < Math.cos(0.15)) n = q;
       }
       if (n)
@@ -357,7 +357,7 @@ function svStart() {
     if (c) {
       const F = (savaneEtLagune.F = { c, st: 'filtre', t: rnd(25, 45), M: [], D: Sphere.capAuHasard(c), sy: 0, n: 0, al: 0 });
       for (let i = 0; i < SVC.fl; i++) {
-        const q = Sphere.autourDe(c, 0.11, okLag, 40) || c.clone(),
+        const q = Sphere.autourDe(c, 0.11, convientALaLagune, 40) || c.clone(),
           j = i >= SVC.fl - 3;
         F.M.push(
           Animal.naitreOiseau(
@@ -404,7 +404,7 @@ function svLagune(ex) {
   for (let i = 0; i < 420; i++) {
     const q = Sphere.lieuAuHasard();
     if (
-      !okLag(q) ||
+      !convientALaLagune(q) ||
       Math.abs(q.y) > 0.78 ||
       Planete.altitude(q) > -0.001 ||
       Planete.estMouille(q, 0.02) ||
@@ -413,7 +413,8 @@ function svLagune(ex) {
     )
       continue;
     let n = 0;
-    for (let k = 0; k < 18; k++) if (okLag(Sphere.decaler(q, k < 6 ? 0.025 : k < 12 ? 0.05 : 0.08, (k * TAU) / 6 + k * 0.2, _sp))) n++;
+    for (let k = 0; k < 18; k++)
+      if (convientALaLagune(Sphere.decaler(q, k < 6 ? 0.025 : k < 12 ? 0.05 : 0.08, (k * TAU) / 6 + k * 0.2, _sp))) n++;
     if (ex) n -= Sphere.distance(q, ex) * 4;
     if (n > bs) {
       bs = n;
@@ -472,7 +473,7 @@ const svEau = q => Math.max(R * (1 + Planete.altitude(q)), R - 0.2);
 
 /* ---------- les fous de Bassan : l'un plonge, tous plongent ---------- */
 
-function svSim(dt) {
+function vieDeLaLagune(dt) {
   if (!savaneEtLagune.on || relief.play) return;
   savaneEtLagune.vivreElephants(dt);
   savaneEtLagune.vivrePuits(dt);
@@ -517,7 +518,7 @@ const FLC = [
   [1.42, 0.02, 0.02, 0.02, 0]
 ];
 const _sc3 = new THREE.Color();
-function svFrame(rdt, now) {
+function dessinDeLaLagune(rdt, now) {
   for (const m of svAll) m.count = 0;
   if (!savaneEtLagune.on || relief.play) return;
   const vc = contemplation.vc,

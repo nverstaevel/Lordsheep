@@ -612,12 +612,12 @@ function amVa() {
     const b = o.k === 'rousse' ? lune.position : sunBall.position;
     _am1.copy(b).normalize().addScaledVector(faceAuCiel, -faceAuCiel.dot(_am1)).normalize();
     let q = faceAuCiel;
-    if (!rsOk(faceAuCiel) || Planete.altitude(faceAuCiel) < NIVEAU_DES_TERRES)
+    if (!estSurTerreOuGlace(faceAuCiel) || Planete.altitude(faceAuCiel) < NIVEAU_DES_TERRES)
       q =
         Sphere.autourDe(
           faceAuCiel,
           0.25,
-          z => rsOk(z) && Planete.altitude(z) > NIVEAU_DES_TERRES && !Sphere.plusProche(arbres, z, 0.04, t => !t.dead),
+          z => estSurTerreOuGlace(z) && Planete.altitude(z) > NIVEAU_DES_TERRES && !Sphere.plusProche(arbres, z, 0.04, t => !t.dead),
           200
         ) || null;
     if (q) {
@@ -636,7 +636,7 @@ function amVa() {
       for (let i = 0; i < 14 && !q; i++) {
         const z = Sphere.decaler(o.p, d, i * 0.449 * (i % 2 ? 1 : -1) + rnd(0, 0.3), new V3());
         if (
-          rsOk(z) &&
+          estSurTerreOuGlace(z) &&
           Planete.altitude(z) > NIVEAU_DES_TERRES &&
           Planete.altitude(z) < 0.035 &&
           Planete.altitude(Sphere.decaler(z, 0.03, 0, _am2)) < 0.045 &&
@@ -681,7 +681,7 @@ function amCri() {
 const _amO = new THREE.Color('#ff9a4a'),
   _am0 = new THREE.Color();
 /* ---------- l'almanach ---------- */
-function amOuvre(on) {
+function ouvrirLAlmanach(on) {
   $('amC').hidden = !on;
   if (!on) return;
   const m = memoireDePlanete.m,
@@ -715,16 +715,16 @@ function amOuvre(on) {
   $('amX').focus();
 }
 $('amB').addEventListener('click', amVa);
-$('amX').addEventListener('click', () => amOuvre(false));
+$('amX').addEventListener('click', () => ouvrirLAlmanach(false));
 $('amC').addEventListener('click', e => {
-  if (e.target === $('amC')) amOuvre(false);
+  if (e.target === $('amC')) ouvrirLAlmanach(false);
 });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !$('amC').hidden) amOuvre(false);
+  if (e.key === 'Escape' && !$('amC').hidden) ouvrirLAlmanach(false);
 });
 $('czpJou').insertAdjacentHTML('afterend', '<button id="czpAlm">🗓️ L’almanach</button>');
 $('czpAlm').addEventListener('click', () => {
-  czPanel(false);
-  amOuvre(true);
+  ouvrirLaPause(false);
+  ouvrirLAlmanach(true);
 });
 almanach.brancher();

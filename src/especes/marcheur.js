@@ -93,7 +93,7 @@ class Marcheur extends Animal {
       } else {
         this.moving = 0;
         this.st = 'veille';
-        pfTour(this, f.p, dt);
+        tournerLeCorps(this, f.p, dt);
       }
       return true;
     }

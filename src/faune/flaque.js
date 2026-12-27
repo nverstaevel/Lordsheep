@@ -20,7 +20,7 @@ class Flaque extends Systeme {
   peupler() {
     const H = roncesEtHaies.L;
     if (!H || !H.length) return;
-    const g = meGraine(Math.abs(Math.floor(H[0].p.y * 99991)) + 407),
+    const g = hasardSeme(Math.abs(Math.floor(H[0].p.y * 99991)) + 407),
       ok = q =>
         Planete.convientAuxCerfs(q) && !Planete.estMouille(q, 0.004) && !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.03);
     this.c = NappeDeSaison.creux(H[H.length - 1].p, 0.5, 0.024, ok, g, 320);
@@ -57,7 +57,7 @@ class Flaque extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.c) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 11;
       return this.peupler();
     }
@@ -215,7 +215,7 @@ class Flaque extends Systeme {
     const y = this.y,
       r = this.bord(),
       nei = Planete.estEnneige(this.c),
-      sec = clSs(0.3, 0.04, this.e) * (1 - this.gel);
+      sec = adoucirEntre(0.3, 0.04, this.e) * (1 - this.gel);
     Dessin.repereEn(this.c, this.h, y, 1);
     _flM.copy(_zM);
     Dessin.ajouter(
@@ -232,7 +232,7 @@ class Flaque extends Systeme {
     }
     if (this.e > 0.03) {
       /* l'eau prend la couleur du ciel qu'elle a au-dessus d'elle */
-      const j = clSs(-0.15, 0.3, Horloge.soleil(this.c));
+      const j = adoucirEntre(-0.15, 0.3, Horloge.soleil(this.c));
       _flN.copy(_flM).scale(_flA.set(r, 1, r));
       Dessin.ajouter(
         flqEau,
@@ -275,7 +275,7 @@ class Flaque extends Systeme {
   }
 
   habitants(now, r) {
-    const pl = clSs(15, 40, this.age);
+    const pl = adoucirEntre(15, 40, this.age);
     for (const o of this.O) {
       if (o.t > 1.2 || o.t < 0 || Math.hypot(o.x, o.z) > r) continue;
       this.pose(o.x, o.z, 0.0082, _flN);
@@ -291,12 +291,12 @@ class Flaque extends Systeme {
       for (const o of this.M) {
         /* pendue la tête en bas ; de temps en temps elle descend en se tortillant */
         const q = o.r * r * 0.9,
-          f = clSs(0.55, 0.9, Math.sin(now * 0.4 * o.v + o.ph));
+          f = adoucirEntre(0.55, 0.9, Math.sin(now * 0.4 * o.v + o.ph));
         this.pose(q * Math.sin(o.a) + 0.02 * f * Math.sin(now * 11), q * Math.cos(o.a), 0.0078, _flN, o.ph + f * Math.sin(now * 9));
         _flN.scale(_flA.setScalar(pl * (1 - 0.6 * f)));
         Dessin.ajouter(flqLarve, _flN);
       }
-    const pu = clSs(35, 70, this.age);
+    const pu = adoucirEntre(35, 70, this.age);
     if (pu > 0.03)
       for (const o of this.D) {
         const q = 0.28 * r,

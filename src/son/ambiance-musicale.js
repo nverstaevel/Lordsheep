@@ -1820,8 +1820,8 @@ class SonsDAmbiance {
         if (this.imm && !on) return;
         this.mettre(on);
       });
-    $('czFs').addEventListener('click', fsVa);
-    $('czpFs').addEventListener('click', fsVa);
+    $('czFs').addEventListener('click', basculerPleinEcran);
+    $('czpFs').addEventListener('click', basculerPleinEcran);
     $('czMus').addEventListener('click', muGeste);
     /* certains navigateurs laissent la musique partir seule : on essaie */
     if (cz) {
@@ -1857,7 +1857,7 @@ class SonsDAmbiance {
 }
 var sonsDAmbiance = new SonsDAmbiance();
 
-function fsVa() {
+function basculerPleinEcran() {
   const d = document,
     e = d.documentElement;
   if (sonsDAmbiance.on) {
@@ -1865,7 +1865,7 @@ function fsVa() {
     sonsDAmbiance.mettre(0);
     return;
   }
-  if (!$('czPanel').hidden) czPanel(false);
+  if (!$('czPanel').hidden) ouvrirLaPause(false);
   const non = () => {
       sonsDAmbiance.imm = 1;
       sonsDAmbiance.mettre(1);

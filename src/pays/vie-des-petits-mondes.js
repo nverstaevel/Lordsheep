@@ -299,7 +299,7 @@ const moAll = [
   _moW = new THREE.Color('#ffffff');
 
 /* ---------- où ils sont ---------- */
-function moLieu(c, r, ok = pmBas) {
+function moLieu(c, r, ok = convientEnPlaine) {
   for (let i = 0; i < 14; i++) {
     const q = Sphere.decaler(c, r * Math.sqrt(Math.random()), rnd(0, TAU), new V3());
     if (ok(q)) return q;
@@ -344,7 +344,7 @@ const moVa = (o, q, pas, tour) => {
 };
 function moSaut(P, o) {
   const q = moLieu(P.c, 0.04) || P.c;
-  ozVol(o, q, 0, clamp(Sphere.distance(o.p, q) * 16 + 0.25, 0.35, 0.8));
+  commencerLEnvol(o, q, 0, clamp(Sphere.distance(o.p, q) * 16 + 0.25, 0.35, 0.8));
   o.st = 'saut';
 }
 

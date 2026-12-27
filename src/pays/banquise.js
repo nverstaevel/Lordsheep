@@ -65,7 +65,7 @@ class Banquise extends Systeme {
   poser() {
     this.ok = 1;
     this.L = [];
-    const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 229);
+    const rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 229);
     let g = 0;
     while (this.L.length < BQB && g++ < 60) {
       const s = g % 2 ? 1 : -1,

@@ -29,7 +29,7 @@ class LisieresQuiBougent extends Systeme {
     for (const v of V) {
       if (F.length >= 3 || v.n < 6) break;
       if (F.some(f => Sphere.distance(f.c, v.t.p) < 0.4)) continue;
-      const g = meGraine(((m && m.seed) || 7) + 4290 + F.length),
+      const g = hasardSeme(((m && m.seed) || 7) + 4290 + F.length),
         c = v.t.p.clone(),
         h = Sphere.capTire(c, g);
       F.push({ c, h, A: this.bord(B, c, h, 1, g), D: this.bord(B, c, h, -1, g) });
@@ -70,7 +70,7 @@ class LisieresQuiBougent extends Systeme {
     if (!this.on || relief.play) return;
     const an = memoireDePlanete.m ? memoireDePlanete.m.an : 0;
     if (this.F && this.an === an) return;
-    if ((this.essai -= dt) > 0) return;
+    if (!this.monTour(dt)) return;
     /* après chaque hiver, la lisière n'est plus tout à fait au même endroit */
     this.essai = 6;
     this.an = an;
@@ -82,7 +82,7 @@ class LisieresQuiBougent extends Systeme {
     if (!this.F || relief.play || positionDeVue.d > 19) return;
     const s = ArbreParArbre.saison(),
       te = s > 2 && s < 3 ? '#f0a850' : '#ffffff',
-      fl = clSs(0.6, 1, s) * clSs(2.3, 1.9, s);
+      fl = adoucirEntre(0.6, 1, s) * adoucirEntre(2.3, 1.9, s);
     for (const f of this.F) {
       if (f.c.dot(contemplation.vc) < 0.8) continue;
       for (const o of f.A) {

@@ -49,7 +49,7 @@ class ColonieDeManchots {
       fast = e.pan > 0 ? 1.7 : 1.15;
       if (Sphere.distance(e.p, q) < 0.009) {
         const to = q.clone().addScaledVector(C.out, -0.047).normalize();
-        if (pgIce(to)) {
+        if (estSurLaBanquise(to)) {
           pgPlouf(e.p, 0.8);
           e.sauterALEau(to, 'sort', 0.85);
           contemplation.evenement('pengout', e.p);

@@ -40,7 +40,7 @@ const okRock = q => {
   const h = Planete.altitude(q);
   return !Planete.estMouille(q, 0.017) && h > 0.09 && h < 0.18;
 };
-function addRes(list, max, p, amt) {
+function ajouterRessource(list, max, p, amt) {
   if (list.length >= max) return;
   list.push({ p, amt, h: Math.max(Planete.altitude(p), 0), s: rnd(0.8, 1.25), r: rnd(0, TAU), vig: 3, wet: 0 });
 }
@@ -49,11 +49,11 @@ function newWorld() {
   setDesert(pickDesert());
   for (let i = 0; i < 9000 && arbres.length < 130; i++) {
     const p = Sphere.lieuAuHasard();
-    if (okTree(p)) addRes(arbres, MAXT, p, 3);
+    if (okTree(p)) ajouterRessource(arbres, MAXT, p, 3);
   }
   for (let i = 0; i < 6000 && rochers.length < 50; i++) {
     const p = Sphere.lieuAuHasard();
-    if (okRock(p)) addRes(rochers, MAXR, p, 3);
+    if (okRock(p)) ajouterRessource(rochers, MAXR, p, 3);
   }
 
   for (let i = 0; i < 400 && herbes.length < 50; i++) {

@@ -25,7 +25,7 @@ class RoncesEtHaies extends Systeme {
   planter() {
     const T = arbres.filter(t => !t.dead && !t.sap && t.amt > 1.2 && ArbreParArbre.caduc(t) > 0.7);
     if (T.length < 4) return;
-    const g = meGraine(Math.abs(Math.floor(T[0].p.y * 99991)) + 53);
+    const g = hasardSeme(Math.abs(Math.floor(T[0].p.y * 99991)) + 53);
     this.L = [];
     for (let i = 0; i < 400 && this.L.length < RHN.haies; i++) {
       const t = T[Math.floor(g() * T.length)],
@@ -63,7 +63,7 @@ class RoncesEtHaies extends Systeme {
   vivre(dt) {
     if (relief.play) return;
     if (!this.L) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 4;
       return this.planter();
     }
@@ -148,7 +148,7 @@ class RoncesEtHaies extends Systeme {
       if (o.p.dot(contemplation.vc) < 0.8 || Regard.estCache(o.p)) continue;
       const N = RoncesEtHaies.annee(o),
         f = RHF[o.k],
-        v = leVent * (0.02 + 0.05 * czGustAt(o.p)) * Math.sin(now * 1.6 + o.ph);
+        v = leVent * (0.02 + 0.05 * rafaleEn(o.p)) * Math.sin(now * 1.6 + o.ph);
       Dessin.repereEn(o.p, o.h, Planete.rayonDuSol(o.p) - 0.004, 1, v, v * 0.5);
       _rhM.copy(_zM);
       Dessin.ajouter(rhBois, _rhN.copy(_rhM).scale(_rhS.setScalar(o.s * f.r * 7)), _rhC.set(f.bois).lerp(_snowC, nei * 0.35));

@@ -90,7 +90,7 @@ class GestesJustes {
     r.vu = czIm;
     if (r.rn) rnPut(m, r);
     if (m.dmar) dmPut(m, r);
-    rgSet(
+    poserLeSquelette(
       m,
       i,
       r.ph,
@@ -109,7 +109,7 @@ const gestesJustes = new GestesJustes();
 const _gjV = new V3(),
   _gjM = new THREE.Matrix4();
 
-const gjVers = (a, b, v) => (a === undefined ? b : a + (b - a) * Math.min(1, czImDt * v));
+const glisserVers = (a, b, v) => (a === undefined ? b : a + (b - a) * Math.min(1, czImDt * v));
 function gjPoints(m) {
   const g = m.userData.lo || m.geometry,
     P = g.attributes.position,

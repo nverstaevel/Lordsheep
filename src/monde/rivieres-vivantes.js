@@ -115,7 +115,7 @@ class RivieresVivantes extends Systeme {
       for (const m of this.M)
         if (see(m.c)) {
           const jo = brJonc(m) * 1.5,
-            ea = brEau(m);
+            ea = eauDuBras(m);
           for (const r of m.R) {
             const u = leVent * Math.sin(now * 1.5 + r.f);
             Dessin.repereEn(r.p, r.h, Planete.rayonDuSol(r.p), r.s * 1.5 * jo, 0.07 * u, 0.05 * u);
@@ -227,7 +227,7 @@ class RivieresVivantes extends Systeme {
     this.O = [];
     this.L = [];
     if (!ruisseaux.on || !ruisseaux.P.length) return;
-    const rn = meGraine((memoireDePlanete.m ? memoireDePlanete.m.seed : 7) + 148),
+    const rn = hasardSeme((memoireDePlanete.m ? memoireDePlanete.m.seed : 7) + 148),
       entre = (a, b) => a + (b - a) * rn(),
       libre = (q, m) =>
         Planete.altitude(q) > NIVEAU_DES_TERRES + 0.004 &&
@@ -453,7 +453,7 @@ class RivieresVivantes extends Systeme {
           const v = (j - 2) / 2;
           _riA
             .copy(q)
-            .addScaledVector(m.T[i], v * m.W[i] * plein * brEau(m) * 1.12)
+            .addScaledVector(m.T[i], v * m.W[i] * plein * eauDuBras(m) * 1.12)
             .normalize();
           const h = Planete.altitude(_riA),
             b = 1 - Math.abs(v);

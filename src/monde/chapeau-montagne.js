@@ -62,7 +62,14 @@ class ChapeauDeMontagne extends Systeme {
     const p = this.p,
       e = p.dot(directionDuSoleil),
       k = Sphere.adoucir(0, 1, this.k);
-    Dessin.repereEn(p, tgFixe(p), this.y + 0.02 * Math.sin(now * 0.15), 0.95 * k, 0.03 * Math.sin(now * 0.11), 0.02 * Math.sin(now * 0.09));
+    Dessin.repereEn(
+      p,
+      directionStable(p),
+      this.y + 0.02 * Math.sin(now * 0.15),
+      0.95 * k,
+      0.03 * Math.sin(now * 0.11),
+      0.02 * Math.sin(now * 0.09)
+    );
     const c = _plC.set('#ffffff'),
       so = Sphere.adoucir(0.34, 0.1, e) * Sphere.adoucir(-0.2, 0.02, e);
     c.lerp(_plD.set('#ff9a6a'), 0.75 * so).multiplyScalar(1 - 0.55 * Sphere.adoucir(0.02, -0.2, e));

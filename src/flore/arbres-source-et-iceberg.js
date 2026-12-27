@@ -5,7 +5,7 @@ const _nA = new THREE.Matrix4(),
   _n3 = new V3(),
   _nK = new THREE.Color(),
   _nL = new THREE.Color();
-const ntSec = q =>
+const estSurTerreSeche = q =>
     Planete.altitude(q) > NIVEAU_DES_TERRES + 0.004 &&
     Planete.altitude(q) < 0.15 &&
     !Planete.estPolaire(q) &&
@@ -20,7 +20,8 @@ const ntSec = q =>
     for (let i = 0; i < 8; i++) if (Math.abs(Planete.altitude(Sphere.decaler(q, r, i * 0.785, _n1)) - h) > 0.012) return false;
     return true;
   },
-  ntNu = (q, a) => !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < a) && !rochers.some(r => !r.dead && Sphere.distance(r.p, q) < a);
+  estLibreDeTroncsEtRochers = (q, a) =>
+    !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < a) && !rochers.some(r => !r.dead && Sphere.distance(r.p, q) < a);
 
 /* ---------- les arbres : le bois d'un côté, le feuillage de l'autre, teinté par la saison ---------- */
 const ntFe = (x, y, z, r, sy, i) => [Forme.sphere(r, 8, 6), ['#ffffff', '#ececec', '#dcdcdc'][i % 3], Forme.place(x, y, z, 1, sy, 1)];

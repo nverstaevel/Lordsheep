@@ -9,6 +9,28 @@ class Systeme extends Chronique {
     this.nom = nom;
   }
 
+  /** Se préparer quand son tour vient (this.essai compte les secondes) : jamais deux parts du monde à la même image. */
+  monTour(dt) {
+    if ((this.essai -= dt) > 0 || Systeme.occupe > 0) return false;
+    Systeme.occupe = 5;
+    return true;
+  }
+  /** Pendant l'écran d'attente, chacun prépare d'avance ce qui ferait un à-coup plus tard. */
+  static *preparer() {
+    for (const s of Systeme.quiAttendent) {
+      if (!(s.essai > 0)) continue;
+      s.essai = 0;
+      Systeme.occupe = 0;
+      s.vivre(0.001);
+      yield s;
+    }
+    Systeme.occupe = 0;
+  }
+  /** Ceux qui ne se peuplent pas dès la genèse. */
+  static quiAttendent = [];
+  /** Le nombre d'images à laisser passer avant qu'une autre part du monde se prépare. */
+  static occupe = 0;
+
   recommencer() {}
   vivre(dt) {}
   dessiner(dtReel, maintenant) {}
@@ -45,6 +67,7 @@ class Systeme extends Chronique {
     for (const [ancien, methode] of Object.entries(Systeme.CROCHETS))
       if (this[methode] !== Systeme.prototype[methode]) crochets[ancien] = (a, b, c) => this[methode](a, b, c);
     REGISTRE.push(crochets);
+    if (this.essai !== undefined) Systeme.quiAttendent.push(this);
     return this;
   }
 }

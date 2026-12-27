@@ -51,7 +51,7 @@ class VoyageDeVue {
 }
 const voyageDeVue = new VoyageDeVue();
 
-function updCam(rdt) {
+function avancerLaCamera(rdt) {
   if (window.__camHook) return window.__camHook(camera);
 
   priseDeVue.dessiner(rdt);
@@ -110,7 +110,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-function perfTick(ms) {
+function surveillerLaCadence(ms) {
   performances.acc += ms;
   performances.n++;
   if (performances.acc < 1000) return;

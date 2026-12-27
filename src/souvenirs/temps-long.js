@@ -66,24 +66,24 @@ class TempsLong extends Systeme {
       T = m.T = { an: m.an, P: [], X: [], R: [] };
       memoireDePlanete.sale = 1;
     }
-    this.G = arbres.filter(t => !t.sap && !t.jeu && !t.dead).map(t => ({ t, a: tl3(t.p) }));
+    this.G = arbres.filter(t => !t.sap && !t.jeu && !t.dead).map(t => ({ t, a: enTroisNombres(t.p) }));
     if (!T.c) {
       const c = this.coin();
-      if (c) T.c = tl3(c);
+      if (c) T.c = enTroisNombres(c);
     }
     for (let k = T.an; k < m.an; k++) this.ansDeForet(T, k + 1);
     T.an = m.an;
     for (const x of T.X) {
-      const q = tlV(x),
+      const q = depuisTroisNombres(x),
         i = arbres.findIndex(t => Sphere.distance(t.p, q) < 0.004);
       if (i >= 0) arbres.splice(i, 1);
     }
     this.G = this.G.filter(g => arbres.includes(g.t));
     for (const x of T.P) {
-      const q = tlV(x),
+      const q = depuisTroisNombres(x),
         a = m.an - x[3];
       if (arbres.length >= MAXT - 14 || !tlSol(q)) continue;
-      addRes(arbres, MAXT, q, clamp(0.7 + a * 0.55, 0.7, 3));
+      ajouterRessource(arbres, MAXT, q, clamp(0.7 + a * 0.55, 0.7, 3));
       const t = arbres[arbres.length - 1];
       t.sap = t.amt < 1;
       t.jeu = 1;
@@ -91,14 +91,14 @@ class TempsLong extends Systeme {
       t.gard = 1;
     }
     for (const r of T.R.slice()) {
-      const q = tlV(r.p);
+      const q = depuisTroisNombres(r.p);
       let t = Sphere.plusProche(arbres, q, 0.006, t => !t.dead);
       if (!t) {
         if (!tlSol(q)) {
           T.R.splice(T.R.indexOf(r), 1);
           continue;
         }
-        addRes(arbres, MAXT, q, 3);
+        ajouterRessource(arbres, MAXT, q, 3);
         t = arbres[arbres.length - 1];
       }
       t.doy = r;
@@ -114,7 +114,7 @@ class TempsLong extends Systeme {
         t.jeu ||
         Planete.estPolaire(t.p) ||
         Planete.estDesert(t.p) ||
-        T.R.some(r => Sphere.distance(tlV(r.p), t.p) < 0.5)
+        T.R.some(r => Sphere.distance(depuisTroisNombres(r.p), t.p) < 0.5)
       )
         continue;
       tlDoyen(T, t, Math.round(rnd(90, 420)));
@@ -151,7 +151,7 @@ class TempsLong extends Systeme {
 
   /* une année de forêt : ce qui a poussé reste, ce qui est tombé ne revient pas */
   ansDeForet(T, an) {
-    const c = lkE() || { c: 0, J: 6 },
+    const c = equilibreDuMonde() || { c: 0, J: 6 },
       n = clamp(Math.round((c.J || 6) / 4 + c.c * 2 + rnd(-1, 1)), 0, 5);
     for (let i = 0; i < n && T.P.length < 34; i++) {
       const Z = Math.random() < 0.45 ? this.G.filter(g => tlPres(T, g.t.p, 0.3)) : this.G,
@@ -161,16 +161,19 @@ class TempsLong extends Systeme {
           Sphere.autourDe(
             s.t.p,
             0.1,
-            q => tlSol(q) && Sphere.distance(q, s.t.p) > 0.035 && !T.P.some(p => Sphere.distance(tlV(p), q) < 0.03),
+            q => tlSol(q) && Sphere.distance(q, s.t.p) > 0.035 && !T.P.some(p => Sphere.distance(depuisTroisNombres(p), q) < 0.03),
             14
           );
-      if (q) T.P.push([...tl3(q), an]);
+      if (q) T.P.push([...enTroisNombres(q), an]);
     }
     if (Math.random() < 0.6 && T.X.length < 40) {
       const pr = Math.random() < 0.25,
         g = pick(
           this.G.filter(
-            g => (!pr || tlPres(T, g.t.p, 0.26)) && !T.X.includes(g.a) && !T.R.some(r => Sphere.distance(tlV(r.p), g.t.p) < 0.004)
+            g =>
+              (!pr || tlPres(T, g.t.p, 0.26)) &&
+              !T.X.includes(g.a) &&
+              !T.R.some(r => Sphere.distance(depuisTroisNombres(r.p), g.t.p) < 0.004)
           )
         );
       if (g) T.X.push(g.a);
@@ -197,10 +200,10 @@ class TempsLong extends Systeme {
     for (const t of arbres)
       if (t.jeu && !t.gard && !t.dead && t.amt >= 1.2 && (t.age || 0) > 0.3) {
         t.gard = 1;
-        T.P.push([...tl3(t.p), m.an - 1]);
+        T.P.push([...enTroisNombres(t.p), m.an - 1]);
       }
     T.P = T.P.filter(p => {
-      const q = tlV(p);
+      const q = depuisTroisNombres(p);
       return arbres.some(t => !t.dead && t.amt > 0 && Sphere.distance(t.p, q) < 0.004);
     }).slice(-36);
     for (const g of this.G)
@@ -229,7 +232,13 @@ class TempsLong extends Systeme {
     if (T.R.length < 3) {
       const t = pick(
         arbres.filter(
-          t => !t.sap && !t.jeu && t.amt > 2.4 && !t.doy && !Planete.estDesert(t.p) && !T.R.some(r => Sphere.distance(tlV(r.p), t.p) < 0.4)
+          t =>
+            !t.sap &&
+            !t.jeu &&
+            t.amt > 2.4 &&
+            !t.doy &&
+            !Planete.estDesert(t.p) &&
+            !T.R.some(r => Sphere.distance(depuisTroisNombres(r.p), t.p) < 0.4)
         )
       );
       if (t) {
@@ -298,8 +307,8 @@ class TempsLong extends Systeme {
     if (L.length >= 3) L.splice(L[0].auto ? 0 : 1, 1);
     const cN = cn.clone().addScaledVector(cf, -cn.dot(cf)).normalize();
     L.push({
-      cf: tl3(cf),
-      cn: tl3(cN),
+      cf: enTroisNombres(cf),
+      cn: enTroisNombres(cN),
       d: +d.toFixed(2),
       l: +(relief.lift || 0).toFixed(3),
       lt: +(relief.lt || 0).toFixed(3),
@@ -346,7 +355,7 @@ class TempsLong extends Systeme {
     const an = memoireDePlanete.m.an,
       l = A.L.find(l => {
         if (l.I.some(i => i.a === an && albS(l, i) === ecosysteme.si)) return false;
-        const q = tlV(l.cf);
+        const q = depuisTroisNombres(l.cf);
         return q.dot(directionDuSoleil) > 0.45 && !Planete.pleut(q) && ecosysteme.f > 0.12;
       });
     if (!l) return;
@@ -364,13 +373,13 @@ class TempsLong extends Systeme {
     };
     /* un nuage devant l'objectif : on le laisse passer */ const nu = clouds.filter(c => {
       const g = c.piv.children[0];
-      return c.piv.visible && g && g.getWorldPosition(_gsA).normalize().dot(tlV(l.cf)) > 0.66;
+      return c.piv.visible && g && g.getWorldPosition(_gsA).normalize().dot(depuisTroisNombres(l.cf)) > 0.66;
     });
     let u = null;
     try {
       for (const c of nu) c.piv.visible = false;
-      faceAuCiel.copy(tlV(l.cf));
-      nordDeLaVue.copy(tlV(l.cn));
+      faceAuCiel.copy(depuisTroisNombres(l.cf));
+      nordDeLaVue.copy(depuisTroisNombres(l.cn));
       Regard.relireLesAngles();
       positionDeVue.d = l.d;
       positionDeVue.tth = null;
@@ -415,13 +424,13 @@ class TempsLong extends Systeme {
       T = tlT();
     let s = '';
     if (T && T.R.length)
-      s += '<h4 class="bkh">Les arbres remarquables</h4><p>' + T.R.map(r => `${meH(r.n)}, ${tlAge(r)} ans`).join(' · ') + '</p>';
+      s += '<h4 class="bkh">Les arbres remarquables</h4><p>' + T.R.map(r => `${enTexteSur(r.n)}, ${tlAge(r)} ans`).join(' · ') + '</p>';
     if (A && A.L.length) {
       s += '<h4 class="bkh">Le même endroit, d’année en année</h4>';
       const S = ['au printemps', 'en été', 'à l’automne', 'en hiver'];
       A.L.forEach((l, n) => {
         s +=
-          `<p class="czsmall">${meH(l.n)}</p>` +
+          `<p class="czsmall">${enTexteSur(l.n)}</p>` +
           (albVue(l, n) || '<p class="czsmall">La première photo se prendra d’elle-même, un jour de beau temps.</p>');
       });
     }
@@ -430,8 +439,8 @@ class TempsLong extends Systeme {
 }
 const tempsLong = new TempsLong();
 const tlT = () => memoireDePlanete.m && memoireDePlanete.m.T,
-  tl3 = p => [+p.x.toFixed(4), +p.y.toFixed(4), +p.z.toFixed(4)],
-  tlV = a => new V3(a[0], a[1], a[2]).normalize();
+  enTroisNombres = p => [+p.x.toFixed(4), +p.y.toFixed(4), +p.z.toFixed(4)],
+  depuisTroisNombres = a => new V3(a[0], a[1], a[2]).normalize();
 const TLNOM = [
   'Le Vieux Chêne',
   'L’Ancêtre',
@@ -455,7 +464,7 @@ function tlDoyen(T, t, age) {
   const pris = T.R.map(r => r.n),
     n = pick(TLNOM.filter(n => !pris.includes(n)));
   if (!n) return null;
-  const r = { p: tl3(t.p), y: memoireDePlanete.m.an - age, n };
+  const r = { p: enTroisNombres(t.p), y: memoireDePlanete.m.an - age, n };
   T.R.push(r);
   t.doy = r;
   t.s0 = t.s;
@@ -468,7 +477,7 @@ function tlTailles() {
 }
 
 const tlFem = n => /^La /.test(n),
-  tlPres = (T, p, a) => T.c && Sphere.distance(tlV(T.c), p) < a;
+  tlPres = (T, p, a) => T.c && Sphere.distance(depuisTroisNombres(T.c), p) < a;
 
 /* ---------- l'album : le même endroit, d'année en année ---------- */
 async function tlLit() {
@@ -479,7 +488,7 @@ async function tlLit() {
   tempsLong.al = v && v.s === s && Array.isArray(v.L) ? v : { s, L: [] };
   if (!tempsLong.al.L.length) {
     const T = tlT(),
-      q = T && T.c ? tlV(T.c) : tempsLong.G.length ? pick(tempsLong.G).t.p : null;
+      q = T && T.c ? depuisTroisNombres(T.c) : tempsLong.G.length ? pick(tempsLong.G).t.p : null;
     if (q) tempsLong.lieu(q, rgdAngle(q), 14.6, 'La planète a choisi cet endroit');
   }
 }
@@ -487,6 +496,6 @@ async function tlLit() {
 tempsLong.brancher();
 $('czpPh').insertAdjacentHTML('afterend', '<button id="czpIci">📌 Une photo d’ici, à chaque saison</button>');
 $('czpIci').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   tempsLong.ici();
 });

@@ -15,7 +15,7 @@ class Ecosysteme {
     const t = clk() / CZSEASON,
       si = Math.floor(t) % 4,
       f = t - Math.floor(t),
-      up = k => ss3(clamp(f / k, 0, 1));
+      up = k => enDouceur(clamp(f / k, 0, 1));
     this.si = si;
     this.f = f;
     this.year = Math.floor(t / 4) + 1;
@@ -23,9 +23,9 @@ class Ecosysteme {
     this.grow = G[(si + 3) % 4] + (G[si] - G[(si + 3) % 4]) * up(0.15);
     this.snow = si === 3 ? up(0.2) : si === 0 ? 1 - up(0.15) : 0;
     this.aut = si === 2 ? up(0.3) : si === 3 ? 1 : si === 0 ? 1 - up(0.25) : 0;
-    this.dry = si === 1 ? up(0.35) * (1 - ss3(clamp((f - 0.85) / 0.15, 0, 1))) : 0;
+    this.dry = si === 1 ? up(0.35) * (1 - enDouceur(clamp((f - 0.85) / 0.15, 0, 1))) : 0;
     this.spring = si === 0 ? 1 - up(0.6) : 0;
-    this.freeze = si === 3 ? ss3(clamp((f - 0.1) / 0.2, 0, 1)) : si === 0 ? 1 - up(0.1) : 0;
+    this.freeze = si === 3 ? enDouceur(clamp((f - 0.1) / 0.2, 0, 1)) : si === 0 ? 1 - up(0.1) : 0;
     if (t < 1) {
       this.snow = this.freeze = this.aut = 0;
       this.grow = 1.6;

@@ -117,7 +117,7 @@ class JourneeEntiere extends Systeme {
         u = i / N,
         k = Sphere.adoucir(u * 5, u * 5 + 1, t) * (1 - Sphere.adoucir(9 + u * 4, 11 + u * 4, t));
       if (k < 0.02 || p.dot(contemplation.vc) < 0.4) continue;
-      Dessin.repereEn(p, tgFixe(p), Planete.rayonDuSol(p) + 0.012, 0.7 + 0.5 * k);
+      Dessin.repereEn(p, directionStable(p), Planete.rayonDuSol(p) + 0.012, 0.7 + 0.5 * k);
       jrPas.setMatrixAt(n, _zM);
       jrPas.setColorAt(n++, _jrK.setRGB(1, 0.86 - 0.2 * u, 0.5 + 0.4 * u).multiplyScalar(k * 0.8));
     }
@@ -147,7 +147,7 @@ class JourneeEntiere extends Systeme {
     memoireDePlanete.ouvrir(false);
     memoireDePlanete.aller(id);
     Object.assign(this, { on: 1, st: 'aube', k: e.me.k, t: 0, T: [], L: [], vu: {}, ph: -1, fi: 0, el: e.p.dot(directionDuSoleil) });
-    if (enPause) setSpeed(1);
+    if (enPause) reglerLaVitessepgSim(1);
   }
 
   arreter() {
@@ -224,7 +224,7 @@ const jrHtml = i =>
         .map(h => {
           const L = i.jr.L.filter(l => l[0] === h);
           return L.length
-            ? `<p><i>${L[0][1] === '·' ? '🌤️' : L[0][1]}</i>${JRH[h][0]}, ${L.map(l => meH(l[2])).join(' ; puis ')}.</p>`
+            ? `<p><i>${L[0][1] === '·' ? '🌤️' : L[0][1]}</i>${JRH[h][0]}, ${L.map(l => enTexteSur(l[2])).join(' ; puis ')}.</p>`
             : '';
         })
         .join('')

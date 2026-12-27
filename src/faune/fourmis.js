@@ -58,9 +58,13 @@ const z8Geo = Forme.assembler([
   [Forme.sphere(0.011, 6, 5), '#6e3420', Forme.placeSimple(0, 0.015, 0.004, 0.7, 0.7, 1.2)],
   [Forme.sphere(0.017, 7, 5), '#3a1a10', Forme.placeSimple(0, 0.017, -0.024, 0.85, 0.85, 1.25)],
   ...[-1, 0, 1].flatMap(i =>
-    [-1, 1].map(d => [Forme.boite(0.026, 0.0035, 0.0035), '#2a120a', MR(d * 0.017, 0.008, i * 0.011 + 0.003, 1, 1, 1, 0, -d * i * 0.5)])
+    [-1, 1].map(d => [
+      Forme.boite(0.026, 0.0035, 0.0035),
+      '#2a120a',
+      matriceTournee(d * 0.017, 0.008, i * 0.011 + 0.003, 1, 1, 1, 0, -d * i * 0.5)
+    ])
   ),
-  ...[-1, 1].map(d => [Forme.boite(0.003, 0.003, 0.018), '#2a120a', MR(d * 0.007, 0.022, 0.04, 1, 1, 1, -0.4, d * 0.45)])
+  ...[-1, 1].map(d => [Forme.boite(0.003, 0.003, 0.018), '#2a120a', matriceTournee(d * 0.007, 0.022, 0.04, 1, 1, 1, -0.4, d * 0.45)])
 ]);
 const z8Ant = Forme.enNombreAvecContour(z8Geo, fourmiliere.n * 3 + 20, 0.0025),
   z8Load = Forme.enNombreAvecContour(
@@ -76,7 +80,16 @@ const z8Nest = Forme.enNombreAvecContour(
     ...Array.from({ length: 16 }, (_, i) => [
       Forme.boite(0.05, 0.008, 0.01),
       i % 3 ? '#6e4527' : '#c59a5c',
-      MR(Math.cos(i * 2.4) * (0.07 + i * 0.006), 0.1 - i * 0.0052, Math.sin(i * 2.4) * (0.07 + i * 0.006), 1, 1, 1, 0.3, i * 1.7)
+      matriceTournee(
+        Math.cos(i * 2.4) * (0.07 + i * 0.006),
+        0.1 - i * 0.0052,
+        Math.sin(i * 2.4) * (0.07 + i * 0.006),
+        1,
+        1,
+        1,
+        0.3,
+        i * 1.7
+      )
     ])
   ]),
   3,

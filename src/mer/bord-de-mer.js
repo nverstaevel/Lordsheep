@@ -141,7 +141,8 @@ class BordDeMer extends Systeme {
     }
     this.gz = null;
     this.R0 = this.pointEn(0.3, BWN.ba * 0.26 + 0.34);
-    for (let i = 0; i < BWN.hu; i++) this.U.push({ ...ozOis(this.pointEn(0.05, i * 0.15 - 0.3)), i, t: rnd(1, 5), st: 'sol', pi: 0 });
+    for (let i = 0; i < BWN.hu; i++)
+      this.U.push({ ...nouvelOiseau(this.pointEn(0.05, i * 0.15 - 0.3)), i, t: rnd(1, 5), st: 'sol', pi: 0 });
     for (let i = 0; i < 5; i++) {
       const p = this.pointEn(-0.62 - 0.14 * (i % 2), (i - 2) * 0.5);
       if (Planete.altitude(p) > NIVEAU_DES_TERRES && !arbres.some(t => !t.dead && Sphere.distance(t.p, p) < 0.02))
@@ -198,13 +199,13 @@ class BordDeMer extends Systeme {
     }
     for (let i = 0; i < BWN.mc + 1; i++) {
       const T = this.trou[i % 6];
-      this.M.push({ ...ozOis(T.p, T.y), i, tr: T, st: 'pose', t: rnd(2, 12), k: 0, po: 0, pe: i === BWN.mc });
+      this.M.push({ ...nouvelOiseau(T.p, T.y), i, tr: T, st: 'pose', t: rnd(2, 12), k: 0, po: 0, pe: i === BWN.mc });
     }
     for (let i = 0; i < BWN.mo; i++) {
       const C = this.cor[i % 8];
-      this.K.push({ ...ozOis(C.p, C.y), i, C, t: rnd(3, 14), st: 'pose' });
+      this.K.push({ ...nouvelOiseau(C.p, C.y), i, C, t: rnd(3, 14), st: 'pose' });
     }
-    this.L = { ...ozOis(this.pointEn(0.9, 0), 1.5), t: 12, k: 1, a: 0, st: 'plane' };
+    this.L = { ...nouvelOiseau(this.pointEn(0.9, 0), 1.5), t: 12, k: 1, a: 0, st: 'plane' };
   }
 
   vivre(dt) {
@@ -275,7 +276,7 @@ class BordDeMer extends Systeme {
         for (const o of this.O)
           if (see(o.p)) {
             const w = 0.3 * leVent * (1 + 0.6 * Math.sin(now * 2.3 - o.p.dot(this.f) * 90));
-            Dessin.repereEn(o.p, o.h, gfHaut(o, o.y) - 0.012, o.s, w * 0.5, w * 0.4);
+            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y) - 0.012, o.s, w * 0.5, w * 0.4);
             Dessin.ajouter(bmOya, _zM, _bmK.set(ecosysteme.si === 3 ? '#e0d8c0' : ecosysteme.si === 2 ? '#f0e0b0' : '#ffffff'));
           }
       if (loin < 20) {
@@ -345,7 +346,7 @@ class BordDeMer extends Systeme {
             );
             _bmA.copy(_zM);
             Dessin.ajouter(bmHuC, _bmA);
-            hbVole(_bmA, 0.75 * Math.sin(now * 18 + u.ph), !v, v ? '#e8e8ee' : '#1e1e26', 0.9);
+            battreDesAilesEn(_bmA, 0.75 * Math.sin(now * 18 + u.ph), !v, v ? '#e8e8ee' : '#1e1e26', 0.9);
           }
         for (const g of this.G)
           if (g.k > 0.04 && see(g.p)) {
@@ -393,7 +394,7 @@ class BordDeMer extends Systeme {
             Dessin.repereEn(
               m.p,
               m.h,
-              gfHaut(m, m.y) + (v ? 0 : 0.003 * Math.abs(Math.sin(now * 2 + m.ph))),
+              hauteurDesPattes(m, m.y) + (v ? 0 : 0.003 * Math.abs(Math.sin(now * 2 + m.ph))),
               (m.pe ? 1.05 : 1.35) * m.k,
               v ? 1.15 : am ? 0.12 : 0,
               !v ? 0.05 * Math.sin(now * 1.6 + m.ph) : 0.1 * Math.sin(now * 2 + m.ph),
@@ -429,7 +430,7 @@ class BordDeMer extends Systeme {
                     .addScaledVector(k.p, -k.p.dot(_bm2.copy(k.p).sub(F.p)))
                     .normalize()
                 : k.h,
-              gfHaut(k, k.y),
+              hauteurDesPattes(k, k.y),
               g ? 2.1 : 1.3,
               0,
               v ? 0.12 * Math.sin(now * 0.9 + k.ph) : 0,
@@ -437,7 +438,7 @@ class BordDeMer extends Systeme {
             );
             _bmA.copy(_zM);
             Dessin.ajouter(bmMoC, _bmA);
-            hbVole(_bmA, g ? 0.1 + 0.2 * Math.sin(now * 3) : 0.55 * Math.sin(now * 10 + k.ph), !v, '#b8c2d0', 1.15);
+            battreDesAilesEn(_bmA, g ? 0.1 + 0.2 * Math.sin(now * 3) : 0.55 * Math.sin(now * 10 + k.ph), !v, '#b8c2d0', 1.15);
             if (g && k.po && bmPoi.count < BWN.mc + 1) {
               Dessin.attacher(_bmB, _bmA, 0, 0.049, 0.044, 0, 0, 0);
               Dessin.ajouter(bmPoi, _bmB);
@@ -553,7 +554,7 @@ class BordDeMer extends Systeme {
       if (u.u >= 1 && Sphere.distance(u.p, p) < 0.02) {
         u.tg = null;
         u.pi = 0;
-        ozVol(u, this.pointEn(rnd(-0.05, 0.1), rnd(-0.9, 0.9)), 0);
+        commencerLEnvol(u, this.pointEn(rnd(-0.05, 0.1), rnd(-0.9, 0.9)), 0);
       }
     if (Sphere.distance(this.gn, p) < 0.025 && this.gs === 'calme' && (this.oe || this.pt)) this.gt = 0;
     for (const m of this.M) if (!m.pe && m.st === 'pose' && m.k > 0.8 && Sphere.distance(m.p, p) < 0.015) m.t = 0;
@@ -730,7 +731,7 @@ class BordDeMer extends Systeme {
       nuit = Horloge.soleil(this.c) < -0.12;
     let rep = 0;
     for (const u of this.U) {
-      if (!ozFil(u, dt, 0.22)) continue;
+      if (!poursuivreLeVol(u, dt, 0.22)) continue;
       u.t -= dt;
       u.moving = 0;
       if (!basse || nuit) {
@@ -738,7 +739,7 @@ class BordDeMer extends Systeme {
         if (Sphere.distance(u.p, q) > 0.003) {
           if (u.t <= 0 || u.st === 'sol') {
             u.st = 'rep';
-            ozVol(u, q, this.poser(q));
+            commencerLEnvol(u, q, this.poser(q));
             u.t = 2;
           }
         } else {
@@ -751,7 +752,7 @@ class BordDeMer extends Systeme {
         if (u.st === 'rep') {
           u.st = 'sol';
           const q = this.pointEn(rnd(-0.05, 0.1), rnd(-0.9, 0.9));
-          ozVol(u, q, 0);
+          commencerLEnvol(u, q, 0);
           u.t = u.T + rnd(0, 1);
           continue;
         }
@@ -885,7 +886,7 @@ class BordDeMer extends Systeme {
       if (m.pe) {
         const vu = ecosysteme.si === 1 && ecosysteme.f > 0.12 && ecosysteme.f < 0.97 && this.yp !== ecosysteme.year;
         if (m.st === 'plonge' || m.st === 'vole') {
-          if (ozFil(m, dt, 0.3)) {
+          if (poursuivreLeVol(m, dt, 0.3)) {
             if (m.st === 'vole') {
               m.st = 'plonge';
               if (pr) lancerGerbe(2, m.p, ['#ffffff'], 4, 0.3, 0.5, 0.8, 0.03, 1.5);
@@ -908,7 +909,7 @@ class BordDeMer extends Systeme {
           ) {
             this.yp = ecosysteme.year;
             m.st = 'vole';
-            ozVol(m, this.pointEn(2.1, -1.2), R - Planete.rayonDuSol(this.pointEn(2.1, -1.2, _bm1)), 4);
+            commencerLEnvol(m, this.pointEn(2.1, -1.2), R - Planete.rayonDuSol(this.pointEn(2.1, -1.2, _bm1)), 4);
             this.noter('petitmacareux', m.p);
           }
         }
@@ -922,7 +923,7 @@ class BordDeMer extends Systeme {
         m.y = m.tr.y;
         continue;
       }
-      if (!ozFil(m, dt, m.st === 'va' ? 0.25 : 0.45)) {
+      if (!poursuivreLeVol(m, dt, m.st === 'va' ? 0.25 : 0.45)) {
         if (m.st === 'rentre' && m.po && Lg.pr === m && m.u > 0.55) {
           m.po = 0;
           Lg.pr = null;
@@ -941,7 +942,7 @@ class BordDeMer extends Systeme {
         if (m.t <= 0) {
           m.st = 'rentre';
           m.po = 1;
-          ozVol(m, m.tr.p, m.tr.y, 3.6);
+          commencerLEnvol(m, m.tr.p, m.tr.y, 3.6);
           if (Lg.st === 'plane' && Lg.t <= 0 && Math.random() < 0.5) {
             Lg.pr = m;
             Lg.t = 9;
@@ -972,7 +973,7 @@ class BordDeMer extends Systeme {
           const q = this.pointEn(rnd(1, 2), rnd(-2.2, -0.4));
           if (Planete.altitude(q) < -0.008) {
             m.st = 'va';
-            ozVol(m, q, R - Planete.rayonDuSol(q), 3.2);
+            commencerLEnvol(m, q, R - Planete.rayonDuSol(q), 3.2);
           } else m.t = 1;
         }
       }
@@ -983,7 +984,7 @@ class BordDeMer extends Systeme {
     }
     if (!ete) this.re = 0;
     for (const k of this.K) {
-      if (!ozFil(k, dt, 0.4)) continue;
+      if (!poursuivreLeVol(k, dt, 0.4)) continue;
       k.t -= dt;
       if (k.t <= 0 && jour) {
         k.t = rnd(8, 26);
@@ -991,10 +992,10 @@ class BordDeMer extends Systeme {
           k.st = 'tour';
           k.t = 0.1;
           const q = this.pointEn(rnd(0.8, 1.8), rnd(-2.4, 0.2));
-          ozVol(k, q, rnd(0.6, 1.3), 4);
+          commencerLEnvol(k, q, rnd(0.6, 1.3), 4);
         } else {
           k.st = 'pose';
-          ozVol(k, k.C.p, k.C.y, 4);
+          commencerLEnvol(k, k.C.p, k.C.y, 4);
           k.t = k.T + rnd(8, 26);
         }
       }

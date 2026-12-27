@@ -66,7 +66,7 @@ class VagueQuiDeferle extends Systeme {
     const g = _vq1.copy(m.g).normalize().clone(),
       va = p => {
         for (let k = 0; k < 10; k++) {
-          const x = mrH(p);
+          const x = hauteurParRapportALaMer(p);
           if (Math.abs(x) < 0.0015) break;
           p.addScaledVector(g, clamp(-x * 0.12, -0.008, 0.008)).normalize();
         }
@@ -75,7 +75,7 @@ class VagueQuiDeferle extends Systeme {
       c = va(m.p.clone()),
       l = new V3().crossVectors(g, c).normalize(),
       C = [];
-    if (Math.abs(mrH(c)) > 0.006) return null;
+    if (Math.abs(hauteurParRapportALaMer(c)) > 0.006) return null;
     for (let i = 0; i < VQD.na; i++) {
       const p = va(
         c
@@ -83,7 +83,7 @@ class VagueQuiDeferle extends Systeme {
           .addScaledVector(l, (i - (VQD.na - 1) / 2) * (0.62 / VQD.na) * 0.1)
           .normalize()
       );
-      if (Math.abs(mrH(p)) > 0.008) return null;
+      if (Math.abs(hauteurParRapportALaMer(p)) > 0.008) return null;
       C.push({ p, h: null, sol: new Float32Array(20) });
     }
     /* la direction du large se lisse d'une tranche à l'autre */
@@ -95,7 +95,7 @@ class VagueQuiDeferle extends Systeme {
       if (h.dot(g) > 0) h.negate();
       C[i].h = h;
       for (let j = 0; j < 20; j++)
-        C[i].sol[j] = mrH(
+        C[i].sol[j] = hauteurParRapportALaMer(
           _vq2
             .copy(p)
             .addScaledVector(h, (-0.16 + 0.03 * j) / R)

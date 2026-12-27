@@ -282,7 +282,7 @@ class CarnetDeFamille {
 }
 const carnetDeFamille = new CarnetDeFamille();
 
-const pfTour = (e, p, dt, v = 3) => Animal.orienter(e, p, Math.min(1, dt * v));
+const tournerLeCorps = (e, p, dt, v = 3) => Animal.orienter(e, p, Math.min(1, dt * v));
 /* la culbute : un tour complet autour du ventre */
 
 function pfPoudre(p) {
@@ -380,14 +380,14 @@ const pfOiM = Forme.enNombreAvecContour(
     0.004
   );
 
-function pfReset() {
+function remiseAZeroDesPetitesFamilles() {
   petitesFamilles.st = {};
   petitesFamilles.O = [];
   petitesFamilles.an = -1;
   petitesFamilles.on = 1;
   for (const m of [pfOiM, pfOiL, pfOiR]) m.count = 0;
 }
-function pfSim(dt) {
+function vieDesPetitesFamilles(dt) {
   if (!petitesFamilles.on || relief.play) return;
   if (betes.bears.some(b => b.fini)) betes.bears = betes.bears.filter(b => !b.fini);
   petitesFamilles.vivreOurse(dt);
@@ -398,7 +398,7 @@ function pfSim(dt) {
     if (!chante) w.hu = 0;
   }
 }
-function pfFrame(rdt, now) {
+function dessinDesPetitesFamilles(rdt, now) {
   let i = 0;
   if (petitesFamilles.on && !relief.play)
     for (const o of petitesFamilles.O) {

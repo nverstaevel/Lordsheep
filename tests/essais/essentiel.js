@@ -1,5 +1,5 @@
 /**
- * L'essentiel en deux minutes : une seule page ouverte, une question par épreuve, et une réponse par oui ou non.
+ * L'essentiel en trois minutes : une seule page ouverte, une question par épreuve, et une réponse par oui ou non.
  * Chaque épreuve rend la liste de ce qui ne va pas ; une liste vide veut dire que tout va bien.
  */
 const EPREUVES = {
@@ -82,6 +82,80 @@ const EPREUVES = {
     }
     if (avant > 0.02) defauts.push('n’arrive pas : ' + avant.toFixed(3));
     return defauts.slice(0, 4);
+  },
+
+  'les parts du monde se préparent chacune à leur tour'() {
+    const manque = [];
+    /* tout le monde a demandé sa place en même temps, et le monde a déjà vécu : chacun doit l'avoir eue */
+    __vivre(400);
+    for (const [nom, champ] of [
+      ['vieuxSentiers', 'S'],
+      ['bergesQuiAvancent', 'V'],
+      ['lisieresQuiBougent', 'F'],
+      ['roncesEtHaies', 'L']
+    ])
+      if (!__ev(nom)[champ]) manque.push(nom + ' attend encore');
+    return manque;
+  },
+
+  'les sentiers et les virages restent au sec'() {
+    const defauts = [],
+      Planete = __ev('Planete');
+    for (const s of __ev('vieuxSentiers').S) if (s.L.some(p => Planete.altitude(p) < 0)) defauts.push('un sentier dans la mer');
+    for (const f of __ev('lisieresQuiBougent').F)
+      if ([...f.A, ...f.D].some(o => !Planete.convientALHerbe(o.p))) defauts.push('une lisière hors de l’herbe');
+    return defauts;
+  },
+
+  'un lieu se souvient, et un trait passe de mère en fille'() {
+    const defauts = [],
+      m = __ev('memoireDePlanete').m,
+      souvenirs = __ev('myosotis'),
+      Robes = __ev('RobesDeFamille');
+    let p = null;
+    for (let i = 0; i < 200 && !p; i++) if (__ev('Planete').convientAuxFleurs(__lieu(i, 200))) p = __lieu(i, 200);
+    const avant = souvenirs.st.nes;
+    souvenirs.retenir('duel', p);
+    souvenirs.retenir('duel', p);
+    if (souvenirs.st.nes !== avant + 1) defauts.push('deux souvenirs au même endroit');
+    const mere = m.A[0],
+      filles = Array.from({ length: 60 }, (_, i) => ({ id: 90000 + i, me: mere.id })),
+      pareilles = filles.filter(f => Robes.deLignee(f) === Robes.deLignee(mere)).length;
+    if (pareilles < 25) defauts.push('seulement ' + pareilles + ' filles sur 60 ressemblent à leur mère');
+    return defauts;
+  },
+
+  'cent ans tiennent dans la mémoire'() {
+    const memoire = __ev('memoireDePlanete'),
+      garde = memoire.m,
+      defauts = [];
+    memoire.m = JSON.parse(JSON.stringify(garde));
+    for (let i = 0; i < 100; i++) memoire.passerAnnee(1);
+    const taille = JSON.stringify(memoire.m).length,
+      ages = __ev('agesDeLaPlanete').lister(memoire.m);
+    if (taille > 120000) defauts.push(Math.round(taille / 1000) + ' ko');
+    if (!ages.length || ages.some(a => !a.t || !a.d)) defauts.push('un âge sans nom');
+    if (/undefined|NaN/.test(__ev('agesDeLaPlanete').enHtml())) defauts.push('le carnet bafouille');
+    memoire.m = garde;
+    return defauts;
+  },
+
+  'on peut tout faire au clavier'() {
+    const defauts = [],
+      face = __ev('faceAuCiel').clone(),
+      frappe = key => document.getElementById('c').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    __ev('czPanel(false)');
+    frappe('ArrowLeft');
+    if (face.angleTo(__ev('faceAuCiel')) < 0.001) defauts.push('les flèches ne tournent pas');
+    frappe('v');
+    if (!document.getElementById('ptsDit').textContent) defauts.push('V ne montre personne');
+    const pourTous = __ev('pourTous');
+    for (const choix of ['oui', 'non']) {
+      pourTous.choisir('net', choix);
+      pourTous.choisir('doux', choix);
+      if (document.body.classList.contains('net') !== (choix === 'oui') || pourTous.mouvementsDoux() !== (choix === 'oui')) defauts.push('réglage ' + choix);
+    }
+    return defauts;
   },
 
   'les boutons répondent'() {

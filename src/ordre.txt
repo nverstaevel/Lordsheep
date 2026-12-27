@@ -68,6 +68,7 @@ son/sons-musique.js
 interface/annonces.js
 rendu/camera-controles.js
 rendu/tourner-vue-sur-meme.js
+interface/pour-tous.js
 interface/cours-du-temps.js
 interface/mode-contemplation-modeles.js
 interface/vue-contemplation.js

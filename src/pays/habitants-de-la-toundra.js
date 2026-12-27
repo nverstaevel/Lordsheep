@@ -4,9 +4,9 @@ const _tuA = new THREE.Matrix4(),
   _tu2 = new V3(),
   _tu3 = new V3(),
   _tuK = new THREE.Color();
-const tuSec = q =>
+const convientAuxToisons = q =>
     Planete.altitude(q) > 0.005 && Planete.altitude(q) < 0.13 && !(relief.on && Planete.estTropRaide(q)) && !Planete.estMouille(q, 0.006),
-  tuOk = q => tuSec(q) && Sphere.distance(q, toundra.c) < TUR + 0.05;
+  convientALaToundra = q => convientAuxToisons(q) && Sphere.distance(q, toundra.c) < TUR + 0.05;
 /* 1 : manteau d'hiver, 0 : manteau d'été */
 const tuBlanc = () =>
   ecosysteme.si === 3

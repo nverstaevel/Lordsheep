@@ -97,7 +97,7 @@ class Ocean {
   ligne(a, b, hm) {
     for (let i = 1; i < 9; i++)
       if (
-        !okOc(
+        !estEnPleineMer(
           _oc
             .copy(a)
             .lerp(b, i / 9)
@@ -129,7 +129,7 @@ class Ocean {
       for (let k = 0; k < 6; k++) {
         const j = mtNb[u * 6 + k];
         if (j < 0 || pa[j] >= 0) continue;
-        if (j !== a && !okOc(Planete.directionDuPoint(j, _oc), hm)) continue;
+        if (j !== a && !estEnPleineMer(Planete.directionDuPoint(j, _oc), hm)) continue;
         pa[j] = u;
         Q[n++] = j;
       }
@@ -150,7 +150,7 @@ class Ocean {
     for (let h = 0; h < Q.length; h++)
       for (let k = 0; k < 6; k++) {
         const j = mtNb[Q[h] * 6 + k];
-        if (j < 0 || vu[j] || !okOc(Planete.directionDuPoint(j, _oc), hm)) continue;
+        if (j < 0 || vu[j] || !estEnPleineMer(Planete.directionDuPoint(j, _oc), hm)) continue;
         vu[j] = 1;
         Q.push(j);
       }
@@ -232,7 +232,7 @@ class Ocean {
     const la = e.la || Math.max(0.035, sp * 1.6),
       lib = a => {
         offsetTo(e.p, e.h, a, la, _oc);
-        return okOc(_oc, hm);
+        return estEnPleineMer(_oc, hm);
       };
     let a = 0;
     if (tx && !e.la && !e.loc) {
@@ -292,9 +292,9 @@ class Ocean {
   cap(e, r = 0.5) {
     for (let i = 0; i < 14; i++) {
       const q = Sphere.decaler(e.p, rnd(r * 0.4, r), rnd(0, TAU), new V3());
-      if (okOc(q, -0.038) && okOc(_oa.copy(q).add(e.p).normalize(), -0.02)) return q;
+      if (estEnPleineMer(q, -0.038) && estEnPleineMer(_oa.copy(q).add(e.p).normalize(), -0.02)) return q;
     }
-    return Sphere.chercherLieu(q => okOc(q, -0.04), 200, e.p, 1) || e.p.clone();
+    return Sphere.chercherLieu(q => estEnPleineMer(q, -0.04), 200, e.p, 1) || e.p.clone();
   }
 
   bulles(p, r, s, c, l, vr, h, v = 0) {
@@ -473,9 +473,9 @@ class Ocean {
           for (const o of [0.15, 0.13, 0.11, 0.09, 0.075]) {
             const q = _oa.copy(sl.p).addScaledVector(C.out, o).normalize();
             if (
-              okOc(q, -0.02) &&
-              okOc(this.placer(q, C.out, 0.045, 0, _ob), -0.016) &&
-              okOc(this.placer(q, C.out, -0.045, 0, _ob), -0.016)
+              estEnPleineMer(q, -0.02) &&
+              estEnPleineMer(this.placer(q, C.out, 0.045, 0, _ob), -0.016) &&
+              estEnPleineMer(this.placer(q, C.out, -0.045, 0, _ob), -0.016)
             ) {
               K.q = q.clone();
               break;
@@ -903,7 +903,7 @@ class Ocean {
           .copy(o.p)
           .addScaledVector(o.h, -0.05 * dt * clamp(o.t, 0.2, 1.2))
           .normalize();
-        if (okOc(_oa, -0.018)) {
+        if (estEnPleineMer(_oa, -0.018)) {
           o.p.copy(_oa);
           o.h.addScaledVector(o.p, -o.p.dot(o.h)).normalize();
         }
@@ -956,7 +956,7 @@ class Ocean {
               .copy(o.p)
               .addScaledVector(o.h, 0.0032 * dt * (1 + 0.5 * Math.sin(o.w)))
               .normalize();
-            if (okOc(_oa, -0.018)) o.p.copy(_oa);
+            if (estEnPleineMer(_oa, -0.018)) o.p.copy(_oa);
             else o.t = 0;
             o.w += dt * 4;
           }

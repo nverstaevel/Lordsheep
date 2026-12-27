@@ -37,7 +37,7 @@ class LaisseDeMer extends Systeme {
     const g = _ld1.crossVectors(l.p, l.h),
       q = l.p.clone();
     for (let k = 0; k < 14; k++) {
-      const x = mrH(q);
+      const x = hauteurParRapportALaMer(q);
       if (Math.abs(x - y) < 0.002) break;
       q.addScaledVector(g, clamp((y - x) * 0.12, -0.006, 0.006)).normalize();
     }
@@ -59,7 +59,7 @@ class LaisseDeMer extends Systeme {
         ret: 0,
         k: 0
       };
-    neuf.y = mrH(neuf.q);
+    neuf.y = hauteurParRapportALaMer(neuf.q);
     /* une marée plus haute remporte l'ancienne ligne ; une plus basse la laisse sécher */
     l.D = (l.D || []).filter(d => d.y > y + 0.005).slice(-1);
     l.D.push(neuf);

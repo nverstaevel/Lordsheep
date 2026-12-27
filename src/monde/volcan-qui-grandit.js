@@ -219,7 +219,7 @@ const ilRad = Forme.enNombreAvecContour(
   1,
   0.004
 );
-const ilFrC = hbOis('#22222c', '#2c2c38', '#b8c0c8', 0.026, ILN.fr, [
+const ilFrC = oiseauDesHaies('#22222c', '#2c2c38', '#b8c0c8', 0.026, ILN.fr, [
     [Forme.boite(0.006, 0.003, 0.042), '#22222c', Forme.place(0.0085, 0.031, -0.07, 1, 1, 1, 0.1, 0.22)],
     [Forme.boite(0.006, 0.003, 0.042), '#22222c', Forme.place(-0.0085, 0.031, -0.07, 1, 1, 1, 0.1, -0.22)],
     [Forme.cone(0.0032, 0.02, 5), '#b8c0c8', Forme.place(0, 0.05, 0.052, 1, 1, 1, Math.PI / 2)]

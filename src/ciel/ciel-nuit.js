@@ -92,7 +92,7 @@ const etoC = (() => {
   const P = [],
     C = [],
     S = [],
-    r = meGraine(1986),
+    r = hasardSeme(1986),
     h = ciP(12.6, 44),
     n = h.clone().normalize(),
     up = new V3(0.35, 1, -0.2).addScaledVector(n, -new V3(0.35, 1, -0.2).dot(n)).normalize(),

@@ -21,11 +21,18 @@ class DegelDeLaToundra extends Systeme {
 
   peupler() {
     const c = toundra.c,
-      g = meGraine(Math.abs(Math.floor(c.x * 99991)) + 393),
+      g = hasardSeme(Math.abs(Math.floor(c.x * 99991)) + 393),
       C = [];
     for (let i = 0; i < DGLN.mares; i++) {
       const r = 0.017 + 0.016 * g(),
-        q = NappeDeSaison.creux(c, 0.15, r * 0.8, q => tuOk(q) && !C.some(o => Sphere.distance(o.q, q) < (o.r + r) * 0.8), g, 70);
+        q = NappeDeSaison.creux(
+          c,
+          0.15,
+          r * 0.8,
+          q => convientALaToundra(q) && !C.some(o => Sphere.distance(o.q, q) < (o.r + r) * 0.8),
+          g,
+          70
+        );
       if (q) C.push({ q, r });
     }
     if (!C.length) return;
@@ -37,7 +44,7 @@ class DegelDeLaToundra extends Systeme {
       for (let i = 0; i < 3; i++) this.G.push({ n, p: auBord(n, 0.2 + 0.4 * g()), a: g() * TAU, s: 0.6 + 0.8 * g(), ph: g() * 9 });
       for (let i = 0; i < DGLN.coton / this.N.length; i++) {
         const p = auBord(n, 0.86 + 0.5 * g());
-        if (tuOk(p)) this.L.push({ p, h: Sphere.capTire(p, g), s: 0.8 + 0.5 * g(), ph: g() * 9 });
+        if (convientALaToundra(p)) this.L.push({ p, h: Sphere.capTire(p, g), s: 0.8 + 0.5 * g(), ph: g() * 9 });
       }
     }
     this.O = this.N.slice(0, 3).flatMap((n, i) => {
@@ -62,7 +69,7 @@ class DegelDeLaToundra extends Systeme {
   vivre(dt) {
     if (relief.play || !toundra.on || !toundra.c) return;
     if (!this.N) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 6;
       return this.peupler();
     }
@@ -141,7 +148,7 @@ class DegelDeLaToundra extends Systeme {
     if (co > 0.03)
       for (const l of this.L) {
         if (l.p.dot(contemplation.vc) < 0.93) continue;
-        const v = leVent * (0.1 + 0.25 * czGustAt(l.p)) * (1 + 0.6 * Math.sin(now * 2.2 + l.ph));
+        const v = leVent * (0.1 + 0.25 * rafaleEn(l.p)) * (1 + 0.6 * Math.sin(now * 2.2 + l.ph));
         Dessin.repereEn(l.p, l.h, Planete.rayonDuSol(l.p) - 0.002, l.s * (0.5 + 0.5 * co), 0.05, v);
         Dessin.ajouter(dglTige, _zM);
         const k = A(0.35, 0.8, co);

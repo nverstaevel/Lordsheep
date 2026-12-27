@@ -75,7 +75,7 @@ class TortuesAuLarge extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !ocean.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
     if (!this.L) {
-      if ((this.essai -= dt) <= 0) {
+      if (this.monTour(dt)) {
         this.essai = 12;
         this.peupler();
       }
@@ -122,13 +122,13 @@ class TortuesAuLarge extends Systeme {
         }
       }
       _tgB.copy(o.p);
-      dpVa(o, o.q, o.v || 0.004, dt, 0.7);
+      nagerVers(o, o.q, o.v || 0.004, dt, 0.7);
       if (Planete.altitude(o.p) > -0.013) {
         o.p.copy(_tgB);
         o.h.negate();
         o.t = 0;
       }
-      dpPlonge(o, o.rv, dt, 0.4);
+      changerDeProfondeur(o, o.rv, dt, 0.4);
       o.w += dt * (0.8 + 170 * (o.v || 0));
     }
   }
@@ -137,7 +137,7 @@ class TortuesAuLarge extends Systeme {
     for (const m of tgTous) m.count = 0;
     if (!this.L || positionDeVue.d > 17) return;
     const a = this.age(),
-      s = 0.3 + 0.85 * clSs(0, 3.2, a);
+      s = 0.3 + 0.85 * adoucirEntre(0, 3.2, a);
     /* leur radeau d'algues, la première année */
     if (a > 0.1 && a < 1.05 && SousLesVagues.vu(this.large, 0.4))
       for (let i = 0; i < TGN; i++) {

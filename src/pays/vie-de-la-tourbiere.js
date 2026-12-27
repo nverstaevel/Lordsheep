@@ -325,7 +325,7 @@ function tbPeint(P, g, n) {
   for (let x = -0.74; x <= 0.54; x += 0.03) g.lineTo(x, Math.max(sousLaTerre.sol(x) - 0.01, tbVase(x)));
   g.lineTo(0.54, -0.1);
   g.closePath();
-  ssEnc(g, '#5a4a34', 0.012);
+  remplirALEncre(g, '#5a4a34', 0.012);
   g.save();
   g.clip();
   const G = g.createLinearGradient(0, 0, 0, 0.45);
@@ -342,7 +342,7 @@ function tbHaut(P, g, n) {
     const s = n(0.03, 0.06);
     g.beginPath();
     g.ellipse(x, sousLaTerre.sol(x) - s * 0.3, s, s * 0.62, 0, 0, TAU);
-    ssEnc(g, ['#a8c058', '#c8b44c', '#d0684a', '#b84a48'][i % 4], 0.006);
+    remplirALEncre(g, ['#a8c058', '#c8b44c', '#d0684a', '#b84a48'][i % 4], 0.006);
   }
   for (let i = 0; i < 16; i++) {
     const x = i < 8 ? n(-1.6, -0.8) : n(0.6, 1.6),
@@ -358,7 +358,7 @@ function tbHaut(P, g, n) {
     if (i % 2 && ecosysteme.si < 2) {
       g.beginPath();
       g.ellipse(x + l, b - h - 0.012, 0.017, 0.021, 0, 0, TAU);
-      ssEnc(g, '#fffef6', 0.004);
+      remplirALEncre(g, '#fffef6', 0.004);
     }
   }
 }
@@ -402,9 +402,9 @@ SSH.xlarve = (b, P, g, dt, now, h) => {
     g.lineTo(0.044 * i + 0.006 * Math.sin(now * 3 + i), 0.024);
     g.stroke();
   }
-  utO(g, -0.03, 0, 0.042, 0.017, 0, '#8a7a4a', 0.006);
-  utO(g, 0.018, -0.002, 0.018, 0.016, 0, '#9a8a54', 0.006);
-  utO(g, 0.025, -0.009, 0.007, 0.008, 0, '#e8d8a0', 0.003);
+  ovaleALEncre(g, -0.03, 0, 0.042, 0.017, 0, '#8a7a4a', 0.006);
+  ovaleALEncre(g, 0.018, -0.002, 0.018, 0.016, 0, '#9a8a54', 0.006);
+  ovaleALEncre(g, 0.025, -0.009, 0.007, 0.008, 0, '#e8d8a0', 0.003);
   g.lineWidth = 0.008;
   g.strokeStyle = '#c8a860';
   g.beginPath();
@@ -435,10 +435,10 @@ SSH.xtriton = (b, P, g, dt, now, h) => {
     g.quadraticCurveTo(-0.06, w, -0.1, -w);
     g.stroke();
   }
-  utO(g, 0, 0, 0.04, 0.015, 0, '#5a5a3a', 0.006);
-  utO(g, 0, 0.006, 0.03, 0.007, 0, '#f0903a', 0);
-  utO(g, 0.044, -0.002, 0.017, 0.014, 0, '#6a6a44', 0.006);
-  utO(g, 0.049, -0.006, 0.003, 0.003, 0, '#14141a', 0);
+  ovaleALEncre(g, 0, 0, 0.04, 0.015, 0, '#5a5a3a', 0.006);
+  ovaleALEncre(g, 0, 0.006, 0.03, 0.007, 0, '#f0903a', 0);
+  ovaleALEncre(g, 0.044, -0.002, 0.017, 0.014, 0, '#6a6a44', 0.006);
+  ovaleALEncre(g, 0.049, -0.006, 0.003, 0.003, 0, '#14141a', 0);
   g.beginPath();
   for (let i = 0; i < 6; i++) g.lineTo(-0.03 + i * 0.011, -0.014 - (i & 1 ? 0.018 : 0.006));
   g.strokeStyle = '#c86a3a';
@@ -462,9 +462,9 @@ SSH.xdyt = (b, P, g, dt, now, h) => {
     g.lineTo(-0.03 - 0.014 * Math.sin(now * 8 + i), 0.034);
     g.stroke();
   }
-  utO(g, 0, 0, 0.032, 0.016, 0, '#3a4a2a', 0.006);
-  utO(g, 0.004, -0.005, 0.02, 0.005, 0, '#c8a040', 0);
-  utO(g, -0.032, 0.002, 0.007, 0.007, 0, '#d8f0ff', 0.002);
+  ovaleALEncre(g, 0, 0, 0.032, 0.016, 0, '#3a4a2a', 0.006);
+  ovaleALEncre(g, 0.004, -0.005, 0.02, 0.005, 0, '#c8a040', 0);
+  ovaleALEncre(g, -0.032, 0.002, 0.007, 0.007, 0, '#d8f0ff', 0.002);
   g.restore();
   h('xdyt', x, y, 0.045);
 };
@@ -504,7 +504,7 @@ SSH.xbramure = (b, P, g, dt, now, h) => {
       }
       g.stroke();
     }
-  utO(g, b.x, b.y + 0.06, 0.03, 0.04, 0, '#a88a64', 0.008);
+  ovaleALEncre(g, b.x, b.y + 0.06, 0.03, 0.04, 0, '#a88a64', 0.008);
   h('xbramure', b.x, b.y, 0.16);
 };
 SSH.xchene = (b, P, g, dt, now, h) => {
@@ -516,8 +516,8 @@ SSH.xpollen = (b, P, g, dt, now, h) => {
   for (let i = 0; i < 6; i++) {
     const x = b.x + 0.05 * Math.cos(i * 1.9 + b.ph),
       y = b.y + 0.035 * Math.sin(i * 2.6 + b.ph);
-    utO(g, x, y, 0.009, 0.009, 0, '#f0cc5a', 0.003);
-    utO(g, x, y, 0.003, 0.003, 0, '#b8903a', 0);
+    ovaleALEncre(g, x, y, 0.009, 0.009, 0, '#f0cc5a', 0.003);
+    ovaleALEncre(g, x, y, 0.003, 0.003, 0, '#b8903a', 0);
   }
   h('xpollen', b.x, b.y, 0.07);
 };

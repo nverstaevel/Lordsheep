@@ -73,14 +73,14 @@ class VieDesPlantes {
     const ru = ruisseaux.gue(p);
     if (ru) return ru;
     const c = this.eau.filter(o => {
-      const q = vgB0(o);
+      const q = pointDeLaRive(o);
       return Sphere.distance(p, q) < 0.34 && vgDry(p, q);
     });
     if (c.length) {
       let b = null,
         bd = 9;
       for (const o of c) {
-        const d = Sphere.distance(p, vgB0(o));
+        const d = Sphere.distance(p, pointDeLaRive(o));
         if (d < bd) {
           bd = d;
           b = o;
@@ -121,11 +121,11 @@ class VieDesPlantes {
     };
     for (const c of C.slice(0, 9)) {
       const o = ruisseaux.gue(c) || betesDesPays.rive(c, 0.3),
-        w = o && vgB0(o).clone(),
+        w = o && pointDeLaRive(o).clone(),
         ps = [];
-      if (o && !this.eau.some(x => vgB0(x).dot(w) > Math.cos(0.06))) this.eau.push(o);
+      if (o && !this.eau.some(x => pointDeLaRive(x).dot(w) > Math.cos(0.06))) this.eau.push(o);
       for (let i = 0; i < 40 && ps.length < 3; i++) {
-        const q = Sphere.chercherLieu(q => okGraze(q) && Planete.bruitDeForet(q) < 0.5, 60, c, 0.3);
+        const q = Sphere.chercherLieu(q => convientAuPaturage(q) && Planete.bruitDeForet(q) < 0.5, 60, c, 0.3);
         if (q && !ps.some(x => x.dot(q) > Math.cos(0.12)) && (!w || w.dot(q) < Math.cos(0.1)) && vgDry(c, q)) ps.push(q);
       }
       for (const q of ps) if (!this.pre.some(x => x.dot(q) > Math.cos(0.07))) this.pre.push(q);
@@ -150,7 +150,7 @@ class VieDesPlantes {
             Sphere.distance(e.p, tg) > 0.04 ? _vgV.copy(tg).addScaledVector(_vgS.crossVectors(e.p, tg).normalize(), w).normalize() : tg;
           if ((Animal.marcherVers(e, via, 0.0056, 1, free) && via === tg) || e.done) break;
           if (Planete.altitude(e.p) > NIVEAU_DES_TERRES)
-            vgStep(e.p, 0.055 * clamp(Math.min(Sphere.distance(e.p, A), Sphere.distance(e.p, B)) / 0.05 + 0.25, 0.25, 1));
+            userLeSol(e.p, 0.055 * clamp(Math.min(Sphere.distance(e.p, A), Sphere.distance(e.p, B)) / 0.05 + 0.25, 0.25, 1));
         }
       }
     for (let i = 0; i < vgG.length; i++) vgB[i] = vgG[i] * 255;
@@ -412,10 +412,10 @@ function vgPlace(L, p, r0, r1, make, max) {
   if (q && L.length < max && !L.some(o => o.dot(q) > Math.cos(0.08))) L.push(q.clone());
   return q;
 }
-const vgB0 = o => (o.isVector3 ? o : o.g || o.p);
+const pointDeLaRive = o => (o.isVector3 ? o : o.g || o.p);
 const vgAt = p => vgG[vgI(p)];
 
-function vgStart() {
+function departDeLaVegetation() {
   vgG.fill(0);
   vgB.fill(0);
   vgTex.needsUpdate = true;
@@ -428,7 +428,7 @@ function vgStart() {
 }
 
 /* un pas : le sol se tasse un peu */
-function vgStep(p, k) {
+function userLeSol(p, k) {
   if (Math.abs(p.y) > 0.95 || Planete.altitude(p) < NIVEAU_DES_TERRES) return;
   const cy = Math.sqrt(1 - p.y * p.y),
     fx = (Math.atan2(p.z, p.x) / TAU + 0.5) * VGW,
@@ -452,7 +452,7 @@ const _vgV = new V3(),
   _vgS = new V3(),
   _vgQ = new V3();
 
-function vgSim(dt) {
+function vieDeLaVegetation(dt) {
   if (!vieDesPlantes.on) return;
   /* les sentiers */
   if ((vieDesPlantes.dT -= dt) <= 0) {
@@ -468,7 +468,7 @@ function vgSim(dt) {
           e.v0.copy(e.p);
           e.vT = 0;
         }
-        if (e.moving && e.go5 && !e.sub) vgStep(e.p, vegetationVivante.sentier * k);
+        if (e.moving && e.go5 && !e.sub) userLeSol(e.p, vegetationVivante.sentier * k);
       }
     };
     go(betes.flock, 1);
@@ -522,7 +522,7 @@ function vgSim(dt) {
       if (n.t < n.w || n.who) continue;
       n.gone = 1;
       if (arbres.length < MAXT && Planete.estLibrePourPousser(n.p)) {
-        addRes(arbres, MAXT, n.p.clone(), 0.08);
+        ajouterRessource(arbres, MAXT, n.p.clone(), 0.08);
         const t = arbres[arbres.length - 1];
         t.sap = true;
         t.nut = 1;

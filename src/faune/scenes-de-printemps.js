@@ -85,7 +85,7 @@ const gbN = Forme.enNombreAvecContour(
     ...Array.from({ length: 16 }, (_, i) => [
       Forme.boite(0.09, 0.009, 0.012),
       ['#8f9a4a', '#6b5a34', '#a08c50', '#55703a'][i % 4],
-      MR(Math.cos(i * 1.7) * 0.062, 0.015 + (i % 3) * 0.004, Math.sin(i * 1.7) * 0.062, 1, 1, 1, 0, i * 1.13)
+      matriceTournee(Math.cos(i * 1.7) * 0.062, 0.015 + (i % 3) * 0.004, Math.sin(i * 1.7) * 0.062, 1, 1, 1, 0, i * 1.13)
     ]),
     [Forme.sphere(0.019, 7, 6), '#eef2ea', Forme.placeSimple(0.022, 0.022, 0, 0.85, 0.8, 1.15)],
     [Forme.sphere(0.019, 7, 6), '#e4e6d6', Forme.placeSimple(-0.018, 0.022, 0.012, 0.85, 0.8, 1.15)],
@@ -116,9 +116,9 @@ const LVA = '#b98a56',
       [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.placeSimple(0.042, 0.263, 0.174)],
       [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.placeSimple(-0.042, 0.263, 0.174)],
       ...[1, -1].flatMap(k => [
-        [Forme.sphere(0.02, 7, 6), LVA, MR(k * 0.024, 0.35, 0.115, 0.85, 3.9, 0.5, -0.2, 0)],
-        [Forme.sphere(0.012, 6, 5), '#eab9a4', MR(k * 0.025, 0.35, 0.123, 0.85, 5, 0.4, -0.2, 0)],
-        [Forme.sphere(0.0165, 6, 5), '#22201f', MR(k * 0.024, 0.42, 0.1, 0.8, 1.4, 0.55, -0.2, 0)],
+        [Forme.sphere(0.02, 7, 6), LVA, matriceTournee(k * 0.024, 0.35, 0.115, 0.85, 3.9, 0.5, -0.2, 0)],
+        [Forme.sphere(0.012, 6, 5), '#eab9a4', matriceTournee(k * 0.025, 0.35, 0.123, 0.85, 5, 0.4, -0.2, 0)],
+        [Forme.sphere(0.0165, 6, 5), '#22201f', matriceTournee(k * 0.024, 0.42, 0.1, 0.8, 1.4, 0.55, -0.2, 0)],
         [Forme.sphere(0.052, 8, 6), LVB, Forme.placeSimple(k * 0.058, 0.12, -0.09, 0.6, 1.15, 1.2)]
       ]),
       [Forme.sphere(0.03, 7, 5), LVC, Forme.placeSimple(0, 0.2, -0.17, 0.8, 0.9, 1)],
@@ -202,7 +202,7 @@ const tlF = Forme.enNombreAvecContour(
     ...Array.from({ length: 9 }, (_, i) => [
       Forme.boite(0.03, 0.008, 0.014),
       '#5e3f28',
-      MR(Math.sin(i * 2.4) * 0.055, 0.165 - 0.004 * i, 0.05 - i * 0.02, 1, 1, 1, 0, i)
+      matriceTournee(Math.sin(i * 2.4) * 0.055, 0.165 - 0.004 * i, 0.05 - i * 0.02, 1, 1, 1, 0, i)
     ]),
     [Forme.boite(0.07, 0.012, 0.09), '#7d5637', Forme.placeSimple(0, 0.12, -0.13, 1, 1, 1, 0.15)],
     [Forme.cone(0.01, 0.028, 5), '#4a3a30', Forme.placeSimple(0, 0.186, 0.152, 1, 1, 1, Math.PI / 2)],
@@ -274,8 +274,8 @@ const psG = c =>
   psC = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.sphere(0.0098, 9, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.85, 1.2)],
-      [Forme.boite(0.021, 0.0012, 0.0012), '#d8dde6', MR(0, 0.006, 0, 1, 1, 1, 0, 0.5)],
-      [Forme.boite(0.021, 0.0012, 0.0012), '#d8dde6', MR(0, 0.0055, 0.004, 1, 1, 1, 0, -0.6)]
+      [Forme.boite(0.021, 0.0012, 0.0012), '#d8dde6', matriceTournee(0, 0.006, 0, 1, 1, 1, 0, 0.5)],
+      [Forme.boite(0.021, 0.0012, 0.0012), '#d8dde6', matriceTournee(0, 0.0055, 0.004, 1, 1, 1, 0, -0.6)]
     ]),
     EPC.feuilles,
     0.0012
@@ -292,10 +292,14 @@ const psG = c =>
 const psL = Forme.enNombreAvecContour(
   Forme.assembler([
     [Forme.cylindre(0.1, 0.1, 0.004, 18), '#5fa548', Forme.placeSimple(0, 0, 0, 0.74, 1, 1.12)],
-    [Forme.cone(0.045, 0.06, 8), '#5fa548', pmM(0, 0, 0.128, 1.1, 1, 0.05, Math.PI / 2)],
+    [Forme.cone(0.045, 0.06, 8), '#5fa548', placerEnMatrice(0, 0, 0.128, 1.1, 1, 0.05, Math.PI / 2)],
     [Forme.boite(0.004, 0.006, 0.22), '#8fcf6c', Forme.placeSimple(0, 0.001, 0)],
     ...[1, -1].flatMap(k =>
-      [0, 1, 2].map(i => [Forme.boite(0.06, 0.005, 0.003), '#8fcf6c', MR(k * 0.03, 0.001, -0.05 + i * 0.042, 1, 1, 1, 0, k * 0.55)])
+      [0, 1, 2].map(i => [
+        Forme.boite(0.06, 0.005, 0.003),
+        '#8fcf6c',
+        matriceTournee(k * 0.03, 0.001, -0.05 + i * 0.042, 1, 1, 1, 0, k * 0.55)
+      ])
     ),
     [Forme.cylindre(0.005, 0.007, 0.1, 5), '#4c8a3a', Forme.placeSimple(0, -0.05, -0.1)]
   ]),
@@ -305,7 +309,7 @@ const psL = Forme.enNombreAvecContour(
 
 /* ---------- la boucle, la balade, ce qu'on lit ---------- */
 const epAll = [gbC, gbT, gbA, gbP, gbN, lvC, lvP, lvF, tlC, tlQ, tlF, ...tlA, ...tlB, gnSacM, psM, psF, psC, psV, psL];
-function epReset() {
+function remiseAZeroDuPrintemps() {
   Object.assign(grandPrintemps, { on: 0, st: {}, T: null, ta: -1, tt: 0, ch: -1, cc: 0, sl: 0 });
   for (const m of epAll) m.count = 0;
   for (const f of betes.frogs) f.om = undefined;
@@ -314,7 +318,7 @@ function epReset() {
   grandPrintemps.pisauresAuDepart();
   grandPrintemps.on = 1;
 }
-function epSim(dt) {
+function vieDuPrintemps(dt) {
   if (!grandPrintemps.on || relief.play) return;
   grandPrintemps.cc = Math.max(0, grandPrintemps.cc - dt);
   grandPrintemps.sl = Math.max(0, grandPrintemps.sl - dt);
@@ -333,7 +337,7 @@ function epSim(dt) {
     }
   }
 }
-function epFrame(rdt, now) {
+function dessinDuPrintemps(rdt, now) {
   for (const m of epAll) m.count = 0;
   if (grandPrintemps.on && !relief.play) {
     const cv = Math.cos(0.85),

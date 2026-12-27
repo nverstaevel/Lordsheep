@@ -200,7 +200,7 @@ const ocRqM = (() => {
       ]),
       [Forme.sphere(0.5, 8, 4), '#5a3540', Forme.placeSimple(0, -0.05, 0.215, 0.05, 0.008, 0.032)]
     ];
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.req, 0.007), 'Q', { hip: 0.34 });
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.req, 0.007), 'Q', { hip: 0.34 });
 })();
 const ocOrM = (() => {
   const N = '#161a22',
@@ -219,7 +219,7 @@ const ocOrM = (() => {
         [Forme.sphere(0.009, 6, 5), '#05070a', Forme.placeSimple(k * 0.105, 0.012, 0.335)]
       ])
     ];
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.orq, 0.01), 'S', { hip: 0.5 });
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.orq, 0.01), 'S', { hip: 0.5 });
 })();
 const ocThM = recif.formeDePoisson(
   0.24,
@@ -273,7 +273,7 @@ const ocPoM = (() => {
     );
     t += 'LLL';
   }
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.poul, 0.005), t, { hip: 0.035 });
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.poul, 0.005), t, { hip: 0.035 });
 })();
 const ocAnM = teintesDuRecif.balancer(
   Forme.enNombreAvecContour(
@@ -312,7 +312,7 @@ const ocLaM = (() => {
       P.push(recif.branche(k * 0.012, 0.018, 0.034 - i * 0.011, k, -0.42, (1.5 - i) * 0.25, 0.04, 0.0026, 0.0014, D, 4));
       t += 'L';
     }
-  return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.lan, 0.0016), t, { hip: 0.018 });
+  return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.lan, 0.0016), t, { hip: 0.018 });
 })();
 const ocGrM = Forme.enNombreAvecContour(
   Forme.assembler([[Forme.sphere(0.5, 7, 5), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
@@ -326,9 +326,9 @@ const _oa = new V3(),
   ocCo = new THREE.Color(),
   ocCd = new THREE.Color(),
   ocSable = new THREE.Color('#cdbb8a');
-const okOc = (q, h = -0.03) => Planete.altitude(q) < h && !Planete.estPolaire(q);
+const estEnPleineMer = (q, h = -0.03) => Planete.altitude(q) < h && !Planete.estPolaire(q);
 
-function ocStart() {
+function departDeLOcean() {
   ocean.recommencer();
   store.get('czEau').then(v => {
     if (v) plongee.vu = 1;
@@ -339,7 +339,7 @@ function ocStart() {
 
   for (let i = 0; i < 4; i++) {
     const q = Sphere.chercherLieu(
-      q => okOc(q, -0.07) && ocean.estLoin(q) && ocean.fl.every(f => f.k !== 8 || f.p.dot(q) < Math.cos(0.2)),
+      q => estEnPleineMer(q, -0.07) && ocean.estLoin(q) && ocean.fl.every(f => f.k !== 8 || f.p.dot(q) < Math.cos(0.2)),
       900
     );
     if (q) {
@@ -350,11 +350,11 @@ function ocStart() {
   ocean.sm = ocean.fl.filter(f => f.k === 8);
   const pl = (h, far, o) =>
     Sphere.chercherLieu(
-      q => okOc(q, h) && ocean.estLoin(q) && [...ocean.Q, ocean.K, ocean.T, ocean.B].every(e => !e || e.p.dot(q) < Math.cos(far)),
+      q => estEnPleineMer(q, h) && ocean.estLoin(q) && [...ocean.Q, ocean.K, ocean.T, ocean.B].every(e => !e || e.p.dot(q) < Math.cos(far)),
       700,
       o,
       o ? 1 : undefined
-    ) || Sphere.chercherLieu(q => okOc(q, h), 900);
+    ) || Sphere.chercherLieu(q => estEnPleineMer(q, h), 900);
   for (let i = 0; i < FOND_MARIN.req; i++) {
     const p = pl(-0.045, 0.6);
     if (p)
@@ -437,7 +437,7 @@ function ocStart() {
     const p =
       Sphere.chercherLieu(
         q =>
-          okOc(q, -0.055) &&
+          estEnPleineMer(q, -0.055) &&
           recif.S.every(S => S.p.dot(q) < Math.cos(0.24)) &&
           [0, 1, 2, 3, 4, 5].every(i => Planete.altitude(Sphere.decaler(q, 0.05, i, _oa)) < -0.045),
         2500
@@ -534,7 +534,7 @@ function ocStart() {
 
 /* chaque orque a sa place : à côté du groupe, sur la ronde, ou dans la ligne d'attaque */
 
-function ocSim(dt) {
+function vieDeLOcean(dt) {
   if (!ocean.on || relief.play) return;
   ocean.vivreRequins(dt);
   ocean.vivreOrques(dt);
@@ -571,7 +571,7 @@ function ocSim(dt) {
     }
 }
 
-function ocFrame(rdt, now) {
+function dessinDeLOcean(rdt, now) {
   const L = [ocRqM, ocOrM, ocThM, ocBaM, ocPoM, ocAnM, ocLaM, ocGrM];
   for (const m of L) m.count = 0;
   if (!ocean.on || relief.play) {
@@ -588,7 +588,7 @@ function ocFrame(rdt, now) {
     k9 = Math.min(1, rdt * 9);
   {
     const z = plongee.k > 0 ? 0 : clamp((15 - positionDeVue.d) / 2, 0, 1);
-    if (z > 0 && okOc(faceAuCiel, -0.012)) vagues.r.value[2].set(faceAuCiel.x, faceAuCiel.y, faceAuCiel.z, 0.19 * z);
+    if (z > 0 && estEnPleineMer(faceAuCiel, -0.012)) vagues.r.value[2].set(faceAuCiel.x, faceAuCiel.y, faceAuCiel.z, 0.19 * z);
     else vagues.r.value[2].w = Math.max(0, vagues.r.value[2].w - rdt * 0.3);
   }
   ocean.peuplerLaFlore();
@@ -616,7 +616,7 @@ function ocFrame(rdt, now) {
       o.y || 0
     );
     m.setMatrixAt(i, _zM);
-    rgSet(m, i, -(e.w || 0) * (o.f || 1), am, 0, 0);
+    poserLeSquelette(m, i, -(e.w || 0) * (o.f || 1), am, 0, 0);
   };
   for (const s of ocean.Q) nage(ocRqM, s, 0.92, 0.03 + s.v * 0.35, { f: 1.1, g: 2.5, p: s.gob > 0 ? -0.25 : 0 });
   if (ocean.K)
@@ -640,7 +640,7 @@ function ocFrame(rdt, now) {
       const i = ocBaM.count++;
       Dessin.repereEn(f.vp, _ob, r, s, 0, clamp(f.vir * -0.4, -0.4, 0.4));
       ocBaM.setMatrixAt(i, _zM);
-      rgSet(ocBaM, i, -f.w * 1.6, 0.006 + f.sp * 0.02, 0, 0);
+      poserLeSquelette(ocBaM, i, -f.w * 1.6, 0.006 + f.sp * 0.02, 0, 0);
     }
   }
   for (const o of ocean.P) {
@@ -656,7 +656,7 @@ function ocFrame(rdt, now) {
       ap = 1 - 0.32 * o.c * (1 - o.up);
     Dessin.repereEn(o.vp, o.vh, o.r, 1.35 * re, o.up * 0.9, 0, 0, ap * (1 + o.up * 0.3));
     ocPoM.setMatrixAt(i, _zM);
-    rgSet(ocPoM, i, o.w, o.moving ? 0.45 : 0.06, 0, 0, 0, o.up * 0.4);
+    poserLeSquelette(ocPoM, i, o.w, o.moving ? 0.45 : 0.06, 0, 0, 0, o.up * 0.4);
     const pal = 0.5 + 0.5 * Math.sin(now * 2.3 + o.w);
     ocCo
       .set('#c4513a')
@@ -688,7 +688,7 @@ function ocFrame(rdt, now) {
       const i = ocLaM.count++;
       Dessin.repereEn(f.vp, f.vh, ocean.sol(f.vp) - 0.002, 1.25, ocean.L.st === 'rosace' && !f.v ? -0.18 : 0, 0.04 * Math.sin(f.w * 0.5));
       ocLaM.setMatrixAt(i, _zM);
-      rgSet(ocLaM, i, f.w, f.v ? 0.5 : 0, 0, 0);
+      poserLeSquelette(ocLaM, i, f.w, f.v ? 0.5 : 0, 0, 0);
     }
   for (const g of ocean.G) {
     if (g.p.dot(vc) < cv) continue;

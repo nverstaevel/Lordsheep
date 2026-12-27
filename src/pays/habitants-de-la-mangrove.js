@@ -6,15 +6,15 @@ const _mA = new THREE.Matrix4(),
   _mK = new THREE.Color();
 
 /* s : de la terre (-1) vers le large (1) ; l : le long du rivage */
-const mgRo = q => Sphere.distance(q, mangrove.c) / MGR;
+const eloignementDeLaMangrove = q => Sphere.distance(q, mangrove.c) / MGR;
 const mgVase = q => {
     const u = (mangrove.surfaceEn(q) + 1) / 2,
-      r = mgRo(q);
+      r = eloignementDeLaMangrove(q);
     return R + 0.125 - 0.1 * u - Math.max(0, u - 0.8) * 1.3 - Math.max(0, r - 0.84) * 0.75 + 0.004 * Math.sin(q.x * 90 + q.z * 70);
   },
-  mgY = q => (mgRo(q) < 1.25 ? Math.max(Planete.rayonDuSol(q), mgVase(q)) : Planete.rayonDuSol(q)),
-  mgD = q => mangrove.nombre(mgRo(q)) - mgY(q),
-  mgOk = q => mgRo(q) < 0.86 && mangrove.surfaceEn(q) < 0.62,
+  mgY = q => (eloignementDeLaMangrove(q) < 1.25 ? Math.max(Planete.rayonDuSol(q), mgVase(q)) : Planete.rayonDuSol(q)),
+  mgD = q => mangrove.nombre(eloignementDeLaMangrove(q)) - mgY(q),
+  mgOk = q => eloignementDeLaMangrove(q) < 0.86 && mangrove.surfaceEn(q) < 0.62,
   mgSec = q => mgOk(q) && mgD(q) < 0.006;
 
 /* ---------- la forêt sur échasses ---------- */
@@ -134,7 +134,7 @@ class MareeDeMangrove {
       }
     mgDirs = L;
     mgFond = L.map(mgVase);
-    mgRay = L.map(mgRo);
+    mgRay = L.map(eloignementDeLaMangrove);
     const P = mgBoue.geometry.attributes,
       W = mgEau.geometry.attributes,
       A = new THREE.Color('#8d7458'),

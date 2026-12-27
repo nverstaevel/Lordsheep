@@ -19,7 +19,7 @@ class GrainesVoyageuses extends Systeme {
   vivre(dt) {
     if (relief.play || !memoireDePlanete.on || !quatreBois.fait) return;
     if (!this.fait) {
-      const rn = this.rn || (this.rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 258));
+      const rn = this.rn || (this.rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 258));
       for (let j = 0; j < 8 && this.P.length < BDNN - 6 && this.i < 700; j++, this.i++) {
         const y = rn() * 1.5 - 0.75,
           r = Math.sqrt(1 - y * y),

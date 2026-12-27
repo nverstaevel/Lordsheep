@@ -67,7 +67,7 @@ Object.assign(PSCH, {
   alouette(F, t, o) {
     for (let i = 0; i < 22; i++) {
       const f = o.f * (1.5 + 0.35 * Math.sin(i * 1.7) + 0.2 * Math.random());
-      psNote(F, f, f * rnd(0.9, 1.18), t + i * 0.085, 0.06, 0.0055);
+      noteDePaysage(F, f, f * rnd(0.9, 1.18), t + i * 0.085, 0.06, 0.0055);
     }
   },
   /* trois petits coups : « paye tes dettes » */
@@ -78,7 +78,7 @@ Object.assign(PSCH, {
         [0.24, 0.05],
         [0.36, 0.09]
       ])
-        psNote(F, 1750, 1900, t + k * 0.95 + x, d, 0.012);
+        noteDePaysage(F, 1750, 1900, t + k * 0.95 + x, d, 0.012);
   },
   rousserolle(F, t, o) {
     for (let i = 0; i < 9; i++) {
@@ -130,7 +130,7 @@ Object.assign(PSCH, {
   },
   /* un duo si serré qu'on croit entendre un seul oiseau */
   barbican(F, t, o) {
-    for (let i = 0; i < 9; i++) psNote(F, o.f * (i % 2 ? 0.52 : 0.78), o.f * (i % 2 ? 0.5 : 0.8), t + i * 0.16, 0.12, 0.01);
+    for (let i = 0; i < 9; i++) noteDePaysage(F, o.f * (i % 2 ? 0.52 : 0.78), o.f * (i % 2 ? 0.5 : 0.8), t + i * 0.16, 0.12, 0.01);
   },
   /* la flûte du bush : quelques notes graves, claires, posées comme on réfléchit */
   cassican(F, t, o) {
@@ -154,10 +154,10 @@ Object.assign(PSCH, {
     }
   },
   meliphage(F, t, o) {
-    for (let i = 0; i < 4; i++) psNote(F, o.f * 1.15, o.f * (i % 2 ? 1.5 : 0.92), t + i * 0.2, 0.14, 0.009);
+    for (let i = 0; i < 4; i++) noteDePaysage(F, o.f * 1.15, o.f * (i % 2 ? 1.5 : 0.92), t + i * 0.2, 0.14, 0.009);
   },
   traquet(F, t, o) {
-    for (let i = 0; i < 4; i++) psNote(F, o.f * rnd(1.1, 1.5), o.f * rnd(1, 1.5), t + i * 0.13, 0.09, 0.007);
+    for (let i = 0; i < 4; i++) noteDePaysage(F, o.f * rnd(1.1, 1.5), o.f * rnd(1, 1.5), t + i * 0.13, 0.09, 0.007);
     for (let i = 0; i < 3; i++) hiss(t + 0.7 + i * 0.13, 0.03, 0.006, 'bandpass', 3100, F, { q: 4, a: 0.002 });
   },
   ganga(F, t) {
@@ -170,7 +170,7 @@ Object.assign(PSCH, {
   huitrier(F, t) {
     let x = 0;
     for (let i = 0; i < 11; i++) {
-      psNote(F, 2500, 2900, t + x, 0.055, 0.007);
+      noteDePaysage(F, 2500, 2900, t + x, 0.055, 0.007);
       x += 0.24 - i * 0.015;
     }
   },
@@ -181,7 +181,7 @@ Object.assign(PSCH, {
   accenteur(F, t, o) {
     for (let i = 0; i < 12; i++) {
       const f = o.f * (1.3 + 0.5 * (((i * 5) % 7) / 7));
-      psNote(F, f, f * 1.06, t + i * 0.1, 0.07, 0.006);
+      noteDePaysage(F, f, f * 1.06, t + i * 0.1, 0.07, 0.006);
     }
   },
   chocards(F, t) {
@@ -195,7 +195,7 @@ Object.assign(PSCH, {
     }
   },
   bruantneige(F, t, o) {
-    for (let i = 0; i < 6; i++) psNote(F, o.f * (i % 2 ? 1.55 : 1.9), o.f * 1.7, t + i * 0.14, 0.09, 0.006);
+    for (let i = 0; i < 6; i++) noteDePaysage(F, o.f * (i % 2 ? 1.55 : 1.9), o.f * 1.7, t + i * 0.14, 0.09, 0.006);
   }
 });
 class ChoeurDesLieux {

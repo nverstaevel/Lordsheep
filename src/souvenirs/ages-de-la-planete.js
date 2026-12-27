@@ -89,7 +89,7 @@ class AgesDeLaPlanete extends Systeme {
       '<h4 class="bkh">Les âges de la planète</h4>' +
       A.map(
         x =>
-          `<p><b>${meH(x.t)}</b> <small>${x.fini ? `années ${x.de} à ${x.a}` : `depuis l’année ${x.de}`}</small><br>${x.fini ? meH(x.d) : 'Il dure encore. On ne sait pas comment il finira.'}</p>`
+          `<p><b>${enTexteSur(x.t)}</b> <small>${x.fini ? `années ${x.de} à ${x.a}` : `depuis l’année ${x.de}`}</small><br>${x.fini ? enTexteSur(x.d) : 'Il dure encore. On ne sait pas comment il finira.'}</p>`
       ).join('')
     );
   }

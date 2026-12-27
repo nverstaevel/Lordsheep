@@ -35,7 +35,7 @@ class Reveries {
       f.o += (jdOuvre(f) * (orages.ev && orages.ev.k === 'orage' && orages.vis > 0.3 ? 0.4 : 1) - f.o) * Math.min(1, rdt * 0.6);
       orages.vitesse(f.p, _v5);
       const ws = leVent,
-        g = czGustAt(f.p),
+        g = rafaleEn(f.p),
         sw = Math.sin(now * (1.8 + ws * 0.9) + f.ph - f.p.dot(WVD) * 22);
       const bend = f.lean + ChacunSaFleur.plier(f, rdt) + ws * 0.09 + sw * (0.05 + ws * 0.07) + g * 0.45,
         tige = Math.max(f.b, FleurEnGraine.tige(f)),
@@ -110,14 +110,14 @@ class Reveries {
 
   signaler(L) {
     ruisseaux.signaler(L);
-    eaPOI(L);
+    reperesDesGensDeLEtang(L);
     cercleDeVie.signaler(L);
     alliances.signaler(L);
     recif.signaler(L);
     ocean.signaler(L);
     savaneEtLagune.signaler(L);
     naissances.signaler(L);
-    pmPOI(L);
+    reperesDesBetesDeNuit(L);
     petitesFamilles.signaler(L);
     grandeNuitDHiver.signaler(L);
     grandPrintemps.signaler(L);
@@ -173,7 +173,7 @@ class Reveries {
     petitesFamilles.raconter(L);
     if (eauDuMonde.G) L.push({ k: 'goutte', p: eauDuMonde.G.p, t: eauDuMonde.G.t });
     ruisseaux.raconter(L);
-    eaLook(L);
+    recitsDesGensDeLEtang(L);
     if (cercleDeVie.on) cercleDeVie.raconter(L);
     if (alliances.on) alliances.raconter(L);
     if (recif.on) recif.raconter(L);

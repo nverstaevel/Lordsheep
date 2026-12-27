@@ -16,7 +16,7 @@ function ssEau(p) {
     }
   return null;
 }
-const ssHas = p => meGraine((Math.round(p.x * 220) * 7919 + Math.round(p.y * 220) * 104729 + Math.round(p.z * 220) * 31) | 0);
+const ssHas = p => hasardSeme((Math.round(p.x * 220) * 7919 + Math.round(p.y * 220) * 104729 + Math.round(p.z * 220) * 31) | 0);
 function ssGenre(p) {
   const e = ssEau(p),
     y = Planete.paysDuSousSol(p),
@@ -1067,10 +1067,10 @@ function ssBoule(g, x, y, s, q, now, f, ph = 0) {
       g.quadraticCurveTo(-0.02, 0.046, 0.05, 0.036);
       g.stroke();
     }
-    if (q === 'gerboise') utO(g, 0.058, 0.035, 0.012, 0.008, 0, d, 0.003);
+    if (q === 'gerboise') ovaleALEncre(g, 0.058, 0.035, 0.012, 0.008, 0, d, 0.003);
   }
-  utO(g, 0, 0, 0.062, 0.04 * b, 0, c, 0.006);
-  utO(g, -0.012, -0.012, 0.034, 0.014, -0.1, '#ffffff28', 0);
+  ovaleALEncre(g, 0, 0, 0.062, 0.04 * b, 0, c, 0.006);
+  ovaleALEncre(g, -0.012, -0.012, 0.034, 0.014, -0.1, '#ffffff28', 0);
   if (qu) {
     for (const [w, k] of [
       [0.032 * qu + 0.011, ENCRE],
@@ -1083,7 +1083,7 @@ function ssBoule(g, x, y, s, q, now, f, ph = 0) {
       g.quadraticCurveTo(-0.03, 0.044, 0.03, 0.034);
       g.stroke();
     }
-    utO(g, 0.04, 0.032, 0.017 * qu + 0.003, 0.014 * qu + 0.002, 0, q === 'marmotte' || q === 'suricate' ? '#3a2a20' : d, 0.004);
+    ovaleALEncre(g, 0.04, 0.032, 0.017 * qu + 0.003, 0.014 * qu + 0.002, 0, q === 'marmotte' || q === 'suricate' ? '#3a2a20' : d, 0.004);
   }
   for (const k of [0, 0.02]) {
     g.save();
@@ -1102,10 +1102,10 @@ function ssBoule(g, x, y, s, q, now, f, ph = 0) {
     g.stroke();
     g.restore();
   }
-  utO(g, 0.042, -0.001, 0.025, 0.0205, 0.25, c, 0.005);
-  utO(g, 0.058, 0.009, 0.013, 0.009, 0.35, d, q === 'renard' || q === 'fennec' ? 0 : 0.003);
-  utO(g, 0.069, 0.012, 0.0042, 0.0036, 0, ENCRE, 0);
-  if (q === 'suricate') utO(g, 0.044, -0.004, 0.009, 0.007, 0, '#4a3828', 0);
+  ovaleALEncre(g, 0.042, -0.001, 0.025, 0.0205, 0.25, c, 0.005);
+  ovaleALEncre(g, 0.058, 0.009, 0.013, 0.009, 0.35, d, q === 'renard' || q === 'fennec' ? 0 : 0.003);
+  ovaleALEncre(g, 0.069, 0.012, 0.0042, 0.0036, 0, ENCRE, 0);
+  if (q === 'suricate') ovaleALEncre(g, 0.044, -0.004, 0.009, 0.007, 0, '#4a3828', 0);
   g.lineWidth = 0.004;
   g.strokeStyle = ENCRE;
   g.beginPath();
@@ -1140,13 +1140,13 @@ function ssTrotte(g, x, y, a, s, q, now, va) {
     [-0.03, m],
     [0.026, -m]
   ])
-    utO(g, X + e * 0.008, 0.03, 0.012, 0.0065, 0, d, 0.004);
-  utO(g, 0, 0.002, 0.056, 0.029, 0, c);
-  utO(g, 0.055, -0.012, 0.024, 0.02, 0.12, c, 0.005);
-  utO(g, 0.07, -0.004, 0.011, 0.008, 0.2, d, 0.003);
-  utO(g, 0.044, -0.032, 0.009, 0.008 + 0.006 * or, 0, c, 0.004);
-  utO(g, 0.061, -0.017, 0.0042, 0.005, 0, ENCRE, 0);
-  utO(g, 0.08, -0.007, 0.0035, 0.003, 0, '#d88a8a', 0);
+    ovaleALEncre(g, X + e * 0.008, 0.03, 0.012, 0.0065, 0, d, 0.004);
+  ovaleALEncre(g, 0, 0.002, 0.056, 0.029, 0, c);
+  ovaleALEncre(g, 0.055, -0.012, 0.024, 0.02, 0.12, c, 0.005);
+  ovaleALEncre(g, 0.07, -0.004, 0.011, 0.008, 0.2, d, 0.003);
+  ovaleALEncre(g, 0.044, -0.032, 0.009, 0.008 + 0.006 * or, 0, c, 0.004);
+  ovaleALEncre(g, 0.061, -0.017, 0.0042, 0.005, 0, ENCRE, 0);
+  ovaleALEncre(g, 0.08, -0.007, 0.0035, 0.003, 0, '#d88a8a', 0);
   g.restore();
 }
 const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
@@ -1201,8 +1201,8 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
           g.lineTo(i * 0.009 + 0.003 * Math.sin(now * 14 + i * 2 + k), k * 0.01);
           g.stroke();
         }
-      utO(g, -0.01, 0, 0.014, 0.008, 0, '#fff2d8', 0.0025);
-      utO(g, 0.009, 0, 0.008, 0.0068, 0, b.s > 0.85 ? '#c06a2c' : '#f0c890', 0.0025);
+      ovaleALEncre(g, -0.01, 0, 0.014, 0.008, 0, '#fff2d8', 0.0025);
+      ovaleALEncre(g, 0.009, 0, 0.008, 0.0068, 0, b.s > 0.85 ? '#c06a2c' : '#f0c890', 0.0025);
       g.restore();
       h('ss_termite', x, y, 0.024);
     },
@@ -1212,9 +1212,9 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
         const x = o.x + (i - 4) * o.rx * 0.19,
           y = o.y - o.ry * Math.sqrt(1 - Math.pow((i - 4) * 0.19, 2)) + 0.02,
           s = 0.7 + 0.3 * Math.sin(i * 2.7) + 0.02 * Math.sin(now * 1.1 + i);
-        utO(g, x, y, 0.007, 0.006, 0, '#5a2c1c', 0.003);
-        utO(g, x, y + 0.024 * s, 0.019 * s, 0.021 * s, 0, '#f0a830', 0.004);
-        utO(g, x - 0.006 * s, y + 0.016 * s, 0.006 * s, 0.005 * s, 0, '#fff4c0', 0);
+        ovaleALEncre(g, x, y, 0.007, 0.006, 0, '#5a2c1c', 0.003);
+        ovaleALEncre(g, x, y + 0.024 * s, 0.019 * s, 0.021 * s, 0, '#f0a830', 0.004);
+        ovaleALEncre(g, x - 0.006 * s, y + 0.016 * s, 0.006 * s, 0.005 * s, 0, '#fff4c0', 0);
       }
       h('ss_miel', o.x, o.y, o.rx);
     },
@@ -1290,7 +1290,7 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
       g.rotate((b.ph - 4.5) * 0.12);
       g.lineJoin = 'round';
       if (b.s < 0.55) {
-        utO(g, 0, 0, 0.085, 0.078, 0, '#d8c8a8', 0.009);
+        ovaleALEncre(g, 0, 0, 0.085, 0.078, 0, '#d8c8a8', 0.009);
         g.strokeStyle = ENCRE;
         g.lineWidth = 0.006;
         g.beginPath();
@@ -1337,13 +1337,13 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
           g.closePath();
           g.fill();
         }
-        utO(g, 0.147, 0.004, 0.006, 0.006, 0, ENCRE, 0);
+        ovaleALEncre(g, 0.147, 0.004, 0.006, 0.006, 0, ENCRE, 0);
       }
       g.restore();
       h('ss_fossile', b.x, b.y, 0.1);
     },
     scorpion(b, P, g, dt, now, h) {
-      utO(g, b.x, b.y, 0.085, 0.05, 0, '#7a5428', 0.009);
+      ovaleALEncre(g, b.x, b.y, 0.085, 0.05, 0, '#7a5428', 0.009);
       const nuit = P.p.dot(directionDuSoleil) < 0,
         m = nuit ? Math.sin(now * 3) : 0;
       g.save();
@@ -1358,7 +1358,7 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
       }
       for (let i = 0; i < 6; i++) {
         const a = 3.3 + i * 0.42 + 0.06 * m;
-        utO(
+        ovaleALEncre(
           g,
           -0.036 + 0.026 * Math.cos(a) + 0.008,
           -0.018 + 0.026 * Math.sin(a) * -1 - 0.004,
@@ -1369,14 +1369,14 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
           0.003
         );
       }
-      utO(g, 0, 0, 0.028, 0.0115, 0, '#d89a48', 0.004);
+      ovaleALEncre(g, 0, 0, 0.028, 0.0115, 0, '#d89a48', 0.004);
       g.lineWidth = 0.006;
       g.strokeStyle = ENCRE;
       g.beginPath();
       g.moveTo(0.024, 0);
       g.lineTo(0.04, -0.012);
       g.stroke();
-      utO(g, 0.046, -0.015 + 0.002 * m, 0.011, 0.007, -0.4, '#d89a48', 0.0035);
+      ovaleALEncre(g, 0.046, -0.015 + 0.002 * m, 0.011, 0.007, -0.4, '#d89a48', 0.0035);
       g.restore();
       h('ss_scorpion', b.x, b.y, 0.08);
     },
@@ -1395,9 +1395,9 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
         for (let i = 0; i < 16; i++) {
           const X = x - s * i * 0.0085,
             q = Math.sin(i * 0.55 - now * 7 * Math.abs(v)) * 0.011 * (i / 16 + 0.2);
-          utO(g, X, y + q, w * 0.5 * (1 - i / 19), w * 0.5 * (1 - i / 19), 0, c, 0);
+          ovaleALEncre(g, X, y + q, w * 0.5 * (1 - i / 19), w * 0.5 * (1 - i / 19), 0, c, 0);
         }
-      utO(g, x + s * 0.003, y - 0.003, 0.0025, 0.0025, 0, ENCRE, 0);
+      ovaleALEncre(g, x + s * 0.003, y - 0.003, 0.0025, 0.0025, 0, ENCRE, 0);
       g.strokeStyle = '#a8783080';
       g.lineWidth = 0.004;
       for (let i = 1; i < 4; i++) {
@@ -1408,8 +1408,8 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
       h('ss_scinque', x, y, 0.06);
     },
     bousier(b, P, g, dt, now, h) {
-      utO(g, b.x, b.y, 0.06, 0.05, 0, '#4c3422', 0.008);
-      utO(g, b.x, b.y + 0.006, 0.038, 0.036, 0, '#7a5830', 0.006);
+      ovaleALEncre(g, b.x, b.y, 0.06, 0.05, 0, '#4c3422', 0.008);
+      ovaleALEncre(g, b.x, b.y + 0.006, 0.038, 0.036, 0, '#7a5830', 0.006);
       if (ecosysteme.si === 1 || ecosysteme.si === 2) {
         g.strokeStyle = ENCRE;
         g.lineWidth = 0.02;
@@ -1433,7 +1433,7 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
       g.strokeStyle = '#4c3422';
       g.lineWidth = 0.042;
       g.stroke();
-      utO(g, b.x, b.y, 0.07, 0.046, 0, '#4c3422', 0.008);
+      ovaleALEncre(g, b.x, b.y, 0.07, 0.046, 0, '#4c3422', 0.008);
       g.strokeStyle = '#ffffff50';
       g.lineWidth = 0.002;
       for (let i = 0; i < 6; i++) {
@@ -1452,22 +1452,22 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
           g.quadraticCurveTo(b.x + k * (0.018 + i * 0.006), b.y - 0.022 + i * 0.006 + m, b.x + k * (0.026 + i * 0.009), b.y + 0.032);
           g.stroke();
         }
-      utO(g, b.x - 0.012, b.y + 0.008, 0.021, 0.017, 0, '#7a4a38', 0.005);
-      utO(g, b.x + 0.014, b.y + 0.012, 0.012, 0.01, 0, '#5a3428', 0.004);
+      ovaleALEncre(g, b.x - 0.012, b.y + 0.008, 0.021, 0.017, 0, '#7a4a38', 0.005);
+      ovaleALEncre(g, b.x + 0.014, b.y + 0.012, 0.012, 0.01, 0, '#5a3428', 0.004);
       h('ss_mygale', b.x, b.y, 0.07);
     },
     grenouille(b, P, g, dt, now, h) {
       if (sousLaTerre.pluie) {
-        utO(g, b.x, b.y, 0.075, 0.055, 0, '#5a2a18', 0.008);
+        ovaleALEncre(g, b.x, b.y, 0.075, 0.055, 0, '#5a2a18', 0.008);
         h('ss_grenvide', b.x, b.y, 0.07);
         return;
       }
-      utO(g, b.x, b.y, 0.075, 0.055, 0, '#5a2a18', 0.008);
+      ovaleALEncre(g, b.x, b.y, 0.075, 0.055, 0, '#5a2a18', 0.008);
       const s = 1 + 0.03 * Math.sin(now * 0.7);
-      utO(g, b.x, b.y + 0.007, 0.056 * s, 0.038 * s, 0, '#9ab85a', 0.006);
-      utO(g, b.x, b.y + 0.02, 0.04, 0.02, 0, '#e8ecc0', 0);
+      ovaleALEncre(g, b.x, b.y + 0.007, 0.056 * s, 0.038 * s, 0, '#9ab85a', 0.006);
+      ovaleALEncre(g, b.x, b.y + 0.02, 0.04, 0.02, 0, '#e8ecc0', 0);
       for (const k of [-1, 1]) {
-        utO(g, b.x + k * 0.024, b.y - 0.024, 0.012, 0.01, 0, '#9ab85a', 0.0045);
+        ovaleALEncre(g, b.x + k * 0.024, b.y - 0.024, 0.012, 0.01, 0, '#9ab85a', 0.0045);
         g.lineWidth = 0.004;
         g.beginPath();
         g.moveTo(b.x + k * 0.024 - 0.007, b.y - 0.023);
@@ -1502,8 +1502,8 @@ const SSNU = ['renard', 'fennec', 'gerboise', 'wombat', 'mulot'],
       g.lineWidth = 0.005;
       g.strokeStyle = ENCRE;
       g.stroke();
-      utO(g, 0, 0, 0.038, 0.02, 0, '#f0b068', 0.006);
-      utO(g, 0.022, -0.004, 0.004, 0.004, 0, ENCRE, 0);
+      ovaleALEncre(g, 0, 0, 0.038, 0.02, 0, '#f0b068', 0.006);
+      ovaleALEncre(g, 0.022, -0.004, 0.004, 0.004, 0, ENCRE, 0);
       g.restore();
       h('ss_poisson', x, y, 0.06);
     }

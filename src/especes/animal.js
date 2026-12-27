@@ -230,7 +230,7 @@ class Animal {
   suivreSonEnvol(dt) {
     this.k += dt / this.d;
     const k = Math.min(1, this.k),
-      s = ss3(k);
+      s = enDouceur(k);
     this.p.copy(this.p0).lerp(this.p1, s).normalize();
     const g = Planete.rayonDuSol(this.p);
     this.y = this.y0 + (this.y1 - this.y0) * s + Math.sin(Math.PI * k) * (0.12 + 0.16 * Math.min(1.5, this.d));
@@ -326,7 +326,7 @@ class Animal {
     }
     D.copy(_cxB);
     const u = h.dot(D);
-    cxTour(this, D, dt * 3.2);
+    tournerLaTeteVers(this, D, dt * 3.2);
     if (u < 0.2 && a > 0.004) return false;
     this.p.addScaledVector(D, Math.min(a, v * dt * Math.max(0.35, u))).normalize();
     h.addScaledVector(this.p, -h.dot(this.p)).normalize();
@@ -426,7 +426,7 @@ class Animal {
   }
 
   placeAutourDeLui() {
-    const n = caracteres.on && caNom(this);
+    const n = caracteres.on && motDeCaractere(this);
     return n ? CRV[n][3] : 1;
   }
 
@@ -435,7 +435,7 @@ class Animal {
     _cvA.addScaledVector(this.p, -this.p.dot(_cvA));
     let l = _cvA.length();
     if (l < 1e-5) {
-      _cvA.copy(tgFixe(this.p));
+      _cvA.copy(directionStable(this.p));
       l = 1;
     }
     _cvA
@@ -637,7 +637,7 @@ class Animal {
         Carnet.remarquer('releve', n.p);
         mnVacant(
           'deer',
-          L.filter(x => !x.fa && x.me && !x.cra && caLibre('deer', x))
+          L.filter(x => !x.fa && x.me && !x.cra && estLibrePourUneEnvie('deer', x))
             .sort((a, b) => b.ag - a.ag)
             .slice(0, 2)
         );
@@ -757,7 +757,7 @@ class Animal {
       this.moving = 0;
       this.st = g.k === 'fox' ? 'sit' : 'walk';
       if (this.t !== undefined) this.t = 2;
-      pfTour(this, m.p, dt, 3);
+      tournerLeCorps(this, m.p, dt, 3);
       regards.poserEn(this.p, 1, this, 2);
       grPose(this, g.k, { h: 0.1 + 0.08 * Math.sin(g.t * 2.2), y: 0.15 * Math.sin(g.t * 1.4) });
       if (g.t > 4) {
@@ -800,7 +800,7 @@ class Animal {
       this.moving = 0;
       this.st = g.k === 'fox' ? 'sit' : 'walk';
       if (this.t !== undefined) this.t = 2;
-      pfTour(this, m.p, dt, 2.4);
+      tournerLeCorps(this, m.p, dt, 2.4);
       regards.poserEn(this.p, 1, this, 2);
       grPose(this, g.k, { h: -0.2, y: 0.08 * Math.sin(g.t) });
       if (g.t > 4.2) {

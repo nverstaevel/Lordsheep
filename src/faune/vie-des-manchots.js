@@ -50,13 +50,13 @@ class VieDesManchots {
     C.tan = C.edge.clone().cross(C.out).normalize();
     for (let i = 0; i < colonieDeManchots.n + colonieDeManchots.petits; i++) {
       const kid = i >= colonieDeManchots.n,
-        p = Sphere.autourDe(C.home, 0.05, pgIce, 20) || C.home.clone();
+        p = Sphere.autourDe(C.home, 0.05, estSurLaBanquise, 20) || C.home.clone();
       const e = new Manchot({
         kind: 'peng',
         p,
         head: Sphere.capAuHasard(p),
         hc: C.home,
-        ok: pgIce,
+        ok: estSurLaBanquise,
         kid,
         st: 'col',
         t: rnd(0, 6),

@@ -246,7 +246,7 @@ class Naissances {
         if (Math.random() < dt * 0.04) {
           s.x = 1;
           if (arbres.length < Math.min(MAXT, vegetationVivante.foret + 26) && Planete.estLibrePourPousser(s.p)) {
-            addRes(arbres, MAXT, s.p, 0.1);
+            ajouterRessource(arbres, MAXT, s.p, 0.1);
             const t = arbres[arbres.length - 1];
             t.sap = true;
             t.age = 0;
@@ -295,7 +295,12 @@ class Naissances {
       let c = null,
         bs = -9;
       for (let i = 0; i < 120; i++) {
-        const q = Sphere.autourDe(F.c, 0.12, q => okLag(q) && Planete.altitude(q) > -0.0125 && Planete.altitude(q) < -0.0005, 4);
+        const q = Sphere.autourDe(
+          F.c,
+          0.12,
+          q => convientALaLagune(q) && Planete.altitude(q) > -0.0125 && Planete.altitude(q) < -0.0005,
+          4
+        );
         if (!q) continue;
         let n = 0;
         for (let k = 0; k < 8; k++) {
@@ -312,7 +317,7 @@ class Naissances {
         const N = [],
           nd = VJC.nid;
         for (let i = 0; i < 90 && N.length < nd; i++) {
-          const q = Sphere.autourDe(c, 0.1, q => okLag(q) && Planete.altitude(q) > -0.0135, 3);
+          const q = Sphere.autourDe(c, 0.1, q => convientALaLagune(q) && Planete.altitude(q) > -0.0135, 3);
           if (q && N.every(n => Sphere.distance(n.p, q) > 0.042))
             N.push({ p: q, h: Sphere.capAuHasard(q), k: 0.02, t: 0, a: null, b: null, tr: rnd(20, 34), po: null });
         }

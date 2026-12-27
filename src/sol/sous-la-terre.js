@@ -150,7 +150,7 @@ class SousLaTerre extends Systeme {
       g = utB.getContext('2d'),
       si = ecosysteme.si,
       C = UTT[P.pays] || UTT.herbe,
-      r = meGraine(77 + Math.round(this.ph * 1e3)),
+      r = hasardSeme(77 + Math.round(this.ph * 1e3)),
       n = (a, b) => a + (b - a) * r();
     if (utB.width !== W) {
       utB.width = W;
@@ -585,7 +585,7 @@ class SousLaTerre extends Systeme {
       this.go = this.go.filter(o => (o.y += o.v * dt * 1.6) < this.nape);
       for (const o of this.go) {
         o.x += Math.sin(o.y * 30 + o.ph) * dt * 0.04;
-        utO(g, o.x, o.y, 0.0068, 0.0098, 0, '#8fd6f4', 0.003);
+        ovaleALEncre(g, o.x, o.y, 0.0068, 0.0098, 0, '#8fd6f4', 0.003);
       }
     }
     g.strokeStyle = '#c8eefa90';
@@ -630,7 +630,7 @@ class SousLaTerre extends Systeme {
         const q = P.my.reduce((a, b) => (Math.hypot(b[0] - X, b[1]) < Math.hypot(a[0] - X, a[1]) ? b : a));
         g.quadraticCurveTo(X, Y + 0.1, q[0], q[1]);
         g.stroke();
-        utO(g, X, Y - 0.02 * s, 0.0095 * s, 0.026 * s, 0, '#f4ead2', 0.004);
+        ovaleALEncre(g, X, Y - 0.02 * s, 0.0095 * s, 0.026 * s, 0, '#f4ead2', 0.004);
         g.beginPath();
         g.ellipse(X, Y - 0.042 * s, 0.034 * s, 0.024 * s, 0, Math.PI, TAU);
         g.closePath();
@@ -661,17 +661,17 @@ class SousLaTerre extends Systeme {
         g.lineWidth = 0.026;
         g.strokeStyle = '#f4e8cc';
         g.stroke();
-        utO(g, b.x + 0.026 * Math.cos(0.55 + o), b.y + 0.026 * Math.sin(0.55 + o), 0.013, 0.012, 0, '#c87838', 0.004);
+        ovaleALEncre(g, b.x + 0.026 * Math.cos(0.55 + o), b.y + 0.026 * Math.sin(0.55 + o), 0.013, 0.012, 0, '#c87838', 0.004);
         h('hanneton', b.x, b.y, 0.06);
       } else if (b.k === 'cigale') {
-        utO(g, b.x, b.y, 0.05, 0.034, 0, '#3a2618', 0.006);
+        ovaleALEncre(g, b.x, b.y, 0.05, 0.034, 0, '#3a2618', 0.006);
         if (si === 1 && ecosysteme.f > 0.2) {
           h('cigalevide', b.x, b.y, 0.05);
           continue;
         }
-        utO(g, b.x - 0.008, b.y, 0.028, 0.016, 0.1, '#b8763c', 0.005);
-        utO(g, b.x + 0.02, b.y - 0.002, 0.011, 0.012, 0, '#a86430', 0.004);
-        utO(g, b.x + 0.026, b.y - 0.008, 0.004, 0.004, 0, '#f8e8d0', 0.002);
+        ovaleALEncre(g, b.x - 0.008, b.y, 0.028, 0.016, 0.1, '#b8763c', 0.005);
+        ovaleALEncre(g, b.x + 0.02, b.y - 0.002, 0.011, 0.012, 0, '#a86430', 0.004);
+        ovaleALEncre(g, b.x + 0.026, b.y - 0.008, 0.004, 0.004, 0, '#f8e8d0', 0.002);
         g.lineWidth = 0.005;
         g.strokeStyle = '#6b3c1c';
         g.beginPath();
@@ -691,7 +691,7 @@ class SousLaTerre extends Systeme {
           g.lineTo(b.x + i * 0.013, y + 0.055 + 0.008 * (i & 1));
           g.stroke();
         }
-        utO(g, b.x, y, 0.021, 0.026, 0, '#d8a868', 0.005);
+        ovaleALEncre(g, b.x, y, 0.021, 0.026, 0, '#d8a868', 0.005);
         g.lineWidth = 0.003;
         g.beginPath();
         g.moveTo(b.x - 0.007, y - 0.02);
@@ -716,13 +716,22 @@ class SousLaTerre extends Systeme {
               c = ['#ff9ac8', '#ffd84a', '#c8a0ff', '#ffffff', '#ff7a5a'][Math.floor(b.ph) % 5];
             if (s > 0)
               for (let i = 0; i < 5; i++)
-                utO(g, b.x + w + Math.cos(i * 1.257) * 0.016 * s, t + Math.sin(i * 1.257) * 0.016 * s, 0.013 * s, 0.011 * s, 0, c, 0.003);
-            if (s > 0) utO(g, b.x + w, t, 0.008 * s, 0.008 * s, 0, '#ffe060', 0.002);
+                ovaleALEncre(
+                  g,
+                  b.x + w + Math.cos(i * 1.257) * 0.016 * s,
+                  t + Math.sin(i * 1.257) * 0.016 * s,
+                  0.013 * s,
+                  0.011 * s,
+                  0,
+                  c,
+                  0.003
+                );
+            if (s > 0) ovaleALEncre(g, b.x + w, t, 0.008 * s, 0.008 * s, 0, '#ffe060', 0.002);
           }
         }
         h('bulbe', b.x, y, 0.045);
       } else if (b.k === 'graine') {
-        utO(g, b.x, this.sol(b.x) + b.y, 0.0095, 0.013, 0.3, '#c08a4c', 0.004);
+        ovaleALEncre(g, b.x, this.sol(b.x) + b.y, 0.0095, 0.013, 0.3, '#c08a4c', 0.004);
         if (si === 0) {
           const k = clamp(ecosysteme.f * 2, 0, 1),
             y = this.sol(b.x) + b.y;
@@ -735,12 +744,13 @@ class SousLaTerre extends Systeme {
         }
         h('graine', b.x, this.sol(b.x) + b.y, 0.035);
       } else if (b.k === 'truffe') {
-        utO(g, b.x, b.y, 0.026, 0.023, 0.2, '#2a2020', 0.005);
-        for (let i = 0; i < 6; i++) utO(g, b.x + 0.015 * Math.cos(i * 2.4), b.y + 0.013 * Math.sin(i * 2.4), 0.005, 0.004, 0, '#4a3c38', 0);
+        ovaleALEncre(g, b.x, b.y, 0.026, 0.023, 0.2, '#2a2020', 0.005);
+        for (let i = 0; i < 6; i++)
+          ovaleALEncre(g, b.x + 0.015 * Math.cos(i * 2.4), b.y + 0.013 * Math.sin(i * 2.4), 0.005, 0.004, 0, '#4a3c38', 0);
         h('truffe', b.x, b.y, 0.045);
       } else if (b.k === 'loir') {
         const la = hv || (si === 2 && ecosysteme.f > 0.7) || (si === 0 && ecosysteme.f < 0.2);
-        utO(g, b.x, b.y, 0.085, 0.062, 0, '#3a2618', 0.01);
+        ovaleALEncre(g, b.x, b.y, 0.085, 0.062, 0, '#3a2618', 0.01);
         g.strokeStyle = '#a8a058';
         g.lineWidth = 0.006;
         for (let i = 0; i < 16; i++) {
@@ -752,7 +762,7 @@ class SousLaTerre extends Systeme {
         }
         if (la) {
           const s = 1 + 0.03 * Math.sin(now * 0.9);
-          utO(g, b.x, b.y + 0.008, 0.045 * s, 0.036 * s, 0, '#b0a090');
+          ovaleALEncre(g, b.x, b.y + 0.008, 0.045 * s, 0.036 * s, 0, '#b0a090');
           g.lineWidth = 0.026;
           g.strokeStyle = ENCRE;
           g.beginPath();
@@ -761,8 +771,8 @@ class SousLaTerre extends Systeme {
           g.lineWidth = 0.018;
           g.strokeStyle = '#c8b8a4';
           g.stroke();
-          utO(g, b.x - 0.016, b.y - 0.016, 0.017, 0.015, 0, '#b0a090', 0.005);
-          utO(g, b.x - 0.008, b.y - 0.032, 0.008, 0.009, 0, '#d0a8a0', 0.004);
+          ovaleALEncre(g, b.x - 0.016, b.y - 0.016, 0.017, 0.015, 0, '#b0a090', 0.005);
+          ovaleALEncre(g, b.x - 0.008, b.y - 0.032, 0.008, 0.009, 0, '#d0a8a0', 0.004);
           g.lineWidth = 0.004;
           g.strokeStyle = ENCRE;
           g.beginPath();
@@ -774,10 +784,10 @@ class SousLaTerre extends Systeme {
       } else if (b.k === 'crapaudt') {
         const la = hv;
         if (la) {
-          utO(g, b.x, b.y, 0.06, 0.042, 0, '#3a2618', 0.008);
-          utO(g, b.x, b.y + 0.006, 0.042, 0.026 * (1 + 0.03 * Math.sin(now * 0.8)), 0, '#8a7a48');
-          utO(g, b.x + 0.022, b.y - 0.014, 0.012, 0.009, 0, '#8a7a48', 0.005);
-          utO(g, b.x + 0.004, b.y - 0.016, 0.012, 0.009, 0, '#8a7a48', 0.005);
+          ovaleALEncre(g, b.x, b.y, 0.06, 0.042, 0, '#3a2618', 0.008);
+          ovaleALEncre(g, b.x, b.y + 0.006, 0.042, 0.026 * (1 + 0.03 * Math.sin(now * 0.8)), 0, '#8a7a48');
+          ovaleALEncre(g, b.x + 0.022, b.y - 0.014, 0.012, 0.009, 0, '#8a7a48', 0.005);
+          ovaleALEncre(g, b.x + 0.004, b.y - 0.016, 0.012, 0.009, 0, '#8a7a48', 0.005);
           h('crapaudt', b.x, b.y, 0.06);
         }
       } else if (b.k === 'fo') {
@@ -830,8 +840,8 @@ class SousLaTerre extends Systeme {
           for (let i = 0; i < 4; i++) {
             const x = o.x + 0.055 + (i % 2) * 0.032 - 0.01 * i,
               y = o.y + o.ry * 0.55 + (i > 1 ? -0.018 : 0) + 0.002 * Math.sin(now * 5 + i * 2);
-            utO(g, x, y, 0.019, 0.0125, 0.1, ['#e8b8a8', '#d8b090', '#f0c8b8', '#caa284'][i], 0.004);
-            utO(g, x + 0.015, y - 0.005, 0.009, 0.008, 0, '#e8b8a8', 0.0035);
+            ovaleALEncre(g, x, y, 0.019, 0.0125, 0.1, ['#e8b8a8', '#d8b090', '#f0c8b8', '#caa284'][i], 0.004);
+            ovaleALEncre(g, x + 0.015, y - 0.005, 0.009, 0.008, 0, '#e8b8a8', 0.0035);
           }
           h('lapp', o.x + 0.08, o.y + 0.05, 0.05);
         }
@@ -857,17 +867,17 @@ class SousLaTerre extends Systeme {
         }
         const s = 1 + 0.03 * Math.sin(now * 1.3),
           y = o.y + o.ry * 0.38;
-        utO(g, o.x - 0.03, y, 0.13, 0.07 * s, 0, '#8a8680', 0.009);
-        utO(g, o.x - 0.15, y + 0.02, 0.025, 0.014, 0.4, '#d8d4cc');
-        utO(g, o.x + 0.02, y + 0.05, 0.07, 0.014, 0, '#2a2628', 0.005);
-        utO(g, o.x + 0.105, y + 0.012, 0.052, 0.032, 0.15, '#f8f4ec', 0.008);
+        ovaleALEncre(g, o.x - 0.03, y, 0.13, 0.07 * s, 0, '#8a8680', 0.009);
+        ovaleALEncre(g, o.x - 0.15, y + 0.02, 0.025, 0.014, 0.4, '#d8d4cc');
+        ovaleALEncre(g, o.x + 0.02, y + 0.05, 0.07, 0.014, 0, '#2a2628', 0.005);
+        ovaleALEncre(g, o.x + 0.105, y + 0.012, 0.052, 0.032, 0.15, '#f8f4ec', 0.008);
         g.save();
         g.translate(o.x + 0.105, y + 0.012);
         g.rotate(0.15);
-        utO(g, 0, -0.012, 0.045, 0.0095, 0, '#1c1a1c', 0);
+        ovaleALEncre(g, 0, -0.012, 0.045, 0.0095, 0, '#1c1a1c', 0);
         g.restore();
-        utO(g, o.x + 0.155, y + 0.02, 0.009, 0.008, 0, '#1c1a1c', 0);
-        utO(g, o.x + 0.066, y - 0.018, 0.013, 0.012, 0, '#1c1a1c', 0.004);
+        ovaleALEncre(g, o.x + 0.155, y + 0.02, 0.009, 0.008, 0, '#1c1a1c', 0);
+        ovaleALEncre(g, o.x + 0.066, y - 0.018, 0.013, 0.012, 0, '#1c1a1c', 0.004);
         g.strokeStyle = '#f8f4ec';
         g.lineWidth = 0.004;
         g.beginPath();
@@ -880,7 +890,7 @@ class SousLaTerre extends Systeme {
       this.mi = this.mi.filter(m => (m.t += dt) < 0.6);
       for (const m of this.mi) {
         m.x += m.vx * dt;
-        utO(g, m.x, m.y + m.t * m.t * 0.08, 0.006, 0.005, 0, '#8a5f3a', 0.002);
+        ovaleALEncre(g, m.x, m.y + m.t * m.t * 0.08, 0.006, 0.005, 0, '#8a5f3a', 0.002);
       }
     }
     if (P.k === 'fourmi') {
@@ -888,7 +898,7 @@ class SousLaTerre extends Systeme {
         x = o.x,
         y = o.y + o.ry * 0.3,
         b = 1 + 0.05 * Math.sin(now * 2.2);
-      utO(g, x - 0.045, y, 0.055 * b, 0.026 * b, 0, '#8a4a2a', 0.005);
+      ovaleALEncre(g, x - 0.045, y, 0.055 * b, 0.026 * b, 0, '#8a4a2a', 0.005);
       g.strokeStyle = '#5a2c1870';
       g.lineWidth = 0.004;
       for (let i = 0; i < 5; i++) {
@@ -897,8 +907,8 @@ class SousLaTerre extends Systeme {
         g.quadraticCurveTo(x - 0.074 + i * 0.017, y, x - 0.08 + i * 0.017, y + 0.021);
         g.stroke();
       }
-      utO(g, x + 0.02, y, 0.018, 0.014, 0, '#7a3c24', 0.005);
-      utO(g, x + 0.045, y - 0.002, 0.013, 0.012, 0, '#5a2c1c', 0.004);
+      ovaleALEncre(g, x + 0.02, y, 0.018, 0.014, 0, '#7a3c24', 0.005);
+      ovaleALEncre(g, x + 0.045, y - 0.002, 0.013, 0.012, 0, '#5a2c1c', 0.004);
       g.strokeStyle = ENCRE;
       g.lineWidth = 0.0035;
       for (const k of [1, -1]) {
@@ -1031,7 +1041,7 @@ class SousLaTerre extends Systeme {
   }
 
   zoomer(f) {
-    czPoke();
+    reveillerLaVue();
     this.id = 0;
     if (this.lock > 0) return;
     if (this.K && this.K.fosse) return colonneDEau.zoomerFosse(f);
@@ -1087,7 +1097,7 @@ class SousLaTerre extends Systeme {
     if (!b) for (const q of this.K.pi) if (Math.hypot(q[0] - x, q[1] - y) < q[2] * 1.4) b = 'caillou';
     this.id = 0;
     if (!b) return;
-    czTip(maDit(b), sx, sy);
+    direSousLeDoigt(maDit(b), sx, sy);
     Sons.bruit(b === 'nape' ? 'plip' : b === 'my' ? 'chime' : 'soin', this.K.p);
     const v = {
       lapp: 'utpetits',

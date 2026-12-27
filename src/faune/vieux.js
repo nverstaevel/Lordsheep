@@ -29,7 +29,7 @@ class AncienDuGroupe extends Systeme {
       if (!MOUVEMENTS_DE_TOUS[k].j)
         for (const e of MOUVEMENTS_DE_TOUS[k].L()) {
           e.vag = e.petit ? 0 : Math.max(vgAgeDe(e), 0.52 * Blessures.mal(e));
-          if (vgAgeDe(e) > 0.5 && Math.abs(e.p.dot(contemplation.vc)) > 0.95) cxVu('vgvieux', e);
+          if (vgAgeDe(e) > 0.5 && Math.abs(e.p.dot(contemplation.vc)) > 0.95) noterMouvementVu('vgvieux', e);
         }
     if (this.cd <= 0) this.cd = vgChefs() ? 40 : 6;
     if (this.ca <= 0) this.ca = vgAttendre() ? 25 : 4;
@@ -37,7 +37,7 @@ class AncienDuGroupe extends Systeme {
 
   noterVu(s, e) {
     this.st[s] = (this.st[s] || 0) + 1;
-    cxVu(s, e);
+    noterMouvementVu(s, e);
   }
 }
 const ancienDuGroupe = new AncienDuGroupe();
@@ -47,8 +47,17 @@ const vgAgeDe = e =>
 
 /* passer sa place : un vrai rendez-vous, puis le troupeau suit l'autre */
 function vgPasse(k, a, b, fini) {
-  if (a.sEndormir() || b.sEndormir() || a.cra || b.cra || !caLibre(k, a) || !caLibre(k, b) || Sphere.distance(a.p, b.p) > 0.3) return 0;
-  const c = caLance(k, a, 'ami', { o: b, d: 15 });
+  if (
+    a.sEndormir() ||
+    b.sEndormir() ||
+    a.cra ||
+    b.cra ||
+    !estLibrePourUneEnvie(k, a) ||
+    !estLibrePourUneEnvie(k, b) ||
+    Sphere.distance(a.p, b.p) > 0.3
+  )
+    return 0;
+  const c = lancerEnvie(k, a, 'ami', { o: b, d: 15 });
   if (!c) return 0;
   c.v = 'museau';
   c.passe = fini;
@@ -124,15 +133,15 @@ function vgAttendre() {
       const n = Sphere.plusProche(G, o.p, 0.3, () => true);
       if (!n || Sphere.distance(n.p, o.p) < 0.085) continue;
       if (sys) {
-        if (cxLib(k, n, 3)) {
-          const c = cxLance(k, n, 'attend', { o2: null });
+        if (estLibrePourUnMouvement(k, n, 3)) {
+          const c = lancerMouvement(k, n, 'attend', { o2: null });
           if (c) {
             c.vx = o;
             return 1;
           }
         }
-      } else if (!n.cra && caLibre(k, n)) {
-        const c = caLance(k, n, 'attend', {});
+      } else if (!n.cra && estLibrePourUneEnvie(k, n)) {
+        const c = lancerEnvie(k, n, 'attend', {});
         if (c) {
           c.vx = o;
           return 1;

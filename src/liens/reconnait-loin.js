@@ -7,7 +7,7 @@ class ReconnaitreDeLoin {
 
   aleatoire(e, W, th) {
     if (th || !caracteres.on) return W;
-    const n = caNom(e),
+    const n = motDeCaractere(e),
       c = n && CRV[n];
     if (!c || !W.rR) return W;
     let M = this.W.get(W);
@@ -36,7 +36,7 @@ const CRV = {
 
 function crPas(e, v) {
   if (v > 0.024 || e.al > 0 || e.run > 0 || e.st === 'flee') return v;
-  const n = caracteres.on && caNom(e),
+  const n = caracteres.on && motDeCaractere(e),
     c = n && CRV[n];
   if (!c) return v;
   const t = caracteres.t + (e.me.id || 0) * 3.7;
@@ -46,7 +46,7 @@ function crPas(e, v) {
 }
 /* en marchant : le port de tête, le regard */
 function crMarche(e, r, q) {
-  const n = caNom(e);
+  const n = motDeCaractere(e);
   if (
     !n ||
     !caracteres.on ||

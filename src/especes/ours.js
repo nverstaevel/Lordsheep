@@ -242,7 +242,7 @@ class Ours extends Animal {
       this.moving = 0;
       this.st = m.st;
       this.swipe = Math.max(0, (this.swipe || 0) - dt);
-      if (m.st === 'scratch' && m.tree) pfTour(this, m.tree.p, dt);
+      if (m.st === 'scratch' && m.tree) tournerLeCorps(this, m.tree.p, dt);
       if (m.st === 'fish') this.eatT = m.eatT > 0 ? m.eatT : 0;
       if (this.t <= 0) {
         this.t = rnd(2.4, 4.5);

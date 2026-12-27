@@ -8,7 +8,7 @@ class Arrivee {
 
   partir() {
     const e = $('ouN');
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches || anneeEntiere.on || relief.play) return;
+    if (pourTous.mouvementsDoux() || anneeEntiere.on || relief.play) return;
     const a = innerWidth / innerHeight,
       w = Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, a) * 0.8;
     this.on = 1;

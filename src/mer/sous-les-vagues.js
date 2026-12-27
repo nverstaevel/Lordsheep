@@ -13,7 +13,7 @@ class SousLesVagues {
 
   /* le meilleur endroit de la mer pour note(q) ; toujours le même pour une même planète */
   static meilleur(n, graine, note) {
-    const g = meGraine(graine);
+    const g = hasardSeme(graine);
     let b = null,
       bs = 0;
     for (let i = 0; i < n; i++) {

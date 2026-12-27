@@ -19,7 +19,7 @@ class BrasDeRiviere extends Systeme {
     if (!rivieresVivantes.on || relief.play || !ruisseaux.on) return;
     if ((this.t -= rdt) <= 0) {
       this.t = 3;
-      for (const m of rivieresVivantes.M) m.ag = brAge(m);
+      for (const m of rivieresVivantes.M) m.ag = ageDuBras(m);
     }
     if (positionDeVue.d > 25) return;
     const hv = ecosysteme.si === 3 ? 1 : 0,
@@ -32,10 +32,10 @@ class BrasDeRiviere extends Systeme {
               ? 1 - Sphere.adoucir(0.1, 0.5, ecosysteme.f)
               : 0;
     for (const m of rivieresVivantes.M) {
-      const k = brPre(m);
+      const k = preDuBras(m);
       if (k < 0.02 || m.c.dot(contemplation.vc) < 0.55 || Regard.estCache(m.c)) continue;
       const nu = Horloge.faitNuit(m.c) ? 0.55 : 1;
-      brFleurs(m).forEach((o, i) => {
+      fleursDuBras(m).forEach((o, i) => {
         const q = clamp((k - o.d * 0.5) * 2, 0, 1);
         if (q <= 0) return;
         const b = 0.05 * leVent * Math.sin(now * 1.6 + o.f);
@@ -66,18 +66,18 @@ const _brK = new THREE.Color(),
   _brP = new V3();
 const BRCY = 13,
   brAn = m => (memoireDePlanete.on && memoireDePlanete.m ? memoireDePlanete.m.an - 1 + (ecosysteme.si + ecosysteme.f) / 4 : 0);
-function brAge(m) {
+function ageDuBras(m) {
   const i = rivieresVivantes.M.indexOf(m),
     a = brAn(m) + ((i * 5.2 + ((tempsLong.seed || 7) % 5)) % BRCY);
   return a % BRCY;
 }
 /* l'eau : pleine, puis étroite, puis plus rien */
-const brEau = m => {
-    const a = m.ag ?? (m.ag = brAge(m));
+const eauDuBras = m => {
+    const a = m.ag ?? (m.ag = ageDuBras(m));
     return clamp(1.02 - 0.5 * Sphere.adoucir(2.5, 5.5, a) - 0.52 * Sphere.adoucir(5.5, 7.5, a) + Sphere.adoucir(12.4, 13, a), 0.001, 1);
   },
   brJonc = m => Sphere.adoucir(1, 4, m.ag) * (1 - 0.8 * Sphere.adoucir(8.5, 10.5, m.ag)) * 0.75 + 0.55 * (1 - Sphere.adoucir(1, 4, m.ag)),
-  brPre = m => Sphere.adoucir(6.5, 9.5, m.ag) * (1 - Sphere.adoucir(12.3, 13, m.ag));
+  preDuBras = m => Sphere.adoucir(6.5, 9.5, m.ag) * (1 - Sphere.adoucir(12.3, 13, m.ag));
 const brFl = Forme.enNombre(
     Forme.assembler([
       [Forme.cylindre(0.0016, 0.0022, 0.07, 4), '#5f9a44', Forme.place(0, 0.035, 0)],
@@ -112,9 +112,9 @@ const brFl = Forme.enNombre(
     6,
     0.005
   );
-function brFleurs(m) {
+function fleursDuBras(m) {
   if (m.br) return m.br;
-  const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 225 + rivieresVivantes.M.indexOf(m)),
+  const rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 225 + rivieresVivantes.M.indexOf(m)),
     L = m.Q.length,
     F = [];
   for (let i = 0; i < 95; i++) {

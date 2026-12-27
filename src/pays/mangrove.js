@@ -103,7 +103,7 @@ class Mangrove extends Systeme {
     this.I = {
       st: 'perche',
       t: 5,
-      M: Array.from({ length: MGN.ib }, (_, i) => ({ i, ...ozOis(c), pk: rnd(0, 6), hd: 0, pas: 0, vp: null }))
+      M: Array.from({ length: MGN.ib }, (_, i) => ({ i, ...nouvelOiseau(c), pk: rnd(0, 6), hd: 0, pas: 0, vp: null }))
     };
     for (const o of this.I.M) {
       const [q, y] = this.cible(o.i);
@@ -201,7 +201,7 @@ class Mangrove extends Systeme {
           Dessin.repereEn(
             g.p,
             g.h,
-            f ? this.nombre(mgRo(g.p)) + 0.004 : mgY(g.p) + g.y - (g.st === 'plante' ? 0.012 : 0),
+            f ? this.nombre(eloignementDeLaMangrove(g.p)) + 0.004 : mgY(g.p) + g.y - (g.st === 'plante' ? 0.012 : 0),
             1.25,
             f ? 1.35 + 0.1 * Math.sin(now * 2) : 0
           );
@@ -310,7 +310,7 @@ class Mangrove extends Systeme {
       for (const m of this.L.M) {
         m.suivreEnDouceur(Math.min(1, rdt * 4));
         if (!see(m.vp)) continue;
-        const r = mgRo(m.vp),
+        const r = eloignementDeLaMangrove(m.vp),
           w = r < 1.1 ? Math.max(this.nombre(r), R + 0.012) : R + 0.012;
         m.pas += rdt * (m.moving ? 3.4 : 1.4);
         m.sy = (m.sy || 0) + ((m.so > 0 ? 0.028 : 0.002) - (m.sy || 0)) * Math.min(1, rdt * 2.4);
@@ -344,7 +344,7 @@ class Mangrove extends Systeme {
       for (const m of this.S) {
         m.suivreEnDouceur(k8);
         if (m.k < 0.05 || !see(m.vp)) continue;
-        const r = mgRo(m.vp),
+        const r = eloignementDeLaMangrove(m.vp),
           w = r < 1.1 ? Math.max(this.nombre(r), R + 0.01) : R + 0.01;
         Dessin.repereEn(m.vp, m.h, w - 0.02, m.sc * m.k, 0, 0, 0.2 * Math.sin(now * 5 + m.ph));
         Dessin.ajouter(mgRq, _zM);
@@ -716,18 +716,18 @@ class Mangrove extends Systeme {
   vivreIbis(dt) {
     const G = this.I,
       jour = Horloge.soleil(this.c) > 0.02,
-      bas = this.T < 0.42 && !ozPl(this.c);
+      bas = this.T < 0.42 && !pleutIlSur(this.c);
     G.t -= dt;
     const po = G.M.every(o => o.u >= 1 && !o.nx);
     for (const o of G.M) {
       if (o.nx) {
         if ((o.dl -= dt) <= 0) {
-          ozVol(o, o.nx[0], o.nx[1]);
+          commencerLEnvol(o, o.nx[0], o.nx[1]);
           o.nx = null;
         }
         continue;
       }
-      if (!ozFil(o, dt, 0.5) || G.st !== 'vase') continue;
+      if (!poursuivreLeVol(o, dt, 0.5) || G.st !== 'vase') continue;
       o.y = 0;
       o.pk -= dt;
       if (o.tg) {
@@ -771,7 +771,7 @@ class Mangrove extends Systeme {
         o.tg = null;
       });
       this.noter('mgibis', this.c);
-    } else if (G.st === 'vase' && (!jour || this.T > 0.55 || ozPl(this.c)) && po) {
+    } else if (G.st === 'vase' && (!jour || this.T > 0.55 || pleutIlSur(this.c)) && po) {
       G.st = 'perche';
       G.t = 5;
       G.M.forEach((o, i) => {
@@ -786,7 +786,7 @@ class Mangrove extends Systeme {
     const L = this.L,
       m = L.M[0],
       b = L.M[1],
-      ok = q => Planete.altitude(q) < -0.006 || (mgRo(q) < 1.2 && mgD(q) > 0.035);
+      ok = q => Planete.altitude(q) < -0.006 || (eloignementDeLaMangrove(q) < 1.2 && mgD(q) > 0.035);
     L.t -= dt;
     for (const x of L.M) {
       x.moving = 0;
@@ -889,11 +889,11 @@ class Mangrove extends Systeme {
     }
     for (const m of this.S) {
       const dedans = this.T > 0.75;
-      m.k = clamp(m.k + (mgD(m.p) > 0.035 || mgRo(m.p) > 0.9 ? 1 : -1) * dt, 0, 1);
+      m.k = clamp(m.k + (mgD(m.p) > 0.035 || eloignementDeLaMangrove(m.p) > 0.9 ? 1 : -1) * dt, 0, 1);
       if (
         !m.tg ||
         (m.t -= dt) <= 0 ||
-        Animal.allerA(m, m.tg, 0.021, dt, 2.6, q => Planete.altitude(q) < -0.006 || (mgRo(q) < 1.2 && mgD(q) > 0.036))
+        Animal.allerA(m, m.tg, 0.021, dt, 2.6, q => Planete.altitude(q) < -0.006 || (eloignementDeLaMangrove(q) < 1.2 && mgD(q) > 0.036))
       ) {
         m.t = 7;
         m.tg = dedans ? this.pointEn(rnd(0.3, 0.8), rnd(-0.55, 0.55)) : this.pointEn(rnd(1.3, 1.8), rnd(-0.6, 0.6));
@@ -921,7 +921,7 @@ class Mangrove extends Systeme {
       m.st = 'rentre';
       m.tg = m.nid;
     } else if (m.st === 'rentre') {
-      if (Animal.allerA(m, m.nid, 0.02, dt, 3, q => mgRo(q) < 1.05) || m.bl > 3) {
+      if (Animal.allerA(m, m.nid, 0.02, dt, 3, q => eloignementDeLaMangrove(q) < 1.05) || m.bl > 3) {
         m.st = 'dort';
         m.t = 6;
         m.bl = 0;
@@ -981,11 +981,11 @@ class Mangrove extends Systeme {
           .addScaledVector(this.e, dt * 0.0032 * (mgMonte() ? -1 : 1))
           .addScaledVector(this.f, dt * 0.002 * Math.sin(g.t))
           .normalize();
-        if (mgD(g.p) < 0.012 && mgRo(g.p) < 0.8) {
+        if (mgD(g.p) < 0.012 && eloignementDeLaMangrove(g.p) < 0.8) {
           g.st = 'plante';
           g.t = rnd(12, 22);
           this.noter('mgechoue', g.p);
-        } else if (g.t <= 0 || mgRo(g.p) > 1.05) g.fin = 1;
+        } else if (g.t <= 0 || eloignementDeLaMangrove(g.p) > 1.05) g.fin = 1;
       } else if ((g.t -= dt) <= 0) {
         g.fin = 1;
         if (this.Y.length >= 6) this.Y.shift();
@@ -999,7 +999,7 @@ class Mangrove extends Systeme {
   /* mille lampes, un seul battement : chacune écoute la moyenne des autres (Kuramoto) */
   vivreLucioles(dt) {
     const F = this.F,
-      nuit = Horloge.soleil(this.c) < -0.12 && !ozPl(this.c);
+      nuit = Horloge.soleil(this.c) < -0.12 && !pleutIlSur(this.c);
     F.k = clamp((F.k || 0) + (nuit ? 1 : -1) * dt * 0.4, 0, 1);
     if (F.k <= 0) {
       if (F.di) {

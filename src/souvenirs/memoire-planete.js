@@ -102,7 +102,7 @@ class MemoireDePlanete extends Systeme {
   }
 
   tirer(n) {
-    if (this.gen) this.rnd = meGraine(this.m.seed + 104729 * n);
+    if (this.gen) this.rnd = hasardSeme(this.m.seed + 104729 * n);
   }
 
   noter(e, t, i) {
@@ -177,7 +177,7 @@ class MemoireDePlanete extends Systeme {
       m.A = m.A.filter(i => i.mo === undefined || gd(i));
     }
     lnAnnee(ln0);
-    if (!silence) this.noter('🌍', `La ${m.nom} commence sa ${meOrd(m.an)} année.`);
+    if (!silence) this.noter('🌍', `La ${m.nom} commence sa ${enOrdinal(m.an)} année.`);
   }
 
   /* retour : le temps a passé ici aussi */
@@ -327,14 +327,14 @@ class MemoireDePlanete extends Systeme {
         const i = m.A.find(i => i.id === id);
         return i ? i.n : null;
       };
-    $('czjT').textContent = 'Journal ' + meDe(m.nom);
+    $('czjT').textContent = 'Journal ' + avecDe(m.nom);
     $('czjN').textContent =
-      `${meOrd(m.an)} année · ${m.vis} visite${m.vis > 1 ? 's' : ''} · ${V.length} bêtes portent un nom. La planète vous attend telle quelle : fermez la page, revenez demain, une année aura passé.`;
+      `${enOrdinal(m.an)} année · ${m.vis} visite${m.vis > 1 ? 's' : ''} · ${V.length} bêtes portent un nom. La planète vous attend telle quelle : fermez la page, revenez demain, une année aura passé.`;
     const carte = i => {
       const me = i.me && nm(i.me),
         p = V.filter(j => j.me === i.id).map(j => j.n),
         c = MEC[i.c][i.s === 'f' ? 1 : 0];
-      return `<button data-i="${i.id}"><i>${MEI[i.k].e}</i><b>${i.fav ? '♥ ' : ''}${meH(i.n)}</b>${cap(meMot(i))}, ${this.vieillir(i) < 1 ? 'né' + meE(i) + ' cette année' : meAns(this.vieillir(i))}${meVieux(i) ? ', le poil blanchi' : ''}. ${cap(c)}.${meH(caFiche(i))}${me ? ' Petit' + meE(i) + ' ' + meH(meDe(me)) + '.' : ''}${p.length ? ' Parent ' + meH(meDe(p.join(', '))) + '.' : ''}${i.vu ? ` <u>Suivi${meE(i)} ${i.vu} fois</u>` : ''}</button>`;
+      return `<button data-i="${i.id}"><i>${MEI[i.k].e}</i><b>${i.fav ? '♥ ' : ''}${enTexteSur(i.n)}</b>${cap(meMot(i))}, ${this.vieillir(i) < 1 ? 'né' + meE(i) + ' cette année' : meAns(this.vieillir(i))}${meVieux(i) ? ', le poil blanchi' : ''}. ${cap(c)}.${enTexteSur(caFiche(i))}${me ? ' Petit' + meE(i) + ' ' + enTexteSur(avecDe(me)) + '.' : ''}${p.length ? ' Parent ' + enTexteSur(avecDe(p.join(', '))) + '.' : ''}${i.vu ? ` <u>Suivi${meE(i)} ${i.vu} fois</u>` : ''}</button>`;
     };
     $('czjL').innerHTML =
       '<h4 class="bkh">Ceux que vous pouvez reconnaître · touchez un nom pour ouvrir sa vie</h4>' +
@@ -353,14 +353,14 @@ class MemoireDePlanete extends Systeme {
         .slice(0, 90)
         .map(
           j =>
-            (j.a !== a ? ((a = j.a), `<h5>${meOrd(j.a)} année</h5>`) : '') +
-            `<p><i>${j.e}</i>${meH(j.t)} <small>${['printemps', 'été', 'automne', 'hiver'][j.s] || ''}</small></p>`
+            (j.a !== a ? ((a = j.a), `<h5>${enOrdinal(j.a)} année</h5>`) : '') +
+            `<p><i>${j.e}</i>${enTexteSur(j.t)} <small>${['printemps', 'été', 'automne', 'hiver'][j.s] || ''}</small></p>`
         )
         .join('') +
       (D.length
         ? `<h5>Dans les mémoires</h5><p>${D.slice(-24)
             .reverse()
-            .map(i => `${meH(i.n)} <small>(${MEI[i.k].e} ${i.ne > 0 ? i.ne : '…'}–${i.mo})</small>`)
+            .map(i => `${enTexteSur(i.n)} <small>(${MEI[i.k].e} ${i.ne > 0 ? i.ne : '…'}–${i.mo})</small>`)
             .join(', ')}</p>`
         : '');
     const r = $('czjR');
@@ -373,7 +373,7 @@ class MemoireDePlanete extends Systeme {
     const e = [...this.P.values()].find(e => e.me && e.me.id === id);
     this.ouvrir(false);
     if (!e) return;
-    czPanel(false);
+    ouvrirLaPause(false);
     if (plongee.on) plongee.sortir();
     const o = contemplation.lookAll().find(o => o.p === e.p) || { k: e.me.k, p: e.p, o: e, t: e.me.n };
     Regard.viser(e.p);
@@ -450,7 +450,7 @@ const meMot = i => MEI[i.k].n[memoireDePlanete.jeune(i) ? 2 : i.s === 'f' ? 1 : 
   meAns = n => (n < 1 ? 'né' : n === 1 ? '1 an' : n + ' ans'),
   meE = i => (i.s === 'f' ? 'e' : '');
 /* un hasard qui se répète : la même graine fait la même planète */
-function meGraine(a) {
+function hasardSeme(a) {
   return () => {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
@@ -519,7 +519,7 @@ async function meLire() {
     }
   }
   memoireDePlanete.vis = 0;
-  memoireDePlanete.rnd = meGraine(memoireDePlanete.m.seed);
+  memoireDePlanete.rnd = hasardSeme(memoireDePlanete.m.seed);
 }
 
 /* chaque région tire dans son propre chapeau, et ne se souvient pas de la planète d'avant */
@@ -549,8 +549,8 @@ const meVx = i => {
       m = u.replace(/^une? /, '');
     return (u.startsWith('une ') ? 'vieille ' : /^[aeiouéèhœ]/.test(m) && !m.startsWith('harfang') ? 'vieil ' : 'vieux ') + m;
   },
-  meOrd = n => n + (n === 1 ? 'ʳᵉ' : 'ᵉ');
-const meDe = n => (/^[AEIOUÉÈÊ]/.test(n) ? 'd’' : 'de ') + n;
+  enOrdinal = n => n + (n === 1 ? 'ʳᵉ' : 'ᵉ');
+const avecDe = n => (/^[AEIOUÉÈÊ]/.test(n) ? 'd’' : 'de ') + n;
 
 /* ---------- qui est qui ---------- */
 
@@ -576,7 +576,7 @@ const MEJ = {
 addEventListener('visibilitychange', () => {
   if (document.hidden) {
     try {
-      lmGarde();
+      garderLesSentiers();
     } catch (e) {}
     memoireDePlanete.sale = 1;
     memoireDePlanete.garder();
@@ -584,6 +584,6 @@ addEventListener('visibilitychange', () => {
 });
 
 /* ---------- le journal ---------- */
-const meH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const enTexteSur = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 memoireDePlanete.brancher();

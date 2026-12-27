@@ -21,7 +21,7 @@ class FilsDeLaVierge extends Systeme {
   peupler() {
     const H = roncesEtHaies.L;
     if (!H || H.length < 3) return;
-    const g = meGraine(Math.abs(Math.floor(H[0].p.z * 99991)) + 406);
+    const g = hasardSeme(Math.abs(Math.floor(H[0].p.z * 99991)) + 406);
     this.c = Sphere.decaler(H[1].p, 0.085, 2, new V3());
     this.L = [];
     for (let i = 0; i < 400 && this.L.length < FVN.tiges; i++) {
@@ -69,7 +69,7 @@ class FilsDeLaVierge extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.L) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 9;
       return this.peupler();
     }
@@ -115,7 +115,7 @@ class FilsDeLaVierge extends Systeme {
     for (const m of fvTous) m.count = 0;
     if (!this.L || !(this.k > 0.02) || relief.play || positionDeVue.d > 17 || !Regard.estAutour(this.c, 0.4)) return;
     const s = ArbreParArbre.saison(),
-      ro = this.k * clSs(0.62, 0.3, this.el);
+      ro = this.k * adoucirEntre(0.62, 0.3, this.el);
     for (const o of this.L) {
       Dessin.repereEn(o.p, o.h, Planete.rayonDuSol(o.p) - 0.003, 1);
       _zM.scale(_fvA.set(1, o.H / 0.05, 1));

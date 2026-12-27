@@ -36,7 +36,7 @@ class NouvellesQuiPassent extends Systeme {
         if (v.vus.has(o) || Sphere.distance(o.p, v.p) > v.r) continue;
         v.vus.add(o);
         if ((o.rg && o.rg.rn) || !(o.vp && o.rg)) continue;
-        if (regMet(v.p, 0.85, o, 3.4, { pour: o })) v.n++;
+        if (echangerUnRegard(v.p, 0.85, o, 3.4, { pour: o })) v.n++;
       }
       if (v.n >= 4 && !v.dit) {
         v.dit = 1;

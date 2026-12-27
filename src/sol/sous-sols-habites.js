@@ -180,7 +180,7 @@ class SousSolsHabites extends Systeme {
           g.lineTo(X, Y - w * 0.6);
           g.stroke();
         }
-        utO(g, X + m.d * w * 0.3, Y - w * 0.35, w * 1.15, w * 0.6, 0, '#3a2c26', 0.004);
+        ovaleALEncre(g, X + m.d * w * 0.3, Y - w * 0.35, w * 1.15, w * 0.6, 0, '#3a2c26', 0.004);
       }
       /* la tête et la queue, quand la bête tient dans le ciel */
       const B = by - l * 0.28,
@@ -213,7 +213,7 @@ class SousSolsHabites extends Systeme {
           g.lineWidth = hr * 0.8;
           g.stroke();
         }
-        utO(g, m.x, B, bx, bh, 0, c, 0.009);
+        ovaleALEncre(g, m.x, B, bx, bh, 0, c, 0.009);
         g.strokeStyle = c;
         g.lineWidth = hr * 1.5;
         g.beginPath();
@@ -221,7 +221,7 @@ class SousSolsHabites extends Systeme {
         g.lineTo(hx, hy);
         g.stroke();
         for (const e of [0, 1])
-          utO(
+          ovaleALEncre(
             g,
             hx - D * (hr * 0.45 + e * hr * 0.4),
             hy - hr * (0.75 + ore * 0.5),
@@ -231,11 +231,11 @@ class SousSolsHabites extends Systeme {
             c,
             0.006
           );
-        utO(g, hx + D * hr * 0.2, hy, hr * 1.05, hr * 0.82, D * 0.25, c, 0.008);
-        utO(g, hx + D * hr * 1.05, hy + hr * 0.32, hr * 0.55, hr * 0.42, D * 0.25, m.k === 'sheep' ? '#5a4a42' : '#fff2e0', 0.006);
-        utO(g, hx + D * hr * 1.5, hy + hr * 0.2, hr * 0.16, hr * 0.14, 0, '#17131a', 0);
-        utO(g, hx + D * hr * 0.45, hy - hr * 0.18, hr * 0.13, hr * 0.16, 0, '#17131a', 0);
-      } else utO(g, m.x, B, bx, bh, 0, c, 0.009);
+        ovaleALEncre(g, hx + D * hr * 0.2, hy, hr * 1.05, hr * 0.82, D * 0.25, c, 0.008);
+        ovaleALEncre(g, hx + D * hr * 1.05, hy + hr * 0.32, hr * 0.55, hr * 0.42, D * 0.25, m.k === 'sheep' ? '#5a4a42' : '#fff2e0', 0.006);
+        ovaleALEncre(g, hx + D * hr * 1.5, hy + hr * 0.2, hr * 0.16, hr * 0.14, 0, '#17131a', 0);
+        ovaleALEncre(g, hx + D * hr * 0.45, hy - hr * 0.18, hr * 0.13, hr * 0.16, 0, '#17131a', 0);
+      } else ovaleALEncre(g, m.x, B, bx, bh, 0, c, 0.009);
       g.restore();
       /* un pas se pose : des miettes au plafond */
       if (Math.floor(u0 * 2) !== Math.floor(m.ph * 2) && Math.abs(m.x) < largeurDuDessous) {
@@ -268,7 +268,7 @@ class SousSolsHabites extends Systeme {
         continue;
       }
       g.globalAlpha = Math.min(1, b.a);
-      utO(g, b.x, b.y, b.s, b.s * 0.8, 0, b.c, 0.002);
+      ovaleALEncre(g, b.x, b.y, b.s, b.s * 0.8, 0, b.c, 0.002);
     }
     g.globalAlpha = 1;
   }

@@ -14,7 +14,7 @@ for (const [m, n] of [
   hulls.push([m, h]);
 }
 Z2M.push(z2Sheep, z2Wolf);
-const okGraze = q => {
+const convientAuPaturage = q => {
   const h = Planete.altitude(q);
   return (
     h > NIVEAU_DES_TERRES + 0.004 && h < 0.12 && !(relief.on && Planete.estTropRaide(q)) && !Planete.estPolaire(q) && !Planete.estDesert(q)
@@ -163,8 +163,13 @@ class Troupeaux {
         if (g) g.amount = Math.max(0, g.amount - dt * 0.0015);
       }
       z7Graze(s, hd, this.sheep, dt, Planete.convientALaCourse, () => {
-        const g = Sphere.plusProche(herbes, Sphere.autourDe(hd.c, 0.12, okGraze, 6) || hd.c, 0.14, g => g.amount > 0.15 && okGraze(g.p));
-        return g && g.p.dot(s.p) < Math.cos(0.05) ? g.p.clone() : Sphere.autourDe(hd.c, 0.13, okGraze, 15);
+        const g = Sphere.plusProche(
+          herbes,
+          Sphere.autourDe(hd.c, 0.12, convientAuPaturage, 6) || hd.c,
+          0.14,
+          g => g.amount > 0.15 && convientAuPaturage(g.p)
+        );
+        return g && g.p.dot(s.p) < Math.cos(0.05) ? g.p.clone() : Sphere.autourDe(hd.c, 0.13, convientAuPaturage, 15);
       });
     }
     /* naissances au printemps */
@@ -180,7 +185,7 @@ class Troupeaux {
             Sphere.placeLibre(
               m.p,
               0.04,
-              okGraze,
+              convientAuPaturage,
               betes.flock.map(x => x.p),
               0.035
             ) || m.p,

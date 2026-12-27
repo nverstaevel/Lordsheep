@@ -17,7 +17,7 @@ class Ruisseaux {
   ev = {};
 
   recommencer() {
-    eaReset();
+    remiseAZeroDesGensDeLEtang();
     cercleDeVie.recommencer();
     alliances.recommencer();
     recif.recommencer();
@@ -689,7 +689,7 @@ class Ruisseaux {
     const r = o.r;
     if (this.ice > 0.6) {
       Sons.bruit('chime', p);
-      czTip('La glace dort sur le ruisseau', innerWidth / 2, innerHeight * 0.4);
+      direSousLeDoigt('La glace dort sur le ruisseau', innerWidth / 2, innerHeight * 0.4);
       return;
     }
     this.B = this.B.filter(b => !b.tap);

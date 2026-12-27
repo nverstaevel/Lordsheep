@@ -20,8 +20,8 @@ class LumieresDesAbysses extends Systeme {
   /* fait-il assez noir ? la nuit partout, le jour seulement tout en bas */
   static noir(p) {
     return Math.max(
-      clSs(0.06, -0.12, p.dot(directionDuSoleil)),
-      plongee.k > 0.5 ? clSs(-0.055, -0.075, Planete.altitude(p)) * clSs(9.62, 9.4, plongee.r ?? 10) : 0
+      adoucirEntre(0.06, -0.12, p.dot(directionDuSoleil)),
+      plongee.k > 0.5 ? adoucirEntre(-0.055, -0.075, Planete.altitude(p)) * adoucirEntre(9.62, 9.4, plongee.r ?? 10) : 0
     );
   }
 

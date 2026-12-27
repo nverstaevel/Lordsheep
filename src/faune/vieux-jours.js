@@ -54,19 +54,19 @@ class VieuxJours extends Systeme {
         Sphere.distance(e.p, l.p) > 0.3 ||
         e.p.dot(directionDuSoleil) > 0.85 ||
         (e.p.dot(directionDuSoleil) < 0.25 && Horloge.montee(e) < 0) ||
-        !caLibre(l.k, e) ||
+        !estLibrePourUneEnvie(l.k, e) ||
         e.cra
       )
         continue;
       const ok = MOUVEMENTS[l.k].ok(e),
         q = Sphere.decaler(l.p, 0.05, ((l.es = (l.es || 0) + 1) * 2.4 + 1) % TAU, new V3());
       if (!ok(q)) continue;
-      const c = caLance(l.k, e, 'place', { p: q, lieu: l.p });
+      const c = lancerEnvie(l.k, e, 'place', { p: q, lieu: l.p });
       if (c) {
         l.nb++;
         l.cd = 55;
         if (l.nb === 1 && l.n && e.me)
-          memoireDePlanete.noter('🌾', `${e.me.n} est revenu${meE(e.me)} se coucher à côté de la place ${meDe(l.n)}.`, e.me);
+          memoireDePlanete.noter('🌾', `${e.me.n} est revenu${meE(e.me)} se coucher à côté de la place ${avecDe(l.n)}.`, e.me);
       }
     }
   }
@@ -75,7 +75,7 @@ class VieuxJours extends Systeme {
     if (positionDeVue.d > 16) return;
     for (const l of this.L)
       if (l.t > 18 && l.n && l.p.dot(contemplation.vc) > 0.985)
-        L.push({ k: 'lieu', p: l.p, o: l, t: `C’était la place ${meDe(l.n)}. Personne ne s’y couche` });
+        L.push({ k: 'lieu', p: l.p, o: l, t: `C’était la place ${avecDe(l.n)}. Personne ne s’y couche` });
   }
 
   noterVu(k, p) {

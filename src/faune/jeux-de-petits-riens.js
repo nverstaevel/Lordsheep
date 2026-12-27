@@ -117,7 +117,7 @@ function rnFin(G) {
 }
 
 /* la pose voulue pendant le geste : elle remplace celle de l'instant */
-const rnBosse = (t, a, b, c, d) => (t < a ? 0 : t < b ? (t - a) / (b - a) : t < c ? 1 : t < d ? 1 - (t - c) / (d - c) : 0),
+const monterPuisRedescendre = (t, a, b, c, d) => (t < a ? 0 : t < b ? (t - a) / (b - a) : t < c ? 1 : t < d ? 1 - (t - c) / (d - c) : 0),
   rnDoux = x => x * x * (3 - 2 * x);
 function rnVers(G, q, y) {
   const e = G.e,
@@ -136,14 +136,14 @@ function rnQ(G, q, e) {
   if (k === 'jeu') return Object.assign(o, G.q);
   const chat = G.b === 'fox' || G.b === 'wolf' || G.b === 'lynx';
   if (k === 'baille') {
-    const u = rnDoux(rnBosse(t, 0.2, 1.3, 2.2, 3));
+    const u = rnDoux(monterPuisRedescendre(t, 0.2, 1.3, 2.2, 3));
     o.h = 0.05 - 0.62 * u;
     o.y = 0.25 * G.s * u;
   } else if (k === 'atchoum') {
     o.y = 0;
     o.h = t < 1.9 ? -0.12 - 0.17 * Math.min(3, Math.floor(t / 0.62) + 1) : t < 2.35 ? 0.95 : 0.15;
   } else if (k === 'gratte') {
-    const u = rnBosse(t, 0, 0.4, 3.3, 3.8);
+    const u = monterPuisRedescendre(t, 0, 0.4, 3.3, 3.8);
     if (chat && q.f < 0.3) {
       o.as = 1;
       o.h = 0.35;
@@ -158,7 +158,7 @@ function rnQ(G, q, e) {
     o.h = G.pose ? -0.12 : clamp(-a * 0.6, -0.6, 0.25);
   } else if (k === 'passe') {
     const [y, a] = rnVers(G, G.o.p, G.o.y);
-    const u = rnBosse(t, 0.1, 0.6, 4.8, 5.4);
+    const u = monterPuisRedescendre(t, 0.1, 0.6, 4.8, 5.4);
     o.y = y * u;
     o.h = -0.12 - 0.42 * clamp(a, 0, 1) * u;
   } else if (k === 'voir') {
@@ -179,7 +179,7 @@ function rnVif(G, r, rdt) {
   const t = G.t,
     k = G.k;
   if (k === 'gratte') {
-    const u = rnBosse(t, 0.5, 0.8, 3, 3.3);
+    const u = monterPuisRedescendre(t, 0.5, 0.8, 3, 3.3);
     _roul += 0.06 * u * G.s * Math.sin(t * 38);
     r.y += 0.13 * u * Math.sin(t * 38);
     r.h += 0.07 * u * Math.sin(t * 38 + 1);
@@ -189,7 +189,7 @@ function rnVif(G, r, rdt) {
       _tilt += 0.16 * Math.sin((Math.PI * (t - 1.9)) / 0.45);
     }
   } else if (k === 'reve') {
-    const u = rnBosse(t, 0.3, 0.9, 3.6, 4.4) * (0.55 + 0.45 * Math.sin(t * 2.3));
+    const u = monterPuisRedescendre(t, 0.3, 0.9, 3.6, 4.4) * (0.55 + 0.45 * Math.sin(t * 2.3));
     r.ph += rdt * 15 * u;
     r.a = Math.max(r.a, 0.42 * u);
     r.y += 0.05 * u * Math.sin(t * 21);
@@ -241,7 +241,7 @@ function rnPut(m, r) {
       S.cy = (a + b) / 2;
       S.hy = (b - a) / 2;
     }
-    const u = rnDoux(rnBosse(G.t, 0.3, 1.3, 4.3, 5.3)),
+    const u = rnDoux(monterPuisRedescendre(G.t, 0.3, 1.3, 4.3, 5.3)),
       a = G.s * u * (Math.PI * 0.93 + 0.34 * Math.sin(G.t * 4.4));
     _rM.makeRotationZ(a).setPosition(0, S.cy + (S.hy * 0.94 - S.cy) * Math.min(1, u * 1.15), 0);
     _rN.makeTranslation(0, -S.cy, 0);
@@ -420,7 +420,7 @@ const rnAlerte = G => {
   );
 };
 
-function rnReset() {
+function remiseAZeroDesPetitsRiens() {
   for (const G of petitsRiens.L) rnFin(G);
   for (const f of betes.foxes) f.rnj = null;
   Object.assign(petitsRiens, { on: 1, L: [], cd: 4, n: {}, st: {}, F: null, att: null, file: [] });
@@ -429,7 +429,7 @@ function rnReset() {
 
 $('czpRn').addEventListener('click', () => {
   $('czPanel').hidden = true;
-  setSpeed(czMenuSpd || 1);
-  czBarSync();
+  reglerLaVitessepgSim(czMenuSpd || 1);
+  relireLaBarre();
   petitsRiens.voir();
 });

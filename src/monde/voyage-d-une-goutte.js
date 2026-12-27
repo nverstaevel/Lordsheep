@@ -27,7 +27,7 @@ const cyTe = () => {
         : -0.12 - 0.3 * Math.sin(f * Math.PI);
 };
 
-function cyStart() {
+function departDeLaGoutte() {
   eauDuMonde.on = 0;
   eauDuMonde.G = null;
   eauDuMonde.al = 0;
@@ -175,7 +175,7 @@ function cyRide(G, o) {
   cySet(G, 'ruis', o.lac ? 'lac' : 'ruis', o.lac ? 'lacs' : 'ruisseaux');
 }
 
-function cySim(dt) {
+function vieDeLaGoutte(dt) {
   mtDegage(dt);
   if (!eauDuMonde.on) return;
   if ((eauDuMonde.dt += dt) > 0.25) {
@@ -468,7 +468,7 @@ function mtDegage(dt) {
       }
       if ((e.dgN += D) < 10) continue;
       e.dgN = 0;
-      const ok = L === betes.flock ? okGraze : e.ok || okGraze;
+      const ok = L === betes.flock ? convientAuPaturage : e.ok || convientAuPaturage;
       let b = null,
         bd = 9;
       for (let i = 0; i < 70; i++) {

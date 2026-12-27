@@ -107,7 +107,7 @@ class TorrentEtDelta extends Systeme {
     const E = ruisseaux.R.filter(r => r.sea && r.P.length > 14)
         .sort((a, b) => b.area - a.area)
         .slice(0, 5),
-      rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 259);
+      rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 259);
     for (const r of E) {
       let i = r.P.length - 1;
       while (i > 4 && Planete.altitude(r.P[i].p) < NIVEAU_DES_TERRES) i--;

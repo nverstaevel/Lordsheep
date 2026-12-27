@@ -114,7 +114,7 @@ class ApresLaVie extends Systeme {
     if (!m || !p || Planete.altitude(p) < NIVEAU_DES_TERRES) return;
     const C = m.CI || (m.CI = []),
       v = [p.x, p.y, p.z].map(x => +x.toFixed(4)),
-      i = C.findIndex(c => Sphere.distance(tlV(c.p), p) < 0.07);
+      i = C.findIndex(c => Sphere.distance(depuisTroisNombres(c.p), p) < 0.07);
     if (i >= 0) {
       if (cicAn() - C[i].a < 0.8) return;
       C.splice(i, 1);
@@ -130,7 +130,7 @@ class ApresLaVie extends Systeme {
   batir() {
     const m = memoireDePlanete.m;
     if (!m || !arbres.length) return;
-    const rn = meGraine(m.seed + 226);
+    const rn = hasardSeme(m.seed + 226);
     if (!m.CI) {
       m.CI = [];
       const ks = ['feu', 'crue', 'feu', 'avalanche'];
@@ -148,16 +148,16 @@ class ApresLaVie extends Systeme {
           (k === 'avalanche' ? climats.aleatoire(q) > 0.45 || h < (t > 350 ? 0.07 : 0.1) || h > 0.24 : h > 0.1) ||
           (k === 'crue' && !(ruisseaux.on && Planete.distanceAuRuisseau(q) < 0.05)) ||
           (k === 'feu' && (Planete.pays(q) !== 'foret' || arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.02))) ||
-          m.CI.some(c => Sphere.distance(tlV(c.p), q) < 0.25)
+          m.CI.some(c => Sphere.distance(depuisTroisNombres(c.p), q) < 0.25)
         )
           continue;
-        m.CI.push({ k, p: tl3(q), a: +(cicAn() - [0.6, 1.6, 4.2, 2.6][m.CI.length]).toFixed(2) });
+        m.CI.push({ k, p: enTroisNombres(q), a: +(cicAn() - [0.6, 1.6, 4.2, 2.6][m.CI.length]).toFixed(2) });
       }
       memoireDePlanete.sale = 1;
     }
     this.L = m.CI.map(c => {
-      const p = tlV(c.p),
-        r = meGraine(Math.round((c.p[0] + 2) * 9e3 + c.a * 100)),
+      const p = depuisTroisNombres(c.p),
+        r = hasardSeme(Math.round((c.p[0] + 2) * 9e3 + c.a * 100)),
         en = c.k === 'crue' ? 1.7 : 1.15,
         D = Sphere.capTire(p, r),
         G = _gsA.crossVectors(p, D).normalize().clone(),

@@ -1,7 +1,7 @@
 /* ---------- La nature qui pousse : l'herbe, les arbres, la pluie qui les mouille, les lapins qui naissent ---------- */
-const ss3 = x => x * x * (3 - 2 * x);
+const enDouceur = x => x * x * (3 - 2 * x);
 
-function grassTick(dt) {
+function pousserLHerbe(dt) {
   const win = ecosysteme.si === 3;
   let dead = 0;
   for (const g of herbes) {
@@ -69,7 +69,7 @@ function grassTick(dt) {
 }
 /* Feu : la foudre enflamme, le feu se propage selon la saison, la cendre devient terre fertile */
 
-function treeTick(dt) {
+function pousserLesArbres(dt) {
   let gone = false;
   for (const t of arbres) {
     if (t.wet > 0) t.wet -= dt;
@@ -107,7 +107,7 @@ function treeTick(dt) {
         !(relief.on && Planete.estTropRaide(q)) &&
         !arbres.some(o => o.p.dot(q) > Math.cos(0.028))
       ) {
-        addRes(arbres, MAXT, q, 0.1);
+        ajouterRessource(arbres, MAXT, q, 0.1);
         arbres[arbres.length - 1].sap = true;
       }
     }

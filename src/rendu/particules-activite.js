@@ -64,7 +64,7 @@ function lancerGerbe(kind, p, cols, n, vx, vy, life, size, grav) {
   for (let i = 0; i < n; i++) lancerParticule(kind, w, p, vx, vy, life, size * rnd(0.7, 1.2), cols[i % cols.length], grav);
 }
 
-function updParts(pdt) {
+function avancerLesParticules(pdt) {
   let pi = 0,
     zi = 0,
     ri = 0;
@@ -170,7 +170,7 @@ function draw(rdt) {
   anim += rdt;
   const pdt = enPause ? 0 : rdt * Math.min(speed, 2);
   vanim += pdt;
-  updParts(pdt);
+  avancerLesParticules(pdt);
   let gi = 0;
   SEAS_U.value.set(ecosysteme.snow, ecosysteme.aut, ecosysteme.dry, ecosysteme.freeze);
   if (iceMesh) {
@@ -256,7 +256,7 @@ function draw(rdt) {
   lesBarrages.dessinerFaune(rdt);
   const gcol = (g, k) => {
     _pc.copy(grassBase[k] || WHITE);
-    const cw = clW1(g),
+    const cw = humeurDuClimat(g),
       cf = 1 - cw,
       dk = (cw > 0.05 ? ecosysteme.dry * cf + Math.max(0, climats.surfaceUn(g)) * cw : ecosysteme.dry) * (g.wet > 0 || g.nw ? 0.15 : 1);
     if (dk) _pc.lerp(_dryC, dk * 0.7);
@@ -266,12 +266,12 @@ function draw(rdt) {
     if (ecosysteme.snow) _pc.lerp(_snowC, ecosysteme.snow * 0.8 * cf);
     return _pc;
   };
-  wvTick(rdt);
+  vieDeLaHoule(rdt);
   leVent = 0.45 + orages.s * 0.95 + 0.12 * Math.sin(anim * 0.7) * orages.gust;
   const gw = !performances.lowFx;
   for (const g of herbes) {
     const b = g.bite || 0,
-      gq = czGustAt(g.p);
+      gq = rafaleEn(g.p);
     if (b) g.bite = Math.max(0, b - pdt * 2.5);
     g.tufts.forEach((t, k) => {
       const a = clamp((g.amount - k * 0.13) / 0.42, 0, 1),
@@ -309,7 +309,7 @@ function draw(rdt) {
     if (t.shk) m4.multiply(_lm.makeRotationZ(Math.sin(anim * 38) * 0.1 * t.shk));
     if (t.amt >= 1 || t.sap) {
       const w = leVent * (1 + ((t.r * 13) % 1) * 0.5),
-        gq = czGustAt(t.p),
+        gq = rafaleEn(t.p),
         cz = 1.35;
       m4.multiply(
         _lm.makeRotationZ(Math.sin(anim * 1.3 + t.r * 5 - (cz > 1 ? t.p.dot(WVD) * 9 : 0)) * 0.028 * w * cz + gq * 0.07)
@@ -325,7 +325,7 @@ function draw(rdt) {
       }
     } else t.dust = 0;
     {
-      const cw = clW1(t),
+      const cw = humeurDuClimat(t),
         cf = 1 - cw;
       _pc.copy(_sumC).lerp(_sprC, ecosysteme.spring);
       arbreParArbre.feuillage(t, _pc).lerp(_snowC, ecosysteme.snow * 0.6 * cf);
@@ -394,7 +394,7 @@ function draw(rdt) {
     g.visible = k > 0.02;
     g.scale.setScalar((g.userData.s0 || (g.userData.s0 = g.scale.x)) * Math.max(0.02, k));
   }
-  updCam(rdt);
+  avancerLaCamera(rdt);
   carteGraphique.trier();
   grandSoin.auparavant();
   grandSoin.cacher();

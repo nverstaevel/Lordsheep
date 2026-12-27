@@ -12,7 +12,7 @@ const pmLeve = p => p.z * directionDuSoleil.x - p.x * directionDuSoleil.z > 0,
   pmEl = p => p.dot(directionDuSoleil);
 /* la rosée : elle se pose en fin de nuit et s'en va avec le premier soleil */
 const pmRosee = p => (ecosysteme.si === 3 ? 0 : pmLeve(p) ? clamp((pmEl(p) + 0.5) * 4, 0, 1) * clamp((0.42 - pmEl(p)) * 5, 0, 1) : 0);
-const pmBas = q => Planete.convientAuxFleurs(q) && Planete.altitude(q) > 0.016 && !Planete.estMouille(q, 0.012),
+const convientEnPlaine = q => Planete.convientAuxFleurs(q) && Planete.altitude(q) > 0.016 && !Planete.estMouille(q, 0.012),
   pmPres = a => p => p.dot(contemplation.vc) > Math.cos(a);
 
 /* ---------- la caméra au ras du sol ---------- */
@@ -20,17 +20,23 @@ const rsP = new V3(),
   rsL = new V3(),
   rsU = new V3(),
   rsA = new V3();
-const rsOk = q => Planete.altitude(q) > NIVEAU_DES_TERRES + 0.0015 || Planete.estGelee(q);
+const estSurTerreOuGlace = q => Planete.altitude(q) > NIVEAU_DES_TERRES + 0.0015 || Planete.estGelee(q);
 function rsVise() {
-  if (confortDeVue.fol) return rsOk(faceAuCiel) ? faceAuCiel.clone() : null;
+  if (confortDeVue.fol) return estSurTerreOuGlace(faceAuCiel) ? faceAuCiel.clone() : null;
   const p = plongee.mx !== undefined ? pickDir(plongee.mx, plongee.my) : null;
-  return p && Sphere.distance(p, faceAuCiel) < 0.3 ? (rsOk(p) ? p.clone() : null) : rsOk(faceAuCiel) ? faceAuCiel.clone() : null;
+  return p && Sphere.distance(p, faceAuCiel) < 0.3
+    ? estSurTerreOuGlace(p)
+      ? p.clone()
+      : null
+    : estSurTerreOuGlace(faceAuCiel)
+      ? faceAuCiel.clone()
+      : null;
 }
 
 function rsPas(h, d) {
   for (const a of [0, 0.5, -0.5, 1, -1, 1.4, -1.4]) {
     offsetTo(faceAuCiel, h, a, d * Math.cos(a * 0.8), _oc);
-    if (rsOk(_oc)) {
+    if (estSurTerreOuGlace(_oc)) {
       faceAuCiel.copy(_oc);
       nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
       Regard.relireLesAngles();
@@ -220,7 +226,7 @@ function rsPick() {
 const rsS = new THREE.Sphere();
 
 /* ---------- les formes ---------- */
-const pmM = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) =>
+const placerEnMatrice = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) =>
   new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V3(sx, sy, sz));
 const pmFil = Forme.enNombre(
     new THREE.BoxGeometry(1, 1, 1),
@@ -230,29 +236,29 @@ const pmFil = Forme.enNombre(
   pmGou = Forme.enNombre(Forme.sphere(0.0036, 6, 5), PMC.web * 80 + 260, new THREE.MeshBasicMaterial({ color: '#ffffff' }));
 const pmTige = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.004, 0.0065, 0.34, 5), '#8a6a42', pmM(0, 0.17, 0)],
-    [Forme.cylindre(0.002, 0.003, 0.07, 4), '#8a6a42', pmM(0.016, 0.25, 0, 1, 1, 1, 0, 0, -0.7)]
+    [Forme.cylindre(0.004, 0.0065, 0.34, 5), '#8a6a42', placerEnMatrice(0, 0.17, 0)],
+    [Forme.cylindre(0.002, 0.003, 0.07, 4), '#8a6a42', placerEnMatrice(0.016, 0.25, 0, 1, 1, 1, 0, 0, -0.7)]
   ]),
   PMC.web * 2,
   0.0025
 );
 const pmAra = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.0125, 9, 7), '#a5622c', pmM(0, 0, -0.012, 0.9, 0.8, 1.15)],
-    [Forme.sphere(0.0035, 5, 4), '#f7e8c8', pmM(0, 0.0085, -0.012)],
-    [Forme.sphere(0.003, 5, 4), '#f7e8c8', pmM(0, 0.0075, -0.02)],
-    [Forme.sphere(0.0068, 7, 6), '#6b3d1c', pmM(0, 0, 0.004)],
+    [Forme.sphere(0.0125, 9, 7), '#a5622c', placerEnMatrice(0, 0, -0.012, 0.9, 0.8, 1.15)],
+    [Forme.sphere(0.0035, 5, 4), '#f7e8c8', placerEnMatrice(0, 0.0085, -0.012)],
+    [Forme.sphere(0.003, 5, 4), '#f7e8c8', placerEnMatrice(0, 0.0075, -0.02)],
+    [Forme.sphere(0.0068, 7, 6), '#6b3d1c', placerEnMatrice(0, 0, 0.004)],
     ...[1, -1].flatMap(k =>
       [1.25, 0.45, -0.4, -1.2].flatMap(a => [
         [
           Forme.boite(0.02, 0.0019, 0.0019),
           '#4b2a14',
-          pmM(k * Math.cos(a) * 0.013, 0.006, 0.003 + Math.sin(a) * 0.013, 1, 1, 1, 0, -k * a, k * 0.5)
+          placerEnMatrice(k * Math.cos(a) * 0.013, 0.006, 0.003 + Math.sin(a) * 0.013, 1, 1, 1, 0, -k * a, k * 0.5)
         ],
         [
           Forme.boite(0.022, 0.0015, 0.0015),
           '#7a4a26',
-          pmM(k * Math.cos(a) * 0.03, 0.003, 0.003 + Math.sin(a) * 0.03, 1, 1, 1, 0, -k * a, -k * 0.65)
+          placerEnMatrice(k * Math.cos(a) * 0.03, 0.003, 0.003 + Math.sin(a) * 0.03, 1, 1, 1, 0, -k * a, -k * 0.65)
         ]
       ])
     )
@@ -262,34 +268,38 @@ const pmAra = Forme.enNombreAvecContour(
 );
 const pmMou = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.006, 6, 5), '#3a4048', pmM(0, 0, 0, 0.9, 0.9, 1.4)],
-      [Forme.boite(0.012, 0.001, 0.006), '#dfe9f2', pmM(0.007, 0.004, -0.002)],
-      [Forme.boite(0.012, 0.001, 0.006), '#dfe9f2', pmM(-0.007, 0.004, -0.002)]
+      [Forme.sphere(0.006, 6, 5), '#3a4048', placerEnMatrice(0, 0, 0, 0.9, 0.9, 1.4)],
+      [Forme.boite(0.012, 0.001, 0.006), '#dfe9f2', placerEnMatrice(0.007, 0.004, -0.002)],
+      [Forme.boite(0.012, 0.001, 0.006), '#dfe9f2', placerEnMatrice(-0.007, 0.004, -0.002)]
     ]),
     PMC.web
   ),
   pmCoc = Forme.enNombre(Forme.sphere(0.009, 8, 6), PMC.web);
 const pmEscC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.017, 9, 6), '#cdb48f', pmM(0, 0.009, 0, 0.62, 0.5, 2.1)],
-      [Forme.cone(0.008, 0.03, 6), '#cdb48f', pmM(0, 0.006, -0.042, 1, 1, 0.5, -Math.PI / 2)],
-      [Forme.cylindre(0.0016, 0.002, 0.022, 5), '#cdb48f', pmM(0.006, 0.024, 0.034, 1, 1, 1, 0.5, 0, -0.25)],
-      [Forme.cylindre(0.0016, 0.002, 0.022, 5), '#cdb48f', pmM(-0.006, 0.024, 0.034, 1, 1, 1, 0.5, 0, 0.25)],
-      [Forme.sphere(0.0027, 5, 4), '#3a2c20', pmM(0.009, 0.034, 0.04)],
-      [Forme.sphere(0.0027, 5, 4), '#3a2c20', pmM(-0.009, 0.034, 0.04)]
+      [Forme.sphere(0.017, 9, 6), '#cdb48f', placerEnMatrice(0, 0.009, 0, 0.62, 0.5, 2.1)],
+      [Forme.cone(0.008, 0.03, 6), '#cdb48f', placerEnMatrice(0, 0.006, -0.042, 1, 1, 0.5, -Math.PI / 2)],
+      [Forme.cylindre(0.0016, 0.002, 0.022, 5), '#cdb48f', placerEnMatrice(0.006, 0.024, 0.034, 1, 1, 1, 0.5, 0, -0.25)],
+      [Forme.cylindre(0.0016, 0.002, 0.022, 5), '#cdb48f', placerEnMatrice(-0.006, 0.024, 0.034, 1, 1, 1, 0.5, 0, 0.25)],
+      [Forme.sphere(0.0027, 5, 4), '#3a2c20', placerEnMatrice(0.009, 0.034, 0.04)],
+      [Forme.sphere(0.0027, 5, 4), '#3a2c20', placerEnMatrice(-0.009, 0.034, 0.04)]
     ]),
     PMC.esc,
     0.002
   ),
   pmEscS = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.022, 11, 8), '#ffffff', pmM(0, 0.024, -0.008, 0.72, 1, 1.05)],
+      [Forme.sphere(0.022, 11, 8), '#ffffff', placerEnMatrice(0, 0.024, -0.008, 0.72, 1, 1.05)],
       ...[1, -1].flatMap(k =>
         [
           [0.0172, 0.0095],
           [0.0105, 0.0135],
           [0.004, 0.0155]
-        ].map(([r, x]) => [new THREE.TorusGeometry(r, 0.0021, 5, 16), '#7a4e2c', pmM(k * x, 0.024, -0.008, 1, 1, 1, 0, Math.PI / 2)])
+        ].map(([r, x]) => [
+          new THREE.TorusGeometry(r, 0.0021, 5, 16),
+          '#7a4e2c',
+          placerEnMatrice(k * x, 0.024, -0.008, 1, 1, 1, 0, Math.PI / 2)
+        ])
       )
     ]),
     PMC.esc,
@@ -302,39 +312,39 @@ const pmTra = Forme.enNombre(
 );
 const pmPla = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.004, 0.006, 0.3, 6), '#5d9a3c', pmM(0, 0.15, 0)],
+      [Forme.cylindre(0.004, 0.006, 0.3, 6), '#5d9a3c', placerEnMatrice(0, 0.15, 0)],
       ...[0, 1, 2, 3, 4].map(i => [
         Forme.sphere(0.012, 7, 5),
         i % 2 ? '#e79ac0' : '#f3bcd6',
-        pmM(0.014 * Math.cos(i * 1.26), 0.305, 0.014 * Math.sin(i * 1.26))
+        placerEnMatrice(0.014 * Math.cos(i * 1.26), 0.305, 0.014 * Math.sin(i * 1.26))
       ]),
-      [Forme.sphere(0.012, 7, 5), '#f6cfe2', pmM(0, 0.316, 0)]
+      [Forme.sphere(0.012, 7, 5), '#f6cfe2', placerEnMatrice(0, 0.316, 0)]
     ]),
     PMC.che,
     0.0025
   ),
   pmFeu = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.03, 9, 5), '#6fb548', pmM(0.036, 0, 0, 1.25, 0.1, 0.6)],
-      [Forme.boite(0.07, 0.0025, 0.003), '#4c8a30', pmM(0.036, 0.003, 0)]
+      [Forme.sphere(0.03, 9, 5), '#6fb548', placerEnMatrice(0.036, 0, 0, 1.25, 0.1, 0.6)],
+      [Forme.boite(0.07, 0.0025, 0.003), '#4c8a30', placerEnMatrice(0.036, 0.003, 0)]
     ]),
     PMC.che * 4,
     0.002
   );
 const pmChe = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.0088, 7, 6), '#f4f0d6', pmM(0, 0, 0)],
-      [Forme.cylindre(0.0092, 0.0092, 0.003, 8), '#1f1f1f', pmM(0, 0, 0.0022, 1, 1, 1, Math.PI / 2)],
-      [Forme.cylindre(0.0091, 0.0091, 0.002, 8), '#e9b52c', pmM(0, 0, -0.003, 1, 1, 1, Math.PI / 2)]
+      [Forme.sphere(0.0088, 7, 6), '#f4f0d6', placerEnMatrice(0, 0, 0)],
+      [Forme.cylindre(0.0092, 0.0092, 0.003, 8), '#1f1f1f', placerEnMatrice(0, 0, 0.0022, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.0091, 0.0091, 0.002, 8), '#e9b52c', placerEnMatrice(0, 0, -0.003, 1, 1, 1, Math.PI / 2)]
     ]),
     PMC.che * 8,
     0.0012
   ),
   pmChr = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.013, 9, 8), '#ffffff', pmM(0, -0.018, 0, 0.85, 1.35, 0.85)],
-      [Forme.cone(0.008, 0.018, 7), '#ffffff', pmM(0, -0.036, 0, 1, 1, 1, Math.PI)],
-      [Forme.cylindre(0.0012, 0.0012, 0.01, 4), '#2a2a2a', pmM(0, 0.003, 0)]
+      [Forme.sphere(0.013, 9, 8), '#ffffff', placerEnMatrice(0, -0.018, 0, 0.85, 1.35, 0.85)],
+      [Forme.cone(0.008, 0.018, 7), '#ffffff', placerEnMatrice(0, -0.036, 0, 1, 1, 1, Math.PI)],
+      [Forme.cylindre(0.0012, 0.0012, 0.01, 4), '#2a2a2a', placerEnMatrice(0, 0.003, 0)]
     ]),
     PMC.che,
     0.0018
@@ -342,23 +352,23 @@ const pmChe = Forme.enNombreAvecContour(
 const pmPap = [1, -1].map(k =>
   Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.03, 0.03, 0.002, 9), '#1d1512', pmM(k * 0.032, 0, 0.012, 1.15, 1, 0.75, 0, k * 0.35)],
-      [Forme.cylindre(0.0235, 0.0235, 0.003, 9), '#ea741c', pmM(k * 0.031, 0, 0.0115, 1.15, 1, 0.7, 0, k * 0.35)],
-      [Forme.cylindre(0.023, 0.023, 0.002, 9), '#1d1512', pmM(k * 0.022, 0, -0.02)],
-      [Forme.cylindre(0.0185, 0.0185, 0.003, 9), '#f39a38', pmM(k * 0.021, 0, -0.0195)]
+      [Forme.cylindre(0.03, 0.03, 0.002, 9), '#1d1512', placerEnMatrice(k * 0.032, 0, 0.012, 1.15, 1, 0.75, 0, k * 0.35)],
+      [Forme.cylindre(0.0235, 0.0235, 0.003, 9), '#ea741c', placerEnMatrice(k * 0.031, 0, 0.0115, 1.15, 1, 0.7, 0, k * 0.35)],
+      [Forme.cylindre(0.023, 0.023, 0.002, 9), '#1d1512', placerEnMatrice(k * 0.022, 0, -0.02)],
+      [Forme.cylindre(0.0185, 0.0185, 0.003, 9), '#f39a38', placerEnMatrice(k * 0.021, 0, -0.0195)]
     ]),
     PMC.che
   )
 );
 const pmLuc = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.018, 9, 7), '#5a2c18', pmM(0, 0.014, -0.014, 0.85, 0.62, 1.35)],
-      [Forme.boite(0.001, 0.003, 0.044), '#2c140a', pmM(0, 0.0245, -0.015)],
-      [Forme.sphere(0.0135, 8, 6), '#3a1c10', pmM(0, 0.014, 0.013, 1.05, 0.7, 0.8)],
-      [Forme.sphere(0.0095, 7, 6), '#2a140c', pmM(0, 0.014, 0.025, 1.2, 0.7, 0.8)],
+      [Forme.sphere(0.018, 9, 7), '#5a2c18', placerEnMatrice(0, 0.014, -0.014, 0.85, 0.62, 1.35)],
+      [Forme.boite(0.001, 0.003, 0.044), '#2c140a', placerEnMatrice(0, 0.0245, -0.015)],
+      [Forme.sphere(0.0135, 8, 6), '#3a1c10', placerEnMatrice(0, 0.014, 0.013, 1.05, 0.7, 0.8)],
+      [Forme.sphere(0.0095, 7, 6), '#2a140c', placerEnMatrice(0, 0.014, 0.025, 1.2, 0.7, 0.8)],
       ...[1, -1].flatMap(k => [
-        [Forme.boite(0.004, 0.004, 0.024), '#7a3a1c', pmM(k * 0.009, 0.015, 0.04, 1, 1, 1, 0, k * 0.3)],
-        [Forme.boite(0.0035, 0.0035, 0.014), '#7a3a1c', pmM(k * 0.0075, 0.015, 0.055, 1, 1, 1, 0, -k * 0.7)]
+        [Forme.boite(0.004, 0.004, 0.024), '#7a3a1c', placerEnMatrice(k * 0.009, 0.015, 0.04, 1, 1, 1, 0, k * 0.3)],
+        [Forme.boite(0.0035, 0.0035, 0.014), '#7a3a1c', placerEnMatrice(k * 0.0075, 0.015, 0.055, 1, 1, 1, 0, -k * 0.7)]
       ])
     ]),
     PMC.luc * 3,
@@ -366,12 +376,15 @@ const pmLuc = Forme.enNombreAvecContour(
   ),
   pmPat = Forme.enNombre(
     Forme.assembler([
-      [Forme.boite(0.022, 0.0022, 0.0022), '#241008', pmM(0.011, 0, 0)],
-      [Forme.boite(0.014, 0.002, 0.002), '#241008', pmM(0.025, -0.005, 0, 1, 1, 1, 0, 0, -0.9)]
+      [Forme.boite(0.022, 0.0022, 0.0022), '#241008', placerEnMatrice(0.011, 0, 0)],
+      [Forme.boite(0.014, 0.002, 0.002), '#241008', placerEnMatrice(0.025, -0.005, 0, 1, 1, 1, 0, 0, -0.9)]
     ]),
     PMC.luc * 18
   );
-const pmVer = Forme.enNombre(Forme.assembler([[Forme.sphere(0.007, 7, 5), '#6a5236', pmM(0, 0, 0.004, 0.8, 0.5, 1.9)]]), PMC.ver * 5),
+const pmVer = Forme.enNombre(
+    Forme.assembler([[Forme.sphere(0.007, 7, 5), '#6a5236', placerEnMatrice(0, 0, 0.004, 0.8, 0.5, 1.9)]]),
+    PMC.ver * 5
+  ),
   pmLan = Forme.enNombre(Forme.sphere(0.0065, 7, 5), PMC.ver * 5 + 24, new THREE.MeshBasicMaterial({ color: '#ffffff' })),
   pmHal = Forme.enNombre(
     new THREE.PlaneGeometry(2, 2),
@@ -380,9 +393,9 @@ const pmVer = Forme.enNombre(Forme.assembler([[Forme.sphere(0.007, 7, 5), '#6a52
   );
 const pmBel = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.0035, 0.005, 0.17, 5), '#4f8a4a', pmM(0, 0.085, 0)],
-      [Forme.sphere(0.02, 7, 4), '#4f8a4a', pmM(0.022, 0.05, 0, 1.2, 0.15, 0.6)],
-      [Forme.sphere(0.02, 7, 4), '#4f8a4a', pmM(-0.022, 0.075, 0.004, 1.2, 0.15, 0.6)]
+      [Forme.cylindre(0.0035, 0.005, 0.17, 5), '#4f8a4a', placerEnMatrice(0, 0.085, 0)],
+      [Forme.sphere(0.02, 7, 4), '#4f8a4a', placerEnMatrice(0.022, 0.05, 0, 1.2, 0.15, 0.6)],
+      [Forme.sphere(0.02, 7, 4), '#4f8a4a', placerEnMatrice(-0.022, 0.075, 0.004, 1.2, 0.15, 0.6)]
     ]),
     PMC.bel * 6,
     0.0025
@@ -392,20 +405,20 @@ const pmBel = Forme.enNombreAvecContour(
       ...[0, 1, 2, 3, 4].map(i => [
         Forme.sphere(0.017, 7, 5),
         '#fffbe6',
-        pmM(0.017 * Math.cos((i * TAU) / 5), 0.006, 0.017 * Math.sin((i * TAU) / 5), 1, 0.3, 0.85, 0, (-i * TAU) / 5)
+        placerEnMatrice(0.017 * Math.cos((i * TAU) / 5), 0.006, 0.017 * Math.sin((i * TAU) / 5), 1, 0.3, 0.85, 0, (-i * TAU) / 5)
       ]),
-      [Forme.sphere(0.0065, 6, 5), '#ffe27a', pmM(0, 0.01, 0)]
+      [Forme.sphere(0.0065, 6, 5), '#ffe27a', placerEnMatrice(0, 0.01, 0)]
     ]),
     PMC.bel * 6,
     0.002
   );
 const pmSph = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.011, 8, 6), '#9a7f73', pmM(0, 0, 0, 0.85, 0.85, 2)],
-    [Forme.sphere(0.0085, 7, 5), '#b89c8c', pmM(0, 0.002, 0.021)],
-    [Forme.boite(0.0012, 0.0012, 0.034), '#4a3a34', pmM(0, -0.004, 0.044, 1, 1, 1, 0.35)],
-    [Forme.boite(0.0012, 0.0012, 0.016), '#d8c4b4', pmM(0.005, 0.008, 0.032, 1, 1, 1, -0.4, 0.4)],
-    [Forme.boite(0.0012, 0.0012, 0.016), '#d8c4b4', pmM(-0.005, 0.008, 0.032, 1, 1, 1, -0.4, -0.4)]
+    [Forme.sphere(0.011, 8, 6), '#9a7f73', placerEnMatrice(0, 0, 0, 0.85, 0.85, 2)],
+    [Forme.sphere(0.0085, 7, 5), '#b89c8c', placerEnMatrice(0, 0.002, 0.021)],
+    [Forme.boite(0.0012, 0.0012, 0.034), '#4a3a34', placerEnMatrice(0, -0.004, 0.044, 1, 1, 1, 0.35)],
+    [Forme.boite(0.0012, 0.0012, 0.016), '#d8c4b4', placerEnMatrice(0.005, 0.008, 0.032, 1, 1, 1, -0.4, 0.4)],
+    [Forme.boite(0.0012, 0.0012, 0.016), '#d8c4b4', placerEnMatrice(-0.005, 0.008, 0.032, 1, 1, 1, -0.4, -0.4)]
   ]),
   26,
   0.002
@@ -413,23 +426,23 @@ const pmSph = Forme.enNombreAvecContour(
 const pmSpA = [1, -1].map(k =>
   Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.026, 8, 4), '#a58a76', pmM(k * 0.03, 0, 0.005, 1.2, 0.06, 0.55, 0, k * 0.3)],
-      [Forme.sphere(0.016, 7, 4), '#e09a8e', pmM(k * 0.018, -0.0005, -0.014, 1, 0.07, 0.8)],
-      [Forme.sphere(0.005, 6, 4), '#3d2c3c', pmM(k * 0.034, 0.0014, 0.003, 1, 0.2, 1)],
-      [Forme.sphere(0.0022, 5, 4), '#f7ead2', pmM(k * 0.034, 0.0022, 0.003, 1, 0.3, 1)]
+      [Forme.sphere(0.026, 8, 4), '#a58a76', placerEnMatrice(k * 0.03, 0, 0.005, 1.2, 0.06, 0.55, 0, k * 0.3)],
+      [Forme.sphere(0.016, 7, 4), '#e09a8e', placerEnMatrice(k * 0.018, -0.0005, -0.014, 1, 0.07, 0.8)],
+      [Forme.sphere(0.005, 6, 4), '#3d2c3c', placerEnMatrice(k * 0.034, 0.0014, 0.003, 1, 0.2, 1)],
+      [Forme.sphere(0.0022, 5, 4), '#f7ead2', placerEnMatrice(k * 0.034, 0.0022, 0.003, 1, 0.3, 1)]
     ]),
     26
   )
 );
 const pmCra = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.026, 10, 8), '#8d6b43', pmM(0, 0.021, 0, 0.95, 0.72, 1.15)],
-    [Forme.sphere(0.017, 8, 6), '#94744a', pmM(0, 0.029, 0.024, 1.1, 0.75, 0.9)],
+    [Forme.sphere(0.026, 10, 8), '#8d6b43', placerEnMatrice(0, 0.021, 0, 0.95, 0.72, 1.15)],
+    [Forme.sphere(0.017, 8, 6), '#94744a', placerEnMatrice(0, 0.029, 0.024, 1.1, 0.75, 0.9)],
     ...[1, -1].flatMap(k => [
-      [Forme.sphere(0.006, 7, 6), '#e0a92c', pmM(k * 0.012, 0.04, 0.027)],
-      [Forme.sphere(0.003, 5, 4), '#17120c', pmM(k * 0.0155, 0.041, 0.029, 0.7, 1, 1)],
-      [Forme.sphere(0.011, 7, 5), '#7d5e3a', pmM(k * 0.024, 0.011, -0.015, 0.8, 0.7, 1.4)],
-      [Forme.boite(0.007, 0.02, 0.007), '#7d5e3a', pmM(k * 0.02, 0.01, 0.02, 1, 1, 1, 0, 0, k * 0.3)]
+      [Forme.sphere(0.006, 7, 6), '#e0a92c', placerEnMatrice(k * 0.012, 0.04, 0.027)],
+      [Forme.sphere(0.003, 5, 4), '#17120c', placerEnMatrice(k * 0.0155, 0.041, 0.029, 0.7, 1, 1)],
+      [Forme.sphere(0.011, 7, 5), '#7d5e3a', placerEnMatrice(k * 0.024, 0.011, -0.015, 0.8, 0.7, 1.4)],
+      [Forme.boite(0.007, 0.02, 0.007), '#7d5e3a', placerEnMatrice(k * 0.02, 0.01, 0.02, 1, 1, 1, 0, 0, k * 0.3)]
     ]),
     ...[
       [0, 0.041, -0.006],
@@ -437,17 +450,17 @@ const pmCra = Forme.enNombreAvecContour(
       [-0.012, 0.038, -0.004],
       [0.008, 0.039, 0.008],
       [-0.006, 0.038, -0.02]
-    ].map(q => [Forme.sphere(0.0035, 5, 4), '#6c4f2e', pmM(...q)]),
-    [Forme.sphere(0.017, 8, 6), '#d8c39a', pmM(0, 0.014, 0.02, 1, 0.6, 0.9)]
+    ].map(q => [Forme.sphere(0.0035, 5, 4), '#6c4f2e', placerEnMatrice(...q)]),
+    [Forme.sphere(0.017, 8, 6), '#d8c39a', placerEnMatrice(0, 0.014, 0.02, 1, 0.6, 0.9)]
   ]),
   PMC.crap,
   0.0025
 );
 const pmRon = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.0055, 0.0075, 0.034, 6), '#efe8dc', pmM(0, 0.017, 0)],
-    [new THREE.SphereGeometry(0.021, 9, 6, 0, TAU, 0, Math.PI / 2), '#e9dcc4', pmM(0, 0.03, 0, 1, 0.8, 1)],
-    [Forme.cylindre(0.019, 0.012, 0.004, 9), '#cbb89c', pmM(0, 0.029, 0)]
+    [Forme.cylindre(0.0055, 0.0075, 0.034, 6), '#efe8dc', placerEnMatrice(0, 0.017, 0)],
+    [new THREE.SphereGeometry(0.021, 9, 6, 0, TAU, 0, Math.PI / 2), '#e9dcc4', placerEnMatrice(0, 0.03, 0, 1, 0.8, 1)],
+    [Forme.cylindre(0.019, 0.012, 0.004, 9), '#cbb89c', placerEnMatrice(0, 0.029, 0)]
   ]),
   26,
   0.002
@@ -457,26 +470,36 @@ const pmHer = Forme.enNombre(
       [0, 1, 2, 3, 4].map(i => [
         Forme.cone(0.0062, 0.1 + 0.025 * (i % 3), 4),
         i % 2 ? '#ffffff' : '#dfeccf',
-        pmM(0.013 * Math.cos(i * 1.3), 0.05, 0.013 * Math.sin(i * 1.3), 1, 1, 0.45, 0.28 * Math.sin(i * 1.3), 0, -0.28 * Math.cos(i * 1.3))
+        placerEnMatrice(
+          0.013 * Math.cos(i * 1.3),
+          0.05,
+          0.013 * Math.sin(i * 1.3),
+          1,
+          1,
+          0.45,
+          0.28 * Math.sin(i * 1.3),
+          0,
+          -0.28 * Math.cos(i * 1.3)
+        )
       ])
     ),
     PMC.herbe
   ),
   pmTre = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.0018, 0.002, 0.034, 4), '#7dbb55', pmM(0, 0.017, 0)],
+      [Forme.cylindre(0.0018, 0.002, 0.034, 4), '#7dbb55', placerEnMatrice(0, 0.017, 0)],
       ...[0, 1, 2].map(i => [
         Forme.sphere(0.0105, 6, 4),
         '#ffffff',
-        pmM(0.01 * Math.cos((i * TAU) / 3), 0.035, 0.01 * Math.sin((i * TAU) / 3), 1, 0.18, 0.85, 0, (-i * TAU) / 3)
+        placerEnMatrice(0.01 * Math.cos((i * TAU) / 3), 0.035, 0.01 * Math.sin((i * TAU) / 3), 1, 0.18, 0.85, 0, (-i * TAU) / 3)
       ])
     ]),
     Math.round(PMC.herbe / 4)
   ),
   pmCai = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.013, 6, 5), '#ffffff', pmM(0, 0.004, 0, 1.2, 0.6, 0.9)],
-      [Forme.sphere(0.007, 5, 4), '#e8e2d6', pmM(0.02, 0.002, 0.009, 1, 0.6, 1.2)]
+      [Forme.sphere(0.013, 6, 5), '#ffffff', placerEnMatrice(0, 0.004, 0, 1.2, 0.6, 0.9)],
+      [Forme.sphere(0.007, 5, 4), '#e8e2d6', placerEnMatrice(0.02, 0.002, 0.009, 1, 0.6, 1.2)]
     ]),
     Math.round(PMC.herbe / 5)
   );
@@ -549,22 +572,22 @@ const PMT = (() => {
 
 /* ---------- naissance de ce petit monde ---------- */
 
-function pmStart() {
+function departDesBetesDeNuit() {
   meVierge();
   [
     pmStart0,
-    jdStart,
-    plReset,
-    pfReset,
-    gnReset,
-    epReset,
-    etReset,
-    otReset,
-    knReset,
-    ozReset,
-    jgReset,
+    departDuJardin,
+    remiseAZeroDesPlaces,
+    remiseAZeroDesPetitesFamilles,
+    remiseAZeroDeLHiver,
+    remiseAZeroDuPrintemps,
+    remiseAZeroDeLEte,
+    remiseAZeroDeLAutomne,
+    remiseAZeroDeLaSavane,
+    remiseAZeroDuBush,
+    remiseAZeroDeLaJungle,
     ...REGISTRE.map(g => g.reset),
-    rnReset
+    remiseAZeroDesPetitsRiens
   ].forEach((f, i) => {
     memoireDePlanete.tirer(i + 1);
     f();
@@ -578,7 +601,7 @@ function pmStart0() {
     if (v) vieNocturne.vu = 1;
   });
   const far = (L, q, a) => L.every(o => (o.p || o.c).dot(q) < Math.cos(a)),
-    lieu = (L, a, ok = pmBas) =>
+    lieu = (L, a, ok = convientEnPlaine) =>
       Sphere.chercherLieu(
         q =>
           ok(q) &&
@@ -597,7 +620,7 @@ function pmStart0() {
   }
   for (let i = 0; i < PMC.esc; i++) {
     const o = i % 2 && petitsMondesDeNuit.S[i - 1],
-      p = o ? Sphere.autourDe(o.p, 0.03, pmBas, 10) || o.p.clone() : lieu(petitsMondesDeNuit.S, 0.25);
+      p = o ? Sphere.autourDe(o.p, 0.03, convientEnPlaine, 10) || o.p.clone() : lieu(petitsMondesDeNuit.S, 0.25);
     if (p)
       petitsMondesDeNuit.S.push(
         new Escargot({
@@ -634,13 +657,13 @@ function pmStart0() {
   }
   for (let i = 0; i < PMC.luc; i++) {
     const t = pick(arbres.filter(t => t.amt >= 1.5 && !t.dead && far(petitsMondesDeNuit.L, t.p, 0.4))),
-      c = t && Sphere.autourDe(t.p, 0.05, q => pmBas(q) && q.dot(t.p) < Math.cos(0.03), 20);
+      c = t && Sphere.autourDe(t.p, 0.05, q => convientEnPlaine(q) && q.dot(t.p) < Math.cos(0.03), 20);
     if (c)
       petitsMondesDeNuit.L.push({
         c,
         p: c,
         M: [0, 1, 2].map(j => {
-          const p = Sphere.autourDe(c, 0.03, pmBas, 10) || c.clone();
+          const p = Sphere.autourDe(c, 0.03, convientEnPlaine, 10) || c.clone();
           return { p, h: Sphere.capAuHasard(p), j, w: 0, y: 0, rl: 0, pt: 0, pmy: 0.03 };
         }),
         st: 'jour',
@@ -648,13 +671,14 @@ function pmStart0() {
       });
   }
   for (let i = 0; i < PMC.ver; i++) {
-    const c = lieu(petitsMondesDeNuit.V, 0.35, q => pmBas(q) && Planete.bruitDeForet(q) > -0.1) || lieu(petitsMondesDeNuit.V, 0.3);
+    const c =
+      lieu(petitsMondesDeNuit.V, 0.35, q => convientEnPlaine(q) && Planete.bruitDeForet(q) > -0.1) || lieu(petitsMondesDeNuit.V, 0.3);
     if (c)
       petitsMondesDeNuit.V.push({
         c,
         p: c,
         F: Array.from({ length: 5 }, () => {
-          const p = Sphere.autourDe(c, 0.045, pmBas, 10) || c.clone();
+          const p = Sphere.autourDe(c, 0.045, convientEnPlaine, 10) || c.clone();
           return { p, h: Sphere.capAuHasard(p), k: 0, y: rnd(0.015, 0.07), off: 0, pmy: 0.06 };
         }),
         m: null,
@@ -668,7 +692,7 @@ function pmStart0() {
         c,
         p: c,
         F: Array.from({ length: 6 }, (_, j) => {
-          const p = Sphere.autourDe(c, 0.028, pmBas, 10) || c.clone();
+          const p = Sphere.autourDe(c, 0.028, convientEnPlaine, 10) || c.clone();
           return { p, h: Sphere.capAuHasard(p), o: 0, s: rnd(0.85, 1.25), pmy: 0.17 };
         }),
         S: [],
@@ -676,7 +700,8 @@ function pmStart0() {
       });
   }
   for (let i = 0; i < PMC.sil / 2 + 0.5; i++) {
-    const c = lieu(petitsMondesDeNuit.R, 0.5, q => pmBas(q) && Planete.bruitDeForet(q) > 0.05) || lieu(petitsMondesDeNuit.R, 0.4);
+    const c =
+      lieu(petitsMondesDeNuit.R, 0.5, q => convientEnPlaine(q) && Planete.bruitDeForet(q) > 0.05) || lieu(petitsMondesDeNuit.R, 0.4);
     if (c)
       petitsMondesDeNuit.R.push({
         p: c,
@@ -706,7 +731,7 @@ function pmStart0() {
 
 /* ---------- la nuit des crapauds : une seule fois, au printemps, vers la mare où ils sont nés ---------- */
 
-function pmSim(dt) {
+function vieDesBetesDeNuit(dt) {
   if (!petitsMondesDeNuit.on || relief.play) return;
   petitsMondesDeNuit.c += dt;
   petitsMondesDeNuit.vivreToiles(dt);
@@ -733,7 +758,7 @@ function pmHalo(p, r, s, c, i) {
     .setPosition(_g7a.copy(p).multiplyScalar(r));
   Dessin.ajouter(pmHal, _g7M, _g7K.set(c).multiplyScalar(i));
 }
-function pmFrame(rdt, now) {
+function dessinDesBetesDeNuit(rdt, now) {
   for (const m of pmAll) m.count = 0;
   if (!petitsMondesDeNuit.on || relief.play) return;
   const vc = contemplation.vc,
@@ -940,7 +965,7 @@ function pmFrame(rdt, now) {
       if (r.k <= 0 || !see(r.p)) continue;
       const nu = clamp(-pmEl(r.p) * 6, 0, 1);
       for (const m of r.M) {
-        Dessin.repereEn(m.p, m.h, Planete.rayonDuSol(m.p) - 0.003, 1.5 * m.z * ss3(r.k));
+        Dessin.repereEn(m.p, m.h, Planete.rayonDuSol(m.p) - 0.003, 1.5 * m.z * enDouceur(r.k));
         Dessin.ajouter(pmRon, _zM, _g7K.set('#ffffff').lerp(_g7d2.set('#9affc0'), 0.7 * nu));
       }
       if (nu > 0.05)
@@ -1018,6 +1043,6 @@ const _g7d2 = new THREE.Color();
 
 /* ---------- la balade, les mots ---------- */
 
-function pmPOI(L) {
+function reperesDesBetesDeNuit(L) {
   for (const o of petitsMondesDeNuit.compterVies()) L.push({ ...o, w: o.w * 0.55 });
 }

@@ -49,7 +49,7 @@ class DeLaNeigeAuxAlpages extends Systeme {
 
   peupler() {
     const t = hauteMontagne.m.top,
-      g = meGraine(Math.abs(Math.floor(t.x * 99991)) + 396),
+      g = hasardSeme(Math.abs(Math.floor(t.x * 99991)) + 396),
       ok = q => Planete.altitude(q) > 0.05 && Planete.altitude(q) < 0.235 && !Planete.estMouille(q, 0.012);
     this.t = t;
     this.L = [];
@@ -91,7 +91,7 @@ class DeLaNeigeAuxAlpages extends Systeme {
   vivre(dt) {
     if (relief.play || !hauteMontagne.on || !hauteMontagne.m) return;
     if (!this.L) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       return this.peupler();
     }
     this.s = ArbreParArbre.saison();

@@ -2,7 +2,7 @@ const eaA = 40,
   _ea = new V3(),
   _eb = new V3(),
   _ec = new V3();
-function eaReset() {
+function remiseAZeroDesGensDeLEtang() {
   Object.assign(ruisseauxVivants, {
     v: 0,
     lv: 0,
@@ -101,10 +101,10 @@ const eaVa2 = q => ruisseauxVivants.V.find(v => v.c.dot(q) > 0.9996),
           : Math.max(R + 0.02, Planete.rayonDuSol(q) + 0.085);
 
 /* --- départ --- */
-function eaStart() {
+function departDesGensDeLEtang() {
   if (!ruisseaux.on || !relief.on) return;
   const keep = { c: ruisseauxVivants.c, r: ruisseauxVivants.r, h0: ruisseauxVivants.h0, ax: ruisseauxVivants.ax };
-  eaReset();
+  remiseAZeroDesGensDeLEtang();
   Object.assign(ruisseauxVivants, keep);
   for (const f of ruisseaux.F.slice(0, 4)) {
     const c = f.top.p.clone().addScaledVector(_ea.copy(f.foot.p).sub(f.top.p).normalize(), -0.012).normalize(),
@@ -777,7 +777,7 @@ function eaCast(dt) {
     }
   } else ruisseauxVivants.wash = Math.max(0, ruisseauxVivants.wash - dt * 0.3);
 }
-function eaSim(dt) {
+function vieDesGensDeLEtang(dt) {
   if (!ruisseaux.on || !relief.on || !eauDuMonde.on) return;
   if (ruisseauxVivants.o && (ruisseauxVivants.ft = (ruisseauxVivants.ft || 0) - dt) <= 0) {
     ruisseauxVivants.ft = 0.5;
@@ -914,7 +914,7 @@ const eaIbM = Forme.enNombreAvecContour(
   7,
   0.012
 );
-rigUp(eaIbM, 'BBNHHHPPHH' + 'H'.repeat(18) + 'LLLLT', {
+monterLeSquelette(eaIbM, 'BBNHHHPPHH' + 'H'.repeat(18) + 'LLLLT', {
   n: [0.32, 0.11],
   h: [0.44, 0.17],
   hip: 0.2,
@@ -992,7 +992,7 @@ const eaCS = [
   new THREE.Color('#dfe9f0'),
   new THREE.Color('#6b8a4a')
 ];
-function eaFrame(rdt, now) {
+function dessinDesGensDeLEtang(rdt, now) {
   const on = ruisseaux.on && relief.on && eauDuMonde.on && !relief.play;
   let na = 0;
   const all = [eaFish, eaAl, eaEgg, eaStk, eaKB, eaKL, eaKR, eaIbM];
@@ -1149,7 +1149,7 @@ function eaFrame(rdt, now) {
   }
 }
 /* --- balade, étiquettes, carnet --- */
-function eaPOI(L) {
+function reperesDesGensDeLEtang(L) {
   if (relief.play || !eauDuMonde.on) return;
   const run = ruisseauxVivants.S.filter(x => !x.fry && x.st !== 'mer');
   const j = run.find(x => x.st === 'pool' || x.st === 'saut');
@@ -1161,7 +1161,7 @@ function eaPOI(L) {
   if (ruisseauxVivants.X[0]) L.push({ k: 'ibex', p: ruisseauxVivants.X[0].p, d: 14, w: ruisseauxVivants.duel ? 8 : 2.6 });
   if (ruisseauxVivants.o && ruisseaux.ice < 0.5) L.push({ k: 'beaver', p: ruisseauxVivants.o.p, d: 13.6, w: 2.8 });
 }
-function eaLook(L) {
+function recitsDesGensDeLEtang(L) {
   if (relief.play || !eauDuMonde.on) return;
   for (const x of ruisseauxVivants.S)
     L.push({

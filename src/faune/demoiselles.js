@@ -64,7 +64,7 @@ class Demoiselles extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.R) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 8;
       return this.peupler();
     }

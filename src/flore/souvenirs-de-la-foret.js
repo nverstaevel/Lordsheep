@@ -26,7 +26,7 @@ class SouvenirsDeLaForet extends Systeme {
       /* l'un des jeunes devient un arbre de la forêt, les autres lui laissent la lumière */ const b = fin.J[1],
         q = souPt(fin, 0, b.z, new V3());
       if (arbres.length < MAXT && Planete.convientAuxCerfs(q)) {
-        addRes(arbres, MAXT, q, 1.4);
+        ajouterRessource(arbres, MAXT, q, 1.4);
         const t = arbres[arbres.length - 1];
         t.fr_m = 1;
         (memoireDePlanete.m.FR = memoireDePlanete.m.FR || { P: [], R: [], a: 0, r: 0 }).P.push(fr3(q));
@@ -131,7 +131,7 @@ class SouvenirsDeLaForet extends Systeme {
     clairieres.ouvrir(p);
     const S = memoireDePlanete.m.SO || (memoireDePlanete.m.SO = []),
       h = Sphere.capAuHasard(p);
-    S.push({ q: tl3(p), h: tl3(h), a: +souAn().toFixed(2) });
+    S.push({ q: enTroisNombres(p), h: enTroisNombres(h), a: +souAn().toFixed(2) });
     while (S.length > SOUN) S.shift();
     this.ok = 0;
     memoireDePlanete.sale = 1;
@@ -142,7 +142,7 @@ class SouvenirsDeLaForet extends Systeme {
       S = m.SO || (m.SO = []);
     if (!m.SOi) {
       m.SOi = 1;
-      const g = meGraine(((m.seed || 11) * 17) | 0),
+      const g = hasardSeme(((m.seed || 11) * 17) | 0),
         T = arbres.filter(t => !t.dead && t.amt >= 1.5 && !t.doy),
         A = [1.3, 4.6, 8.2, 11.5, 2.4];
       for (const a of A)
@@ -150,17 +150,17 @@ class SouvenirsDeLaForet extends Systeme {
           const t = T[Math.floor(g() * T.length)];
           if (!t) break;
           const q = Sphere.decaler(t.p, 0.05 + g() * 0.03, g() * TAU, new V3());
-          if (!souBon(q) || S.some(s => Sphere.distance(tlV(s.q), q) < 0.25)) continue;
-          S.push({ q: tl3(q), h: tl3(Sphere.capAuHasard(q)), a: +(souAn() - a).toFixed(2) });
+          if (!souBon(q) || S.some(s => Sphere.distance(depuisTroisNombres(s.q), q) < 0.25)) continue;
+          S.push({ q: enTroisNombres(q), h: enTroisNombres(Sphere.capAuHasard(q)), a: +(souAn() - a).toFixed(2) });
           break;
         }
       memoireDePlanete.sale = 1;
     }
     this.L = S.map(s => {
-      const p = tlV(s.q),
-        h = tlV(s.h);
+      const p = depuisTroisNombres(s.q),
+        h = depuisTroisNombres(s.h);
       h.addScaledVector(p, -h.dot(p)).normalize();
-      const r = meGraine(Math.abs(s.q[0] * 7 + s.q[1] * 13 + s.q[2]) | 0 || 5),
+      const r = hasardSeme(Math.abs(s.q[0] * 7 + s.q[1] * 13 + s.q[2]) | 0 || 5),
         c = 3 + Math.floor(r() * 2);
       return {
         s,

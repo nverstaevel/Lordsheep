@@ -43,7 +43,7 @@ class Manchot extends Animal {
 
   /* le coin de glace de chacun, pour un moment */
   allerVersSonBut(C) {
-    if (this.kid) return Sphere.autourDe(C.home, 0.05, pgIce, 12) || C.home.clone();
+    if (this.kid) return Sphere.autourDe(C.home, 0.05, estSurLaBanquise, 12) || C.home.clone();
     if (!this.coin || (this.cn = (this.cn || 0) - 1) < 0) {
       this.cn = Math.floor(rnd(3, 8));
       const g = this.id >> 1,
@@ -53,10 +53,10 @@ class Manchot extends Animal {
         const a = seul ? rnd(0, TAU) : g * 2.4 + C.home.x * 9 + Math.floor(heureDuMonde / 40) * 0.9 + (i ? rnd(-0.8, 0.8) : 0),
           d = seul ? rnd(0.12, 0.24) : 0.055 + 0.1 * ((g * 0.618) % 1) + (i ? rnd(-0.03, 0.03) : 0),
           x = Sphere.decaler(C.home, d, a, new V3());
-        if (pgIce(x)) q = x;
+        if (estSurLaBanquise(x)) q = x;
       }
       this.coin = q || C.home.clone();
     }
-    return Sphere.autourDe(this.coin, 0.022, pgIce, 10) || this.coin.clone();
+    return Sphere.autourDe(this.coin, 0.022, estSurLaBanquise, 10) || this.coin.clone();
   }
 }

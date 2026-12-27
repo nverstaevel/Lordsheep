@@ -106,7 +106,7 @@ class RoueDeLaVie {
     o.a = 1;
     const q = Sphere.autourDe(o.p, 0.02, Planete.estLibrePourPousser, 20);
     if (!q || arbres.length >= MAXT) return null;
-    addRes(arbres, MAXT, q, 0.1);
+    ajouterRessource(arbres, MAXT, q, 0.1);
     const t = arbres[arbres.length - 1];
     t.sap = true;
     t.age = 0;

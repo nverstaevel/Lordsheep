@@ -114,13 +114,13 @@ class SoucheDeTresPres extends Systeme {
       _sqM.copy(_zM);
       if (!nei) {
         /* les capsules des mousses, au printemps surtout ; les coupes des lichens toute l'année */
-        const ca = vert * (s < 1.4 ? clSs(0.1, 0.6, s) : clSs(2, 1.5, s));
+        const ca = vert * (s < 1.4 ? adoucirEntre(0.1, 0.6, s) : adoucirEntre(2, 1.5, s));
         if (ca > 0.05) {
           _sqN.copy(_sqM).scale(_sqA.set(1, ca, 1));
           Dessin.ajouter(sdCapsules, _sqN);
         }
         if (vert > 0.2) Dessin.ajouter(sdLichen, _sqM);
-        const my = clSs(1.75, 2.1, s) * clSs(2.95, 2.7, s);
+        const my = adoucirEntre(1.75, 2.1, s) * adoucirEntre(2.95, 2.7, s);
         if (my > 0.03)
           for (const [x, z, y, k, r] of SDMY) {
             Dessin.attacher(_sqN, _sqM, x, y, z, 0.05 * Math.sin(now * 0.8 + x * 90) * leVent, r, 0);
@@ -222,7 +222,7 @@ const SDMY = [
 ];
 /* la dentelle : elle part du bord et se divise, [x0, z0, x1, z1, début, épaisseur, bout] */
 const SDTRACES = Array.from({ length: SDPD }, (_, k) => {
-  const g = meGraine(4080 + k),
+  const g = hasardSeme(4080 + k),
     a0 = 0.7 + k * 2.1,
     T = [],
     aller = (x, z, a, t, w, n) => {

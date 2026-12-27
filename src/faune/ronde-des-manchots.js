@@ -26,7 +26,15 @@ const pgM = Forme.enNombreAvecContour(
   colonieDeManchots.n,
   0.009
 );
-rigUp(pgM, 'BBBHHHHHHHHHLLWWT', { n: [0.25, 0.005], h: [0.29, 0.008], hip: 0.045, t: [0.05, -0.06], tl: 0.04, k: 0.3, w: [0.076, 0.215] });
+monterLeSquelette(pgM, 'BBBHHHHHHHHHLLWWT', {
+  n: [0.25, 0.005],
+  h: [0.29, 0.008],
+  hip: 0.045,
+  t: [0.05, -0.06],
+  tl: 0.04,
+  k: 0.3,
+  w: [0.076, 0.215]
+});
 const pgK = Forme.enNombreAvecContour(
   Forme.assembler([
     [Forme.sphere(0.088, 11, 9), '#a9adb4', Forme.placeSimple(0, 0.115, 0, 1, 1.2, 0.95)],
@@ -43,7 +51,7 @@ const pgK = Forme.enNombreAvecContour(
   colonieDeManchots.petits,
   0.009
 );
-rigUp(pgK, 'BBHHHHHLLWW', { n: [0.19, 0.005], h: [0.225, 0.008], hip: 0.035, k: 0.2, w: [0.078, 0.175] });
+monterLeSquelette(pgK, 'BBHHHHHLLWW', { n: [0.19, 0.005], h: [0.225, 0.008], hip: 0.035, k: 0.2, w: [0.078, 0.175] });
 const SEC = '#7f8a96',
   SED = '#5a646f',
   SEL = '#c3cad1';
@@ -72,9 +80,9 @@ const slM = Forme.enNombreAvecContour(
   3,
   0.01
 );
-rigUp(slM, 'S', { hip: 0.3 });
+monterLeSquelette(slM, 'S', { hip: 0.3 });
 const pgF = Forme.enNombreAvecContour(czFishGeo, colonieDeManchots.banc + 12, 0);
-const pgIce = q => Planete.estPolaire(q) && Math.abs(q.y) > POLE + 0.003,
+const estSurLaBanquise = q => Planete.estPolaire(q) && Math.abs(q.y) > POLE + 0.003,
   pgSea = q => Planete.altitude(q) < -0.012 && !Planete.estGelee(q),
   pgDay = p => p.dot(directionDuSoleil) > 0.1;
 function pgEdge() {
@@ -136,7 +144,7 @@ function pgSim(dt) {
     contemplation.evenement('pengfile', C.home);
     Carnet.remarquer('pengfile', C.home);
   }
-  if (bliz) spSim(C, S, dt);
+  if (bliz) vieDeLaSpirale(C, S, dt);
   else C.spi = null;
   /* la tortue : le plus exposé au vent passe derrière */
   if (cold) {
@@ -251,7 +259,13 @@ function pgSim(dt) {
         }
         if (e.act === 'walk') {
           if (
-            Animal.marcherVers(e, e.tg, e.slide ? colonieDeManchots.glisse : colonieDeManchots.marche * (e.kid ? 0.9 : 0.7), dt, pgIce) ||
+            Animal.marcherVers(
+              e,
+              e.tg,
+              e.slide ? colonieDeManchots.glisse : colonieDeManchots.marche * (e.kid ? 0.9 : 0.7),
+              dt,
+              estSurLaBanquise
+            ) ||
             e.done
           ) {
             e.done = false;
@@ -368,7 +382,10 @@ function pgSim(dt) {
         break;
       case 'retour':
         if (e.slide && (e.sl -= dt) <= 0) e.slide = 0;
-        if (Animal.marcherVers(e, e.tg, e.slide ? colonieDeManchots.glisse * 0.9 : colonieDeManchots.marche, dt, pgIce) || e.done) {
+        if (
+          Animal.marcherVers(e, e.tg, e.slide ? colonieDeManchots.glisse * 0.9 : colonieDeManchots.marche, dt, estSurLaBanquise) ||
+          e.done
+        ) {
           e.done = false;
           e.st = 'col';
           e.act = 'idle';
@@ -396,9 +413,9 @@ function pgSim(dt) {
       if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(a.p));
       _zt.normalize().multiplyScalar((m - d) * Math.min(1, dt * 11) * 0.5);
       _zb.copy(a.p).add(_zt).normalize();
-      if (pgIce(_zb)) a.p.copy(_zb);
+      if (estSurLaBanquise(_zb)) a.p.copy(_zb);
       _zb.copy(b.p).sub(_zt).normalize();
-      if (pgIce(_zb)) b.p.copy(_zb);
+      if (estSurLaBanquise(_zb)) b.p.copy(_zb);
     }
   vieDesManchots.vivrePoissons(dt, C);
   vieDesManchots.vivrePhoques(dt, C);
@@ -412,7 +429,7 @@ function pgGo(e, to, spd, dt) {
     .copy(e.p)
     .addScaledVector(_zt, Math.min(d, spd * dt))
     .normalize();
-  if (!pgIce(q) && !e.seal) return;
+  if (!estSurLaBanquise(q) && !e.seal) return;
   e.p.copy(q);
   e.moving = 1;
 }
@@ -427,7 +444,7 @@ function offsetTo(p, h, a, d, out) {
   _zt.crossVectors(p, h).multiplyScalar(Math.sin(a)).addScaledVector(h, Math.cos(a));
   return out.copy(p).addScaledVector(_zt, d).normalize();
 }
-function pgFrame(rdt, now) {
+function dessinDesManchots(rdt, now) {
   const C = vieDesManchots.C;
   let a = 0,
     b = 0,
@@ -518,7 +535,7 @@ function pgFrame(rdt, now) {
       }
       e.fl = (e.fl || 0) + (fl - (e.fl || 0)) * Math.min(1, rdt * 14);
       Dessin.repereEn(e.vp, Dessin.tourDeFace(e.vp, e.head), r, sc, pit, rol, 0, 1 + 0.015 * Math.sin(now * 2 + e.ph));
-      rgSet(m, i, rs.ph, wat || e.bl > 0.4 ? 0 : rs.a, hd, e.fl, yw, wat ? 0 : e.bl * 0.6);
+      poserLeSquelette(m, i, rs.ph, wat || e.bl > 0.4 ? 0 : rs.a, hd, e.fl, yw, wat ? 0 : e.bl * 0.6);
       m.setMatrixAt(i, _zM);
       if (e.gulp > 0 && wat) {
         Dessin.repereEn(e.vp, Dessin.tourDeFace(e.vp, e.head), r + 0.03, 1.1, 0, 0, 1.4 * Math.sin(now * 20));
@@ -573,7 +590,7 @@ function pgFrame(rdt, now) {
       }
       s.rl = (s.rl || 0) + (rol - (s.rl || 0)) * Math.min(1, rdt * 3);
       Dessin.repereEn(s.vp, Dessin.tourDeFace(s.vp, s.head), r, 1.42, pit, s.rl, 0, ice ? 1 + 0.025 * Math.sin(now * 1.2 + s.ph) : 1);
-      rgSet(slM, n, -now * (wat ? 7 : cr ? 6 : 3), am, 0, 0);
+      poserLeSquelette(slM, n, -now * (wat ? 7 : cr ? 6 : 3), am, 0, 0);
       slM.setMatrixAt(n++, _zM);
     }
   }

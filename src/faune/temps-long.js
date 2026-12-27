@@ -15,7 +15,7 @@ class VieSurLeTempsLong {
   };
 
   piece(P, i) {
-    const r = meGraine((Math.abs(P.p.x * 9173 + P.p.y * 5381 + P.p.z * 7717) * 100 + i * 977) | 0),
+    const r = hasardSeme((Math.abs(P.p.x * 9173 + P.p.y * 5381 + P.p.z * 7717) * 100 + i * 977) | 0),
       t = this.G[P.k],
       S = P.N.map((o, j) => [o, j]).filter(([o]) => o.rx),
       w = sousLaTerre.rv;

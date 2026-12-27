@@ -977,7 +977,7 @@ function hdPlante(m, seuil) {
   return 0;
 }
 
-function jdStart() {
+function departDuJardin() {
   grandJardin.recommencer();
   if (!petitsMondesDeNuit.on && !cercleDeVie.on) return;
   grandJardin.on = 1;
@@ -1008,7 +1008,7 @@ function jdStart() {
     grandJardin.M.push({ p: q, h: Sphere.capAuHasard(q), s: rnd(0.8, 1.7), w: rnd(0.2, 0.5), c: Math.random() });
   }
 }
-function jdSim(dt) {
+function vieDuJardin(dt) {
   if (!grandJardin.on) return;
   for (const m of grandJardin.M) {
     const pl = Planete.pleut(m.p) && ecosysteme.si !== 3,

@@ -116,7 +116,7 @@ const sgcO = Forme.enNombreAvecContour(
 );
 for (let i = 0; i < 5; i++) trouvailles.g.push(glowSprite('#fff2b8'));
 /* le ciel aussi se touche */
-function sgCiel(x, y) {
+function toucherLeCiel(x, y) {
   if (x === undefined || relief.play || plongee.on || sousLaTerre.on || chargement.on) return false;
   if (dansLesNuages.on) {
     dansLesNuages.taper(x, y);

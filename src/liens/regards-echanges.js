@@ -38,7 +38,7 @@ class RegardsEchanges extends Systeme {
           betes.flock.some(s => Sphere.distance(s.p, w.p) < 0.15);
         if (pr) {
           w.regT = souffleVivant.value + 7;
-          if (regMet(w.p, 0.95, w, 4, { peur: 1 })) this.st.peur = (this.st.peur || 0) + 1;
+          if (echangerUnRegard(w.p, 0.95, w, 4, { peur: 1 })) this.st.peur = (this.st.peur || 0) + 1;
           return;
         }
       }
@@ -68,14 +68,14 @@ class RegardsEchanges extends Systeme {
             b = f;
             break;
           }
-      if (b && regMet(b.p, 0.4, b, 2.6, { ht: -0.34 })) this.st.oiseau = (this.st.oiseau || 0) + 1;
+      if (b && echangerUnRegard(b.p, 0.4, b, 2.6, { ht: -0.34 })) this.st.oiseau = (this.st.oiseau || 0) + 1;
       return;
     }
     if (c < 0.8) {
       const m = e.mom && e.mom.p ? e.mom : e.mere && e.mere.p ? e.mere : null;
-      if (m && regOk(r) && Sphere.distance(m.p, e.p) < 0.15 && regMet(m.vp || m.p, 0.5, e, 2.4, { pour: e, ht: -0.16 })) {
+      if (m && regOk(r) && Sphere.distance(m.p, e.p) < 0.15 && echangerUnRegard(m.vp || m.p, 0.5, e, 2.4, { pour: e, ht: -0.16 })) {
         this.st.mere = (this.st.mere || 0) + 1;
-        if (m.rg) regMet(e.vp, 0.5, m, 2, { pour: m });
+        if (m.rg) echangerUnRegard(e.vp, 0.5, m, 2, { pour: m });
       }
       return;
     }
@@ -84,16 +84,16 @@ class RegardsEchanges extends Systeme {
       const o = L[j];
       if (o === e || (o.kind === e.kind && !!o.lamb === !!e.lamb)) continue;
       if (!(L[j + 1].a > 0.2) || Sphere.distance(o.p, e.p) > 0.06) continue;
-      if (regMet(o.vp, 0.38, o, 2.6, { pour: e })) {
+      if (echangerUnRegard(o.vp, 0.38, o, 2.6, { pour: e })) {
         this.st.croise = (this.st.croise || 0) + 1;
-        regMet(e.vp, 0.38, e, 1.6, { pour: o });
+        echangerUnRegard(e.vp, 0.38, e, 1.6, { pour: o });
       }
       return;
     }
   }
 }
 const regardsEchanges = new RegardsEchanges();
-function regMet(p, w, src, d, o) {
+function echangerUnRegard(p, w, src, d, o) {
   const n0 = regards.n;
   regards.poserEn(p, w, src, d);
   if (regards.n > n0) Object.assign(regards.L[regards.L.length - 1], o || {});

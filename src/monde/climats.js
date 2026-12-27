@@ -83,9 +83,9 @@ class Climats extends Systeme {
     let w = 0;
     for (const z of this.Z) {
       const d = q.dot(z.p);
-      if (d > z.c0) w = Math.max(w, clSs(z.c0, z.c0 + 0.064, d + _clN(q)));
+      if (d > z.c0) w = Math.max(w, adoucirEntre(z.c0, z.c0 + 0.064, d + _clN(q)));
     }
-    return w > 0 ? w * (1 - clSs(0.1, 0.17, Planete.altitude(q))) : 0;
+    return w > 0 ? w * (1 - adoucirEntre(0.1, 0.17, Planete.altitude(q))) : 0;
   }
 
   hauteurZ(q) {
@@ -140,7 +140,7 @@ class Climats extends Systeme {
         if (s > 0.25) this.mo = 1;
         else if (this.mo && s < 0 && !orages.ev && contemplation.vc.dot(Z.p) > 0.86) {
           this.mo = 0;
-          if (mtoPart('deluge', contemplation.vc)) this.noterVu('mousson', Z.p);
+          if (lancerUnTemps('deluge', contemplation.vc)) this.noterVu('mousson', Z.p);
         }
       }
       /* sur la jungle, il pleut presque chaque après-midi */
@@ -152,7 +152,7 @@ class Climats extends Systeme {
         const j = Math.floor(heureDuMonde / 90);
         if (d && e > 0.15 && e < 0.55 && this.jp !== j) {
           this.jp = j;
-          if (Math.random() < 0.75 && mtoPart('averse', J.p)) this.noterVu('aprem', J.p);
+          if (Math.random() < 0.75 && lancerUnTemps('averse', J.p)) this.noterVu('aprem', J.p);
         }
       } else if (J) this.je = J.p.dot(directionDuSoleil);
       for (const c of averses)
@@ -175,7 +175,7 @@ class Climats extends Systeme {
         if (q) {
           meteo.eclair(q);
           const a = Sphere.distance(q, contemplation.vc);
-          if (a < 0.6) orages.flash = mtoCalme ? 0.1 : 0.3;
+          if (a < 0.6) orages.flash = reduceMotion() ? 0.1 : 0.3;
           orages.th.push({ t: 0.6 + a * 7, p: q.clone() });
           this.noterVu('sec', q);
         }
@@ -189,7 +189,7 @@ class Climats extends Systeme {
 
   ligne(tod) {
     if (!this.on || !this.Z.length || positionDeVue.d > 19 || plongee.on) return '';
-    const k = clA(contemplation.vc),
+    const k = climatEn(contemplation.vc),
       D = CLD[k];
     return `${D[1]} · ${clSais(k)} · ${tod}`;
   }
@@ -202,7 +202,7 @@ class Climats extends Systeme {
       return m ? m.top : null;
     }
     if (this.ou && this.ou[k]) return this.ou[k];
-    const q = Sphere.chercherLieu(q => clA(q) === k && (k !== 'mer' || Planete.altitude(q) < -0.03), 900);
+    const q = Sphere.chercherLieu(q => climatEn(q) === k && (k !== 'mer' || Planete.altitude(q) < -0.03), 900);
     if (q) (this.ou = this.ou || {})[k] = q.clone();
     return q;
   }
@@ -212,13 +212,13 @@ const CLK9 = { savane: 0, bush: 1, jungle: 2, desert: 3, mangrove: 4 };
 const uCl = { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 2)) },
   uCs = { value: [0, 0, 0, 0, 0] };
 
-const clSs = (a, b, x) => {
+const adoucirEntre = (a, b, x) => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
 
 /* le nom du climat, là où l'on est */
-function clA(q) {
+function climatEn(q) {
   const h = Planete.altitude(q);
   if (Planete.estPolaire(q)) return 'polaire';
   if (h > 0.13) return 'montagne';
@@ -241,7 +241,7 @@ function clSec(k) {
 function clSec0(k, s) {
   return k === 'savane' ? -s : k === 'bush' ? s * 0.9 : k === 'jungle' ? -0.7 : k === 'mangrove' ? -0.4 : 0;
 }
-const clW1 = o => (o.cl_w === undefined ? (o.cl_w = climats.aleatoire(o.p)) : o.cl_w);
+const humeurDuClimat = o => (o.cl_w === undefined ? (o.cl_w = climats.aleatoire(o.p)) : o.cl_w);
 /* ---------- ce que le ciel propose, selon l'endroit ---------- */
 function clSel(k) {
   const s = ecosysteme.si,
@@ -455,7 +455,7 @@ document.body.insertAdjacentHTML(
   '<div id="clP" class="czov" hidden><div class="czcard" role="dialog" aria-labelledby="clT"><div class="head"><h2 id="clT">Les climats</h2><button class="czb" id="clX">Fermer</button></div><p class="czsmall">Le même jour, il peut neiger ici et faire sec là-bas. Voici le temps de chaque pays, saison par saison.</p><div id="clL"></div></div></div>'
 );
 function clOuvre() {
-  const ici = clA(contemplation.vc),
+  const ici = climatEn(contemplation.vc),
     S = ['Print.', 'Été', 'Aut.', 'Hiver'],
     N = ['aucune', 'peu', 'un peu', 'beaucoup', 'énormément'],
     T = ['glacial', 'froid', 'doux', 'chaud', 'très chaud'],
@@ -508,7 +508,7 @@ addEventListener(
 );
 $('czpCy').insertAdjacentHTML('afterend', '<button id="czpCl">🌡️ Les climats</button>');
 $('czpCl').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   clOuvre();
 });
 climats.brancher();

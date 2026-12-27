@@ -92,7 +92,7 @@ function plAbeilles(dt) {
 }
 /* la branche aux oiseaux : deux rameaux dépassent du feuillage, on s'y range, on se pousse un peu */
 const plBr = Forme.enNombreAvecContour(
-  Forme.assembler([[Forme.cylindre(0.012, 0.02, 1, 6), '#7a5030', MR(0, 0, 0.5, 1, 1, 1, Math.PI / 2, 0)]]),
+  Forme.assembler([[Forme.cylindre(0.012, 0.02, 1, 6), '#7a5030', matriceTournee(0, 0, 0.5, 1, 1, 1, Math.PI / 2, 0)]]),
   12,
   0.008
 );
@@ -121,7 +121,7 @@ function plBranches() {
 }
 /* les traces : à chacun son pied */
 const plDisq = (r, x, z, sx, sz) => [Forme.cylindre(r, r, 0.005, 9), '#ffffff', Forme.placeSimple(x, 0, z, sx || 1, 1, sz || 1)],
-  plTrait = (x, z, l, a, w) => [Forme.boite(w || 0.006, 0.005, l), '#ffffff', MR(x, 0, z, 1, 1, 1, 0, a)];
+  plTrait = (x, z, l, a, w) => [Forme.boite(w || 0.006, 0.005, l), '#ffffff', matriceTournee(x, 0, z, 1, 1, 1, 0, a)];
 const PLT = {
   sabot: Forme.enNombreAvecContour(
     Forme.assembler([plDisq(0.012, -0.0085, 0.002, 0.62, 1.5), plDisq(0.012, 0.0085, 0.002, 0.62, 1.5)]),
@@ -312,17 +312,17 @@ function plTracesFrame() {
     }
   }
 }
-function plReset() {
+function remiseAZeroDesPlaces() {
   for (const m of [z2Fox, z2Wolf, z2Sheep, czDeerM, z2Bear, z3Sow, z3Piglet, z2Hog, alLyM, alBlM, eaIbM, svElM, czCamelM])
     if (m.rigT) m.gj = 1;
   placesDeChacun.st = {};
   for (const k in PLT) PLT[k].count = 0;
   plBr.count = 0;
 }
-function plSim(dt) {
+function vieDesPlaces(dt) {
   plAbeilles(dt);
 }
-function plFrame() {
+function dessinDesPlaces() {
   SOLF.value = confortDeVue.q === 'eco' || (performances.lent && confortDeVue.q !== 'belle') ? 0 : 1;
   plTracesFrame();
   if (relief.play) {

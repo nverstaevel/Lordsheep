@@ -105,7 +105,7 @@ class YeuxVivants {
     if (G && G.k !== 'jeu') {
       const g = YV_GESTES[G.k];
       if (g) {
-        p = Math.max(p, g[0] * rnDoux(rnBosse(G.t, g[1], g[2], g[3] || G.d - 0.5, g[4] || G.d - 0.1)));
+        p = Math.max(p, g[0] * rnDoux(monterPuisRedescendre(G.t, g[1], g[2], g[3] || G.d - 0.5, g[4] || G.d - 0.1)));
         v = 14;
       }
     }

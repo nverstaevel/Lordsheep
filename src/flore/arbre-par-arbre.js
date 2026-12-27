@@ -29,7 +29,7 @@ class ArbreParArbre extends Systeme {
 
   /* là où il fait toujours chaud, les feuilles restent */
   static caduc(t) {
-    return 1 - clW1(t);
+    return 1 - humeurDuClimat(t);
   }
 
   /* la part de feuilles déjà tombées */
@@ -102,7 +102,7 @@ class ArbreParArbre extends Systeme {
       const t = pick(arbres);
       if (!t || t.dead || t.amt < 1 || t.p.dot(contemplation.vc) < 0.975) continue;
       const n = ArbreParArbre.nudite(t);
-      if (n < 0.03 || n > 0.93 || Math.random() > 0.35 + 0.5 * leVent + 2 * czGustAt(t.p)) continue;
+      if (n < 0.03 || n > 0.93 || Math.random() > 0.35 + 0.5 * leVent + 2 * rafaleEn(t.p)) continue;
       const q = Sphere.decaler(t.p, rnd(0, 0.02) * t.s, rnd(0, TAU), _apP);
       lancerParticule(
         0,

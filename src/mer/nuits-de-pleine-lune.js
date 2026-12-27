@@ -21,7 +21,7 @@ class NuitsDePleineLune extends Systeme {
 
   /* une plage douce : la mer d'un côté, du sable qui monte lentement de l'autre */
   peupler() {
-    const g = meGraine(416);
+    const g = hasardSeme(416);
     let b = null,
       bs = 0;
     for (let i = 0; i < 1500; i++) {
@@ -83,7 +83,7 @@ class NuitsDePleineLune extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.c) {
-      if ((this.essai -= dt) <= 0) {
+      if (this.monTour(dt)) {
         this.essai = 18;
         this.peupler();
       }
@@ -134,7 +134,7 @@ class NuitsDePleineLune extends Systeme {
   }
 
   static montee(v) {
-    return v < 0.22 ? clSs(0, 0.22, v) : 1 - clSs(0.3, 0.85, v);
+    return v < 0.22 ? adoucirEntre(0, 0.22, v) : 1 - adoucirEntre(0.3, 0.85, v);
   }
 
   dessiner(rdt, now) {
@@ -147,7 +147,7 @@ class NuitsDePleineLune extends Systeme {
       if (o.st === 'mer') continue;
       this.sur(o.x, o.z0 + o.u, _npA);
       const y = Math.max(R + 0.014, Planete.rayonDuSol(_npA) + 0.004),
-        debout = o.st === 'sable' ? clSs(5, 4.2, o.t) * clSs(0, 0.5, o.t) : 0,
+        debout = o.st === 'sable' ? adoucirEntre(5, 4.2, o.t) * adoucirEntre(0, 0.5, o.t) : 0,
         fr = Math.sin(now * 17 + o.ph);
       if (o.st === 'sable' && !o.male) {
         /* debout, la queue dans le sable, elle vrille */

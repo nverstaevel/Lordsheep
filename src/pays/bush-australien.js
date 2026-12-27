@@ -46,13 +46,15 @@ class BushAustralien extends Chronique {
         this.fuite(K, w.p, 1);
       }
     }
-    const zone = r => Sphere.autourDe(this.c, r, q => ozOk(q) && !(this.R && Sphere.distance(this.R.p, q) < 0.062), 60) || L.p.clone(),
+    const zone = r =>
+        Sphere.autourDe(this.c, r, q => convientAuBush(q) && !(this.R && Sphere.distance(this.R.p, q) < 0.062), 60) || L.p.clone(),
       va = (st, t, q, e = 0.045) => {
         K.st = st;
         K.t = t;
         const P = [];
         for (const m of K.M) {
-          const x = Sphere.placeLibre(q, e, q => ozOk(q) && !this.E.some(E => Sphere.distance(E.p, q) < 0.012), P, 0.042) || q.clone();
+          const x =
+            Sphere.placeLibre(q, e, q => convientAuBush(q) && !this.E.some(E => Sphere.distance(E.p, q) < 0.012), P, 0.042) || q.clone();
           P.push(x);
           m.tg = x;
           m.la = 0;
@@ -62,7 +64,7 @@ class BushAustralien extends Chronique {
       m.saut = 0;
       m.moving = 0;
       if (K.st === 'bond') {
-        if (m.la || Animal.allerA(m, m.tg, 0.062, dt, 6, ozOk) || m.bl > 1.5) {
+        if (m.la || Animal.allerA(m, m.tg, 0.062, dt, 6, convientAuBush) || m.bl > 1.5) {
           m.la = 1;
           m.bl = 0;
           m.but = 'guet';
@@ -75,7 +77,7 @@ class BushAustralien extends Chronique {
           m.but = Math.random() < 0.3 ? 'guet' : 'mange';
           m.t = rnd(2.5, 6);
           if (m.but === 'mange' && Math.random() < 0.6) {
-            const q = Sphere.autourDe(m.p, 0.016, ozOk, 8);
+            const q = Sphere.autourDe(m.p, 0.016, convientAuBush, 8);
             if (q) {
               m.tg = q;
               m.la = 0;
@@ -84,7 +86,7 @@ class BushAustralien extends Chronique {
         }
         if (!m.la && m.tg && m.but === 'mange') {
           m.moving = 1;
-          if (Animal.allerA(m, m.tg, 0.007, dt, 2, ozOk) || m.bl > 1) {
+          if (Animal.allerA(m, m.tg, 0.007, dt, 2, convientAuBush) || m.bl > 1) {
             m.la = 1;
             m.bl = 0;
             m.moving = 0;
@@ -183,14 +185,14 @@ class BushAustralien extends Chronique {
         a.but = b.but = 'bond';
         if (!a.la) {
           a.saut = 1;
-          if (Animal.allerA(a, a.tg, 0.05, dt, 6, ozOk) || a.bl > 1.5) a.la = 1;
+          if (Animal.allerA(a, a.tg, 0.05, dt, 6, convientAuBush) || a.bl > 1.5) a.la = 1;
         } else a.but = 'guet';
         if (a.la) {
           b.tg = a.p;
           const d = Sphere.distance(a.p, b.p);
           if (d > 0.031) {
             b.saut = 1;
-            Animal.allerA(b, b.tg, 0.045, dt, 7, ozOk);
+            Animal.allerA(b, b.tg, 0.045, dt, 7, convientAuBush);
             b.bl = 0;
           } else {
             K.du = 1;
@@ -226,7 +228,7 @@ class BushAustralien extends Chronique {
     if (j.st === 'poche') {
       j.k = Math.max(0, j.k - dt * 2.5);
       j.p.copy(L.p);
-      if (j.t <= 0 && K.st === 'broute' && !nuit && !ozPl(L.p)) {
+      if (j.t <= 0 && K.st === 'broute' && !nuit && !pleutIlSur(L.p)) {
         j.st = 'dehors';
         j.t = rnd(16, 26);
         j.p.copy(Sphere.decalerVers(L.p, L.h, 0.016));
@@ -236,11 +238,11 @@ class BushAustralien extends Chronique {
     } else {
       j.k = Math.min(1, j.k + dt * 2.5);
       if (j.st === 'dehors') {
-        if (j.t <= 0 || K.st === 'guet' || (K.st === 'bond' && K.nx !== 'sieste') || nuit || ozPl(L.p)) j.st = 'rentre';
-        else if (!j.tg || Animal.allerA(j, j.tg, 0.06, dt, 9, ozOk) || j.bl > 1) {
+        if (j.t <= 0 || K.st === 'guet' || (K.st === 'bond' && K.nx !== 'sieste') || nuit || pleutIlSur(L.p)) j.st = 'rentre';
+        else if (!j.tg || Animal.allerA(j, j.tg, 0.06, dt, 9, convientAuBush) || j.bl > 1) {
           j.bl = 0;
           j.but = 'guet';
-          if (Math.random() < dt * 0.8) j.tg = Sphere.autourDe(L.p, 0.05, q => ozOk(q) && Sphere.distance(q, L.p) > 0.012, 12);
+          if (Math.random() < dt * 0.8) j.tg = Sphere.autourDe(L.p, 0.05, q => convientAuBush(q) && Sphere.distance(q, L.p) > 0.012, 12);
         } else {
           j.saut = 1;
           j.but = 'bond';
@@ -250,7 +252,7 @@ class BushAustralien extends Chronique {
         j.tg = null;
         j.saut = 1;
         j.but = 'bond';
-        if (Animal.allerA(j, q, 0.12, dt, 12, ozOk) || Sphere.distance(j.p, q) < 0.006 || j.bl > 2) {
+        if (Animal.allerA(j, q, 0.12, dt, 12, convientAuBush) || Sphere.distance(j.p, q) < 0.006 || j.bl > 2) {
           j.bl = 0;
           j.st = 'poche';
           j.t = rnd(12, 20);
@@ -266,12 +268,12 @@ class BushAustralien extends Chronique {
     K.fu = null;
     for (const a of [0.1, 0.15, 0.07]) {
       const q = Sphere.decalerVers(L.p, v, a);
-      if (ozOk(q) && Sphere.distance(q, this.c) < 0.27) {
+      if (convientAuBush(q) && Sphere.distance(q, this.c) < 0.27) {
         K.fu = q;
         break;
       }
     }
-    if (!K.fu) K.fu = Sphere.autourDe(this.c, 0.16, ozOk, 40) || L.p.clone();
+    if (!K.fu) K.fu = Sphere.autourDe(this.c, 0.16, convientAuBush, 40) || L.p.clone();
     K.st = 'guet';
     K.t = 1.8;
     K.nx = 0;
@@ -313,7 +315,7 @@ class BushAustralien extends Chronique {
       Sphere.autourDe(
         this.c,
         0.22,
-        q => ozOk(q) && Sphere.distance(q, m.p) > 0.05 && !(this.R && Sphere.distance(this.R.p, q) < 0.065),
+        q => convientAuBush(q) && Sphere.distance(q, m.p) > 0.05 && !(this.R && Sphere.distance(this.R.p, q) < 0.065),
         40
       );
     let v = 0.016;
@@ -337,7 +339,7 @@ class BushAustralien extends Chronique {
       if (m.st === 'marche' || m.st === 'course' || m.st === 'vaboire') {
         v = m.st === 'course' ? 0.068 : 0.016;
         if (!m.tg) m.tg = tir();
-        if (!m.tg || Animal.allerA(m, m.tg, v, dt, m.st === 'course' ? 6 : 3, ozOk) || m.bl > 1.5) {
+        if (!m.tg || Animal.allerA(m, m.tg, v, dt, m.st === 'course' ? 6 : 3, convientAuBush) || m.bl > 1.5) {
           m.bl = 0;
           m.tg = null;
           if (m.st === 'course' && (m.nc = (m.nc || 0) + 1) < 3) {
@@ -361,7 +363,7 @@ class BushAustralien extends Chronique {
         if (!k || m.t <= 0) {
           m.st = 'marche';
           m.tg = null;
-        } else if (Sphere.distance(k.p, m.p) > 0.034) Animal.allerA(m, k.p, 0.02, dt, 3, ozOk);
+        } else if (Sphere.distance(k.p, m.p) > 0.034) Animal.allerA(m, k.p, 0.02, dt, 3, convientAuBush);
         else {
           Animal.tournerVers(m, k.p, dt * 5);
           if (!m.cu) {
@@ -529,7 +531,7 @@ class BushAustralien extends Chronique {
       return;
     }
     if (C.st === 'dort' && C.t <= 0) {
-      if (C.n % 3 === 2 && Horloge.soleil(C.p) < 0.5 && !ozPl(C.p)) {
+      if (C.n % 3 === 2 && Horloge.soleil(C.p) < 0.5 && !pleutIlSur(C.p)) {
         const V = this.E.filter(e => e !== C.E && e !== this.L.E).sort((a, b) => Sphere.distance(a.p, C.p) - Sphere.distance(b.p, C.p));
         if (V[0] && knLigne(C.E.p, V[0].p)) {
           C.nE = V[0];
@@ -554,8 +556,8 @@ class BushAustralien extends Chronique {
     const so = C.st === 'sol',
       gr = C.st === 'grimpe' || C.st === 'descend' || so,
       u = gr ? Math.sin(now * (so ? 6 : 5)) : 0;
-    C.hd = gjVers(C.hd, C.st === 'dort' ? 0.55 : C.st === 'mange' ? 0.1 + 0.06 * Math.sin(now * 8) : -0.1, 3);
-    C.ny = gjVers(C.ny, C.st === 'dort' ? 0.5 : gr ? 0 : 0.7 * Math.sin(Dessin.parPaliers(now * 0.35 + C.ph) * 2), 3);
+    C.hd = glisserVers(C.hd, C.st === 'dort' ? 0.55 : C.st === 'mange' ? 0.1 + 0.06 * Math.sin(now * 8) : -0.1, 3);
+    C.ny = glisserVers(C.ny, C.st === 'dort' ? 0.5 : gr ? 0 : 0.7 * Math.sin(Dessin.parPaliers(now * 0.35 + C.ph) * 2), 3);
     Dessin.repereEn(
       C.p,
       C.h,
@@ -579,7 +581,7 @@ class BushAustralien extends Chronique {
     const W = this.W;
     if (!W) return;
     const nuit = Horloge.soleil(W.p) < 0.16,
-      pl = ozPl(W.p);
+      pl = pleutIlSur(W.p);
     W.t -= dt;
     W.moving = 0;
     W.k = clamp(W.k + (W.st === 'dort' ? -1 : 1) * dt * 1.4, 0, 1);
@@ -597,13 +599,13 @@ class BushAustralien extends Chronique {
         W.st = 'rentre';
         W.tg = Sphere.decalerVers(W.nid, W.hn, 0.012);
       }
-      if (Animal.allerA(W, W.tg, pl ? 0.034 : 0.016, dt, 4, ozOk) || W.bl > 5) {
+      if (Animal.allerA(W, W.tg, pl ? 0.034 : 0.016, dt, 4, convientAuBush) || W.bl > 5) {
         W.bl = 0;
         W.st = 'dort';
         W.t = 6;
       }
     } else if (W.st === 'va') {
-      if (!W.tg || Animal.allerA(W, W.tg, 0.013, dt, 3, ozOk) || W.bl > 2) {
+      if (!W.tg || Animal.allerA(W, W.tg, 0.013, dt, 3, convientAuBush) || W.bl > 2) {
         W.bl = 0;
         if (++W.n % 3 === 2) {
           W.st = 'cubes';
@@ -634,7 +636,7 @@ class BushAustralien extends Chronique {
       }
     } else if (W.t <= 0) {
       W.st = 'va';
-      W.tg = Sphere.autourDe(W.nid, 0.09, ozOk, 30);
+      W.tg = Sphere.autourDe(W.nid, 0.09, convientAuBush, 30);
     }
   }
 
@@ -644,7 +646,7 @@ class BushAustralien extends Chronique {
     H0.t -= dt;
     H0.moving = 0;
     const W = this.W,
-      pl = ozPl(H0.p),
+      pl = pleutIlSur(H0.p),
       pr =
         (H0.pt = (H0.pt || 0) - dt) <= 0
           ? ((H0.pt = 0.7), ozPeur(H0.p) || (this.M && this.M.st === 'course' && Sphere.distance(this.M.p, H0.p) < 0.03 ? 1 : 0))
@@ -663,7 +665,7 @@ class BushAustralien extends Chronique {
       }
     } else if (pl && W && H0.st !== 'abri') {
       H0.tg = H0.ab = H0.ab || Sphere.decalerVers(W.nid, W.hn, 0.011);
-      if (Animal.allerA(H0, H0.ab, 0.026, dt, 4, ozOk) || H0.bl > 4) {
+      if (Animal.allerA(H0, H0.ab, 0.026, dt, 4, convientAuBush) || H0.bl > 4) {
         H0.bl = 0;
         H0.st = 'abri';
         if (W.st === 'dort' || W.st === 'rentre') this.noter('wombatabri', H0.p);
@@ -679,9 +681,9 @@ class BushAustralien extends Chronique {
       if (!H0.tg) {
         const T = this.T.length && Math.random() < 0.6 ? pick(this.T) : null;
         H0.te = T;
-        H0.tg = T ? Sphere.decaler(T.p, 0.0125 * T.s, rnd(0, 6), new V3()) : Sphere.autourDe(this.c, 0.18, ozOk, 30);
+        H0.tg = T ? Sphere.decaler(T.p, 0.0125 * T.s, rnd(0, 6), new V3()) : Sphere.autourDe(this.c, 0.18, convientAuBush, 30);
       }
-      if (!H0.tg || Animal.allerA(H0, H0.tg, 0.011, dt, 2.5, ozOk) || H0.bl > 2) {
+      if (!H0.tg || Animal.allerA(H0, H0.tg, 0.011, dt, 2.5, convientAuBush) || H0.bl > 2) {
         H0.bl = 0;
         H0.st = H0.te && Sphere.distance(H0.te.p, H0.p) < 0.02 ? 'lape' : 'fouille';
         H0.t = H0.st === 'lape' ? 11 : rnd(3, 6);
@@ -701,7 +703,7 @@ class BushAustralien extends Chronique {
         const q = _w1.copy(P.p).addScaledVector(P.h, -0.0145).normalize().clone(),
           d = Sphere.distance(q, m.p);
         if (d > 0.05 && m.k < 0.1) m.p.copy(q);
-        else if (d > 0.0025) Animal.allerA(m, q, Math.min(0.03, 0.012 + d * 0.6), dt, 5, ozOk);
+        else if (d > 0.0025) Animal.allerA(m, q, Math.min(0.03, 0.012 + d * 0.6), dt, 5, convientAuBush);
       }
       P = m;
     }
@@ -875,20 +877,20 @@ class BushAustralien extends Chronique {
     }
     if (!L.ri) L.r2 = 0;
     for (const b of L.B) {
-      const l = ozFil(b, dt, 0.12),
+      const l = poursuivreLeVol(b, dt, 0.12),
         x = 0.19 + 0.1 * b.i;
       b.t -= dt;
       if (b.st === 'perche') {
-        if (b.t <= 0 && jour && !L.ri && !ozPl(b.p)) {
+        if (b.t <= 0 && jour && !L.ri && !pleutIlSur(b.p)) {
           const q = Sphere.autourDe(
             L.E.p,
             0.07,
-            q => ozOk(q) && Sphere.distance(q, L.E.p) > 0.025 && !this.S.some(z => Sphere.distance(z.p, q) < 0.008),
+            q => convientAuBush(q) && Sphere.distance(q, L.E.p) > 0.025 && !this.S.some(z => Sphere.distance(z.p, q) < 0.008),
             20
           );
           if (q && L.B[1 - b.i].st === 'perche') {
             b.st = 'plonge';
-            ozVol(b, q, 0, 1.1);
+            commencerLEnvol(b, q, 0, 1.1);
           } else b.t = 5;
         }
       } else if (b.st === 'plonge') {
@@ -901,7 +903,7 @@ class BushAustralien extends Chronique {
       } else if (b.st === 'prise') {
         if (b.t <= 0) {
           b.st = 'remonte';
-          ozVol(b, ozPerche(L.E, x), ozPy(L.E, x), 1.7);
+          commencerLEnvol(b, ozPerche(L.E, x), ozPy(L.E, x), 1.7);
         }
       } else if (l) {
         b.st = 'perche';
@@ -918,7 +920,7 @@ class BushAustralien extends Chronique {
     G.t -= dt;
     const s = Horloge.soleil(G.E.p),
       nuit = s < -0.05,
-      pl = ozPl(G.E.p),
+      pl = pleutIlSur(G.E.p),
       va = (st, t, F) => {
         G.st = st;
         G.t = t;
@@ -932,10 +934,10 @@ class BushAustralien extends Chronique {
     for (const o of G.O) {
       if (o.nx) {
         if ((o.dl -= dt) <= 0) {
-          ozVol(o, o.nx[0], o.nx[1]);
+          commencerLEnvol(o, o.nx[0], o.nx[1]);
           o.nx = null;
         }
-      } else ozFil(o, dt, 0.4);
+      } else poursuivreLeVol(o, dt, 0.4);
       o.pl += ((pl && G.st === 'perche' && o.i % 2 === 0 && !nuit ? 1 : 0) - o.pl) * Math.min(1, dt * 2);
     }
     if (pl && !nuit && G.st === 'perche' && G.O[0].pl > 0.8 && !G.bd) {
@@ -975,8 +977,8 @@ class BushAustralien extends Chronique {
         const a0 = rnd(0, 6);
         va('boit', 12, (o, i) => [Sphere.decaler(this.B, OZE * 1.1 + 0.004, a0 + i * 0.28, new V3()), 0.02]);
       } else {
-        const c = Sphere.autourDe(this.c, 0.17, q => ozOk(q) && !this.E.some(e => Sphere.distance(e.p, q) < 0.03), 40) || this.c;
-        va('sol', rnd(12, 18), () => [Sphere.autourDe(c, 0.03, ozOk, 8) || c.clone(), 0]);
+        const c = Sphere.autourDe(this.c, 0.17, q => convientAuBush(q) && !this.E.some(e => Sphere.distance(e.p, q) < 0.03), 40) || this.c;
+        va('sol', rnd(12, 18), () => [Sphere.autourDe(c, 0.03, convientAuBush, 8) || c.clone(), 0]);
       }
     }
   }
@@ -985,15 +987,15 @@ class BushAustralien extends Chronique {
     const J = this.J;
     if (!J) return;
     const s = Horloge.soleil(J.nid),
-      jour = s > 0.06 && !ozPl(J.nid),
+      jour = s > 0.06 && !pleutIlSur(J.nid),
       O = J.O,
       F = J.F,
       V = J.V,
       dev = Sphere.decalerVers(J.nid, J.h, 0.0145);
     J.t -= dt;
-    const l = ozFil(O, dt, 0.25),
-      lf = ozFil(F, dt, 0.3),
-      lv = ozFil(V, dt, 0.3),
+    const l = poursuivreLeVol(O, dt, 0.25),
+      lf = poursuivreLeVol(F, dt, 0.3),
+      lv = poursuivreLeVol(V, dt, 0.3),
       va = (st, t) => {
         J.st = st;
         J.t = t;
@@ -1002,15 +1004,15 @@ class BushAustralien extends Chronique {
       if (J.st !== 'nuit') {
         va('nuit', 0);
         J.it = null;
-        ozVol(O, ozCime(this.E[0], 5)[0], ozCime(this.E[0], 5)[1]);
-        if (F.y < 0.4) ozVol(F, ozCime(this.E[0], 3)[0], ozCime(this.E[0], 3)[1]);
+        commencerLEnvol(O, ozCime(this.E[0], 5)[0], ozCime(this.E[0], 5)[1]);
+        if (F.y < 0.4) commencerLEnvol(F, ozCime(this.E[0], 3)[0], ozCime(this.E[0], 3)[1]);
         V.st = 0;
       }
       return;
     }
     if (J.st === 'nuit') {
       va('retour', 0);
-      ozVol(O, dev, 0);
+      commencerLEnvol(O, dev, 0);
     } else if (J.st === 'range') {
       if (l) {
         Animal.tournerVers(O, Sphere.decalerVers(J.nid, J.h, 0.0135), dt * 5);
@@ -1018,12 +1020,12 @@ class BushAustralien extends Chronique {
           if (J.n >= 6 && J.cy >= 2) {
             J.cy = 0;
             va('visite', 5);
-            ozVol(F, Sphere.decalerVers(J.nid, J.h, -0.004), 0.006, 2.4);
+            commencerLEnvol(F, Sphere.decalerVers(J.nid, J.h, -0.004), 0.006, 2.4);
           } else {
             va('cherche', 0);
             const X = this.F.length && Math.random() < 0.6 ? pick(this.F).p : null,
-              q = Sphere.autourDe(X || J.nid, X ? 0.006 : 0.15, q => ozOk(q) && Sphere.distance(q, J.nid) > 0.04, 30) || dev;
-            ozVol(O, q, 0);
+              q = Sphere.autourDe(X || J.nid, X ? 0.006 : 0.15, q => convientAuBush(q) && Sphere.distance(q, J.nid) > 0.04, 30) || dev;
+            commencerLEnvol(O, q, 0);
           }
         }
       }
@@ -1033,7 +1035,7 @@ class BushAustralien extends Chronique {
       if (J.t <= 0) {
         J.it = pick(OZB);
         va('retour', 0);
-        ozVol(O, dev, 0);
+        commencerLEnvol(O, dev, 0);
         Sons.bruit('jardin', O.p);
       }
     } else if (J.st === 'retour') {
@@ -1062,14 +1064,14 @@ class BushAustralien extends Chronique {
       if (Math.random() < dt * 0.5) Sons.bruit('jardin', O.p);
       if (J.t <= 0) {
         J.it = null;
-        ozVol(F, ozCime(this.E[0], 3)[0], ozCime(this.E[0], 3)[1]);
+        commencerLEnvol(F, ozCime(this.E[0], 3)[0], ozCime(this.E[0], 3)[1]);
         va('range', 6);
       }
     }
     J.vt -= dt;
     if (!V.st && J.vt <= 0 && J.n > 3 && J.st === 'cherche') {
       V.st = 1;
-      ozVol(V, dev, 0);
+      commencerLEnvol(V, dev, 0);
     } else if (V.st === 1 && lv) {
       V.st = 2;
       V.w = 1.6;
@@ -1078,7 +1080,7 @@ class BushAustralien extends Chronique {
       J.n--;
       V.it = pick(OZB);
       this.noter('jardinvol', V.p);
-      ozVol(V, ozCime(this.E[this.E.length - 1], 4)[0], ozCime(this.E[this.E.length - 1], 4)[1]);
+      commencerLEnvol(V, ozCime(this.E[this.E.length - 1], 4)[0], ozCime(this.E[this.E.length - 1], 4)[1]);
     } else if (V.st === 3 && lv) {
       V.st = 0;
       V.it = null;
@@ -1096,7 +1098,7 @@ class BushAustralien extends Chronique {
           Dessin.repereEn(
             b.p,
             b.st === 'perche' ? L.E.h : b.h,
-            gfHaut(b, b.y),
+            hauteurDesPattes(b, b.y),
             1.75,
             v ? (b.st === 'plonge' ? 0.7 : -0.2) : b.st === 'prise' ? 0.35 : ri ? -0.35 : -0.12,
             0,
@@ -1105,7 +1107,7 @@ class BushAustralien extends Chronique {
           _wB.copy(_zM);
           Dessin.ajouter(ozKoo, _wB);
           const re = ri ? Math.abs(Math.sin(now * 11 + b.i)) : 0;
-          b.hd = gjVers(b.hd, ri ? -0.75 : b.st === 'prise' ? 0.5 * Math.sin(now * 16) : v ? 0.2 : 0.1, 7);
+          b.hd = glisserVers(b.hd, ri ? -0.75 : b.st === 'prise' ? 0.5 * Math.sin(now * 16) : v ? 0.2 : 0.1, 7);
           Dessin.attacher(_wH, _wB, 0, 0.073, 0.02, b.hd, ri || v ? 0 : 0.8 * Math.sin(Dessin.parPaliers(now * 0.5 + b.ph) * 2.4), 0);
           Dessin.ajouter(ozKoT, _wH);
           Dessin.attacher(_wC, _wH, 0, -0.006, 0.028, 0.12 + 0.4 * re, 0, 0);
@@ -1127,7 +1129,7 @@ class BushAustralien extends Chronique {
                   .addScaledVector(o.p, 1 - o.p.dot(this.B))
                   .normalize()
               : o.h,
-            gfHaut(o, o.y) + (o.pl > 0.02 ? -0.03 * o.pl : 0),
+            hauteurDesPattes(o, o.y) + (o.pl > 0.02 ? -0.03 * o.pl : 0),
             1.45,
             v ? -0.15 : pi,
             v ? 0.2 * Math.sin(now * 2 + o.ph) : Math.PI * o.pl,
@@ -1161,7 +1163,7 @@ class BushAustralien extends Chronique {
           Dessin.repereEn(
             o.p,
             o.h,
-            gfHaut(o, o.y) + 0.05 * sa,
+            hauteurDesPattes(o, o.y) + 0.05 * sa,
             1.45,
             v ? -0.12 : ra ? 0.55 * Math.max(0, Math.sin(now * 5)) : da ? -0.25 : 0,
             da ? 0.22 * Math.sin(now * 14) : 0,

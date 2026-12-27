@@ -58,7 +58,7 @@ function utLe(P, e, t) {
 /* ---------- le fond : peint une fois par état de la saison ---------- */
 
 /* ---------- les habitants, dessinés à chaque image ---------- */
-const utO = (g, x, y, rx, ry, a, c, w = 0.006) => {
+const ovaleALEncre = (g, x, y, rx, ry, a, c, w = 0.006) => {
   g.beginPath();
   g.ellipse(x, y, rx, ry, a, 0, TAU);
   g.fillStyle = c;
@@ -76,26 +76,26 @@ function utLapin(g, x, y, s, c, dort, now, f) {
   g.translate(x, y);
   g.scale(f ? -s : s, s);
   if (dort) {
-    utO(g, -0.012, 0, 0.052, 0.034 * b, 0, C);
-    utO(g, -0.06, 0.012, 0.014, 0.013, 0, '#fff');
-    utO(g, 0.035, -0.014, 0.024, 0.021, 0.2, C);
-    utO(g, 0.008, -0.03, 0.026, 0.0085, 0.25, C);
-    utO(g, 0.014, -0.022, 0.026, 0.0085, 0.12, C);
+    ovaleALEncre(g, -0.012, 0, 0.052, 0.034 * b, 0, C);
+    ovaleALEncre(g, -0.06, 0.012, 0.014, 0.013, 0, '#fff');
+    ovaleALEncre(g, 0.035, -0.014, 0.024, 0.021, 0.2, C);
+    ovaleALEncre(g, 0.008, -0.03, 0.026, 0.0085, 0.25, C);
+    ovaleALEncre(g, 0.014, -0.022, 0.026, 0.0085, 0.12, C);
     g.beginPath();
     g.moveTo(0.036, -0.014);
     g.quadraticCurveTo(0.042, -0.009, 0.048, -0.014);
     g.lineWidth = 0.004;
     g.stroke();
-    utO(g, 0.058, -0.01, 0.004, 0.003, 0, '#e08a8a', 0);
+    ovaleALEncre(g, 0.058, -0.01, 0.004, 0.003, 0, '#e08a8a', 0);
   } else {
-    utO(g, -0.01, 0, 0.046, 0.031 * b, -0.1, C);
-    utO(g, -0.055, 0.002, 0.014, 0.013, 0, '#fff');
-    utO(g, 0.04, -0.026, 0.023, 0.02, 0, C);
-    utO(g, 0.026, -0.06, 0.0085, 0.028, -0.25 + 0.08 * Math.sin(now * 3), C);
-    utO(g, 0.04, -0.062, 0.0085, 0.028, 0.05 + 0.06 * Math.sin(now * 2.3), C);
-    utO(g, 0.046, -0.03, 0.0045, 0.0055, 0, ENCRE, 0);
-    utO(g, 0.062, -0.022, 0.004, 0.003, 0, '#e08a8a', 0);
-    utO(g, 0.015, 0.028, 0.02, 0.008, 0, C);
+    ovaleALEncre(g, -0.01, 0, 0.046, 0.031 * b, -0.1, C);
+    ovaleALEncre(g, -0.055, 0.002, 0.014, 0.013, 0, '#fff');
+    ovaleALEncre(g, 0.04, -0.026, 0.023, 0.02, 0, C);
+    ovaleALEncre(g, 0.026, -0.06, 0.0085, 0.028, -0.25 + 0.08 * Math.sin(now * 3), C);
+    ovaleALEncre(g, 0.04, -0.062, 0.0085, 0.028, 0.05 + 0.06 * Math.sin(now * 2.3), C);
+    ovaleALEncre(g, 0.046, -0.03, 0.0045, 0.0055, 0, ENCRE, 0);
+    ovaleALEncre(g, 0.062, -0.022, 0.004, 0.003, 0, '#e08a8a', 0);
+    ovaleALEncre(g, 0.015, 0.028, 0.02, 0.008, 0, C);
   }
   g.restore();
 }
@@ -115,16 +115,16 @@ function utFourmi(g, x, y, a, s, now, ch, pat) {
         g.lineTo(i * 0.009 + w, k * 0.009);
         g.stroke();
       }
-  utO(g, -0.0115, 0, 0.0085, 0.0062, 0, '#5a2c1c', 0.002);
-  utO(g, 0, 0, 0.0052, 0.0038, 0, '#7a3c24', 0.002);
-  utO(g, 0.0095, 0, 0.0055, 0.005, 0, '#5a2c1c', 0.002);
+  ovaleALEncre(g, -0.0115, 0, 0.0085, 0.0062, 0, '#5a2c1c', 0.002);
+  ovaleALEncre(g, 0, 0, 0.0052, 0.0038, 0, '#7a3c24', 0.002);
+  ovaleALEncre(g, 0.0095, 0, 0.0055, 0.005, 0, '#5a2c1c', 0.002);
   g.beginPath();
   g.moveTo(0.013, 0.002);
   g.lineTo(0.021, 0.006);
   g.moveTo(0.013, -0.002);
   g.lineTo(0.021, -0.006);
   g.stroke();
-  if (ch) utO(g, 0.02, 0, ch === 1 ? 0.009 : 0.0085, 0.006, 0, ch === 1 ? '#d8a048' : ch === 2 ? '#fff6e0' : '#7cc04e', 0.0022);
+  if (ch) ovaleALEncre(g, 0.02, 0, ch === 1 ? 0.009 : 0.0085, 0.006, 0, ch === 1 ? '#d8a048' : ch === 2 ? '#fff6e0' : '#7cc04e', 0.0022);
   g.restore();
 }
 
@@ -138,12 +138,12 @@ function utTaupe(g, x, y, a, now, dort, creuse) {
   g.rotate(a);
   const b = 1 + 0.04 * Math.sin(now * (dort ? 1.4 : 6)),
     p = creuse ? 0.012 * Math.sin(now * 14) : 0;
-  utO(g, -0.06, 0.004, 0.012, 0.005, 0.3, '#c88a80');
-  utO(g, 0, 0, 0.058, 0.036 * b, 0, '#3c3640');
-  utO(g, 0.01, -0.012, 0.03, 0.011, 0, '#5a5262', 0);
-  utO(g, 0.058, 0.006, 0.016, 0.0085, 0.1, '#e09a90');
-  utO(g, 0.03 + p, 0.028, 0.02, 0.0105, 0.5 + p * 9, '#e8a498', 0.005);
-  utO(g, -0.034 - p, 0.031, 0.015, 0.007, 0.1, '#e8a498', 0.005);
+  ovaleALEncre(g, -0.06, 0.004, 0.012, 0.005, 0.3, '#c88a80');
+  ovaleALEncre(g, 0, 0, 0.058, 0.036 * b, 0, '#3c3640');
+  ovaleALEncre(g, 0.01, -0.012, 0.03, 0.011, 0, '#5a5262', 0);
+  ovaleALEncre(g, 0.058, 0.006, 0.016, 0.0085, 0.1, '#e09a90');
+  ovaleALEncre(g, 0.03 + p, 0.028, 0.02, 0.0105, 0.5 + p * 9, '#e8a498', 0.005);
+  ovaleALEncre(g, -0.034 - p, 0.031, 0.015, 0.007, 0.1, '#e8a498', 0.005);
   g.lineWidth = 0.004;
   g.strokeStyle = ENCRE;
   g.beginPath();

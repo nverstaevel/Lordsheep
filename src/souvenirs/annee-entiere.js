@@ -86,7 +86,7 @@ class AnneeEntiere {
       re: 0,
       tt: 0
     });
-    if (enPause) setSpeed(1);
+    if (enPause) reglerLaVitessepgSim(1);
     $('ua').hidden = false;
     $('uaS').innerHTML = [0, 1, 2, 3].map(i => `<i>${UAS[(this.s0 + i) % 4][0]}</i>`).join('');
     document.body.classList.add('ua');
@@ -106,7 +106,7 @@ class AnneeEntiere {
   reprendre() {
     this.pz = 0;
     this.n = Math.max(this.n, Math.floor((heureDuMonde - this.c0) / UAPAS));
-    if (enPause) setSpeed(1);
+    if (enPause) reglerLaVitessepgSim(1);
     this.aller('recul');
     this.barre();
   }
@@ -305,8 +305,8 @@ const uaSaison = () => [epVoir, etVoir, otVoir, uaHiver][ecosysteme.si](1);
 
 function uaTemps(v) {
   if (!enPause && speed !== v) {
-    setSpeed(v);
-    czBarSync();
+    reglerLaVitessepgSim(v);
+    relireLaBarre();
   }
 }
 const uaDit = t => {
@@ -322,12 +322,12 @@ function uaStop() {
   $('uaT').classList.remove('on');
   uaDit('');
   document.body.classList.remove('ua');
-  if (!enPause) setSpeed(1);
-  czBarSync();
+  if (!enPause) reglerLaVitessepgSim(1);
+  relireLaBarre();
 }
 
 $('czpUa').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   anneeEntiere.depart();
 });
 $('uaP').addEventListener('click', () => {
@@ -346,8 +346,8 @@ $('uaE').addEventListener('click', () => {
 const UASC = ['💞 Les parades du printemps', '🌞 Les grandes chaleurs', '🍂 Le théâtre de l’automne', '❄️ Sous la neige'];
 $('czpSc').addEventListener('click', () => {
   $('czPanel').hidden = true;
-  setSpeed(czMenuSpd || 1);
-  czBarSync();
+  reglerLaVitessepgSim(czMenuSpd || 1);
+  relireLaBarre();
   [epVoir, etVoir, otVoir, gnVoir][ecosysteme.si]();
 });
 

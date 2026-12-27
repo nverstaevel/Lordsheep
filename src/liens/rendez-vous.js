@@ -363,7 +363,7 @@ class RendezVous extends Systeme {
         Planete.altitude(q) > NIVEAU_DES_TERRES + 0.004 &&
         !Planete.estEnneige(q) &&
         ['foret', 'jungle', 'herbe', 'savane'].includes(Planete.pays(q)) &&
-        rsOk(q) &&
+        estSurTerreOuGlace(q) &&
         !Sphere.plusProche(rochers, q, 0.03, () => 1) &&
         !Sphere.plusProche(arbres, q, 0.045, t => !t.dead);
       return Sphere.autourDe(vc, 0.5, ok, 200) || Sphere.chercherLieu(ok, 1200);
@@ -426,7 +426,7 @@ class RendezVous extends Systeme {
       ];
     if (k === 'papillons') {
       const h = Sphere.capAuHasard(p),
-        r = meGraine(Math.round(p.x * 9e3) | 0);
+        r = hasardSeme(Math.round(p.x * 9e3) | 0);
       this.B = Array.from({ length: rdNP }, (_, i) => {
         const a = r() * TAU,
           y = r() * 1.5 - 0.45;

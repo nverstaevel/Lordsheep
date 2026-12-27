@@ -163,7 +163,7 @@ class MonteeDuSoir extends Systeme {
         i = mdsL.count++;
       Dessin.repereEn(_md1, cap(f.a), r, pres(r, 0.12), 0, 0);
       mdsL.setMatrixAt(i, _zM);
-      rgSet(mdsL, i, -f.w, 0.006 + f.sp * 0.06, 0, 0);
+      poserLeSquelette(mdsL, i, -f.w, 0.006 + f.sp * 0.06, 0, 0);
       /* leurs points de lumière battent doucement, chacun à son heure */
       Dessin.ajouter(mdsP, _zM, _mdK.set('#7fe9ff').multiplyScalar(al * (0.65 + 0.35 * Math.sin(now * 2.2 + f.ph))));
     }

@@ -68,7 +68,7 @@ function boucle() {
   };
   window.__frame = rdt => {
     frameStep(rdt);
-    if (sortieAudio) audioTick();
+    if (sortieAudio) vieDuSon();
   };
   const loop = now => {
     requestAnimationFrame(loop);
@@ -80,7 +80,7 @@ function boucle() {
       const c = Math.max(performances.cap || 0, reposDeLEcran.avancer(now));
       if (c && now - last < c) return;
     } /* économe : trente images par seconde, le téléphone reste froid */
-    perfTick(now - last);
+    surveillerLaCadence(now - last);
     const _ms = now - last,
       rdt = Math.min(0.05, _ms / 1000);
     last = now;

@@ -976,7 +976,7 @@ class GrandEte extends Chronique {
       this.qt = 4;
       const q = Sphere.chercherLieu(
         q =>
-          okSu(q) &&
+          convientAuxSuricates(q) &&
           Planete.altitude(q) > 0.012 &&
           etEl(q) > 0.55 &&
           Planete.pente(q) < 0.5 &&

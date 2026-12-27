@@ -408,7 +408,7 @@ class SousLaSurface extends Systeme {
         const i = smGo.count++;
         Dessin.repereEn(m.vp, m.vh, m.vr + 0.004 * Math.sin(now * 1.5 + m.i), m.z * 1.05 * smPr(m.vp, m.vr, 0.1));
         smGo.setMatrixAt(i, _zM);
-        rgSet(smGo, i, -m.w * (5 + 4 * m.sp), 0.008 + 0.008 * m.sp, 0, 0);
+        poserLeSquelette(smGo, i, -m.w * (5 + 4 * m.sp), 0.008 + 0.008 * m.sp, 0, 0);
       }
     for (const m of smAll) {
       m.instanceMatrix.needsUpdate = true;

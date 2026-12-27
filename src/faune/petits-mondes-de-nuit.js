@@ -129,9 +129,9 @@ class PetitsMondesDeNuit extends Chronique {
       const w = ecosysteme.si !== 3 && hum && !peur ? 1 : 0;
       s.k += (w - s.k) * Math.min(1, dt * (peur ? 4 : 0.5));
       s.moving = 0;
-      if (!pmBas(s.p)) {
+      if (!convientEnPlaine(s.p)) {
         /* l'eau monte : il s'en va, sans attendre la pluie */ if (!s.fu || Sphere.distance(s.p, s.fu) < 0.002)
-          s.fu = Sphere.autourDe(s.p, 0.06, pmBas, 20);
+          s.fu = Sphere.autourDe(s.p, 0.06, convientEnPlaine, 20);
         if (s.fu) {
           Animal.orienter(s, s.fu, Math.min(1, dt * 2));
           s.k += (1 - s.k) * Math.min(1, dt);
@@ -167,7 +167,7 @@ class PetitsMondesDeNuit extends Chronique {
       }
       if (!s.tg || (s.t -= dt) <= 0 || Sphere.distance(s.p, s.tg) < 0.002) {
         s.t = rnd(15, 35);
-        s.tg = Sphere.autourDe(s.p, 0.03, pmBas, 10) || s.p.clone();
+        s.tg = Sphere.autourDe(s.p, 0.03, convientEnPlaine, 10) || s.p.clone();
       }
       Animal.orienter(s, s.tg, Math.min(1, dt * 0.8));
       const v = 0.00085 * (0.7 + 0.3 * Math.sin(this.c * 2 + s.i));
@@ -175,7 +175,7 @@ class PetitsMondesDeNuit extends Chronique {
         .copy(s.p)
         .addScaledVector(s.h, v * dt)
         .normalize();
-      if (pmBas(_g7a)) {
+      if (convientEnPlaine(_g7a)) {
         s.p.copy(_g7a);
         s.moving = 1;
         s.d += v * dt;
@@ -302,7 +302,7 @@ class PetitsMondesDeNuit extends Chronique {
       if (L.st === 'rode') {
         for (const m of L.M)
           if (!m.tg || va(m, m.tg, 0.0035, 0.002)) {
-            if (Math.random() < dt * 0.3 || !m.tg) m.tg = Sphere.autourDe(L.c, 0.035, pmBas, 10) || L.c.clone();
+            if (Math.random() < dt * 0.3 || !m.tg) m.tg = Sphere.autourDe(L.c, 0.035, convientEnPlaine, 10) || L.c.clone();
           }
         if (L.t <= 0) {
           L.st = 'vient';

@@ -28,15 +28,15 @@ class LiensDuMonde extends Systeme {
       if (this.t > 0.2) this.appliquer();
       return;
     }
-    const E = lkE();
+    const E = equilibreDuMonde();
     if (!E) {
       this.ap = 0;
       return;
     }
     /* les jeunes arbres : les cerfs y viennent, sauf là où rôde la meute */
     if ((this.bT -= dt) <= 0) {
-      this.bT = rnd(14, 26) * clamp(8 / Math.max(3, lkCerfs().length), 0.7, 2);
-      const L = lkCerfs().filter(
+      this.bT = rnd(14, 26) * clamp(8 / Math.max(3, cerfsVivants().length), 0.7, 2);
+      const L = cerfsVivants().filter(
         e =>
           !e.fa &&
           !e.moving &&
@@ -144,14 +144,14 @@ class LiensDuMonde extends Systeme {
 
   raconter(L) {
     if (!this.on) return;
-    const E = lkE();
+    const E = equilibreDuMonde();
     if (!E) return;
     for (const e of contemplation.walkers)
       if (e.broute) {
         if (e.broute.dead || e.st === 'rest' || Sphere.distance(e.p, e.broute.p) > 0.45) e.broute = null;
         else L.push({ k: 'deer', p: e.p, o: e, t: 'Un cerf a trouvé un jeune arbre. Ce sera vite fait' });
       }
-    if (lkPousses())
+    if (pousseesDeLAnnee())
       for (const t of arbres)
         if (t.sap && !t.dead && t.p.dot(contemplation.vc) > 0.9)
           L.push({
@@ -169,7 +169,7 @@ class LiensDuMonde extends Systeme {
   }
 
   centre() {
-    const E = this.on && lkE();
+    const E = this.on && equilibreDuMonde();
     return E ? E.c : 0;
   }
 
@@ -205,14 +205,14 @@ class LiensDuMonde extends Systeme {
 
   /* l'année tourne ; "muet" : pendant notre absence */
   passerAnnee(muet) {
-    const E = lkE(),
+    const E = equilibreDuMonde(),
       a = memoireDePlanete.m.an;
     if (!E) return;
     if (muet || !this.on) lkCompte(E);
     else {
-      E.D = lkCerfs().length;
-      E.W = lkLoups().length;
-      E.J = lkPousses();
+      E.D = cerfsVivants().length;
+      E.W = loupsVivants().length;
+      E.J = pousseesDeLAnnee();
       E.L = lapins.length;
     }
     lkNote(E, a);
@@ -230,11 +230,11 @@ class LiensDuMonde extends Systeme {
     const m = memoireDePlanete.m;
     if (!m) return;
     let E = m.E;
-    const D = lkCerfs();
+    const D = cerfsVivants();
     this.ap = 1;
     this.on = 1;
     if (!E || !Array.isArray(E.h)) {
-      E = m.E = { c: 0, c0: 0, an: 1, g: 0, ga: 0, D: D.length, W: lkLoups().length, J: lkPousses(), L: lapins.length, h: [] };
+      E = m.E = { c: 0, c0: 0, an: 1, g: 0, ga: 0, D: D.length, W: loupsVivants().length, J: pousseesDeLAnnee(), L: lapins.length, h: [] };
       lkCiel(E);
       memoireDePlanete.sale = 1;
       return;
@@ -252,12 +252,12 @@ class LiensDuMonde extends Systeme {
     for (let i = betes.wolves.length; i < Math.round(E.W); i++) lkLoup(0);
     for (let i = betes.wolves.length; i > Math.max(2, Math.round(E.W)); i--) betes.wolves.pop();
     if (MEI.wolf) MEI.wolf.cap = betes.wolves.length;
-    for (let i = lkPousses(), k = 0; i < E.J && k < 90; k++) {
+    for (let i = pousseesDeLAnnee(), k = 0; i < E.J && k < 90; k++) {
       const t = pick(arbres),
         q = t && Sphere.autourDe(t.p, 0.06, Planete.estLibrePourPousser, 8);
       if (q && arbres.length < MAXT) {
         const am = rnd(0.2, 2.2);
-        addRes(arbres, MAXT, q, am);
+        ajouterRessource(arbres, MAXT, q, am);
         const s = arbres[arbres.length - 1];
         s.sap = am < 1;
         s.jeu = 1;
@@ -268,13 +268,13 @@ class LiensDuMonde extends Systeme {
   }
 }
 const liensDuMonde = new LiensDuMonde();
-const lkE = () => memoireDePlanete.m && memoireDePlanete.m.E;
-const lkCerfs = () => contemplation.walkers.filter(e => e.kind === 'deer' && !e.adieu),
-  lkLoups = () => betes.wolves.filter(w => !w.adieu),
-  lkPousses = () => arbres.filter(t => !t.dead && (t.sap || (t.jeu && (t.age || 0) < 0.66))).length;
+const equilibreDuMonde = () => memoireDePlanete.m && memoireDePlanete.m.E;
+const cerfsVivants = () => contemplation.walkers.filter(e => e.kind === 'deer' && !e.adieu),
+  loupsVivants = () => betes.wolves.filter(w => !w.adieu),
+  pousseesDeLAnnee = () => arbres.filter(t => !t.dead && (t.sap || (t.jeu && (t.age || 0) < 0.66))).length;
 const lkPlafond = () => clamp(Math.round(9 + 3 * liensDuMonde.centre() - (betes.wolves.length - 3) * 0.7), 6, 13),
   lkMeute = () => {
-    const n = lkCerfs().length;
+    const n = cerfsVivants().length;
     return n >= 9 ? 5 : n >= 6 ? 4 : 3;
   };
 /* le temps qu'il fera cette année : il ressemble un peu à l'an passé, et surprend parfois */
@@ -306,7 +306,7 @@ function lkCerf(m) {
       m.p,
       0.08,
       m.ok,
-      lkCerfs().map(x => x.p),
+      cerfsVivants().map(x => x.p),
       0.045
     ) || m.p.clone();
   contemplation.walkers.push(
@@ -356,7 +356,7 @@ function lkMeuteVa(E) {
   const P = betes.pack,
     W = betes.wolves;
   if (!P || P.st !== 'rest' || E.va === memoireDePlanete.m.an) return;
-  const n = lkCerfs().length;
+  const n = cerfsVivants().length;
   if (W.length <= 2 && n >= 6 && ecosysteme.si >= 2) {
     const w = lkLoup(1);
     if (w) {
@@ -385,7 +385,7 @@ function lkMeuteVa(E) {
 }
 /* dans le journal : les courbes, une par ligne, chacune à son échelle */
 function lkHtml() {
-  const E = lkE();
+  const E = equilibreDuMonde();
   if (!E) return '';
   const h = E.h.slice(-24),
     mot =
@@ -398,9 +398,9 @@ function lkHtml() {
             : E.c > 0.15
               ? 'une année bien arrosée'
               : 'une année tranquille',
-    D = lkCerfs().length,
+    D = cerfsVivants().length,
     W = betes.wolves.length,
-    J = lkPousses();
+    J = pousseesDeLAnnee();
   const suite =
     E.c < -0.3
       ? 'L’herbe sera courte, il naîtra peu de faons.'
@@ -419,7 +419,7 @@ function lkHtml() {
       Y = v => 30 - ((v - lo) / (hi - lo)) * 26,
       d = V.at(-1),
       t = k === 'c' ? (d < -0.3 ? 'sec' : d > 0.3 ? 'pluvieux' : 'doux') : d;
-    return `<div class="lk"><b>${n}</b><svg viewBox="0 0 200 34" preserveAspectRatio="none" role="img" aria-label="${n}, de l’année ${h[0].a} à l’année ${h.at(-1).a} : ${V.map(v => (k === 'c' ? (v < -0.3 ? 'sec' : v > 0.3 ? 'pluvieux' : 'doux') : v)).join(', ')}">${k === 'c' ? '<path d="M4 17H196" stroke="#c9d4de" stroke-width="1" vector-effect="non-scaling-stroke"/>' : ''}<path d="M${V.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${V.map((v, i) => `<rect x="${(X(i) - 4).toFixed(1)}" y="0" width="8" height="34" fill="transparent"><title>${meOrd(h[i].a)} année : ${k === 'c' ? (v < -0.3 ? 'sec' : v > 0.3 ? 'pluvieux' : 'doux') : v + ' ' + u}</title></rect>`).join('')}</svg><i>${t}</i></div>`;
+    return `<div class="lk"><b>${n}</b><svg viewBox="0 0 200 34" preserveAspectRatio="none" role="img" aria-label="${n}, de l’année ${h[0].a} à l’année ${h.at(-1).a} : ${V.map(v => (k === 'c' ? (v < -0.3 ? 'sec' : v > 0.3 ? 'pluvieux' : 'doux') : v)).join(', ')}">${k === 'c' ? '<path d="M4 17H196" stroke="#c9d4de" stroke-width="1" vector-effect="non-scaling-stroke"/>' : ''}<path d="M${V.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${V.map((v, i) => `<rect x="${(X(i) - 4).toFixed(1)}" y="0" width="8" height="34" fill="transparent"><title>${enOrdinal(h[i].a)} année : ${k === 'c' ? (v < -0.3 ? 'sec' : v > 0.3 ? 'pluvieux' : 'doux') : v + ' ' + u}</title></rect>`).join('')}</svg><i>${t}</i></div>`;
   };
   return (
     `<h4 class="bkh">Les liens</h4><p>C’est ${mot}. ${suite}${a4Quoi(memoireDePlanete.m.an) ? ' On s’en souviendra comme de ' + A4T[a4Quoi(memoireDePlanete.m.an)][1].replace('L’', 'l’') + '.' : ''}</p>` +

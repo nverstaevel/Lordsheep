@@ -19,10 +19,10 @@ class UneFamille extends Systeme {
   ancre() {
     const m = memoireDePlanete.m,
       F = m.fml,
-      i = F && lnQ(F.id);
+      i = F && quiPorteLeNumero(F.id);
     if (i && i.mo === undefined) return i;
     if (i) {
-      const S = lnEnf(i).filter(j => j.mo === undefined),
+      const S = enfantsDe(i).filter(j => j.mo === undefined),
         h = S.find(j => j.s === 'f') || S[0];
       if (h) {
         F.id = h.id;
@@ -37,8 +37,8 @@ class UneFamille extends Systeme {
     for (const k of ['sheep', 'deer', 'eleph', 'wolf', 'fox'])
       for (const j of memoireDePlanete.vivants(k)) {
         const n =
-          lnEnf(j).filter(x => x.mo === undefined).length * 2 +
-          lnPar(j).length +
+          enfantsDe(j).filter(x => x.mo === undefined).length * 2 +
+          parentsDe(j).length +
           (j.s === 'f' ? 1.5 : 0) +
           (j.vu ? 1 : 0) -
           /* une histoire qui commence, pas une qui finit */
@@ -57,8 +57,8 @@ class UneFamille extends Systeme {
 
   /* elle, son compagnon, ses petits, et les petits de ses filles */
   siens(i) {
-    const E = lnEnf(i);
-    return [i, lnQ(i.co), ...E, ...E.flatMap(lnEnf)].filter((j, n, L) => j && j.mo === undefined && L.indexOf(j) === n);
+    const E = enfantsDe(i);
+    return [i, quiPorteLeNumero(i.co), ...E, ...E.flatMap(enfantsDe)].filter((j, n, L) => j && j.mo === undefined && L.indexOf(j) === n);
   }
 
   ecrire(t) {
@@ -133,7 +133,7 @@ class UneFamille extends Systeme {
       );
     if (!o) return;
     const soir = e.p.dot(directionDuSoleil) < 0.4,
-      c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, soir && k !== 'fox' ? 'blotti' : 'ami', { o });
+      c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, soir && k !== 'fox' ? 'blotti' : 'ami', { o });
     if (!c) return;
     c.fam = 1;
     this.cd = rnd(60, 110);
@@ -143,7 +143,7 @@ class UneFamille extends Systeme {
   /* dans la page d'une vie, pour tous ceux de la famille */
   page(i) {
     const F = memoireDePlanete.m.fml,
-      a = F && lnQ(F.id);
+      a = F && quiPorteLeNumero(F.id);
     if (!a || !F.L.length || !this.siens(a).includes(i)) return '';
     let an = null,
       h = '<h4 class="bkh">Leurs années</h4>';
@@ -151,7 +151,7 @@ class UneFamille extends Systeme {
       if (l.a !== an) h += `${an === null ? '' : '</p>'}<p><small>An ${l.a}</small><br>`;
       else h += ' ';
       an = l.a;
-      h += meH(l.t);
+      h += enTexteSur(l.t);
     }
     return h + '</p>';
   }

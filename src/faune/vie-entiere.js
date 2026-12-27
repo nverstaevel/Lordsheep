@@ -77,7 +77,7 @@ class VieEntiere extends Systeme {
       for (const o of this.T) {
         if (o.k > guideDiscret.i || o.p.dot(contemplation.vc) < 0.3) continue;
         const s = (o.k < guideDiscret.i ? 0.62 : 1) * (0.8 + 0.35 * Math.sin(now * 3 - o.u * 14));
-        Dessin.repereEn(o.p, tgFixe(o.p), Planete.rayonDuSol(o.p) + 0.02, 1.6 * s);
+        Dessin.repereEn(o.p, directionStable(o.p), Planete.rayonDuSol(o.p) + 0.02, 1.6 * s);
         vtOr.setMatrixAt(n, _zM);
         vtOr.setColorAt(n++, _zc.set(o.k < guideDiscret.i ? '#ffe9b0' : '#fff6dc'));
       }
@@ -106,7 +106,12 @@ class VieEntiere extends Systeme {
   raconter(L) {
     if (ecosysteme.si < 2)
       for (const o of this.D)
-        L.push({ k: 'vtfleurs', p: o.p, o, t: `Des fleurs blanches. ${o.i.n} s’est endormi${meE(o.i)} ici, la ${meOrd(o.i.mo)} année` });
+        L.push({
+          k: 'vtfleurs',
+          p: o.p,
+          o,
+          t: `Des fleurs blanches. ${o.i.n} s’est endormi${meE(o.i)} ici, la ${enOrdinal(o.i.mo)} année`
+        });
   }
 
   film(id) {
@@ -115,7 +120,7 @@ class VieEntiere extends Systeme {
     if (!L || !L.length) return;
     $('czVie').hidden = true;
     if (!$('czJou').hidden) memoireDePlanete.ouvrir(false);
-    czPanel(false);
+    ouvrirLaPause(false);
     if (guideDiscret.on) guideDiscret.aller(0);
     if (anneeEntiere.on) uaStop();
     if (plongee.on) plongee.sortir();
@@ -128,7 +133,7 @@ class VieEntiere extends Systeme {
     guideDiscret.t = 0;
     guideDiscret.ch0 = musique.ch;
     $('gu').hidden = false;
-    $('gu').setAttribute('aria-label', 'Le film ' + meDe(i.n));
+    $('gu').setAttribute('aria-label', 'Le film ' + avecDe(i.n));
     document.body.classList.add('gu');
     /* la trace : un fil de lumière d'un lieu à l'autre */
     this.T = [];
@@ -211,7 +216,7 @@ function vtPlans(i) {
       met(
         `🌱 ${n}`,
         Math.floor(v[0] / 4) - i.ne < 1
-          ? `Les premiers jours, ${VTL[v[4]] || 'ici'}${pa ? ', tout près ' + meDe(pa.n) : ''}`
+          ? `Les premiers jours, ${VTL[v[4]] || 'ici'}${pa ? ', tout près ' + avecDe(pa.n) : ''}`
           : `${quand(v[0])}, ${VTL[v[4]] || 'ici'}`,
         p,
         v[0],
@@ -247,7 +252,7 @@ function vtPlans(i) {
     if (v)
       met(
         `🍂 ${n} s’est endormi${meE(i)} ici`,
-        `La ${meOrd(i.mo)} année. Au printemps, il y pousse des fleurs`,
+        `La ${enOrdinal(i.mo)} année. Au printemps, il y pousse des fleurs`,
         vtP(v.slice(1, 4)),
         1e9,
         9
@@ -264,7 +269,7 @@ function vtPetit() {
     .sort((a, b) => (b.petit ? 1 : 0) - (a.petit ? 1 : 0) || b.me.ne - a.me.ne);
   const e = L.find(e => !e.me.fav) || L[0];
   if (!e) {
-    czPanel(false);
+    ouvrirLaPause(false);
     contemplation.noteQ.unshift('Personne pour le moment. Revenez au printemps');
     return;
   }

@@ -85,7 +85,7 @@ class IleVolcan extends Systeme {
       );
     }
     for (let i = 0; i < ILN.fr; i++)
-      this.B.push({ ...ozOis(this.pointEn(1.5, i * 2), 1.5), i, k: 0, az: i * 2.1, st: 'vol', t: rnd(4, 20), go: 0 });
+      this.B.push({ ...nouvelOiseau(this.pointEn(1.5, i * 2), 1.5), i, k: 0, az: i * 2.1, st: 'vol', t: rnd(4, 20), go: 0 });
     {
       const p = this.pointEn(0.98, 3.9);
       this.T = { p, vp: p.clone(), h: Sphere.capAuHasard(p), k: 0, t: 4, moving: 0, pas: 0, hd: 0, ma: 0 };
@@ -412,7 +412,7 @@ class IleVolcan extends Systeme {
           Dessin.repereEn(
             b.p,
             b.h,
-            gfHaut(b, b.y),
+            hauteurDesPattes(b, b.y),
             1.75 * b.k,
             v ? 0 : -0.35 * go,
             v ? 0.22 : go * 0.06 * Math.sin(now * 15),
@@ -425,7 +425,13 @@ class IleVolcan extends Systeme {
             _ilB.scale(_il1.setScalar(0.18 + 1.05 * go));
             Dessin.ajouter(ilFrP, _ilB);
           }
-          hbVole(_ilA, v ? 0.1 + 0.07 * Math.sin(now * 1.4 + b.ph) : 1.1 + 0.1 * Math.sin(now * 21) * go, !v && go < 0.1, '#22222c', 1.8);
+          battreDesAilesEn(
+            _ilA,
+            v ? 0.1 + 0.07 * Math.sin(now * 1.4 + b.ph) : 1.1 + 0.1 * Math.sin(now * 21) * go,
+            !v && go < 0.1,
+            '#22222c',
+            1.8
+          );
         }
     }
     for (const m of ilAll) {
@@ -652,7 +658,7 @@ class IleVolcan extends Systeme {
         this.noter('ballonrouge', b.p);
       }
       if (b.st === 'pose') {
-        ozFil(b, dt, 0.2);
+        poursuivreLeVol(b, dt, 0.2);
         if (!par && jour && (b.t -= dt) <= 0) {
           b.st = 'vol';
           b.t = rnd(20, 40);
@@ -674,7 +680,7 @@ class IleVolcan extends Systeme {
         if ((par || !jour) && b.t < 15 && this.O.length > b.i) {
           const o = this.O[(b.i * 3) % this.O.length];
           b.st = 'pose';
-          ozVol(b, o.p, 0.315 * o.s * this.vegetation(o, 1.1, 1.4), 3);
+          commencerLEnvol(b, o.p, 0.315 * o.s * this.vegetation(o, 1.1, 1.4), 3);
           b.t = rnd(8, 16);
         }
       }

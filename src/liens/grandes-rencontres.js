@@ -67,12 +67,12 @@ class GrandesRencontres extends Systeme {
     for (const [s, e, o, so] of P)
       C.push(
         MOUVEMENTS[s]
-          ? caLance(s, e, 'approche', { o, d: 30 })
-          : cxLance(s, e, 'rencontre', { o, gap: cxW(s, e, 1) + (MOUVEMENTS[so] ? MOUVEMENTS[so].d * 0.6 : cxW(so, o, 1)) + 0.012 })
+          ? lancerEnvie(s, e, 'approche', { o, d: 30 })
+          : lancerMouvement(s, e, 'rencontre', { o, gap: cxW(s, e, 1) + (MOUVEMENTS[so] ? MOUVEMENTS[so].d * 0.6 : cxW(so, o, 1)) + 0.012 })
       );
     if (!C[0] || !C[1]) {
-      if (C[0]) MOUVEMENTS[a] ? caFin(x) : cxFin(x);
-      if (C[1]) MOUVEMENTS[b] ? caFin(y) : cxFin(y);
+      if (C[0]) MOUVEMENTS[a] ? finirEnvie(x) : finirMouvement(x);
+      if (C[1]) MOUVEMENTS[b] ? finirEnvie(y) : finirMouvement(y);
       return 0;
     }
     this.c = { k, a, b, x, y, t: 0, dit: 0 };
@@ -98,7 +98,7 @@ const greL = k =>
           : k === 'wolf'
             ? betes.wolves.filter(e => !e.pup)
             : MOUVEMENTS_DE_TOUS[k].L().filter(e => !e.petit),
-  greOk = (k, e) => (MOUVEMENTS[k] ? !e.cra && caLibre(k, e) : cxLib(k, e, 2));
+  greOk = (k, e) => (MOUVEMENTS[k] ? !e.cra && estLibrePourUneEnvie(k, e) : estLibrePourUnMouvement(k, e, 2));
 Object.assign(CXD, { rencontre: 30 });
 Object.assign(CADIT, { rencontre: 'regarde l’autre, longtemps' });
 /* le grand s'approche, baisse la tête, souffle, attend */
@@ -119,7 +119,7 @@ function greTient(k, e, c, dt, q) {
     e.moving = 0;
     return false;
   }
-  cxTour(e, o.p, dt * 1.6);
+  tournerLaTeteVers(e, o.p, dt * 1.6);
   const t = c.t;
   q.hd = t < 3 ? -0.1 : t < 16 ? 0.12 + 0.22 * Sphere.adoucir(3, 7, t) + 0.05 * Math.sin(t * 1.3) : 0.1 * Math.sin(t * 0.6) - 0.06;
   q.ny = t > 18 ? 0.3 * Math.sin(t * 0.5) : 0;

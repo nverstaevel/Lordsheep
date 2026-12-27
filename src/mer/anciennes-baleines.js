@@ -35,15 +35,15 @@ class AnciennesBaleines extends Systeme {
         return Math.max(0, s);
       });
       if (!p) return;
-      S.push({ q: tl3(p), h: tl3(Sphere.capTire(p, () => 0.42)), a: +(AnciennesBaleines.an() - 4.2).toFixed(2) });
+      S.push({ q: enTroisNombres(p), h: enTroisNombres(Sphere.capTire(p, () => 0.42)), a: +(AnciennesBaleines.an() - 4.2).toFixed(2) });
       memoireDePlanete.sale = 1;
     }
     this.L = S.map((s, i) => this.reveiller(s, i));
   }
 
   reveiller(s, i) {
-    const p = tlV(s.q),
-      h = tlV(s.h),
+    const p = depuisTroisNombres(s.q),
+      h = depuisTroisNombres(s.h),
       o = { s, i, p, h, r: dpSol(p) };
     SousLesVagues.degager(p, 0.058);
     o.G = Array.from({ length: OBN.galathees }, (_, j) => ({ j, c: j % 2 ? 1 : -1, z: -0.2 + 0.09 * j, u: j, t: 2 + j, sort: 0 }));
@@ -53,7 +53,7 @@ class AnciennesBaleines extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !ocean.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
     if (!this.L) {
-      if ((this.essai -= dt) <= 0) {
+      if (this.monTour(dt)) {
         this.essai = 13;
         this.peupler();
       }
@@ -66,8 +66,8 @@ class AnciennesBaleines extends Systeme {
       const S = memoireDePlanete.m.OSB;
       if (!this.L.some(o => Sphere.distance(o.p, F.p) < 0.08)) {
         const p = Sphere.decaler(F.p, 0.075, 2, new V3());
-        if (dpEau(p)) {
-          S.push({ q: tl3(p), h: tl3(Sphere.capTire(p, () => 0.8)), a: +AnciennesBaleines.an().toFixed(2) });
+        if (estEnEauProfonde(p)) {
+          S.push({ q: enTroisNombres(p), h: enTroisNombres(Sphere.capTire(p, () => 0.8)), a: +AnciennesBaleines.an().toFixed(2) });
           /* trois au plus : la plus vieille est devenue le fond lui-même */
           if (S.length > 3) S.shift();
           this.L = S.map((s, i) => this.reveiller(s, i));
@@ -96,9 +96,9 @@ class AnciennesBaleines extends Systeme {
       if (!SousLesVagues.vu(o.p, 0.4) || (plongee.k < 0.2 && positionDeVue.d > 15.5)) continue;
       const a = AnciennesBaleines.an() - o.s.a,
         /* les os blanchissent, puis disparaissent sous la vie */
-        vie = clSs(0.4, 3.5, a),
-        foule = clSs(2.5, 7, a),
-        enfonce = 0.05 * clSs(1, 9, a);
+        vie = adoucirEntre(0.4, 3.5, a),
+        foule = adoucirEntre(2.5, 7, a),
+        enfonce = 0.05 * adoucirEntre(1, 9, a);
       Dessin.repereEn(o.p, o.h, o.r - enfonce, SousLesVagues.recul(o.p, o.r, 0.1), 0, 0.05);
       _obM.copy(_zM);
       Dessin.ajouter(obOs, _obM, _obK.set('#ffffff').lerp(_obV, foule * 0.85));

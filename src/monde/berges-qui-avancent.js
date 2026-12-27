@@ -49,7 +49,7 @@ class BergesQuiAvancent extends Systeme {
   }
 
   garnir(c, n) {
-    const g = meGraine(4280 + n * 7),
+    const g = hasardSeme(4280 + n * 7),
       /* v > 0 : on tourne à gauche ; le dedans du virage est de ce côté */
       s = Math.sign(c.v),
       G = [],
@@ -98,7 +98,7 @@ class BergesQuiAvancent extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !ruisseaux.on) return;
     if (!this.V) {
-      if ((this.essai -= dt) <= 0) this.peupler();
+      if (this.monTour(dt)) this.peupler();
       return;
     }
     for (const v of this.V) {
@@ -112,8 +112,8 @@ class BergesQuiAvancent extends Systeme {
         if (c > 84 && !(m.c0 > 84) && Regard.estPres(m.p))
           lancerParticule(2, _bvA.copy(m.p).multiplyScalar(m.y + 0.02), m.p, 0, 0, 1.1, 0.07, '#fff');
         m.c0 = c;
-        m.k = c > 84 ? (90 - c) / 6 : clSs(0, 8, c);
-        m.a = clSs(30, 84, c) * 0.55 + clSs(84, 87, c) * 1.1;
+        m.k = c > 84 ? (90 - c) / 6 : adoucirEntre(0, 8, c);
+        m.a = adoucirEntre(30, 84, c) * 0.55 + adoucirEntre(84, 87, c) * 1.1;
       }
     }
   }

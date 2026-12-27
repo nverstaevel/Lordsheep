@@ -22,14 +22,14 @@ class Petits extends Systeme {
     } else e.ap = b;
     if (a < 1 && b >= 1) {
       this.st.sait = (this.st.sait || 0) + 1;
-      cxVu('ptsait', e);
+      noterMouvementVu('ptsait', e);
       if (e.me) memoireDePlanete.noter('🌱', `${e.me.n} sait faire comme les grands`, e.me);
     }
   }
 
   imiter(k, e, c, dt, q) {
     const m = c.m;
-    if (!m || m.dead || (m.moving && Sphere.distance(e.p, m.p) > 0.11)) return cxFin(e);
+    if (!m || m.dead || (m.moving && Sphere.distance(e.p, m.p) > 0.11)) return finirMouvement(e);
     const K = MOUVEMENTS_DE_TOUS[k],
       t = c.t,
       s = ptSait(e);
@@ -54,7 +54,7 @@ class Petits extends Systeme {
       c.le = m.teinterLePetit();
     }
     if (c.et === 1) {
-      cxTour(e, m.p, dt * 3);
+      tournerLaTeteVers(e, m.p, dt * 3);
       q.hd = -0.12 + 0.12 * Math.sin(t * 2.2);
       q.ny = 0.15 * Math.sin(t * 3.1);
       q.rl = 0.1 * Math.sin(t * 1.3);
@@ -69,7 +69,7 @@ class Petits extends Systeme {
       const u = c.te,
         f = 1 - s;
       /* le geste : juste quand il sait, trop grand et de travers quand il ne sait pas */ _cxB.copy(cxTete(m));
-      cxTour(e, _cxB.clone(), dt * 2);
+      tournerLaTeteVers(e, _cxB.clone(), dt * 2);
       if (c.le === 'regarde') {
         q.hd = -0.3 - 0.35 * f * Math.sin(u * 2.4);
         q.ny = 0.7 * Math.sin(u * 1.1) * (1 + 0.6 * f) + f * 0.3 * Math.sin(u * 7);
@@ -88,7 +88,7 @@ class Petits extends Systeme {
       }
       if (!c.dit) {
         c.dit = 1;
-        cxVu('ptessai', e);
+        noterMouvementVu('ptessai', e);
         leconsDuMonde.essayer(k, e, m);
       }
       if (u > 4.6) {
@@ -99,8 +99,8 @@ class Petits extends Systeme {
         this.st[c.r ? 'bon' : 'rate'] = (this.st[c.r ? 'bon' : 'rate'] || 0) + 1;
         if (!c.r && s < 0.75 && Math.random() < 0.6) {
           const o = c.m;
-          cxFin(e);
-          cxLance(k, e, 'chute', { m: o });
+          finirMouvement(e);
+          lancerMouvement(k, e, 'chute', { m: o });
         }
       }
       return;
@@ -115,7 +115,7 @@ class Petits extends Systeme {
       q.hd = -0.1;
       q.ny = 0.8 * c.s;
     }
-    if (c.te > 1.8) cxFin(e);
+    if (c.te > 1.8) finirMouvement(e);
   }
 }
 const lesPetits = new Petits();
@@ -169,7 +169,7 @@ function ptChute(k, e, c, dt, q) {
     if (!c.po) {
       c.po = 1;
       lancerGerbe(0, e.p, ecosysteme.si === 3 ? ['#ffffff', '#eaf4ff'] : ['#d8c7a8', '#a9c86a'], 7, 0.7, 0.8, 0.8, 0.02, 2);
-      cxVu('ptchute', e);
+      noterMouvementVu('ptchute', e);
     }
   } else if (u < 2.4) {
     q.rl = 0.15 * Math.sin(u * 36) * (2.4 - u);

@@ -55,7 +55,7 @@ class CielDesClimats extends Systeme {
       : [];
     if (this.C[0]) {
       const T0 = this.C[0];
-      this.O = Array.from({ length: KLN.c }, (_, i) => ({ ...ozOis(T0.p, 1), i, th: i * 2.1, tm: 0, pl: 0 }));
+      this.O = Array.from({ length: KLN.c }, (_, i) => ({ ...nouvelOiseau(T0.p, 1), i, th: i * 2.1, tm: 0, pl: 0 }));
     }
     klS0.copy(directionDuSoleil);
   }
@@ -210,14 +210,14 @@ class CielDesClimats extends Systeme {
           Dessin.repereEn(
             o.p,
             o.h,
-            gfHaut(o, o.y),
+            hauteurDesPattes(o, o.y),
             1.7,
             v ? (o.pl ? 0.5 : -0.12) : 0,
             v ? 0.35 * Math.sin(now * (o.pl ? 3 : 1.1) + o.ph) : 0
           );
           _klA.copy(_zM);
           Dessin.ajouter(klCho, _klA);
-          hbVole(
+          battreDesAilesEn(
             _klA,
             o.pl ? -0.35 : 0.12 + 0.16 * Math.max(0, Math.sin(now * 0.7 + o.ph)) * Math.sin(now * 13 + o.ph),
             !v,
@@ -522,7 +522,7 @@ for (let i = 0; i < 3; i++) {
   g.visible = false;
   klCap.add(g);
 }
-const klCho = hbOis('#22222c', '#2c2c38', '#f2c230', 0.03, KLN.c),
+const klCho = oiseauDesHaies('#22222c', '#2c2c38', '#f2c230', 0.03, KLN.c),
   klAll = [klBru, klCho];
 
 cielDesClimats.brancher();

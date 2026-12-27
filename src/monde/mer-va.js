@@ -110,7 +110,7 @@ class Marees extends Systeme {
         continue;
       }
       b.pi = 0;
-      const noie = mrH(b.p) < n + 0.0035;
+      const noie = hauteurParRapportALaMer(b.p) < n + 0.0035;
       if (noie || (!b.tg && b.t <= 0)) {
         const q = mrPas(this.S, n);
         if (q) {
@@ -185,7 +185,7 @@ class Marees extends Systeme {
       Dessin.ajouter(mrEau, _zM);
       for (let i = 0; i < m.b; i++) {
         Sphere.decaler(m.p, (m.s * 1.02) / R, m.a + i * 2.5, _me1);
-        Dessin.repereEn(_me1, m.h, Math.max(y, R + mrH(_me1)) - 0.002, 0.75 + 0.5 * m.s * 8 * 0.5);
+        Dessin.repereEn(_me1, m.h, Math.max(y, R + hauteurParRapportALaMer(_me1)) - 0.002, 0.75 + 0.5 * m.s * 8 * 0.5);
         Dessin.ajouter(mrCai, _zM);
       }
     }
@@ -264,7 +264,7 @@ class Marees extends Systeme {
   /* chercher le rivage, un peu à chaque pas : rien ne bloque, et la planète ne change pas */
   chercher() {
     const N = 4200,
-      rn = this.rn || (this.rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 237)),
+      rn = this.rn || (this.rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 237)),
       ex = [mangrove.on && mangrove.c, grandsFonds.on && grandsFonds.c].filter(Boolean);
     for (let j = 0; j < 70 && this.i < N; j++, this.i++) {
       const i = this.i,
@@ -294,7 +294,7 @@ class Marees extends Systeme {
         va = (c, w) => {
           const p = q.clone();
           for (let k = 0; k < 26; k++) {
-            const x = mrH(p);
+            const x = hauteurParRapportALaMer(p);
             if (Math.abs(x - c) < w) return p;
             p.addScaledVector(G, clamp((c - x) * 0.12, -0.012, 0.012)).normalize();
           }
@@ -305,7 +305,7 @@ class Marees extends Systeme {
         this.C.push({
           p: p1,
           h: Sphere.capTire(p1, rn),
-          y: mrH(p1),
+          y: hauteurParRapportALaMer(p1),
           s: 0.045 + 0.085 * rn() * rn(),
           k: 0,
           b: rn() < 0.5 ? 1 : 2,
@@ -475,11 +475,11 @@ const mrAi = Forme.enNombreAvecContour(
     0.0018
   ),
   mrAll = [mrVase, mrEau, mrCai, mrCo, mrTe, mrAi];
-const mrH = p => R * Planete.altitude(p);
+const hauteurParRapportALaMer = p => R * Planete.altitude(p);
 
 /* le meilleur endroit pour manger : là où ça vient de se découvrir, près de nous */
 const mrSec = (p, n) => {
-  const h = mrH(p);
+  const h = hauteurParRapportALaMer(p);
   return h > n + 0.004 && h < 0.02;
 };
 

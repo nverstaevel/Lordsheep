@@ -187,7 +187,7 @@ function zaFace(H1) {
   H1.s = new V3().crossVectors(H1.p, H1.o).normalize();
 }
 
-function zaStart() {
+function departDesAbeilles() {
   vieDesAbeilles.H = [];
   vieDesAbeilles.swT = rnd(40, 80);
   const far = q => vieDesAbeilles.H.every(h => h.p.dot(q) < Math.cos(0.6));
@@ -224,7 +224,7 @@ function zaFly(b, tp, ta, v, dt) {
   return d < 0.004;
 }
 
-function zaSim(dt) {
+function journeeDesAbeilles(dt) {
   vieDesAbeilles.swT -= dt;
   for (const h of vieDesAbeilles.H) {
     const swarm = h.kind === 'essaim',
@@ -528,7 +528,7 @@ function zaRaid(b) {
   contemplation.evenement('honey', b.p);
   Carnet.remarquer('honey', b.p);
 }
-function zaFrame(rdt, now) {
+function dessinDesAbeilles(rdt, now) {
   let i = 0,
     n = 0,
     m = 0;

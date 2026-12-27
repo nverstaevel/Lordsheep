@@ -29,7 +29,7 @@ class JeunesPousses extends Systeme {
   }
 
   semer(t) {
-    const rn = meGraine(Math.floor(Math.abs(t.r) * 9973) + 7),
+    const rn = hasardSeme(Math.floor(Math.abs(t.r) * 9973) + 7),
       L = [];
     for (let g = 0; g < 24 && L.length < JPN.sous; g++) {
       const p = Sphere.decaler(t.p, (0.028 + 0.035 * rn()) * Math.max(0.8, t.s), rn() * TAU, new V3());

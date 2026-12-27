@@ -13,7 +13,7 @@ const okSable = q => {
 };
 
 /* --- départ et simulation --- */
-function alStart() {
+function departDesAlliances() {
   alliances.recommencer();
   if (!cercleDeVie.on) return;
   alliances.on = 1;
@@ -118,7 +118,7 @@ function alStart() {
       alliances.X.push({ id: i, r, p: r.p.clone(), y: Planete.rayonDuSol(r.p) + 0.2, st: 'ronce', t: rnd(5, 25), a: rnd(0, TAU), e: 0.7 });
   }
 }
-function alSim(dt) {
+function vieDesAlliances(dt) {
   if (!alliances.on || relief.play) return;
   if ((alliances.dT = (alliances.dT || 0) - dt) <= 0) {
     alliances.dT = 0.5;
@@ -192,7 +192,7 @@ const alLyM = Forme.enNombreAvecContour(
   1,
   0.01
 );
-rigUp(alLyM, 'BBBBBBBB' + 'HHHOOOOHH' + 'H'.repeat(Forme.yeux(0.027, 0.336, 0.208, 0.011).length) + 'LLLLTT', {
+monterLeSquelette(alLyM, 'BBBBBBBB' + 'HHHOOOOHH' + 'H'.repeat(Forme.yeux(0.027, 0.336, 0.208, 0.011).length) + 'LLLLTT', {
   cou: [0.06, 0.048],
   n: [0.27, 0.11],
   h: [0.325, 0.15],
@@ -223,7 +223,7 @@ const BLG = '#8d8f94',
     1,
     0.01
   );
-rigUp(alBlM, 'BBHHHHHOOHHLLLLT', {
+monterLeSquelette(alBlM, 'BBHHHHHOOHHLLLLT', {
   cou: [0.05, 0.04, 0.02],
   n: [0.13, 0.09],
   h: [0.14, 0.13],
@@ -354,7 +354,7 @@ const alCrM = Forme.enNombreAvecContour(
         [-0.018, -0.004, 0.011].map(z => [
           Forme.cylindre(0.0028, 0.0028, 0.036, 4),
           '#ffffff',
-          MR(s * 0.044, 0.014, z, 1, 1, 1, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(s * 0.9))
+          matriceTournee(s * 0.044, 0.014, z, 1, 1, 1, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(s * 0.9))
         ])
       )
     ]),
@@ -458,7 +458,7 @@ const alCol = cercleDeVie.couleurs(
   );
 alOnM.visible = false;
 scene.add(alOnM);
-function alFrame(rdt, now) {
+function dessinDesAlliances(rdt, now) {
   for (const m of alAll) m.count = 0;
   alOnM.visible = false;
   if (!alliances.on || relief.play) return;

@@ -135,7 +135,7 @@ class NuitVivante extends Systeme {
       if (f.p.dot(contemplation.vc) < 0.8) continue;
       const b = Math.pow(0.5 + 0.5 * Math.sin(now * 1.7 + f.i * 0.55), 2.2) * this.ff,
         r = Planete.rayonDuSol(f.p) + f.y;
-      Dessin.repereEn(f.p, tgFixe(f.p), r, 0.8 + 0.3 * b);
+      Dessin.repereEn(f.p, directionStable(f.p), r, 0.8 + 0.3 * b);
       Dessin.ajouter(nvLu, _zM, _nvK.setRGB(0.95 * (0.2 + b), 1 * (0.2 + b), 0.42 * (0.2 + b)));
       Dessin.ajouter(nvHa, _zM, _nvK.setRGB(0.75 * b, 0.9 * b, 0.22 * b));
     }
@@ -171,7 +171,7 @@ class NuitVivante extends Systeme {
     }
     if (!this.on || !(e.nvN > 0) || e.run > 0 || e.al > 0 || e.nvE) return false;
     if (e.nvD === undefined) {
-      const n = caNom(e);
+      const n = motDeCaractere(e);
       e.nvD = n === 'matinal' ? 0 : n === 'reveur' || n === 'calme' ? rnd(6, 9) : rnd(1.2, 7);
     }
     if (caracteres.t - e.nvN < e.nvD) return true;
@@ -225,7 +225,9 @@ class NuitVivante extends Systeme {
       g.e = null;
       return;
     }
-    const s = L.sort((a, b) => (caNom(b) === 'prudent' ? 1 : 0) - (caNom(a) === 'prudent' ? 1 : 0) || (a.nvC || 0) - (b.nvC || 0))[0];
+    const s = L.sort(
+      (a, b) => (motDeCaractere(b) === 'prudent' ? 1 : 0) - (motDeCaractere(a) === 'prudent' ? 1 : 0) || (a.nvC || 0) - (b.nvC || 0)
+    )[0];
     g.e = s;
     s.nvE = g;
     s.nvC = caracteres.t;

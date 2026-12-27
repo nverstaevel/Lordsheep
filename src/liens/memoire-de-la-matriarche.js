@@ -43,10 +43,10 @@ class MemoireDeLaMatriarche extends Systeme {
       p = this.choisir(M0, sec && G.soif > 0.35 ? 'eau' : Math.random() < 0.4 ? 'arbre' : null);
     if (!p) return;
     /* d'abord, elle s'en souvient */
-    if (!cxLib('eleph', M0, 1.5)) return;
-    const c = cxLance('eleph', M0, 'memoire', { m: p, d: 7, et: 'flaire' });
+    if (!estLibrePourUnMouvement('eleph', M0, 1.5)) return;
+    const c = lancerMouvement('eleph', M0, 'memoire', { m: p, d: 7, et: 'flaire' });
     if (!c) return;
-    this.X = { l: p, p: tlV(p.p), ph: 0, t: 0 };
+    this.X = { l: p, p: depuisTroisNombres(p.p), ph: 0, t: 0 };
     this.st.departs++;
   }
 
@@ -57,7 +57,7 @@ class MemoireDeLaMatriarche extends Systeme {
         .slice(0, 1)
         .map(e => e.me.id);
     if (!s.length) return;
-    if (mareDeSaison.N) L.push({ k: 'eau', p: tl3(Sphere.decaler(mareDeSaison.N.c, 0.075, 0.6, new V3())), s: s.slice() });
+    if (mareDeSaison.N) L.push({ k: 'eau', p: enTroisNombres(Sphere.decaler(mareDeSaison.N.c, 0.075, 0.6, new V3())), s: s.slice() });
     for (const t of arbres
       .filter(
         t =>
@@ -69,7 +69,7 @@ class MemoireDeLaMatriarche extends Systeme {
       )
       .sort((a, b) => b.amt - a.amt)
       .slice(0, 2))
-      L.push({ k: 'arbre', p: tl3(t.p), s: s.slice() });
+      L.push({ k: 'arbre', p: enTroisNombres(t.p), s: s.slice() });
     memoireDePlanete.sale = 1;
   }
 
@@ -91,8 +91,8 @@ class MemoireDeLaMatriarche extends Systeme {
 
   choisir(e, k) {
     const L = MemoireDeLaMatriarche.connus(e).filter(l => {
-      const d = Sphere.distance(tlV(l.p), e.p);
-      return l.k === k && d > 0.14 && d < 0.6 && MemoireDeLaMatriarche.chemin(e.p, tlV(l.p));
+      const d = Sphere.distance(depuisTroisNombres(l.p), e.p);
+      return l.k === k && d > 0.14 && d < 0.6 && MemoireDeLaMatriarche.chemin(e.p, depuisTroisNombres(l.p));
     });
     return L.length ? pick(L) : null;
   }
@@ -140,12 +140,13 @@ class MemoireDeLaMatriarche extends Systeme {
     }
     /* arrivés : chacun trouve sa place autour */
     if (X.t > 22 || G.st !== 'broute') return (this.X = null);
-    for (const e of G.M) if (!e.mtF && e.cax && e.cax.k !== 'memoire') cxFin(e);
+    for (const e of G.M) if (!e.mtF && e.cax && e.cax.k !== 'memoire') finirMouvement(e);
     for (const e of G.M)
-      if (!e.mtF && Sphere.distance(e.p, X.p) < 0.2 && cxLib('eleph', e, 1.2)) {
+      if (!e.mtF && Sphere.distance(e.p, X.p) < 0.2 && estLibrePourUnMouvement('eleph', e, 1.2)) {
         const n = e.i || 0,
           q = Sphere.decaler(X.p, e.petit ? 0.05 : 0.068, n * 1.05 + 0.4, new V3());
-        if (Planete.convientAuxElephants(q) && cxLance('eleph', e, 'memoire', { m: X.l, g: q, au: X.p, d: 15, et: X.l.k })) e.mtF = 60;
+        if (Planete.convientAuxElephants(q) && lancerMouvement('eleph', e, 'memoire', { m: X.l, g: q, au: X.p, d: 15, et: X.l.k }))
+          e.mtF = 60;
       }
     for (const e of G.M) if (e.mtF) e.mtF = Math.max(0, e.mtF - dt);
   }
@@ -167,10 +168,10 @@ class MemoireDeLaMatriarche extends Systeme {
       arbres,
       G.M[0].p,
       0.3,
-      t => t.amt > 1.6 && !t.dead && Planete.convientAuxElephants(t.p) && !L.some(l => Sphere.distance(tlV(l.p), t.p) < 0.1)
+      t => t.amt > 1.6 && !t.dead && Planete.convientAuxElephants(t.p) && !L.some(l => Sphere.distance(depuisTroisNombres(l.p), t.p) < 0.1)
     );
     if (!t) return;
-    L.push({ k: 'arbre', p: tl3(t.p), s: G.M.filter(e => e.me).map(e => e.me.id) });
+    L.push({ k: 'arbre', p: enTroisNombres(t.p), s: G.M.filter(e => e.me).map(e => e.me.id) });
     this.st.decouvertes++;
   }
 
@@ -178,7 +179,7 @@ class MemoireDeLaMatriarche extends Systeme {
     c.te = (c.te || 0) + dt;
     if (c.et === 'flaire') {
       c.ph = 1;
-      tourner(tlV(c.m.p));
+      tourner(depuisTroisNombres(c.m.p));
       poser(-0.42 + 0.05 * Math.sin(c.te * 1.6), 0.5 * Math.sin(c.te * 0.9) * (c.te < 4 ? 1 : 0), 0);
       return c.te < 6.5;
     }

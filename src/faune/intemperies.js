@@ -71,7 +71,7 @@ class Intemperies extends Systeme {
     if (o.x > 0) {
       const u = 1.6 - o.x;
       if (u > 0) {
-        n.f = Math.max(n.f || 0, 0.45 * rnBosse(u, 0, 0.08, 0.3, 0.7));
+        n.f = Math.max(n.f || 0, 0.45 * monterPuisRedescendre(u, 0, 0.08, 0.3, 0.7));
         n.h = u < 0.35 ? 0.35 : -0.42;
         n.y = u < 0.35 ? 0 : 0.5 * Math.sin(u * 5);
       }
@@ -174,12 +174,12 @@ class Intemperies extends Systeme {
     if (c0) {
       /* un jeu s'interrompt, une rencontre attend */
       if (!['gambade', 'contemple', 'repos', 'halte', 'touffe', 'guette', 'coin'].includes(c0.k)) return;
-      e.cra ? caFin(e) : cxFin(e);
+      e.cra ? finirEnvie(e) : finirMouvement(e);
     }
     if (!Intemperies.disponible(k, e)) return;
     const joie = Intemperies.HEUREUX.has(k) && Planete.pleut(e.p) && ecosysteme.si !== 3,
       a = joie ? null : Intemperies.abri(k, e),
-      c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, 'averse', {
+      c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'averse', {
         p: a ? a.q : e.p.clone(),
         arbre: a && a.t,
         joie,

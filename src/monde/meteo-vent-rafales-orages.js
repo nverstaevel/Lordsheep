@@ -30,7 +30,7 @@ class Orages {
   commencer() {
     const vc = contemplation.vc,
       L = [];
-    L.push(...clSel(clA(vc)));
+    L.push(...clSel(climatEn(vc)));
     if (!L.length) return;
     let k = pick(L);
     if (k === meteo.der) k = pick(L);
@@ -40,7 +40,7 @@ class Orages {
       return;
     }
     if (MTOE[k]) {
-      mtoPart(k, vc);
+      lancerUnTemps(k, vc);
       return;
     }
     if (k === 'orage') {
@@ -293,7 +293,7 @@ var orages = new Orages();
 const _wv = new V3(),
   _wv2 = new V3();
 
-function wxSim(dt) {
+function vieDesOrages(dt) {
   if ((orages.axC -= dt) <= 0) {
     orages.axC = rnd(70, 140);
     orages.axT = Sphere.lieuAuHasard();
@@ -361,7 +361,7 @@ function wxSim(dt) {
         meteo.eclair(q);
         const cn = _wv2.copy(camera.position).normalize(),
           a = Math.acos(clamp(q.dot(cn), -1, 1));
-        if (a < 0.7) orages.flash = mtoCalme ? 0.15 : 0.5;
+        if (a < 0.7) orages.flash = reduceMotion() ? 0.15 : 0.5;
         orages.th.push({ t: 0.3 + a * 6, p: q.clone() });
         contemplation.evenement('thunder', q);
         if (a < 0.6) Carnet.inscrire('orage');

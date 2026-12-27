@@ -136,7 +136,11 @@ const cgC = Forme.enNombreAvecContour(
     [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.placeSimple(-0.0125, 0.012, 0.021)],
     [Forme.cone(0.008, 0.02, 6), '#8a7a58', Forme.placeSimple(0, 0.007, -0.022, 1, 1, 0.8, -Math.PI / 2)],
     ...[1, -1].flatMap(k =>
-      [0, 1, 2].map(i => [Forme.boite(0.014, 0.002, 0.002), '#3a3428', MR(k * 0.014, 0.003, 0.012 - i * 0.009, 1, 1, 1, 0, k * 0.4)])
+      [0, 1, 2].map(i => [
+        Forme.boite(0.014, 0.002, 0.002),
+        '#3a3428',
+        matriceTournee(k * 0.014, 0.003, 0.012 - i * 0.009, 1, 1, 1, 0, k * 0.4)
+      ])
     )
   ]),
   24,
@@ -145,9 +149,9 @@ const cgC = Forme.enNombreAvecContour(
 const cgW = [1, -1].map(k => {
   const m = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.012, 8, 5), '#e8efe2', pmM(k * 0.006, 0.002, -0.02, 0.72, 0.1, 2.3, 0, k * -0.12)],
-      [Forme.boite(0.0014, 0.0016, 0.05), '#6d7a58', pmM(k * 0.011, 0.0036, -0.02, 1, 1, 1, 0, k * -0.14)],
-      [Forme.boite(0.0014, 0.0016, 0.036), '#6d7a58', pmM(k * 0.004, 0.0036, -0.02, 1, 1, 1, 0, k * -0.3)]
+      [Forme.sphere(0.012, 8, 5), '#e8efe2', placerEnMatrice(k * 0.006, 0.002, -0.02, 0.72, 0.1, 2.3, 0, k * -0.12)],
+      [Forme.boite(0.0014, 0.0016, 0.05), '#6d7a58', placerEnMatrice(k * 0.011, 0.0036, -0.02, 1, 1, 1, 0, k * -0.14)],
+      [Forme.boite(0.0014, 0.0016, 0.036), '#6d7a58', placerEnMatrice(k * 0.004, 0.0036, -0.02, 1, 1, 1, 0, k * -0.3)]
     ]),
     24
   );
@@ -161,8 +165,8 @@ const cgX = Forme.enNombreAvecContour(
     [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.placeSimple(0.011, 0.012, 0.021)],
     [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.placeSimple(-0.011, 0.012, 0.021)],
     ...[1, -1].flatMap(k => [
-      [Forme.boite(0.016, 0.005, 0.005), '#a87038', MR(k * 0.015, 0.004, 0.018, 1, 1, 1, 0, k * -0.6)],
-      [Forme.boite(0.013, 0.003, 0.003), '#a87038', MR(k * 0.014, 0.003, 0.002, 1, 1, 1, 0, k * 0.4)]
+      [Forme.boite(0.016, 0.005, 0.005), '#a87038', matriceTournee(k * 0.015, 0.004, 0.018, 1, 1, 1, 0, k * -0.6)],
+      [Forme.boite(0.013, 0.003, 0.003), '#a87038', matriceTournee(k * 0.014, 0.003, 0.002, 1, 1, 1, 0, k * 0.4)]
     ])
   ]),
   8,
@@ -259,8 +263,8 @@ const huH = Forme.enNombreAvecContour(
 
 const huV = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.0075, 6, 5), '#f0dcc0', pmM(0, 0, 0, 0.8, 0.8, 2)],
-    [Forme.sphere(0.005, 5, 4), '#a8622a', pmM(0, 0, 0.014)]
+    [Forme.sphere(0.0075, 6, 5), '#f0dcc0', placerEnMatrice(0, 0, 0, 0.8, 0.8, 2)],
+    [Forme.sphere(0.005, 5, 4), '#a8622a', placerEnMatrice(0, 0, 0.014)]
   ]),
   2
 );
@@ -281,7 +285,7 @@ scene.add(miM);
 
 /* ---------- la boucle, la balade, ce qu'on lit ---------- */
 const etAll = [cgC, ...cgW, cgX, moC, ...moW, moB, huC, huH, ...huW, huV];
-function etReset() {
+function remiseAZeroDeLEte() {
   for (const J of grandEte.J) grandEte.finir(J);
   Object.assign(grandEte, {
     on: 0,
@@ -315,7 +319,7 @@ function etReset() {
   grandEte.huppesAuDepart();
   grandEte.on = 1;
 }
-function etSim(dt) {
+function vieDeLEte(dt) {
   if (!grandEte.on || relief.play) return;
   grandEte.t += dt;
   grandEte.mare(dt);

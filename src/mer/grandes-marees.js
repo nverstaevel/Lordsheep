@@ -21,13 +21,13 @@ class GrandesMarees extends Systeme {
   static equinoxe() {
     const s = ecosysteme.si + ecosysteme.f,
       d = Math.min(Math.abs(s - 2), Math.min(s, 4 - s));
-    return 1 - clSs(0.22, 0.5, d);
+    return 1 - adoucirEntre(0.22, 0.5, d);
   }
 
   preparer() {
     if (!ruisseaux.R.length) return;
     this.L = [];
-    const g = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 395);
+    const g = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 395);
     for (let i = 0; i < 9000 && this.L.length < GMN.souches; i++) {
       const y = g() * 1.5 - 0.75,
         r = Math.sqrt(1 - y * y),
@@ -51,7 +51,7 @@ class GrandesMarees extends Systeme {
   vivre(dt) {
     if (relief.play) return;
     if (!this.L) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 5;
       return this.preparer();
     }
@@ -63,7 +63,7 @@ class GrandesMarees extends Systeme {
     const W = this.W;
     if (!W) return;
     W.s += dt * 0.62;
-    W.k = Math.min(1, W.s / 1.5) * (1 - clSs(W.n * 0.55, W.n, W.s));
+    W.k = Math.min(1, W.s / 1.5) * (1 - adoucirEntre(W.n * 0.55, W.n, W.s));
     if (W.s >= W.n) this.W = null;
     else if (W.k > 0.3 && Regard.estPres(this.point(W.s, _gm1)) && Math.random() < dt * 9) {
       const o = this.oDe(W.s);

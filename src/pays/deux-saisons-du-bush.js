@@ -21,9 +21,11 @@ class DeuxSaisonsDuBush extends Systeme {
 
   peupler() {
     const c = bushAustralien.c,
-      g = meGraine(Math.abs(Math.floor(c.x * 99991)) + 394),
+      g = hasardSeme(Math.abs(Math.floor(c.x * 99991)) + 394),
       ok = q =>
-        ozSec(q) && Sphere.distance(q, bushAustralien.B) > OZE + 0.05 && !bushAustralien.E.some(E => Sphere.distance(E.p, q) < 0.018),
+        estAuSecLoinDesCotes(q) &&
+        Sphere.distance(q, bushAustralien.B) > OZE + 0.05 &&
+        !bushAustralien.E.some(E => Sphere.distance(E.p, q) < 0.018),
       q = NappeDeSaison.creux(c, 0.2, 0.045, ok, g, 160);
     this.pret = 1;
     if (q) this.N = new NappeDeSaison(q, 0.058, DeuxSaisonsDuBush.TEINTES);
@@ -61,11 +63,11 @@ class DeuxSaisonsDuBush extends Systeme {
   vivre(dt) {
     if (relief.play || !bushAustralien.on || !bushAustralien.B) return;
     if (!this.pret) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       return this.peupler();
     }
     if (!this.N) return;
-    const b = clSs(0.35, -0.5, clSec('bush'));
+    const b = adoucirEntre(0.35, -0.5, clSec('bush'));
     if (this.e === undefined) this.e = b;
     const e0 = this.e;
     this.e += (b - this.e) * Math.min(1, dt * 0.05);
@@ -102,7 +104,7 @@ class DeuxSaisonsDuBush extends Systeme {
     const see = p => p.dot(contemplation.vc) > 0.85 && !Regard.estCache(p);
     for (const o of this.M) {
       if (!see(o.p)) continue;
-      const v = leVent * (0.03 + 0.05 * czGustAt(o.p)) * Math.sin(now * 1.5 + o.ph),
+      const v = leVent * (0.03 + 0.05 * rafaleEn(o.p)) * Math.sin(now * 1.5 + o.ph),
         f = DeuxSaisonsDuBush.mimosa(o.d);
       Dessin.repereEn(o.p, o.h, Planete.rayonDuSol(o.p) - 0.004, o.s, v, v);
       Dessin.ajouter(dbMimosa, _zM);

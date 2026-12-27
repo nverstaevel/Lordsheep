@@ -88,7 +88,7 @@ class Voisins extends Systeme {
   }
 
   lancer(k, e, o, hu, sec) {
-    const c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, 'voisin', { o, hu, sec, te: 0, d: 40 });
+    const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'voisin', { o, hu, sec, te: 0, d: 40 });
     if (c) {
       c.d = 40;
       /* le plus léger des deux s'écarte */

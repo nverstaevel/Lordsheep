@@ -12,11 +12,19 @@ class OmbresDouces extends Systeme {
 
   /* tous les corps qui marchent : leur largeur, leur longueur, leur hauteur, et la couleur qu'on en voit de loin */
   static corps() {
-    if (OmbresDouces.C) return OmbresDouces.C;
-    const L = [];
-    for (const [m] of hulls) if (m.rig || OmbresDouces.AUSSI().includes(m)) L.push(OmbresDouces.mesurer(m));
-    return (OmbresDouces.C = L);
+    const L = OmbresDouces.C;
+    /* deux silhouettes par image : au bout d'une seconde, tout le monde a son ombre */
+    for (let n = 0; n < 2 && OmbresDouces.vues < hulls.length; OmbresDouces.vues++) {
+      const m = hulls[OmbresDouces.vues][0];
+      if (!m.rig && !OmbresDouces.AUSSI().includes(m)) continue;
+      L.push(OmbresDouces.mesurer(m));
+      n++;
+    }
+    return L;
   }
+
+  static C = [];
+  static vues = 0;
 
   static AUSSI() {
     return [cnOrycte];
@@ -86,7 +94,7 @@ class OmbresDouces extends Systeme {
     _omdS.normalize();
     _omdT.crossVectors(p, _omdS);
     const ech = Math.hypot(M[o + 4], M[o + 5], M[o + 6]),
-      jour = clSs(0.0, 0.16, e),
+      jour = adoucirEntre(0.0, 0.16, e),
       pente = Math.min(2, Math.sqrt(Math.max(0, 1 - e * e)) / Math.max(0.2, e)) * jour,
       d = C.h * ech * 0.62 * pente;
     /* le corps et sa traînée se fondent en une seule ellipse */

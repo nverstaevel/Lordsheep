@@ -143,12 +143,12 @@ const zsPerch = Forme.enNombreAvecContour(
     0.007
   ),
   ZSALT = 0.268;
-const okSu = q =>
+const convientAuxSuricates = q =>
   Planete.estDesert(q) &&
   Planete.altitude(q) > NIVEAU_DES_TERRES + 0.003 &&
   !CACTI.some(c => c.p.dot(q) > Math.cos((c.r || 0.01) + 0.008)) &&
   !rochers.some(r => !r.dead && r.p.dot(q) > Math.cos(0.022));
-function zsStart() {
+function departDesSuricates() {
   vieDesSuricates.C = null;
   vieDesSuricates.taps = [];
   Object.assign(vieDesSuricates.st, { relief: 0, alarm: 0, guarded: 0, day: 0, up0: 0, up1: 0, dig0: 0, dig1: 0, turns: [] });
@@ -156,10 +156,10 @@ function zsStart() {
   let best = null,
     bs = -1;
   for (let i = 0; i < 60; i++) {
-    const q = Sphere.chercherLieu(okSu, 40, biomes.des.p, biomes.des.r * 0.8);
+    const q = Sphere.chercherLieu(convientAuxSuricates, 40, biomes.des.p, biomes.des.r * 0.8);
     if (!q) continue;
     let n = 0;
-    for (let k = 0; k < 14; k++) if (okSu(Sphere.decaler(q, k < 7 ? 0.05 : 0.1, (k * TAU) / 7, _v5))) n++;
+    for (let k = 0; k < 14; k++) if (convientAuxSuricates(Sphere.decaler(q, k < 7 ? 0.05 : 0.1, (k * TAU) / 7, _v5))) n++;
     if (n > bs) {
       bs = n;
       best = q;
@@ -183,7 +183,7 @@ function zsStart() {
     ph: Sphere.capAuHasard(best)
   });
   for (let i = 0; i < 60 && C.holes.length < 5; i++) {
-    const q = Sphere.autourDe(best, 0.085, okSu, 6);
+    const q = Sphere.autourDe(best, 0.085, convientAuxSuricates, 6);
     if (q && q.dot(best) < Math.cos(0.034) && !C.holes.some(h => h.p.dot(q) > Math.cos(0.042)))
       C.holes.push({ p: q, h: Sphere.capAuHasard(q) });
   }
@@ -216,7 +216,7 @@ function zsStart() {
 }
 const zsOut = s => s.st !== 'in' && s.st !== 'run';
 
-function zsSim(dt) {
+function journeeDesSuricates(dt) {
   for (const t of vieDesSuricates.taps) t.t -= dt;
   vieDesSuricates.taps = vieDesSuricates.taps.filter(t => t.t > 0);
   const C = vieDesSuricates.C;
@@ -271,7 +271,7 @@ function zsSim(dt) {
   }
   if (!rest && (C.fT -= dt) <= 0) {
     C.fT = rnd(35, 60);
-    C.f = Sphere.autourDe(C.p, 0.1, okSu, 12) || C.p.clone();
+    C.f = Sphere.autourDe(C.p, 0.1, convientAuxSuricates, 12) || C.p.clone();
   }
   const g = C.guard && ['guard', 'toguard'].includes(C.guard.st) ? C.guard : (C.guard = null),
     on = g && g.st === 'guard';
@@ -319,7 +319,7 @@ function zsSim(dt) {
           s.p.copy(s.hole.p).addScaledVector(s.hole.h, 0.014).normalize();
           if (C.sun > 3) {
             s.st = 'bask';
-            const q = Sphere.autourDe(s.hole.p, 0.03, okSu, 8);
+            const q = Sphere.autourDe(s.hole.p, 0.03, convientAuxSuricates, 8);
             s.tg = q && q.dot(s.hole.p) < Math.cos(0.012) ? q : null;
           } else {
             s.st = 'walk';
@@ -486,17 +486,17 @@ function zsSim(dt) {
 
 function zsSpot(s, C) {
   for (let i = 0; i < 8; i++) {
-    const q = Sphere.autourDe(C.f, 0.06, okSu, 4);
+    const q = Sphere.autourDe(C.f, 0.06, convientAuxSuricates, 4);
     if (q && !C.S.some(o => o !== s && (o.tg || o.p).dot(q) > Math.cos(0.014)) && q.dot(C.perch) < Math.cos(0.016)) return q;
   }
-  return Sphere.autourDe(C.p, 0.07, okSu, 10) || C.p.clone();
+  return Sphere.autourDe(C.p, 0.07, convientAuxSuricates, 10) || C.p.clone();
 }
 function zsMentor(s, C) {
   const L = C.S.filter(o => !o.pup && ['dig', 'walk'].includes(o.st));
   s.m = L.length ? pick(L) : null;
   return s.m ? Sphere.decaler(s.m.p, 0.011, rnd(0, TAU), new V3()) : zsSpot(s, C);
 }
-function zsFrame(rdt, now) {
+function dessinDesSuricates(rdt, now) {
   let u = 0,
     f = 0,
     h = 0,
@@ -575,8 +575,16 @@ function zsFrame(rdt, now) {
   for (const x of [zsUpM, zsFourM, zsHole, zsPerch]) x.instanceMatrix.needsUpdate = true;
 }
 
-rigUp(z2Sheep, 'BBBBBBHPPHHHHHLLLL', { lv: 1, cou: [0.075, 0.055], n: [0.3, 0.15], h: [0.31, 0.2], hip: 0.17, k: 0.25, l: 0.13 });
-rigUp(z2Wolf, 'BBHHHOOHHHHHTLLLL', {
+monterLeSquelette(z2Sheep, 'BBBBBBHPPHHHHHLLLL', {
+  lv: 1,
+  cou: [0.075, 0.055],
+  n: [0.3, 0.15],
+  h: [0.31, 0.2],
+  hip: 0.17,
+  k: 0.25,
+  l: 0.13
+});
+monterLeSquelette(z2Wolf, 'BBHHHOOHHHHHTLLLL', {
   lv: -1,
   cou: [0.082, 0.06],
   n: [0.36, 0.15],
@@ -587,9 +595,18 @@ rigUp(z2Wolf, 'BBHHHOOHHHHHTLLLL', {
   k: 0.4,
   l: 0.1
 });
-rigUp(czDeerM, 'BBNHHOOHHTLLLL', { lv: 1, n: [0.41, 0.13], h: [0.58, 0.21], hip: 0.3, t: [0.42, -0.2], tl: 0.04, k: 0.42, l: 0.115 });
-rigUp(czAntM, 'H', { n: [0.41, 0.13], h: [0.58, 0.21], hip: 0.3, k: 0.42, l: 0.115 });
-rigUp(z2Fox, 'BBHHHOOHHLLLLTT', {
+monterLeSquelette(czDeerM, 'BBNHHOOHHTLLLL', {
+  lv: 1,
+  n: [0.41, 0.13],
+  h: [0.58, 0.21],
+  hip: 0.3,
+  t: [0.42, -0.2],
+  tl: 0.04,
+  k: 0.42,
+  l: 0.115
+});
+monterLeSquelette(czAntM, 'H', { n: [0.41, 0.13], h: [0.58, 0.21], hip: 0.3, k: 0.42, l: 0.115 });
+monterLeSquelette(z2Fox, 'BBHHHOOHHLLLLTT', {
   lv: -1,
   cou: [0.054, 0.042],
   n: [0.22, 0.11],
@@ -600,8 +617,8 @@ rigUp(z2Fox, 'BBHHHOOHHLLLLTT', {
   k: 0.4,
   l: 0.07
 });
-rigUp(z2Bear, 'BHHHOOHHLLLL', { lv: -1, cou: [0.11, 0.085], n: [0.33, 0.12], h: [0.37, 0.18], hip: 0.21, k: 0.4, l: 0.1 });
-rigUp(z3Sow, 'BBBHHHHOOHHLLLLT', {
+monterLeSquelette(z2Bear, 'BHHHOOHHLLLL', { lv: -1, cou: [0.11, 0.085], n: [0.33, 0.12], h: [0.37, 0.18], hip: 0.21, k: 0.4, l: 0.1 });
+monterLeSquelette(z3Sow, 'BBBHHHHOOHHLLLLT', {
   cou: [0.085, 0.075, 0.02],
   n: [0.22, 0.12],
   h: [0.2, 0.19],
@@ -611,7 +628,7 @@ rigUp(z3Sow, 'BBBHHHHOOHHLLLLT', {
   k: 0.3,
   l: 0.05
 });
-rigUp(z3Piglet, 'BBBHHHHOOBBBBLLLLT', {
+monterLeSquelette(z3Piglet, 'BBBHHHHOOBBBBLLLLT', {
   cou: [0.085, 0.075, 0.02],
   n: [0.22, 0.12],
   h: [0.2, 0.19],
@@ -621,7 +638,7 @@ rigUp(z3Piglet, 'BBBHHHHOOBBBBLLLLT', {
   k: 0.3,
   l: 0.05
 });
-rigUp(czCamelM, 'BBBBBNHNHHHHHHHHHHHOOHTT', {
+monterLeSquelette(czCamelM, 'BBBBBNHNHHHHHHHHHHHOOHTT', {
   lv: 1,
   n: [0.5, 0.2],
   h: [0.55, 0.405],
@@ -631,7 +648,7 @@ rigUp(czCamelM, 'BBBBBNHNHHHHHHHHHHHOOHTT', {
   k: -0.72,
   l: 0
 });
-rigUp(z2Heron, 'BBT' + 'BBB'.repeat(2) + 'BBB' + 'NNNNN' + 'HHHHHH' + 'HHHHHH' + 'LLLLLL'.repeat(2), {
+monterLeSquelette(z2Heron, 'BBT' + 'BBB'.repeat(2) + 'BBB' + 'NNNNN' + 'HHHHHH' + 'HHHHHH' + 'LLLLLL'.repeat(2), {
   n: [0.35, 0.07],
   h: [0.512, 0.108],
   hip: 0.28,
@@ -640,14 +657,14 @@ rigUp(z2Heron, 'BBT' + 'BBB'.repeat(2) + 'BBB' + 'NNNNN' + 'HHHHHH' + 'HHHHHH' +
   k: 0.55,
   l: 0.06
 });
-rigUp(z2Hog, 'B'.repeat(z2Hog.geometry.userData.n.length - 15) + 'HHHOO' + 'HHHHHH' + 'LLLL', {
+monterLeSquelette(z2Hog, 'B'.repeat(z2Hog.geometry.userData.n.length - 15) + 'HHHOO' + 'HHHHHH' + 'LLLL', {
   n: [0.03, 0.045],
   h: [0.03, 0.06],
   hip: 0.027,
   k: 0.3
 });
-rigUp(z2Frog, 'BBBBB' + 'BBB' + 'BBBBBB' + 'LLLLLLLLLL', { n: [0.03, 0.01], h: [0.04, 0.02], hip: 0.034, k: 0.2 });
-rigUp(z2Swan, 'BBT' + 'BBB'.repeat(2) + 'NNNNN' + 'HHHH' + 'HHHHHH', {
+monterLeSquelette(z2Frog, 'BBBBB' + 'BBB' + 'BBBBBB' + 'LLLLLLLLLL', { n: [0.03, 0.01], h: [0.04, 0.02], hip: 0.034, k: 0.2 });
+monterLeSquelette(z2Swan, 'BBT' + 'BBB'.repeat(2) + 'NNNNN' + 'HHHH' + 'HHHHHH', {
   n: [0.07, 0.085],
   h: [0.236, 0.09],
   hip: 0.05,
@@ -656,7 +673,7 @@ rigUp(z2Swan, 'BBT' + 'BBB'.repeat(2) + 'NNNNN' + 'HHHH' + 'HHHHHH', {
   k: 0.55,
   l: 0.02
 });
-rigUp(z2Duck, 'BBTT' + 'BBB'.repeat(2) + 'T' + 'NN' + 'HHH' + 'HHHHHH', {
+monterLeSquelette(z2Duck, 'BBTT' + 'BBB'.repeat(2) + 'T' + 'NN' + 'HHH' + 'HHHHHH', {
   n: [0.05, 0.048],
   h: [0.08, 0.055],
   hip: 0.05,
@@ -665,7 +682,7 @@ rigUp(z2Duck, 'BBTT' + 'BBB'.repeat(2) + 'T' + 'NN' + 'HHH' + 'HHHHHH', {
   k: 0.3,
   l: 0.02
 });
-rigUp(z2Squir, 'BBHOOHHTLLLL', {
+monterLeSquelette(z2Squir, 'BBHOOHHTLLLL', {
   cou: [0.027, 0.023, 0.008],
   n: [0.07, 0.02],
   h: [0.09, 0.03],
@@ -674,8 +691,8 @@ rigUp(z2Squir, 'BBHOOHHTLLLL', {
   tl: 0.06,
   k: 0.5
 });
-rigUp(z3Otter, 'Q', { hip: 0.2 });
-rigUp(z3Liz, 'Q', { hip: 0.1 });
-rigUp(z2Dolph, 'S', { hip: 0.3 });
-rigUp(czWhaleM, 'S', { hip: 1 });
-rigUp(zsFourM, 'BBBBLLLLTTHHHHHHHHH', { n: [0.055, 0.02], h: [0.066, 0.036], hip: 0.04, t: [0.055, -0.055], tl: 0.06, k: 0.3 });
+monterLeSquelette(z3Otter, 'Q', { hip: 0.2 });
+monterLeSquelette(z3Liz, 'Q', { hip: 0.1 });
+monterLeSquelette(z2Dolph, 'S', { hip: 0.3 });
+monterLeSquelette(czWhaleM, 'S', { hip: 1 });
+monterLeSquelette(zsFourM, 'BBBBLLLLTTHHHHHHHHH', { n: [0.055, 0.02], h: [0.066, 0.036], hip: 0.04, t: [0.055, -0.055], tl: 0.06, k: 0.3 });

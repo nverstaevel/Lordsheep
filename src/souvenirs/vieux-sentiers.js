@@ -47,7 +47,7 @@ class VieuxSentiers extends Systeme {
 
   peupler() {
     const m = memoireDePlanete.m,
-      g = meGraine(((m && m.seed) || 7) + 427),
+      g = hasardSeme(((m && m.seed) || 7) + 427),
       S = [];
     /* ceux d'avant nous */
     for (let i = 0; i < 70 && S.length < 2; i++) {
@@ -61,14 +61,14 @@ class VieuxSentiers extends Systeme {
       if (L) S.push({ L, ans: 30 + Math.floor(g() * 60) });
     }
     /* ceux qu'on a vus vivre */
-    for (const s of (m && m.VS) || []) S.push({ L: s.p.map(tlV), an: s.an });
+    for (const s of (m && m.VS) || []) S.push({ L: s.p.map(depuisTroisNombres), an: s.an });
     this.S = S.map((s, n) => this.garnir(s, n));
     this.st.anciens = S.length;
   }
 
   /* des pierres, du plantain, de l'herbe plus verte */
   garnir(s, n) {
-    const g = meGraine(4270 + n);
+    const g = hasardSeme(4270 + n);
     s.O = [];
     for (let i = 1; i < s.L.length - 1; i++) {
       const p = s.L[i],
@@ -94,7 +94,7 @@ class VieuxSentiers extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !vieDesPlantes.on) return;
     if (!this.S) {
-      if ((this.essai -= dt) <= 0) this.peupler();
+      if (this.monTour(dt)) this.peupler();
       return;
     }
     if ((this.t -= dt) > 0) return;
@@ -121,7 +121,7 @@ class VieuxSentiers extends Systeme {
     if (this.an === m.an) return;
     this.an = m.an;
     for (const c of C) {
-      const L = c.map(tlV);
+      const L = c.map(depuisTroisNombres);
       if (L.reduce((s, p) => s + VieuxSentiers.usure(p), 0) / L.length > 0.16) continue;
       c.mort = 1;
       m.VS = [...(m.VS || []), { p: c.slice(), an: m.an }].slice(-4);
@@ -133,10 +133,11 @@ class VieuxSentiers extends Systeme {
     /* et l'on retient ceux qui servent aujourd'hui */
     for (const r of vieDesPlantes.pre || []) {
       if (m.VC.length >= 5) break;
-      const e = (vieDesPlantes.eau || []).map(vgB0).sort((a, b) => b.dot(r) - a.dot(r))[0];
-      if (!e || Sphere.distance(e, r) > 0.4 || m.VC.some(c => Sphere.distance(tlV(c[c.length - 1]), r) < 0.05)) continue;
+      const e = (vieDesPlantes.eau || []).map(pointDeLaRive).sort((a, b) => b.dot(r) - a.dot(r))[0];
+      if (!e || Sphere.distance(e, r) > 0.4 || m.VC.some(c => Sphere.distance(depuisTroisNombres(c[c.length - 1]), r) < 0.05)) continue;
       const L = this.tracer(e, r, () => 0.5);
-      if (L && L.reduce((s, p) => s + VieuxSentiers.usure(p), 0) / L.length > 0.22) m.VC.push(L.filter((_, i) => i % 2 === 0).map(tl3));
+      if (L && L.reduce((s, p) => s + VieuxSentiers.usure(p), 0) / L.length > 0.22)
+        m.VC.push(L.filter((_, i) => i % 2 === 0).map(enTroisNombres));
     }
     memoireDePlanete.sale = 1;
   }

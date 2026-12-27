@@ -17,7 +17,7 @@ class JeuxDePetits extends Systeme {
     this.t = rnd(14, 28);
     if (contemplation.vc.dot(directionDuSoleil) < 0.15) return;
     const L = [...betes.flock.map(e => ['sheep', e]), ...contemplation.walkers.filter(e => e.kind === 'deer').map(e => ['deer', e])].filter(
-      ([k, e]) => e.p.dot(contemplation.vc) > 0.86 && !e.cra && caLibre(k, e)
+      ([k, e]) => e.p.dot(contemplation.vc) > 0.86 && !e.cra && estLibrePourUneEnvie(k, e)
     );
     if (L.length < 2) return;
     const j = L.filter(([, e]) => !e.me || memoireDePlanete.vieillir(e.me) < 4),
@@ -34,9 +34,9 @@ class JeuxDePetits extends Systeme {
     }
     if (!b) return;
     const u = { a: e, b: b[1], loup: 0, n: 0, r: 0, c: new V3().copy(e.p).add(b[1].p).normalize(), an: 0, s: Math.random() < 0.5 ? -1 : 1 };
-    if (!caLance(k, e, 'loup', { u, i: 0, d: rnd(15, 22), o: b[1] })) return;
-    if (!caLance(b[0], b[1], 'loup', { u, i: 1, d: rnd(15, 22), o: e, sec: 1 })) {
-      caFin(e);
+    if (!lancerEnvie(k, e, 'loup', { u, i: 0, d: rnd(15, 22), o: b[1] })) return;
+    if (!lancerEnvie(b[0], b[1], 'loup', { u, i: 1, d: rnd(15, 22), o: e, sec: 1 })) {
+      finirEnvie(e);
       return;
     }
     e.cra.ph = b[1].cra.ph = 1;
@@ -47,7 +47,7 @@ class JeuxDePetits extends Systeme {
     const u = c.u,
       o = c.o;
     if (!u || !o.cra || o.cra.u !== u) {
-      caFin(e);
+      finirEnvie(e);
       return false;
     }
     const d = Sphere.distance(e.p, o.p),
@@ -69,7 +69,7 @@ class JeuxDePetits extends Systeme {
         if (u.n === 2) quatreBois.noter('jeuloup', e.p, 200);
         if (k === 'sheep') e.hop = 0.85;
         if (caracteres.t && Math.random() < 0.12) {
-          caFin(e);
+          finirEnvie(e);
           return false;
         }
         return true;

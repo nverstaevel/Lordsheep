@@ -69,7 +69,7 @@ gxPlus = (e, r, rdt, leg) => {
     sautsEtGlissades.st.culbute++;
     regarderEnsemble.noterVu('gxculbute', p);
     const m = e.mom || e.mere;
-    if (m && m.rg) regMet(e.vp, 0.6, m, 3, { pour: m });
+    if (m && m.rg) echangerUnRegard(e.vp, 0.6, m, 3, { pour: m });
   }
   if (r.cu > 0) {
     r.cu = Math.max(0, r.cu - rdt);

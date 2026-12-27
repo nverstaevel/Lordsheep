@@ -20,7 +20,10 @@ class FruitsMurs extends Systeme {
 
   choisir() {
     const B = arbres
-      .filter(t => !t.dead && !t.sap && t.amt >= 1.8 && !t.fru && ArbreParArbre.port(t) !== 1 && clW1(t) < 0.4 && okGraze(t.p))
+      .filter(
+        t =>
+          !t.dead && !t.sap && t.amt >= 1.8 && !t.fru && ArbreParArbre.port(t) !== 1 && humeurDuClimat(t) < 0.4 && convientAuPaturage(t.p)
+      )
       .sort((a, b) => ArbreParArbre.hasard(b, 6) - ArbreParArbre.hasard(a, 6));
     for (const t of B) {
       if (this.L.length >= FMN) break;
@@ -80,7 +83,7 @@ class FruitsMurs extends Systeme {
 
   vieDuFruit(o, g, s, dt) {
     if (g.st === 0) {
-      if (s > g.d || (s > 2 && czGustAt(o.t.p) > 0.7 && Math.random() < dt * 0.05)) {
+      if (s > g.d || (s > 2 && rafaleEn(o.t.p) > 0.7 && Math.random() < dt * 0.05)) {
         if (s > g.d + 0.12) return void (g.st = 3);
         /* il lâche */
         g.st = 1;
@@ -156,7 +159,7 @@ class FruitsMurs extends Systeme {
         if (!Retrouvailles.libre(k, e) || (e.fmu || 0) > heureDuMonde) continue;
         const g = T.find(g => !pris.has(g));
         if (!g) break;
-        const c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, 'croque', { g, d: 50 });
+        const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'croque', { g, d: 50 });
         if (!c) continue;
         c.d = 50;
         c.g = g;

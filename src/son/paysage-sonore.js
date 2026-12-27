@@ -66,10 +66,10 @@ class PaysageSonore extends Systeme {
     if (!this.B || this.ctx !== sortieAudio.ctx) {
       this.ctx = sortieAudio.ctx;
       this.B = {
-        mer: psBed('lowpass', 620, 0.5),
-        foret: psBed('bandpass', 2300, 0.5),
-        jungle: psBed('bandpass', 4700, 5),
-        herbe: psBed('bandpass', 1500, 0.4)
+        mer: nappeDePaysage('lowpass', 620, 0.5),
+        foret: nappeDePaysage('bandpass', 2300, 0.5),
+        jungle: nappeDePaysage('bandpass', 4700, 5),
+        herbe: nappeDePaysage('bandpass', 1500, 0.4)
       };
       const c = sortieAudio.ctx,
         l = c.createBiquadFilter();
@@ -233,7 +233,7 @@ const PSV = {
 };
 
 /* un fond qui vient d'un côté */
-function psBed(ty, f, q) {
+function nappeDePaysage(ty, f, q) {
   const c = sortieAudio.ctx,
     b = bed(ty, f, q),
     p = c.createStereoPanner ? c.createStereoPanner() : null;
@@ -255,29 +255,29 @@ const PSO6 = [
   [-0.12, 'mesange'],
   [-0.04, 'pinson']
 ];
-function psNote(F, a, b, t, d, v, o) {
+function noteDePaysage(F, a, b, t, d, v, o) {
   tone('sine', a, b, t, d, v, F, { a: Math.min(0.03, d * 0.3), glide: d * 0.8, ...(o || {}) });
 }
 const PSCH = {
   rougequeue(F, t, o) {
-    for (let i = 0; i < 5; i++) psNote(F, o.f * 1.5, o.f * 1.56, t + i * 0.11, 0.07, 0.008);
+    for (let i = 0; i < 5; i++) noteDePaysage(F, o.f * 1.5, o.f * 1.56, t + i * 0.11, 0.07, 0.008);
     hiss(t + 0.75, 0.3, 0.004, 'bandpass', 5200, F, { a: 0.05, q: 2 });
-    for (let i = 0; i < 3; i++) psNote(F, o.f * 1.3, o.f * 1.42, t + 1.1 + i * 0.13, 0.09, 0.009);
+    for (let i = 0; i < 3; i++) noteDePaysage(F, o.f * 1.3, o.f * 1.42, t + 1.1 + i * 0.13, 0.09, 0.009);
   },
   merle(F, t, o) {
     let x = 0;
     for (const [r, d] of o.m) {
-      psNote(F, o.f * r, o.f * r * rnd(0.94, 1.08), t + x, d, 0.016);
+      noteDePaysage(F, o.f * r, o.f * r * rnd(0.94, 1.08), t + x, d, 0.016);
       x += d + 0.06;
     }
-    psNote(F, o.f * 2.1, o.f * 2.6, t + x + 0.05, 0.09, 0.005);
+    noteDePaysage(F, o.f * 2.1, o.f * 2.6, t + x + 0.05, 0.09, 0.005);
   },
   grive(F, t, o) {
     const m = o.m.slice(0, 3);
     let x = 0;
     for (let k = 0; k < 3; k++) {
       for (const [r, d] of m) {
-        psNote(F, o.f * r * 1.25, o.f * r * 1.4, t + x, d * 0.55, 0.012);
+        noteDePaysage(F, o.f * r * 1.25, o.f * r * 1.4, t + x, d * 0.55, 0.012);
         x += d * 0.55 + 0.03;
       }
       x += 0.16;
@@ -289,26 +289,26 @@ const PSCH = {
       f = o.f * 1.9;
     for (let i = 0; i < 9; i++) {
       const d = rnd(0.05, 0.17);
-      psNote(F, f, f * rnd(0.78, 1.2), t + x, d, 0.007);
+      noteDePaysage(F, f, f * rnd(0.78, 1.2), t + x, d, 0.007);
       x += d + 0.02;
       f = clamp(f * rnd(0.86, 1.14), 2600, 5200);
     }
   },
   mesange(F, t, o) {
     for (let i = 0; i < 4; i++) {
-      psNote(F, o.f * 1.95, o.f * 1.93, t + i * 0.34, 0.11, 0.01);
-      psNote(F, o.f * 1.5, o.f * 1.48, t + i * 0.34 + 0.15, 0.13, 0.01);
+      noteDePaysage(F, o.f * 1.95, o.f * 1.93, t + i * 0.34, 0.11, 0.01);
+      noteDePaysage(F, o.f * 1.5, o.f * 1.48, t + i * 0.34 + 0.15, 0.13, 0.01);
     }
   },
   pinson(F, t, o) {
     let x = 0,
       f = o.f * 2.1;
     for (let i = 0; i < 11; i++) {
-      psNote(F, f, f * 0.86, t + x, 0.07, 0.008);
+      noteDePaysage(F, f, f * 0.86, t + x, 0.07, 0.008);
       x += 0.15 - i * 0.008;
       f *= 0.955;
     }
-    psNote(F, f * 0.9, f * 1.7, t + x, 0.16, 0.011);
+    noteDePaysage(F, f * 0.9, f * 1.7, t + x, 0.16, 0.011);
   }
 };
 function psMotif() {

@@ -16,7 +16,7 @@ class HeureDesFleurs extends Systeme {
   vivre(dt) {
     if (relief.play || !quatreBois.fait) return;
     if (!this.S) {
-      const rn = this.rn || (this.rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 256));
+      const rn = this.rn || (this.rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 256));
       for (let j = 0; j < 6 && !this.S; j++) {
         const y = rn() * 1.1 - 0.55,
           r = Math.sqrt(1 - y * y),
@@ -41,7 +41,7 @@ class HeureDesFleurs extends Systeme {
           B = new V3().crossVectors(S.p, A);
         for (let x = -4; x <= 4; x++)
           for (let z = -3; z <= 3; z++) {
-            if (S.I.length >= plPi(48)) break;
+            if (S.I.length >= pourCeBois(48)) break;
             const p = S.p
               .clone()
               .addScaledVector(A, x * 0.0125 + (rn() - 0.5) * 0.005)
@@ -49,7 +49,7 @@ class HeureDesFleurs extends Systeme {
               .normalize();
             if (Planete.convientAuxArbres(p)) S.I.push({ p, s: 0.85 + 0.4 * rn(), d: rn() * 0.12, ph: rn() * 9 });
           }
-        for (let i = 0; i < plPi(12); i++) {
+        for (let i = 0; i < pourCeBois(12); i++) {
           const p = Sphere.decaler(S.p, 0.075 + 0.012 * rn(), i * 2.4, new V3());
           if (Planete.convientAuxArbres(p)) S.N.push({ p, h: Sphere.capTire(p, rn), s: 1 + 0.4 * rn(), ph: rn() * 9 });
         }
@@ -69,7 +69,7 @@ class HeureDesFleurs extends Systeme {
     _pl1.normalize();
     if (S.h.lengthSq() < 0.1) S.h.copy(_pl1);
     S.h.lerp(_pl1, Math.min(1, dt * (el < -0.05 ? 0.12 : 0.35))).addScaledVector(S.p, -S.p.dot(S.h));
-    if (S.h.lengthSq() < 1e-3) S.h.copy(tgFixe(S.p));
+    if (S.h.lengthSq() < 1e-3) S.h.copy(directionStable(S.p));
     S.h.normalize();
     S.el = (S.el ?? el) + (el - (S.el ?? el)) * Math.min(1, dt);
     if (ecosysteme.si === 1 && el > 0.2) quatreBois.noter('tssoleil', S.p);
@@ -172,7 +172,7 @@ const tsT = Forme.enNombreAvecContour(
     [Forme.sphere(0.05, 7, 4), '#74a644', Forme.place(-0.048, 0.2, -0.01, 1, 0.16, 0.6, 0, 0, -0.4)],
     [Forme.sphere(0.04, 7, 4), '#86ba50', Forme.place(0.01, 0.09, 0.045, 0.6, 0.16, 1, -0.4)]
   ]),
-  plPi(48),
+  pourCeBois(48),
   0.003
 );
 const tsF = Forme.enNombreAvecContour(
@@ -188,7 +188,7 @@ const tsF = Forme.enNombreAvecContour(
       ];
     })
   ]),
-  plPi(48),
+  pourCeBois(48),
   0.003
 );
 const tsN = Forme.enNombreAvecContour(
@@ -196,7 +196,7 @@ const tsN = Forme.enNombreAvecContour(
       [Forme.sphere(0.05, 7, 5), '#4f8a44', Forme.place(0, 0.022, 0, 1, 0.6, 1)],
       [Forme.sphere(0.036, 7, 5), '#5e9c50', Forme.place(0.045, 0.018, 0.02, 1, 0.6, 1)]
     ]),
-    plPi(12),
+    pourCeBois(12),
     0.003
   ),
   tsB = Forme.enNombreAvecContour(
@@ -204,7 +204,7 @@ const tsN = Forme.enNombreAvecContour(
       [Forme.cone(0.02, 0.034, 7), '#ffffff', Forme.place(0, 0.008, 0, 1, 1, 1, Math.PI)],
       [Forme.sphere(0.005, 5, 4), '#fff2a8', Forme.place(0, 0.024, 0)]
     ]),
-    plPi(60),
+    pourCeBois(60),
     0.0016
   );
 

@@ -84,7 +84,7 @@ const lacTex = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const x = c.getContext('2d'),
-    r = meGraine(77);
+    r = hasardSeme(77);
   x.fillStyle = '#a98a62';
   x.fillRect(0, 0, 256, 256);
   const P = Array.from({ length: 46 }, () => [r() * 256, r() * 256]);

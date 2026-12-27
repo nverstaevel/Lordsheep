@@ -5,8 +5,8 @@ const _jB = new THREE.Matrix4(),
   _j2 = new V3(),
   _j3 = new V3(),
   _jK = new THREE.Color();
-const jgOk = q =>
-  ozSec(q) &&
+const convientALaJungle = q =>
+  estAuSecLoinDesCotes(q) &&
   !(jungle.B && Sphere.distance(jungle.B, q) < JGE + 0.001) &&
   !(bushAustralien.on && Sphere.distance(q, bushAustralien.B) < OZE + 0.002);
 
@@ -966,7 +966,7 @@ const jgPt = (E, x, z) =>
   jgLig = (a, b) => {
     for (let i = 1; i < 12; i++)
       if (
-        !jgOk(
+        !convientALaJungle(
           _j3
             .copy(a)
             .lerp(b, i / 12)
@@ -976,7 +976,7 @@ const jgPt = (E, x, z) =>
         return false;
     return true;
   };
-function jgReset() {
+function remiseAZeroDeLaJungle() {
   const t0 = !!JGT;
   Object.assign(jungle, JGV());
   JGT = null;
@@ -993,7 +993,7 @@ function jgReset() {
       (grandEte.c ? Math.min(1, Sphere.distance(q, grandEte.c) / 0.3) : 1) *
       (grandPrintemps.L && grandPrintemps.L.c ? Math.min(1, Sphere.distance(q, grandPrintemps.L.c) / 0.36) : 1),
     base = q =>
-      ozSec(q) &&
+      estAuSecLoinDesCotes(q) &&
       !Planete.estDesert(q) &&
       !Planete.estPolaire(q) &&
       Planete.altitude(q) > 0.012 &&
@@ -1038,7 +1038,7 @@ function jgReset() {
   jungle.c = jungle.B = c.clone();
   const pris = [[c, 0.064]],
     lib = (q, a) =>
-      jgOk(q) &&
+      convientALaJungle(q) &&
       !Planete.estDesert(q) &&
       pris.every(([p, r]) => Sphere.distance(p, q) > r + a) &&
       !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.03 + a * 0.4) &&
@@ -1087,8 +1087,12 @@ function jgReset() {
   jungle.mare();
   jungle.on = 1;
   const pl = (r, m = 0.055) =>
-    Sphere.autourDe(c, r, q => jgOk(q) && Sphere.distance(q, c) > m && !jungle.E.some(E => Sphere.distance(E.p, q) < 0.012), 60) ||
-    Sphere.decaler(c, 0.062, rnd(0, 6), new V3());
+    Sphere.autourDe(
+      c,
+      r,
+      q => convientALaJungle(q) && Sphere.distance(q, c) > m && !jungle.E.some(E => Sphere.distance(E.p, q) < 0.012),
+      60
+    ) || Sphere.decaler(c, 0.062, rnd(0, 6), new V3());
   if (nf) {
     const V = jungle.E.filter(E => jgLig(nf, E.p)).sort((a, b) => Sphere.distance(a.p, nf) - Sphere.distance(b.p, nf));
     jungle.N = {
@@ -1116,7 +1120,7 @@ function jgReset() {
         Sphere.placeLibre(
           k0,
           0.05,
-          jgOk,
+          convientALaJungle,
           M0.map(m => m.p),
           0.017
         ) || k0,
@@ -1125,7 +1129,7 @@ function jgReset() {
       )
     );
   jungle.C = { M: M0, st: 'broute', t: rnd(10, 16), n: 0, cd: 0 };
-  jungle.oi = { ...ozOis(M0[0].p), st: 'dos', t: 9, y: 0.2 };
+  jungle.oi = { ...nouvelOiseau(M0[0].p), st: 'dos', t: 9, y: 0.2 };
   const Ej = jungle.E[1];
   jungle.J = Animal.naitre(
     jgPt(Ej, 0.3, 0),
@@ -1143,7 +1147,11 @@ function jgReset() {
       n: 0
     };
   const Ea = jungle.E[0];
-  jungle.G = Animal.naitre(Sphere.autourDe(Ea.p, 0.06, jgOk, 40) || pl(0.15), { sc: 1.25, st: 'cherche', t: 3, g2: 0 }, Agouti);
+  jungle.G = Animal.naitre(
+    Sphere.autourDe(Ea.p, 0.06, convientALaJungle, 40) || pl(0.15),
+    { sc: 1.25, st: 'cherche', t: 3, g2: 0 },
+    Agouti
+  );
   jungle.Z = { E: jungle.E[2], x: 0.32, st: 'dort', t: rnd(8, 14), n: 0, y: 0, vp: null, vh: new V3(), pi: 0, hd: 0, ny: 0, ph: rnd(0, 9) };
   const Es = jungle.E[jungle.E.length - 1];
   jungle.S = {
@@ -1152,14 +1160,14 @@ function jgReset() {
     t: rnd(8, 14),
     n: 0,
     al: 0,
-    M: Array.from({ length: JGM.sa }, (_, i) => ({ i, sc: i === JGM.sa - 1 ? 0.8 : 1.15, ...ozOis(c), ta: 0 }))
+    M: Array.from({ length: JGM.sa }, (_, i) => ({ i, sc: i === JGM.sa - 1 ? 0.8 : 1.15, ...nouvelOiseau(c), ta: 0 }))
   };
   for (const o of jungle.S.M) {
     const [q, y] = jgCime(Es, o.i);
     o.p.copy(q);
     o.y = y;
   }
-  jungle.T = { E: Ea, st: 'perche', t: rnd(7, 12), n: 0, B: [0, 1].map(i => ({ i, ...ozOis(Ea.p), la: 0, hd: 0, ny: 0 })) };
+  jungle.T = { E: Ea, st: 'perche', t: rnd(7, 12), n: 0, B: [0, 1].map(i => ({ i, ...nouvelOiseau(Ea.p), la: 0, hd: 0, ny: 0 })) };
   for (const o of jungle.T.B) {
     const [q, y] = jgCime(Ea, o.i + 1);
     o.p.copy(q);
@@ -1170,17 +1178,17 @@ function jgReset() {
     st: 'perche',
     t: rnd(12, 20),
     n: 0,
-    O: Array.from({ length: JGM.ar }, (_, i) => ({ i, ...ozOis(c) }))
+    O: Array.from({ length: JGM.ar }, (_, i) => ({ i, ...nouvelOiseau(c) }))
   };
   for (const o of jungle.R.O) {
     const [q, y] = jgCime(jungle.R.E, o.i);
     o.p.copy(Sphere.decaler(q, o.i > 4 ? 0.006 : 0, o.i, new V3()));
     o.y = y;
   }
-  if (jungle.H.length > 1) jungle.K = [0, 1].map(i => ({ i, ...ozOis(jungle.H[i].p, 0.3), f: jungle.H[i], st: 'vol', t: i, n: 0 }));
+  if (jungle.H.length > 1) jungle.K = [0, 1].map(i => ({ i, ...nouvelOiseau(jungle.H[i].p, 0.3), f: jungle.H[i], st: 'vol', t: i, n: 0 }));
   jungle.D = [0, 1, 2].map(i =>
     Animal.naitre(
-      Sphere.autourDe(br || c, 0.035, jgOk, 40) || pl(0.1),
+      Sphere.autourDe(br || c, 0.035, convientALaJungle, 40) || pl(0.1),
       { i, sc: 1.35, st: 'pose', t: rnd(1, 4), te: 0, u: 1, n: 0 },
       Dendrobate
     )
@@ -1198,7 +1206,7 @@ function jgReset() {
     y: 0,
     ph: 1
   });
-  jungle.I = { ...ozOis(jungle.L[0].p), l: 0, t: 3, n: 0 };
+  jungle.I = { ...nouvelOiseau(jungle.L[0].p), l: 0, t: 3, n: 0 };
   jungle.V = Array.from({ length: JGM.mo }, (_, i) => ({
     i,
     p: pl(0.15).clone(),
@@ -1224,7 +1232,7 @@ function jgReset() {
 /* ---------- les oiseaux ---------- */
 
 /* ---------- la boucle ---------- */
-function jgSim(dt) {
+function vieDeLaJungle(dt) {
   if (!jungle.on || relief.play) return;
   jungle.vivreCapybaras(dt);
   jungle.vivreCherTaxi(dt);
@@ -1270,7 +1278,7 @@ function jgSim(dt) {
   if (Regard.estAutour(jungle.c, 0.3)) {
     const s = Horloge.soleil(jungle.c);
     if (
-      ((jungle.hu = clamp((jungle.hu || 0) + (ozPl(jungle.c) ? 0.05 : -0.012) * dt, 0, 1)) > 0.15 && Math.random() < dt * 2) ||
+      ((jungle.hu = clamp((jungle.hu || 0) + (pleutIlSur(jungle.c) ? 0.05 : -0.012) * dt, 0, 1)) > 0.15 && Math.random() < dt * 2) ||
       (s > -0.05 && s < 0.2 && Math.random() < dt * 1.1)
     ) {
       const E = pick(jungle.E);
@@ -1305,7 +1313,7 @@ const jgVole = (M4, bat, plie, c, sz = 1) => {
 
 const _jH2 = new THREE.Matrix4();
 
-function jgFrame(rdt, now) {
+function dessinDeLaJungle(rdt, now) {
   for (const m of jgAll) m.count = 0;
   if (jungle.on && !relief.play) {
     const cv = Math.cos(0.85),

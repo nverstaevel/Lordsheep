@@ -17,7 +17,7 @@ class DeboutSurLaBranche extends Systeme {
     this.t = rnd(5, 9);
     if (ecosysteme.si === 3) return;
     const L = contemplation.walkers.filter(
-      e => e.kind === 'deer' && !e.fa && !e.cra && e.p.dot(contemplation.vc) > 0.86 && caLibre('deer', e)
+      e => e.kind === 'deer' && !e.fa && !e.cra && e.p.dot(contemplation.vc) > 0.86 && estLibrePourUneEnvie('deer', e)
     );
     if (!L.length) return;
     const e = pick(L),
@@ -27,7 +27,7 @@ class DeboutSurLaBranche extends Systeme {
     a.addScaledVector(t.p, -a.dot(t.p)).normalize();
     const p = new V3().copy(t.p).addScaledVector(a, 0.034).normalize();
     if (!MOUVEMENTS.deer.ok(e)(p)) return;
-    if (caLance('deer', e, 'debout', { p, lieu: t.p })) this.n++;
+    if (lancerEnvie('deer', e, 'debout', { p, lieu: t.p })) this.n++;
   }
 }
 const deboutSurLaBranche = new DeboutSurLaBranche();

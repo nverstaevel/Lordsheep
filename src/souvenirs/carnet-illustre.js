@@ -159,7 +159,7 @@ class CarnetDessine extends Systeme {
       c = document.createElement('small');
     h.textContent = B[2];
     p.textContent = B[3];
-    c.textContent = `Vu ${['au printemps', 'en été', 'à l’automne', 'en hiver'][D.s] || ''}, ${['', 'en plein jour', 'dans la lumière basse', 'la nuit'][D.h] || ''}. ${meOrd(+D.a)} année.`;
+    c.textContent = `Vu ${['au printemps', 'en été', 'à l’automne', 'en hiver'][D.s] || ''}, ${['', 'en plein jour', 'dans la lumière basse', 'la nuit'][D.h] || ''}. ${enOrdinal(+D.a)} année.`;
     F.append(h, p, c);
     $('dsN').textContent = `${i + 1} sur ${L.length}`;
     F.classList.remove('va');
@@ -398,7 +398,7 @@ function* dsPeindre(src, v, W = 320, h = 240, brut = 0) {
   yield;
   const gain = clamp(0.6 / m, 0.95, 2.6),
     P = [251, 244, 228],
-    rn = meGraine((v.x * 7 + v.y * 13) | 0),
+    rn = hasardSeme((v.x * 7 + v.y * 13) | 0),
     A = Array.from({ length: 5 }, () => rn() * 6.28);
   for (let y = 0; y < h; y++) {
     if (y % 16 === 15) yield;
@@ -478,7 +478,7 @@ addEventListener(
 }
 $('czpBook').insertAdjacentHTML('afterend', '<button id="czpDes">🎨 Le carnet illustré</button>');
 $('czpDes').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   carnetDessine.ouvrir(true);
 });
 carnetDessine.brancher();

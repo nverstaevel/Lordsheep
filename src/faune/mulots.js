@@ -18,7 +18,14 @@ const z3VoleGeo = Forme.assembler([
   ].map(([x, z]) => [Forme.cylindre(0.0036, 0.003, 0.014, 4), '#e0b0a0', Forme.placeSimple(x, 0.005, z)])
 ]);
 const z3VolM = Forme.enNombreAvecContour(z3VoleGeo, 14, 0.006),
-  z3Vol0 = rigUp(z3VolM, 'BBHHHHHHTLLLL', { n: [0.018, 0.012], h: [0.02, 0.02], hip: 0.012, t: [0.012, -0.026], tl: 0.035, k: 0.2 }),
+  z3Vol0 = monterLeSquelette(z3VolM, 'BBHHHHHHTLLLL', {
+    n: [0.018, 0.012],
+    h: [0.02, 0.02],
+    hip: 0.012,
+    t: [0.012, -0.026],
+    tl: 0.035,
+    k: 0.2
+  }),
   z3Hole = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.cylindre(0.014, 0.018, 0.006, 8), '#3a2a1e', Forme.placeSimple(0, 0, 0)],
@@ -142,26 +149,26 @@ function z3VoleFrame(rdt, now) {
       v.hv,
       Planete.rayonDuSol(v.vp) + (v.moving ? Math.abs(Math.sin(ph)) * 0.006 : 0),
       1.6,
-      (v.pi = gjVers(v.pi, up ? -1.05 : nib ? 0.25 + 0.1 * Math.max(0, Math.sin(now * 16 + v.ph)) : 0, 9)),
+      (v.pi = glisserVers(v.pi, up ? -1.05 : nib ? 0.25 + 0.1 * Math.max(0, Math.sin(now * 16 + v.ph)) : 0, 9)),
       v.moving ? Math.sin(ph) * 0.1 : 0,
       nib ? Math.sin(Dessin.parPaliers(now * 1.3 + v.ph) * 2.7) * 0.5 : up ? Math.sin(now * 2 + v.ph) * 0.6 : 0,
       up ? 1.08 : 1
     );
     const r = gestes.etape(v, rdt, 0.021, { h: nib ? 0.3 : 0, y: 0 });
     _tilt = _roul = 0;
-    rgSet(z3VolM, i, r.ph, r.a, r.h, 0.4 * Math.sin(now * 3 + v.ph) * (v.moving ? 1 : 0.3));
+    poserLeSquelette(z3VolM, i, r.ph, r.a, r.h, 0.4 * Math.sin(now * 3 + v.ph) * (v.moving ? 1 : 0.3));
     z3VolM.setMatrixAt(i++, _zM);
   }
   for (const o of betes.owls)
     if (o.hmOn && i < 14) {
-      rgSet(z3VolM, i, now * 9, 0.25, 0.2, 0.5 * Math.sin(now * 5));
+      poserLeSquelette(z3VolM, i, now * 9, 0.25, 0.2, 0.5 * Math.sin(now * 5));
       z3VolM.setMatrixAt(i++, o.hm);
     }
   z3VolM.count = i;
   i = 0;
   for (const h of betesDesPays.holes) {
     if (i >= 10) break;
-    Dessin.repereEn(h, tgFixe(h), Planete.rayonDuSol(h) + 0.002, ecosysteme.si === 3 && ecosysteme.f > 0.2 ? 0 : 1);
+    Dessin.repereEn(h, directionStable(h), Planete.rayonDuSol(h) + 0.002, ecosysteme.si === 3 && ecosysteme.f > 0.2 ? 0 : 1);
     z3Hole.setMatrixAt(i++, _zM);
   }
   z3Hole.count = i;

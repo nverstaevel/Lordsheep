@@ -27,7 +27,7 @@ class CheminsDesBetes extends Systeme {
         return null;
       };
     for (const c of [bushAustralien.on && bushAustralien.B, jungle.on && jungle.B, grandEte.c]) if (c) met(bord(c), c, 'mare');
-    for (const o of vieDesPlantes.eau) if (!o.isVector3 && o.w) met(vgB0(o), o.w, 'rive');
+    for (const o of vieDesPlantes.eau) if (!o.isVector3 && o.w) met(pointDeLaRive(o), o.w, 'rive');
     for (let i = 0; i < 26 && E.length < RON.e; i++) {
       const o = betesDesPays.rive(Sphere.lieuAuHasard(), 0.4);
       if (o) met(o.p, o.w, 'rive');
@@ -82,7 +82,7 @@ class CheminsDesBetes extends Systeme {
             .copy(A.P[i])
             .lerp(A.P[i + 1], t)
             .normalize();
-          vgStep(_ro3, 0.3 + 0.12 * noise(_ro3.x * 14, _ro3.y * 14 + 3, _ro3.z * 14));
+          userLeSol(_ro3, 0.3 + 0.12 * noise(_ro3.x * 14, _ro3.y * 14 + 3, _ro3.z * 14));
         }
     for (const e of this.E)
       for (let i = 0; i < 22; i++) {
@@ -92,7 +92,7 @@ class CheminsDesBetes extends Systeme {
           rnd(0, TAU),
           _ro3
         );
-        if (Planete.convientAuxElephants(q)) vgStep(q, 0.2);
+        if (Planete.convientAuxElephants(q)) userLeSol(q, 0.2);
       }
     {
       const pr = o => this.A.some(A => A.P.some(p => p.dot(o.p) > 0.99995));
@@ -148,7 +148,7 @@ class CheminsDesBetes extends Systeme {
           const j = A.P.indexOf(p);
           for (let k = Math.max(0, j - 3); k <= Math.min(A.P.length - 2, j + 3); k++)
             for (const t of [0, 0.33, 0.66])
-              vgStep(
+              userLeSol(
                 _ro3
                   .copy(A.P[k])
                   .lerp(A.P[k + 1], t)

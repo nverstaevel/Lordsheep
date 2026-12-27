@@ -105,9 +105,9 @@ class FilDUneVie extends Systeme {
     const q = pick(['ami', 'blotti']);
     let c = null;
     if (MOUVEMENTS[k]) {
-      if (!b.cra && !e.cra && caLibre(k, b) && caLibre(k, e)) c = caLance(k, b, q, { o: e });
+      if (!b.cra && !e.cra && estLibrePourUneEnvie(k, b) && estLibrePourUneEnvie(k, e)) c = lancerEnvie(k, b, q, { o: e });
     } else if (MOUVEMENTS_DE_TOUS[k]) {
-      if (cxLib(k, b, 2) && cxLib(k, e, 2)) c = cxLance(k, b, q, { o: e });
+      if (estLibrePourUnMouvement(k, b, 2) && estLibrePourUnMouvement(k, e, 2)) c = lancerMouvement(k, b, q, { o: e });
     }
     if (c) {
       this.n++;

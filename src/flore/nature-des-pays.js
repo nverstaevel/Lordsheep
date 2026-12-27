@@ -14,21 +14,22 @@ class NatureDesPays extends Systeme {
       loin = (q, a) => pris.every(([p, b]) => Sphere.distance(p, q) > a + b),
       lieu = (r, ok, n = 700) => {
         const q =
-          Sphere.chercherLieu(q => ntSec(q) && ntSeul(q) && loin(q, r) && ok(q), n) ||
-          Sphere.chercherLieu(q => ntSec(q) && loin(q, r * 0.7) && ok(q), n);
+          Sphere.chercherLieu(q => estSurTerreSeche(q) && ntSeul(q) && loin(q, r) && ok(q), n) ||
+          Sphere.chercherLieu(q => estSurTerreSeche(q) && loin(q, r * 0.7) && ok(q), n);
         if (q) pris.push([q, r]);
         return q;
       };
     {
-      const c = lieu(0.11, q => ntPlat(q, 0.05) && ntNu(q, 0.055));
+      const c = lieu(0.11, q => ntPlat(q, 0.05) && estLibreDeTroncsEtRochers(q, 0.055));
       if (c) {
         let g = null;
         for (let i = 0; i < 24 && !g; i++) {
           const q = Sphere.decaler(c, 0.066, i * 0.9, new V3());
-          if (ntSec(q) && ntNu(q, 0.03) && Math.abs(Planete.altitude(q) - Planete.altitude(c)) < 0.02) g = q;
+          if (estSurTerreSeche(q) && estLibreDeTroncsEtRochers(q, 0.03) && Math.abs(Planete.altitude(q) - Planete.altitude(c)) < 0.02)
+            g = q;
         }
         this.S = { c, h: Sphere.capAuHasard(c), g, gh: g && Sphere.capAuHasard(g), st: 'calme', t: rnd(16, 26), k: 0, n: 0 };
-        const ok = q => ntSec(q) && Sphere.distance(q, c) > 0.046 && (!g || Sphere.distance(q, g) > 0.022);
+        const ok = q => estSurTerreSeche(q) && Sphere.distance(q, c) > 0.046 && (!g || Sphere.distance(q, g) > 0.022);
         this.S.ok = ok;
         for (let i = 0; i < NTN.mk; i++) {
           const q =
@@ -56,7 +57,11 @@ class NatureDesPays extends Systeme {
         const q = Sphere.autourDe(
           c,
           r,
-          q => ok(q) && ntNu(q, 0.024) && this.T.every(t => Sphere.distance(t.p, q) > e) && !(this.S && Sphere.distance(q, this.S.c) < 0.1),
+          q =>
+            ok(q) &&
+            estLibreDeTroncsEtRochers(q, 0.024) &&
+            this.T.every(t => Sphere.distance(t.p, q) > e) &&
+            !(this.S && Sphere.distance(q, this.S.c) < 0.1),
           60
         );
         if (q) this.T.push({ k, p: q, h: Sphere.capAuHasard(q), s: rnd(...NTA[k].s), d: rnd(-0.05, 0.05), ph: rnd(0, 9) });
@@ -67,10 +72,10 @@ class NatureDesPays extends Systeme {
         const o = pick(ruisseaux.P),
           q = Sphere.decaler(o.p, rnd(0.018, 0.034), rnd(0, TAU), new V3());
         if (
-          !ntSec(q) ||
+          !estSurTerreSeche(q) ||
           Planete.estMouille(q, 0.013) ||
           !ntPlat(q, 0.012) ||
-          !ntNu(q, 0.026) ||
+          !estLibreDeTroncsEtRochers(q, 0.026) ||
           this.T.some(t => Sphere.distance(t.p, q) < 0.06) ||
           (this.S && Sphere.distance(q, this.S.c) < 0.1) ||
           [jungle, bushAustralien, toundra].some(X => X.c && Sphere.distance(X.c, q) < 0.16)
@@ -89,21 +94,22 @@ class NatureDesPays extends Systeme {
       }
     {
       const c = lieu(0.09, q => Math.abs(q.y) > 0.45 && Math.abs(q.y) < 0.86) || lieu(0.09, q => true);
-      if (c) plante('bouleau', NTN.bo, c, 0.085, ntSec, 0.026);
+      if (c) plante('bouleau', NTN.bo, c, 0.085, estSurTerreSeche, 0.026);
     }
     {
       const c = lieu(0.075, q => Math.abs(q.y) < 0.6 && ntPlat(q, 0.05)) || lieu(0.075, q => true);
       if (c) {
         this.ce = c;
-        plante('cerisier', NTN.ce, c, 0.07, ntSec, 0.036);
+        plante('cerisier', NTN.ce, c, 0.07, estSurTerreSeche, 0.036);
       }
     }
     {
-      const c = lieu(0.08, q => ntPlat(q, 0.055) && ntNu(q, 0.05)) || lieu(0.07, q => ntNu(q, 0.035));
+      const c =
+        lieu(0.08, q => ntPlat(q, 0.055) && estLibreDeTroncsEtRochers(q, 0.05)) || lieu(0.07, q => estLibreDeTroncsEtRochers(q, 0.035));
       if (c) {
         this.cb = c;
         for (let i = 0; i < NTN.co + NTN.bl; i++) {
-          const q = Sphere.autourDe(c, 0.072, q => ntSec(q) && ntNu(q, 0.018), 12);
+          const q = Sphere.autourDe(c, 0.072, q => estSurTerreSeche(q) && estLibreDeTroncsEtRochers(q, 0.018), 12);
           if (q)
             this.F.push({
               k: i < NTN.co ? 'c' : 'b',
@@ -117,14 +123,15 @@ class NatureDesPays extends Systeme {
       }
     }
     {
-      const c = lieu(0.07, q => ntPlat(q, 0.05) && ntNu(q, 0.045)) || lieu(0.06, q => ntNu(q, 0.03));
+      const c =
+        lieu(0.07, q => ntPlat(q, 0.05) && estLibreDeTroncsEtRochers(q, 0.045)) || lieu(0.06, q => estLibreDeTroncsEtRochers(q, 0.03));
       if (c) {
         this.cl = c;
         for (let i = 0; i < NTN.la; i++) {
           const q = Sphere.placeLibre(
             c,
             0.062,
-            q => ntSec(q) && ntNu(q, 0.018),
+            q => estSurTerreSeche(q) && estLibreDeTroncsEtRochers(q, 0.018),
             this.L.map(l => l.p),
             0.0075
           );

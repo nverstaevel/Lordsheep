@@ -49,7 +49,7 @@ const vjML = [vjAil(1), vjAil(-1)],
 
 const vjJour = p => p.dot(directionDuSoleil) > 0.08;
 
-function vjStart() {
+function departDesMigrations() {
   naissances.recommencer();
   if (!savaneEtLagune.on) return;
   naissances.on = 1;
@@ -141,7 +141,7 @@ function vjPart(F, to, w) {
     m.st = 'vole';
     m.k9 = 0;
     m.y0 = m.y;
-    m.dest = Sphere.autourDe(F.b, 0.1, okLag, 40) || F.b.clone();
+    m.dest = Sphere.autourDe(F.b, 0.1, convientALaLagune, 40) || F.b.clone();
     m.y1 = svEau(m.dest);
     m.sol = 1;
     m.kf = 0;
@@ -180,8 +180,8 @@ function vjVol(F, dt) {
     _vb.addScaledVector(_va, g * r * 0.034 + 0.004 * Math.sin(F.t * 0.9 + i)).normalize();
     const reste = (1 - F.u) * L;
     if (reste < 0.16 + c * 0.02) m.kf = Math.min(1, m.kf + dt / 7);
-    const k = ss3(m.k9),
-      q = ss3(m.kf);
+    const k = enDouceur(m.k9),
+      q = enDouceur(m.kf);
     _vd.copy(m.f).lerp(_vb, k).lerp(m.dest, q).normalize();
     _oa.copy(_vd).sub(m.p);
     _oa.addScaledVector(m.p, -m.p.dot(_oa));
@@ -310,7 +310,7 @@ function vjPous(F, dt) {
   if (!F.cr) F.cr = F.nc.clone();
   if (!nuit && (!F.crt || (F.crw = (F.crw || 0) - dt) <= 0)) {
     F.crw = rnd(12, 24);
-    F.crt = Sphere.autourDe(F.c, 0.085, okLag, 20) || F.c.clone();
+    F.crt = Sphere.autourDe(F.c, 0.085, convientALaLagune, 20) || F.c.clone();
   }
   if (F.crt && !nuit) {
     const d = Sphere.distance(F.cr, F.crt);
@@ -320,7 +320,7 @@ function vjPous(F, dt) {
         .copy(F.cr)
         .addScaledVector(_va, 0.0045 * dt)
         .normalize();
-      if (okLag(_vb)) F.cr.copy(_vb);
+      if (convientALaLagune(_vb)) F.cr.copy(_vb);
       else F.crt = null;
     }
   }
@@ -360,7 +360,7 @@ function vjPous(F, dt) {
         .copy(p.p)
         .addScaledVector(_va.multiplyScalar(1 / l), v)
         .normalize();
-      if (okLag(_vb)) {
+      if (convientALaLagune(_vb)) {
         Animal.orienter(p, _vc.copy(p.p).addScaledVector(_va, 0.1), Math.min(1, dt * 5));
         p.p.copy(_vb);
         p.moving = 1;
@@ -441,7 +441,7 @@ const vjBois = c => {
 
 /* ---------- le drongo, quand le danger est vrai ---------- */
 
-function vjSim(dt) {
+function vieDesMigrations(dt) {
   if (!naissances.on || relief.play) return;
   naissances.c += dt;
   naissances.vivreElephants(dt);
@@ -454,7 +454,7 @@ function vjSim(dt) {
 }
 
 /* ---------- le dessin ---------- */
-function vjFrame(rdt, now) {
+function dessinDesMigrations(rdt, now) {
   for (const m of vjAll) m.count = 0;
   if (!naissances.on || relief.play) return;
   const vc = contemplation.vc,

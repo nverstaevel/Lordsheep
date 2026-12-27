@@ -352,7 +352,7 @@ class Ciel extends Systeme {
         for (let i = 0; i < 4 && n < 16; i++) {
           const u = (now * 0.11 + i * 0.25 + (c.t0 || (c.t0 = Math.random()))) % 1;
           Sphere.decaler(c.p, 0.05 * (1 - 0.5 * u), i * 1.9 + now * 0.1, _ci1);
-          Dessin.repereEn(_ci1, tgFixe(_ci1), R + 0.06 + u * 1.7, (0.5 + 1.1 * u) * Math.sin(Math.PI * u));
+          Dessin.repereEn(_ci1, directionStable(_ci1), R + 0.06 + u * 1.7, (0.5 + 1.1 * u) * Math.sin(Math.PI * u));
           ciVap.setMatrixAt(n++, _zM);
         }
       }
@@ -397,7 +397,7 @@ class Ciel extends Systeme {
   nommerCi() {
     const A = this.c;
     _ci1.copy(A.d).multiplyScalar(60).add(camera.position).project(camera);
-    czTip(A.n, (_ci1.x * 0.5 + 0.5) * innerWidth, clamp((0.5 - _ci1.y * 0.5) * innerHeight, 130, innerHeight * 0.7));
+    direSousLeDoigt(A.n, (_ci1.x * 0.5 + 0.5) * innerWidth, clamp((0.5 - _ci1.y * 0.5) * innerHeight, 130, innerHeight * 0.7));
     this.noter('cst_' + A.k, contemplation.vc.clone());
   }
 
@@ -452,7 +452,7 @@ scene.add(ciDome);
     C = [],
     S = [],
     c = new THREE.Color(),
-    r = meGraine(1610),
+    r = hasardSeme(1610),
     add = (p, s, h) => {
       P.push(p.x, p.y, p.z);
       c.set(h);

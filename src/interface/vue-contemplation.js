@@ -139,7 +139,7 @@ class VueContemplation {
     this.rbT = 25;
     this.shootT = 8;
     this.lastPoems = [];
-    czBarSync();
+    relireLaBarre();
     czApplySnd();
     $('czBar').hidden = false;
     $('poem').classList.remove('on');
@@ -655,7 +655,7 @@ class VueContemplation {
         w.pitch,
         Math.sin(now * 0.4 + w.id) * 0.06 + (w.ro || 0)
       );
-      rgSet(czWhaleM, wi, -now * 1.5 + w.id * 2, w.st === 'surface' ? 0.07 : w.st === 'saut' ? 0.16 : 0.1, 0, 0);
+      poserLeSquelette(czWhaleM, wi, -now * 1.5 + w.id * 2, w.st === 'surface' ? 0.07 : w.st === 'saut' ? 0.16 : 0.1, 0, 0);
       czWhaleM.setMatrixAt(wi++, _zM);
     }
     czWhaleM.count = wi;
@@ -973,7 +973,7 @@ class VueContemplation {
     /* étoiles filantes */
     if (skyCls === 'night' && (this.shootT -= rdt) <= 0) {
       this.shootT = rnd(9, 22);
-      czShoot();
+      etoileFilante();
     }
     betes.dessiner(rdt, now, vc, day);
     this.cadrer(rdt);
@@ -989,7 +989,7 @@ class VueContemplation {
     const near = this.nearT && this.nearT.length ? this.nearT : null;
     if ((this.nearK = (this.nearK || 0) - rdt) <= 0) {
       this.nearK = 1;
-      this.nearT = arbres.filter(t => t.amt >= 1 && !t.sap && t.p.dot(vc) > Math.cos(0.35) && clW1(t) < 0.5);
+      this.nearT = arbres.filter(t => t.amt >= 1 && !t.sap && t.p.dot(vc) > Math.cos(0.35) && humeurDuClimat(t) < 0.5);
     }
     const add = (n, p, r, o) => {
       if (o.snow && climats.aleatoire(p) > 0.35) return;
@@ -1189,7 +1189,7 @@ class VueContemplation {
     regardPose.avancer(rdt);
     if (confortDeVue.fol) return;
     this.idle += rdt;
-    if (!this.balade || this.idle < 12) {
+    if (!this.balade || this.idle < 12 || pourTous.mouvementsDoux()) {
       if (regardPose.o) {
         regardPose.o = null;
         this.camTg = null;
@@ -1200,7 +1200,7 @@ class VueContemplation {
     if (dansLesNuages.on || dansLesNuages.k > 0 || plongee.on || plongee.k > 0 || vieNocturne.on || vieNocturne.k > 0) return;
     if (this.camTg && this.camTg.gr && !this.camTg.vu && faceAuCiel.dot(this.camTg.p) > Math.cos(0.012) && positionDeVue.d < 13.4) {
       this.camTg.vu = 1;
-      if (rsOk(faceAuCiel) && vieNocturne.entrer(rnd(26, 40), this.camTg.p.clone())) return;
+      if (estSurTerreOuGlace(faceAuCiel) && vieNocturne.entrer(rnd(26, 40), this.camTg.p.clone())) return;
     }
     if (
       this.camTg &&
@@ -1311,7 +1311,7 @@ class VueContemplation {
         this.info = txt;
         $('czInfo').textContent = txt;
       }
-      czBarSync();
+      relireLaBarre();
       if (this.lastSi !== ecosysteme.si) {
         if (this.lastSi != null) {
           this.evQ.unshift('season');
@@ -1441,7 +1441,7 @@ class VueContemplation {
       return;
     }
     const sol = Planete.altitude(p) > NIVEAU_DES_TERRES || Planete.estGelee(p);
-    czPoke();
+    reveillerLaVue();
     anneeEntiere.main();
     if (savaneEtLagune.on) savaneEtLagune.toucher(p);
     naissances.toucher(p);
@@ -1476,7 +1476,7 @@ class VueContemplation {
     if (plongee.on || (vieNocturne.on && plongee.pk)) {
       const b = plongee.pk;
       if (b) {
-        czTip(b.t, sx, sy);
+        direSousLeDoigt(b.t, sx, sy);
         if (!Sons.voix(vxDe(b.k), b.p, b.t, 1.15)) Sons.bruit('soin', p);
         if (b.k) Carnet.inscrire(b.k);
         Regard.suivre(b);
@@ -1484,9 +1484,9 @@ class VueContemplation {
       return;
     }
     if (vieNocturne.on) best = null;
-    if (cielDeNuit.k > 0.35 && sgCiel(sx, sy)) return;
+    if (cielDeNuit.k > 0.35 && toucherLeCiel(sx, sy)) return;
     if (best) {
-      czTip(best.t, sx, sy);
+      direSousLeDoigt(best.t, sx, sy);
       if (!Sons.voix(vxDe(best.k), best.p, best.t, 1.15)) Sons.bruit('chime', p);
       else musique.n[vxDe(best.k)] = sortieAudio.ctx.currentTime + 4;
       if (best.k) Carnet.inscrire(best.k);

@@ -106,7 +106,7 @@ class Grandir extends Systeme {
     if (u.ph === 'va') {
       grPose(a, u.k, { h: 0.1, y: 0, tp: 0.4 });
       grPose(b, u.k, { h: -0.05, y: 0 });
-      pfTour(b, a.p, dt, 3);
+      tournerLeCorps(b, a.p, dt, 3);
       if (d < S * 1.6 || u.t > 8) V('salut');
       else {
         if (u.k === 'fox') a.st = 'walk';
@@ -119,8 +119,8 @@ class Grandir extends Systeme {
     }
     /* le salut : les coudes au sol, le derrière en l'air, la queue qui bat */
     else if (u.ph === 'salut') {
-      pfTour(a, b.p, dt, 6);
-      pfTour(b, a.p, dt, 6);
+      tournerLeCorps(a, b.p, dt, 6);
+      tournerLeCorps(b, a.p, dt, 6);
       const s = Math.min(1, u.t * 3);
       grPose(a, u.k, { h: 0.35 * s, y: 0.2 * Math.sin(u.t * 7), sal: s, tp: 0.7 });
       grPose(b, u.k, { h: -0.1, y: 0.5 * Math.sin(u.t * 2.4) });
@@ -147,8 +147,8 @@ class Grandir extends Systeme {
     else if (u.ph === 'corps') {
       if (d > S) Animal.marcherVers(a, b.p, 0.03, dt, grOk);
       a.done = false;
-      pfTour(a, b.p, dt, 8);
-      pfTour(b, a.p, dt, 8);
+      tournerLeCorps(a, b.p, dt, 8);
+      tournerLeCorps(b, a.p, dt, 8);
       const w = Math.sin(u.t * 8.5);
       grPose(a, u.k, { h: 0.35 + 0.3 * w, y: 0.7 * Math.sin(u.t * 5.1), sal: -0.7 * Math.max(0, w) });
       grPose(b, u.k, {

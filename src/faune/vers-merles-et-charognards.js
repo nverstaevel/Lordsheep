@@ -39,7 +39,7 @@ const CEN = {
 const ceMots = { sheep: 'un mouton', deer: 'une biche', stag: 'un cerf', camel: 'un dromadaire' };
 
 /* --- départ et simulation --- */
-function ceStart() {
+function departDuCercleDeVie() {
   cercleDeVie.recommencer();
   if (!ruisseaux.on || !relief.on || !eauDuMonde.on) return;
   cercleDeVie.on = 1;
@@ -119,7 +119,7 @@ function ceStart() {
   cercleDeVie.mT = rnd(40, 80);
 }
 const CEV = { chasse: ['feast', 'foxmeal', 'owleat', 'eaglecatch', 'foxmouse', 'oursaumon'] };
-function ceSim(dt) {
+function vieDuCercleDeVie(dt) {
   if (!cercleDeVie.on || relief.play) return;
   cercleDeVie.vivreLesAges(dt);
   cercleDeVie.vivreVautours(dt);
@@ -212,7 +212,7 @@ const ceBg = Forme.enNombreAvecContour(
         [-0.02, 0.004, 0.026].map(z => [
           Forme.cylindre(0.003, 0.003, 0.034, 4),
           '#1b222b',
-          MR(s * 0.03, 0.01, z, 1, 1, 1, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(s * 0.95))
+          matriceTournee(s * 0.03, 0.01, z, 1, 1, 1, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(s * 0.95))
         ])
       )
     ]),
@@ -314,7 +314,7 @@ const cePf = Forme.enNombre(
       [0, 1, 2, 3, 4, 5].map(i => [
         Forme.boite(0.012, 0.004, 0.06),
         i % 2 ? '#5fae3e' : '#4f9a36',
-        MR(Math.cos((i * TAU) / 6) * 0.03, 0.008, Math.sin((i * TAU) / 6) * 0.03, 1, 1, 1, -0.25, Math.PI / 2 - (i * TAU) / 6)
+        matriceTournee(Math.cos((i * TAU) / 6) * 0.03, 0.008, Math.sin((i * TAU) / 6) * 0.03, 1, 1, 1, -0.25, Math.PI / 2 - (i * TAU) / 6)
       ])
     ),
     56
@@ -438,7 +438,7 @@ const ceHC = cercleDeVie.couleurs('#d98a2b', '#e8d3a8', '#c4452a', '#f0b04a'),
     '#8a5f3c',
     '#6d5a44'
   );
-function ceFrame(rdt, now) {
+function dessinDuCercleDeVie(rdt, now) {
   const G = cercleDeVie.on ? cercleDeVie.G : null;
   ceGm.visible = !!G;
   if (!G) ceGs.material.opacity = 0;
@@ -505,7 +505,7 @@ function ceFrame(rdt, now) {
     Dessin.repereEn(
       v.p,
       Dessin.tourDeFace(v.p, v.h),
-      gfHaut(v, v.alt) + (fl ? 0 : 0.002),
+      hauteurDesPattes(v, v.alt) + (fl ? 0 : 0.002),
       sc,
       fl ? (v.st === 'desc' && v.alt > 0.5 ? 0.25 : 0) : eat ? 0.55 + 0.22 * Math.sin(now * 5 + (v.id || 0) * 2) : 0,
       fl ? 0.22 : 0
@@ -522,11 +522,11 @@ function ceFrame(rdt, now) {
   if (j) {
     ois(j, ceGg, ceGL, ceGR, 2.2);
     if (j.porte) {
-      Dessin.repereEn(j.p, Dessin.tourDeFace(j.p, j.h), gfHaut(j, j.alt) + 0.02, 1.3);
+      Dessin.repereEn(j.p, Dessin.tourDeFace(j.p, j.h), hauteurDesPattes(j, j.alt) + 0.02, 1.3);
       put(ceOs);
     }
     if (j.os) {
-      Dessin.repereEn(j.os.p, _kc.copy(tgFixe(j.os.p)), j.os.y, 1.3, now * 9);
+      Dessin.repereEn(j.os.p, _kc.copy(directionStable(j.os.p)), j.os.y, 1.3, now * 9);
       put(ceOs);
     }
   }
@@ -637,7 +637,7 @@ function ceFrame(rdt, now) {
   for (const o of cercleDeVie.P) {
     if (o.k < 0.03 || !see(o.p)) continue;
     const h = o.st === 'ros' ? 0 : o.st === 'fl' ? clamp(o.t / 4, 0, 1) * 0.8 : 1,
-      bd = 0.1 * leVent * Math.sin(now * 2 + o.ph) + czGustAt(o.p) * 0.35,
+      bd = 0.1 * leVent * Math.sin(now * 2 + o.ph) + rafaleEn(o.p) * 0.35,
       nu = o.st === 'fl' ? (Horloge.faitNuit(o.p) ? 0.55 : 1) : 0.5;
     orages.vitesse(o.p, _v5);
     Dessin.repereEn(o.p, Dessin.tourDeFace(o.p, o.h), Planete.rayonDuSol(o.p), 1.35 * o.sc * (0.3 + 0.7 * o.k));
@@ -654,7 +654,7 @@ function ceFrame(rdt, now) {
       Dessin.repereEn(
         g.p,
         _kc.set(0, 1, 0),
-        gfHaut(g, g.y),
+        hauteurDesPattes(g, g.y),
         1.35,
         0.3 * Math.sin(now * 1.7 + g.ph),
         0.3 * Math.cos(now * 1.3 + g.ph),

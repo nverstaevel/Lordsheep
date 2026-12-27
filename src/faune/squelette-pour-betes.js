@@ -143,7 +143,7 @@ function rigGeo(g0, tags, J, iA, iB, iC) {
   return g;
 }
 /* le cou : un tube souple entre le poitrail et la nuque, qui s'étire avec la tête. J.cou = [rayon au corps, rayon à la tête] */
-function rigCou(g0, J) {
+function monterLeCou(g0, J) {
   const A = J.n,
     B = J.h,
     dy = B[0] - A[0],
@@ -167,9 +167,9 @@ function rigCou(g0, J) {
   g0.userData.parts = x.userData.parts;
   g0.boundingBox = g0.boundingSphere = null;
 }
-function rigUp(mesh, tags, J) {
+function monterLeSquelette(mesh, tags, J) {
   if (J.cou) {
-    rigCou(mesh.geometry, J);
+    monterLeCou(mesh.geometry, J);
     tags += 'N';
   }
   const g0 = mesh.geometry,
@@ -245,7 +245,7 @@ function rigUp(mesh, tags, J) {
     }
   return mesh;
 }
-function rgSet(m, i, ph, amp, hd, tail, yaw = 0, fold = 0, gal = 0, tp = 0) {
+function poserLeSquelette(m, i, ph, amp, hd, tail, yaw = 0, fold = 0, gal = 0, tp = 0) {
   const [A, B] = m.rig;
   A.setXYZW(i, ph, amp, hd, tail);
   B.setXYZW(i, yaw, fold, gal, tp);

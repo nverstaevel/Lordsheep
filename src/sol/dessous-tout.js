@@ -246,7 +246,7 @@ const ssTrous = (P, g, C, F = () => 1) => {
       }
   }
 };
-const ssEnc = (g, c, w = 0.006) => {
+const remplirALEncre = (g, c, w = 0.006) => {
   g.fillStyle = c;
   g.fill();
   if (w) {
@@ -282,7 +282,7 @@ function ssCorail(g, x, b, s, t, c, n) {
     g.beginPath();
     g.ellipse(x, b + 0.01, 0.1 * s, 0.085 * s, 0, Math.PI, TAU);
     g.closePath();
-    ssEnc(g, c, 0.009);
+    remplirALEncre(g, c, 0.009);
     g.lineWidth = 0.004;
     for (let i = 1; i < 5; i++) {
       g.beginPath();
@@ -293,7 +293,7 @@ function ssCorail(g, x, b, s, t, c, n) {
     for (let i = 0; i < 3; i++) {
       g.beginPath();
       g.ellipse(x + n(-0.02, 0.02), b - 0.035 * s - i * 0.04 * s, (0.13 - i * 0.03) * s, 0.014 * s, n(-0.08, 0.08), 0, TAU);
-      ssEnc(g, c, 0.006);
+      remplirALEncre(g, c, 0.006);
     }
   } else {
     for (let i = -2; i < 3; i++) {
@@ -340,7 +340,7 @@ function ssPeint(P, g, n, si) {
           g[j ? 'lineTo' : 'moveTo'](x + Math.cos(w) * q * 1.3, v + Math.sin(w) * q * 0.8);
         }
         g.closePath();
-        ssEnc(g, t[i % t.length], 0.009);
+        remplirALEncre(g, t[i % t.length], 0.009);
       }
     };
   sousLaTerre.nape = hauteurDuDessous;
@@ -353,7 +353,7 @@ function ssPeint(P, g, n, si) {
     g.quadraticCurveTo(0.3, -0.1, 0.75, 0.03);
     g.lineTo(largeurDuDessous, 0.1);
     g.closePath();
-    ssEnc(g, '#544a4a', 0.012);
+    remplirALEncre(g, '#544a4a', 0.012);
     g.strokeStyle = '#3a323288';
     g.lineWidth = 0.009;
     for (let i = 0; i < 16; i++) {
@@ -450,7 +450,7 @@ function ssPeint(P, g, n, si) {
     L(9, x => {
       g.beginPath();
       g.ellipse(x, n(0.25, 0.9), n(0.12, 0.22), n(0.06, 0.1), 0, 0, TAU);
-      ssEnc(g, ['#6e6680', '#5c5470'][(x > 0) | 0], 0.008);
+      remplirALEncre(g, ['#6e6680', '#5c5470'][(x > 0) | 0], 0.008);
     });
   }
   if (k === 'volcan') {
@@ -465,7 +465,7 @@ function ssPeint(P, g, n, si) {
       g.lineTo(x + 0.085, b);
       g.lineTo(x, b);
       g.closePath();
-      ssEnc(g, ['#5a5254', '#6a6062', '#4e4648'][Math.abs(Math.round(x * 40)) % 3], 0.007);
+      remplirALEncre(g, ['#5a5254', '#6a6062', '#4e4648'][Math.abs(Math.round(x * 40)) % 3], 0.007);
     }
     for (let i = 0; i < 8; i++) {
       g.strokeStyle = i & 1 ? '#8a7a7460' : '#2a222460';
@@ -503,7 +503,7 @@ function ssPeint(P, g, n, si) {
     for (let i = 0; i < 26; i++) {
       g.beginPath();
       g.ellipse(n(-largeurDuDessous, largeurDuDessous), n(1.84, 2.1), n(0.03, 0.08), n(0.02, 0.05), n(-0.3, 0.3), 0, TAU);
-      ssEnc(g, ['#8f887e', '#a39c92', '#6d675f'][i % 3], 0.007);
+      remplirALEncre(g, ['#8f887e', '#a39c92', '#6d675f'][i % 3], 0.007);
     }
   }
   if (K.ep) {
@@ -574,7 +574,7 @@ function ssPeint(P, g, n, si) {
       L(20, x => {
         g.beginPath();
         g.ellipse(x, n(K.vase + 0.1, hauteurDuDessous), n(0.02, 0.05), n(0.015, 0.03), 0, 0, TAU);
-        ssEnc(g, '#8a8478', 0.005);
+        remplirALEncre(g, '#8a8478', 0.005);
       });
     }
     if (k === 'banquise') {
@@ -607,7 +607,7 @@ function ssPeint(P, g, n, si) {
     g.rotate(a);
     g.beginPath();
     g.ellipse(0, 0, s * 1.25, s * 0.85, 0, 0, TAU);
-    ssEnc(
+    remplirALEncre(
       g,
       (k === 'volcan'
         ? ['#3a3436', '#6a5a56', '#8a5040']
@@ -682,7 +682,7 @@ function ssPeint(P, g, n, si) {
           s = i & 1 ? 1 : -1;
         g.beginPath();
         g.ellipse(x + s * 0.045 + 0.015, y, 0.045, 0.013, s * -0.5, 0, TAU);
-        ssEnc(g, '#a8983a', 0.005);
+        remplirALEncre(g, '#a8983a', 0.005);
       }
     });
     L(12, (x, i) => {
@@ -691,7 +691,7 @@ function ssPeint(P, g, n, si) {
         g.beginPath();
         g.ellipse(x, sousLaTerre.sol(x), s, s * 0.7, 0, Math.PI, TAU);
         g.closePath();
-        ssEnc(g, ['#8a8c94', '#c85a6a', '#6c6e7a'][i % 3], 0.008);
+        remplirALEncre(g, ['#8a8c94', '#c85a6a', '#6c6e7a'][i % 3], 0.008);
       }
     });
   }
@@ -725,7 +725,7 @@ function ssPeint(P, g, n, si) {
       g.lineTo(o.x + 0.06, -h * 0.45);
       g.lineTo(o.x + 0.1, sousLaTerre.sol(o.x) + 0.03);
       g.closePath();
-      ssEnc(g, '#4a424c', 0.011);
+      remplirALEncre(g, '#4a424c', 0.011);
       g.strokeStyle = '#2a2226';
       g.lineWidth = 0.03;
       g.beginPath();
@@ -749,7 +749,7 @@ function ssPeint(P, g, n, si) {
       g.stroke();
       g.beginPath();
       g.ellipse(x, b - h - 0.012, 0.009, 0.02, 0, 0, TAU);
-      ssEnc(g, '#d84040', 0.004);
+      remplirALEncre(g, '#d84040', 0.004);
     });
   }
   if (k === 'volcan') {
@@ -781,11 +781,11 @@ function ssPeint(P, g, n, si) {
         for (let j = -2; j < 3; j++) {
           g.beginPath();
           g.ellipse(x + j * 0.012, b - 0.026 + Math.abs(j) * 0.005, 0.008, 0.024, j * 0.38, 0, TAU);
-          ssEnc(g, j ? '#ffb8d8' : '#fff0f6', 0.004);
+          remplirALEncre(g, j ? '#ffb8d8' : '#fff0f6', 0.004);
         }
       g.beginPath();
       g.ellipse(x, b, w, 0.013, 0, 0, TAU);
-      ssEnc(g, i & 1 ? '#5aa850' : '#7cc060', 0.006);
+      remplirALEncre(g, i & 1 ? '#5aa850' : '#7cc060', 0.006);
     });
   if (k === 'glacier' || (K.ep && gele)) {
     const hh = k === 'lacgel' ? 0.02 : 0.05;
@@ -798,7 +798,7 @@ function ssPeint(P, g, n, si) {
       );
     for (let x = largeurDuDessous; x >= -largeurDuDessous; x -= 0.04) g.lineTo(x, sousLaTerre.sol(x) + 0.012);
     g.closePath();
-    ssEnc(g, '#fbfeff', 0.007);
+    remplirALEncre(g, '#fbfeff', 0.007);
   }
 }
 /* au-dessus du fond, c'est encore de l'eau */
@@ -844,16 +844,16 @@ function ssFish(g, x, y, s, d, c, now, ph) {
   g.lineTo(-0.062, -0.02 + q);
   g.lineTo(-0.056, 0.02 + q);
   g.closePath();
-  ssEnc(g, c, 0.005);
+  remplirALEncre(g, c, 0.005);
   g.beginPath();
   g.moveTo(-0.012, -0.016);
   g.lineTo(0.004, -0.032);
   g.lineTo(0.016, -0.016);
   g.closePath();
-  ssEnc(g, c, 0.004);
-  utO(g, 0, 0, 0.038, 0.02, 0, c, 0.006);
-  utO(g, 0.004, 0.007, 0.024, 0.008, 0, '#ffffff50', 0);
-  utO(g, 0.022, -0.004, 0.004, 0.004, 0, ENCRE, 0);
+  remplirALEncre(g, c, 0.004);
+  ovaleALEncre(g, 0, 0, 0.038, 0.02, 0, c, 0.006);
+  ovaleALEncre(g, 0.004, 0.007, 0.024, 0.008, 0, '#ffffff50', 0);
+  ovaleALEncre(g, 0.022, -0.004, 0.004, 0.004, 0, ENCRE, 0);
   g.restore();
 }
 Object.assign(SSQ, { ours: ['#f8f4e8', '#ffffff', 0.55, 0], ourson: ['#fffaf0', '#ffffff', 0.6, 0] });
@@ -914,7 +914,7 @@ Object.assign(SSH, {
       g.arc(b.x + (w * i) / 4, s - (l * i) / 4.5, 0.003, 0, TAU);
       g.fill();
     }
-    utO(g, b.x + w + 0.024, s - l - 0.001, 0.0036, 0.0036, 0, ENCRE, 0);
+    ovaleALEncre(g, b.x + w + 0.024, s - l - 0.001, 0.0036, 0.0036, 0, ENCRE, 0);
     h('x_jardin', b.x + w / 2, s - l / 2, 0.1);
   },
   xarene(b, P, g, dt, now, h) {
@@ -977,7 +977,7 @@ Object.assign(SSH, {
       g.lineTo(b.x + k * 1.6, s - 0.012 * o);
       g.stroke();
     }
-    utO(g, b.x, b.y, 0.043, 0.032, 0, '#e8d4b4', 0.007);
+    ovaleALEncre(g, b.x, b.y, 0.043, 0.032, 0, '#e8d4b4', 0.007);
     g.lineWidth = 0.003;
     for (let i = 1; i < 4; i++) {
       g.beginPath();
@@ -993,7 +993,7 @@ Object.assign(SSH, {
     g.translate(b.x, y);
     g.beginPath();
     g.rect(-0.016, -0.02, 0.032, 0.17);
-    ssEnc(g, '#c8a874', 0.007);
+    remplirALEncre(g, '#c8a874', 0.007);
     g.lineWidth = 0.003;
     for (let i = 1; i < 5; i++) {
       g.beginPath();
@@ -1001,8 +1001,8 @@ Object.assign(SSH, {
       g.lineTo(0.016, i * 0.03 - 0.01);
       g.stroke();
     }
-    utO(g, 0, -0.026, 0.012, 0.012, 0, '#fff0dc', 0.004);
-    utO(g, 0, 0.16, 0.012, 0.016, 0, '#fff0dc', 0.004);
+    ovaleALEncre(g, 0, -0.026, 0.012, 0.012, 0, '#fff0dc', 0.004);
+    ovaleALEncre(g, 0, 0.16, 0.012, 0.016, 0, '#fff0dc', 0.004);
     g.restore();
     h('x_couteau', b.x, y + 0.06, 0.08);
   },
@@ -1020,9 +1020,9 @@ Object.assign(SSH, {
     g.quadraticCurveTo(b.x - 0.03, s - 0.05, b.x + 0.07, s - 0.03);
     g.quadraticCurveTo(b.x + 0.13, s - 0.006, b.x + 0.17, s + 0.014 - q);
     g.closePath();
-    ssEnc(g, '#c8b080', 0.008);
-    utO(g, b.x + 0.06, s - 0.034, 0.011, 0.009, 0, '#c8b080', 0.004);
-    utO(g, b.x + 0.063, s - 0.036, 0.005, 0.004, 0, ENCRE, 0);
+    remplirALEncre(g, '#c8b080', 0.008);
+    ovaleALEncre(g, b.x + 0.06, s - 0.034, 0.011, 0.009, 0, '#c8b080', 0.004);
+    ovaleALEncre(g, b.x + 0.063, s - 0.036, 0.005, 0.004, 0, ENCRE, 0);
     g.fillStyle = '#e8d4a0';
     for (let i = 0; i < 9; i++) {
       g.beginPath();
@@ -1070,9 +1070,9 @@ Object.assign(SSH, {
     g.lineTo(0.072, 0.008 + a);
     g.quadraticCurveTo(0.03, 0.04, -0.02, 0.034);
     g.closePath();
-    ssEnc(g, c, 0.007);
-    utO(g, 0.034, -0.018, 0.008, 0.008, 0, '#fff', 0.004);
-    utO(g, 0.036, -0.018, 0.004, 0.004, 0, ENCRE, 0);
+    remplirALEncre(g, c, 0.007);
+    ovaleALEncre(g, 0.034, -0.018, 0.008, 0.008, 0, '#fff', 0.004);
+    ovaleALEncre(g, 0.036, -0.018, 0.004, 0.004, 0, ENCRE, 0);
     g.restore();
     h(co ? 'x_congre' : 'x_murene', o.x, o.y, 0.15);
   },
@@ -1108,9 +1108,9 @@ Object.assign(SSH, {
         g.stroke();
       }
     }
-    utO(g, x, y - 0.035, 0.042, 0.05 + 0.003 * Math.sin(now * 1.5), 0, c, 0.007);
+    ovaleALEncre(g, x, y - 0.035, 0.042, 0.05 + 0.003 * Math.sin(now * 1.5), 0, c, 0.007);
     for (const s of [-1, 1]) {
-      utO(g, x + s * 0.02, y - 0.008, 0.012, 0.01, 0, '#fff4d0', 0.005);
+      ovaleALEncre(g, x + s * 0.02, y - 0.008, 0.012, 0.01, 0, '#fff4d0', 0.005);
       g.lineWidth = 0.005;
       g.beginPath();
       g.moveTo(x + s * 0.02 - 0.006, y - 0.008);
@@ -1139,9 +1139,9 @@ Object.assign(SSH, {
       g.stroke();
     }
     for (let i = 4; i >= 0; i--)
-      utO(g, x - 0.03 - i * 0.022, y + i * i * 0.0018, 0.02, 0.022 - i * 0.002, 0, i & 1 ? '#c8503a' : '#e06a48', 0.005);
-    utO(g, x + 0.025, y - 0.004, 0.046, 0.027, -0.1, '#d85a40', 0.007);
-    utO(g, x + 0.06, y - 0.018, 0.006, 0.006, 0, ENCRE, 0);
+      ovaleALEncre(g, x - 0.03 - i * 0.022, y + i * i * 0.0018, 0.02, 0.022 - i * 0.002, 0, i & 1 ? '#c8503a' : '#e06a48', 0.005);
+    ovaleALEncre(g, x + 0.025, y - 0.004, 0.046, 0.027, -0.1, '#d85a40', 0.007);
+    ovaleALEncre(g, x + 0.06, y - 0.018, 0.006, 0.006, 0, ENCRE, 0);
     h('x_langouste', x, y, 0.12);
   },
   xgobie(b, P, g, dt, now, h) {
@@ -1151,7 +1151,7 @@ Object.assign(SSH, {
       [x, y] = utLe(P, e, t);
     g.save();
     g.translate(x, y);
-    for (let i = 0; i < 4; i++) utO(g, -0.016 * i, 0.002 * i * i, 0.011, 0.009, 0, i & 1 ? '#fff' : '#e87a4a', 0.003);
+    for (let i = 0; i < 4; i++) ovaleALEncre(g, -0.016 * i, 0.002 * i * i, 0.011, 0.009, 0, i & 1 ? '#fff' : '#e87a4a', 0.003);
     g.strokeStyle = ENCRE;
     g.lineWidth = 0.003;
     for (const s of [-1, 1]) {
@@ -1184,14 +1184,14 @@ Object.assign(SSH, {
         g.lineTo(x + s * 0.038, y + 0.02 + i * 0.003);
         g.stroke();
       }
-    utO(g, x, y, 0.029, 0.019, 0, '#f0884a', 0.006);
+    ovaleALEncre(g, x, y, 0.029, 0.019, 0, '#f0884a', 0.006);
     for (const s of [-1, 1]) {
-      utO(g, x + s * 0.036, y - 0.013, 0.013 + (s > 0 ? 0.004 : 0), 0.01, s * -0.5, '#ffb070', 0.005);
+      ovaleALEncre(g, x + s * 0.036, y - 0.013, 0.013 + (s > 0 ? 0.004 : 0), 0.01, s * -0.5, '#ffb070', 0.005);
       g.beginPath();
       g.moveTo(x + s * 0.008, y - 0.015);
       g.lineTo(x + s * 0.01, y - 0.03);
       g.stroke();
-      utO(g, x + s * 0.01, y - 0.032, 0.005, 0.005, 0, ENCRE, 0);
+      ovaleALEncre(g, x + s * 0.01, y - 0.032, 0.005, 0.005, 0, ENCRE, 0);
     }
     h('x_crabe', x, y, 0.06);
   },
@@ -1278,7 +1278,16 @@ Object.assign(SSH, {
   xponte(b, P, g, dt, now, h) {
     const o = P.N[b.u];
     for (let i = 0; i < 9; i++)
-      utO(g, o.x + ((i % 5) - 2 + (i > 4 ? 0.5 : 0)) * 0.023, o.y + 0.018 - (i > 4 ? 0.02 : 0), 0.0125, 0.0135, 0, '#fffaf0', 0.004);
+      ovaleALEncre(
+        g,
+        o.x + ((i % 5) - 2 + (i > 4 ? 0.5 : 0)) * 0.023,
+        o.y + 0.018 - (i > 4 ? 0.02 : 0),
+        0.0125,
+        0.0135,
+        0,
+        '#fffaf0',
+        0.004
+      );
     h('x_ponte', o.x, o.y, 0.1);
   },
   xfumee(b, P, g, dt, now, h) {
@@ -1318,7 +1327,7 @@ Object.assign(SSH, {
     for (let i = 0; i < 6; i++) {
       const x = a.x + (i - 2.5) * 0.055,
         y = -0.03 - 0.09 * Math.abs(Math.sin(i * 2 + now * 0.3));
-      utO(g, x, y, 0.013, 0.007, 0.3, '#f4e4dc', 0.003);
+      ovaleALEncre(g, x, y, 0.013, 0.007, 0.3, '#f4e4dc', 0.003);
     }
   },
   xphoque(b, P, g, dt, now, h) {
@@ -1335,14 +1344,14 @@ Object.assign(SSH, {
     g.quadraticCurveTo(-0.2, -0.03 + 0.016 * Math.sin(now * 3), -0.21, -0.012);
     g.lineTo(-0.21, 0.022);
     g.closePath();
-    ssEnc(g, '#8a96a8', 0.006);
-    utO(g, -0.03, 0, 0.12, 0.046, 0, '#a4b0c0', 0.008);
-    utO(g, -0.02, 0.016, 0.085, 0.022, 0, '#d8e0e8', 0);
-    utO(g, 0.085, -0.008, 0.038, 0.034, 0, '#a4b0c0', 0.007);
-    utO(g, 0.005, 0.042, 0.034, 0.012, 0.7 + 0.3 * Math.sin(now * 2.2), '#8a96a8', 0.005);
-    utO(g, 0.1, -0.018, 0.006, 0.006, 0, ENCRE, 0);
-    utO(g, 0.122, -0.004, 0.006, 0.005, 0, ENCRE, 0);
-    for (let i = 0; i < 5; i++) utO(g, -0.08 + i * 0.03, -0.02 + 0.008 * (i % 2), 0.007, 0.005, 0, '#7a8698', 0);
+    remplirALEncre(g, '#8a96a8', 0.006);
+    ovaleALEncre(g, -0.03, 0, 0.12, 0.046, 0, '#a4b0c0', 0.008);
+    ovaleALEncre(g, -0.02, 0.016, 0.085, 0.022, 0, '#d8e0e8', 0);
+    ovaleALEncre(g, 0.085, -0.008, 0.038, 0.034, 0, '#a4b0c0', 0.007);
+    ovaleALEncre(g, 0.005, 0.042, 0.034, 0.012, 0.7 + 0.3 * Math.sin(now * 2.2), '#8a96a8', 0.005);
+    ovaleALEncre(g, 0.1, -0.018, 0.006, 0.006, 0, ENCRE, 0);
+    ovaleALEncre(g, 0.122, -0.004, 0.006, 0.005, 0, ENCRE, 0);
+    for (let i = 0; i < 5; i++) ovaleALEncre(g, -0.08 + i * 0.03, -0.02 + 0.008 * (i % 2), 0.007, 0.005, 0, '#7a8698', 0);
     g.restore();
     if (u < 0.9)
       for (let i = 0; i < 4; i++) {
@@ -1385,12 +1394,12 @@ Object.assign(SSH, {
     g.lineTo(-0.265, q);
     g.lineTo(-0.29, 0.045 + q);
     g.closePath();
-    ssEnc(g, '#f0f6fa', 0.007);
-    utO(g, -0.02, 0, 0.2, 0.062, 0, '#f8fcff', 0.009);
-    utO(g, 0.16, -0.018, 0.05, 0.046, 0, '#f8fcff', 0.008);
-    utO(g, 0.16, -0.018, 0.042, 0.04, 0, '#f8fcff', 0);
-    utO(g, 0.02, 0.052, 0.035, 0.014, 0.6, '#e0ecf4', 0.006);
-    utO(g, 0.165, -0.008, 0.005, 0.005, 0, ENCRE, 0);
+    remplirALEncre(g, '#f0f6fa', 0.007);
+    ovaleALEncre(g, -0.02, 0, 0.2, 0.062, 0, '#f8fcff', 0.009);
+    ovaleALEncre(g, 0.16, -0.018, 0.05, 0.046, 0, '#f8fcff', 0.008);
+    ovaleALEncre(g, 0.16, -0.018, 0.042, 0.04, 0, '#f8fcff', 0);
+    ovaleALEncre(g, 0.02, 0.052, 0.035, 0.014, 0.6, '#e0ecf4', 0.006);
+    ovaleALEncre(g, 0.165, -0.008, 0.005, 0.005, 0, ENCRE, 0);
     g.lineWidth = 0.005;
     g.beginPath();
     g.arc(0.19, 0, 0.02, 0.5, 2);
@@ -1429,12 +1438,12 @@ Object.assign(SSH, {
     const x = b.x,
       y = b.y,
       hv = ecosysteme.si === 3;
-    utO(g, x, y + 0.01, 0.1, 0.055, 0, '#4a3c2c', 0.006);
-    utO(g, x + 0.066, y + 0.012, hv ? 0.012 : 0.022, 0.013, 0, '#8a9a5a', 0.005);
+    ovaleALEncre(g, x, y + 0.01, 0.1, 0.055, 0, '#4a3c2c', 0.006);
+    ovaleALEncre(g, x + 0.066, y + 0.012, hv ? 0.012 : 0.022, 0.013, 0, '#8a9a5a', 0.005);
     g.beginPath();
     g.ellipse(x, y + 0.016, 0.066, 0.05, 0, Math.PI, TAU);
     g.closePath();
-    ssEnc(g, '#6a7a4a', 0.008);
+    remplirALEncre(g, '#6a7a4a', 0.008);
     g.lineWidth = 0.004;
     for (const k of [-0.03, 0, 0.03]) {
       g.beginPath();
@@ -1446,9 +1455,9 @@ Object.assign(SSH, {
   },
   xgrenv(b, P, g, dt, now, h) {
     if (ecosysteme.si !== 3) return;
-    utO(g, b.x, b.y + 0.006, 0.05, 0.03, 0, '#4a3c2c', 0.005);
-    utO(g, b.x, b.y, 0.032, 0.02 * (1 + 0.03 * Math.sin(now * 0.5 + b.ph)), 0, '#7aa04a', 0.005);
-    for (const s of [-1, 1]) utO(g, b.x + s * 0.014, b.y - 0.016, 0.008, 0.007, 0, '#7aa04a', 0.004);
+    ovaleALEncre(g, b.x, b.y + 0.006, 0.05, 0.03, 0, '#4a3c2c', 0.005);
+    ovaleALEncre(g, b.x, b.y, 0.032, 0.02 * (1 + 0.03 * Math.sin(now * 0.5 + b.ph)), 0, '#7aa04a', 0.005);
+    for (const s of [-1, 1]) ovaleALEncre(g, b.x + s * 0.014, b.y - 0.016, 0.008, 0.007, 0, '#7aa04a', 0.004);
     h('x_grenv', b.x, b.y, 0.05);
   },
   xmammouth(b, P, g, dt, now, h) {
@@ -1482,7 +1491,7 @@ Object.assign(SSH, {
       g.lineTo(-0.37, 0.005);
       g.stroke();
     }
-    utO(g, 0.02, -0.02, 0.018, 0.022, 0, '#6a5a48', 0.004);
+    ovaleALEncre(g, 0.02, -0.02, 0.018, 0.022, 0, '#6a5a48', 0.004);
     g.restore();
     h('x_mammouth', b.x, b.y, 0.24);
   },
@@ -1600,7 +1609,7 @@ Object.assign(SSH, {
       const t = (now * 0.45 + i * 0.4) % 1,
         x = o.x + o.rx * (i & 1 ? 0.12 : -0.2),
         y0 = o.y - o.ry * 0.5;
-      if (t < 0.6) utO(g, x, y0 + (y - y0) * t * t * 2.7, 0.005, 0.009, 0, '#bfe8f8', 0);
+      if (t < 0.6) ovaleALEncre(g, x, y0 + (y - y0) * t * t * 2.7, 0.005, 0.009, 0, '#bfe8f8', 0);
       else {
         g.strokeStyle = `rgba(255,255,255,${(1 - t) * 2})`;
         g.beginPath();
@@ -1620,7 +1629,7 @@ Object.assign(SSH, {
           for (let j = 0; j < 12; j++) g[j ? 'lineTo' : 'moveTo'](X - j * 0.011, Y + 0.006 * Math.sin(j * 0.9 - now * 2));
           g.stroke();
         }
-        utO(g, X + 0.008, Y, 0.012, 0.009, 0, '#ffdcd4', 0.003);
+        ovaleALEncre(g, X + 0.008, Y, 0.012, 0.009, 0, '#ffdcd4', 0.003);
         g.strokeStyle = '#f06a6a';
         g.lineWidth = 0.004;
         g.beginPath();
@@ -1644,17 +1653,17 @@ Object.assign(SSH, {
           g.moveTo(X, Y - 0.01);
           g.lineTo(X, Y + 0.01);
           g.stroke();
-          utO(g, X, Y + 0.034, 0.0135 * s, 0.027 * s, 0, '#5a4650', 0.005);
-          utO(g, X - 0.007, Y + 0.034, 0.0065, 0.025, 0.08, '#6e5862', 0.003);
-          utO(g, X + 0.007, Y + 0.034, 0.0065, 0.025, -0.08, '#6e5862', 0.003);
-          utO(g, X, Y + 0.064, 0.01, 0.009, 0, '#8a6a5a', 0.004);
+          ovaleALEncre(g, X, Y + 0.034, 0.0135 * s, 0.027 * s, 0, '#5a4650', 0.005);
+          ovaleALEncre(g, X - 0.007, Y + 0.034, 0.0065, 0.025, 0.08, '#6e5862', 0.003);
+          ovaleALEncre(g, X + 0.007, Y + 0.034, 0.0065, 0.025, -0.08, '#6e5862', 0.003);
+          ovaleALEncre(g, X, Y + 0.064, 0.01, 0.009, 0, '#8a6a5a', 0.004);
           for (const q of [-1, 1]) {
             g.beginPath();
             g.moveTo(X + q * 0.003, Y + 0.07);
             g.lineTo(X + q * 0.009, Y + 0.082);
             g.lineTo(X + q * 0.009, Y + 0.067);
             g.closePath();
-            ssEnc(g, '#8a6a5a', 0.003);
+            remplirALEncre(g, '#8a6a5a', 0.003);
           }
           h('x_chauve', X, Y + 0.04, 0.05);
         }
@@ -1731,7 +1740,7 @@ function ssPierre(P, g, n) {
         g.quadraticCurveTo(x - w * 0.3, Y + s * l * 0.5, x, Y + s * l);
         g.quadraticCurveTo(x + w * 0.3, Y + s * l * 0.5, x + w, Y);
         g.closePath();
-        ssEnc(g, ['#d8ccb4', '#c4b498', '#e8dec8'][i % 3], 0.005);
+        remplirALEncre(g, ['#d8ccb4', '#c4b498', '#e8dec8'][i % 3], 0.005);
       }
       g.restore();
     }

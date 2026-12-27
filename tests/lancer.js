@@ -51,7 +51,11 @@ function lancer(essai) {
   let rates = 0;
   await Promise.all(
     Array.from({ length: A_LA_FOIS }, async () => {
-      while (file.length) rates += await lancer(file.shift());
+      while (file.length) {
+        /* attendre d'abord, compter ensuite : trois essais finissent parfois ensemble */
+        const rate = await lancer(file.shift());
+        if (rate) rates++;
+      }
     })
   );
   console.log(rates ? rates + ' essai(s) raté(s)' : 'tout passe');

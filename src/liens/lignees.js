@@ -20,12 +20,12 @@ class Lignees extends Systeme {
     lnAccorde();
     const o = confortDeVue.fol && memoireDePlanete.P.get(confortDeVue.fol.p);
     if (o && o.me) {
-      const P = lnPar(o.me)
+      const P = parentsDe(o.me)
         .map(p => vlVif(p.id))
         .filter(Boolean);
       if (P.some(e => Sphere.distance(e.p, o.p) < 0.12)) {
         this.st.famille = (this.st.famille || 0) + 1;
-        cxVu('lnfamille', o);
+        noterMouvementVu('lnfamille', o);
       }
     }
   }
@@ -33,7 +33,7 @@ class Lignees extends Systeme {
   /* ce qu'on tient des siens */
   heriter(i, me) {
     if (!me || !this.on) return i;
-    const pe = me.co !== undefined ? lnQ(me.co) : null;
+    const pe = me.co !== undefined ? quiPorteLeNumero(me.co) : null;
     if (pe) i.pe = pe.id;
     const g = pe ? (me.g + pe.g) / 2 : me.g * 0.75,
       t = pe ? (me.t + pe.t) / 2 : me.t;
@@ -43,32 +43,32 @@ class Lignees extends Systeme {
     if (r < 0.3) i.c = me.c;
     else if (pe && r < 0.5) i.c = pe.c;
     else {
-      const gm = lnQ(me.me);
+      const gm = quiPorteLeNumero(me.me);
       if (gm && r < 0.62) i.c = gm.c;
     }
     return i;
   }
 }
 const lignees = new Lignees();
-const lnQ = id => (id === undefined || id === null ? null : memoireDePlanete.m.A.find(i => i.id === id) || null),
-  lnPar = i => [lnQ(i.me), lnQ(i.pe)].filter(Boolean),
-  lnEnf = i => memoireDePlanete.m.A.filter(j => j.me === i.id || j.pe === i.id);
+const quiPorteLeNumero = id => (id === undefined || id === null ? null : memoireDePlanete.m.A.find(i => i.id === id) || null),
+  parentsDe = i => [quiPorteLeNumero(i.me), quiPorteLeNumero(i.pe)].filter(Boolean),
+  enfantsDe = i => memoireDePlanete.m.A.filter(j => j.me === i.id || j.pe === i.id);
 
 /* la profondeur d'une lignée, en remontant les mères et les pères */
-function lnProf(i, n = 0) {
+function profondeurDeLignee(i, n = 0) {
   if (!i || n > 30) return 0;
   let b = 0;
-  for (const p of lnPar(i)) b = Math.max(b, lnProf(p, n + 1));
+  for (const p of parentsDe(i)) b = Math.max(b, profondeurDeLignee(p, n + 1));
   return b + 1;
 }
-function lnChaine(i) {
+function ancetresEnLigne(i) {
   const L = [i];
   let c = i,
     n = 0;
   while (n++ < 30) {
-    const P = lnPar(c);
+    const P = parentsDe(c);
     if (!P.length) break;
-    c = P.sort((a, b) => lnProf(b) - lnProf(a))[0];
+    c = P.sort((a, b) => profondeurDeLignee(b) - profondeurDeLignee(a))[0];
     L.unshift(c);
   }
   return L;
@@ -78,10 +78,10 @@ function lnGarde(D) {
   const S = new Set();
   for (const i of memoireDePlanete.m.A)
     if (i.mo === undefined) {
-      let L = lnPar(i);
+      let L = parentsDe(i);
       for (let n = 0; n < 4 && L.length; n++) {
         for (const p of L) S.add(p.id);
-        L = L.flatMap(lnPar);
+        L = L.flatMap(parentsDe);
       }
     }
   let n = 0;
@@ -89,11 +89,11 @@ function lnGarde(D) {
 }
 /* à qui ressemble-t-il ? */
 function lnAir(i) {
-  const P = lnPar(i),
+  const P = parentsDe(i),
     f = i.s === 'f',
-    m = lnQ(i.me),
-    p = lnQ(i.pe),
-    gm = m && lnQ(m.me),
+    m = quiPorteLeNumero(i.me),
+    p = quiPorteLeNumero(i.pe),
+    gm = m && quiPorteLeNumero(m.me),
     S = [];
   if (m && Math.abs(m.g - i.g) < 0.16) S.push('le poil de sa mère');
   else if (p && Math.abs(p.g - i.g) < 0.16) S.push('le poil de son père');
@@ -104,29 +104,29 @@ function lnAir(i) {
 }
 /* la famille, dessinée en étages */
 function lnHtml(i) {
-  const P = lnPar(i),
-    G = [...new Set(P.flatMap(lnPar))],
+  const P = parentsDe(i),
+    G = [...new Set(P.flatMap(parentsDe))],
     F = P.length ? memoireDePlanete.m.A.filter(j => j !== i && P.some(p => j.me === p.id || j.pe === p.id)) : [],
-    E = lnEnf(i),
-    PE = [...new Set(E.flatMap(lnEnf))],
-    co = lnQ(i.co);
+    E = enfantsDe(i),
+    PE = [...new Set(E.flatMap(enfantsDe))],
+    co = quiPorteLeNumero(i.co);
   if (!P.length && !E.length && !co) return '';
   const tri = L =>
       L.slice()
         .sort((a, b) => (a.mo === undefined ? 0 : 1) - (b.mo === undefined ? 0 : 1) || b.ne - a.ne)
         .slice(0, 7),
     c = (j, x = '') =>
-      `<button class="ln${j === i ? ' moi' : ''}${j.mo !== undefined ? ' fin' : ''}" data-v="${j.id}"${j === i ? ' aria-current="true"' : ''}><b>${meH(j.n)}</b><small>${x || (j.mo !== undefined ? '🍂 ' + meOrd(j.mo) + ' année' : memoireDePlanete.vieillir(j) < 1 ? 'né' + meE(j) + ' cette année' : meAns(memoireDePlanete.vieillir(j)))}</small></button>`,
+      `<button class="ln${j === i ? ' moi' : ''}${j.mo !== undefined ? ' fin' : ''}" data-v="${j.id}"${j === i ? ' aria-current="true"' : ''}><b>${enTexteSur(j.n)}</b><small>${x || (j.mo !== undefined ? '🍂 ' + enOrdinal(j.mo) + ' année' : memoireDePlanete.vieillir(j) < 1 ? 'né' + meE(j) + ' cette année' : meAns(memoireDePlanete.vieillir(j)))}</small></button>`,
     et = (t, L) => (L.length ? `<div class="lne"><span>${t}</span><div>${L.join('')}</div></div>` : ''),
     plus = (L, T) => (L.length > T.length ? [`<em>et ${L.length - T.length} autre${L.length - T.length > 1 ? 's' : ''}</em>`] : []),
     rang = (t, L) => {
       const T = tri(L);
       return et(t, [...T.map(j => c(j)), ...plus(L, T)]);
     };
-  const n = lnProf(i),
+  const n = profondeurDeLignee(i),
     air = lnAir(i);
   return (
-    `<h4 class="bkh">Sa famille</h4>${n > 2 ? `<p>${meOrd(n)} génération de sa lignée.</p>` : ''}${air ? `<p>${meH(air)}</p>` : ''}<div class="lnA">` +
+    `<h4 class="bkh">Sa famille</h4>${n > 2 ? `<p>${enOrdinal(n)} génération de sa lignée.</p>` : ''}${air ? `<p>${enTexteSur(air)}</p>` : ''}<div class="lnA">` +
     rang('Aïeux', G) +
     rang(P.length > 1 ? 'Parents' : 'Mère', P) +
     et(co ? 'Le couple' : F.length ? 'Fratrie' : 'Ici', [c(i, 'sa page'), ...(co ? [c(co)] : []), ...(co ? [] : tri(F).map(j => c(j)))]) +
@@ -143,7 +143,7 @@ function lnJour() {
     let b = null,
       bn = 1;
     for (const i of memoireDePlanete.vivants(f.k)) {
-      const n = lnProf(i);
+      const n = profondeurDeLignee(i);
       if (n > bn) {
         bn = n;
         b = i;
@@ -157,9 +157,9 @@ function lnJour() {
     '<h4 class="bkh">Les lignées</h4>' +
     L.slice(0, 6)
       .map(([n, f, b]) => {
-        const C = lnChaine(b),
+        const C = ancetresEnLigne(b),
           S = C.length > 5 ? [C[0], null, ...C.slice(-3)] : C;
-        return `<p><i>${f.e}</i>${S.map(j => (j ? (j === b ? `<b>${meH(j.n)}</b>` : meH(j.n)) : '…')).join(' › ')} <small>${n} générations</small></p>`;
+        return `<p><i>${f.e}</i>${S.map(j => (j ? (j === b ? `<b>${enTexteSur(j.n)}</b>` : enTexteSur(j.n)) : '…')).join(' › ')} <small>${n} générations</small></p>`;
       })
       .join('')
   );
@@ -168,10 +168,10 @@ function lnJour() {
 function lnAnnee(n0) {
   for (const i of memoireDePlanete.m.A)
     if (i.ne === memoireDePlanete.m.an && i.id >= n0) {
-      const n = lnProf(i);
+      const n = profondeurDeLignee(i);
       if ([3, 5, 8, 12].includes(n)) {
-        const C = lnChaine(i);
-        memoireDePlanete.noter('🌳', `${i.n} est la ${meOrd(n)} génération depuis ${C[0].n}.`, i);
+        const C = ancetresEnLigne(i);
+        memoireDePlanete.noter('🌳', `${i.n} est la ${enOrdinal(n)} génération depuis ${C[0].n}.`, i);
       }
     }
 }

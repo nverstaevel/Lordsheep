@@ -24,18 +24,28 @@ class SousUnePierre extends Systeme {
     for (let i = S.length; i < SPN; i++) {
       const q = Sphere.chercherLieu(
         q =>
-          pmBas(q) &&
+          convientEnPlaine(q) &&
           !Planete.estTropRaide(q) &&
-          S.every(o => Sphere.distance(tlV(o.q), q) > 0.32) &&
+          S.every(o => Sphere.distance(depuisTroisNombres(o.q), q) > 0.32) &&
           !arbres.some(t => Sphere.distance(t.p, q) < 0.03) &&
           !rochers.some(r => Sphere.distance(r.p, q) < 0.035),
         120
       );
       if (!q) break;
-      S.push({ q: tl3(q), h: tl3(Sphere.capAuHasard(q)) });
+      S.push({ q: enTroisNombres(q), h: enTroisNombres(Sphere.capAuHasard(q)) });
       memoireDePlanete.sale = 1;
     }
-    this.L = S.map((s, i) => ({ s, i, p: tlV(s.q), h: tlV(s.h), k: 0, o: 0, n: 0, te: 0, col: 0.85 + 0.15 * Math.sin(i * 5) }));
+    this.L = S.map((s, i) => ({
+      s,
+      i,
+      p: depuisTroisNombres(s.q),
+      h: depuisTroisNombres(s.h),
+      k: 0,
+      o: 0,
+      n: 0,
+      te: 0,
+      col: 0.85 + 0.15 * Math.sin(i * 5)
+    }));
     for (const o of this.L) SousUnePierre.pencher(o);
     this.ok = 1;
   }

@@ -28,7 +28,7 @@ function albVue(l, n) {
   const I = l.I.filter(i => albOk(i.u));
   if (!I.length) return '';
   const d = I.length - 1,
-    c = i => `${meH(ALBN[albS(l, i)])}, ${meOrd(+i.a)} année`;
+    c = i => `${enTexteSur(ALBN[albS(l, i)])}, ${enOrdinal(+i.a)} année`;
   return `<div class="alv" data-n="${n}"><div class="im">${I.map((i, k) => `<img src="${i.u}" class="${k === d ? 'on' : ''}" data-s="${albS(l, i)}" data-c="${c(i)}" alt="${k === d ? 'Le même endroit, ' + c(i) : ''}">`).join('')}</div>${d ? `<input type="range" min="0" max="${d}" value="${d}" step="1" aria-label="Faire passer le temps" aria-valuetext="${c(I[d])}">` : ''}<div class="cap" aria-live="polite">${c(I[d])}</div>${d ? `<div class="sai" role="group" aria-label="Quelle saison"><button type="button" data-f="" aria-pressed="true" aria-label="Toutes les saisons">🌍</button>${ALBS.map((e, k) => `<button type="button" data-f="${k}" aria-pressed="false" aria-label="Seulement : ${ALBN[k]}" ${I.some(i => albS(l, i) === k) ? '' : 'disabled'}>${e}</button>`).join('')}</div>` : ''}</div>`;
 }
 function albMontre(v, k) {

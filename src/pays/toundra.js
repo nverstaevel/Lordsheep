@@ -17,9 +17,9 @@ class Toundra extends Systeme {
         a = rnd(0, TAU),
         r = Math.sqrt(1 - y * y),
         q = new V3(Math.cos(a) * r, y, Math.sin(a) * r);
-      if (!tuSec(q)) continue;
+      if (!convientAuxToisons(q)) continue;
       let n = 0;
-      for (let k = 0; k < 26; k++) if (tuSec(Sphere.decaler(q, [0.05, 0.1, 0.15, 0.2][k % 4], k * 2.4, _tu1))) n++;
+      for (let k = 0; k < 26; k++) if (convientAuxToisons(Sphere.decaler(q, [0.05, 0.1, 0.15, 0.2][k % 4], k * 2.4, _tu1))) n++;
       n -= Math.abs(Math.abs(y) - 0.88) * 22;
       for (const t of arbres) if (!t.dead && Sphere.distance(t.p, q) < 0.16) n -= 0.5;
       if (n > bs) {
@@ -37,7 +37,7 @@ class Toundra extends Systeme {
           c,
           r,
           q =>
-            tuOk(q) &&
+            convientALaToundra(q) &&
             pr.every(([p, b]) => Sphere.distance(p, q) > a + b) &&
             !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.03) &&
             !rochers.some(r => !r.dead && Sphere.distance(r.p, q) < 0.03),
@@ -47,7 +47,7 @@ class Toundra extends Systeme {
         return q;
       };
     const bt = met(0.12, 0.02) || c.clone();
-    this.H = { bt: { p: bt, h: Sphere.capAuHasard(bt) }, ...ozOis(bt), y: 0.055, st: 'guet', t: 8, ny: 0, n: 0 };
+    this.H = { bt: { p: bt, h: Sphere.capAuHasard(bt) }, ...nouvelOiseau(bt), y: 0.055, st: 'guet', t: 8, ny: 0, n: 0 };
     this.H.p.copy(bt);
     const m0 = met(0.1, 0.06) || c.clone(),
       L = [];
@@ -57,7 +57,7 @@ class Toundra extends Systeme {
           Sphere.placeLibre(
             m0,
             0.06,
-            tuOk,
+            convientALaToundra,
             L.map(m => m.p),
             0.026
           ) || m0,
@@ -70,7 +70,7 @@ class Toundra extends Systeme {
         Sphere.placeLibre(
           m0,
           0.03,
-          tuOk,
+          convientALaToundra,
           L.map(m => m.p),
           0.016
         ) || m0,
@@ -81,7 +81,9 @@ class Toundra extends Systeme {
     this.M = { L, V, st: 'broute', t: 9, n: 0 };
     const w0 = met(0.2, 0.05) || this.zone(0.2);
     this.W = {
-      L: [0, 1, 2].map(i => Animal.naitre(Sphere.placeLibre(w0, 0.04, tuOk, [], 0.02) || w0, { i, sc: 1.2 - 0.06 * i }, LoupBlanc)),
+      L: [0, 1, 2].map(i =>
+        Animal.naitre(Sphere.placeLibre(w0, 0.04, convientALaToundra, [], 0.02) || w0, { i, sc: 1.2 - 0.06 * i }, LoupBlanc)
+      ),
       st: 'repos',
       t: rnd(16, 24),
       n: 0
@@ -102,7 +104,7 @@ class Toundra extends Systeme {
     this.N = r0
       ? {
           L: Array.from({ length: TUN.re }, (_, i) =>
-            Animal.naitre(Sphere.placeLibre(r0, 0.07, tuOk, [], 0.026) || r0, { i, sc: i === TUN.re - 1 ? 0.8 : 1.15 }, Renne)
+            Animal.naitre(Sphere.placeLibre(r0, 0.07, convientALaToundra, [], 0.026) || r0, { i, sc: i === TUN.re - 1 ? 0.8 : 1.15 }, Renne)
           ),
           st: 'broute',
           t: 10,
@@ -111,7 +113,7 @@ class Toundra extends Systeme {
       : null;
     this.P = [0, 1, 2].map(i => Animal.naitre(this.zone(0.14), { i, sc: 1.3, st: 'fige', t: rnd(2, 6) }, Lagopede));
     for (let i = 0; i < TUN.ta; i++) {
-      const q = Sphere.autourDe(c, 0.24, tuOk, 12);
+      const q = Sphere.autourDe(c, 0.24, convientALaToundra, 12);
       if (q)
         this.ta.push({
           p: q,
@@ -124,11 +126,11 @@ class Toundra extends Systeme {
     }
     const co = [0, 1, 2, 3].map(() => this.zone(0.17));
     for (let i = 0; i < TUN.li; i++) {
-      const q = Sphere.autourDe(co[i % 4], 0.025, tuOk, 12);
+      const q = Sphere.autourDe(co[i % 4], 0.025, convientALaToundra, 12);
       if (q) this.li.push({ p: q, h: Sphere.capAuHasard(q), s: rnd(0.9, 1.5), ph: rnd(0, 9) });
     }
     for (let i = 0; i < TUN.pa; i++) {
-      const q = Sphere.autourDe(c, 0.19, tuOk, 12);
+      const q = Sphere.autourDe(c, 0.19, convientALaToundra, 12);
       if (q) this.pv.push({ p: q, s: rnd(0.9, 1.4), h: Sphere.capAuHasard(q) });
     }
     if (vieDesManchots.C) {
@@ -306,7 +308,7 @@ class Toundra extends Systeme {
         }
         if (see(S.p)) {
           const v = S.u < 1 && S.st !== 'guet';
-          Dessin.repereEn(S.p, S.h, gfHaut(S, S.y), 1.35, v ? 0.85 : 0, 0, 0);
+          Dessin.repereEn(S.p, S.h, hauteurDesPattes(S, S.y), 1.35, v ? 0.85 : 0, 0, 0);
           _tuA.copy(_zM);
           Dessin.ajouter(tuHaC, _tuA);
           const tour = 2.4 * Math.sin(Dessin.parPaliers(now * 0.35 + 2) * 2.2);
@@ -348,7 +350,7 @@ class Toundra extends Systeme {
         for (const o of T.M)
           if (see(o.p)) {
             const st = o.di > 0.4 && o.di < 1.2;
-            Dessin.repereEn(o.p, o.h, gfHaut(o, o.y), 1.8, st ? 0.5 : -0.05, 0.25 * Math.sin(now * 0.9 + o.ph));
+            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.8, st ? 0.5 : -0.05, 0.25 * Math.sin(now * 0.9 + o.ph));
             _tuA.copy(_zM);
             Dessin.ajouter(tuStC, _tuA);
             Dessin.attacher(_tuB, _tuA, 0, -0.044, 0, 0, 0, 0);
@@ -508,12 +510,12 @@ class Toundra extends Systeme {
   espacer(add) {
     if (!this.on) return;
     if (this.M.st !== 'cercle') {
-      for (const m of this.M.L) add(m, 0.02, tuOk, 0, 0);
-      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.011, tuOk, 0, 0);
+      for (const m of this.M.L) add(m, 0.02, convientALaToundra, 0, 0);
+      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.011, convientALaToundra, 0, 0);
     }
-    for (const m of this.W.L) add(m, 0.015, tuOk);
-    if (this.N) for (const m of this.N.L) add(m, 0.019, tuOk);
-    if (this.F.st !== 'saute') add(this.F, 0.009, tuOk);
+    for (const m of this.W.L) add(m, 0.015, convientALaToundra);
+    if (this.N) for (const m of this.N.L) add(m, 0.019, convientALaToundra);
+    if (this.F.st !== 'saute') add(this.F, 0.009, convientALaToundra);
   }
 
   zone(r, p, m = 0.05) {
@@ -522,7 +524,7 @@ class Toundra extends Systeme {
         this.c,
         r,
         q =>
-          tuOk(q) &&
+          convientALaToundra(q) &&
           !(this.M && this.M.L[0] !== p && Sphere.distance(this.M.L[0].p, q) < m) &&
           !(this.H && Sphere.distance(this.H.bt.p, q) < 0.016),
         50
@@ -546,7 +548,14 @@ class Toundra extends Systeme {
       m.moving = 0;
       if (m.tg) {
         if (
-          Animal.allerA(m, m.tg, G.st === 'cercle' ? 0.042 : m.petit ? 0.017 : 0.0115, dt, G.st === 'cercle' ? 5 : 2.4, tuSec) ||
+          Animal.allerA(
+            m,
+            m.tg,
+            G.st === 'cercle' ? 0.042 : m.petit ? 0.017 : 0.0115,
+            dt,
+            G.st === 'cercle' ? 5 : 2.4,
+            convientAuxToisons
+          ) ||
           m.bl > 2.5
         ) {
           m.tg = null;
@@ -587,7 +596,7 @@ class Toundra extends Systeme {
             .sort((x, y) => (this.N ? x.dot(this.N.L[0].p) - y.dot(this.N.L[0].p) : 0))[0],
           P = [];
         for (const m of A) {
-          const x = Sphere.placeLibre(q, 0.062, tuOk, P, 0.029);
+          const x = Sphere.placeLibre(q, 0.062, convientALaToundra, P, 0.029);
           if (x) {
             P.push(x);
             m.tg = x;
@@ -595,7 +604,7 @@ class Toundra extends Systeme {
           }
         }
         G.V.forEach((v, i) => {
-          const x = Sphere.placeLibre(q, 0.035, tuOk, P, 0.015);
+          const x = Sphere.placeLibre(q, 0.035, convientALaToundra, P, 0.015);
           v.tg = x || q;
         });
         if (G.n % 4 === 3) {
@@ -649,7 +658,7 @@ class Toundra extends Systeme {
     for (const m of W.L) {
       m.moving = 0;
       if (m.tg) {
-        if (Animal.allerA(m, m.tg, W.st === 'tourne' ? 0.034 : W.st === 'approche' ? 0.02 : 0.019, dt, 4, tuSec) || m.bl > 2) {
+        if (Animal.allerA(m, m.tg, W.st === 'tourne' ? 0.034 : W.st === 'approche' ? 0.02 : 0.019, dt, 4, convientAuxToisons) || m.bl > 2) {
           m.tg = null;
           m.bl = 0;
         }
@@ -657,7 +666,7 @@ class Toundra extends Systeme {
     }
     const suite = (q, r = 0.018) =>
       W.L.forEach((m, i) => {
-        m.tg = i ? Sphere.autourDe(q, r + 0.008 * i, tuOk, 9) || q : q;
+        m.tg = i ? Sphere.autourDe(q, r + 0.008 * i, convientALaToundra, 9) || q : q;
         m.bl = 0;
       });
     if (W.st === 'repos') {
@@ -705,7 +714,7 @@ class Toundra extends Systeme {
           _tu1.copy(m.p).addScaledVector(c, -m.p.dot(c));
           const an = Math.atan2(_tu1.dot(_b2), _tu1.dot(_b1));
           m.tg = Sphere.decaler(c, 0.078 + 0.008 * i, an + 0.5, new V3());
-          if (!tuSec(m.tg)) m.tg = Sphere.decaler(c, 0.078, an - 0.5, new V3());
+          if (!convientAuxToisons(m.tg)) m.tg = Sphere.decaler(c, 0.078, an - 0.5, new V3());
         }
       });
       if (W.t <= 0) {
@@ -748,7 +757,7 @@ class Toundra extends Systeme {
           if (Math.random() < 0.12) this.noter('lemmingcourt', g.p);
         }
       } else if (g.st === 'court') {
-        if (Animal.allerA(g, g.b.p, g.pe ? 0.055 : 0.032, dt, 8, tuSec) || g.bl > 1.5) {
+        if (Animal.allerA(g, g.b.p, g.pe ? 0.055 : 0.032, dt, 8, convientAuxToisons) || g.bl > 1.5) {
           g.bl = 0;
           g.a = g.b;
           g.pe = 0;
@@ -768,7 +777,7 @@ class Toundra extends Systeme {
     /* le harfang */
     S.t -= dt;
     if (S.st === 'guet') {
-      ozFil(S, dt);
+      poursuivreLeVol(S, dt);
       S.y = Math.max(0.055, S.y);
       const g = sorties.find(g => Sphere.distance(g.p, S.p) < 0.12 && Sphere.distance(g.p, S.p) > 0.02);
       if (S.t <= 0 && g) {
@@ -777,11 +786,11 @@ class Toundra extends Systeme {
         S.rate = S.n % 3 !== 0;
         S.st = 'glisse';
         const q = _tu1.copy(g.p).lerp(g.b.p, 0.3).normalize();
-        ozVol(S, q, 0.01, 1.3 + Sphere.distance(S.p, q) * 6);
+        commencerLEnvol(S, q, 0.01, 1.3 + Sphere.distance(S.p, q) * 6);
       }
     } else if (S.st === 'glisse') {
       if (S.u > 0.7 && S.rate) S.pr.pe = 1;
-      if (ozFil(S, dt, 0.22)) {
+      if (poursuivreLeVol(S, dt, 0.22)) {
         if (!S.rate && S.pr.st === 'court') {
           S.pr.st = 'pris';
           S.pr.t = 14;
@@ -794,10 +803,10 @@ class Toundra extends Systeme {
     } else if (S.st === 'pose') {
       if (S.t <= 0) {
         S.st = 'rentre';
-        ozVol(S, S.bt.p, 0.055);
+        commencerLEnvol(S, S.bt.p, 0.055);
       }
     } else if (S.st === 'rentre') {
-      if (ozFil(S, dt, 0.3)) {
+      if (poursuivreLeVol(S, dt, 0.3)) {
         S.st = 'guet';
         S.t = rnd(9, 16);
         S.po = 0;
@@ -814,7 +823,7 @@ class Toundra extends Systeme {
         F.st = 'ecoute';
         F.t = 2.2;
         F.pr = g;
-      } else if (Animal.allerA(F, F.tg, 0.026, dt, 4, tuOk) || F.bl > 2) {
+      } else if (Animal.allerA(F, F.tg, 0.026, dt, 4, convientALaToundra) || F.bl > 2) {
         if (F.n % 4 === 2) this.noter('renardsuit', F.p);
         F.bl = 0;
         F.tg = null;
@@ -831,7 +840,7 @@ class Toundra extends Systeme {
         F.bo = 1;
         F.a0 = F.p.clone();
         F.a1 = Sphere.decalerVers(F.p, _tu1.copy(F.pr.p).sub(F.p), Math.min(0.03, Sphere.distance(F.p, F.pr.p)));
-        if (!tuSec(F.a1)) F.a1 = F.a0;
+        if (!convientAuxToisons(F.a1)) F.a1 = F.a0;
         F.pr.pe = 1;
       }
     } else if (F.st === 'saute') {
@@ -865,10 +874,10 @@ class Toundra extends Systeme {
         if (l.t <= 0) {
           l.dg = 0;
           l.st = 'marche';
-          l.tg = Sphere.autourDe(l.p, 0.04, tuOk, 9);
+          l.tg = Sphere.autourDe(l.p, 0.04, convientALaToundra, 9);
           l.t = 9;
         }
-      } else if (d || !l.tg || Animal.allerA(l, l.tg, 0.009, dt, 4, tuOk) || l.t <= 0) {
+      } else if (d || !l.tg || Animal.allerA(l, l.tg, 0.009, dt, 4, convientALaToundra) || l.t <= 0) {
         l.st = 'fige';
         l.t = rnd(3, 7);
       }
@@ -884,7 +893,7 @@ class Toundra extends Systeme {
     for (const m of L) m.moving = 0;
     if (G.st === 'broute') {
       for (const m of L)
-        if (m.tg && (Animal.allerA(m, m.tg, 0.012, dt, 3, tuSec) || m.bl > 2)) {
+        if (m.tg && (Animal.allerA(m, m.tg, 0.012, dt, 3, convientAuxToisons) || m.bl > 2)) {
           m.tg = null;
           m.bl = 0;
         }
@@ -895,12 +904,12 @@ class Toundra extends Systeme {
         this.noter(this.bl > 0.6 ? 'rennefile' : 'renneclic', a.p);
       }
     } else {
-      const f = Animal.allerA(a, G.but, 0.021, dt, 2, tuSec);
+      const f = Animal.allerA(a, G.but, 0.021, dt, 2, convientAuxToisons);
       for (let i = 1; i < L.length; i++) {
         const m = L[i],
           o = L[i - 1],
           d = Sphere.distance(m.p, o.p);
-        if (d > 0.034) Animal.allerA(m, (m.k9 = o.p), Math.min(0.04, 0.021 + (d - 0.034) * 0.8), dt, 4, tuSec);
+        if (d > 0.034) Animal.allerA(m, (m.k9 = o.p), Math.min(0.04, 0.021 + (d - 0.034) * 0.8), dt, 4, convientAuxToisons);
       }
       if (f || a.bl > 2.5 || G.t <= 0) {
         a.bl = 0;
@@ -909,7 +918,7 @@ class Toundra extends Systeme {
         const P = [];
         for (const m of L) {
           m.bl = 0;
-          m.tg = Sphere.placeLibre(a.p, 0.075, tuOk, P, 0.03) || null;
+          m.tg = Sphere.placeLibre(a.p, 0.075, convientALaToundra, P, 0.03) || null;
           if (m.tg) P.push(m.tg);
         }
         if (this.bl > 0.6) this.noter('rennecreuse', a.p);

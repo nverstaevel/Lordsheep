@@ -321,7 +321,7 @@ function czFrame4(rdt, now) {
     h.hy =
       (h.hy || 0) +
       ((h.sleep && !fl ? 2.4 : fl || h.st !== 'stand' ? 0 : Dessin.regardVague(now, h.id * 3, 0.9)) - (h.hy || 0)) * Math.min(1, rdt * 3);
-    rgSet(
+    poserLeSquelette(
       z2Heron,
       i,
       fl ? Math.PI / 2 : h.st === 'walk' ? now * 3 : 0,
@@ -391,14 +391,14 @@ function czFrame4(rdt, now) {
       Dessin.tourDeFace(p, rvCap(s, rdt * 9)),
       Planete.rayonDuSol(p) + alt,
       TAILLES.squirrel,
-      (s.pi = gjVers(s.pi, pitch, 14)),
+      (s.pi = glisserVers(s.pi, pitch, 14)),
       roll,
-      (s.ya = gjVers(s.ya, onT ? yaw : 0, 8)),
+      (s.ya = glisserVers(s.ya, onT ? yaw : 0, 8)),
       sy
     );
     {
       const eat = !onT && !s.moving && !(s.dig > 0);
-      rgSet(
+      poserLeSquelette(
         z2Squir,
         i,
         onT ? now * 15 : (now * 3.2 + s.ph) * TAU,

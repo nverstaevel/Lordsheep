@@ -5,7 +5,7 @@
 const SOT = { on: 1, k: { value: 1 }, t: { value: null } };
 {
   const N = 512,
-    r = meGraine(1820),
+    r = hasardSeme(1820),
     T = r1 => r1 * N,
     can = f => {
       const c = document.createElement('canvas');

@@ -82,7 +82,7 @@ class CercleDeLaVie {
         o.t = 0;
         o.n = 1;
       } else if (o.st === 'cl') {
-        const g = czGustAt(o.p),
+        const g = rafaleEn(o.p),
           e = o.t > 5 && (Sphere.plusProcheParmi(betes.flock, o.p, 0.022) || Sphere.plusProcheParmi(lapins, o.p, 0.014));
         if (o.t > 6 && ((e && e.moving) || Math.random() < dt * (0.012 + 0.5 * g + 0.02 * Math.max(0, orages.s - 0.7)))) {
           o.st = 'nu';

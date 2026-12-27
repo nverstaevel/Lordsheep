@@ -52,7 +52,7 @@ class Rencontres extends Systeme {
 
   noterVu(s, e) {
     this.st[s] = (this.st[s] || 0) + 1;
-    cxVu(s, e);
+    noterMouvementVu(s, e);
   }
 
   /* sa moitié, si elle est de ce monde */
@@ -110,8 +110,9 @@ class Rencontres extends Systeme {
         else if (d < 0.1 && e.lz_s > 14 && e.p.dot(contemplation.vc) > 0.85) {
           let c = null;
           if (MOUVEMENTS[k]) {
-            if (caLibre(k, e) && caLibre(k, o) && !e.cra && !o.cra && !o.mom) c = caLance(k, e, 'ami', { o, d: 13 });
-          } else if (cxLib(k, e, 3) && cxLib(k, o, 3)) c = cxLance(k, e, 'ami', { o, d: 13 });
+            if (estLibrePourUneEnvie(k, e) && estLibrePourUneEnvie(k, o) && !e.cra && !o.cra && !o.mom)
+              c = lancerEnvie(k, e, 'ami', { o, d: 13 });
+          } else if (estLibrePourUnMouvement(k, e, 3) && estLibrePourUnMouvement(k, o, 3)) c = lancerMouvement(k, e, 'ami', { o, d: 13 });
           if (c) {
             c.v = 'museau';
             e.lz_s = 0;
@@ -126,7 +127,7 @@ class Rencontres extends Systeme {
     for (const k of V) {
       for (const e of lzTous(k)) {
         if (e.p.dot(contemplation.vc) < 0.85 || e.vag > 0.5 || Blessures.mal(e) > 0.2) continue;
-        const lib = x => (MOUVEMENTS[k] ? !x.cra && caLibre(k, x) && !x.mom : cxLib(k, x, 2));
+        const lib = x => (MOUVEMENTS[k] ? !x.cra && estLibrePourUneEnvie(k, x) && !x.mom : estLibrePourUnMouvement(k, x, 2));
         if (!lib(e)) continue;
         const o = lzRival(k, e);
         if (!o || !lib(o) || Sphere.distance(e.p, o.p) > 0.24) continue;
@@ -173,10 +174,10 @@ function lzRival(k, e) {
 function lzLance(k, e, o) {
   const f = x => (x.sc || 1) * (1 + 0.02 * Math.min(9, memoireDePlanete.vieillir(x.me))) + (x.me.gg || 0) * 0.02 + Math.random() * 0.12,
     u = { a: e, b: o, k, t: 0, ph: 'va', p: f(e) < f(o) ? e : o, s: Math.random() < 0.5 ? -1 : 1 },
-    F = MOUVEMENTS[k] ? caLance : cxLance;
+    F = MOUVEMENTS[k] ? lancerEnvie : lancerMouvement;
   if (!F(k, e, 'defi', { o, u })) return 0;
   if (!F(k, o, 'defi', { o: e, u, sec: 1 })) {
-    MOUVEMENTS[k] ? caFin(e) : cxFin(e);
+    MOUVEMENTS[k] ? finirEnvie(e) : finirMouvement(e);
     return 0;
   }
   for (const x of [e, o]) {
@@ -271,7 +272,7 @@ function lzFiche(i) {
   const c = lzQui(i.co),
     r = lzQui(i.ri);
   return (
-    (c ? ` Partage la vie ${meDe(c.n)}.` : '') +
+    (c ? ` Partage la vie ${avecDe(c.n)}.` : '') +
     (r ? ` Son rival de toujours : ${r.n}${(i.gg || 0) > (r.gg || 0) ? `, qui baisse souvent la tête` : ''}.` : '')
   );
 }

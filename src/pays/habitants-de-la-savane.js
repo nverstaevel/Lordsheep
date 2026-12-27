@@ -11,7 +11,7 @@ const knD = x => {
   return x * x * (3 - 2 * x);
 };
 const knOk = q => Planete.convientAuxElephants(q) && !Planete.estMouille(q, 0.004),
-  knLibre = q => knOk(q) && okSu(q) && Planete.pente(q) < 0.45;
+  knLibre = q => knOk(q) && convientAuxSuricates(q) && Planete.pente(q) < 0.45;
 /* des taches posées sur un ellipsoïde ou autour d'un cylindre */
 const knTa = (n, cx, cy, cz, a, b, c, r, col) =>
   Array.from({ length: n }, (_, i) => {
@@ -365,7 +365,7 @@ const knAll = [
 
 /* ---------- la place de chacun ---------- */
 
-function knReset() {
+function remiseAZeroDeLaSavane() {
   Object.assign(savane, { on: 0, st: {}, c: null, A: [], G: null, P: [], F: null, J: [], M: null, vt: 0 });
   for (const m of knAll) m.count = 0;
   const D = biomes.des;
@@ -565,7 +565,7 @@ function knVole(O, q, y, T) {
 }
 
 /* ---------- la boucle et le dessin ---------- */
-function knSim(dt) {
+function vieDeLaSavane(dt) {
   if (!savane.on || relief.play) return;
   savane.vivreGirafes(dt);
   savane.vivreGerbs(dt);
@@ -588,7 +588,7 @@ function knSim(dt) {
     }
   }
 }
-function knFrame(rdt, now) {
+function dessinDeLaSavane(rdt, now) {
   for (const m of knAll) m.count = 0;
   if (savane.on && !relief.play) {
     const cv = Math.cos(0.85),

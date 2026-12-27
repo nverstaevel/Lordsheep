@@ -68,7 +68,7 @@ class VieNocturne {
         .compterVies()
         .filter(o => {
           const d = Sphere.distance(o.p, faceAuCiel);
-          return d > 0.01 && d < 0.3 && rsOk(o.p);
+          return d > 0.01 && d < 0.3 && estSurTerreOuGlace(o.p);
         })
         .sort((a, b) => Sphere.distance(a.p, faceAuCiel) - Sphere.distance(b.p, faceAuCiel))
         .slice(0, 5);
@@ -106,7 +106,7 @@ class VieNocturne {
         !chargement.on &&
         !plongee.on &&
         positionDeVue.d < 12.9 &&
-        rsOk(faceAuCiel) &&
+        estSurTerreOuGlace(faceAuCiel) &&
         !confortDeVue.fol &&
         (this.ht = (this.ht || 0) + rdt) > 1.6
       ) {
@@ -134,7 +134,7 @@ class VieNocturne {
         faceAuCiel.lerp(this.tp, Math.min(1, rdt * 3.5)).normalize();
         nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
         if (Sphere.distance(faceAuCiel, this.tp) < 0.002) this.tp = null;
-      } else if (!sousLaTerre.on && !rsOk(faceAuCiel)) this.sortir();
+      } else if (!sousLaTerre.on && !estSurTerreOuGlace(faceAuCiel)) this.sortir();
       else if (!sousLaTerre.on) this.flaner(rdt);
       Regard.relireLesAngles();
       positionDeVue.tth = null;

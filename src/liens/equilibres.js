@@ -24,7 +24,7 @@ class Equilibres extends Systeme {
     if (!this.on || !memoireDePlanete.on || !memoireDePlanete.m) return;
     if ((this.t -= dt) > 0) return;
     this.t = 4;
-    const E = lkE();
+    const E = equilibreDuMonde();
     if (!E) return;
     const n = eqN();
     if (ecosysteme.si === 2 && ecosysteme.f > 0.3 && this.an !== memoireDePlanete.m.an) {

@@ -180,7 +180,7 @@ class RecifDeNuit extends Systeme {
           (f.pit || 0) + (f === N.Q && f.at > 0 ? -0.25 : 0),
           0
         );
-        if (i >= 0) rgSet(rdnS, i, -f.w, 0.004 + f.sp * 0.08, 0, 0);
+        if (i >= 0) poserLeSquelette(rdnS, i, -f.w, 0.004 + f.sp * 0.08, 0, 0);
       }
     for (const c of N.C) {
       met(

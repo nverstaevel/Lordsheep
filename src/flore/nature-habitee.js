@@ -11,7 +11,7 @@ class NatureHabitee extends Systeme {
     this.on = 1;
     if (natureDesPays.L.length > 4)
       this.A = Array.from({ length: HBN.ab }, (_, i) => ({
-        ...ozOis(Sphere.decaler(natureDesPays.cl, 0.07, i, new V3()), 0.3),
+        ...nouvelOiseau(Sphere.decaler(natureDesPays.cl, 0.07, i, new V3()), 0.3),
         i,
         k: 0,
         t: i * 0.4,
@@ -24,7 +24,7 @@ class NatureHabitee extends Systeme {
       this.M = Array.from({ length: HBN.me }, (_, i) => {
         const t = ce[i % ce.length],
           [q, y] = hbCime(t, i, 0.47);
-        return { ...ozOis(q, y), i, t: rnd(2, 8), a: t, st: 'perche', ny: 0 };
+        return { ...nouvelOiseau(q, y), i, t: rnd(2, 8), a: t, st: 'perche', ny: 0 };
       });
     }
     const sa =
@@ -39,7 +39,7 @@ class NatureHabitee extends Systeme {
         st: 'rien',
         j: 0,
         fa: 0,
-        O: [0, 1].map(i => ({ ...ozOis(q, y), i, t: rnd(1, 5), st: 'perche', po: 0 })),
+        O: [0, 1].map(i => ({ ...nouvelOiseau(q, y), i, t: rnd(1, 5), st: 'perche', po: 0 })),
         n: 0,
         J: []
       };
@@ -70,7 +70,7 @@ class NatureHabitee extends Systeme {
       const n = natureDesPays.F[natureDesPays.F.length - 3];
       this.bo = n;
       const c = Sphere.decaler(natureDesPays.cb, 0.05, 1, new V3());
-      this.K = { ...ozOis(c, 2.2), st: 'loin', t: rnd(8, 16), ny: 0, n: 0 };
+      this.K = { ...nouvelOiseau(c, 2.2), st: 'loin', t: rnd(8, 16), ny: 0, n: 0 };
     }
     if (natureDesPays.D && natureDesPays.cl)
       this.D = Array.from({ length: HBN.bd }, (_, i) => ({
@@ -118,7 +118,7 @@ class NatureHabitee extends Systeme {
             Dessin.repereEn(
               a.p,
               a.h,
-              gfHaut(a, a.y) + (v ? 0.008 * Math.sin(now * 5 + a.ph) : 0),
+              hauteurDesPattes(a, a.y) + (v ? 0.008 * Math.sin(now * 5 + a.ph) : 0),
               1.25 * a.k,
               v ? 0.1 : 0.5,
               0,
@@ -149,7 +149,7 @@ class NatureHabitee extends Systeme {
             Dessin.repereEn(
               o.p,
               o.h,
-              gfHaut(o, o.y),
+              hauteurDesPattes(o, o.y),
               1.6,
               v ? 0.08 : o.st === 'sol' ? 0.3 * Math.max(0, Math.sin(now * 4 + o.ph)) : ecosysteme.si === 0 ? -0.3 : -0.1,
               0,
@@ -158,7 +158,7 @@ class NatureHabitee extends Systeme {
             );
             _hbA.copy(_zM);
             Dessin.ajouter(hbMeC, _hbA);
-            hbVole(_hbA, 0.7 * Math.sin(now * 17 + o.ph), !v, '#25222b', 0.85);
+            battreDesAilesEn(_hbA, 0.7 * Math.sin(now * 17 + o.ph), !v, '#25222b', 0.85);
           }
         const R = this.R;
         if (R && see(R.t.p)) {
@@ -198,7 +198,7 @@ class NatureHabitee extends Systeme {
             Dessin.repereEn(
               o.p,
               ni ? _hb2.copy(R.h).negate().addScaledVector(o.p, o.p.dot(R.h)).normalize() : o.h,
-              gfHaut(o, o.y) + (v ? 0 : 0),
+              hauteurDesPattes(o, o.y) + (v ? 0 : 0),
               1.15 * vis,
               v ? 0.05 : ni ? -0.5 : -0.15,
               0,
@@ -206,7 +206,7 @@ class NatureHabitee extends Systeme {
             );
             _hbA.copy(_zM);
             Dessin.ajouter(hbReC, _hbA);
-            hbVole(_hbA, 0.8 * Math.sin(now * 23 + o.ph), !v && !ni, '#8a5a3a', 0.7);
+            battreDesAilesEn(_hbA, 0.8 * Math.sin(now * 23 + o.ph), !v && !ni, '#8a5a3a', 0.7);
           }
         }
       }
@@ -257,14 +257,14 @@ class NatureHabitee extends Systeme {
         Dessin.repereEn(
           K.p,
           K.h,
-          gfHaut(K, K.y) + (pl ? 0.02 * Math.sin(now * 1.7) : 0),
+          hauteurDesPattes(K, K.y) + (pl ? 0.02 * Math.sin(now * 1.7) : 0),
           2,
           pi ? 1.25 : pl ? 0.45 + 0.06 * Math.sin(now * 2.3) : 0,
           pl ? 0.1 * Math.sin(now * 1.9) : 0
         );
         _hbA.copy(_zM);
         Dessin.ajouter(hbCrC, _hbA);
-        hbVole(_hbA, pi ? 1.1 : pl ? 0.25 + 0.4 * Math.sin(now * 21) : 0.5 * Math.sin(now * 9), false, '#a85a32', 1.3);
+        battreDesAilesEn(_hbA, pi ? 1.1 : pl ? 0.25 + 0.4 * Math.sin(now * 21) : 0.5 * Math.sin(now * 9), false, '#a85a32', 1.3);
       }
       for (const o of this.P)
         if (see(o.p) && o.mi > 0.05) {
@@ -301,7 +301,7 @@ class NatureHabitee extends Systeme {
         for (const o of this.D)
           if (o.k > 0.04 && see(o.p)) {
             const b = o.vo ? 1.05 * Math.sin(now * 13 + o.ph) + 0.15 : 0.75 + 0.5 * Math.sin(now * 1.6 + o.ph);
-            Dessin.repereEn(o.p, o.h, gfHaut(o, o.y) + (o.vo ? 0.012 * Math.sin(now * 13 + o.ph + 1) : 0), 1.5 * o.k);
+            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y) + (o.vo ? 0.012 * Math.sin(now * 13 + o.ph + 1) : 0), 1.5 * o.k);
             _hbA.copy(_zM);
             Dessin.ajouter(hbPaC, _hbA);
             hbPaA.forEach((m, j) => {
@@ -438,7 +438,7 @@ class NatureHabitee extends Systeme {
       }
       a.t -= dt;
       if (a.u < 1) {
-        ozFil(a, dt, 0.1);
+        poursuivreLeVol(a, dt, 0.1);
         continue;
       }
       if (a.fl >= 0) n++;
@@ -462,7 +462,7 @@ class NatureHabitee extends Systeme {
         pris.add(b);
         a.fl = b;
         const f = natureDesPays.L[b];
-        ozVol(a, f.p, 0.064 * f.s + 0.012, clamp(bd * 22 + 0.4, 0.5, 2));
+        commencerLEnvol(a, f.p, 0.064 * f.s + 0.012, clamp(bd * 22 + 0.4, 0.5, 2));
         a.t = a.T + rnd(1.4, 4.5);
         a.bu++;
       }
@@ -488,7 +488,7 @@ class NatureHabitee extends Systeme {
     }
     const jour = Horloge.soleil(natureDesPays.ce) > -0.06;
     for (const o of this.M) {
-      if (!ozFil(o, dt, 0.2)) continue;
+      if (!poursuivreLeVol(o, dt, 0.2)) continue;
       o.t -= dt;
       if (o.st === 'mange' && o.C) {
         const C = o.C;
@@ -505,7 +505,7 @@ class NatureHabitee extends Systeme {
       if (o.st === 'sol' && o.noy) {
         o.noy = 0;
         const q = o.p.clone();
-        if (hbSec(q) && ntNu(q, 0.022) && natureDesPays.T.every(t => Sphere.distance(t.p, q) > 0.028)) {
+        if (hbSec(q) && estLibreDeTroncsEtRochers(q, 0.022) && natureDesPays.T.every(t => Sphere.distance(t.p, q) > 0.028)) {
           this.nj++;
           natureDesPays.T.push({
             k: 'cerisier',
@@ -536,15 +536,15 @@ class NatureHabitee extends Systeme {
           o.C = C;
           o.j = j;
           o.st = 'mange';
-          ozVol(o, _hb1, r - Planete.rayonDuSol(_hb1), 1.1);
+          commencerLEnvol(o, _hb1, r - Planete.rayonDuSol(_hb1), 1.1);
           continue;
         }
       }
       if (o.noy || Math.random() < 0.3) {
-        const q = Sphere.autourDe(natureDesPays.ce, 0.1, q => hbSec(q) && ntNu(q, 0.02), 16);
+        const q = Sphere.autourDe(natureDesPays.ce, 0.1, q => hbSec(q) && estLibreDeTroncsEtRochers(q, 0.02), 16);
         if (q) {
           o.st = 'sol';
-          ozVol(o, q, 0);
+          commencerLEnvol(o, q, 0);
           continue;
         }
       }
@@ -555,7 +555,7 @@ class NatureHabitee extends Systeme {
         if (!this.M.some(x => x !== o && Sphere.distance(x.u < 1 ? x.b : x.p, q) < 0.007)) break;
       }
       o.st = 'perche';
-      ozVol(o, q, y);
+      commencerLEnvol(o, q, y);
       if (ecosysteme.si === 0 && Horloge.soleil(natureDesPays.ce) < 0.3) this.noter('merlechante', q);
     }
     for (const t of natureDesPays.T)
@@ -694,7 +694,7 @@ class NatureHabitee extends Systeme {
     if (R.st === 'nourrit' && ((R.t0 -= dt) <= 0 || !la)) {
       R.st = 'vide';
       R.J = Array.from({ length: R.j }, (_, i) => {
-        const o = { ...ozOis(R.q, R.y0 || 0.3), i, dl: i * 1.4, k: 1 };
+        const o = { ...nouvelOiseau(R.q, R.y0 || 0.3), i, dl: i * 1.4, k: 1 };
         return o;
       });
       R.j = 0;
@@ -707,13 +707,13 @@ class NatureHabitee extends Systeme {
     if (R.st === 'rien' && ecosysteme.si === 1 && R.k >= 1) ((R.st = 'couve'), (R.t0 = 6));
     for (const o of R.O) {
       o.vu = clamp((o.vu ?? 1) + (la || R.st === 'nourrit' ? dt : -dt) * 0.4, 0, 1);
-      if (!ozFil(o, dt, 0.18)) continue;
+      if (!poursuivreLeVol(o, dt, 0.18)) continue;
       o.t -= dt;
       if (o.t > 0 || !jour || o.vu < 0.5) continue;
       if (o.st === 'cherche') {
         o.po = 1;
         o.st = 'nid';
-        ozVol(o, Sphere.decalerVers(R.t.p, R.h, 0.024 * R.t.s), (R.y0 || 0.3) - 0.06);
+        commencerLEnvol(o, Sphere.decalerVers(R.t.p, R.h, 0.024 * R.t.s), (R.y0 || 0.3) - 0.06);
         o.t = o.T + rnd(1.2, 2.4);
       } else if (o.st === 'nid') {
         if (o.po) {
@@ -723,18 +723,18 @@ class NatureHabitee extends Systeme {
         }
         o.st = 'perche';
         const [q, y] = hbCime(R.t, Math.floor(rnd(0, 9)), 0.52);
-        ozVol(o, q, y);
+        commencerLEnvol(o, q, y);
         o.t = o.T + rnd(1, 4);
       } else if (R.st === 'tisse' || R.st === 'nourrit') {
         const q = Sphere.autourDe(R.t.p, 0.06, hbSec, 14);
         if (q) {
           o.st = 'cherche';
-          ozVol(o, q, 0.05);
+          commencerLEnvol(o, q, 0.05);
           o.t = o.T + rnd(1, 2.5);
         }
       } else {
         const [q, y] = hbCime(R.t, Math.floor(rnd(0, 9)), 0.52);
-        ozVol(o, q, y);
+        commencerLEnvol(o, q, y);
         o.t = o.T + rnd(3, 9);
       }
     }
@@ -744,9 +744,9 @@ class NatureHabitee extends Systeme {
       if (!j.pa) {
         j.pa = 1;
         const q = Sphere.autourDe(R.t.p, 0.2, hbSec, 20) || R.t.p.clone();
-        ozVol(j, q, 1.6, 5);
+        commencerLEnvol(j, q, 1.6, 5);
       }
-      ozFil(j, dt, 0.5);
+      poursuivreLeVol(j, dt, 0.5);
       if (j.u >= 1) j.k = Math.max(0, j.k - dt);
     }
     R.J = R.J.filter(j => j.k > 0);
@@ -812,13 +812,13 @@ class NatureHabitee extends Systeme {
     K.t -= dt;
     const c = natureDesPays.cb;
     if (K.st === 'loin') {
-      ozFil(K, dt);
+      poursuivreLeVol(K, dt);
       if (K.u >= 1 && K.t <= 0 && jour && !Planete.pleut(c)) {
         K.st = 'arrive';
-        ozVol(K, Sphere.decaler(c, rnd(0, 0.03), rnd(0, 6), new V3()), 1.15, 4);
+        commencerLEnvol(K, Sphere.decaler(c, rnd(0, 0.03), rnd(0, 6), new V3()), 1.15, 4);
       }
     } else if (K.st === 'arrive') {
-      if (ozFil(K, dt, 0.1)) {
+      if (poursuivreLeVol(K, dt, 0.1)) {
         K.st = 'plane';
         K.t = rnd(9, 15);
         K.vu = 0;
@@ -835,20 +835,20 @@ class NatureHabitee extends Systeme {
         if (p) {
           K.st = 'pique';
           K.pr = p;
-          ozVol(K, p.p, 0.02, 0.75);
+          commencerLEnvol(K, p.p, 0.02, 0.75);
         } else {
           K.st = 'loin';
           K.t = rnd(20, 40);
-          ozVol(K, Sphere.decaler(c, 0.3, rnd(0, 6), new V3()), 2.2, 6);
+          commencerLEnvol(K, Sphere.decaler(c, 0.3, rnd(0, 6), new V3()), 2.2, 6);
         }
       }
     } else if (K.st === 'pique') {
-      if (ozFil(K, dt, 0)) {
+      if (poursuivreLeVol(K, dt, 0)) {
         K.n++;
         this.noter('crecerellerate', K.p);
         K.st = 'loin';
         K.t = rnd(24, 45);
-        ozVol(K, Sphere.decaler(c, 0.3, rnd(0, 6), new V3()), 2.2, 6);
+        commencerLEnvol(K, Sphere.decaler(c, 0.3, rnd(0, 6), new V3()), 2.2, 6);
         if (Regard.estAutour(K.p, 0.2)) lancerGerbe(0, K.p, ['#f0d878', '#c8b060'], 5, 0.3, 0.4, 0.9, 0.02, 1.2);
       }
     }

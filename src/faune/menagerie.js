@@ -538,7 +538,7 @@ class Menagerie {
     const c = Math.sin(now * 0.21 + m.ph * 2),
       dip = m.moving ? 0 : clamp((c - 0.55) * 4, 0, 1),
       sal = clamp((-c - 0.8) * 6, 0, 1);
-    rgSet(
+    poserLeSquelette(
       z2Swan,
       i,
       0,
@@ -692,7 +692,7 @@ class Menagerie {
         {
           const ng = !land && f.hop < 0,
             d = f.hop >= 0 ? Math.sin(Math.PI * Math.min(1, k * 1.15)) : 0;
-          rgSet(
+          poserLeSquelette(
             z2Frog,
             i,
             f.hop >= 0 ? -0.9 : -0.9 + (ng ? Math.sin(now * 3 + f.t) : 0),
@@ -729,7 +729,7 @@ class Menagerie {
           Math.sin(now * 1.3) * 0.05
         );
         if (di < 6) {
-          rgSet(
+          poserLeSquelette(
             z2Duck,
             di,
             0,
@@ -759,7 +759,7 @@ class Menagerie {
           if (ecosysteme.si <= 1) z2Kid.setMatrixAt(ki++, _zM);
           else if (di < 6) {
             Dessin.repereEn(k.p, Dessin.tourDeFace(k.p, k.head), R + 0.01 * Math.sin(now * 2.6 + k.ph), 1.4, 0, 0);
-            rgSet(z2Duck, di, 0, 0, 0, 0, Dessin.regardVague(now, k.ph, 0.7));
+            poserLeSquelette(z2Duck, di, 0, 0, 0, 0, Dessin.regardVague(now, k.ph, 0.7));
             z2Duck.setMatrixAt(di++, _zM);
           }
         }
@@ -781,7 +781,7 @@ class Menagerie {
           k >= 0 ? (k - 0.5) * 2.4 : 0.02 * Math.sin(now + d.dx * 40),
           k >= 0 ? Math.sin(k * 6) * 0.15 : 0
         );
-        rgSet(z2Dolph, i, -now * (pod.hunt ? 11 : 7) + d.dx * 60, 0.07, 0, 0);
+        poserLeSquelette(z2Dolph, i, -now * (pod.hunt ? 11 : 7) + d.dx * 60, 0.07, 0, 0);
         z2Dolph.setMatrixAt(i++, _zM);
       }
     z2Dolph.count = i;
@@ -805,7 +805,7 @@ class Menagerie {
       Dessin.repereEn(
         b.p,
         Dessin.tourDeFace(b.p, b.h),
-        gfHaut(b, b.alt) + 0.1 * Math.sin(now * 3 + b.ph),
+        hauteurDesPattes(b, b.alt) + 0.1 * Math.sin(now * 3 + b.ph),
         1.4 * b.k,
         0,
         Math.sin(now * 5 + b.ph) * 0.3
@@ -1334,15 +1334,15 @@ class Menagerie {
     const far = q => this.herds.every(h => h.c.dot(q) < Math.cos(0.6)) && (!this.pack || this.pack.home.dot(q) < Math.cos(0.35));
     const c =
       (!this.herds.length &&
-        ruisseaux.chercherUnPre(q => okGraze(q) && far(q) && Sphere.plusProche(herbes, q, 0.14, g => g.amount > 0.2))) ||
-      Sphere.chercherLieu(q => okGraze(q) && far(q) && Sphere.plusProche(herbes, q, 0.12, g => g.amount > 0.2), 5000) ||
-      Sphere.chercherLieu(q => okGraze(q) && far(q));
+        ruisseaux.chercherUnPre(q => convientAuPaturage(q) && far(q) && Sphere.plusProche(herbes, q, 0.14, g => g.amount > 0.2))) ||
+      Sphere.chercherLieu(q => convientAuPaturage(q) && far(q) && Sphere.plusProche(herbes, q, 0.12, g => g.amount > 0.2), 5000) ||
+      Sphere.chercherLieu(q => convientAuPaturage(q) && far(q));
     if (!c) return;
     const hd = { c, lead: null };
     this.herds.push(hd);
     const taken = [];
     for (let i = 0; i < 7; i++) {
-      const q = Sphere.placeLibre(c, 0.1, okGraze, taken, 0.055) || c.clone();
+      const q = Sphere.placeLibre(c, 0.1, convientAuPaturage, taken, 0.055) || c.clone();
       taken.push(q);
       this.faireNaitreMouton(hd, q, false, null);
     }

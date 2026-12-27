@@ -329,12 +329,12 @@ class Meteo extends Systeme {
         if (b.m) o.geometry.dispose();
         return false;
       });
-    this.ec = mtoCalme ? ec * 0.3 : ec;
+    this.ec = reduceMotion() ? ec * 0.3 : ec;
     /* la lumière : sous la pluie, le soleil se voile ; la foudre éclaire tout */
     {
       const k = cozy ? this.g : 0;
       sun.intensity *= 1 - 0.5 * k * (vieNocturne.k > 0.3 ? 0.3 : 1);
-      if (this.ec > 0.02 && !mtoCalme) {
+      if (this.ec > 0.02 && !reduceMotion()) {
         amb.intensity = Math.max(amb.intensity, AMB * (1 + 1.5 * this.ec * (cozy ? 1 : 0)));
       }
     }
@@ -443,7 +443,6 @@ const MTOE = { averse: 1, giboulee: 1, deluge: 1, bruine: 2, neige: 2, trombe: 3
   _mt1 = new V3(),
   _mt2 = new V3(),
   _mt3 = new V3();
-const mtoCalme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MTOG = `vec3 mtP(vec2 q, float h) { return normalize(uC * uG + uA * q.x + uB * q.y) * (uG + h); }`;
 const MTOV = `attribute vec4 aR; uniform vec3 uC, uA, uB; uniform float uT, uRad, uHt, uV, uI, uK, uK2, uMix, uG, uBox; uniform vec2 uW, uO; varying vec2 vU; varying float vA, vK; ${MTOG}
 void main() { vU = position.xy; float z = fract(aR.w * 7.13 + aR.x * 3.7), k = fract(aR.w * 31.7) < uMix ? uK2 : uK; vK = k; vec2 q; if (uBox > 0.) q = (fract(aR.xy + uO / (2. * uBox)) - .5) * 2. * uBox; else { float r = sqrt(aR.x) * uRad, a = aR.y * 6.28318; q = vec2(cos(a), sin(a)) * r; }
@@ -706,7 +705,7 @@ const mtoSel = () =>
     ['bruine', 'bruine', 'averse', 'deluge', 'trombe'],
     ['neige', 'neige', 'neige']
   ][ecosysteme.si];
-function mtoPart(k, vc) {
+function lancerUnTemps(k, vc) {
   const n = MTOE[k];
   if (n === 1) {
     const q = Sphere.autourDe(vc, 0.26, Planete.estUneTerreDouce, 40);

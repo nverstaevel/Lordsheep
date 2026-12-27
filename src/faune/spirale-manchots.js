@@ -44,7 +44,7 @@ function spAt(C, s, o) {
   return o;
 }
 const _so = [0, 0];
-function spSim(C, S, dt) {
+function vieDeLaSpirale(C, S, dt) {
   const M = S.filter(e => e.st === 'col');
   if (M.length < 5) {
     C.spi = null;

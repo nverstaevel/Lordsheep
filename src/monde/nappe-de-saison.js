@@ -68,7 +68,7 @@ class NappeDeSaison {
 
   /* l'eau est plate ; au bord, elle suit le sol pour ne jamais tenir debout */
   surfaceA(sol, f) {
-    const t = clSs(0.55, 0.97, f);
+    const t = adoucirEntre(0.55, 0.97, f);
     return sol + Math.min(this.bas + this.niveau - sol, this.prof * (1 - t)) - 0.013 * t;
   }
 
@@ -88,10 +88,11 @@ class NappeDeSaison {
       T = this.T;
     for (let i = 0; i < this.D.length; i++) {
       const s = this.H[i],
-        t = clSs(0.55, 0.97, this.F[i]),
+        t = adoucirEntre(0.55, 0.97, this.F[i]),
         v = Math.min(L - s, this.prof * (1 - t)) - 0.013 * t;
       this.V[i] = v;
-      this.Y[i] = v > 0 ? s + v + 0.004 : vase > 0.03 ? s + 0.0045 * Math.min(1, vase * 3) - 0.016 * clSs(0.82, 0.97, this.F[i]) : s - 0.03;
+      this.Y[i] =
+        v > 0 ? s + v + 0.004 : vase > 0.03 ? s + 0.0045 * Math.min(1, vase * 3) - 0.016 * adoucirEntre(0.82, 0.97, this.F[i]) : s - 0.03;
     }
     /* du plus profond au plus sec */
     this.B = [

@@ -126,7 +126,7 @@ class Langages extends Systeme {
 
   noterVu(s, e) {
     this.st[s] = (this.st[s] || 0) + 1;
-    cxVu(s, e);
+    noterMouvementVu(s, e);
   }
 
   /* un cri part : on l'entend, on le voit courir */
@@ -180,9 +180,9 @@ class Langages extends Systeme {
       return;
     }
     if (e.rg) e.rg.a = Math.max(e.rg.a, 0.9);
-    if ((k === 'sheep' || k === 'deer') && caLibre(k, e)) {
-      if (e.cra) caFin(e);
-      caLance(k, e, 'ecoute', {
+    if ((k === 'sheep' || k === 'deer') && estLibrePourUneEnvie(k, e)) {
+      if (e.cra) finirEnvie(e);
+      lancerEnvie(k, e, 'ecoute', {
         lieu: q.mot === 'ciel' ? new V3().copy(e.p).addScaledVector(e.head, 0.1).normalize() : q.src,
         haut: q.mot === 'ciel'
       });

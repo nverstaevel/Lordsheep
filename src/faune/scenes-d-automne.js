@@ -157,7 +157,7 @@ const OTG = [
       ...Array.from({ length: 9 }, (_, i) => [
         Forme.cone(0.0055, 0.013, 4),
         '#c9ab86',
-        MR(0.0215 * Math.cos(i * 2.4), 0.075 + i * 0.0052, 0.0215 * Math.sin(i * 2.4), 1, 1, 1, 0, 0, -0.9 * Math.cos(i * 2.4))
+        matriceTournee(0.0215 * Math.cos(i * 2.4), 0.075 + i * 0.0052, 0.0215 * Math.sin(i * 2.4), 1, 1, 1, 0, 0, -0.9 * Math.cos(i * 2.4))
       ])
     ]),
     24,
@@ -179,7 +179,7 @@ const otLim = Forme.enNombreAvecContour(
     [Forme.sphere(0.0135, 8, 6), '#dd7a3c', Forme.placeSimple(0, 0.0185, 0.012, 0.85, 0.7, 1.5)],
     [Forme.boite(0.026, 0.003, 0.084), '#e6a05a', Forme.placeSimple(0, 0.0025, 0)],
     ...[1, -1].flatMap(k => [
-      [Forme.cylindre(0.0016, 0.002, 0.02, 4), '#b05020', MR(k * 0.006, 0.027, 0.036, 1, 1, 1, 0.35, 0, k * -0.25)],
+      [Forme.cylindre(0.0016, 0.002, 0.02, 4), '#b05020', matriceTournee(k * 0.006, 0.027, 0.036, 1, 1, 1, 0.35, 0, k * -0.25)],
       [Forme.sphere(0.003, 5, 4), '#2a1810', Forme.placeSimple(k * 0.0085, 0.037, 0.0395)]
     ])
   ]),
@@ -245,7 +245,7 @@ const otAra = Forme.enNombreAvecContour(
       [0, 1, 2, 3].map(i => [
         Forme.boite(0.02, 0.0022, 0.0022),
         '#4a321c',
-        MR(k * 0.014, 0.0095, 0.014 - i * 0.0072, 1, 1, 1, 0, k * (-0.55 + i * 0.36), k * -0.35)
+        matriceTournee(k * 0.014, 0.0095, 0.014 - i * 0.0072, 1, 1, 1, 0, k * (-0.55 + i * 0.36), k * -0.35)
       ])
     )
   ]),
@@ -319,7 +319,7 @@ const otBru = Forme.enNombre(
 
 /* ---------- la boucle, la balade, ce qu'on lit ---------- */
 const otAll = [otRos, otEtC, ...otEtW, otFaC, ...otFaW, ...OTG, otLim, otHer, otAra, otFil, otHam, otJou, otGra, otTrou, otArr, otBru];
-function otReset() {
+function remiseAZeroDeLAutomne() {
   for (const f of betes.foxes) f.ot = null;
   Object.assign(grandAutomne, { on: 0, st: {}, D: null, F: null, G: [], L: [], H: null, V: null, C: [], B: null, ch: -1, vt: 0, t: 0 });
   for (const m of otAll) m.count = 0;
@@ -330,7 +330,7 @@ function otReset() {
   grandAutomne.brumeAuDepart();
   grandAutomne.on = 1;
 }
-function otSim(dt) {
+function vieDeLAutomne(dt) {
   if (!grandAutomne.on || relief.play) return;
   grandAutomne.t += dt;
   grandAutomne.dortoir(dt);
@@ -350,7 +350,7 @@ function otSim(dt) {
     }
   }
 }
-function otFrame(rdt, now) {
+function dessinDeLAutomne(rdt, now) {
   for (const m of otAll) m.count = 0;
   if (grandAutomne.on && !relief.play) {
     const cv = Math.cos(0.85),

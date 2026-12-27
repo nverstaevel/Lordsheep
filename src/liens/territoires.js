@@ -91,7 +91,7 @@ class Territoires extends Systeme {
     this.n = 1;
     this.B = [];
     this.G = [];
-    const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 235),
+    const rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 235),
       ok = q => Planete.convientAuxCerfs(q) && !Planete.estMouille(q, 0.02) && !Sphere.plusProche(rochers, q, 0.03, r => !r.dead),
       tour = (k, c, r, n, w) => {
         const a0 = rn() * TAU;
@@ -130,8 +130,9 @@ class Territoires extends Systeme {
   tourner() {
     const L = [];
     const P = betes.pack;
-    if (P && P.st === 'rest') for (const w of betes.wolves.slice(0, 2)) if (!w.pup && !w.cra && caLibre('wolf', w)) L.push(['wolf', w]);
-    for (const f of betes.foxes) if (!f.kit && !f.cra && !f.et && caLibre('fox', f)) L.push(['fox', f]);
+    if (P && P.st === 'rest')
+      for (const w of betes.wolves.slice(0, 2)) if (!w.pup && !w.cra && estLibrePourUneEnvie('wolf', w)) L.push(['wolf', w]);
+    for (const f of betes.foxes) if (!f.kit && !f.cra && !f.et && estLibrePourUneEnvie('fox', f)) L.push(['fox', f]);
     for (const [k, e] of L.sort(() => Math.random() - 0.5)) {
       if (e.p.dot(contemplation.vc) < 0.55) continue;
       let b = null,
@@ -146,7 +147,7 @@ class Territoires extends Systeme {
         }
       }
       if (!b) continue;
-      if (caLance(k, e, 'borne', { lieu: b.p, bo: b })) return 1;
+      if (lancerEnvie(k, e, 'borne', { lieu: b.p, bo: b })) return 1;
     }
     return 0;
   }
@@ -220,7 +221,7 @@ function triBorneQ(k, e, c, dt, q, va, face) {
       c.pe = 1;
       territoires.noterVu('trdemi', e.p);
       e.cra = null;
-      caLance(k, e, 'mefie', { lieu: b.p }) || caFin(e);
+      lancerEnvie(k, e, 'mefie', { lieu: b.p }) || finirEnvie(e);
     }
     return true;
   }

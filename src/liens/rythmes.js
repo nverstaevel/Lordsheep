@@ -28,7 +28,7 @@ class Rythmes extends Systeme {
   /* le moment de la journée ; les matinaux sont en avance, les rêveurs en retard */
   moment(e) {
     const h = Horloge.soleil(e.p),
-      n = caNom(e),
+      n = motDeCaractere(e),
       s =
         (Horloge.montee(e) > 0 ? h : 2 - h) +
         (n === 'matinal' ? 0.12 : n === 'reveur' || n === 'patient' ? -0.1 : 0) +
@@ -89,7 +89,7 @@ class Rythmes extends Systeme {
       L = H[quoi] || (H[quoi] = []);
     if (quoi !== 'tour')
       for (const a of L) {
-        const q = tlV(a);
+        const q = depuisTroisNombres(a);
         if (Sphere.distance(q, e.p) < r * 1.3 && ok(q) && this.convient(quoi, q)) {
           this.st.retours++;
           return q;
@@ -97,7 +97,7 @@ class Rythmes extends Systeme {
       }
     const q = this.chercher(quoi, e, ok, r);
     if (q && quoi !== 'tour') {
-      L.push(tl3(q));
+      L.push(enTroisNombres(q));
       if (L.length > 3) L.shift();
       memoireDePlanete.sale = 1;
       this.st.lieux++;
@@ -133,7 +133,7 @@ class Rythmes extends Systeme {
   lancer(k, e) {
     if (k === 'fox' || k === 'wolf') return false;
     const o = this.halte(e, MOUVEMENTS[k].ok(e), 0.17);
-    return !!o && !!caLance(k, e, 'halte', o);
+    return !!o && !!lancerEnvie(k, e, 'halte', o);
   }
 
   /* sa manie, toujours la même */
@@ -229,10 +229,10 @@ class Rythmes extends Systeme {
     if (!f) return false;
     if (f[0] !== 'matin') {
       const o = this.halte(e, q => cxSol(k, e, q), 0.1);
-      if (o && cxLance(k, e, 'halte', o)) return true;
+      if (o && lancerMouvement(k, e, 'halte', o)) return true;
     }
     e.rym = f[1];
-    return !!cxLance(k, e, pick(RYTHME_GESTES[f[0]]));
+    return !!lancerMouvement(k, e, pick(RYTHME_GESTES[f[0]]));
   }
 
   tenirAutre(k, e, c, dt, q) {
@@ -256,7 +256,7 @@ class Rythmes extends Systeme {
       return true;
     } else {
       Rythmes.tenue(c, c.t, o);
-      if (c.quoi === 'vue') cxTour(e, directionDuSoleil, dt * 2);
+      if (c.quoi === 'vue') tournerLaTeteVers(e, directionDuSoleil, dt * 2);
     }
     q.hd = clamp((o.h || 0) * 0.7, -0.35, 0.75);
     q.ny = clamp((o.y || 0) * 0.6, -0.6, 0.6);

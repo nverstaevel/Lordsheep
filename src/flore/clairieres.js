@@ -39,13 +39,13 @@ class Clairieres extends Systeme {
       for (const age of [0, 3, 5]) {
         const q = Sphere.chercherLieu(
           q =>
-            clW1({ p: q }) < 0.5 &&
+            humeurDuClimat({ p: q }) < 0.5 &&
             Clairieres.libre(q) &&
             Clairieres.dansLesBois(q) >= 3 &&
-            m.CLR.every(o => Sphere.distance(tlV(o.q), q) > 0.25),
+            m.CLR.every(o => Sphere.distance(depuisTroisNombres(o.q), q) > 0.25),
           300
         );
-        if (q) m.CLR.push({ q: tl3(q), a: souAn() - age });
+        if (q) m.CLR.push({ q: enTroisNombres(q), a: souAn() - age });
       }
       memoireDePlanete.sale = 1;
     }
@@ -56,9 +56,9 @@ class Clairieres extends Systeme {
   /* un arbre vient de tomber ici */
   ouvrir(p) {
     const m = memoireDePlanete.m;
-    if (!this.ok || !m || !m.CLR || m.CLR.length >= CLN || clW1({ p }) > 0.5) return;
-    if (Clairieres.dansLesBois(p) < 3 || m.CLR.some(o => Sphere.distance(tlV(o.q), p) < 0.12)) return;
-    const s = { q: tl3(p), a: souAn() };
+    if (!this.ok || !m || !m.CLR || m.CLR.length >= CLN || humeurDuClimat({ p }) > 0.5) return;
+    if (Clairieres.dansLesBois(p) < 3 || m.CLR.some(o => Sphere.distance(depuisTroisNombres(o.q), p) < 0.12)) return;
+    const s = { q: enTroisNombres(p), a: souAn() };
     m.CLR.push(s);
     this.L.push(this.planter(s));
     this.st.ouvertes++;
@@ -66,8 +66,8 @@ class Clairieres extends Systeme {
   }
 
   planter(s) {
-    const p = tlV(s.q),
-      al = meGraine((s.q[0] * 7919 + s.q[1] * 104729 + s.q[2] * 31) | 0),
+    const p = depuisTroisNombres(s.q),
+      al = hasardSeme((s.q[0] * 7919 + s.q[1] * 104729 + s.q[2] * 31) | 0),
       o = { s, p, h: Sphere.capAuHasard(p), F: [], R: [], B: [] },
       mettre = (T, n, r, d) => {
         for (let i = 0; i < n; i++) {
@@ -131,7 +131,7 @@ class Clairieres extends Systeme {
     this.st.refermees++;
     for (const b of o.B.slice(0, 2)) {
       if (arbres.length >= MAXT || !Clairieres.libre(b.p, 0.024)) continue;
-      addRes(arbres, MAXT, b.p.clone(), 0.7);
+      ajouterRessource(arbres, MAXT, b.p.clone(), 0.7);
       const t = arbres[arbres.length - 1];
       t.sap = true;
       t.age = 0;

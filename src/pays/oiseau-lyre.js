@@ -113,7 +113,7 @@ class OiseauLyre extends OiseauDeScene {
     return Sphere.autourDe(
       bushAustralien.c,
       0.15,
-      q => ozOk(q) && Planete.estDegage(q, 0.017) && Sphere.distance(q, bushAustralien.c) > 0.03 && loinDuRocher(q),
+      q => convientAuBush(q) && Planete.estDegage(q, 0.017) && Sphere.distance(q, bushAustralien.c) > 0.03 && loinDuRocher(q),
       60
     );
   }

@@ -57,7 +57,7 @@ class Anguilles extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !ocean.on) return;
     if (!this.M) {
-      if ((this.essai -= dt) <= 0) {
+      if (this.monTour(dt)) {
         this.essai = 16;
         this.peupler();
       }

@@ -45,15 +45,15 @@ class FeuEtRepousse extends Systeme {
           natureDesPays.T.find(t => t.k === 'bouleau')?.p,
           natureHabitee.R && natureHabitee.R.t.p
         ].every(c => !c || Sphere.distance(c, q) > 0.17) && natureDesPays.T.every(t => Sphere.distance(t.p, q) > 0.11),
-      ok = (q, r) => ntSec(q) && ntPlat(q, 0.055) && ntNu(q, r) && libre(q);
+      ok = (q, r) => estSurTerreSeche(q) && ntPlat(q, 0.055) && estLibreDeTroncsEtRochers(q, r) && libre(q);
     const c =
       Sphere.chercherLieu(q => ntSeul(q) && ok(q, 0.075), 900) ||
       Sphere.chercherLieu(q => ok(q, 0.055), 900) ||
-      Sphere.chercherLieu(q => ntSec(q) && libre(q) && ntNu(q, 0.04), 900);
+      Sphere.chercherLieu(q => estSurTerreSeche(q) && libre(q) && estLibreDeTroncsEtRochers(q, 0.04), 900);
     if (!c) return;
     this.on = 1;
     this.c = c;
-    const sol = q => ntSec(q) && ntNu(q, 0.02),
+    const sol = q => estSurTerreSeche(q) && estLibreDeTroncsEtRochers(q, 0.02),
       pl = (n, r, e, L = []) => {
         for (let i = 0; i < n; i++) {
           const q = Sphere.placeLibre(c, r, sol, L, e);
@@ -85,8 +85,8 @@ class FeuEtRepousse extends Systeme {
     }));
     this.E = pl(FEN.ep, 0.074, 0.009).map(p => ({ p, h: Sphere.capAuHasard(p), s: rnd(1.4, 2.1), d: rnd(0, 0.3), ph: rnd(0, 9), k: 0 }));
     this.Z = pl(FEN.ce, 0.08, 0.011).map(p => ({ p, h: Sphere.capAuHasard(p), r: rnd(0.09, 0.15), k: 0 }));
-    this.O = [0, 1].map(i => ({ ...ozOis(Sphere.decaler(c, 0.4, i * 3, new V3()), 2), i, k: 0, az: i * Math.PI, t: 0 }));
-    this.P = { ...ozOis(c, 0.4), st: 'loin', k: 0, t: 0, j: 0, ta: 0 };
+    this.O = [0, 1].map(i => ({ ...nouvelOiseau(Sphere.decaler(c, 0.4, i * 3, new V3()), 2), i, k: 0, az: i * Math.PI, t: 0 }));
+    this.P = { ...nouvelOiseau(c, 0.4), st: 'loin', k: 0, t: 0, j: 0, ta: 0 };
     this.R = Array.from({ length: 8 }, (_, i) => {
       const q = Sphere.placeLibre(c, 0.06, sol, [], 0.01) || c.clone();
       return {
@@ -419,10 +419,16 @@ class FeuEtRepousse extends Systeme {
       for (const o of this.O)
         if (o.k > 0.03 && see(o.p)) {
           const pi = o.pl === 1;
-          Dessin.repereEn(o.p, o.h, gfHaut(o, o.y), 2.2 * Math.min(1, o.k * 2), pi ? 0.9 : -0.04, pi ? 0 : 0.35);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 2.2 * Math.min(1, o.k * 2), pi ? 0.9 : -0.04, pi ? 0 : 0.35);
           _feA.copy(_zM);
           Dessin.ajouter(feMiC, _feA);
-          hbVole(_feA, pi || o.pl === 2 ? 0.7 * Math.sin(now * 12) : 0.12 + 0.12 * Math.sin(now * 1.7 + o.i), false, '#5a4030', 1.45);
+          battreDesAilesEn(
+            _feA,
+            pi || o.pl === 2 ? 0.7 * Math.sin(now * 12) : 0.12 + 0.12 * Math.sin(now * 1.7 + o.i),
+            false,
+            '#5a4030',
+            1.45
+          );
         }
       const P = this.P;
       if (P && P.k > 0.03 && see(P.p) && P.st !== 'loin') {
@@ -433,10 +439,10 @@ class FeuEtRepousse extends Systeme {
           _fe2.normalize();
         }
         const ta = po && P.ta > 0 ? 0.28 * Math.max(0, Math.sin(now * 58)) : 0;
-        Dessin.repereEn(P.p, po ? _fe2 : P.h, gfHaut(P, P.y), 1.35, po ? -1.15 + ta : 0.05);
+        Dessin.repereEn(P.p, po ? _fe2 : P.h, hauteurDesPattes(P, P.y), 1.35, po ? -1.15 + ta : 0.05);
         _feA.copy(_zM);
         Dessin.ajouter(fePcC, _feA);
-        hbVole(_feA, 0.8 * Math.sin(now * 19), po, '#26262e', 0.85);
+        battreDesAilesEn(_feA, 0.8 * Math.sin(now * 19), po, '#26262e', 0.85);
       }
       if (loin < 21)
         for (const r of this.R)
@@ -460,7 +466,7 @@ class FeuEtRepousse extends Systeme {
             );
             _feA.copy(_zM);
             Dessin.ajouter(fePxC, _feA, _feK.set(r.i < 2 ? '#ffffff' : '#ffe8c0'));
-            if (v) hbVole(_feA, 0.9 * Math.sin(now * 31 + r.ph), false, '#9a7450', 0.8);
+            if (v) battreDesAilesEn(_feA, 0.9 * Math.sin(now * 31 + r.ph), false, '#9a7450', 0.8);
           }
     }
     for (const m of feAll) {
@@ -533,7 +539,7 @@ class FeuEtRepousse extends Systeme {
     for (const r of this.R)
       if (r.k > 0.5 && !r.fu && r.i < 2 && Sphere.distance(r.p, p) < 0.015) {
         r.fu = 1;
-        ozVol(r, Sphere.autourDe(this.c, 0.07, ntSec, 12) || this.c, 0, 1.6);
+        commencerLEnvol(r, Sphere.autourDe(this.c, 0.07, estSurTerreSeche, 12) || this.c, 0, 1.6);
       }
     const P = this.P;
     if (P.st === 'tronc' && Sphere.distance(P.p, p) < 0.02) P.t = 0;
@@ -592,11 +598,11 @@ class FeuEtRepousse extends Systeme {
         continue;
       }
       if (o.pl) {
-        if (ozFil(o, dt, 0)) {
+        if (poursuivreLeVol(o, dt, 0)) {
           if (o.pl === 1) {
             o.pl = 2;
             this.noter('milanfeu', o.p);
-            ozVol(o, Sphere.decaler(o.p, 0.03, rnd(0, 6), new V3()), 0.9, 1.6);
+            commencerLEnvol(o, Sphere.decaler(o.p, 0.03, rnd(0, 6), new V3()), 0.9, 1.6);
           } else {
             o.pl = 0;
             o.t = rnd(6, 11);
@@ -620,7 +626,7 @@ class FeuEtRepousse extends Systeme {
       o.u = 1;
       if (feu && o.t <= 0 && o.k > 0.9) {
         o.pl = 1;
-        ozVol(o, Sphere.decaler(av, 0.02, rnd(0, 6), new V3()), 0.05, 1.1);
+        commencerLEnvol(o, Sphere.decaler(av, 0.02, rnd(0, 6), new V3()), 0.05, 1.1);
       }
     }
     /* le pic à dos noir ne vit que là où le feu est passé */
@@ -635,7 +641,7 @@ class FeuEtRepousse extends Systeme {
         feSaute(P, pick(bru));
         this.noter('picnoir', c);
       } else if (P.st !== 'loin') {
-        ozFil(P, dt, 0.25);
+        poursuivreLeVol(P, dt, 0.25);
         if (P.u >= 1) {
           P.t -= dt;
           P.ta = Math.max(0, P.ta - dt);
@@ -645,7 +651,7 @@ class FeuEtRepousse extends Systeme {
           } else if (!v) {
             P.st = 'part';
             P.at = null;
-            ozVol(P, Sphere.decaler(c, 0.35, rnd(0, 6), new V3()), 2.2, 5);
+            commencerLEnvol(P, Sphere.decaler(c, 0.35, rnd(0, 6), new V3()), 2.2, 5);
           } else if (P.t <= 0) {
             P.st = 'tronc';
             if (Math.random() < 0.6 && jour) {
@@ -672,7 +678,7 @@ class FeuEtRepousse extends Systeme {
       r.t -= dt;
       r.moving = 0;
       if (r.fu) {
-        if (ozFil(r, dt, 0.5)) {
+        if (poursuivreLeVol(r, dt, 0.5)) {
           r.fu = 0;
           if (danger) r.k = 0;
         }
@@ -681,7 +687,7 @@ class FeuEtRepousse extends Systeme {
       if (danger) {
         if (r.k > 0.5) {
           r.fu = 1;
-          ozVol(r, Sphere.decaler(c, 0.3, r.i * 0.4 + 1, new V3()), 1, 3);
+          commencerLEnvol(r, Sphere.decaler(c, 0.3, r.i * 0.4 + 1, new V3()), 1, 3);
           r.t = 1;
           if (!r.i) this.noter('perdrixvole', r.p);
         } else r.k = 0;
@@ -689,7 +695,7 @@ class FeuEtRepousse extends Systeme {
       }
       const vu = ad ? pou : petits;
       if (vu && r.k <= 0) {
-        const q = Sphere.autourDe(c, 0.06, ntSec, 12) || c;
+        const q = Sphere.autourDe(c, 0.06, estSurTerreSeche, 12) || c;
         r.p.copy(ad ? q : R[0].p);
         r.vp.copy(r.p);
         r.y = 0;
@@ -709,7 +715,7 @@ class FeuEtRepousse extends Systeme {
         } else r.tg = null;
       } else if (r.t <= 0) {
         r.t = rnd(4, 9);
-        r.tg = Sphere.autourDe(c, 0.065, q => ntSec(q) && this.T.every(t => Sphere.distance(fePo(t), q) > 0.008), 14);
+        r.tg = Sphere.autourDe(c, 0.065, q => estSurTerreSeche(q) && this.T.every(t => Sphere.distance(fePo(t), q) > 0.008), 14);
       }
       if (r.tg) {
         Animal.tournerVers(r, r.tg, dt * 5);
@@ -822,12 +828,12 @@ const feFla = Forme.enNombre(
   FEN.fl,
   new THREE.MeshBasicMaterial({ vertexColors: true })
 );
-const feMiC = hbOis('#6a4a36', '#a8745a', '#3a3230', 0.05, 2, [
+const feMiC = oiseauDesHaies('#6a4a36', '#a8745a', '#3a3230', 0.05, 2, [
     [Forme.boite(0.008, 0.0032, 0.026), '#6a4a36', Forme.place(0.009, 0.032, -0.078, 1, 1, 1, 0.18, 0.3)],
     [Forme.boite(0.008, 0.0032, 0.026), '#6a4a36', Forme.place(-0.009, 0.032, -0.078, 1, 1, 1, 0.18, -0.3)],
     [Forme.sphere(0.0155, 7, 5), '#a89a8c', Forme.place(0, 0.055, 0.0165)]
   ]),
-  fePcC = hbOis('#26262e', '#e8e6e0', '#6a6e78', 0.026, 1, [
+  fePcC = oiseauDesHaies('#26262e', '#e8e6e0', '#6a6e78', 0.026, 1, [
     [Forme.sphere(0.0085, 6, 4), '#ffd22e', Forme.place(0, 0.0655, 0.018, 1, 0.5, 1.2)],
     [Forme.boite(0.004, 0.012, 0.02), '#e8e6e0', Forme.place(0.0145, 0.05, 0.02)],
     [Forme.boite(0.004, 0.012, 0.02), '#e8e6e0', Forme.place(-0.0145, 0.05, 0.02)]
@@ -858,7 +864,7 @@ function feSaute(P, t) {
   P.at = t;
   const p = t.P[t.i ^ 1],
     q = Sphere.decaler(p, 0.0032 * t.s, rnd(0, 6), new V3());
-  ozVol(P, q, rnd(0.2, 0.34) * t.s, 1.4);
+  commencerLEnvol(P, q, rnd(0.2, 0.34) * t.s, 1.4);
   P.t = P.T + rnd(1, 2.5);
   P.c = p;
 }

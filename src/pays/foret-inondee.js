@@ -29,13 +29,13 @@ class ForetInondee extends Systeme {
   }
 
   peupler() {
-    const g = meGraine(Math.abs(Math.floor(jungle.B.x * 99991)) + 391),
+    const g = hasardSeme(Math.abs(Math.floor(jungle.B.x * 99991)) + 391),
       c = NappeDeSaison.creux(
         jungle.c,
         0.16,
         0.085,
         q =>
-          jgOk(q) &&
+          convientALaJungle(q) &&
           !(natureDesPays.S && natureDesPays.S.c && Sphere.distance(natureDesPays.S.c, q) < 0.07) &&
           Sphere.distance(q, jungle.B) > JGE + 0.02,
         g,
@@ -72,7 +72,7 @@ class ForetInondee extends Systeme {
   vivre(dt) {
     if (relief.play || !jungle.on || !jungle.B) return;
     if (!this.N) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 6;
       return this.peupler();
     }

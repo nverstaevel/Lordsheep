@@ -200,7 +200,7 @@ const bmCoq = Forme.enNombreAvecContour(
     6,
     0.0018
   );
-const bmHuC = hbOis('#1e1e26', '#ffffff', '#ff5a22', 0.02, BWN.hu, [
+const bmHuC = oiseauDesHaies('#1e1e26', '#ffffff', '#ff5a22', 0.02, BWN.hu, [
   [Forme.cone(0.0044, 0.042, 5), '#ff5a22', Forme.place(0, 0.051, 0.054, 1, 1, 1, Math.PI / 2)],
   [Forme.sphere(0.004, 5, 4), '#ff3a1a', Forme.place(0.0098, 0.055, 0.0262)],
   [Forme.sphere(0.004, 5, 4), '#ff3a1a', Forme.place(-0.0098, 0.055, 0.0262)],
@@ -268,7 +268,7 @@ const bmMcC = Forme.enNombreAvecContour(
     BWN.mc + 1,
     0.001
   );
-const bmMoC = hbOis('#ffffff', '#ffffff', '#e8d83a', 0.026, BWN.mo + 1, [
+const bmMoC = oiseauDesHaies('#ffffff', '#ffffff', '#e8d83a', 0.026, BWN.mo + 1, [
   [Forme.sphere(0.0195, 8, 6), '#a8b4c4', Forme.place(0, 0.036, -0.008, 0.98, 0.8, 1.25)],
   [Forme.boite(0.012, 0.0034, 0.01), '#22242e', Forme.place(0, 0.0325, -0.048)]
 ]);

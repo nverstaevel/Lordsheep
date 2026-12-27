@@ -454,9 +454,9 @@ class Iles extends Systeme {
           d = f.st === 'danse',
           u = d ? f.dt * 3.1 : 0,
           ciel = d && Math.sin(f.dt * 0.85) > 0.55 ? 1 : 0;
-        f.ci = gjVers(f.ci || 0, ciel, 5);
-        f.ou = gjVers(f.ou || 0, air ? 1 : f.ci * 0.75, 7);
-        f.pi = gjVers(f.pi || 0, f.st === 'plonge' ? 1.5 : air ? 0.95 : 0, 7);
+        f.ci = glisserVers(f.ci || 0, ciel, 5);
+        f.ou = glisserVers(f.ou || 0, air ? 1 : f.ci * 0.75, 7);
+        f.pi = glisserVers(f.pi || 0, f.st === 'plonge' ? 1.5 : air ? 0.95 : 0, 7);
         const bal = d ? 0.16 * Math.sin(u) : f.v ? 0.16 * Math.sin(now * 9) : 0,
           r0 =
             air || f.st === 'flotte'
@@ -504,7 +504,7 @@ class Iles extends Systeme {
           na = mer && o.st !== 'soleil',
           bond = na ? Math.sin(u) : 0,
           gal = !na && o.v ? Math.sin(o.pas) : 0;
-        o.te = gjVers(
+        o.te = glisserVers(
           o.te || 0,
           o.st === 'soleil' ? (o.ab > 0 ? 0.5 : (o.i + Math.floor(now / 13)) % 3 ? -0.95 : 0.15) : na ? -1.1 : 0.1,
           3
@@ -551,7 +551,7 @@ class Iles extends Systeme {
         const va = m.v0 ? 1 : 0,
           bo = m.bo || 0,
           s = Math.sin(m.pas);
-        m.w = gjVers(m.w || 0, va, 7);
+        m.w = glisserVers(m.w || 0, va, 7);
         Dessin.repereEn(
           m.vp,
           m.h,

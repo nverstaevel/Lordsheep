@@ -22,13 +22,13 @@ function vivreUnPas(dt) {
   directionDuSoleil.set(Math.cos(ang), 0.35, Math.sin(ang)).normalize();
 
   ecosysteme.battre(dt);
-  grassTick(dt);
+  pousserLHerbe(dt);
   if (eauDuMonde.on) eauDuMonde.vivreNuages(dt);
   for (const r of lapins) if (r.alive) r.vivreSaJournee(dt);
   if (lapins.some(r => !r.alive)) lapins = lapins.filter(r => r.alive);
-  faunaTick(dt);
+  vieDeLaFaune(dt);
 
-  treeTick(dt);
+  pousserLesArbres(dt);
 
   if (T > nextGrass) {
     nextGrass = T + 3;

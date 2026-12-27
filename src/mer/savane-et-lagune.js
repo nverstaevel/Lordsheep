@@ -66,7 +66,7 @@ class SavaneEtLagune {
         const q =
           Sphere.chercherLieu(
             q =>
-              okSu(q) &&
+              convientAuxSuricates(q) &&
               Planete.altitude(q) > 0.012 &&
               Planete.convientAuxElephants(q) &&
               !(vieDesSuricates.C && vieDesSuricates.C.p.dot(q) > Math.cos(0.17)) &&
@@ -75,7 +75,7 @@ class SavaneEtLagune {
             300,
             M0.p,
             0.34
-          ) || Sphere.chercherLieu(q => okSu(q) && Planete.convientAuxElephants(q), 200, G.c, 0.28);
+          ) || Sphere.chercherLieu(q => convientAuxSuricates(q) && Planete.convientAuxElephants(q), 200, G.c, 0.28);
         if (q) {
           W = { p: q, h: Sphere.capAuHasard(q), k: 0, t: 200, n: 0, vu: {} };
           this.W.push(W);
@@ -775,7 +775,7 @@ class SavaneEtLagune {
     Sons.bruit('flamant', F.c);
     for (const m of F.M) {
       m.dl = Sphere.distance(m.p, F.org) * 14 + rnd(0, 0.35);
-      m.dest = Sphere.autourDe(c, 0.1, okLag, 40) || c.clone();
+      m.dest = Sphere.autourDe(c, 0.1, convientALaLagune, 40) || c.clone();
     }
     if (F.c.dot(contemplation.vc) > 0.8) {
       contemplation.evenement('nuagerose', F.c);
@@ -877,7 +877,10 @@ class SavaneEtLagune {
         .copy(F.pc)
         .addScaledVector(F.D, 0.03 * F.sg)
         .normalize();
-      if (F.dt <= 0 && (!okLag(_sp) || (Sphere.distance(F.pc, F.c) > 0.05 && F.pc.dot(F.c) > _sp.dot(F.c)) || Math.random() < dt * 0.06)) {
+      if (
+        F.dt <= 0 &&
+        (!convientALaLagune(_sp) || (Sphere.distance(F.pc, F.c) > 0.05 && F.pc.dot(F.c) > _sp.dot(F.c)) || Math.random() < dt * 0.06)
+      ) {
         F.sg *= -1;
         F.dt = 2.2;
       }
@@ -885,7 +888,7 @@ class SavaneEtLagune {
         .copy(F.pc)
         .addScaledVector(F.D, 0.008 * F.sg * dt)
         .normalize();
-      if (okLag(_sp)) F.pc.copy(_sp);
+      if (convientALaLagune(_sp)) F.pc.copy(_sp);
       F.D.addScaledVector(F.pc, -F.pc.dot(F.D)).normalize();
     }
     const col = Math.ceil(Math.sqrt(M.length * 0.7));
@@ -903,7 +906,7 @@ class SavaneEtLagune {
           z = (Math.floor(m.i / col) - (M.length / col - 1) / 2) * 0.0265;
         _sp.copy(F.pc).addScaledVector(_sq, x).addScaledVector(F.D, z).normalize();
         const d = Sphere.distance(m.p, _sp);
-        if (d > 0.0012 && okLag(_sp)) {
+        if (d > 0.0012 && convientALaLagune(_sp)) {
           const v = Math.min(d, (d > 0.012 ? 0.022 : 0.0095) * dt);
           _oa.copy(_sp).sub(m.p).normalize();
           m.p.addScaledVector(_oa, v).normalize();
@@ -914,14 +917,14 @@ class SavaneEtLagune {
       }
       if (F.st === 'dort') {
         m.moving = 0;
-        if (!m.tg) m.tg = Sphere.autourDe(F.c, 0.075, okLag, 20) || m.p.clone();
+        if (!m.tg) m.tg = Sphere.autourDe(F.c, 0.075, convientALaLagune, 20) || m.p.clone();
       }
       if (!m.tg || (F.st === 'filtre' && m.t <= 0)) {
         m.t = rnd(5, 12);
-        m.tg = Sphere.autourDe(F.c, 0.115, okLag, 14) || m.p.clone();
+        m.tg = Sphere.autourDe(F.c, 0.115, convientALaLagune, 14) || m.p.clone();
       }
       if (Sphere.distance(m.p, m.tg) > 0.012) {
-        if (Animal.marcherVers(m, m.tg, F.st === 'dort' ? 0.009 : 0.0042, dt, okLag) || m.done) {
+        if (Animal.marcherVers(m, m.tg, F.st === 'dort' ? 0.009 : 0.0042, dt, convientALaLagune) || m.done) {
           m.done = false;
           m.tg = m.p.clone();
         }
@@ -940,9 +943,9 @@ class SavaneEtLagune {
           .sub(b.p)
           .multiplyScalar(((r - d) / d) * Math.min(0.5, dt * 3));
         _ob.copy(a.p).add(_oa).normalize();
-        if (okLag(_ob)) a.p.copy(_ob);
+        if (convientALaLagune(_ob)) a.p.copy(_ob);
         _ob.copy(b.p).sub(_oa).normalize();
-        if (okLag(_ob)) b.p.copy(_ob);
+        if (convientALaLagune(_ob)) b.p.copy(_ob);
       }
   }
 

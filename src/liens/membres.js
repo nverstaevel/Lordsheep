@@ -42,7 +42,7 @@ class Membres {
     return {
       v: MOUVEMENTS_DE_TOUS[k].v,
       aller: (p, v) => e.marcherVers(c, p, v, dt),
-      tourner: p => cxTour(e, p, dt * 2.6),
+      tourner: p => tournerLaTeteVers(e, p, dt * 2.6),
       poser: (h, y, g = 0, couche = 0) => {
         q.hd = clamp(h * 0.75, -0.35, 0.6);
         q.ny = y * 0.7;

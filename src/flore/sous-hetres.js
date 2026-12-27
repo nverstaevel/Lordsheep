@@ -22,7 +22,7 @@ const jaM = Forme.enNombreAvecContour(
       Forme.branche(Forme.point(0, 0, 0), Forme.point(0.035 * Math.cos(i * 2.1), 0.04, 0.035 * Math.sin(i * 2.1)), 0.0045, 0.001, '#6fae52')
     )
   ]),
-  plPi(170),
+  pourCeBois(170),
   0.0012
 );
 const jaF = Forme.enNombreAvecContour(
@@ -31,7 +31,7 @@ const jaF = Forme.enNombreAvecContour(
     [Forme.sphere(0.024, 6, 3), '#e2e2e2', Forme.place(0.036, 0.002, 0.014, 1, 0.1, 0.7, 0, 1)],
     [Forme.sphere(0.026, 6, 3), '#f0f0f0', Forme.place(-0.02, 0.003, 0.032, 1, 0.1, 0.7, 0, 2)]
   ]),
-  plPi(90),
+  pourCeBois(90),
   0
 );
 const jaR = Forme.enNombre(
@@ -43,19 +43,19 @@ const jaR = Forme.enNombre(
   8,
   new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, ...LUEUR })
 );
-function jaSim() {
+function vieDesHetres() {
   for (const s of quatreBois.vus())
     if (s.k === 'hetre' && !s.G) {
-      const rn = meGraine(Math.floor(s.p.y * 9999) + 5);
+      const rn = hasardSeme(Math.floor(s.p.y * 9999) + 5);
       s.G = [];
-      for (let i = 0; i < plPi(170) * 1.3 && s.G.length < plPi(85); i++) {
+      for (let i = 0; i < pourCeBois(170) * 1.3 && s.G.length < pourCeBois(85); i++) {
         const p = Sphere.decaler(s.p, 0.095 * Math.sqrt(rn()), rn() * TAU, new V3());
         if (Planete.convientAuxArbres(p)) s.G.push({ p, h: Sphere.capTire(p, rn), s: 0.7 + 0.7 * rn(), d: rn() * 0.2 });
       }
       s.R = [0, 1, 2, 3].map(i => ({ a: i * 1.6 + rn(), r: 0.02 + 0.045 * rn(), ph: rn() * 9 }));
     }
 }
-function jaFrame(rdt, now) {
+function dessinDesHetres(rdt, now) {
   jaM.count = jaF.count = jaR.count = 0;
   if (relief.play || positionDeVue.d > 24) return;
   const f = ecosysteme.f,
@@ -88,7 +88,7 @@ function jaFrame(rdt, now) {
       for (const r of s.R) {
         Sphere.decaler(s.p, r.r, r.a + now * 0.008, _pl1);
         const x = _pl2.copy(directionDuSoleil).addScaledVector(_pl1, -_pl1.dot(directionDuSoleil));
-        if (x.lengthSq() < 1e-4) x.copy(tgFixe(_pl1));
+        if (x.lengthSq() < 1e-4) x.copy(directionStable(_pl1));
         Dessin.repereEn(
           _pl1,
           x.normalize(),
@@ -115,11 +115,11 @@ class SousLesHetres extends Systeme {
   }
 
   vivre(dt) {
-    return jaSim(dt);
+    return vieDesHetres(dt);
   }
 
   dessiner(dtReel, maintenant) {
-    return jaFrame(dtReel, maintenant);
+    return dessinDesHetres(dtReel, maintenant);
   }
 }
 new SousLesHetres().brancher();

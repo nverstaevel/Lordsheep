@@ -25,7 +25,7 @@ class Caracteres extends Systeme {
           if (e.cra && this.t - (e.cra.vu ?? (e.cra.vu = this.t)) > 1.5) {
             const s = e.st,
               t = e.t;
-            caFin(e);
+            finirEnvie(e);
             e.st = s;
             e.t = t;
           }
@@ -55,7 +55,7 @@ class Caracteres extends Systeme {
   tenir(k, e, dt) {
     const c = e.cra;
     if (!this.on || !memoireDePlanete.on || relief.play) {
-      if (c) caFin(e);
+      if (c) finirEnvie(e);
       return false;
     }
     if (!c) {
@@ -63,14 +63,14 @@ class Caracteres extends Systeme {
       if (e.crv === undefined) e.crv = rnd(4, 45);
       if ((e.crv -= dt) > 0) return false;
       e.crv = rnd(6, 14);
-      if (e.p.dot(contemplation.vc) < 0.8 || !caLibre(k, e)) return false;
-      const n = caNom(e);
+      if (e.p.dot(contemplation.vc) < 0.8 || !estLibrePourUneEnvie(k, e)) return false;
+      const n = motDeCaractere(e);
       if (!n) return false;
       if (rythmes.lancer(k, e)) return true;
       const soir = e.p.dot(directionDuSoleil) < 0.3,
         L = CAE[n];
       const q = soir && Math.random() < 0.5 ? 'coin' : pick(L);
-      return !!caLance(k, e, q);
+      return !!lancerEnvie(k, e, q);
     }
     if (
       e.al > 0 ||
@@ -83,7 +83,7 @@ class Caracteres extends Systeme {
       (k !== 'wolf' && k !== 'fox' && Horloge.faitNuit(e.p)) ||
       orages.entrer(e.p, 'blizzard')
     ) {
-      caFin(e);
+      finirEnvie(e);
       return false;
     }
     const K = MOUVEMENTS[k],
@@ -109,7 +109,7 @@ class Caracteres extends Systeme {
         c.ph = 1;
         c.t = 0;
         if (Sphere.distance(e.p, p) > d + 0.05) {
-          caFin(e);
+          finirEnvie(e);
           return false;
         }
         this.noterVu(c.k, e);
@@ -124,12 +124,12 @@ class Caracteres extends Systeme {
       tourne = p => Animal.orienter(e, p, Math.min(1, dt * 2.6));
     if (Membres.ENVIES[c.k]) {
       if (Membres.ENVIES[c.k]().tenir(k, e, c, dt, Membres.duMarcheur(k, e, dt, q, K, ok, tourne))) return true;
-      if (e.cra === c) caFin(e);
+      if (e.cra === c) finirEnvie(e);
       return !!e.cra;
     }
     if (c.k === 'halte') {
       if (rythmes.tenir(k, e, c, dt, q, K, ok, tourne)) return true;
-      caFin(e);
+      finirEnvie(e);
       return false;
     }
     if (c.k === 'approche') {
@@ -205,7 +205,7 @@ class Caracteres extends Systeme {
         c.c.copy(e.p);
         c.a += Math.PI;
         if ((c.bute = (c.bute || 0) + 1) > 6) {
-          caFin(e);
+          finirEnvie(e);
           return false;
         }
         return true;
@@ -226,9 +226,9 @@ class Caracteres extends Systeme {
       if (k === 'sheep' && !(e.hop > 0) && t > 1.2 && Math.random() < dt) e.hop = 0.85;
       if (t > 3) {
         const o = c.o;
-        caFin(e);
-        caLance(k, e, 'gambade', { s: 1, d: 6 });
-        if (caLibre(k, o) && !o.cra) caLance(k, o, 'gambade', { s: 1, d: 5.5 });
+        finirEnvie(e);
+        lancerEnvie(k, e, 'gambade', { s: 1, d: 6 });
+        if (estLibrePourUneEnvie(k, o) && !o.cra) lancerEnvie(k, o, 'gambade', { s: 1, d: 5.5 });
         if (e.cra && o.cra) {
           o.cra.c = e.cra.c;
           o.cra.a = e.cra.a + Math.PI;
@@ -255,13 +255,13 @@ class Caracteres extends Systeme {
     } else if (c.k === 'blotti' || c.k === 'ami') {
       const o = c.o;
       if (!c.sec) {
-        if (!o.cra && caLibre(k, o)) {
-          caLance(k, o, c.k, { o: e, sec: 1, d: c.d });
+        if (!o.cra && estLibrePourUneEnvie(k, o)) {
+          lancerEnvie(k, o, c.k, { o: e, sec: 1, d: c.d });
           if (o.cra) o.cra.ph = 1;
         }
       }
       if (c.sec && (!o.cra || o.cra.o !== e)) {
-        caFin(e);
+        finirEnvie(e);
         return false;
       }
       if (c.sec) {
@@ -292,7 +292,7 @@ class Caracteres extends Systeme {
             .negate()
             .normalize();
           if (!ok(cib)) {
-            caFin(e);
+            finirEnvie(e);
             return false;
           }
         }
@@ -314,7 +314,7 @@ class Caracteres extends Systeme {
             f();
           }
           if (e.cra === c && c.t > c.d * 0.6) {
-            caFin(e);
+            finirEnvie(e);
             return false;
           }
           return true;
@@ -332,7 +332,7 @@ class Caracteres extends Systeme {
             toucherLesBetes.noterVu('toubeche', e);
           }
           if (c.t > c.d) {
-            caFin(e);
+            finirEnvie(e);
             return false;
           }
           return true;
@@ -356,7 +356,7 @@ class Caracteres extends Systeme {
       c.ph = 1;
       pose('idle');
       tourne(c.o.p);
-      const u = rnBosse(t, 0.3, 0.7, 1.5, 2);
+      const u = monterPuisRedescendre(t, 0.3, 0.7, 1.5, 2);
       q.h = -0.1 - 0.55 * u;
       q.y = 0;
       if (!c.cri && t > 0.7) {
@@ -368,7 +368,7 @@ class Caracteres extends Systeme {
       if (!c.rep && t > 2.6) {
         c.rep = 1;
         const o = c.o;
-        if (caLibre(k, o) && !o.cra && !c.sec) caLance(k, o, 'appelle', { o: e, sec: 1, d: 3.6, rep: 1 });
+        if (estLibrePourUneEnvie(k, o) && !o.cra && !c.sec) lancerEnvie(k, o, 'appelle', { o: e, sec: 1, d: 3.6, rep: 1 });
       }
     } else if (c.k === 'defi') {
       c.ph = 1;
@@ -388,14 +388,14 @@ class Caracteres extends Systeme {
           tourne
         )
       ) {
-        caFin(e);
+        finirEnvie(e);
         return false;
       }
     } else if (c.k === 'ecoute') {
       c.ph = 1;
       pose('idle');
       if (e.ecouterLaQuestion(c, q, tourne)) {
-        caFin(e);
+        finirEnvie(e);
         return false;
       }
     } else if (c.k === 'mefie') {
@@ -417,13 +417,13 @@ class Caracteres extends Systeme {
           tourne
         )
       ) {
-        caFin(e);
+        finirEnvie(e);
         return false;
       }
     } else if (c.k === 'place') {
       if (c.ph) pose('idle');
       if (vidPlaceQ(k, e, c, dt, q, va, tourne)) {
-        caFin(e);
+        finirEnvie(e);
         return false;
       }
     } else if (c.k === 'debout') {
@@ -499,7 +499,7 @@ class Caracteres extends Systeme {
       if (c.ph) pose('idle');
       if (triBorneQ(k, e, c, dt, q, va, tourne)) {
         if (e.cra === c) {
-          caFin(e);
+          finirEnvie(e);
           return false;
         }
         return true;
@@ -508,7 +508,7 @@ class Caracteres extends Systeme {
       c.ph = 1;
       pose('idle');
       if (vgAttend(k, e, c.vx, c, q, dt)) {
-        caFin(e);
+        finirEnvie(e);
         return false;
       }
     } else if (c.k === 'frotte') {
@@ -543,7 +543,7 @@ class Caracteres extends Systeme {
       q.y = 0.15 * Math.sin(t * 0.5);
     }
     if (e.cra === c && c.t > c.d && (c.ph || c.t > 16)) {
-      caFin(e);
+      finirEnvie(e);
       return false;
     }
     return true;
@@ -571,7 +571,7 @@ class Caracteres extends Systeme {
 
   /* au repos, chaque caractère a sa façon de se tenir : elle s'ajoute à la pose, elle ne la remplace pas */
   pointEn(e, r, q) {
-    const n = caNom(e);
+    const n = motDeCaractere(e);
     if (!n || !this.on || r.a > 0.12 || (q.f || 0) > 0.5 || q.g || e.vp.dot(contemplation.vc) < 0.9) return q;
     const t = this.t + (r.cp ?? (r.cp = Math.random() * 40)),
       o = Object.assign({}, q),

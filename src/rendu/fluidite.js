@@ -88,7 +88,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v432',
+      'Lordsheep v438',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -131,7 +131,7 @@ function fuPart() {
   fluidite.R = [];
   $('fuR').hidden = true;
   $('fuB').hidden = false;
-  czPanel(false);
+  ouvrirLaPause(false);
   fluidite.suivre();
 }
 

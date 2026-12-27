@@ -20,7 +20,7 @@ class PetitsColeopteres extends Systeme {
   peupler() {
     const H = roncesEtHaies.L;
     if (!H || !H.length || !ruisseaux.L) return;
-    const g = meGraine(Math.abs(Math.floor(H[0].p.x * 99991)) + 405);
+    const g = hasardSeme(Math.abs(Math.floor(H[0].p.x * 99991)) + 405);
     this.L = 1;
     this.C = Array.from({ length: CPN.cetoines }, (_, i) =>
       Object.assign(PetitesAiles.naitre(H[i % H.length].p, i, g), { c: H[i % H.length].p, f: null })
@@ -77,7 +77,7 @@ class PetitsColeopteres extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.L) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 7;
       return this.peupler();
     }
@@ -223,7 +223,7 @@ class PetitsColeopteres extends Systeme {
         }
         const vol = o.st === 'vole',
           y = vol ? o.y : y0 + o.H * Math.max(0.05, o.u) - 0.001,
-          ouvre = vol ? 1 : o.st === 'hesite' ? clSs(1.2, 0.2, o.t) : 0;
+          ouvre = vol ? 1 : o.st === 'hesite' ? adoucirEntre(1.2, 0.2, o.t) : 0;
         Dessin.repereEn(
           vol ? o.p : o.b,
           o.h,

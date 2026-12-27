@@ -59,20 +59,20 @@ class GrandsFonds extends Systeme {
       X = this.R,
       F = this.F;
     /* les lanternes : en bas le jour, en haut la nuit */
-    if (dpVa(L, L.but, L.pe > 0 ? 0.05 : 0.016, dt, 0.8) || !dpEau(L.p)) L.but = this.estLoin(L.p, 0.06);
+    if (nagerVers(L, L.but, L.pe > 0 ? 0.05 : 0.016, dt, 0.8) || !estEnEauProfonde(L.p)) L.but = this.estLoin(L.p, 0.06);
     L.pe = Math.max(0, (L.pe || 0) - dt);
     if (nuit !== L.nu) {
       if (L.nu !== undefined) this.noter(nuit ? 'lanternemonte' : 'lanternedescend', L.p);
       L.nu = nuit;
     }
-    dpPlonge(L, nuit ? R - 0.16 : 0, dt, 0.12);
+    changerDeProfondeur(L, nuit ? R - 0.16 : 0, dt, 0.12);
     /* la baudroie */
     B.t -= dt;
     B.gu = Math.max(0, B.gu - dt * 2);
     const pr = Sphere.distance(B.p, L.p) < 0.03 && Math.abs(B.r - L.r) < 0.25;
     if (B.st === 'peche') {
-      if (!B.but || dpVa(B, B.but, 0.0035, dt, 0.5) || !dpEau(B.p)) B.but = this.estLoin(B.p, 0.03);
-      dpPlonge(B, dpSol(B.p) + 0.16, dt, 0.3);
+      if (!B.but || nagerVers(B, B.but, 0.0035, dt, 0.5) || !estEnEauProfonde(B.p)) B.but = this.estLoin(B.p, 0.03);
+      changerDeProfondeur(B, dpSol(B.p) + 0.16, dt, 0.3);
       if (B.t <= 0) {
         B.t = rnd(10, 18);
         this.noter('baudroielampe', B.p);
@@ -91,11 +91,11 @@ class GrandsFonds extends Systeme {
     /* le cachalot et le calmar */
     W.t -= dt;
     const vh = () => {
-      if (!W.but || dpVa(W, W.but, 0.02, dt, 0.6) || !dpEau(W.p)) W.but = this.estLoin(W.p, 0.1);
+      if (!W.but || nagerVers(W, W.but, 0.02, dt, 0.6) || !estEnEauProfonde(W.p)) W.but = this.estLoin(W.p, 0.1);
     };
     if (W.st === 'haut') {
       vh();
-      dpPlonge(W, R - 0.1, dt, 0.9);
+      changerDeProfondeur(W, R - 0.1, dt, 0.9);
       if (W.t < 6 && W.r > R - 0.16 && !W.so) {
         W.so = 1;
         const q = Sphere.decalerVers(W.p, W.h, 0.035);
@@ -111,14 +111,14 @@ class GrandsFonds extends Systeme {
       }
     } else if (W.st === 'sonde') {
       const d = Sphere.distance(W.p, K.p);
-      dpVa(W, K.p, d < 0.06 ? 0.034 : 0.026, dt, 1.1);
-      dpPlonge(W, K.r, dt, 1.1);
+      nagerVers(W, K.p, d < 0.06 ? 0.034 : 0.026, dt, 1.1);
+      changerDeProfondeur(W, K.r, dt, 1.1);
       if (d < 0.042 && Math.abs(W.r - K.r) < 0.22 && K.st === 'derive') {
         K.st = 'fuit';
         K.t = 5;
         K.ec = 1;
         K.but = Sphere.decalerVers(K.p, _d1.copy(K.p).sub(W.p), 0.12);
-        if (!dpEau(K.but)) K.but = this.estLoin(K.p, 0.1);
+        if (!estEnEauProfonde(K.but)) K.but = this.estLoin(K.p, 0.1);
         for (let i = 0; i < 9; i++)
           ocean.bulles(
             K.p,
@@ -139,14 +139,14 @@ class GrandsFonds extends Systeme {
       }
     } else if (W.st === 'cherche') {
       vh();
-      dpPlonge(W, K.r, dt, 0.5);
+      changerDeProfondeur(W, K.r, dt, 0.5);
       if (W.t <= 0) {
         W.st = 'remonte';
         W.t = 12;
       }
     } else {
       vh();
-      dpPlonge(W, R - 0.1, dt, 1.1);
+      changerDeProfondeur(W, R - 0.1, dt, 1.1);
       if (W.t <= 0) {
         W.st = 'haut';
         W.t = rnd(20, 32);
@@ -158,7 +158,7 @@ class GrandsFonds extends Systeme {
       }
     }
     if (W.st === 'debout') {
-      dpPlonge(W, R - 0.42, dt, 0.6);
+      changerDeProfondeur(W, R - 0.42, dt, 0.6);
       W.de = Math.min(1, (W.de || 0) + dt * 0.3);
       if (W.t <= 0) {
         W.st = 'haut';
@@ -167,8 +167,8 @@ class GrandsFonds extends Systeme {
     } else W.de = Math.max(0, (W.de || 0) - dt * 0.4);
     K.t -= dt;
     if (K.st === 'fuit') {
-      dpVa(K, K.but, 0.055 * clamp(K.t / 4, 0.2, 1), dt, 5);
-      dpPlonge(K, 0, dt, 0.5);
+      nagerVers(K, K.but, 0.055 * clamp(K.t / 4, 0.2, 1), dt, 5);
+      changerDeProfondeur(K, 0, dt, 0.5);
       K.c = Math.min(1, K.c + dt * 2);
       if (K.t <= 0) {
         K.st = 'derive';
@@ -176,13 +176,14 @@ class GrandsFonds extends Systeme {
       }
     } else {
       K.c = Math.max(0, K.c - dt * 0.3);
-      if (!K.but || dpVa(K, K.but, 0.006, dt, 0.5) || !dpEau(K.p)) K.but = this.estLoin(K.p, 0.07);
-      dpPlonge(K, R - (nuit ? 0.3 : 0.55), dt, 0.3);
+      if (!K.but || nagerVers(K, K.but, 0.006, dt, 0.5) || !estEnEauProfonde(K.p)) K.but = this.estLoin(K.p, 0.07);
+      changerDeProfondeur(K, R - (nuit ? 0.3 : 0.55), dt, 0.3);
     }
     for (const o of this.D) {
       o.t -= dt;
-      if (!o.but || dpVa(o, o.but, 0.0042, dt, 0.8) || !dpEau(o.p)) o.but = Sphere.autourDe(o.p, 0.06, dpEau, 10) || this.estLoin(o.p);
-      dpPlonge(o, dpSol(o.p) + (Math.sin(heureDuMonde * 0.13 + o.ph) > 0.3 ? 0.28 : 0.1), dt, 0.25);
+      if (!o.but || nagerVers(o, o.but, 0.0042, dt, 0.8) || !estEnEauProfonde(o.p))
+        o.but = Sphere.autourDe(o.p, 0.06, estEnEauProfonde, 10) || this.estLoin(o.p);
+      changerDeProfondeur(o, dpSol(o.p) + (Math.sin(heureDuMonde * 0.13 + o.ph) > 0.3 ? 0.28 : 0.1), dt, 0.25);
       if (o.t <= 0) {
         o.t = 30;
         if (Regard.estAutour(o.p, 0.1)) this.noter('dumbovole', o.p);
@@ -191,7 +192,7 @@ class GrandsFonds extends Systeme {
     for (const o of this.T) {
       o.p.addScaledVector(o.h, 0.0011 * dt).normalize();
       o.h.addScaledVector(o.p, -o.p.dot(o.h)).normalize();
-      if (!dpEau(o.p)) o.h.negate();
+      if (!estEnEauProfonde(o.p)) o.h.negate();
       const s = dpSol(o.p) + 0.1;
       o.r +=
         (clamp(s + (R - 0.1 - s) * (o.q + (nuit ? 0.35 : 0) + 0.15 * Math.sin(heureDuMonde * 0.09 + o.ph)), s, R - 0.06) - o.r) *
@@ -199,8 +200,8 @@ class GrandsFonds extends Systeme {
     }
     {
       const S = this.S;
-      if (dpVa(S, S.but, 0.007, dt, 0.35) || !dpEau(S.p)) S.but = this.estLoin(S.p, 0.1);
-      dpPlonge(S, R - (nuit ? 0.26 : 0.46) + 0.12 * Math.sin(heureDuMonde * 0.1), dt, 0.2);
+      if (nagerVers(S, S.but, 0.007, dt, 0.35) || !estEnEauProfonde(S.p)) S.but = this.estLoin(S.p, 0.1);
+      changerDeProfondeur(S, R - (nuit ? 0.26 : 0.46) + 0.12 * Math.sin(heureDuMonde * 0.1), dt, 0.2);
       if (!S.H.length || Sphere.distance(S.H[0].p, S.p) > 0.0042) {
         S.H.unshift({ p: S.p.clone(), r: S.r });
         if (S.H.length > DPN.si) S.H.pop();
@@ -232,9 +233,9 @@ class GrandsFonds extends Systeme {
       X.k = clamp(X.k + (X.t > 4 ? 0.5 : -0.4) * dt, 0, 1);
       X.a += dt * 0.16;
       const q = Sphere.decaler(X.S.p, 0.045 + 0.02 * Math.sin(X.a * 0.7), X.a, _d3);
-      dpVa(X, Planete.altitude(q) < -0.02 ? q.clone() : X.S.p, 0.012, dt, 0.9);
+      nagerVers(X, Planete.altitude(q) < -0.02 ? q.clone() : X.S.p, 0.012, dt, 0.9);
       X.g = 0.2;
-      dpPlonge(X, R - 0.17, dt, 0.5);
+      changerDeProfondeur(X, R - 0.17, dt, 0.5);
       if (X.t < 30 && !X.d1) {
         X.d1 = 1;
         this.noter('requinbaleinemange', X.p);
@@ -539,7 +540,7 @@ class GrandsFonds extends Systeme {
   estLoin(a, m = 0.1) {
     for (let i = 0; i < 24; i++) {
       const q = Sphere.decaler(this.c, rnd(0, 0.19), rnd(0, TAU), _d3);
-      if (dpEau(q) && Sphere.distance(q, a) > m) return q.clone();
+      if (estEnEauProfonde(q) && Sphere.distance(q, a) > m) return q.clone();
     }
     return this.c.clone();
   }

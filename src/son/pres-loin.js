@@ -38,7 +38,7 @@ class EcoutePresEtLoin extends Systeme {
     r.connect(d);
     p.connect(sortieAudio.amb);
     this.e = { g, d, f, p };
-    this.v = psBed('bandpass', 760, 11);
+    this.v = nappeDePaysage('bandpass', 760, 11);
     this.ctx = c;
   }
 

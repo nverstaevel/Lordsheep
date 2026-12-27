@@ -28,16 +28,16 @@ class VieDeSouche extends Systeme {
           souBon(q) &&
           Planete.bruitDeForet(q) > 0.05 &&
           !Planete.estTropRaide(q) &&
-          S.every(o => Sphere.distance(tlV(o.q), q) > 0.35) &&
+          S.every(o => Sphere.distance(depuisTroisNombres(o.q), q) > 0.35) &&
           !arbres.some(t => Sphere.distance(t.p, q) < 0.03) &&
           !rochers.some(r => Sphere.distance(r.p, q) < 0.035),
         120
       );
       if (!q) break;
-      S.push({ q: tl3(q), h: tl3(Sphere.capAuHasard(q)), a: +(souAn() - rnd(0.2, 8)).toFixed(2) });
+      S.push({ q: enTroisNombres(q), h: enTroisNombres(Sphere.capAuHasard(q)), a: +(souAn() - rnd(0.2, 8)).toFixed(2) });
       memoireDePlanete.sale = 1;
     }
-    this.L = S.map((s, i) => ({ s, i, p: tlV(s.q), h: tlV(s.h), lz: 0, mu: 0, co: 0, pe: 0, te: rnd(0, 9) }));
+    this.L = S.map((s, i) => ({ s, i, p: depuisTroisNombres(s.q), h: depuisTroisNombres(s.h), lz: 0, mu: 0, co: 0, pe: 0, te: rnd(0, 9) }));
     this.ok = 1;
   }
 

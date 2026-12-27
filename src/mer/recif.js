@@ -39,7 +39,7 @@ class Recif {
       ...Forme.yeux(w * 0.4, h * 0.12, l * 0.33, l * 0.045 + 0.0015),
       ...plus
     ];
-    return rigUp(Forme.enNombreAvecContour(Forme.assembler(P), n, th), 'Q'.repeat(P.length - tags.length) + tags, {
+    return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), n, th), 'Q'.repeat(P.length - tags.length) + tags, {
       hip: l * 0.7,
       t: [-h * 0.06, l * 0.2],
       tl: l * 0.22

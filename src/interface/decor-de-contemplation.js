@@ -527,7 +527,7 @@ const czAurK = () => (0.5 + 0.5 * Math.sin(performance.now() / 9000)) * (ecosyst
    l'éclair avancent un peu la leur (eps), et leur rythme glisse vers le sien (adapt). Personne ne dirige, et tout le pré finit par clignoter ensemble. */
 const FFS = { period: [1.9, 2.3], eps: 0.08, see: 0.15, refr: 0.5, adapt: 0.1 };
 
-function czShoot() {
+function etoileFilante() {
   const el = $('shoot'),
     x0 = rnd(0.1, 0.7) * innerWidth,
     y0 = rnd(0.05, 0.35) * innerHeight,
@@ -547,7 +547,7 @@ function czShoot() {
   if (Math.random() < 0.5) contemplation.evenement('shoot');
 }
 
-function czPoke() {
+function reveillerLaVue() {
   contemplation.idle = 0;
 }
 /* --- Poèmes --- */
@@ -621,7 +621,7 @@ function hkA(k) {
   return HAIKUS.some(p => p[0] === k && p[1].includes('\n') && !contemplation.lastPoems.includes(p[1]));
 }
 
-function czTip(t, x, y) {
+function direSousLeDoigt(t, x, y) {
   const el = $('czTip');
   el.textContent = t;
   const w = Math.min(innerWidth - 16, el.offsetWidth) / 2 + 8;

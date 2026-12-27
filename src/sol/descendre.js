@@ -235,11 +235,11 @@ document.body.insertAdjacentHTML(
 const echEt = () =>
   sousLaTerre.on || sousLaTerre.k > 0.5 ? 't' : plongee.on || plongee.k > 0.5 ? 'm' : vieNocturne.on || vieNocturne.k > 0.5 ? 'h' : 'p';
 function echSol() {
-  if (rsOk(faceAuCiel)) return faceAuCiel.clone();
+  if (estSurTerreOuGlace(faceAuCiel)) return faceAuCiel.clone();
   for (let o = 0.02; o <= 0.1; o += 0.02)
     for (let i = 0; i < 12; i++) {
       const q = Sphere.decaler(faceAuCiel, o, (i * TAU) / 12, new V3());
-      if (rsOk(q)) return q;
+      if (estSurTerreOuGlace(q)) return q;
     }
   return null;
 }

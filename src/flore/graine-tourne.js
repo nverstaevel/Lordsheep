@@ -18,8 +18,8 @@ class SamaresEtSemis extends Systeme {
     const B = quatreBois.vus().filter(s => s.k === 'erable' && s.p.dot(contemplation.vc) > 0.95);
     for (const s of B)
       if (!s.J) {
-        const rn = meGraine(Math.floor(s.p.z * 9999)),
-          n = Math.min(plPi(9), 2 + ((memoireDePlanete.m && memoireDePlanete.m.an) || 1));
+        const rn = hasardSeme(Math.floor(s.p.z * 9999)),
+          n = Math.min(pourCeBois(9), 2 + ((memoireDePlanete.m && memoireDePlanete.m.an) || 1));
         s.J = [];
         for (let g = 0; g < 60 && s.J.length < n; g++) {
           const p = Sphere.decaler(s.p, 0.08 + 0.045 * rn(), rn() * TAU, new V3());
@@ -104,7 +104,7 @@ const smM = Forme.enNombreAvecContour(
     [Forme.sphere(0.02, 8, 4), '#d99a58', Forme.place(0.024, 0, 0.004, 1.25, 0.08, 0.5)],
     Forme.branche(Forme.point(0.004, 0.001, -0.004), Forme.point(0.046, 0.001, -0.003), 0.0018, 0.001, '#8a5428')
   ]),
-  plPi(22),
+  pourCeBois(22),
   0.0014
 );
 const smP = Forme.enNombreAvecContour(
@@ -116,7 +116,7 @@ const smP = Forme.enNombreAvecContour(
       Forme.place(0.03 * Math.cos(i * 1.26), 0.09 + 0.02 * (i % 2), 0.03 * Math.sin(i * 1.26), 1, 0.35, 1)
     ])
   ]),
-  plPi(18),
+  pourCeBois(18),
   0.0024
 );
 

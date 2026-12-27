@@ -98,7 +98,7 @@ class PapillonsDesPays extends Systeme {
 
   mener(o, dt, now) {
     const el = Horloge.soleil(o.p),
-      abri = el < 0.02 || Planete.pleut(o.p) || czGustAt(o.p) > 0.75;
+      abri = el < 0.02 || Planete.pleut(o.p) || rafaleEn(o.p) > 0.75;
     o.t -= dt;
     if (o.st === 'pose') {
       o.abri = abri;
@@ -159,7 +159,7 @@ class PapillonsDesPays extends Systeme {
       /* 0 : ailes à plat, 1.45 : fermées au-dessus du dos */
       let a;
       if (vol) {
-        const pl = E.plane && o.st === 'vole' ? clSs(1 - 2 * E.plane, 1.1 - 2 * E.plane, Math.sin(now * 0.9 + o.ph)) : 0;
+        const pl = E.plane && o.st === 'vole' ? adoucirEntre(1 - 2 * E.plane, 1.1 - 2 * E.plane, Math.sin(now * 0.9 + o.ph)) : 0;
         a = (0.35 + 0.95 * Math.sin(now * E.b * 2 + o.ph)) * (1 - pl) + 0.12 * pl;
       } else if (o.abri || (E.n === 'morpho' && !o.bain)) a = 1.45;
       else if (o.bain) a = 0.05 + 0.05 * Math.sin(now * 1.3);

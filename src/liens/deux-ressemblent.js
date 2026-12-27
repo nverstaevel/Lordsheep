@@ -22,7 +22,7 @@ class Amities extends Systeme {
     const [a, b] = P;
     if (a.p.dot(contemplation.vc) < 0.7 || a.cra || b.cra) return;
     const d = Sphere.distance(a.p, b.p);
-    if (d > 0.42 || !caLibre('sheep', a) || !caLibre('deer', b)) return;
+    if (d > 0.42 || !estLibrePourUneEnvie('sheep', a) || !estLibrePourUneEnvie('deer', b)) return;
     const f =
         Math.random() < 0.6
           ? [
@@ -35,8 +35,8 @@ class Amities extends Systeme {
             ],
       [k, e] = f[0],
       [k2, o] = f[1];
-    if (caLance(k, e, 'compagnon', { o, d: 24 })) {
-      const c = caLance(k2, o, 'compagnon', { o: e, att: 1, d: 24 + d * 90 });
+    if (lancerEnvie(k, e, 'compagnon', { o, d: 24 })) {
+      const c = lancerEnvie(k2, o, 'compagnon', { o: e, att: 1, d: 24 + d * 90 });
       if (c) c.ph = 1;
     }
   }

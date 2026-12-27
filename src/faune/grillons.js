@@ -174,7 +174,7 @@ zgRing.frustumCulled = false;
 zgRing.count = 0;
 scene.add(zgRing);
 Z2M.push(zgRing);
-function zgStart() {
+function departDesGrillons() {
   grillons.P = [];
   grillons.rings = [];
   for (let k = 0; k < 90 && grillons.P.length < GRIL.pres; k++) {

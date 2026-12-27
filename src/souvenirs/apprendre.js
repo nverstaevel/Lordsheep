@@ -23,24 +23,24 @@ class LeconsDuMonde extends Systeme {
       const s = MOUVEMENTS_DE_TOUS[k].es || k;
       let ok = 0;
       if (MOUVEMENTS[s]) {
-        if (caLibre(s, m)) {
-          caLance(s, m, 'ami', { o: e, d: 9 });
+        if (estLibrePourUneEnvie(s, m)) {
+          lancerEnvie(s, m, 'ami', { o: e, d: 9 });
           ok = !!m.cra;
         }
-      } else if (MOUVEMENTS_DE_TOUS[s] && cxLib(s, m)) {
-        cxLance(s, m, 'ami', { o: e, d: 9 });
+      } else if (MOUVEMENTS_DE_TOUS[s] && estLibrePourUnMouvement(s, m)) {
+        lancerMouvement(s, m, 'ami', { o: e, d: 9 });
         ok = !!m.cax;
       }
       if (ok) {
         this.st.console = (this.st.console || 0) + 1;
-        cxVu('leccalin', e);
+        noterMouvementVu('leccalin', e);
       }
     }
   }
 
   essayer(k, e, m) {
     if (!m || !m.p) return;
-    if (m.vp && m.rg) regMet(e.vp || e.p, 0.6, m, 4.4, { pour: m });
+    if (m.vp && m.rg) echangerUnRegard(e.vp || e.p, 0.6, m, 4.4, { pour: m });
     this.st.essai = (this.st.essai || 0) + 1;
   }
 
@@ -51,12 +51,12 @@ class LeconsDuMonde extends Systeme {
       for (const o of K.L())
         if (o !== e && Sphere.distance(o.p, e.p) < 0.16 && (o.petit || K.j || o.mom || o.mere) && ptSait(o) < 1) {
           lesPetits.plus(o, 0.06);
-          if (o.rg) regMet(e.vp || e.p, 0.5, o, 2.2, { pour: o });
+          if (o.rg) echangerUnRegard(e.vp || e.p, 0.5, o, 2.2, { pour: o });
           n++;
         }
       if (n) {
         this.st.vu = (this.st.vu || 0) + 1;
-        if (n > 1) cxVu('lecvu', e);
+        if (n > 1) noterMouvementVu('lecvu', e);
       }
       return;
     }

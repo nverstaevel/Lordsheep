@@ -37,7 +37,7 @@ class Meneurs extends Systeme {
 
   noterVu(s, e) {
     this.st[s] = (this.st[s] || 0) + 1;
-    cxVu(s, e);
+    noterMouvementVu(s, e);
   }
 
   chef(e, G) {
@@ -137,8 +137,8 @@ class Meneurs extends Systeme {
       const b = M.filter(e => e !== a && !e.petit && e.me && !(e.vag > 0.3) && Sphere.distance(e.p, a.p) < 0.22).sort(
         (x, y) => memoireDePlanete.vieillir(y.me) - memoireDePlanete.vieillir(x.me)
       )[0];
-      if (!b || !cxLib(k, a, 3) || !cxLib(k, b, 3)) continue;
-      const c = cxLance(k, a, 'ami', { o: b, d: 14 });
+      if (!b || !estLibrePourUnMouvement(k, a, 3) || !estLibrePourUnMouvement(k, b, 3)) continue;
+      const c = lancerMouvement(k, a, 'ami', { o: b, d: 14 });
       if (!c) continue;
       c.v = (MOUVEMENTS_DE_TOUS[k].non || []).includes('museau') ? 'cote' : 'museau';
       c.passe = () => mnEchange(k, a, b);
@@ -198,7 +198,7 @@ const meneurs = new Meneurs();
 
 /* la manière : elle vient du caractère */
 const mnStyle = e => {
-  const n = caNom(e);
+  const n = motDeCaractere(e);
   return ['curieux', 'joueur', 'distrait', 'matinal'].includes(n)
     ? 'loin'
     : ['gourmand', 'patient', 'tendre'].includes(n)

@@ -26,7 +26,7 @@ class FilmDeLAnnee extends Systeme {
     if (!this.on) return;
     const fini = heureDuMonde - this.c0 >= 287;
     this.on = 0;
-    czSetDay(czDayMin);
+    reglerLaDureeDuJour(czDayMin);
     document.body.classList.remove('flm');
     contemplation.idle = 0;
     confortDeVue.zd = clamp(positionDeVue.d, 13, 24);
@@ -124,10 +124,10 @@ function flVa() {
   if (vieNocturne.on) vieNocturne.sortir();
   Regard.suivre(null);
   promenade.arreter();
-  czPanel(false);
-  if (enPause) setSpeed(1);
+  ouvrirLaPause(false);
+  if (enPause) reglerLaVitessepgSim(1);
   Object.assign(filmDeLAnnee, { on: 1, t: 0, p, c0: heureDuMonde, k: 0, r: Math.random() < 0.5 ? 1 : -1, v: speed, w: 0 });
-  if (speed !== 1) setSpeed(1);
+  if (speed !== 1) reglerLaVitessepgSim(1);
   contemplation.camTg = null;
   document.body.classList.add('flm');
   filmDeLAnnee.st.n = (filmDeLAnnee.st.n || 0) + 1;

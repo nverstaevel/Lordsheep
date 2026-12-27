@@ -53,7 +53,7 @@ function audioInit() {
   };
   initBeds();
   applySnd();
-  if (!window.__capCtx) sortieAudio.iv = setInterval(audioTick, 40);
+  if (!window.__capCtx) sortieAudio.iv = setInterval(vieDuSon, 40);
 }
 function applySnd() {
   if (!sortieAudio) return;
@@ -162,17 +162,17 @@ function audioState() {
   for (const st of averses) if (st.raining) rain = Math.max(rain, clamp((st.p.dot(camN) - 0.88) / 0.12, 0, 1));
   return { rain, sea: Planete.altitude(vc) < 0 ? 1 : 0 };
 }
-function audioTick() {
+function vieDuSon() {
   if (!sortieAudio || sortieAudio.ctx.state !== 'running') return;
   const now = sortieAudio.ctx.currentTime;
   if (commence && (sortieAudio.stT -= 0.04) <= 0) {
     sortieAudio.stT = 0.25;
     sortieAudio.st = audioState();
-    updAmb(now);
+    avancerLAmbiance(now);
   }
   if (commence || chargement.on) czAudio(now);
 }
-function updAmb(now) {
+function avancerLAmbiance(now) {
   const S = sortieAudio.st,
     B = sortieAudio.beds;
   if (!B) return;

@@ -42,7 +42,7 @@ class Cigognes extends Systeme {
     if (!L.length) return;
     L.sort((a, b) => a.e - b.e);
     const { p, eau } = L[0],
-      g = meGraine(Math.abs(Math.floor(p.x * 99991)) + 401);
+      g = hasardSeme(Math.abs(Math.floor(p.x * 99991)) + 401);
     this.N = { p, h: Sphere.capTire(p, g), H: 0.3 * CIGN, eau: Sphere.decalerVers(eau, p, 0.012) };
     this.C = [0, 1].map(i => ({ i, st: 'loin', p: p.clone(), y: 0, h: this.N.h.clone(), t: 0, k: 0, ny: 0, cl: 0, u: 0, d: 0, br: 0 }));
     this.s0 = null;
@@ -59,13 +59,13 @@ class Cigognes extends Systeme {
   /* où elles en sont dans l'année : [là, petits 0..1] */
   static annee(i) {
     const s = ArbreParArbre.saison();
-    return { la: s > (i ? 0.3 : 0.12) && s < 1.93 - 0.05 * i, petits: s > 0.75 && s < 1.82 ? clSs(0.75, 1.6, s) : 0, s };
+    return { la: s > (i ? 0.3 : 0.12) && s < 1.93 - 0.05 * i, petits: s > 0.75 && s < 1.82 ? adoucirEntre(0.75, 1.6, s) : 0, s };
   }
 
   vivre(dt) {
     if (!this.on || relief.play) return;
     if (!this.N) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 9;
       return this.peupler();
     }
@@ -226,7 +226,7 @@ class Cigognes extends Systeme {
     for (const c of this.C) {
       if (c.st === 'loin') continue;
       const vol = c.st === 'vole',
-        cl = c.cl > 0 ? clSs(0, 0.5, c.cl) * clSs(0, 0.5, 5 - c.cl) : 0,
+        cl = c.cl > 0 ? adoucirEntre(0, 0.5, c.cl) * adoucirEntre(0, 0.5, 5 - c.cl) : 0,
         pique = c.st === 'pre' && !c.v && c.t % 4 < 1.1 ? Math.sin(((c.t % 4) / 1.1) * Math.PI) : 0;
       c.k += ((vol ? 1 : 0) - c.k) * Math.min(1, rdt * 5);
       Dessin.repereEn(c.p, c.h, c.y + (vol ? 0 : 0.0468 * CIGS), CIGS, 0, vol ? 0.12 * Math.sin(now * 0.7 + c.i) : 0);

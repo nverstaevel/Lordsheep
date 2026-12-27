@@ -47,7 +47,7 @@ class PasserLaMain extends Systeme {
     if (c.vag > 0.3) {
       /* le doute : il s'arrête, et compte ceux qui suivent */
       if (c.moving && Math.random() < 0.3 * c.vag) {
-        const r = caLance(k, c, 'doute', { d: 7 });
+        const r = lancerEnvie(k, c, 'doute', { d: 7 });
         if (r) this.st.doutes++;
       }
       return;
@@ -58,7 +58,7 @@ class PasserLaMain extends Systeme {
     const a = PasserLaMain.siens(k, c).find(x => x !== c && x.vag > 0.55 && Retrouvailles.libre(k, x) && Sphere.distance(x.p, c.p) < 0.3);
     cle.plc = a ? rnd(70, 130) : 20;
     if (!a) return;
-    const r = caLance(k, c, 'ami', { o: a, d: 13 });
+    const r = lancerEnvie(k, c, 'ami', { o: a, d: 13 });
     if (!r) return;
     r.v = 'museau';
     this.st.conseils++;
@@ -103,7 +103,7 @@ class PasserLaMain extends Systeme {
       return;
     }
     const x = a.plmS.splice(i, 1)[0];
-    const r = caLance(k, x, 'ami', { o: a, d: 12 });
+    const r = lancerEnvie(k, x, 'ami', { o: a, d: 12 });
     if (r) {
       r.v = 'museau';
       this.st.saluts++;

@@ -228,7 +228,7 @@ const rvCalm = q => {
   return h < -0.004 && h > -0.035 && Math.abs(q.y) < 0.8;
 };
 const rvNight = p => p.dot(directionDuSoleil) < 0.02;
-function rvStart() {
+function departDeLaRive() {
   sousBois.R = [];
   sousBois.P = [];
   sousBois.D = [];
@@ -274,7 +274,7 @@ function rvStart() {
     }
 }
 
-function rvSim(dt) {
+function vieDeLaRive(dt) {
   const S = betes.frogs;
   for (const d of sousBois.D) {
     if (d.gone > 0) {

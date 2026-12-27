@@ -379,7 +379,7 @@ class ForetQuiSeSouvient extends Systeme {
   }
 
   peupler() {
-    const g = meGraine(4711 + (memoireDePlanete.m.no || 0)),
+    const g = hasardSeme(4711 + (memoireDePlanete.m.no || 0)),
       R1 = (a, b) => a + (b - a) * g(),
       P = (n, r0, r1, m, ec, dej = []) => {
         const L = [];
@@ -440,12 +440,12 @@ class ForetQuiSeSouvient extends Systeme {
   initialiser() {
     this.es = 1;
     const m = memoireDePlanete.m;
-    let c = m.clair && Array.isArray(m.clair.p) && tlV(m.clair.p);
+    let c = m.clair && Array.isArray(m.clair.p) && depuisTroisNombres(m.clair.p);
     if (c && !foBon(c) && !Planete.convientAuxCerfs(c)) c = null;
     if (!c) {
       c = foLieu();
       if (!c) return;
-      m.clair = { p: tl3(c), t: +(foAn() - 1.2).toFixed(3), n: 1 };
+      m.clair = { p: enTroisNombres(c), t: +(foAn() - 1.2).toFixed(3), n: 1 };
       memoireDePlanete.sale = 1;
     }
     this.c = c;
@@ -729,7 +729,7 @@ const foTro = Forme.enNombreAvecContour(
   4,
   0.005
 );
-const foRou = hbOis('#8a7a58', '#f4ead8', '#4a4038', 0.024, 1, [
+const foRou = oiseauDesHaies('#8a7a58', '#f4ead8', '#4a4038', 0.024, 1, [
   [Forme.sphere(0.0155, 8, 6), '#f07a30', Forme.place(0, 0.03, 0.0085, 0.92, 1.05, 0.95)],
   [Forme.sphere(0.0128, 8, 6), '#f07a30', Forme.place(0, 0.05, 0.0245, 0.96, 0.95, 0.8)]
 ]);
@@ -758,7 +758,7 @@ function foLieu() {
     savane.on && savane.c,
     bushAustralien.on && bushAustralien.c,
     jungle.on && jungle.c,
-    memoireDePlanete.m.T && memoireDePlanete.m.T.c && tlV(memoireDePlanete.m.T.c)
+    memoireDePlanete.m.T && memoireDePlanete.m.T.c && depuisTroisNombres(memoireDePlanete.m.T.c)
   ].filter(Boolean);
   for (let i = 0; i < 3200; i++) {
     const y = 1 - (2 * (i + 0.5)) / 3200,

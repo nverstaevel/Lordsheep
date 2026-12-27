@@ -20,7 +20,7 @@ class SuiteDeLaBaleine extends Systeme {
       F = grandsFonds.F;
     if (!s || F.st !== 'attend') return;
     const p = new V3(s.p[0], s.p[1], s.p[2]).normalize();
-    if (!dpEau(p)) return;
+    if (!estEnEauProfonde(p)) return;
     Object.assign(F, { p, h: Sphere.capAuHasard(p), r: dpSol(p), st: s.st, t: s.t, k: s.st === 'festin' ? 1 : 0, os: 1, d1: 1 });
     grandsFonds.inviter(F);
     if (F.st === 'jardin') for (const j of F.J) j.k = 1;
@@ -186,7 +186,7 @@ class SuiteDeLaBaleine extends Systeme {
         0.05 * Math.sin(now * 0.6)
       );
       sdbD.setMatrixAt(i, _zM);
-      rgSet(sdbD, i, -D.w, 0.02 + (m ? 0.05 * Math.sin(Math.PI * m) : 0.02), 0, 0);
+      poserLeSquelette(sdbD, i, -D.w, 0.02 + (m ? 0.05 * Math.sin(Math.PI * m) : 0.02), 0, 0);
     }
     const P = this.P;
     if (P.k > 0.03) {

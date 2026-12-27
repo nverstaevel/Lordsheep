@@ -14,7 +14,7 @@ class RefletsPeints extends Systeme {
     rpxM.count = 0;
     const calme =
       this.on && !relief.play && !plongee.on && positionDeVue.d < 17 && ruisseaux.on && ruisseaux.L && ruisseaux.ice < 0.2 && hulls.length
-        ? clSs(1.7, 1.05, leVent) * (Planete.pleut(contemplation.vc) ? 0 : 1)
+        ? adoucirEntre(1.7, 1.05, leVent) * (Planete.pleut(contemplation.vc) ? 0 : 1)
         : 0;
     this.k += (calme - this.k) * Math.min(1, rdt * 0.8);
     if (this.k < 0.03) return;
@@ -39,7 +39,7 @@ class RefletsPeints extends Systeme {
   }
 
   refleter(C, M, o, r, y) {
-    const jour = clSs(-0.15, 0.2, _rpxP.dot(directionDuSoleil)),
+    const jour = adoucirEntre(-0.15, 0.2, _rpxP.dot(directionDuSoleil)),
       haut = r - y;
     if (haut < -0.12 || haut > 0.35) return;
     /* le reflet descend toujours vers celui qui regarde */

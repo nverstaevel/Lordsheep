@@ -38,11 +38,11 @@ class AlbumDePhotos extends Systeme {
   ouvrir(on) {
     if (!!this.on === !!on) return;
     if (on) {
-      if (!$('czPanel').hidden) czPanel(false);
+      if (!$('czPanel').hidden) ouvrirLaPause(false);
       if (sousLaTerre.on || relief.play) return;
       this.on = 1;
       this.sp = enPause ? 0 : speed;
-      setSpeed(0);
+      reglerLaVitessepgSim(0);
       document.body.classList.add('phs');
       $('phsB').hidden = false;
       psCadre();
@@ -58,8 +58,8 @@ class AlbumDePhotos extends Systeme {
       $('phsC').hidden = true;
       document.querySelectorAll('.phv').forEach(e => e.remove());
       document.body.classList.remove('phs');
-      setSpeed(this.sp);
-      czBarSync();
+      reglerLaVitessepgSim(this.sp);
+      relireLaBarre();
     }
   }
 
@@ -130,7 +130,11 @@ class AlbumDePhotos extends Systeme {
       L.forEach((s, i) => g.fillText(s, m * 1.4, y0 + i * t * 1.25));
       g.fillStyle = '#6a6a78';
       g.font = `600 ${Math.round(bas * 0.13)}px system-ui,sans-serif`;
-      g.fillText(`${nom} · ${['printemps', 'été', 'automne', 'hiver'][ecosysteme.si]}, ${meOrd(an)} année`, m * 1.4, ph + m + bas * 0.8);
+      g.fillText(
+        `${nom} · ${['printemps', 'été', 'automne', 'hiver'][ecosysteme.si]}, ${enOrdinal(an)} année`,
+        m * 1.4,
+        ph + m + bas * 0.8
+      );
       psTimbre(
         g,
         c.width - m * 1.2 - S * 0.13,
@@ -154,7 +158,7 @@ class AlbumDePhotos extends Systeme {
       g.fillStyle = '#6a6a78';
       g.font = `600 ${Math.round(bas * 0.15)}px system-ui,sans-serif`;
       g.fillText(
-        `${nom} · ${['printemps', 'été', 'automne', 'hiver'][ecosysteme.si]} · ${meOrd(an)} année`,
+        `${nom} · ${['printemps', 'été', 'automne', 'hiver'][ecosysteme.si]} · ${enOrdinal(an)} année`,
         c.width / 2,
         ph + m + bas * 0.8,
         pw
@@ -461,13 +465,13 @@ $('phX').insertAdjacentHTML('beforebegin', '<button class="czb" id="phG">📌 Ga
 $('phG').addEventListener('click', psGarde);
 $('czpPh').insertAdjacentHTML('afterend', '<button id="czpCar">🖼 Mes cartes</button>');
 $('czpCar').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   psGal();
 });
 $('phsP').addEventListener('click', psClic);
 $('phsX').addEventListener('click', () => albumDePhotos.ouvrir(0));
 $('phsT').addEventListener('click', () => {
-  setSpeed(enPause ? albumDePhotos.sp || 1 : 0);
+  reglerLaVitessepgSim(enPause ? albumDePhotos.sp || 1 : 0);
   psCadre();
 });
 $('phsGX').addEventListener('click', () => {

@@ -184,7 +184,7 @@ class FondsDuMonde extends Systeme {
 
   /* les lieux : assez profonds, loin les uns des autres, et pas là où la mer a déjà son histoire */
   chercher() {
-    const rn = this.rn || (this.rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 238)),
+    const rn = this.rn || (this.rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 238)),
       ex = [grandsFonds.on && grandsFonds.c, bordDeMer.on && bordDeMer.c, mangrove.on && mangrove.c].filter(Boolean),
       sm = ocean.sm || [];
     for (let j = 0; j < 40 && this.i < 1400; j++, this.i++) {
@@ -547,7 +547,7 @@ const fdAll = [fdRoc, fdGor, fdArb, fdAne, fdChe, fdVer, fdCra, fdEpo, fdLis, fd
 
 function fdPlante(s) {
   s.ok = 1;
-  const rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 238 + Math.floor(s.c.x * 999) + Math.floor(s.c.z * 777)),
+  const rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 238 + Math.floor(s.c.x * 999) + Math.floor(s.c.z * 777)),
     I = (s.I = []),
     pris = [],
     pose = (m, n, r0, r1, z0, z1, d, o = {}) => {

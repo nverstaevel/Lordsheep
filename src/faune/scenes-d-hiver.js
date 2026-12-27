@@ -243,7 +243,7 @@ function gnBoule(o) {
     hz = Math.sin(a) * 0.33;
   L.push(
     [Forme.sphere(0.17, 11, 9), o.t || o.c, Forme.placeSimple(hx - 0.06, 0.2, hz - 0.02, 1.05, 0.9, 1)],
-    [Forme.sphere(0.09, 9, 7), o.m || o.c, MR(hx - 0.2, 0.15, hz - 0.09, 0.8, 0.75, 1.25, 0, -2.1)],
+    [Forme.sphere(0.09, 9, 7), o.m || o.c, matriceTournee(hx - 0.2, 0.15, hz - 0.09, 0.8, 0.75, 1.25, 0, -2.1)],
     [Forme.sphere(0.028, 6, 5), '#15100c', Forme.placeSimple(hx - 0.3, 0.165, hz - 0.14)]
   );
   for (const s of [1, -1])
@@ -253,8 +253,8 @@ function gnBoule(o) {
       Forme.placeSimple(hx + 0.03 + (s > 0 ? 0.06 : -0.05), 0.335, hz + s * 0.085, 0.8, 1, 0.8)
     ]);
   L.push(
-    [Forme.boite(0.05, 0.012, 0.016), '#1b1410', MR(hx - 0.145, 0.25, hz + 0.055, 1, 1, 1, 0, 0.5)],
-    [Forme.boite(0.05, 0.012, 0.016), '#1b1410', MR(hx - 0.1, 0.27, hz - 0.12, 1, 1, 1, 0, 0.5)]
+    [Forme.boite(0.05, 0.012, 0.016), '#1b1410', matriceTournee(hx - 0.145, 0.25, hz + 0.055, 1, 1, 1, 0, 0.5)],
+    [Forme.boite(0.05, 0.012, 0.016), '#1b1410', matriceTournee(hx - 0.1, 0.27, hz - 0.12, 1, 1, 1, 0, 0.5)]
   );
   if (o.q)
     for (let i = 0; i < 5; i++) {
@@ -298,8 +298,8 @@ const gnDM = {
       e: '#f4f1e8',
       q: '#cfd1d6',
       x: (x, z) => [
-        [Forme.boite(0.2, 0.03, 0.05), '#232428', MR(x - 0.1, 0.335, z + 0.035, 1, 1, 1, 0, 0.5)],
-        [Forme.boite(0.2, 0.03, 0.05), '#232428', MR(x - 0.05, 0.335, z - 0.1, 1, 1, 1, 0, 0.5)]
+        [Forme.boite(0.2, 0.03, 0.05), '#232428', matriceTournee(x - 0.1, 0.335, z + 0.035, 1, 1, 1, 0, 0.5)],
+        [Forme.boite(0.2, 0.03, 0.05), '#232428', matriceTournee(x - 0.05, 0.335, z - 0.1, 1, 1, 1, 0, 0.5)]
       ]
     }),
     1,
@@ -355,7 +355,7 @@ const gnFeu = Forme.enNombreAvecContour(
       return [
         Forme.cylindre(0.034, 0.034, 0.006, 6),
         ['#c9762e', '#a8552a', '#d9a04a', '#7d4a2a'][i % 4],
-        MR(Math.cos(a) * r, y, Math.sin(a) * r, 1, 1, 0.72, 0.3 + r * 3 * Math.sin(a), a)
+        matriceTournee(Math.cos(a) * r, y, Math.sin(a) * r, 1, 1, 0.72, 0.3 + r * 3 * Math.sin(a), a)
       ];
     })
   ]),
@@ -439,7 +439,7 @@ const gnMeM = Forme.enNombreAvecContour(
     0.003
   ),
   gnBrM = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.cylindre(0.008, 0.015, 1, 6), '#7a5030', MR(0, 0, 0.5, 1, 1, 1, Math.PI / 2, 0)]]),
+    Forme.assembler([[Forme.cylindre(0.008, 0.015, 1, 6), '#7a5030', matriceTournee(0, 0, 0.5, 1, 1, 1, Math.PI / 2, 0)]]),
     1,
     0.006
   );
@@ -485,15 +485,15 @@ function plAxeLibre(t) {
 /* --- le dégel : les gouttes, la neige qui glisse des branches, les perce-neige --- */
 const gnPnM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.0035, 0.0045, 0.075, 5), '#5f9a4a', MR(0, 0.0375, 0, 1, 1, 1, 0.12, 0)],
-    [Forme.boite(0.007, 0.06, 0.004), '#6fae58', MR(0.013, 0.03, 0, 1, 1, 1, 0.1, 0.6)],
-    [Forme.boite(0.007, 0.052, 0.004), '#6fae58', MR(-0.012, 0.026, 0.004, 1, 1, 1, -0.2, -0.5)],
-    [Forme.cylindre(0.002, 0.002, 0.02, 4), '#5f9a4a', MR(0, 0.077, 0.01, 1, 1, 1, 1.2, 0)],
+    [Forme.cylindre(0.0035, 0.0045, 0.075, 5), '#5f9a4a', matriceTournee(0, 0.0375, 0, 1, 1, 1, 0.12, 0)],
+    [Forme.boite(0.007, 0.06, 0.004), '#6fae58', matriceTournee(0.013, 0.03, 0, 1, 1, 1, 0.1, 0.6)],
+    [Forme.boite(0.007, 0.052, 0.004), '#6fae58', matriceTournee(-0.012, 0.026, 0.004, 1, 1, 1, -0.2, -0.5)],
+    [Forme.cylindre(0.002, 0.002, 0.02, 4), '#5f9a4a', matriceTournee(0, 0.077, 0.01, 1, 1, 1, 1.2, 0)],
     [Forme.sphere(0.0065, 6, 5), '#7fb562', Forme.placeSimple(0, 0.073, 0.019)],
     ...[0, 1, 2].map(i => [
       Forme.sphere(0.0085, 6, 5),
       '#ffffff',
-      MR(Math.cos(i * 2.09) * 0.006, 0.06, 0.019 + Math.sin(i * 2.09) * 0.006, 0.8, 1.75, 0.8, 0, 0)
+      matriceTournee(Math.cos(i * 2.09) * 0.006, 0.06, 0.019 + Math.sin(i * 2.09) * 0.006, 0.8, 1.75, 0.8, 0, 0)
     ])
   ]),
   cielDeGrandeNuit.fleurs * 3,
@@ -504,7 +504,7 @@ function gnGout(q, y) {
   lancerParticule(0, _nb.copy(q).multiplyScalar(y), q, 0.02, 0, 0.9, 0.035, '#9fd8ff', 3.4);
 }
 /* --- la boucle --- */
-function gnReset() {
+function remiseAZeroDeLHiver() {
   grandeNuitDHiver.on = 0;
   grandeNuitDHiver.st = {};
   grandeNuitDHiver.D = [];
@@ -525,7 +525,7 @@ function gnReset() {
   grandeNuitDHiver.fleurs();
   grandeNuitDHiver.on = 1;
 }
-function gnSim(dt) {
+function vieDeLHiver(dt) {
   if (!grandeNuitDHiver.on || relief.play) return;
   grandeNuitDHiver.mesurer(dt);
   grandeNuitDHiver.degeler(dt);

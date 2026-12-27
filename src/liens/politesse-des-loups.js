@@ -39,10 +39,10 @@ class PolitesseDesLoups extends Systeme {
       betes.pack.st !== 'rest' ||
       L.length < 3 ||
       L[0].p.dot(contemplation.vc) < 0.75 ||
-      L.filter(w => caLibre('wolf', w)).length < Math.min(3, L.length)
+      L.filter(w => estLibrePourUneEnvie('wolf', w)).length < Math.min(3, L.length)
     )
       return;
-    const c = caLibre('wolf', L[0]) && caLance('wolf', L[0], 'rang', { d: 60, et: 'recoit' });
+    const c = estLibrePourUneEnvie('wolf', L[0]) && lancerEnvie('wolf', L[0], 'rang', { d: 60, et: 'recoit' });
     if (!c) return;
     this.X = { a: L[0], L: L.slice(1), t: 1.5, n: 0 };
     this.st.ceremonies++;
@@ -59,7 +59,7 @@ class PolitesseDesLoups extends Systeme {
     }
     const w = X.L.shift();
     X.t = 3.4;
-    if (!caLibre('wolf', w)) {
+    if (!estLibrePourUneEnvie('wolf', w)) {
       /* il a mieux à faire : on repassera par lui */
       X.L.push(w);
       X.t = 1.5;
@@ -68,13 +68,13 @@ class PolitesseDesLoups extends Systeme {
     }
     const der = !X.L.length && X.n > 0;
     X.n++;
-    if (caLance('wolf', w, 'rang', { o: X.a, d: 40, et: 'salue', der })) this.st.saluts++;
+    if (lancerEnvie('wolf', w, 'rang', { o: X.a, d: 40, et: 'salue', der })) this.st.saluts++;
   }
 
   finir(r) {
     this.fin = r;
     const a = this.X.a;
-    if (a.cra && a.cra.k === 'rang') caFin(a);
+    if (a.cra && a.cra.k === 'rang') finirEnvie(a);
     this.X = null;
     this.t = rnd(75, 140);
   }

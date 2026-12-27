@@ -110,7 +110,7 @@ class BoireEtSeBaigner extends Systeme {
         .lerp(l.c, clamp(1 - (l.r * 1.12) / Math.max(d, 1e-4), 0, 1))
         .normalize()
         .clone(),
-      c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, 'bain', { p: b, l, et: 'va', te: 0, d: 400 });
+      c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'bain', { p: b, l, et: 'va', te: 0, d: 400 });
     if (!c) return null;
     c.d = 400;
     e.bnT = heureDuMonde + 60;

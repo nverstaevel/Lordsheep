@@ -114,7 +114,7 @@ class VieuxArbres extends Systeme {
         !rochers.some(r => !r.dead && Sphere.distance(r.p, q) < 0.026),
       q = Sphere.autourDe(l.p, 0.034, libre, 30);
     if (!q) return;
-    addRes(arbres, MAXT, q.clone(), 0.08);
+    ajouterRessource(arbres, MAXT, q.clone(), 0.08);
     const t = arbres[arbres.length - 1];
     t.sap = true;
     t.age = 0;

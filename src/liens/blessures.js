@@ -57,7 +57,7 @@ class Blessures extends Systeme {
       ),
       am = L.find(x => x.me && (e.me.am || []).includes(x.me.id)) || L[0];
     if (!am) return;
-    const c = (MOUVEMENTS[k] ? caLance : cxLance)(k, am, 'ami', { o: e, d: 14 });
+    const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, am, 'ami', { o: e, d: 14 });
     if (!c) return;
     c.v = k !== 'wolf' && (MOUVEMENTS_DE_TOUS[k]?.non || []).includes('museau') ? 'cote' : 'museau';
     b.v = rnd(35, 70);
@@ -70,7 +70,7 @@ class Blessures extends Systeme {
     memoireDePlanete.sale = 1;
     this.st.gueris++;
     const k = Retrouvailles.espece(e);
-    if ((k === 'sheep' || k === 'deer') && Retrouvailles.libre(k, e)) caLance(k, e, 'gambade', {});
+    if ((k === 'sheep' || k === 'deer') && Retrouvailles.libre(k, e)) lancerEnvie(k, e, 'gambade', {});
   }
 
   /* la boiterie : un pas sur deux la tête monte, l'épaule tombe */

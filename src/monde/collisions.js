@@ -81,19 +81,19 @@ class Collisions {
     for (const g of REGISTRE) if (g.spread) g.spread(add);
     if (jungle.on) {
       for (const m of jungle.C.M)
-        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.008 : 0.0125, jgOk, 0, 'n');
+        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.008 : 0.0125, convientALaJungle, 0, 'n');
         else if (m.eau >= 0.1 && jungle.C.st === 'bain')
           add(m, m.petit ? 0.0062 : 0.0098, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
-      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.02, jgOk, 0, 'n');
-      add(jungle.X, 0.021, jgOk, 0, 'nc');
-      if (jungle.G) add(jungle.G, 0.007, jgOk, 0, 'nc');
-      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.021, jgOk, 0, 'n');
+      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.02, convientALaJungle, 0, 'n');
+      add(jungle.X, 0.021, convientALaJungle, 0, 'nc');
+      if (jungle.G) add(jungle.G, 0.007, convientALaJungle, 0, 'nc');
+      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.021, convientALaJungle, 0, 'n');
     }
     if (bushAustralien.on) {
-      for (const m of bushAustralien.K.M) add(m, 0.0215, ozOk, 0, 'n');
-      add(bushAustralien.M, 0.014, ozOk, 0, 'n');
-      if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.011, ozOk, 0, 'n');
-      if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.007, ozOk, 0, 'nc');
+      for (const m of bushAustralien.K.M) add(m, 0.0215, convientAuBush, 0, 'n');
+      add(bushAustralien.M, 0.014, convientAuBush, 0, 'n');
+      if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.011, convientAuBush, 0, 'n');
+      if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.007, convientAuBush, 0, 'nc');
     }
     if (savane.on) {
       for (const m of savane.G.M) if (savane.G.st !== 'duel') add(m, m.petit ? 0.013 : 0.021, Planete.convientAuxElephants, 0, 'n');

@@ -57,11 +57,11 @@ class RobesDeFamille extends Systeme {
 
   static deLignee(i, n = 0) {
     if (i.tr !== undefined) return i.tr;
-    const g = meGraine(i.id * 431 + 17),
+    const g = hasardSeme(i.id * 431 + 17),
       r = g(),
-      me = lnQ(i.me),
-      gm = me && lnQ(me.me),
-      x = n > 6 ? null : r < 0.55 ? me : r < 0.8 ? lnQ(i.pe) : r < 0.92 ? gm : null;
+      me = quiPorteLeNumero(i.me),
+      gm = me && quiPorteLeNumero(me.me),
+      x = n > 6 ? null : r < 0.55 ? me : r < 0.8 ? quiPorteLeNumero(i.pe) : r < 0.92 ? gm : null;
     if (x) robesDeFamille.st.herites++;
     i.tr = x ? RobesDeFamille.deLignee(x, n + 1) : RobesDeFamille.neuf(g);
     memoireDePlanete.sale = 1;
@@ -72,7 +72,7 @@ class RobesDeFamille extends Systeme {
   static de(e) {
     if (e.me) return RobesDeFamille.deLignee(e.me);
     if (e.rdf === undefined) {
-      const g = meGraine(Math.floor((e.ph || 0) * 9173) + 5),
+      const g = hasardSeme(Math.floor((e.ph || 0) * 9173) + 5),
         me = e.mom || e.mere;
       e.rdf = me && me !== e && g() < 0.7 ? RobesDeFamille.de(me) : RobesDeFamille.neuf(g);
     }
@@ -111,7 +111,7 @@ class RobesDeFamille extends Systeme {
     for (const o of L) {
       const i = o.o && o.o.me;
       if (!i || !i.tr || !RobesDeFamille.TRAITS[i.k]) continue;
-      const me = lnQ(i.me),
+      const me = quiPorteLeNumero(i.me),
         d = RobesDeFamille.dit(i.tr);
       if (d && me && me.tr === i.tr) o.t += ` · ${d}, comme sa mère`;
     }

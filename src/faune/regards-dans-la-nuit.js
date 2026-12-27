@@ -19,7 +19,7 @@ class RegardsDansLaNuit extends Systeme {
 
   /* ce que la nuit offre à un œil : les étoiles d'abord, la lune surtout, si le ciel est ouvert */
   static lumiere() {
-    return 0.16 + 0.95 * clSs(0.1, 0.85, Horloge.lune()) * (Planete.pleut(contemplation.vc) ? 0.4 : 1);
+    return 0.16 + 0.95 * adoucirEntre(0.1, 0.85, Horloge.lune()) * (Planete.pleut(contemplation.vc) ? 0.4 : 1);
   }
 
   vivre(dt) {
@@ -85,7 +85,7 @@ class RegardsDansLaNuit extends Systeme {
     for (const y of this.Y) {
       if (y.k < 0.02 || Regard.estCache(y.p)) continue;
       const cl = y.cl < 0 ? 0.08 : 1,
-        nuit = clSs(0, -0.12, y.p.dot(directionDuSoleil));
+        nuit = adoucirEntre(0, -0.12, y.p.dot(directionDuSoleil));
       _rgA.copy(camera.position).addScaledVector(y.p, -y.p.dot(camera.position)).normalize();
       _rgB.crossVectors(y.p, _rgA);
       for (const k of [1, -1]) {

@@ -87,7 +87,7 @@ class QuatreBois extends Systeme {
 
   /* où : on parcourt la planète petit à petit, chaque bois note les lieux à sa façon */
   chercher() {
-    const rn = this.rn || (this.rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 253)),
+    const rn = this.rn || (this.rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + 253)),
       C = this.C || (this.C = { bambou: [], erable: [], pin: [], hetre: [] });
     for (let j = 0; j < 24 && this.i < 1500; j++, this.i++) {
       const y = 1 - (2 * (this.i + 0.5)) / 1500,
@@ -160,7 +160,7 @@ const PLBK = SUR_TELEPHONE ? 0.6 : 1,
   _plC = new THREE.Color(),
   _plD = new THREE.Color(),
   _plM = new THREE.Matrix4(),
-  plPi = n => Math.max(2, Math.round(n * PLBK));
+  pourCeBois = n => Math.max(2, Math.round(n * PLBK));
 
 const plBam = Forme.enNombreAvecContour(
   Forme.assembler([
@@ -195,7 +195,7 @@ const plBam = Forme.enNombreAvecContour(
       ];
     })
   ]),
-  plPi(46),
+  pourCeBois(46),
   0.0035
 );
 const plEraT = Forme.enNombreAvecContour(
@@ -205,7 +205,7 @@ const plEraT = Forme.enNombreAvecContour(
       Forme.branche(Forme.point(0, 0.4, 0), Forme.point(-0.15, 0.66, -0.07), 0.02, 0.01, '#7a5c4c'),
       Forme.branche(Forme.point(0, 0.48, 0), Forme.point(0.01, 0.8, -0.02), 0.026, 0.01, '#7a5c4c')
     ]),
-    plPi(16),
+    pourCeBois(16),
     0.008
   ),
   plEraC = Forme.enNombreAvecContour(
@@ -216,7 +216,7 @@ const plEraT = Forme.enNombreAvecContour(
       [new THREE.IcosahedronGeometry(0.14, 1), '#f6f6f6', Forme.place(-0.03, 0.73, 0.2, 1, 0.8, 1)],
       [new THREE.IcosahedronGeometry(0.13, 1), '#e4e4e4', Forme.place(0.06, 0.72, -0.2, 1, 0.8, 1)]
     ]),
-    plPi(16),
+    pourCeBois(16),
     0.009
   );
 const plPin = Forme.enNombreAvecContour(
@@ -230,7 +230,7 @@ const plPin = Forme.enNombreAvecContour(
     [Forme.sphere(0.17, 10, 6), '#37704a', Forme.place(-0.13, 0.95, -0.07, 1, 0.36, 1)],
     [Forme.sphere(0.2, 10, 6), '#5aa064', Forme.place(0.08, 1.03, 0.03, 1, 0.3, 0.9)]
   ]),
-  plPi(14),
+  pourCeBois(14),
   0.009
 );
 const plHeT = Forme.enNombreAvecContour(
@@ -244,7 +244,7 @@ const plHeT = Forme.enNombreAvecContour(
       ].map(([x, y, z]) => Forme.branche(Forme.point(0, 0.74, 0), Forme.point(x, y, z), 0.019, 0.009, '#a69f98')),
       [Forme.sphere(0.02, 6, 4), '#8d867f', Forme.place(0.044, 0.42, 0.012, 0.5, 1, 1)]
     ]),
-    plPi(18),
+    pourCeBois(18),
     0.008
   ),
   plHeC = Forme.enNombreAvecContour(
@@ -254,7 +254,7 @@ const plHeT = Forme.enNombreAvecContour(
       [new THREE.IcosahedronGeometry(0.17, 1), '#e6e6e6', Forme.place(-0.17, 1.07, -0.07, 1, 0.75, 1)],
       [new THREE.IcosahedronGeometry(0.14, 1), '#f4f4f4', Forme.place(0.02, 1.03, -0.18, 1, 0.75, 1)]
     ]),
-    plPi(18),
+    pourCeBois(18),
     0.009
   );
 const plAll = [plBam, plEraT, plEraC, plPin, plHeT, plHeC];
@@ -285,9 +285,9 @@ const PLD = {
 
 function plPlante(s) {
   const D = PLD[s.k],
-    rn = meGraine(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + Math.floor(s.p.x * 9999)),
+    rn = hasardSeme(((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) + Math.floor(s.p.x * 9999)),
     I = (s.I = []),
-    N = plPi(D.n),
+    N = pourCeBois(D.n),
     an = Math.min(1, 0.55 + 0.05 * ((memoireDePlanete.m && memoireDePlanete.m.an) || 1));
   for (let g = 0; g < N * 9 && I.length < N * an; g++) {
     const p = Sphere.decaler(s.p, D.r * Math.sqrt(rn()), rn() * TAU, new V3());

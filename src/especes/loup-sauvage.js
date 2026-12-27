@@ -48,7 +48,7 @@ class LoupSauvage extends Animal {
       }
     } else if (this.pj === 'guette') {
       this.moving = 0;
-      pfTour(this, a.p, dt, 6);
+      tournerLeCorps(this, a.p, dt, 6);
       if (this.pt <= 0) {
         this.pj = 'saut';
         this.sa = 0;

@@ -42,6 +42,19 @@ class Cascade extends Systeme {
 const cascade = new Cascade().brancher();
 ```
 
+Une part qui met du temps à se peupler déclare `essai = 6;` (des secondes) et attend son tour :
+
+```js
+vivre(dt) {
+  if (!this.L) {
+    if (this.monTour(dt)) this.peupler();
+    return;
+  }
+}
+```
+
+Elle se prépare alors derrière l’écran d’attente, ou plus tard, jamais à la même image qu’une autre.
+
 ## Règles de style
 
 - Des noms complets, en français, tirés du monde : `estSonHeure`, `balayer`, `commencerAChanter`.
@@ -54,6 +67,6 @@ const cascade = new Cascade().brancher();
 ## Où en est le remaniement
 
 Les états et leurs fonctions sont devenus des classes, les bêtes des espèces, et les abréviations partagées ont un vrai nom.
-Il reste de l’ancien style : des fonctions libres aux noms courts (`czSim2`, `ceVie`), et des champs d’une ou deux lettres (`p` : le lieu, `h` ou `head` : le cap, `st` : ce que la bête fait, `t` : depuis quand ou pour combien de temps, `sc` : la taille). On les reprend quand on touche à un morceau.
+Il reste de l’ancien style : des fonctions libres aux noms courts (`utOu`, `brDit`), et des champs d’une ou deux lettres (`p` : le lieu, `h` ou `head` : le cap, `st` : ce que la bête fait, `t` : depuis quand ou pour combien de temps, `sc` : la taille). On les reprend quand on touche à un morceau.
 
 Les tests sont dans [`tests/`](../tests/LISEZMOI.md) : `node lancer.js` répond en une minute.

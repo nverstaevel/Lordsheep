@@ -28,7 +28,7 @@ class ConfortDeVue {
     }
     if (sousLaTerre && sousLaTerre.on) return sousLaTerre.zoomer(f);
     if (vieNocturne.on) {
-      czPoke();
+      reveillerLaVue();
       if (vieNocturne.lock > 0) return;
       f = Math.pow(f, 1.3);
       if (sousLaTerre.ac > 0 && f > 1) {
@@ -45,7 +45,7 @@ class ConfortDeVue {
       return;
     }
     if (plongee.on) {
-      czPoke();
+      reveillerLaVue();
       if (plongee.lock > 0) return;
       const n = plongee.D * f;
       if (sousLaTerre.ac > 0 && f > 1) {
@@ -58,7 +58,7 @@ class ConfortDeVue {
       return;
     }
 
-    czPoke();
+    reveillerLaVue();
     if (plongee.k > 0 || vieNocturne.k > 0) return;
     const z = (this.zd ?? positionDeVue.d) * f;
     if (f < 1 && z < zMin() && positionDeVue.d < 13.3) {
@@ -172,6 +172,7 @@ class ConfortDeVue {
           applySnd();
         }
       });
+    pourTous.relireLesChoix();
     store.get('czTxt').then(x => this.reglerLeTexte(x || 1));
     store.get('czQ').then(x => {
       if (x) this.reglerLaFinesse(x);

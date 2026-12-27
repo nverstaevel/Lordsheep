@@ -27,7 +27,7 @@ class RegarderEnsemble extends Systeme {
         let b = null,
           bd = 0.22;
         for (const o of L) {
-          if (o === e || (k === 'deer' && o.kind !== 'deer') || o.cra || !caLibre(k, o)) continue;
+          if (o === e || (k === 'deer' && o.kind !== 'deer') || o.cra || !estLibrePourUneEnvie(k, o)) continue;
           const d = Sphere.distance(o.p, e.p);
           if (d < bd) {
             bd = d;
@@ -48,7 +48,7 @@ class RegarderEnsemble extends Systeme {
           c.nb = (c.nb || 0) + 1;
           continue;
         }
-        const n = caLance(k, b, 'soiree', { p, av: e, d: 17 });
+        const n = lancerEnvie(k, b, 'soiree', { p, av: e, d: 17 });
         if (n) {
           c.nb = (c.nb || 0) + 1;
           c.d = Math.max(c.d, c.t + 15);

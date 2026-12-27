@@ -28,13 +28,13 @@ const MOUVEMENTS_DE_TOUS = {
     v: 0.016,
     f: 0.075,
     w: () => [0.085, 0.3],
-    ok: q => ozOk(q)
+    ok: q => convientAuBush(q)
   },
   capybara: {
     L: () => (jungle.on && jungle.C ? jungle.C.M.filter(m => !(m.eau > 0.1)) : []),
     v: 0.007,
     w: () => CXS(jgQd.cap),
-    ok: q => jgOk(q)
+    ok: q => convientALaJungle(q)
   },
   boeufmusque: {
     L: () => (toundra.on && toundra.M ? [...toundra.M.L, ...toundra.M.V] : []),
@@ -92,7 +92,7 @@ class CaracteresPourTous extends Systeme {
             (k === 'bear' && !['walk', 'stand', 'sniff'].includes(e.st))
           ) {
             if (Sphere.distance(q, e.p) < 0.06) e.p.copy(q);
-            cxFin(e);
+            finirMouvement(e);
           } else {
             e.p.copy(q);
             const h = cxTete(e);
@@ -114,12 +114,12 @@ class CaracteresPourTous extends Systeme {
         if (e.cxr === undefined) e.cxr = rnd(5, 45);
         if ((e.cxr -= dt) > 0) continue;
         e.cxr = rnd(5, 12);
-        const n = caNom(e);
-        if ((!n && !K.j) || !cxLib(k, e)) continue;
+        const n = motDeCaractere(e);
+        if ((!n && !K.j) || !estLibrePourUnMouvement(k, e)) continue;
         if (n && rythmes.lancerAutre(k, e)) continue;
         let x = n ? pick(e.vag > 0.4 ? ['repos', 'contemple', 'blotti', 'plante'] : CXE[n]) : '';
         if (K.j || e.petit) x = ptQuoi(k, e);
-        cxLance(k, e, x);
+        lancerMouvement(k, e, x);
       }
     }
   }
@@ -160,7 +160,7 @@ const CXE = {
 };
 const cxTete = e => (e.h && e.h.isVector3 ? e.h : e.head),
   cxW = (k, e, i) => (MOUVEMENTS_DE_TOUS[k].w(e)[i] * (e.sc || 1)) / R;
-const cxLib = (k, e, x = 1.4) =>
+const estLibrePourUnMouvement = (k, e, x = 1.4) =>
   !e.cax &&
   (e.me || MOUVEMENTS_DE_TOUS[k].j) &&
   !e.cra &&
@@ -192,7 +192,7 @@ function cxPlace(k, e, o, v, out) {
     .addScaledVector(_cxA, cxW(k, e, 0) + cxW(k, o, 0))
     .normalize();
 }
-function cxLance(k, e, quoi, o) {
+function lancerMouvement(k, e, quoi, o) {
   const K = MOUVEMENTS_DE_TOUS[k],
     c = {
       k: quoi,
@@ -211,7 +211,7 @@ function cxLance(k, e, quoi, o) {
   if ((K.non || []).includes(quoi)) return null;
   if (['ami', 'blotti', 'appelle'].includes(quoi) && !c.o) {
     c.o = caAmi(k, e);
-    if (!c.o || Sphere.distance(c.o.p, e.p) > 0.22 || !cxLib(k, c.o, 2.6)) return null;
+    if (!c.o || Sphere.distance(c.o.p, e.p) > 0.22 || !estLibrePourUnMouvement(k, c.o, 2.6)) return null;
   }
   if (quoi === 'ami' && !c.sec) c.v = c.v || pick(['cote', 'beche', 'museau'].filter(v => !(K.non || []).includes(v)));
   if (quoi === 'frotte') {
@@ -238,11 +238,11 @@ function cxLance(k, e, quoi, o) {
   caracteresPourTous.n[k + ':' + quoi] = (caracteresPourTous.n[k + ':' + quoi] || 0) + 1;
   return c;
 }
-function cxFin(e) {
+function finirMouvement(e) {
   const c = e.cax;
   if (!c) return;
   e.cax = null;
-  if (c.o && c.o.cax && c.o.cax.o === e) cxFin(c.o);
+  if (c.o && c.o.cax && c.o.cax.o === e) finirMouvement(c.o);
   if (c.b === 'kangourou') {
     e.but = c.b0;
     e.saut = 0;
@@ -269,7 +269,7 @@ function cxGlisse(e, q, v, dt) {
   const h = cxTete(e);
   h.addScaledVector(e.p, -h.dot(e.p)).normalize();
 }
-function cxTour(e, d, k) {
+function tournerLaTeteVers(e, d, k) {
   const h = cxTete(e);
   _cxA.copy(d).addScaledVector(e.p, -d.dot(e.p)).normalize();
   if (h.dot(_cxA) < -0.98) h.addScaledVector(_cxB.crossVectors(e.p, h), 0.15);
@@ -277,7 +277,7 @@ function cxTour(e, d, k) {
   if (e.head && e.h && e.head !== h && e.h === h && e.head.isVector3) e.head.copy(h);
 }
 
-const cxVu = (s, e) => {
+const noterMouvementVu = (s, e) => {
   if (e.p.dot(contemplation.vc) < 0.95 || caracteres.vus[s] > caracteres.t - 90) return;
   caracteres.vus[s] = caracteres.t;
   contemplation.evenement(s, e.p);
@@ -301,7 +301,7 @@ function cxTient(k, e, dt) {
     if (c.ph) return true;
     if (e.marcherVers(c, p, vv, dt) || t > 16) {
       if (Sphere.distance(e.p, p) > 0.012) {
-        cxFin(e);
+        finirMouvement(e);
         return false;
       }
       c.ph = 1;
@@ -311,22 +311,22 @@ function cxTient(k, e, dt) {
     return false;
   };
   if (Membres.ENVIES[c.k]) {
-    if (!Membres.ENVIES[c.k]().tenir(k, e, c, dt, Membres.desAutres(k, e, c, dt, q)) && e.cax === c) cxFin(e);
+    if (!Membres.ENVIES[c.k]().tenir(k, e, c, dt, Membres.desAutres(k, e, c, dt, q)) && e.cax === c) finirMouvement(e);
     return;
   }
   if (c.k === 'halte') {
-    if (!rythmes.tenirAutre(k, e, c, dt, q)) cxFin(e);
+    if (!rythmes.tenirAutre(k, e, c, dt, q)) finirMouvement(e);
     return;
   }
   if (c.k === 'rencontre') {
-    if (greTient(k, e, c, dt, q)) return cxFin(e);
+    if (greTient(k, e, c, dt, q)) return finirMouvement(e);
   } else if (c.k === 'contemple') {
     c.ph = 1;
     _cxB.copy(directionDuSoleil).addScaledVector(e.p, 0.2);
-    cxTour(e, _cxB.clone(), dt * 2);
+    tournerLaTeteVers(e, _cxB.clone(), dt * 2);
     q.hd = -0.22 - 0.05 * Math.sin(t * 0.7);
     q.ny = 0.1 * Math.sin(t * 0.4);
-    cxVu('cxreve', e);
+    noterMouvementVu('cxreve', e);
   } else if (c.k === 'defi') {
     c.ph = 1;
     if (
@@ -336,13 +336,13 @@ function cxTient(k, e, dt) {
         c,
         dt,
         (p, vv) => e.marcherVers(c, p, vv, dt),
-        p => cxTour(e, p, dt * 2.5)
+        p => tournerLaTeteVers(e, p, dt * 2.5)
       )
     )
-      return cxFin(e);
+      return finirMouvement(e);
   } else if (c.k === 'attend') {
     c.ph = 1;
-    if (vgAttend(k, e, c.vx, c, q, dt)) return cxFin(e);
+    if (vgAttend(k, e, c.vx, c, q, dt)) return finirMouvement(e);
   } else if (c.k === 'imite') {
     lesPetits.imiter(k, e, c, dt, q);
     if (e.cax !== c) return;
@@ -368,16 +368,16 @@ function cxTient(k, e, dt) {
       c.mur = 0;
       c.s = -c.s;
       c.c.copy(e.p);
-      if ((c.nm = (c.nm || 0) + 1) > 4) return cxFin(e);
+      if ((c.nm = (c.nm || 0) + 1) > 4) return finirMouvement(e);
     }
     q.g = 1;
     q.hd = -0.12 + 0.25 * Math.sin(t * 6);
     q.ny = 0.3 * Math.sin(t * 4);
-    if (e.petit || t > 2) cxVu('cxjoue', e);
+    if (e.petit || t > 2) noterMouvementVu('cxjoue', e);
   } else if (c.k === 'frotte') {
     if (!va(c.g)) return;
     _cxB.copy(c.dx);
-    cxTour(e, _cxB.clone(), dt * 2.4);
+    tournerLaTeteVers(e, _cxB.clone(), dt * 2.4);
     const u = Math.sin(t * 4.2) * (Math.sin(t * 0.9) > -0.35 ? 1 : 0);
     if (t > 0.6)
       cxGlisse(
@@ -393,19 +393,19 @@ function cxTient(k, e, dt) {
     const cote = Math.sign(_cxA.crossVectors(e.p, cxTete(e)).dot(c.ar)) || 1;
     q.rl = -cote * (0.06 + 0.035 * u) * Math.min(1, t);
     q.hd = -0.1 + 0.15 * u;
-    if (c.o2.dead) return cxFin(e);
+    if (c.o2.dead) return finirMouvement(e);
     if (Math.abs(u) > 0.9) {
       c.o2.shk = Math.max(c.o2.shk || 0, k === 'eleph' || k === 'bear' ? 0.5 : 0.22);
       if (Math.random() < dt * 5) lancerGerbe(0, e.p, ['#a9855a', '#d8c7a8'], 1, 0.5, 0.7, 0.9, 0.016, 1.6);
     }
-    if (t > 1.5) cxVu('toufrotte', e);
+    if (t > 1.5) noterMouvementVu('toufrotte', e);
   } else if (c.k === 'appelle') {
     c.ph = 1;
-    cxTour(e, c.o.p, dt * 2.5);
-    q.hd = -0.1 - 0.5 * rnBosse(t, 0.3, 0.7, 1.5, 2);
+    tournerLaTeteVers(e, c.o.p, dt * 2.5);
+    q.hd = -0.1 - 0.5 * monterPuisRedescendre(t, 0.3, 0.7, 1.5, 2);
     if (!c.sec && !c.rep && t > 2.6) {
       c.rep = 1;
-      if (cxLib(k, c.o)) cxLance(k, c.o, 'appelle', { o: e, sec: 1, d: 3.6 });
+      if (estLibrePourUnMouvement(k, c.o)) lancerMouvement(k, c.o, 'appelle', { o: e, sec: 1, d: 3.6 });
     }
     if (!c.cri && t > 0.7) {
       c.cri = 1;
@@ -417,13 +417,13 @@ function cxTient(k, e, dt) {
   } else {
     const o = c.o;
     if (c.sec) {
-      if (!o.cax || o.cax.o !== e) return cxFin(e);
+      if (!o.cax || o.cax.o !== e) return finirMouvement(e);
       q.ny = e.regarderVers(o) * 0.8;
       q.hd = 0.02;
       if (o.cax.ph) {
         if (c.k === 'blotti') q.co = 1;
         else if (o.cax.v === 'museau') {
-          cxTour(e, o.p, dt * 2);
+          tournerLaTeteVers(e, o.p, dt * 2);
           q.ny = 0;
           q.hd = 0.05 + 0.06 * Math.sin(t * 2.1);
         } else q.hd = Math.sin(t * 0.8 + 2) > -0.2 ? 0.25 + 0.06 * Math.sin(t * 8.3) : -0.05;
@@ -431,14 +431,14 @@ function cxTient(k, e, dt) {
     } else {
       if (!o.cax && !c.lie) {
         c.lie = 1;
-        if (!cxLib(k, o, 3) || !cxLance(k, o, c.k, { o: e, sec: 1, d: 60 })) return cxFin(e);
+        if (!estLibrePourUnMouvement(k, o, 3) || !lancerMouvement(k, o, c.k, { o: e, sec: 1, d: 60 })) return finirMouvement(e);
         o.cax.ph = 1;
       }
-      if (!o.cax || o.cax.o !== e) return cxFin(e);
+      if (!o.cax || o.cax.o !== e) return finirMouvement(e);
       let vv = c.k === 'blotti' ? 'cote' : c.v,
         cib = cxPlace(k, e, o, vv, new V3());
       if (!cxSol(k, e, cib) && vv === 'museau') cib = cxPlace(k, e, o, (vv = c.v = 'cote'), cib);
-      if (!cxSol(k, e, cib)) return cxFin(e);
+      if (!cxSol(k, e, cib)) return finirMouvement(e);
       if (!c.ph) {
         va(cib, v * 1.35);
         if (e.cax !== c) return;
@@ -456,26 +456,26 @@ function cxTient(k, e, dt) {
         f();
       }
       if (vv === 'museau') {
-        cxTour(e, o.p, dt * 2.4);
+        tournerLaTeteVers(e, o.p, dt * 2.4);
         q.hd = 0.04 + 0.06 * Math.sin(t * 2.6);
         q.tr = 1;
-        if (t > 1.2) cxVu('toumuseau', e);
+        if (t > 1.2) noterMouvementVu('toumuseau', e);
       } else {
         _cxB.copy(cxTete(o)).multiplyScalar(vv === 'beche' ? -1 : 1);
-        cxTour(e, _cxB.clone(), dt * 2.4);
+        tournerLaTeteVers(e, _cxB.clone(), dt * 2.4);
         q.ny = e.regarderVers(o) * 0.85;
         if (c.k === 'blotti') {
           q.co = 1;
-          if (t > 2) cxVu('cxblotti', e);
+          if (t > 2) noterMouvementVu('cxblotti', e);
         } else {
           q.hd = Math.sin(t * 0.8) > -0.3 ? 0.25 + 0.07 * Math.sin(t * 9) : -0.05;
           q.tr = 1;
-          if (t > 2) cxVu(vv === 'beche' ? 'toubeche' : 'caramis', e);
+          if (t > 2) noterMouvementVu(vv === 'beche' ? 'toubeche' : 'caramis', e);
         }
       }
     }
   }
-  if (e.cax === c && c.t > c.d + (c.k === 'imite' ? 12 : 0) && (c.ph || c.t > 17)) cxFin(e);
+  if (e.cax === c && c.t > c.d + (c.k === 'imite' ? 12 : 0) && (c.ph || c.t > 17)) finirMouvement(e);
 }
 
 /* pendant une envie, on tient sa place : les voisins s'écartent, pas elle */

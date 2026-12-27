@@ -172,7 +172,7 @@ function crowSeed(p) {
   }
   const t = Sphere.autourDe(p, 0.07, q => okTree(q) && !arbres.some(o => o.p.dot(q) > Math.cos(0.028)) && true, 10);
   if (t && arbres.length < MAXT) {
-    addRes(arbres, MAXT, t, 0.12);
+    ajouterRessource(arbres, MAXT, t, 0.12);
     arbres[arbres.length - 1].sap = true;
   }
 }
@@ -216,7 +216,7 @@ function seedFauna() {
   }
   lesBarrages.castors(pickBeav());
 }
-function faunaTick(dt) {
+function vieDeLaFaune(dt) {
   if (corbeaux.some(k => k.dead)) corbeaux = corbeaux.filter(k => !k.dead);
   for (const b of castors) if (b.alive) lesBarrages.castor(b, dt);
   if (castors.some(b => !b.alive)) castors = castors.filter(b => b.alive);

@@ -66,7 +66,7 @@ gestesFins.brancher();
 /* v221 : le vol plané. L'air porte : on ne suit pas les bosses du sol, on penche dans le virage, les battements naissent et s'éteignent. */
 
 /* pour tout ce qui vole : près du sol, le vrai sol ; plus haut, un sol adouci */
-function gfHaut(o, y) {
+function hauteurDesPattes(o, y) {
   const g = Planete.rayonDuSol(o.p);
   if (!(y > 0.15)) {
     o.gs = undefined;

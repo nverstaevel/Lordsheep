@@ -292,7 +292,7 @@ class GrandPrintemps extends Chronique {
   }
 
   lievresAuDepart() {
-    const ok = q => okGraze(q) && Planete.estLibrePourPousser(q) && Planete.pente(q) < 0.5 && Planete.bruitDeForet(q) < 0.08;
+    const ok = q => convientAuPaturage(q) && Planete.estLibrePourPousser(q) && Planete.pente(q) < 0.5 && Planete.bruitDeForet(q) < 0.08;
     let c = null,
       bs = -9;
     for (let i = 0; i < 60; i++) {
@@ -901,8 +901,8 @@ class GrandPrintemps extends Chronique {
     this.P = [];
     for (let i = 0; i < EPC.feuilles; i++) {
       const q =
-        Sphere.autourDe(contemplation.vc, i ? 0.5 : 0.16, q => pmBas(q) && Planete.estLibrePourPousser(q), 60) ||
-        Sphere.chercherLieu(q => pmBas(q) && Planete.estLibrePourPousser(q), 600);
+        Sphere.autourDe(contemplation.vc, i ? 0.5 : 0.16, q => convientEnPlaine(q) && Planete.estLibrePourPousser(q), 60) ||
+        Sphere.chercherLieu(q => convientEnPlaine(q) && Planete.estLibrePourPousser(q), 600);
       if (q)
         this.P.push(
           new Pisaure({

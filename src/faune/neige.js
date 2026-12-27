@@ -226,9 +226,9 @@ class NeigeEtBetes extends Systeme {
     if (V && V.p.dot(vc) > 0.85 && positionDeVue.d < 19) {
       const vol =
           V.st === 'vient'
-            ? 1 - ss3(clamp(V.t / 4.5, 0, 1))
+            ? 1 - enDouceur(clamp(V.t / 4.5, 0, 1))
             : V.st === 'part'
-              ? ss3(clamp(V.t / 4, 0, 1))
+              ? enDouceur(clamp(V.t / 4, 0, 1))
               : V.st === 'tourne'
                 ? Math.sin(Math.PI * clamp(V.t / 5, 0, 1))
                 : 0,
@@ -439,7 +439,7 @@ class NeigeEtBetes extends Systeme {
       if (o.sa > 0) {
         o.sa -= dt / 1.15;
         const k = 1 - Math.max(0, o.sa);
-        o.z = o.z0 + (o.z1 - o.z0) * ss3(k);
+        o.z = o.z0 + (o.z1 - o.z0) * enDouceur(k);
         o.y = 0.19 * Math.sin(Math.PI * k);
         if (o.sa <= 0) {
           o.sa = 0;

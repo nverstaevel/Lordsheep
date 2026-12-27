@@ -49,7 +49,7 @@ class CouleursDuSoir extends Systeme {
       e = vc.dot(directionDuSoleil),
       froid =
         troisSoleils.k < 0.03 &&
-        (Planete.estEnneige(vc) || clA(vc) === 'polaire') &&
+        (Planete.estEnneige(vc) || climatEn(vc) === 'polaire') &&
         !Planete.pleut(vc) &&
         !(leCiel.v > 0.1) &&
         e > 0.02 &&
@@ -84,7 +84,7 @@ class CouleursDuSoir extends Systeme {
   type() {
     if (Horloge.montee({ p: contemplation.vc }) > 0) return aubType();
     const q = contemplation.vc,
-      k = clA(q),
+      k = climatEn(q),
       j = Math.floor(heureDuMonde / 90 + 0.25),
       r = Math.abs(Math.sin(j * 78.233 + (memoireDePlanete.m ? memoireDePlanete.m.seed % 89 : 5)) * 43758.5453) % 1;
     if (this.pl > 0) return 'rose';

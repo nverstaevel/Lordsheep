@@ -53,7 +53,7 @@ class Jungle extends Chronique {
         this.c,
         r,
         q =>
-          jgOk(q) &&
+          convientALaJungle(q) &&
           !this.grossir().some(o => o && o.p !== p && Sphere.distance(o.p, q) < 0.058) &&
           !this.E.some(E => Sphere.distance(E.p, q) < 0.013) &&
           !(this.A && Sphere.distance(this.A.p, q) < 0.03),
@@ -107,7 +107,7 @@ class Jungle extends Chronique {
             G.st === 'plonge' ? 0.085 : m.eau > 0.5 ? 0.012 : m.petit ? 0.018 : 0.014,
             dt,
             G.st === 'plonge' ? 8 : 4,
-            ozSec
+            estAuSecLoinDesCotes
           ) ||
           m.bl > 2.5
         ) {
@@ -140,7 +140,7 @@ class Jungle extends Chronique {
           const q = this.zone(0.16, L.p),
             P = [];
           va('broute', rnd(12, 18), () => {
-            const x = Sphere.placeLibre(q, 0.045, jgOk, P, 0.02) || q.clone();
+            const x = Sphere.placeLibre(q, 0.045, convientALaJungle, P, 0.02) || q.clone();
             P.push(x);
             return x;
           });
@@ -223,16 +223,16 @@ class Jungle extends Chronique {
           [q, y] = jgCime(E, 3);
         o.y = 0.24 * m.sc;
         o.st = 'part';
-        ozVol(o, nuit || o.t > 0 ? q : Sphere.autourDe(m.p, 0.02, jgOk, 9) || q, nuit || o.t > 0 ? y : 0);
+        commencerLEnvol(o, nuit || o.t > 0 ? q : Sphere.autourDe(m.p, 0.02, convientALaJungle, 9) || q, nuit || o.t > 0 ? y : 0);
       }
-    } else if (ozFil(o, dt, 0.15)) {
+    } else if (poursuivreLeVol(o, dt, 0.15)) {
       if (o.st === 'part') {
         o.st = 'attend';
         o.t = rnd(4, 9);
       } else if (o.st === 'attend') {
         if (o.t <= 0 && !nuit && m.eau < 0.3 && !m.moving) {
           o.st = 'monte';
-          ozVol(o, m.p, 0.24 * m.sc, 0.9);
+          commencerLEnvol(o, m.p, 0.24 * m.sc, 0.9);
         }
       } else if (o.st === 'monte') {
         o.st = 'dos';
@@ -268,12 +268,12 @@ class Jungle extends Chronique {
       }
       if (J.t <= 0 && s < 0.55) {
         J.st = 'saute';
-        ozVol(J, pied(J.E), 0, 0.75);
+        commencerLEnvol(J, pied(J.E), 0, 0.75);
       }
     } else if (J.st === 'saute') {
-      if (ozFil(J, dt, 0.06)) patr();
+      if (poursuivreLeVol(J, dt, 0.06)) patr();
     } else if (J.st === 'grimpe') {
-      if (ozFil(J, dt, 0.1)) {
+      if (poursuivreLeVol(J, dt, 0.1)) {
         J.st = 'arbre';
         J.t = rnd(20, 32);
         J.dit = 0;
@@ -289,7 +289,7 @@ class Jungle extends Chronique {
         this.noter('jagtamanoir', J.p);
         return;
       }
-      if (!J.tg || Animal.allerA(J, J.tg, 0.015, dt, 3, jgOk) || J.bl > 2 || J.t <= 0) {
+      if (!J.tg || Animal.allerA(J, J.tg, 0.015, dt, 3, convientALaJungle) || J.bl > 2 || J.t <= 0) {
         J.bl = 0;
         J.n++;
         if (J.n % 5 === 0 && s > -0.2) {
@@ -310,7 +310,7 @@ class Jungle extends Chronique {
       }
     } else if (J.st === 'guette') {
       const d = Sphere.distance(J.p, L.p);
-      Animal.allerA(J, L.p, 0.0085, dt, 3, jgOk);
+      Animal.allerA(J, L.p, 0.0085, dt, 3, convientALaJungle);
       const S = this.S;
       if (!J.al && S && S.st !== 'dort' && Sphere.distance(S.M[0].p, J.p) < 0.15 && J.t < 20 && J.n % 2) {
         J.al = 1;
@@ -347,7 +347,7 @@ class Jungle extends Chronique {
         J.st = 'assis';
         J.t = 7;
         J.rate = 1;
-      } else Animal.allerA(J, b.p, 0.066, dt, 7, jgOk);
+      } else Animal.allerA(J, b.p, 0.066, dt, 7, convientALaJungle);
     } else if (J.st === 'assis') {
       if (J.rate) Animal.tournerVers(J, this.B, dt * 3);
       if (J.t <= 0) {
@@ -360,10 +360,10 @@ class Jungle extends Chronique {
         J.st = 'marche';
         J.t = 14;
         J.tg = Sphere.decalerVers(J.p, _j1.copy(J.p).sub(X.p), 0.1);
-        if (!jgOk(J.tg)) J.tg = this.zone(0.2, J.p);
+        if (!convientALaJungle(J.tg)) J.tg = this.zone(0.2, J.p);
       }
     } else if (J.st === 'vapeche') {
-      if (Animal.allerA(J, J.tg, 0.015, dt, 3, jgOk) || J.bl > 2 || J.t <= 0) {
+      if (Animal.allerA(J, J.tg, 0.015, dt, 3, convientALaJungle) || J.bl > 2 || J.t <= 0) {
         J.bl = 0;
         J.st = 'peche';
         J.t = 9;
@@ -398,11 +398,11 @@ class Jungle extends Chronique {
         patr();
       }
     } else if (J.st === 'varbre') {
-      if (Animal.allerA(J, J.tg, 0.017, dt, 3, jgOk) || J.bl > 2.5 || J.t <= 0) {
+      if (Animal.allerA(J, J.tg, 0.017, dt, 3, convientALaJungle) || J.bl > 2.5 || J.t <= 0) {
         if (Sphere.distance(J.p, J.tg) < 0.02) {
           J.y = 0;
           J.st = 'grimpe';
-          ozVol(J, jgPt(J.E, 0.3, 0), 0.672 * J.E.s, 1);
+          commencerLEnvol(J, jgPt(J.E, 0.3, 0), 0.672 * J.E.s, 1);
         } else patr();
         J.bl = 0;
       }
@@ -446,7 +446,7 @@ class Jungle extends Chronique {
         X.fo = N && X.n % 3 === 1;
         X.tg = X.fo ? Sphere.decaler(N.p, 0.024, rnd(0, 6), new V3()) : this.zone(0.19, X.p);
       }
-      if (Animal.allerA(X, X.tg, 0.0125, dt, 2.5, jgOk) || X.bl > 2) {
+      if (Animal.allerA(X, X.tg, 0.0125, dt, 2.5, convientALaJungle) || X.bl > 2) {
         X.bl = 0;
         X.n++;
         X.st = 'leche';
@@ -487,7 +487,7 @@ class Jungle extends Chronique {
       if (nuit && W.t <= 0) go(this.zone(0.18, m.p), 'marche', 40);
     } else if (!nuit && W.st !== 'rentre') go(m.nid, 'rentre', 60);
     else if (W.st === 'marche' || W.st === 'nage' || W.st === 'rentre' || W.st === 'vapousse') {
-      if (Animal.allerA(m, m.tg, m.eau > 0.5 ? 0.013 : 0.0135, dt, 3, ozSec) || m.bl > 2.5 || W.t <= 0) {
+      if (Animal.allerA(m, m.tg, m.eau > 0.5 ? 0.013 : 0.0135, dt, 3, estAuSecLoinDesCotes) || m.bl > 2.5 || W.t <= 0) {
         m.bl = 0;
         if (W.st === 'rentre') {
           W.st = 'dort';
@@ -543,7 +543,7 @@ class Jungle extends Chronique {
       d = Sphere.distance(q, b.p);
     if (d > 0.012 || (b.ok && d > 0.004)) {
       b.ok = 1;
-      if (Animal.allerA(b, q, Math.min(0.05, 0.013 + d * 0.7), dt, 5, ozSec)) b.ok = 0;
+      if (Animal.allerA(b, q, Math.min(0.05, 0.013 + d * 0.7), dt, 5, estAuSecLoinDesCotes)) b.ok = 0;
     } else b.ok = 0;
     if (b.moving && !W.dp && m.moving && Regard.estAutour(m.p, 0.12)) {
       W.dp = 1;
@@ -563,11 +563,11 @@ class Jungle extends Chronique {
       A.st = 'fuit';
       A.t = 3;
       A.tg = Sphere.decalerVers(A.p, _j1.copy(A.p).sub(J.p), 0.09);
-      if (!jgOk(A.tg)) A.tg = this.zone(0.19, A.p);
+      if (!convientALaJungle(A.tg)) A.tg = this.zone(0.19, A.p);
       A.no = null;
     }
     if (A.st === 'fuit') {
-      if (Animal.allerA(A, A.tg, 0.07, dt, 7, jgOk) || A.t <= 0) {
+      if (Animal.allerA(A, A.tg, 0.07, dt, 7, convientALaJungle) || A.t <= 0) {
         A.st = 'cherche';
         A.t = 2;
         A.tg = null;
@@ -590,14 +590,14 @@ class Jungle extends Chronique {
         A.tg = Sphere.decalerVers(n.p, A.p, 0.009);
         A.bl = 0;
       } else if (A.tg) {
-        if (Animal.allerA(A, A.tg, 0.02, dt, 4, jgOk) || A.bl > 1.5) {
+        if (Animal.allerA(A, A.tg, 0.02, dt, 4, convientALaJungle) || A.bl > 1.5) {
           A.tg = null;
           A.bl = 0;
           A.t = rnd(2, 5);
         }
-      } else if (A.t <= 0) A.tg = Sphere.autourDe(this.E[0].p, 0.09, jgOk, 20);
+      } else if (A.t <= 0) A.tg = Sphere.autourDe(this.E[0].p, 0.09, convientALaJungle, 20);
     } else if (A.st === 'va') {
-      if (Animal.allerA(A, A.tg, 0.032, dt, 5, jgOk) || A.bl > 3) {
+      if (Animal.allerA(A, A.tg, 0.032, dt, 5, convientALaJungle) || A.bl > 3) {
         A.bl = 0;
         A.st = 'ouvre';
         A.t = 7;
@@ -613,7 +613,7 @@ class Jungle extends Chronique {
         this.noter('agoutinoix', A.p);
       }
     } else if (A.st === 'emporte') {
-      if (Animal.allerA(A, A.tg, 0.034, dt, 5, jgOk) || A.bl > 2) {
+      if (Animal.allerA(A, A.tg, 0.034, dt, 5, convientALaJungle) || A.bl > 2) {
         A.bl = 0;
         A.st = 'creuse';
         A.t = 3.4;
@@ -653,7 +653,7 @@ class Jungle extends Chronique {
       this.nt = rnd(34, 52);
       if (jour && this.Q.filter(q => !q.fr).length < 3)
         this.Q.push({
-          p: Sphere.autourDe(E.p, 0.034, q => jgOk(q) && Sphere.distance(q, E.p) > 0.016, 20) || jgPt(E, 0.3, 0.2),
+          p: Sphere.autourDe(E.p, 0.034, q => convientALaJungle(q) && Sphere.distance(q, E.p) > 0.016, 20) || jgPt(E, 0.3, 0.2),
           y: 1.28 * E.s,
           v: 0,
           t: 90
@@ -678,7 +678,8 @@ class Jungle extends Chronique {
           P.d = 1;
           if (!P.ta) this.noter('agoutioubli', P.p);
         }
-        if (P.k < 1 && !(this.W && this.W.po === P && this.W.st === 'mange')) P.k = Math.min(1, P.k + dt * (ozPl(P.p) ? 0.03 : 0.012));
+        if (P.k < 1 && !(this.W && this.W.po === P && this.W.st === 'mange'))
+          P.k = Math.min(1, P.k + dt * (pleutIlSur(P.p) ? 0.03 : 0.012));
       }
     }
   }
@@ -709,10 +710,10 @@ class Jungle extends Chronique {
     for (const o of S.M) {
       if (o.nx) {
         if ((o.dl -= dt) <= 0) {
-          ozVol(o, o.nx[0], o.nx[1], clamp(Sphere.distance(o.p, o.nx[0]) * 9, 0.5, 1.6));
+          commencerLEnvol(o, o.nx[0], o.nx[1], clamp(Sphere.distance(o.p, o.nx[0]) * 9, 0.5, 1.6));
           o.nx = null;
         }
-      } else ozFil(o, dt, 0.22);
+      } else poursuivreLeVol(o, dt, 0.22);
     }
     const pose = S.M.every(o => o.u >= 1 && !o.nx);
     if (S.st === 'voyage') {
@@ -756,7 +757,7 @@ class Jungle extends Chronique {
         this.deplacerSinges(V[S.n % 8 === 1 || V.length < 2 ? 0 : 1]);
       } else if (S.n % 4 === 2) {
         S.fr = 7;
-      } else if (S.n % 4 === 3 && e && !ozPl(e.p)) {
+      } else if (S.n % 4 === 3 && e && !pleutIlSur(e.p)) {
         S.st = 'casse';
         S.co0 = 0;
         S.M[1].dl = 0;
@@ -771,7 +772,7 @@ class Jungle extends Chronique {
       S.ft = rnd(0.5, 1.1);
       S.fr--;
       const o = pick(S.M),
-        q = Sphere.autourDe(S.E.p, 0.04, q => jgOk(q) && Sphere.distance(q, S.E.p) > 0.013, 12);
+        q = Sphere.autourDe(S.E.p, 0.04, q => convientALaJungle(q) && Sphere.distance(q, S.E.p) > 0.013, 12);
       o.ta = 0.5;
       if (q) this.Q.push({ p: q, y: 1.25 * S.E.s, v: 0, t: rnd(22, 34), fr: 1, c: pick(['#ffab3d', '#ff6f4a', '#ffd04a']) });
     }
@@ -790,7 +791,7 @@ class Jungle extends Chronique {
       v = 0.007 * dt;
     if (Z.st === 'dort' && Z.t <= 0) {
       Z.n++;
-      if (Z.n % 4 === 3 && !ozPl(E.p)) {
+      if (Z.n % 4 === 3 && !pleutIlSur(E.p)) {
         Z.st = 'va0';
       } else {
         Z.st = 'bouge';
@@ -836,7 +837,7 @@ class Jungle extends Chronique {
     const s = Horloge.soleil(this.B);
     U.t -= dt;
     U.go = 0;
-    const dans = q => Sphere.distance(q, this.B) < JGE + 0.024 && ozSec(q);
+    const dans = q => Sphere.distance(q, this.B) < JGE + 0.024 && estAuSecLoinDesCotes(q);
     if (U.st === 'flotte') {
       if (!U.tg) U.tg = this.eauProche(rnd(0.3, 0.7), U.a + rnd(-1, 1));
       if (Animal.allerA(U, U.tg, 0.006, dt, 1.4, dans) || U.bl > 3) {
@@ -844,7 +845,7 @@ class Jungle extends Chronique {
         U.bl = 0;
       }
       if (U.t <= 0) {
-        if (s > 0.25 && !ozPl(U.p)) {
+        if (s > 0.25 && !pleutIlSur(U.p)) {
           U.st = 'sort';
           U.tg = this.rive(U.a, 0.012);
           U.t = 25;
@@ -874,7 +875,12 @@ class Jungle extends Chronique {
         this.noter('caimanlarme', U.p);
       }
       const J = this.J;
-      if (U.t <= 0 || s < 0.1 || ozPl(U.p) || (J && ['guette', 'charge', 'marche'].includes(J.st) && Sphere.distance(J.p, U.p) < 0.035)) {
+      if (
+        U.t <= 0 ||
+        s < 0.1 ||
+        pleutIlSur(U.p) ||
+        (J && ['guette', 'charge', 'marche'].includes(J.st) && Sphere.distance(J.p, U.p) < 0.035)
+      ) {
         U.st = 'rentre';
         U.tg = this.eauProche(0.55, U.a);
         U.t = 20;
@@ -905,10 +911,10 @@ class Jungle extends Chronique {
     for (const o of T.B) {
       if (o.nx) {
         if ((o.dl -= dt) <= 0) {
-          ozVol(o, o.nx[0], o.nx[1]);
+          commencerLEnvol(o, o.nx[0], o.nx[1]);
           o.nx = null;
         }
-      } else ozFil(o, dt, 0.1);
+      } else poursuivreLeVol(o, dt, 0.1);
       o.la = Math.max(0, o.la - dt);
     }
     if (T.t <= 0 && !nuit) {
@@ -938,7 +944,7 @@ class Jungle extends Chronique {
     G.t -= dt;
     const s = Horloge.soleil(G.E.p),
       nuit = s < -0.06,
-      pl = ozPl(G.E.p),
+      pl = pleutIlSur(G.E.p),
       va = (st, t, F) => {
         G.st = st;
         G.t = t;
@@ -956,10 +962,10 @@ class Jungle extends Chronique {
     for (const o of G.O) {
       if (o.nx) {
         if ((o.dl -= dt) <= 0) {
-          ozVol(o, o.nx[0], o.nx[1]);
+          commencerLEnvol(o, o.nx[0], o.nx[1]);
           o.nx = null;
         }
-      } else if (ozFil(o, dt, 0.55) && G.st === 'argile') Animal.prendreLeCap(o, _j1.copy(this.A.h).multiplyScalar(-1), dt * 5);
+      } else if (poursuivreLeVol(o, dt, 0.55) && G.st === 'argile') Animal.prendreLeCap(o, _j1.copy(this.A.h).multiplyScalar(-1), dt * 5);
     }
     if (G.st === 'argile') {
       if (!G.di && G.O.every(o => o.u >= 1 && !o.nx)) {
@@ -996,13 +1002,13 @@ class Jungle extends Chronique {
     const nuit = Horloge.soleil(this.c) < -0.06;
     for (const o of this.K) {
       o.t -= dt;
-      const l = ozFil(o, dt, 0.06),
+      const l = poursuivreLeVol(o, dt, 0.06),
         po = (f, a) => [Sphere.decaler(f.p, 0.0062, a, new V3()), 0.285 * f.s];
       if (nuit) {
         if (o.st !== 'nuit') {
           o.st = 'nuit';
           const E = this.E[0];
-          ozVol(o, jgPt(E, 0.34 + 0.05 * o.i, 0), 0.72 * E.s);
+          commencerLEnvol(o, jgPt(E, 0.34 + 0.05 * o.i, 0), 0.72 * E.s);
         }
         continue;
       }
@@ -1022,7 +1028,7 @@ class Jungle extends Chronique {
           o.rc = 1;
           if (++o.n % 5 === 0) this.noter('colibrirecul', o.p);
           const h = o.h.clone();
-          ozVol(o, Sphere.decalerVers(o.p, _j1.copy(h).multiplyScalar(-1), 0.0055), o.y + 0.04, 0.7);
+          commencerLEnvol(o, Sphere.decalerVers(o.p, _j1.copy(h).multiplyScalar(-1), 0.0055), o.y + 0.04, 0.7);
           o.st = 'recule';
         }
       } else if (o.st === 'recule') {
@@ -1031,7 +1037,7 @@ class Jungle extends Chronique {
           const V = this.H.filter(f => !this.K.some(k => k.f === f));
           o.f = pick(V.length ? V : this.H);
           const [q, y] = po(o.f, rnd(0, 6));
-          ozVol(o, q, y, 0.55 + Sphere.distance(o.p, q) * 5);
+          commencerLEnvol(o, q, y, 0.55 + Sphere.distance(o.p, q) * 5);
           o.st = 'vol';
         }
       }
@@ -1044,12 +1050,12 @@ class Jungle extends Chronique {
     if (I) {
       const nuit = Horloge.soleil(this.B) < -0.1;
       I.t -= dt;
-      if (ozFil(I, dt, 0.05)) {
+      if (poursuivreLeVol(I, dt, 0.05)) {
         if (I.t <= 0 && !nuit) {
           const V = this.L.map((l, i) => i).filter(i => i !== I.l && Sphere.distance(this.L[i].p, this.L[I.l].p) < JGE * 1.1);
           I.l = pick(V.length ? V : [0]);
           const L = this.L[I.l];
-          ozVol(I, Sphere.decaler(L.p, 0.003, rnd(0, 6), new V3()), 0, 0.55 + Sphere.distance(L.p, I.p) * 9);
+          commencerLEnvol(I, Sphere.decaler(L.p, 0.003, rnd(0, 6), new V3()), 0, 0.55 + Sphere.distance(L.p, I.p) * 9);
           I.t = rnd(2.5, 6);
           if (++I.n % 5 === 2) this.noter('jacana', I.p);
         }
@@ -1083,8 +1089,8 @@ class Jungle extends Chronique {
           }
           if (d.w && --d.w <= 0) d.w = 0;
         }
-        if (!q) q = Sphere.autourDe(d.p, 0.008, q => jgOk(q) && Sphere.distance(q, b ? b.p : this.c) < 0.055, 9);
-        if (q && jgOk(q)) {
+        if (!q) q = Sphere.autourDe(d.p, 0.008, q => convientALaJungle(q) && Sphere.distance(q, b ? b.p : this.c) < 0.055, 9);
+        if (q && convientALaJungle(q)) {
           d.a0 = d.p.clone();
           d.a1 = q;
           d.u = 0;
@@ -1115,7 +1121,7 @@ class Jungle extends Chronique {
     if (!N) return;
     N.pa = Math.max(0, N.pa - dt * (this.X && this.X.st === 'leche' && this.X.fo ? 0 : 0.12));
     if (!N.E) return;
-    const pl = ozPl(N.p);
+    const pl = pleutIlSur(N.p);
     N.k = clamp(N.k + (pl ? -1 : 1) * dt * 0.3, 0, 1);
     for (const a of N.A) a.u = (a.u + dt * 0.035 * a.v) % 2;
     if (!N.di && N.k > 0.9 && Regard.estAutour(N.p, 0.1) && positionDeVue.d < 14.5) {
@@ -1160,7 +1166,7 @@ class Jungle extends Chronique {
       if (see(d ? m.vp : o.p)) {
         if (d && m.MB) (Dessin.attacher(_jB, m.MB, 0, 0.078, -0.02, 0, 0.7 * Math.sin(now * 0.5), 0), _jB.scale(_j3.setScalar(1.15)));
         else {
-          Dessin.repereEn(o.p, o.h, gfHaut(o, o.y), 1.4, o.u < 1 ? -0.15 : 0);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.4, o.u < 1 ? -0.15 : 0);
           _jB.copy(_zM);
         }
         Dessin.ajouter(jgTyr, _jB);
@@ -1330,7 +1336,7 @@ class Jungle extends Chronique {
         Dessin.repereEn(
           o.p,
           o.h,
-          gfHaut(o, o.y) + (S.al && !v ? 0.012 * Math.abs(Math.sin(now * 9 + i)) : 0),
+          hauteurDesPattes(o, o.y) + (S.al && !v ? 0.012 * Math.abs(Math.sin(now * 9 + i)) : 0),
           1.5 * o.sc,
           v ? -0.55 : dort ? 0.4 : ca ? 0.16 : 0,
           0,
@@ -1394,8 +1400,8 @@ class Jungle extends Chronique {
       Dessin.repereEn(Z.vp, Z.vh, Planete.rayonDuSol(E.p) + Z.vy, 1.4, Z.pi + 0.04 * bg, 0.05 * Math.sin(now * 0.8) + 0.05 * bg, 0);
       _jB.copy(_zM);
       Dessin.ajouter(jgPrC, _jB);
-      Z.hd = gjVers(Z.hd, Z.st === 'dort' ? 0.5 : Z.st === 'mange' ? -0.25 + 0.06 * Math.sin(now * 4) : -0.1, 1.2);
-      Z.ny = gjVers(Z.ny, Z.st === 'dort' ? 0.3 : 1.2 * Math.sin(Dessin.parPaliers(now * 0.16 + Z.ph) * 2.1), 1);
+      Z.hd = glisserVers(Z.hd, Z.st === 'dort' ? 0.5 : Z.st === 'mange' ? -0.25 + 0.06 * Math.sin(now * 4) : -0.1, 1.2);
+      Z.ny = glisserVers(Z.ny, Z.st === 'dort' ? 0.3 : 1.2 * Math.sin(Dessin.parPaliers(now * 0.16 + Z.ph) * 2.1), 1);
       Dessin.attacher(_jH, _jB, 0, -0.115, 0.108, Z.hd - Z.pi * 0.8, Z.ny, 0);
       Dessin.ajouter(jgPrH, _jH);
     }
@@ -1405,11 +1411,11 @@ class Jungle extends Chronique {
           const v = o.u < 1,
             l = o.la > 0 ? 1 - o.la / 1.8 : -1,
             dq = T.do * (v ? 0 : 1);
-          Dessin.repereEn(o.p, o.h, gfHaut(o, o.y), 1.6, v ? -0.12 : l >= 0 ? -0.2 : 0, 0, 0);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.6, v ? -0.12 : l >= 0 ? -0.2 : 0, 0, 0);
           _jB.copy(_zM);
           Dessin.ajouter(jgToC, _jB);
-          o.hd = gjVers(o.hd, dq > 0.5 ? 0.35 : l >= 0 ? (l < 0.25 ? 0.5 : -0.95) : 0.05, 9);
-          o.ny = gjVers(o.ny, dq > 0.5 ? 2.7 : v || l >= 0 ? 0 : 1.1 * Math.sin(Dessin.parPaliers(now * 0.7 + o.ph) * 2.6), 5);
+          o.hd = glisserVers(o.hd, dq > 0.5 ? 0.35 : l >= 0 ? (l < 0.25 ? 0.5 : -0.95) : 0.05, 9);
+          o.ny = glisserVers(o.ny, dq > 0.5 ? 2.7 : v || l >= 0 ? 0 : 1.1 * Math.sin(Dessin.parPaliers(now * 0.7 + o.ph) * 2.6), 5);
           Dessin.attacher(_jH, _jB, 0, 0.083, 0.022, o.hd, o.ny, 0);
           Dessin.ajouter(jgToT, _jH);
           if (l >= 0 && l < 0.8) {
@@ -1427,7 +1433,7 @@ class Jungle extends Chronique {
           Dessin.repereEn(
             o.p,
             o.h,
-            gfHaut(o, o.y),
+            hauteurDesPattes(o, o.y),
             1.55,
             v ? -0.1 : ar ? -0.75 + 0.3 * Math.max(0, Math.sin(now * 5 + o.ph)) : 0.06 * Math.sin(now * 1.5 + o.ph),
             v ? 0.18 * Math.sin(now * 1.7 + o.ph) : 0,
@@ -1452,7 +1458,7 @@ class Jungle extends Chronique {
         Dessin.repereEn(
           o.p,
           o.h,
-          gfHaut(o, o.y) + (n ? 0.016 : 0.008 * Math.sin(now * 4 + o.ph)),
+          hauteurDesPattes(o, o.y) + (n ? 0.016 : 0.008 * Math.sin(now * 4 + o.ph)),
           1.75,
           n ? -0.5 : o.st === 'vol' ? 0.25 : -0.12,
           0,
@@ -1504,7 +1510,7 @@ class Jungle extends Chronique {
         Dessin.repereEn(
           v.p,
           v.h,
-          gfHaut(v, v.y) + 0.09 * Math.sin(now * 1.9 + v.ph) + 0.03 * f,
+          hauteurDesPattes(v, v.y) + 0.09 * Math.sin(now * 1.9 + v.ph) + 0.03 * f,
           1.7,
           -0.15,
           0.2 * Math.sin(now * 1.3 + v.ph),
@@ -1547,7 +1553,7 @@ class Jungle extends Chronique {
     }
     for (const q of this.Q)
       if (see(q.p)) {
-        Dessin.repereEn(q.p, this.E[0].h, gfHaut(q, q.y), q.fr ? 1.25 * Math.min(1, q.t / 2) : 1.35 * Math.min(1, q.t / 3));
+        Dessin.repereEn(q.p, this.E[0].h, hauteurDesPattes(q, q.y), q.fr ? 1.25 * Math.min(1, q.t / 2) : 1.35 * Math.min(1, q.t / 3));
         if (q.fr) Dessin.ajouter(jgFru, _zM, _jK.set(q.c));
         else Dessin.ajouter(jgBog, _zM);
       }

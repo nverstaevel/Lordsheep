@@ -113,7 +113,7 @@ function czNotes(rdt) {
   el.classList.add('on');
   contemplation.noteT = Math.max(4.5, el.textContent.length / 13);
 }
-function czBookOpen(on) {
+function ouvrirLeCarnet(on) {
   $('czBook').hidden = !on;
   if (!on) {
     $('czpBook').focus();
@@ -129,12 +129,12 @@ function czBookOpen(on) {
   $('czbX').focus();
 }
 let czMenuSpd = 1;
-function czPanel(on) {
+function ouvrirLaPause(on) {
   if (on) {
     if (!$('czPanel').hidden) return;
     confortDuPouce.ranger();
     czMenuSpd = enPause ? 0 : speed;
-    setSpeed(0);
+    reglerLaVitessepgSim(0);
     $('czpN').textContent = calmeDesMots.nv ? `${calmeDesMots.nv} nouvelle${calmeDesMots.nv > 1 ? 's' : ''}` : cnRenc();
     $('czpSc').textContent = UASC[ecosysteme.si];
     $('czPanel').hidden = false;
@@ -142,7 +142,7 @@ function czPanel(on) {
   } else {
     $('czPanel').hidden = true;
     $('czBook').hidden = $('czJou').hidden = $('czVie').hidden = true;
-    setSpeed(czMenuSpd);
+    reglerLaVitessepgSim(czMenuSpd);
   }
-  czBarSync();
+  relireLaBarre();
 }

@@ -523,7 +523,7 @@ const mtBloc = Forme.enNombreAvecContour(
 
 const _mtg = new THREE.Color('#ffffff'),
   _mts = new THREE.Color(3.1, 1.75, 2.5);
-function mtFrame(rdt, now) {
+function dessinDesMontagnes(rdt, now) {
   if (!relief.on) {
     mtSap.count = mtBloc.count = 0;
     texturesSol.value = 9;

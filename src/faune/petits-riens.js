@@ -128,7 +128,7 @@ class PetitsRiens extends Chronique {
         if (G.p > 1.4) va('tourne');
       } else if (G.st === 'tourne') {
         f.st = 'walk';
-        const w = 5.6 * rnBosse(G.p, 0, 0.5, 3.3, 3.9);
+        const w = 5.6 * monterPuisRedescendre(G.p, 0, 0.5, 3.3, 3.9);
         G.q = { y: 1.25 * G.s, h: 0.3, g: 0.6, tp: 0.5 };
         _rA.crossVectors(f.p, f.head);
         f.head
@@ -375,7 +375,7 @@ class PetitsRiens extends Chronique {
       for (const G of this.L) {
         if (czIm - G.fr > 1 || !G.S || Regard.estCache(G.e.p)) continue;
         if (G.k === 'baille') {
-          const u = rnDoux(rnBosse(G.t, 0.5, 1.3, 2.1, 2.7));
+          const u = rnDoux(monterPuisRedescendre(G.t, 0.5, 1.3, 2.1, 2.7));
           if (u > 0.04 && G.bz) {
             const z = G.S.bo;
             _rM.copy(G.M).setPosition(G.bz);

@@ -24,27 +24,27 @@ class MemoireDesLieux extends Systeme {
     if (!this.on || !memoireDePlanete.on || relief.play || !vieDesPlantes.on) return;
     if (!this.pose) {
       this.pose = 1;
-      if (memoireDePlanete.m.SE && lmOuvre(memoireDePlanete.m.SE)) {
+      if (memoireDePlanete.m.SE && rouvrirLesSentiers(memoireDePlanete.m.SE)) {
         for (let i = 0; i < vgG.length; i++) if (vgG[i]) vgB[i] = vgG[i] * 255;
         vgTex.needsUpdate = true;
       }
     }
     if ((this.t -= dt) <= 0) {
       this.t = 60;
-      lmGarde();
+      garderLesSentiers();
     }
     if ((this.vt -= dt) <= 0) {
       this.vt = 1.2;
       if (this.lister().length) {
-        for (const s of betes.flock) lmMefie('sheep', s);
-        for (const e of contemplation.walkers) if (e.kind === 'deer') lmMefie('deer', e);
+        for (const s of betes.flock) seMefierDesLieux('sheep', s);
+        for (const e of contemplation.walkers) if (e.kind === 'deer') seMefierDesLieux('deer', e);
         for (const d of this.C) {
           const g = Sphere.plusProche(herbes, d.p, 0.1, g => g.amount < 1);
           if (g) g.amount = Math.min(1, g.amount + 0.02);
         }
       }
       for (const e of [...betes.flock, ...contemplation.walkers])
-        if (e.z3 && e.z3.on && (e.z3.k === 'shelter' || e.z3.k === 'shade')) vgStep(e.p, 0.05);
+        if (e.z3 && e.z3.on && (e.z3.k === 'shelter' || e.z3.k === 'shade')) userLeSol(e.p, 0.05);
     }
   }
 
@@ -64,17 +64,17 @@ class MemoireDesLieux extends Systeme {
 
   noterVu(s, e) {
     this.st[s] = (this.st[s] || 0) + 1;
-    cxVu(s, e);
+    noterMouvementVu(s, e);
   }
 
   danger(p, v = 1) {
     const D = lmDG();
     if (!D || !this.on) return;
-    const o = D.find(d => tlV(d.p).dot(p) > Math.cos(0.1));
+    const o = D.find(d => depuisTroisNombres(d.p).dot(p) > Math.cos(0.1));
     if (o) {
       o.v = Math.min(1.6, o.v + v * 0.5);
       o.a = memoireDePlanete.m.an;
-    } else D.push({ p: tl3(p), v, a: memoireDePlanete.m.an });
+    } else D.push({ p: enTroisNombres(p), v, a: memoireDePlanete.m.an });
     if (D.length > 7) D.sort((a, b) => b.v - a.v).pop();
     memoireDePlanete.sale = 1;
     this.C = null;
@@ -86,7 +86,7 @@ class MemoireDesLieux extends Systeme {
       this.Ca = memoireDePlanete.m.an;
       const D = lmDG();
       for (let i = D.length - 1; i >= 0; i--) if (D[i].v * Math.pow(0.55, memoireDePlanete.m.an - D[i].a) < 0.2) D.splice(i, 1);
-      this.C = D.map(d => ({ p: tlV(d.p), v: d.v * Math.pow(0.55, memoireDePlanete.m.an - d.a), d }));
+      this.C = D.map(d => ({ p: depuisTroisNombres(d.p), v: d.v * Math.pow(0.55, memoireDePlanete.m.an - d.a), d }));
     }
     return this.C;
   }
@@ -111,7 +111,7 @@ class MemoireDesLieux extends Systeme {
       bn = 0;
     for (const x of A)
       if (x.k === k && x.n > bn) {
-        const p = tlV(x.p);
+        const p = depuisTroisNombres(x.p);
         if (p.dot(lead.p) > Math.cos(r * 1.9)) {
           const t = Sphere.plusProche(arbres, p, 0.012, ok);
           if (t) {
@@ -123,7 +123,7 @@ class MemoireDesLieux extends Systeme {
       }
     const t = b || pres;
     if (!t) return null;
-    const o = A.find(x => x.k === k && tlV(x.p).dot(t.p) > Math.cos(0.012));
+    const o = A.find(x => x.k === k && depuisTroisNombres(x.p).dot(t.p) > Math.cos(0.012));
     if (o) {
       o.n++;
       if (o.n === 3) {
@@ -139,7 +139,7 @@ class MemoireDesLieux extends Systeme {
         this.noterVu('lmarbre', lead);
       }
     } else {
-      A.push({ k, p: tl3(t.p), n: 1 });
+      A.push({ k, p: enTroisNombres(t.p), n: 1 });
       if (A.length > 10) A.sort((x, y) => y.n - x.n).pop();
     }
     memoireDePlanete.sale = 1;
@@ -172,7 +172,7 @@ function lmSerre() {
     .map((i, n, A) => (i - (n ? A[n - 1] : 0)).toString(36) + '.' + Math.min(9, Math.floor(c[i] * 10)))
     .join(',');
 }
-function lmOuvre(s) {
+function rouvrirLesSentiers(s) {
   let i = 0,
     n = 0;
   for (const x of String(s).split(',')) {
@@ -185,12 +185,12 @@ function lmOuvre(s) {
       la = ((y + 0.5) / LMH - 0.5) * Math.PI,
       lo = (((i % LMW) + 0.5) / LMW - 0.5) * TAU,
       p = new V3(Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo));
-    if (vgAt(p) < v / 10) vgStep(p, Math.max(0, +v / 10 - vgAt(p)) * 0.8);
+    if (vgAt(p) < v / 10) userLeSol(p, Math.max(0, +v / 10 - vgAt(p)) * 0.8);
     n++;
   }
   return n;
 }
-function lmGarde() {
+function garderLesSentiers() {
   if (!memoireDePlanete.on || !vieDesPlantes.on || !memoireDePlanete.m) return;
   memoireDePlanete.m.SE = lmSerre();
   memoireDePlanete.sale = 1;
@@ -209,12 +209,12 @@ function lmBut(f) {
 /* ----- l'arbre du troupeau ----- */
 
 /* ----- passer près de là : on s'arrête, on lève la tête, on fait le tour ----- */
-function lmMefie(k, e) {
+function seMefierDesLieux(k, e) {
   if (e.lm_m > caracteres.t || e.lamb || e.fa) return;
   const s = memoireDesLieux.effrayer(e.p);
   if (s < 0.1) return;
   e.lm_m = caracteres.t + rnd(40, 80);
-  if (e.cra || !caLibre(k, e)) return;
+  if (e.cra || !estLibrePourUneEnvie(k, e)) return;
   let d = null,
     b = 0.16;
   for (const x of memoireDesLieux.lister()) {
@@ -225,7 +225,7 @@ function lmMefie(k, e) {
     }
   }
   if (!d) return;
-  const c = caLance(k, e, 'mefie', { lieu: d.p });
+  const c = lancerEnvie(k, e, 'mefie', { lieu: d.p });
   if (c) {
     const K = MOUVEMENTS[k].ok(e);
     for (const a of [0.13, 0.09, 0.06]) {

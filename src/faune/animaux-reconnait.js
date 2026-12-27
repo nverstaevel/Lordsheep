@@ -64,7 +64,7 @@ class ReconnaissanceAnimaux extends Systeme {
     if (b._i !== id) {
       b._i = id;
       b.hidden = id === null;
-      if (id !== null) geRond(b, o.me.fav ? '♥️' : '📖', 'La vie ' + meDe(o.me.n));
+      if (id !== null) geRond(b, o.me.fav ? '♥️' : '📖', 'La vie ' + avecDe(o.me.n));
     }
   }
 
@@ -140,14 +140,14 @@ class ReconnaissanceAnimaux extends Systeme {
     const m = memoireDePlanete.m,
       f = i.s === 'f',
       viv = i.mo === undefined,
-      lien = j => (j ? (j.mo === undefined ? `<button class="vll" data-v="${j.id}">${meH(j.n)}</button>` : meH(j.n)) : null),
+      lien = j => (j ? (j.mo === undefined ? `<button class="vll" data-v="${j.id}">${enTexteSur(j.n)}</button>` : enTexteSur(j.n)) : null),
       pa = i.me && vlVia(i.me),
       en = m.A.filter(j => j.me === i.id),
       am = (i.am || []).map(vlVia).filter(Boolean),
       H = [];
     $('czvT').textContent = `${MEI[i.k].e} ${i.n}`;
     $('czvN').textContent =
-      `${cap(meMot(i))}, ${memoireDePlanete.vieillir(i) < 1 ? `né${meE(i)} cette année` : meAns(memoireDePlanete.vieillir(i))}${viv ? '' : `, endormi${meE(i)} la ${meOrd(i.mo)} année`}. ${cap(MEC[i.c][f ? 1 : 0])} : ${(f ? VLCf : VLX)[i.c]}.`;
+      `${cap(meMot(i))}, ${memoireDePlanete.vieillir(i) < 1 ? `né${meE(i)} cette année` : meAns(memoireDePlanete.vieillir(i))}${viv ? '' : `, endormi${meE(i)} la ${enOrdinal(i.mo)} année`}. ${cap(MEC[i.c][f ? 1 : 0])} : ${(f ? VLCf : VLX)[i.c]}.`;
     const L = [];
     if (pa) L.push(`Petit${meE(i)} de ${lien(pa)}.`);
     if (en.length) L.push(`${en.length > 1 ? 'Ses petits' : 'Son petit'} : ${en.map(lien).join(', ')}.`);
@@ -159,7 +159,7 @@ class ReconnaissanceAnimaux extends Systeme {
       const B = PAGES_DU_CARNET['s_' + h.k];
       if (B) H.push([h.a, h.s, B[1], B[2], h.n || 1]);
     }
-    for (const j of en) if (j.ne > 0) H.push([j.ne, 0, '🍼', `Naissance ${meDe(j.n)}`, 1]);
+    for (const j of en) if (j.ne > 0) H.push([j.ne, 0, '🍼', `Naissance ${avecDe(j.n)}`, 1]);
     if (!viv) H.push([i.mo, 9, '🍂', `S’est endormi${meE(i)}`, 1]);
     H.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     $('czvH').innerHTML =
@@ -168,7 +168,7 @@ class ReconnaissanceAnimaux extends Systeme {
       (H.length
         ? H.map(
             h =>
-              `<p><i>${h[2]}</i>${meH(h[3])}${h[4] > 1 ? ` <small>${h[4] > 99 ? 'très souvent' : h[4] + ' fois'}</small>` : ''} <small>${meOrd(h[0])} année${h[1] >= 0 && h[1] < 4 ? ', ' + ['printemps', 'été', 'automne', 'hiver'][h[1]] : ''}</small></p>`
+              `<p><i>${h[2]}</i>${enTexteSur(h[3])}${h[4] > 1 ? ` <small>${h[4] > 99 ? 'très souvent' : h[4] + ' fois'}</small>` : ''} <small>${enOrdinal(h[0])} année${h[1] >= 0 && h[1] < 4 ? ', ' + ['printemps', 'été', 'automne', 'hiver'][h[1]] : ''}</small></p>`
           ).join('')
         : `<p><i>🌍</i>${i.s === 'f' ? 'Elle' : 'Il'} était là avant votre première visite. La suite s’écrit ici, au fur et à mesure.</p>`);
     $('czvF').textContent = i.fav ? `♥ Vous gardez un œil sur ${f ? 'elle' : 'lui'}` : '♡ Garder un œil';
@@ -235,11 +235,11 @@ const vlPensee = i => {
 
 /* ---------- la page d'une vie ---------- */
 
-const vlFerme = () => {
+const fermerUneVie = () => {
   $('czVie').hidden = true;
   if (!$('czJou').hidden) $('czjX').focus();
 };
-$('czvX').addEventListener('click', vlFerme);
+$('czvX').addEventListener('click', fermerUneVie);
 $('czvV').addEventListener('click', () => {
   const id = reconnaissanceAnimaux.id;
   $('czVie').hidden = true;
@@ -258,7 +258,7 @@ $('czvF').addEventListener('click', () => {
   }
 });
 $('czVie').addEventListener('click', e => {
-  if (e.target.id === 'czVie') return vlFerme();
+  if (e.target.id === 'czVie') return fermerUneVie();
   const b = e.target.closest('[data-v]');
   if (b) reconnaissanceAnimaux.ouvrir(+b.dataset.v);
 });

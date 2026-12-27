@@ -164,7 +164,7 @@ class Histoires extends Systeme {
         const w = nom ? i.n : el;
         return p === 0 ? w[0].toUpperCase() + w.slice(1) : w;
       })
-      .replace(/de \{n\}/g, meDe(i.n))
+      .replace(/de \{n\}/g, avecDe(i.n))
       .replace(/\{n\}/g, i.n)
       .replace(/\{e\}/g, meE(i))
       .replace(/\{a\}/g, x.a || '');
@@ -254,7 +254,7 @@ class Histoires extends Systeme {
     document.body.classList.add('his');
     $('poem').classList.remove('on');
     if (!confortDeVue.fol || confortDeVue.fol.p !== e.p) memoireDePlanete.aller(e.me.id);
-    this.noter(HI1(e.me), `Une journée ${meDe(e.me.n)}`);
+    this.noter(HI1(e.me), `Une journée ${avecDe(e.me.n)}`);
     this.nx = 7;
     contemplation.evenement('hidebut', e.p);
     Carnet.remarquer('hidebut', e.p);
@@ -294,7 +294,7 @@ class Histoires extends Systeme {
       if (memoireDePlanete.m.his.length > 12) memoireDePlanete.m.his.shift();
       memoireDePlanete.sale = 1;
       if (!coupe) {
-        memoireDePlanete.noter('📜', `On a raconté une journée ${meDe(i.n)}.`, i);
+        memoireDePlanete.noter('📜', `On a raconté une journée ${avecDe(i.n)}.`, i);
         contemplation.evenement('hifin', this.e.p);
         Carnet.remarquer('hifin', this.e.p);
         this.ou = setTimeout(() => {
@@ -430,8 +430,8 @@ function hiLire(h) {
     return b;
   };
   if (h) {
-    $('hisT').textContent = `Une journée ${meDe(h.n)}`;
-    $('hisN').textContent = `${['Printemps', 'Été', 'Automne', 'Hiver'][h.s]}, ${meOrd(h.a)} année`;
+    $('hisT').textContent = `Une journée ${avecDe(h.n)}`;
+    $('hisN').textContent = `${['Printemps', 'Été', 'Automne', 'Hiver'][h.s]}, ${enOrdinal(h.a)} année`;
     for (const t of h.L) {
       const p = document.createElement('p');
       p.textContent = t;
@@ -442,7 +442,7 @@ function hiLire(h) {
       A.appendChild(
         bt('Copier le texte', ev => {
           navigator.clipboard
-            .writeText(`Une journée ${meDe(h.n)}\n\n${h.L.join('\n')}`)
+            .writeText(`Une journée ${avecDe(h.n)}\n\n${h.L.join('\n')}`)
             .then(() => {
               ev.target.textContent = 'Copié';
             })
@@ -452,7 +452,7 @@ function hiLire(h) {
     if (memoireDePlanete.m && [...memoireDePlanete.P.values()].some(e => e.me && e.me.id === h.id))
       A.appendChild(
         bt('👁 Aller le voir', () => {
-          hiFerme();
+          fermerLHistoire();
           memoireDePlanete.aller(h.id);
         })
       );
@@ -465,21 +465,21 @@ function hiLire(h) {
     for (const x of H)
       L.appendChild(
         bt(
-          `${MEI[x.k] ? MEI[x.k].e : '📜'} Une journée ${meDe(x.n)} · ${['printemps', 'été', 'automne', 'hiver'][x.s]}, ${meOrd(x.a)} année`,
+          `${MEI[x.k] ? MEI[x.k].e : '📜'} Une journée ${avecDe(x.n)} · ${['printemps', 'été', 'automne', 'hiver'][x.s]}, ${enOrdinal(x.a)} année`,
           () => hiLire(x)
         )
       );
     A.appendChild(
       bt('✍️ Raconter une journée', () => {
-        hiFerme();
-        czPanel(false);
+        fermerLHistoire();
+        ouvrirLaPause(false);
         histoires.commencer(hiQui());
       })
     );
   }
   $('hisX').focus();
 }
-function hiFerme() {
+function fermerLHistoire() {
   $('hisP').hidden = true;
 }
 /* qui suivre, quand on ne choisit pas : un favori, sinon le plus proche à terre */
@@ -502,16 +502,16 @@ $('hisB').addEventListener('click', () => {
   if (histoires.on) histoires.finir(1);
   else histoires.commencer(confortDeVue.fol && memoireDePlanete.P.get(confortDeVue.fol.p));
 });
-$('hisX').addEventListener('click', hiFerme);
+$('hisX').addEventListener('click', fermerLHistoire);
 $('hisP').addEventListener('click', e => {
-  if (e.target === $('hisP')) hiFerme();
+  if (e.target === $('hisP')) fermerLHistoire();
 });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !$('hisP').hidden) hiFerme();
+  if (e.key === 'Escape' && !$('hisP').hidden) fermerLHistoire();
 });
 $('czpJou').insertAdjacentHTML('afterend', '<button id="czpHis">📜 Les histoires</button>');
 $('czpHis').addEventListener('click', () => {
-  czPanel(false);
+  ouvrirLaPause(false);
   hiLire();
 });
 histoires.brancher();

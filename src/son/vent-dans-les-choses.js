@@ -25,11 +25,11 @@ class VentDansLesChoses extends Systeme {
   monter() {
     this.ctx = sortieAudio.ctx;
     this.B = {
-      sapins: psBed('bandpass', 640, 0.9),
-      feuilles: psBed('bandpass', 3300, 0.7),
-      roseaux: psBed('bandpass', 4700, 2.2),
-      branches: psBed('bandpass', 390, 6),
-      sable: psBed('highpass', 6200, 0.6)
+      sapins: nappeDePaysage('bandpass', 640, 0.9),
+      feuilles: nappeDePaysage('bandpass', 3300, 0.7),
+      roseaux: nappeDePaysage('bandpass', 4700, 2.2),
+      branches: nappeDePaysage('bandpass', 390, 6),
+      sable: nappeDePaysage('highpass', 6200, 0.6)
     };
   }
 

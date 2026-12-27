@@ -93,7 +93,7 @@ class Lisieres extends Systeme {
     const P = this.V.filter(o => o.i === 2 || o.i === 3);
     for (let i = 0; i < LIN.b && P.length > 8; i++) {
       const v = pick(P);
-      this.B.push({ ...ozOis(v.p, liHt(v)), i, v, st: 'pose', t: rnd(2, 9), n: 0 });
+      this.B.push({ ...nouvelOiseau(v.p, liHt(v)), i, v, st: 'pose', t: rnd(2, 9), n: 0 });
     }
   }
 
@@ -103,7 +103,7 @@ class Lisieres extends Systeme {
     const jour = this.B.length && Horloge.soleil(this.B[0].p) > -0.06;
     for (const v of this.V) if (v.k < 1) v.k = Math.min(1, v.k + dt / 45);
     for (const b of this.B) {
-      if (!ozFil(b, dt, 0.16)) continue;
+      if (!poursuivreLeVol(b, dt, 0.16)) continue;
       b.t -= dt;
       if (b.st === 'vole') {
         b.st = 'pose';
@@ -151,7 +151,7 @@ class Lisieres extends Systeme {
         if (v) {
           b.v = v;
           b.st = 'vole';
-          ozVol(b, v.p, liHt(v));
+          commencerLEnvol(b, v.p, liHt(v));
         }
       }
     }
@@ -214,7 +214,7 @@ class Lisieres extends Systeme {
           Dessin.repereEn(
             b.p,
             b.h,
-            gfHaut(b, b.y),
+            hauteurDesPattes(b, b.y),
             1.15,
             v ? 0.05 : -0.1 + 0.1 * Math.max(0, Math.sin(now * 3 + b.ph)),
             0,
@@ -222,7 +222,7 @@ class Lisieres extends Systeme {
           );
           _liA.copy(_zM);
           Dessin.ajouter(liOis, _liA);
-          hbVole(_liA, 0.95 * Math.sin(now * 30 + b.ph), !v, '#7a7060', 0.62);
+          battreDesAilesEn(_liA, 0.95 * Math.sin(now * 30 + b.ph), !v, '#7a7060', 0.62);
         }
     liOis.instanceMatrix.needsUpdate = true;
     if (liOis.instanceColor) liOis.instanceColor.needsUpdate = true;
@@ -575,7 +575,7 @@ const LITA = [
   ],
   LIPET = [1, 0, 0, 0, 0, 0, 0.6, 0.8, 1, 1],
   LIBOIS = [0, 0, 0.0045, 0.0035, 0.005, 0.003, 0, 0, 0, 0];
-const liOis = hbOis('#8a8070', '#e8dcc4', '#5a5048', 0.0135, LIN.b, [
+const liOis = oiseauDesHaies('#8a8070', '#e8dcc4', '#5a5048', 0.0135, LIN.b, [
   [Forme.sphere(0.0098, 7, 5), '#5c5a5e', Forme.place(0, 0.0465, 0.021, 1, 0.55, 1)]
 ]);
 
@@ -668,7 +668,7 @@ function liPlante(q, W, k0) {
   const c = liC(t[2 + Math.floor(Math.random() * (t.length - 2))]);
   c.offsetHSL(rnd(-0.012, 0.012), 0, rnd(-0.035, 0.035));
   const o = { p: q, i: t[0], m, c, s: LITA[t[0]][0] + (LITA[t[0]][1] - LITA[t[0]][0]) * Math.pow(Math.random(), 1.5), k: k0, M: null };
-  Dessin.repereEn(q, tgFixe(q), Planete.rayonDuSol(q) - 0.004, o.s, rnd(-0.06, 0.06), rnd(-0.06, 0.06));
+  Dessin.repereEn(q, directionStable(q), Planete.rayonDuSol(q) - 0.004, o.s, rnd(-0.06, 0.06), rnd(-0.06, 0.06));
   o.M = _zM.clone();
   return o;
 }
@@ -683,7 +683,7 @@ const liGrp = [
   () => [contemplation.walkers.filter(e => e.kind === 'camel'), 0.085],
   () => [contemplation.walkers.filter(e => e.kind === 'deer'), 0.062],
   () => savane.on && savane.G && savane.G.st !== 'duel' && [savane.G.M, 0.066, Planete.convientAuxElephants],
-  () => bushAustralien.on && bushAustralien.K && [bushAustralien.K.M, 0.052, ozOk],
+  () => bushAustralien.on && bushAustralien.K && [bushAustralien.K.M, 0.052, convientAuBush],
   () => toundra.on && toundra.M && toundra.M.st === 'broute' && [toundra.M.L, 0.056],
   () => [betes.flock, 0.058, Planete.convientALaCourse]
 ];

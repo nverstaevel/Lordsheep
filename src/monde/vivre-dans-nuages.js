@@ -293,7 +293,7 @@ const vouN = SUR_TELEPHONE ? 141 : 210,
   vouR = R + 1.95,
   vouP = [0, 1, 2].map(s => {
     const L = [],
-      r = meGraine(77 + s * 13);
+      r = hasardSeme(77 + s * 13);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * TAU + r(),
         d = i ? 0.3 + r() * 0.38 : 0,

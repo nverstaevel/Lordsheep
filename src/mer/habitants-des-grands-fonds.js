@@ -5,11 +5,11 @@ const _dA = new THREE.Matrix4(),
   _d2 = new V3(),
   _d3 = new V3(),
   _dK = new THREE.Color();
-const dpEau = q => Planete.altitude(q) < -0.03 && !Planete.estPolaire(q),
+const estEnEauProfonde = q => Planete.altitude(q) < -0.03 && !Planete.estPolaire(q),
   dpSol = q => R * (1 + Planete.altitude(q)),
   dpNuit = p => p.dot(directionDuSoleil) < -0.02;
 /* nager : on tourne la tête, puis on avance ; o.r suit la profondeur voulue o.rv */
-function dpVa(o, q, v, dt, tour = 1.5) {
+function nagerVers(o, q, v, dt, tour = 1.5) {
   _d1.copy(q).addScaledVector(o.p, -o.p.dot(q));
   const d = _d1.length();
   if (d > 1e-5) {
@@ -24,7 +24,7 @@ function dpVa(o, q, v, dt, tour = 1.5) {
   o.vv = v;
   return d < Math.max(0.006, v * 1.2);
 }
-const dpPlonge = (o, r, dt, k = 0.5) => {
+const changerDeProfondeur = (o, r, dt, k = 0.5) => {
   const lo = dpSol(o.p) + (o.g || 0.05),
     c = clamp(r, lo, Math.max(lo, R - (o.gh || 0.05))),
     d = c - o.r,

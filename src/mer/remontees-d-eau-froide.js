@@ -61,7 +61,7 @@ class RemonteesDEauFroide extends Systeme {
   /* la force de la remontée : tout au printemps, presque rien l'hiver */
   static saison() {
     const s = ArbreParArbre.saison();
-    return clSs(0.1, 0.45, s) * clSs(1.7, 1.1, s) + 0.25 * clSs(2, 2.2, s) * clSs(2.9, 2.6, s);
+    return adoucirEntre(0.1, 0.45, s) * adoucirEntre(1.7, 1.1, s) + 0.25 * adoucirEntre(2, 2.2, s) * adoucirEntre(2.9, 2.6, s);
   }
 
   sur(x, z, out) {
@@ -71,7 +71,7 @@ class RemonteesDEauFroide extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play || !ocean.on) return;
     if (!this.c) {
-      if ((this.essai -= dt) <= 0) {
+      if (this.monTour(dt)) {
         this.essai = 15;
         this.peupler();
       }

@@ -3,7 +3,7 @@ const _v5 = new V3(),
   WVD = new V3(1, 0, 0),
   _m5 = new THREE.Matrix4();
 /* la vague de rafale : une onde qui traverse la vue dans le sens du vent */
-const czGustAt = p => orages.gust * Math.pow(Math.max(0, Math.sin(anim * 1.1 - p.dot(WVD) * 14)), 3);
+const rafaleEn = p => orages.gust * Math.pow(Math.max(0, Math.sin(anim * 1.1 - p.dot(WVD) * 14)), 3);
 /* --- fleurs --- */
 const FLN = 1100,
   FLS = [
@@ -14,7 +14,7 @@ const FLN = 1100,
     { n: 'primevère', c: ['#ff9ad0', '#ffc0e0'], cc: '#ffe066', s: [1, 0.45, 0, 0], z: 0.95 },
     { n: 'aster', c: ['#b98cff', '#9a6ae0'], cc: '#ffd23f', s: [0, 0.4, 1, 0], z: 1.05 }
   ];
-const MR = (x, y, z, sx, sy, sz, rx, ry) =>
+const matriceTournee = (x, y, z, sx, sy, sz, rx, ry) =>
   new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), new V3(sx, sy, sz));
 const flStemM = Forme.enNombreAvecContour(
   Forme.assembler([
@@ -29,7 +29,11 @@ const flPetM = Forme.enNombreAvecContour(
   Forme.assembler(
     Array.from({ length: 6 }, (_, i) => {
       const a = (i * TAU) / 6;
-      return [Forme.sphere(0.013, 6, 4), '#ffffff', MR(Math.cos(a) * 0.017, 0.002, Math.sin(a) * 0.017, 1.35, 0.28, 0.7, -0.25, -a)];
+      return [
+        Forme.sphere(0.013, 6, 4),
+        '#ffffff',
+        matriceTournee(Math.cos(a) * 0.017, 0.002, Math.sin(a) * 0.017, 1.35, 0.28, 0.7, -0.25, -a)
+      ];
     })
   ),
   FLN,
@@ -136,7 +140,7 @@ function wvBake() {
   A.needsUpdate = E.needsUpdate = true;
   vagues.f.value = 1;
 }
-function wvTick(rdt) {
+function vieDeLaHoule(rdt) {
   const cz = true;
   vagues.t.value = anim;
   const a = cz ? 0.009 + Math.min(1.6, orages.s) * 0.007 + (orages.ev && orages.ev.k === 'orage' ? 0.004 : 0) : 0.008;
@@ -293,14 +297,14 @@ function z5Frame(rdt, now) {
     Math.random() < rdt * orages.gust * 14
   ) {
     const t = pick(contemplation.nearT);
-    if (czGustAt(t.p) > 0.3) {
+    if (rafaleEn(t.p) > 0.3) {
       const col =
         ecosysteme.si === 2
           ? pick(['#e8822e', '#e0b030', '#c8552a'])
           : ecosysteme.si === 0
             ? pick(['#ffc4dd', '#ffffff', '#ffb3d6'])
             : pick(['#5fb84a', '#7acc5a', '#4e9a3a']);
-      czLeaf(Sphere.decaler(t.p, rnd(0, 0.012), rnd(0, TAU), new V3()), Planete.rayonDuSol(t.p) + rnd(0.4, 0.75), {
+      lacherUneFeuille(Sphere.decaler(t.p, rnd(0, 0.012), rnd(0, TAU), new V3()), Planete.rayonDuSol(t.p) + rnd(0.4, 0.75), {
         fall: rnd(0.06, 0.12),
         size: ecosysteme.si === 0 ? 0.09 : 0.12,
         col,
@@ -312,7 +316,7 @@ function z5Frame(rdt, now) {
   if (ecosysteme.si <= 1 && !night && Math.random() < rdt * (0.6 + orages.s * 0.8)) {
     const f = pick(reveries.fl);
     if (f && f.sp === 1 && f.b > 0.5 && f.p.dot(vc) > Math.cos(0.3))
-      czLeaf(f.p.clone(), Planete.rayonDuSol(f.p) + 0.12, {
+      lacherUneFeuille(f.p.clone(), Planete.rayonDuSol(f.p) + 0.12, {
         fall: -rnd(0.012, 0.03),
         size: 0.05,
         col: '#ffffff',
@@ -329,7 +333,7 @@ function z5Frame(rdt, now) {
   }
   czGrade(nd, rdt);
 }
-function czLeaf(n, r, o) {
+function lacherUneFeuille(n, r, o) {
   const D = contemplation.drift;
   if (D.length < (SUR_TELEPHONE ? 140 : MAXDP))
     D.push(

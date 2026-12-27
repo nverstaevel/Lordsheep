@@ -23,7 +23,7 @@ class ArbreCreux extends Systeme {
   choisir() {
     const T = arbres.filter(t => !t.dead && !t.sap && t.amt > 1.5 && ArbreParArbre.caduc(t) > 0.7);
     if (T.length < 6) return;
-    const g = meGraine(Math.abs(Math.floor(T[0].p.x * 99991)) + 31);
+    const g = hasardSeme(Math.abs(Math.floor(T[0].p.x * 99991)) + 31);
     let b = null,
       m = 0;
     for (let i = 0; i < 90; i++) {
@@ -49,7 +49,7 @@ class ArbreCreux extends Systeme {
   vivre(dt) {
     if (relief.play) return;
     if (!this.p) {
-      if ((this.essai -= dt) > 0) return;
+      if (!this.monTour(dt)) return;
       this.essai = 5;
       return this.choisir();
     }

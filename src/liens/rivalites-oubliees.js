@@ -21,7 +21,7 @@ class RivalitesOubliees extends Systeme {
           !e.me.per ||
           (k === 'deer' && e.kind !== 'deer') ||
           e.p.dot(contemplation.vc) < 0.85 ||
-          !caLibre(k, e) ||
+          !estLibrePourUneEnvie(k, e) ||
           e.cra ||
           (e.rvc = (e.rvc || 0) - 1.2) > 0
         )
@@ -39,7 +39,7 @@ class RivalitesOubliees extends Systeme {
           .normalize();
         const q = _gx2.clone();
         if (!ok(q)) continue;
-        if (caLance(k, e, 'cede', { p: q, o, d: 5 })) {
+        if (lancerEnvie(k, e, 'cede', { p: q, o, d: 5 })) {
           e.rvc = 30;
           this.st++;
           quatreBois.noter('rvcede', e.p, 260);

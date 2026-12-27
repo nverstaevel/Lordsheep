@@ -14,7 +14,7 @@ const aubH = j =>
   Math.floor((Math.abs(Math.sin(j * 47.853 + (memoireDePlanete.m ? memoireDePlanete.m.seed % 71 : 2)) * 24634.6345) % 1) * AUBK.length);
 function aubType() {
   if (couleursDuSoir.pl > 0) return 'ardoise';
-  if (ecosysteme.si === 3 && (Planete.estEnneige(contemplation.vc) || clA(contemplation.vc) === 'polaire'))
+  if (ecosysteme.si === 3 && (Planete.estEnneige(contemplation.vc) || climatEn(contemplation.vc) === 'polaire'))
     return aubH(Math.floor(heureDuMonde / 90)) % 2 ? 'givre' : 'nacre';
   const j = Math.floor(heureDuMonde / 90 + 0.5);
   let a = aubH(j);

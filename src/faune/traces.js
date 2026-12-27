@@ -76,9 +76,9 @@ class Pistes extends Systeme {
         ['wolf', betes.wolves]
       ])
         for (const e of M) {
-          if (e.kit || e.pup || e.cra || !e.me || !caLibre(k, e)) continue;
+          if (e.kit || e.pup || e.cra || !e.me || !estLibrePourUneEnvie(k, e)) continue;
           const x = this.L.find(x => x.e !== e && x.a > 4 && !x.lu && Sphere.distance(x.p, e.p) < 0.14 && Sphere.distance(x.p, e.p) > 0.03);
-          if (x && caLance(k, e, 'approche', { o: { p: x.p }, d: 9 })) {
+          if (x && lancerEnvie(k, e, 'approche', { o: { p: x.p }, d: 9 })) {
             x.lu = 1;
             this.f = 32;
             if (e.p.dot(contemplation.vc) > 0.97) this.noter('pisflair', e.p);

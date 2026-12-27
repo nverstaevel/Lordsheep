@@ -6,9 +6,10 @@ const _wB = new THREE.Matrix4(),
   _w2 = new V3(),
   _w3 = new V3(),
   _wK = new THREE.Color();
-const ozPl = p => Planete.pleut(p) || orages.entrer(p, 'orage') || orages.entrer(p, 'blizzard');
-const ozSec = q => Planete.convientALaCourse(q) && !Planete.estMouille(q, 0.006) && !(grandEte.c && Sphere.distance(grandEte.c, q) < 0.07),
-  ozOk = q => ozSec(q) && !(bushAustralien.B && Sphere.distance(bushAustralien.B, q) < OZE + 0.001);
+const pleutIlSur = p => Planete.pleut(p) || orages.entrer(p, 'orage') || orages.entrer(p, 'blizzard');
+const estAuSecLoinDesCotes = q =>
+    Planete.convientALaCourse(q) && !Planete.estMouille(q, 0.006) && !(grandEte.c && Sphere.distance(grandEte.c, q) < 0.07),
+  convientAuBush = q => estAuSecLoinDesCotes(q) && !(bushAustralien.B && Sphere.distance(bushAustralien.B, q) < OZE + 0.001);
 
 /* ---------- les plantes et le décor ---------- */
 const ozEuT = Forme.enNombreAvecContour(
@@ -523,7 +524,7 @@ const ozAll = [
 const ozPerche = (E, x = 0.27) => {
   return Sphere.decalerVers(E.p, _w3.copy(E.h).cross(E.p).multiplyScalar(-1), (x * E.s) / R);
 };
-function ozReset() {
+function remiseAZeroDuBush() {
   const t0 = !!OZT;
   Object.assign(bushAustralien, OZV());
   OZT = null;
@@ -537,7 +538,12 @@ function ozReset() {
       (savane.c ? Math.min(1, Sphere.distance(q, savane.c) / 0.55) : 1) *
       (biomes.des ? clamp((Sphere.distance(q, biomes.des.p) - biomes.des.r) / 0.16, 0, 1) : 1) *
       (grandEte.c ? Math.min(1, Sphere.distance(q, grandEte.c) / 0.3) : 1),
-    base = q => ozSec(q) && !Planete.estDesert(q) && !Planete.estPolaire(q) && Planete.altitude(q) > 0.012 && Planete.altitude(q) < 0.11;
+    base = q =>
+      estAuSecLoinDesCotes(q) &&
+      !Planete.estDesert(q) &&
+      !Planete.estPolaire(q) &&
+      Planete.altitude(q) > 0.012 &&
+      Planete.altitude(q) < 0.11;
   let c = null,
     bs = 6;
   for (let i = 0; i < 220; i++) {
@@ -577,7 +583,7 @@ function ozReset() {
   bushAustralien.c = bushAustralien.B = c.clone();
   const pris = [[c, 0.062]],
     lib = (q, a) =>
-      ozOk(q) &&
+      convientAuBush(q) &&
       !Planete.estDesert(q) &&
       pris.every(([p, r]) => Sphere.distance(p, q) > r + a) &&
       !arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.034 + a * 0.4) &&
@@ -591,7 +597,10 @@ function ozReset() {
     c,
     0.23,
     q =>
-      lib(q, 0.062) && Sphere.distance(q, c) > 0.12 && ozSec(Sphere.decaler(q, 0.045, 1, _w2)) && ozSec(Sphere.decaler(q, 0.045, 4, _w2)),
+      lib(q, 0.062) &&
+      Sphere.distance(q, c) > 0.12 &&
+      estAuSecLoinDesCotes(Sphere.decaler(q, 0.045, 1, _w2)) &&
+      estAuSecLoinDesCotes(Sphere.decaler(q, 0.045, 4, _w2)),
     260
   );
   if (ro) {
@@ -634,7 +643,7 @@ function ozReset() {
     Sphere.autourDe(
       c,
       r,
-      q => ozOk(q) && Sphere.distance(q, c) > m && !(bushAustralien.R && Sphere.distance(bushAustralien.R.p, q) < 0.06),
+      q => convientAuBush(q) && Sphere.distance(q, c) > m && !(bushAustralien.R && Sphere.distance(bushAustralien.R.p, q) < 0.06),
       60
     ) || Sphere.decaler(c, 0.06, rnd(0, 6), new V3());
   const k0 = pl(0.14),
@@ -642,7 +651,7 @@ function ozReset() {
   for (let i = 0; i < OZM.ka; i++)
     M0.push(
       Animal.naitre(
-        i ? Sphere.autourDe(k0, 0.06, ozOk, 40) || k0 : k0,
+        i ? Sphere.autourDe(k0, 0.06, convientAuBush, 40) || k0 : k0,
         { i, sc: [1, 1.18, 1.1, 0.96][i], up: 0.3, yw: 0, al: 0, g: 0, st: 'broute' },
         Kangourou
       )
@@ -669,7 +678,7 @@ function ozReset() {
       tg: null,
       soif: 0.3,
       P: Array.from({ length: OZM.em }, (_, i) =>
-        Animal.naitre(Sphere.autourDe(e0, 0.03, ozOk, 20) || e0, { i, sc: rnd(0.95, 1.1), ok: 0 }, Emeu)
+        Animal.naitre(Sphere.autourDe(e0, 0.03, convientAuBush, 20) || e0, { i, sc: rnd(0.95, 1.1), ok: 0 }, Emeu)
       )
     },
     Emeu
@@ -700,7 +709,7 @@ function ozReset() {
   for (let i = 0; i < 3; i++)
     bushAustralien.H.push(
       Animal.naitre(
-        i ? Sphere.autourDe(h0, 0.04, ozOk, 20) || h0 : h0,
+        i ? Sphere.autourDe(h0, 0.04, convientAuBush, 20) || h0 : h0,
         { i, sc: 1.1, st: 'marche', t: rnd(3, 8), k: i ? 0 : 1, bo: 0, g: 0 },
         Echidne
       )
@@ -769,14 +778,14 @@ function ozReset() {
       it: null,
       cy: 0,
       sp: 0,
-      O: ozOis(Sphere.decalerVers(bo, h, 0.012)),
-      F: ozOis(bushAustralien.E[0].p, 1.2 * bushAustralien.E[0].s),
-      V: ozOis(bushAustralien.E[0].p, 1.3 * bushAustralien.E[0].s),
+      O: nouvelOiseau(Sphere.decalerVers(bo, h, 0.012)),
+      F: nouvelOiseau(bushAustralien.E[0].p, 1.2 * bushAustralien.E[0].s),
+      V: nouvelOiseau(bushAustralien.E[0].p, 1.3 * bushAustralien.E[0].s),
       vt: rnd(60, 90)
     };
   }
 }
-const ozOis = (p, y = 0) => ({ p: p.clone(), y, h: Sphere.capAuHasard(p), u: 1, T: 1, ph: rnd(0, 9) }),
+const nouvelOiseau = (p, y = 0) => ({ p: p.clone(), y, h: Sphere.capAuHasard(p), u: 1, T: 1, ph: rnd(0, 9) }),
   ozPy = (E, x) => (0.79 + x * 0.22) * E.s,
   ozCime = (E, i) => {
     const a = i * 2.4 + E.ph,
@@ -805,7 +814,7 @@ const ozPeur = p => {
 /* ---------- l'ornithorynque ---------- */
 
 /* ---------- les oiseaux : un vol d'un point à un autre ---------- */
-function ozVol(o, q, y, T) {
+function commencerLEnvol(o, q, y, T) {
   o.a = o.p.clone();
   o.ya = o.y;
   o.b = q.clone();
@@ -813,7 +822,7 @@ function ozVol(o, q, y, T) {
   o.u = 0;
   o.T = T || clamp(Sphere.distance(o.p, q) * 9 + 0.5, 0.7, 3.4);
 }
-function ozFil(o, dt, h = 0.3) {
+function poursuivreLeVol(o, dt, h = 0.3) {
   if (o.u >= 1) return true;
   o.u = Math.min(1, o.u + dt / o.T);
   const k = knD(o.u);
@@ -846,7 +855,7 @@ const OZB = ['#2f6fe0', '#4b8cf0', '#1f55c4', '#6aa6ff', '#3a5fe0', '#2a86d8'],
   ozTre = (J, i) => Sphere.decaler(Sphere.decalerVers(J.nid, J.h, 0.0135), 0.0022 + 0.0055 * Math.sqrt(i / 9), i * 2.4 + 1, new V3());
 
 /* ---------- la boucle et le dessin ---------- */
-function ozSim(dt) {
+function vieDuBush(dt) {
   if (!bushAustralien.on || relief.play) return;
   bushAustralien.vivreCasoar(dt);
   bushAustralien.vivreEmeus(dt);
@@ -883,7 +892,12 @@ function ozSim(dt) {
     }
   }
   /* la brume bleue des eucalyptus, aux heures chaudes */
-  if (Regard.estAutour(bushAustralien.c, 0.3) && Horloge.soleil(bushAustralien.c) > 0.55 && ecosysteme.si < 3 && !ozPl(bushAustralien.c)) {
+  if (
+    Regard.estAutour(bushAustralien.c, 0.3) &&
+    Horloge.soleil(bushAustralien.c) > 0.55 &&
+    ecosysteme.si < 3 &&
+    !pleutIlSur(bushAustralien.c)
+  ) {
     if (Math.random() < dt * 1.6) {
       const E = pick(bushAustralien.E);
       lancerParticule(

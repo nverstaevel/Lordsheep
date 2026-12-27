@@ -54,8 +54,8 @@ class Myosotis extends Systeme {
   }
 
   garnir(o) {
-    const p = tlV(o.p),
-      g = meGraine(Math.floor((o.p[0] + 1) * 4300 + (o.p[1] + 1) * 977)),
+    const p = depuisTroisNombres(o.p),
+      g = hasardSeme(Math.floor((o.p[0] + 1) * 4300 + (o.p[1] + 1) * 977)),
       F = [];
     for (let i = 0; i < 9; i++) {
       const q = Sphere.decaler(p, 0.0035 + 0.011 * Math.sqrt((i + 0.4) / 9), i * 2.4 + 0.5 * g(), new V3());
@@ -74,7 +74,7 @@ class Myosotis extends Systeme {
     if (!Planete.convientAuxFleurs(q)) return;
     const L = this.liste();
     if (L.some(l => Sphere.distance(l.p, q) < 0.07 || (l.o.k === k && l.o.an === m.an))) return;
-    const o = { k, p: tl3(q), an: m.an, s: ecosysteme.si };
+    const o = { k, p: enTroisNombres(q), an: m.an, s: ecosysteme.si };
     m.LS = [...(m.LS || []), o].slice(-14);
     L.push(this.garnir(o));
     while (L.length > 14) L.shift();
@@ -88,7 +88,7 @@ class Myosotis extends Systeme {
     const a = memoireDePlanete.m.an - o.an;
     if (a < 1) return 0;
     const s = ArbreParArbre.saison();
-    return clSs(0.2, 0.55, s) * clSs(1.9, 1.4, s) * clamp(1.15 - (a - 1) * 0.12, 0, 1);
+    return adoucirEntre(0.2, 0.55, s) * adoucirEntre(1.9, 1.4, s) * clamp(1.15 - (a - 1) * 0.12, 0, 1);
   }
 
   dessiner(rdt, now) {

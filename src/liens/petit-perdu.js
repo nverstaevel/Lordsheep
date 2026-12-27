@@ -46,7 +46,7 @@ class PetitPerdu extends Systeme {
     if (!m || e.cra || e.cax || e.al > 0 || e.run > 0 || m.al > 0 || (e.rg && e.rg.rn)) return null;
     const p = this.plusLoin(k, e, m);
     if (!p) return null;
-    const c = caLance(k, e, 'egare', { p, m, et: 'suit', te: 0, d: 120 });
+    const c = lancerEnvie(k, e, 'egare', { p, m, et: 'suit', te: 0, d: 120 });
     if (!c) return null;
     c.d = 120;
     this.st.partis++;
@@ -89,7 +89,7 @@ class PetitPerdu extends Systeme {
         return true;
       }
       if (c.n) tourner(m.p);
-      poser(-0.2 - 0.4 * rnBosse(t % 5, 0.3, 0.6, 1.1, 1.6), t % 5 > 2 ? 0.7 * Math.sin(t * 1.4) : 0, 0);
+      poser(-0.2 - 0.4 * monterPuisRedescendre(t % 5, 0.3, 0.6, 1.1, 1.6), t % 5 > 2 ? 0.7 * Math.sin(t * 1.4) : 0, 0);
       if (t % 5 > 0.6 && c.n !== Math.floor(t / 5) + 1) {
         c.n = Math.floor(t / 5) + 1;
         this.appeler(k, e, m, c);
@@ -124,9 +124,9 @@ class PetitPerdu extends Systeme {
       o.at = 0.3 + a * 5;
       o.ay = yeuxVivants.angle(x, e.vp || e.p);
     }
-    if (m.cra && m.cra.k !== 'cherche' && c.n > 1) caFin(m);
+    if (m.cra && m.cra.k !== 'cherche' && c.n > 1) finirEnvie(m);
     if (!m.cra && !m.cax && !(m.al > 0) && !m.duel && !m.z3) {
-      const r = caLance(k, m, 'cherche', { o: e, sec: 1, et: 'repond', te: 0, d: 80 });
+      const r = lancerEnvie(k, m, 'cherche', { o: e, sec: 1, et: 'repond', te: 0, d: 80 });
       if (r) {
         r.d = 80;
         this.st.cherches++;

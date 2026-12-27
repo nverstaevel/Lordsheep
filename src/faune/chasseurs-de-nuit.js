@@ -19,7 +19,7 @@ class ChasseursDeNuit extends Systeme {
   }
 
   peupler() {
-    const g = meGraine(417);
+    const g = hasardSeme(417);
     if (!this.E && roncesEtHaies.L && roncesEtHaies.L.length) {
       /* une lande sèche, au bord des haies, avec de la place pour danser */
       let c = null;
@@ -71,7 +71,7 @@ class ChasseursDeNuit extends Systeme {
 
   vivre(dt) {
     if (!this.on || relief.play) return;
-    if ((!this.E || !this.O) && (this.essai -= dt) <= 0) {
+    if ((!this.E || !this.O) && this.monTour(dt)) {
       this.essai = 14;
       this.peupler();
     }

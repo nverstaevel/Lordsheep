@@ -40,7 +40,7 @@ class Retrouvailles extends Systeme {
   }
 
   static libre(k, e) {
-    return MOUVEMENTS[k] ? !e.cra && caLibre(k, e) : cxLib(k, e, 2.6);
+    return MOUVEMENTS[k] ? !e.cra && estLibrePourUneEnvie(k, e) : estLibrePourUnMouvement(k, e, 2.6);
   }
 
   vivre(dt) {
@@ -87,7 +87,7 @@ class Retrouvailles extends Systeme {
   partir(e, o, absent) {
     const k = Retrouvailles.espece(e);
     if (!k || e.p.dot(contemplation.vc) < 0.75 || !Retrouvailles.libre(k, e)) return false;
-    const c = (MOUVEMENTS[k] ? caLance : cxLance)(k, e, 'cherche', { o, absent, et: 'cherche', te: 0, d: 80 });
+    const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'cherche', { o, absent, et: 'cherche', te: 0, d: 80 });
     if (!c) return false;
     c.d = 80;
     this.cd = rnd(16, 30);
@@ -97,7 +97,7 @@ class Retrouvailles extends Systeme {
 
   repondre(k, e, o) {
     if (!Retrouvailles.libre(k, o)) return;
-    const c = (MOUVEMENTS[k] ? caLance : cxLance)(k, o, 'cherche', { o: e, sec: 1, et: 'repond', te: 0, d: 80 });
+    const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, o, 'cherche', { o: e, sec: 1, et: 'repond', te: 0, d: 80 });
     if (!c) return;
     c.d = 80;
     this.st.reponses++;
@@ -123,7 +123,7 @@ class Retrouvailles extends Systeme {
       if (t > 3.4) va('appelle');
     } else if (c.et === 'appelle') {
       if (o) tourner(o.p);
-      poser(-0.1 - 0.5 * rnBosse(t, 0.4, 0.8, 1.5, 2.1), 0, 0);
+      poser(-0.1 - 0.5 * monterPuisRedescendre(t, 0.4, 0.8, 1.5, 2.1), 0, 0);
       if (!c.cri && t > 0.7) {
         c.cri = 1;
         Retrouvailles.crier(k, e, 0.7);
@@ -177,7 +177,7 @@ class Retrouvailles extends Systeme {
       Retrouvailles.attacher(o.me, e.me.id, 0.15);
     }
     this.st.retrouves++;
-    const F = MOUVEMENTS[k] ? [caFin, caLance] : [cxFin, cxLance];
+    const F = MOUVEMENTS[k] ? [finirEnvie, lancerEnvie] : [finirMouvement, lancerMouvement];
     F[0](o);
     F[0](e);
     if (k === 'sheep') e.hop = o.hop = 1;
@@ -199,7 +199,7 @@ class Retrouvailles extends Systeme {
             : c.et === 'ecoute'
               ? `Écoute. ${n} ne répondra plus`
               : c.et === 'repond'
-                ? `A reconnu la voix ${meDe(n)}`
+                ? `A reconnu la voix ${avecDe(n)}`
                 : c.et === 'va'
                   ? `Va retrouver ${n}`
                   : `A retrouvé ${n}`;
