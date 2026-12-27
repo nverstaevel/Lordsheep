@@ -202,6 +202,12 @@ class Tourbiere extends Systeme {
     this.lisiere();
   }
 
+  /* les grues à terre gardent un corps d'écart */
+  espacer(add) {
+    if (!this.on) return;
+    for (const g of this.G) if (['marche', 'fouille', 'danse', 'dort'].includes(g.st)) add(g, g.pe ? 0.014 : 0.0195, tbOk, 0, 'trcn');
+  }
+
   vivre(dt) {
     if (!this.on || relief.play) return;
     const c = this.c,
@@ -281,7 +287,7 @@ class Tourbiere extends Systeme {
         if (g.st !== 'dort') {
           if (!g.lit) {
             const o = this.O[0];
-            g.lit = Sphere.decaler(o.p, o.r * 0.62, g.id * 1.25 + 1, new V3());
+            g.lit = Sphere.decaler(o.p, Math.max(o.r * 0.62, 0.032), g.id * 1.25 + 1, new V3());
             g.st = 'marche';
           }
           if (Animal.allerA(g, g.lit, 0.014, dt, 3, tbOk) || Sphere.distance(g.p, g.lit) < 0.004) {

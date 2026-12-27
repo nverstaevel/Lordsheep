@@ -7144,7 +7144,7 @@ class Castors {
           lancerGerbe(0, b.vp, sw ? ['#9fd8ff', '#ffffff'] : ['#d8c9a8'], 1, 0.5, 1.2, 0.6, 0.05, 2.5);
       }
       vp.copy(b.vp).multiplyScalar((sw ? (pd ? R * (1 + ruisseauxVivants.lv) : R) - 0.07 - (b.cz ? 0.5 : 0) : R * (1 + h)) + lift);
-      orient(b.vp, Dessin.tourDeFace(b.vp, b.head), vp, 1.5);
+      orient(b.vp, Dessin.tourDeFace(b.vp, b.head), vp, TAILLES.castor);
       pose(pitch, yaw, roll, sy, 0);
       _cwA.copy(m4);
       Genoux.balancer(m4, sw ? 0.7 * Math.sin(va * 6) : b.moving ? 0.55 * Math.sin(va * 9) : 0);
@@ -14511,6 +14511,7 @@ const TAILLES = {
   crow: 1.22,
   eagle: 1.85,
   whale: 1.3,
+  castor: 1.24,
   bird: 1.15,
   goose: 1.6,
   owl: 1.9,
@@ -20028,7 +20029,7 @@ class Collisions {
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
     for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
-    /* deux girafes en joute se touchent ; les autres leur laissent la place */
+    /* deux girafes en joute se tiennent flanc à flanc ; les autres leur laissent la place */
     const joute = savane.on && savane.G && savane.G.st === 'duel' ? savane.G.D : [];
     const pr =
       betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
@@ -20038,6 +20039,7 @@ class Collisions {
     if (savaneEtLagune.on && savaneEtLagune.G)
       for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.024 : (0.044 * e.sc) / 1.2, Planete.convientAuxElephants);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
+    grandPrintemps.espacer(add);
     if (jungle.on) {
       for (const m of jungle.C.M)
         if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.0105 : 0.0165, convientALaJungle, 0, 'n');
@@ -20087,9 +20089,10 @@ class Collisions {
           mm = rx + ry;
         if (d < 1 - mm * mm * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
-        if ((x.duel && x.duel === y.duel) || (joute.includes(x) && joute.includes(y))) continue;
+        if (x.duel && x.duel === y.duel) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
         let m = rx + ry;
+        if (joute.includes(x) && joute.includes(y)) m *= 0.5;
         if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
         if ((x.lamb && x.mom === y) || (y.lamb && y.mom === x)) m *= 0.8;
         if ((x.cax && (x.cax.o === y || x.cax.o2)) || (y.cax && (y.cax.o === x || y.cax.o2))) m *= 0.2;
@@ -21392,18 +21395,35 @@ function vieDeLaHoule(rdt) {
   if (cz) orages.vitesse(contemplation.vc, WVD).normalize();
 }
 /* --- méduses lumineuses --- */
-const jlGeo = Forme.assembler([
-  [new THREE.SphereGeometry(0.05, 12, 6, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
-  ...[0, 1, 2, 3, 4].map(i => [
-    Forme.cylindre(0.003, 0.001, 0.09, 3),
-    '#ffffff',
-    Forme.placeSimple(Math.cos(i * 1.26) * 0.028, -0.045, Math.sin(i * 1.26) * 0.028)
-  ])
-]);
+/* une cloche de verre : à peine teintée au sommet, un liseré clair, quatre anses au cœur, des filaments qui s'éteignent */
+const jlGeo = (() => {
+  const g = Forme.assembler([
+    [new THREE.SphereGeometry(0.05, 20, 8, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
+    ...[0, 1, 2, 3].map(i => [
+      new THREE.TorusGeometry(0.0085, 0.0018, 4, 10).rotateX(Math.PI / 2),
+      '#ffffff',
+      Forme.placeSimple(Math.cos(i * 1.571) * 0.014, 0.034, Math.sin(i * 1.571) * 0.014)
+    ]),
+    ...[0, 1, 2, 3, 4, 5, 6].map(i => [
+      Forme.cylindre(0.0022, 0.0006, 0.1, 3),
+      '#ffffff',
+      Forme.placeSimple(Math.cos(i * 0.898) * 0.036, -0.05, Math.sin(i * 0.898) * 0.036)
+    ])
+  ]);
+  const P = g.attributes.position,
+    C = g.attributes.color,
+    cloche = g.userData.n[0];
+  for (let i = 0; i < P.count; i++) {
+    const y = P.getY(i),
+      k = i < cloche || y > 0.045 ? 0.16 + 0.62 * Math.pow(1 - clamp(y / 0.04, 0, 1), 3) : y > 0 ? 0.5 : 0.5 * clamp(1 + y / 0.1, 0, 1);
+    C.setXYZ(i, k, k, k);
+  }
+  return g;
+})();
 const jlM = Forme.enNombre(
   jlGeo,
   16,
-  new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, ...LUEUR, depthWrite: false })
+  new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, ...LUEUR, depthWrite: false })
 );
 Z2M.push(jlM);
 const z5Mote = czPoints(150, 0.2);
@@ -23091,9 +23111,9 @@ const z8Fruit = Forme.enNombreAvecContour(
     0.003
   );
 const z8Ph = Forme.enNombre(
-  new THREE.CircleGeometry(0.034, 8).rotateX(-Math.PI / 2),
+  new THREE.CircleGeometry(0.013, 7).rotateX(-Math.PI / 2),
   900,
-  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false, color: '#ffffff' })
+  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false, color: '#ffffff' })
 );
 Z2M.push(z8Ph);
 const z8At = (N, x, y, out) => out.copy(N.p).addScaledVector(N.u, x).addScaledVector(N.v, y).normalize();
@@ -23582,7 +23602,7 @@ function z8Frame(rdt, now) {
       z8At(N, x, y, q);
       Dessin.repereEn(q, N.u, Planete.rayonDuSol(q) + 0.012, 0.5 + 1 * Math.min(1, v / 1.4));
       z8Ph.setMatrixAt(ph, _zM);
-      z8Ph.setColorAt(ph++, _zc.set('#ffc45a'));
+      z8Ph.setColorAt(ph++, _zc.set('#e0b070').multiplyScalar(Horloge.faitNuit(q) ? 0.4 : 1));
     }
   }
   z8Ant.count = i;
@@ -51257,6 +51277,13 @@ class GrandPrintemps extends Chronique {
   vt = 0;
   tp = null;
 
+  /* les lièvres ne se touchent que pour boxer */
+  espacer(add) {
+    const L = this.L;
+    if (!this.on || !L) return;
+    for (const m of L.M) if (!(L.st === 'boxe' && (m === L.B || m === L.M[0]))) add(m, 0.0185 * m.sc, lvOk, 'prey', 'n');
+  }
+
   grebesAuDepart() {
     const libre = (q, r) => {
       for (let j = 0; j < 8; j++) if (!okPond(Sphere.decaler(q, r, (j * TAU) / 8, _eaP))) return false;
@@ -51622,23 +51649,6 @@ class GrandPrintemps extends Chronique {
       return;
     }
     L.fu = Math.max(0, (L.fu || 0) - dt);
-    for (const m of L.M)
-      for (const o of L.M)
-        if (o.i > m.i && !(L.st === 'boxe' && (o === L.B || m === L.B) && m.i === 0)) {
-          const d = Sphere.distance(m.p, o.p);
-          if (d < 0.026) {
-            _ecP.copy(m.p).sub(o.p);
-            if (_ecP.lengthSq() < 1e-10) _ecP.copy(m.head);
-            _ecP.normalize().multiplyScalar(dt * 0.02);
-            for (const [x, k] of [
-              [m, 1],
-              [o, -1]
-            ]) {
-              _ed.copy(x.p).addScaledVector(_ecP, k).normalize();
-              if (lvOk(_ed)) x.p.copy(_ed);
-            }
-          }
-        }
     if (L.st === 'calme') {
       for (const m of L.M) {
         if (m.st === 'file' || m.st === 'boxe') {
@@ -75212,7 +75222,8 @@ class IleVolcan extends Systeme {
             }
           }
       }
-      /* la fumée et la vapeur */
+      /* la fumée et la vapeur : pâles le jour, à peine devinées la nuit */
+      ilVap.material.color.setScalar(lerp(0.32, 1, clamp(this.c.dot(directionDuSoleil) * 3 + 0.5, 0, 1)));
       const vap = (p, y, r, i) => {
         if (ilVap.count < 22) {
           Dessin.repereEn(p, this.h, R + y, r, 0, 0, i);
@@ -84413,7 +84424,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v458',
+      'Lordsheep v459',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -105302,6 +105313,12 @@ class Tourbiere extends Systeme {
     this.lisiere();
   }
 
+  /* les grues à terre gardent un corps d'écart */
+  espacer(add) {
+    if (!this.on) return;
+    for (const g of this.G) if (['marche', 'fouille', 'danse', 'dort'].includes(g.st)) add(g, g.pe ? 0.014 : 0.0195, tbOk, 0, 'trcn');
+  }
+
   vivre(dt) {
     if (!this.on || relief.play) return;
     const c = this.c,
@@ -105381,7 +105398,7 @@ class Tourbiere extends Systeme {
         if (g.st !== 'dort') {
           if (!g.lit) {
             const o = this.O[0];
-            g.lit = Sphere.decaler(o.p, o.r * 0.62, g.id * 1.25 + 1, new V3());
+            g.lit = Sphere.decaler(o.p, Math.max(o.r * 0.62, 0.032), g.id * 1.25 + 1, new V3());
             g.st = 'marche';
           }
           if (Animal.allerA(g, g.lit, 0.014, dt, 3, tbOk) || Sphere.distance(g.p, g.lit) < 0.004) {

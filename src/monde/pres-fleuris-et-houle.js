@@ -150,18 +150,35 @@ function vieDeLaHoule(rdt) {
   if (cz) orages.vitesse(contemplation.vc, WVD).normalize();
 }
 /* --- méduses lumineuses --- */
-const jlGeo = Forme.assembler([
-  [new THREE.SphereGeometry(0.05, 12, 6, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
-  ...[0, 1, 2, 3, 4].map(i => [
-    Forme.cylindre(0.003, 0.001, 0.09, 3),
-    '#ffffff',
-    Forme.placeSimple(Math.cos(i * 1.26) * 0.028, -0.045, Math.sin(i * 1.26) * 0.028)
-  ])
-]);
+/* une cloche de verre : à peine teintée au sommet, un liseré clair, quatre anses au cœur, des filaments qui s'éteignent */
+const jlGeo = (() => {
+  const g = Forme.assembler([
+    [new THREE.SphereGeometry(0.05, 20, 8, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
+    ...[0, 1, 2, 3].map(i => [
+      new THREE.TorusGeometry(0.0085, 0.0018, 4, 10).rotateX(Math.PI / 2),
+      '#ffffff',
+      Forme.placeSimple(Math.cos(i * 1.571) * 0.014, 0.034, Math.sin(i * 1.571) * 0.014)
+    ]),
+    ...[0, 1, 2, 3, 4, 5, 6].map(i => [
+      Forme.cylindre(0.0022, 0.0006, 0.1, 3),
+      '#ffffff',
+      Forme.placeSimple(Math.cos(i * 0.898) * 0.036, -0.05, Math.sin(i * 0.898) * 0.036)
+    ])
+  ]);
+  const P = g.attributes.position,
+    C = g.attributes.color,
+    cloche = g.userData.n[0];
+  for (let i = 0; i < P.count; i++) {
+    const y = P.getY(i),
+      k = i < cloche || y > 0.045 ? 0.16 + 0.62 * Math.pow(1 - clamp(y / 0.04, 0, 1), 3) : y > 0 ? 0.5 : 0.5 * clamp(1 + y / 0.1, 0, 1);
+    C.setXYZ(i, k, k, k);
+  }
+  return g;
+})();
 const jlM = Forme.enNombre(
   jlGeo,
   16,
-  new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, ...LUEUR, depthWrite: false })
+  new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, ...LUEUR, depthWrite: false })
 );
 Z2M.push(jlM);
 const z5Mote = czPoints(150, 0.2);

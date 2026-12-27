@@ -115,9 +115,9 @@ const z8Fruit = Forme.enNombreAvecContour(
     0.003
   );
 const z8Ph = Forme.enNombre(
-  new THREE.CircleGeometry(0.034, 8).rotateX(-Math.PI / 2),
+  new THREE.CircleGeometry(0.013, 7).rotateX(-Math.PI / 2),
   900,
-  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false, color: '#ffffff' })
+  new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false, color: '#ffffff' })
 );
 Z2M.push(z8Ph);
 const z8At = (N, x, y, out) => out.copy(N.p).addScaledVector(N.u, x).addScaledVector(N.v, y).normalize();
@@ -606,7 +606,7 @@ function z8Frame(rdt, now) {
       z8At(N, x, y, q);
       Dessin.repereEn(q, N.u, Planete.rayonDuSol(q) + 0.012, 0.5 + 1 * Math.min(1, v / 1.4));
       z8Ph.setMatrixAt(ph, _zM);
-      z8Ph.setColorAt(ph++, _zc.set('#ffc45a'));
+      z8Ph.setColorAt(ph++, _zc.set('#e0b070').multiplyScalar(Horloge.faitNuit(q) ? 0.4 : 1));
     }
   }
   z8Ant.count = i;

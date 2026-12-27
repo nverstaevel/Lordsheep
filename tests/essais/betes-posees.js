@@ -66,12 +66,30 @@ ouvrir({ vp: { width: 300, height: 300 } }).then(async h => {
             if (e.p.angleTo(o.p) < 0.06) emboites++;
           }
     }
+    /* les grues à terre gardent un corps d'écart */
+    const grues = __ev('tourbiere').G || [];
+    let serrees = 0,
+      paires = 0;
+    for (let i = 0; i < 400 && grues.length; i++) {
+      __ev('faceAuCiel').copy(grues[0].p);
+      __frame(0.15);
+      if (i < 100 || i % 5) continue;
+      const aTerre = grues.filter(g => ['marche', 'fouille', 'danse', 'dort'].includes(g.st) && !g.pe);
+      for (const e of aTerre)
+        for (const o of aTerre)
+          if (e !== o) {
+            paires++;
+            if (e.p.angleTo(o.p) < 0.026) serrees++;
+          }
+    }
+    if (serrees > paires * 0.05) defauts.push(`grues emboîtées ${serrees} fois sur ${paires}`);
     if (dansLaTerre > vues * 0.12) defauts.push(`baleine dans la terre ${dansLaTerre} fois sur ${vues}`);
     if (emboites > couples * 0.02) defauts.push(`éléphants emboîtés ${emboites} fois sur ${couples}`);
     return {
       defauts,
       baleines: [dansLaTerre, vues],
       elephants: [emboites, couples],
+      grues: [serrees, paires],
       castors: [...pietine.values()].map(a => +a.max.toFixed(1)),
       ibis: [vus, +pire.toFixed(2)]
     };

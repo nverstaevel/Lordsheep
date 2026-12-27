@@ -235,6 +235,7 @@ const TAILLES = {
   crow: 1.22,
   eagle: 1.85,
   whale: 1.3,
+  castor: 1.24,
   bird: 1.15,
   goose: 1.6,
   owl: 1.9,

@@ -12,6 +12,13 @@ class GrandPrintemps extends Chronique {
   vt = 0;
   tp = null;
 
+  /* les lièvres ne se touchent que pour boxer */
+  espacer(add) {
+    const L = this.L;
+    if (!this.on || !L) return;
+    for (const m of L.M) if (!(L.st === 'boxe' && (m === L.B || m === L.M[0]))) add(m, 0.0185 * m.sc, lvOk, 'prey', 'n');
+  }
+
   grebesAuDepart() {
     const libre = (q, r) => {
       for (let j = 0; j < 8; j++) if (!okPond(Sphere.decaler(q, r, (j * TAU) / 8, _eaP))) return false;
@@ -377,23 +384,6 @@ class GrandPrintemps extends Chronique {
       return;
     }
     L.fu = Math.max(0, (L.fu || 0) - dt);
-    for (const m of L.M)
-      for (const o of L.M)
-        if (o.i > m.i && !(L.st === 'boxe' && (o === L.B || m === L.B) && m.i === 0)) {
-          const d = Sphere.distance(m.p, o.p);
-          if (d < 0.026) {
-            _ecP.copy(m.p).sub(o.p);
-            if (_ecP.lengthSq() < 1e-10) _ecP.copy(m.head);
-            _ecP.normalize().multiplyScalar(dt * 0.02);
-            for (const [x, k] of [
-              [m, 1],
-              [o, -1]
-            ]) {
-              _ed.copy(x.p).addScaledVector(_ecP, k).normalize();
-              if (lvOk(_ed)) x.p.copy(_ed);
-            }
-          }
-        }
     if (L.st === 'calme') {
       for (const m of L.M) {
         if (m.st === 'file' || m.st === 'boxe') {

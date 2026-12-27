@@ -275,7 +275,8 @@ class IleVolcan extends Systeme {
             }
           }
       }
-      /* la fumée et la vapeur */
+      /* la fumée et la vapeur : pâles le jour, à peine devinées la nuit */
+      ilVap.material.color.setScalar(lerp(0.32, 1, clamp(this.c.dot(directionDuSoleil) * 3 + 0.5, 0, 1)));
       const vap = (p, y, r, i) => {
         if (ilVap.count < 22) {
           Dessin.repereEn(p, this.h, R + y, r, 0, 0, i);

@@ -88,7 +88,7 @@ class Collisions {
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
     for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
-    /* deux girafes en joute se touchent ; les autres leur laissent la place */
+    /* deux girafes en joute se tiennent flanc à flanc ; les autres leur laissent la place */
     const joute = savane.on && savane.G && savane.G.st === 'duel' ? savane.G.D : [];
     const pr =
       betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
@@ -98,6 +98,7 @@ class Collisions {
     if (savaneEtLagune.on && savaneEtLagune.G)
       for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.024 : (0.044 * e.sc) / 1.2, Planete.convientAuxElephants);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
+    grandPrintemps.espacer(add);
     if (jungle.on) {
       for (const m of jungle.C.M)
         if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.0105 : 0.0165, convientALaJungle, 0, 'n');
@@ -147,9 +148,10 @@ class Collisions {
           mm = rx + ry;
         if (d < 1 - mm * mm * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
-        if ((x.duel && x.duel === y.duel) || (joute.includes(x) && joute.includes(y))) continue;
+        if (x.duel && x.duel === y.duel) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
         let m = rx + ry;
+        if (joute.includes(x) && joute.includes(y)) m *= 0.5;
         if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
         if ((x.lamb && x.mom === y) || (y.lamb && y.mom === x)) m *= 0.8;
         if ((x.cax && (x.cax.o === y || x.cax.o2)) || (y.cax && (y.cax.o === x || y.cax.o2))) m *= 0.2;

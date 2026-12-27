@@ -372,7 +372,7 @@ class Castors {
           lancerGerbe(0, b.vp, sw ? ['#9fd8ff', '#ffffff'] : ['#d8c9a8'], 1, 0.5, 1.2, 0.6, 0.05, 2.5);
       }
       vp.copy(b.vp).multiplyScalar((sw ? (pd ? R * (1 + ruisseauxVivants.lv) : R) - 0.07 - (b.cz ? 0.5 : 0) : R * (1 + h)) + lift);
-      orient(b.vp, Dessin.tourDeFace(b.vp, b.head), vp, 1.5);
+      orient(b.vp, Dessin.tourDeFace(b.vp, b.head), vp, TAILLES.castor);
       pose(pitch, yaw, roll, sy, 0);
       _cwA.copy(m4);
       Genoux.balancer(m4, sw ? 0.7 * Math.sin(va * 6) : b.moving ? 0.55 * Math.sin(va * 9) : 0);
