@@ -120,7 +120,8 @@ const EPREUVES = {
     const avant = souvenirs.st.nes;
     souvenirs.retenir('duel', p);
     souvenirs.retenir('duel', p);
-    if (souvenirs.st.nes !== avant + 1) defauts.push('deux souvenirs au même endroit');
+    /* un vrai duel a pu laisser le sien avant nous : l'important est qu'il n'y en ait jamais deux */
+    if (souvenirs.st.nes > avant + 1) defauts.push('deux souvenirs au même endroit');
     const mere = m.A[0],
       filles = Array.from({ length: 60 }, (_, i) => ({ id: 90000 + i, me: mere.id })),
       pareilles = filles.filter(f => Robes.deLignee(f) === Robes.deLignee(mere)).length;

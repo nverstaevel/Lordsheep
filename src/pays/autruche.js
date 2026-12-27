@@ -80,7 +80,7 @@ class Autruches extends Systeme {
         g = i
           ? _pl2
               .copy(m.p)
-              .addScaledVector(_pl3.crossVectors(m.p, m.h), i === 1 ? 0.034 : -0.036)
+              .addScaledVector(_pl3.crossVectors(m.p, m.h), i === 1 ? 0.046 : -0.048)
               .addScaledVector(m.h, -0.03)
               .normalize()
           : F.but;
@@ -198,6 +198,10 @@ class Autruches extends Systeme {
         atM[k].instanceMatrix.needsUpdate = true;
         if (atM[k].instanceColor) atM[k].instanceColor.needsUpdate = true;
       }
+  }
+
+  espacer(add) {
+    if (this.F) for (const e of this.F.A) add(e, 0.019, atOk);
   }
 
   raconter(L) {

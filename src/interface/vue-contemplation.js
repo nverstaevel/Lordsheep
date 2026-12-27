@@ -918,7 +918,7 @@ class VueContemplation {
       czRain.matrixAutoUpdate = false;
       czRain.matrixWorldNeedsUpdate = true;
       czRain.visible = k > 0;
-      czRain.children.forEach(m => (m.material.opacity = (rb.blanc ? 0.5 * rb.blanc : 0.72) * clamp(k, 0, 1)));
+      czRain.children.forEach(m => (m.material.opacity = (rb.blanc ? 0.5 * rb.blanc : 0.6) * clamp(k, 0, 1)));
     } else czRain.visible = false;
     /* aurore australe */
     {
@@ -927,29 +927,34 @@ class VueContemplation {
       czAur.material.opacity = 0.85;
       const P = czAur.geometry.attributes.position.array,
         Cc = czAur.geometry.attributes.color.array;
+      const ou = (a, v) => {
+        const cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.01 * Math.sin(a * 8 - now * 0.6);
+        return v.set(Math.sin(cl) * Math.cos(a), -Math.cos(cl), Math.sin(cl) * Math.sin(a));
+      };
       for (let i = 0; i <= AUN; i++) {
         const a = (i / AUN) * TAU,
-          cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.025 * Math.sin(a * 8 - now * 0.6),
-          x = Math.sin(cl) * Math.cos(a),
-          y = -Math.cos(cl),
-          z = Math.sin(cl) * Math.sin(a),
+          d = ou(a, _auD),
           /* elle pâlit là où le soleil est levé */
-          nuit = clamp((0.12 - x * directionDuSoleil.x - y * directionDuSoleil.y - z * directionDuSoleil.z) / 0.3, 0, 1),
+          nuit = clamp((0.12 - d.dot(directionDuSoleil)) / 0.3, 0, 1),
           br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
           haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
-        for (const [j, rr, c] of [
-          [0, R * 1.08, [0.03, 0.2, 0.1]],
-          [1, R * 1.08 + haut * 0.2, [0.18, 1, 0.5]],
-          [2, R * 1.08 + haut, [0, 0, 0]]
-        ]) {
-          const o = (i * 3 + j) * 3;
-          P[o] = x * rr;
-          P[o + 1] = y * rr;
-          P[o + 2] = z * rr;
-          Cc[o] = c[0] * br;
-          Cc[o + 1] = c[1] * br;
-          Cc[o + 2] = c[2] * br;
-        }
+        /* la face du voile à cet endroit */
+        ou(a + 0.03, _auN)
+          .sub(ou(a - 0.03, _auV))
+          .cross(d)
+          .normalize();
+        AURANGS.forEach(([h, eclat], j) => {
+          const o = (i * AURANGS.length + j) * 3;
+          _auV.copy(d).multiplyScalar(R * 1.08 + haut * h);
+          _auV.toArray(P, o);
+          _auV.sub(camera.position);
+          const loin = _auV.length(),
+            /* vu par la tranche ou tout contre l'œil, le voile s'efface : jamais de bord net */
+            e = br * eclat * Sphere.adoucir(0, 0.75, Math.abs(_auV.dot(_auN)) / loin) * Sphere.adoucir(1, 4.5, loin);
+          Cc[o] = 0.18 * e;
+          Cc[o + 1] = e;
+          Cc[o + 2] = (0.5 + 0.3 * h) * e;
+        });
       }
       czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
     }

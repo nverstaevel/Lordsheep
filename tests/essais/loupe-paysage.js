@@ -22,7 +22,10 @@ require('../navigateur')({ vp: { width: 390, height: 780 } }).then(async h => {
     }
     if (!V()[0]) return 'aucune maison';
     for (let i = 0; i < 30; i++) __frame(1 / 30);
+    /* trouvée au tout dernier pas, elle a droit au temps de s'ouvrir */
+    for (let i = 0; i < 90 && !(V()[0] && V()[0].e > 0.95); i++) __frame(1 / 30);
     const v = V()[0];
+    if (!v) return 'aucune maison';
     for (let i = 0; i < 70; i++) {
       __frame(1 / 30);
       if (V()[0] !== v || v.e < 0.9) return 'refermée sans bouger, image ' + i;

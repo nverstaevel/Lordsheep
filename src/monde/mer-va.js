@@ -148,11 +148,11 @@ class Marees extends Systeme {
           b = this.B[j];
         if (a.st !== 'mange' || b.st !== 'mange') continue;
         const d = Sphere.distance(a.p, b.p);
-        if (d > 1e-5 && d < 0.021) {
+        if (d > 1e-5 && d < 0.03) {
           _me1
             .copy(a.p)
             .sub(b.p)
-            .multiplyScalar(((0.021 - d) / d) * Math.min(0.5, dt * 4));
+            .multiplyScalar(((0.03 - d) / d) * Math.min(0.5, dt * 4));
           a.p.add(_me1).normalize();
           b.p.sub(_me1).normalize();
         }

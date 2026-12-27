@@ -182,7 +182,29 @@ const czBfM = Forme.enNombre(czBfBody, MAXBF),
     ]);
 const czBfL = Forme.enNombre(bfWing(1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide })),
   czBfR = Forme.enNombre(bfWing(-1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide }));
-const czDriftM = Forme.enNombre(new THREE.PlaneGeometry(1, 0.72), MAXDP, Forme.matiereBD({ color: '#ffffff', side: THREE.DoubleSide }));
+/* un pétale : pointu à l'attache, rond au bout, creusé comme une petite barque */
+const czPetale = (() => {
+  const bord = [
+      [-0.5, 0],
+      [-0.2, 0.24],
+      [0.18, 0.34],
+      [0.44, 0.2],
+      [0.5, 0],
+      [0.44, -0.2],
+      [0.18, -0.34],
+      [-0.2, -0.24]
+    ],
+    pos = [];
+  bord.forEach(([x, y], i) => {
+    const [u, v] = bord[(i + 1) % bord.length];
+    pos.push(0.05, 0, 0, u, v, 0.35 * v * v * 4 * 0.5, x, y, 0.35 * y * y * 4 * 0.5);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+})();
+const czDriftM = Forme.enNombre(czPetale, MAXDP, Forme.matiereBD({ color: '#ffffff', side: THREE.DoubleSide }));
 for (const [m, n, th] of [
   [czBird, MAXBI, 0.01],
   [czWhaleM, CZWH, 0.03],
@@ -233,17 +255,25 @@ function czPoints(n, size, blend) {
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setDrawRange(0, 0);
-  const p = new THREE.Points(
-    g,
-    new THREE.PointsMaterial({
-      size,
-      map: glowTex,
-      vertexColors: true,
-      transparent: true,
-      depthWrite: false,
-      ...(blend ? { blending: blend } : LUEUR)
-    })
-  );
+  const matiere = new THREE.PointsMaterial({
+    size,
+    map: glowTex,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    ...(blend ? { blending: blend } : LUEUR)
+  });
+  /* une petite lueur au ras de l'eau se juge un peu plus près de l'œil : sinon la mer la coupe en demi-lune */
+  if (size < 1)
+    matiere.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 avance = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${(size * 0.75).toFixed(3)}, 1.);
+        if (avance.w > .1) gl_Position.z = avance.z / avance.w * gl_Position.w;`
+      );
+    };
+  const p = new THREE.Points(g, matiere);
   p.frustumCulled = false;
   scene.add(p);
   return p;
@@ -261,15 +291,31 @@ scene.add(czRain);
   );
   czRain.add(m);
 });
-/* aurore australe : un ruban ondulant autour du pôle Sud. Trois rangs : le bas s'allume, le cœur brille, le haut s'efface */
-const AUN = 110,
+/* aurore australe : un ruban ondulant autour du pôle Sud. Cinq rangs : le bas naît de rien, le cœur brille, le haut s'efface */
+const _auD = new V3(),
+  _auN = new V3(),
+  _auV = new V3();
+const AUN = 220,
+  /* pour chaque rang : sa hauteur, son éclat */
+  AURANGS = [
+    [0, 0],
+    [0.1, 0.3],
+    [0.24, 1],
+    [0.58, 0.32],
+    [1, 0]
+  ],
   czAur = (() => {
     const g = new THREE.BufferGeometry(),
-      pos = new Float32Array((AUN + 1) * 3 * 3),
-      colA = new Float32Array((AUN + 1) * 3 * 3),
+      rangs = AURANGS.length,
+      pos = new Float32Array((AUN + 1) * rangs * 3),
+      colA = new Float32Array((AUN + 1) * rangs * 3),
       idx = [];
     for (let i = 0; i < AUN; i++) {
-      for (const a of [i * 3, i * 3 + 1]) idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
+      for (let j = 0; j < rangs - 1; j++) {
+        const a = i * rangs + j,
+          b = a + rangs;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
     }
     g.setIndex(idx);
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));

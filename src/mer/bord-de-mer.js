@@ -735,7 +735,7 @@ class BordDeMer extends Systeme {
       u.t -= dt;
       u.moving = 0;
       if (!basse || nuit) {
-        const q = Sphere.decaler(this.R0, 0.0065 * u.i, 0.8, new V3());
+        const q = Sphere.decaler(this.R0, 0.0145 * Math.sqrt(u.i), 2.4 * u.i, new V3());
         if (Sphere.distance(u.p, q) > 0.003) {
           if (u.t <= 0 || u.st === 'sol') {
             u.st = 'rep';

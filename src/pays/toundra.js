@@ -510,11 +510,11 @@ class Toundra extends Systeme {
   espacer(add) {
     if (!this.on) return;
     if (this.M.st !== 'cercle') {
-      for (const m of this.M.L) add(m, 0.029, convientALaToundra, 0, 0);
-      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.016, convientALaToundra, 0, 0);
+      for (const m of this.M.L) add(m, 0.024, convientALaToundra, 0, 0, 0.026);
+      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.014, convientALaToundra, 0, 0, 0.012);
     }
-    for (const m of this.W.L) add(m, 0.024, convientALaToundra);
-    if (this.N) for (const m of this.N.L) add(m, 0.026, convientALaToundra);
+    for (const m of this.W.L) add(m, 0.015, convientALaToundra, 0, 0, 0.02);
+    if (this.N) for (const m of this.N.L) add(m, 0.018, convientALaToundra, 0, 0, 0.024);
     if (this.F.st !== 'saute') add(this.F, 0.0135, convientALaToundra);
   }
 
@@ -569,7 +569,7 @@ class Toundra extends Systeme {
       G.st = 'cercle';
       G.t = 9;
       G.di = 0;
-      const P = A.map((_, i) => Sphere.decaler(c, 0.0076 * A.length, (i / A.length) * TAU, new V3())),
+      const P = A.map((_, i) => Sphere.decaler(c, 0.0118 * A.length, (i / A.length) * TAU, new V3())),
         lib = A.slice();
       for (const p of P) {
         lib.sort((x, y) => Sphere.distance(x.p, p) - Sphere.distance(y.p, p));
@@ -578,7 +578,7 @@ class Toundra extends Systeme {
         m.bl = 0;
       }
       G.V.forEach((v, i) => {
-        v.tg = Sphere.decaler(c, 0.013, i * 3.1, new V3());
+        v.tg = Sphere.decaler(c, 0.016, i * 3.1, new V3());
       });
     };
     if (G.st === 'broute') {

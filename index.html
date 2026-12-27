@@ -9810,7 +9810,7 @@ class VueContemplation {
       czRain.matrixAutoUpdate = false;
       czRain.matrixWorldNeedsUpdate = true;
       czRain.visible = k > 0;
-      czRain.children.forEach(m => (m.material.opacity = (rb.blanc ? 0.5 * rb.blanc : 0.72) * clamp(k, 0, 1)));
+      czRain.children.forEach(m => (m.material.opacity = (rb.blanc ? 0.5 * rb.blanc : 0.6) * clamp(k, 0, 1)));
     } else czRain.visible = false;
     /* aurore australe */
     {
@@ -9819,29 +9819,34 @@ class VueContemplation {
       czAur.material.opacity = 0.85;
       const P = czAur.geometry.attributes.position.array,
         Cc = czAur.geometry.attributes.color.array;
+      const ou = (a, v) => {
+        const cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.01 * Math.sin(a * 8 - now * 0.6);
+        return v.set(Math.sin(cl) * Math.cos(a), -Math.cos(cl), Math.sin(cl) * Math.sin(a));
+      };
       for (let i = 0; i <= AUN; i++) {
         const a = (i / AUN) * TAU,
-          cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.025 * Math.sin(a * 8 - now * 0.6),
-          x = Math.sin(cl) * Math.cos(a),
-          y = -Math.cos(cl),
-          z = Math.sin(cl) * Math.sin(a),
+          d = ou(a, _auD),
           /* elle pâlit là où le soleil est levé */
-          nuit = clamp((0.12 - x * directionDuSoleil.x - y * directionDuSoleil.y - z * directionDuSoleil.z) / 0.3, 0, 1),
+          nuit = clamp((0.12 - d.dot(directionDuSoleil)) / 0.3, 0, 1),
           br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
           haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
-        for (const [j, rr, c] of [
-          [0, R * 1.08, [0.03, 0.2, 0.1]],
-          [1, R * 1.08 + haut * 0.2, [0.18, 1, 0.5]],
-          [2, R * 1.08 + haut, [0, 0, 0]]
-        ]) {
-          const o = (i * 3 + j) * 3;
-          P[o] = x * rr;
-          P[o + 1] = y * rr;
-          P[o + 2] = z * rr;
-          Cc[o] = c[0] * br;
-          Cc[o + 1] = c[1] * br;
-          Cc[o + 2] = c[2] * br;
-        }
+        /* la face du voile à cet endroit */
+        ou(a + 0.03, _auN)
+          .sub(ou(a - 0.03, _auV))
+          .cross(d)
+          .normalize();
+        AURANGS.forEach(([h, eclat], j) => {
+          const o = (i * AURANGS.length + j) * 3;
+          _auV.copy(d).multiplyScalar(R * 1.08 + haut * h);
+          _auV.toArray(P, o);
+          _auV.sub(camera.position);
+          const loin = _auV.length(),
+            /* vu par la tranche ou tout contre l'œil, le voile s'efface : jamais de bord net */
+            e = br * eclat * Sphere.adoucir(0, 0.75, Math.abs(_auV.dot(_auN)) / loin) * Sphere.adoucir(1, 4.5, loin);
+          Cc[o] = 0.18 * e;
+          Cc[o + 1] = e;
+          Cc[o + 2] = (0.5 + 0.3 * h) * e;
+        });
       }
       czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
     }
@@ -10623,7 +10628,29 @@ const czBfM = Forme.enNombre(czBfBody, MAXBF),
     ]);
 const czBfL = Forme.enNombre(bfWing(1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide })),
   czBfR = Forme.enNombre(bfWing(-1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide }));
-const czDriftM = Forme.enNombre(new THREE.PlaneGeometry(1, 0.72), MAXDP, Forme.matiereBD({ color: '#ffffff', side: THREE.DoubleSide }));
+/* un pétale : pointu à l'attache, rond au bout, creusé comme une petite barque */
+const czPetale = (() => {
+  const bord = [
+      [-0.5, 0],
+      [-0.2, 0.24],
+      [0.18, 0.34],
+      [0.44, 0.2],
+      [0.5, 0],
+      [0.44, -0.2],
+      [0.18, -0.34],
+      [-0.2, -0.24]
+    ],
+    pos = [];
+  bord.forEach(([x, y], i) => {
+    const [u, v] = bord[(i + 1) % bord.length];
+    pos.push(0.05, 0, 0, u, v, 0.35 * v * v * 4 * 0.5, x, y, 0.35 * y * y * 4 * 0.5);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+})();
+const czDriftM = Forme.enNombre(czPetale, MAXDP, Forme.matiereBD({ color: '#ffffff', side: THREE.DoubleSide }));
 for (const [m, n, th] of [
   [czBird, MAXBI, 0.01],
   [czWhaleM, CZWH, 0.03],
@@ -10674,17 +10701,25 @@ function czPoints(n, size, blend) {
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setDrawRange(0, 0);
-  const p = new THREE.Points(
-    g,
-    new THREE.PointsMaterial({
-      size,
-      map: glowTex,
-      vertexColors: true,
-      transparent: true,
-      depthWrite: false,
-      ...(blend ? { blending: blend } : LUEUR)
-    })
-  );
+  const matiere = new THREE.PointsMaterial({
+    size,
+    map: glowTex,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    ...(blend ? { blending: blend } : LUEUR)
+  });
+  /* une petite lueur au ras de l'eau se juge un peu plus près de l'œil : sinon la mer la coupe en demi-lune */
+  if (size < 1)
+    matiere.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 avance = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${(size * 0.75).toFixed(3)}, 1.);
+        if (avance.w > .1) gl_Position.z = avance.z / avance.w * gl_Position.w;`
+      );
+    };
+  const p = new THREE.Points(g, matiere);
   p.frustumCulled = false;
   scene.add(p);
   return p;
@@ -10702,15 +10737,31 @@ scene.add(czRain);
   );
   czRain.add(m);
 });
-/* aurore australe : un ruban ondulant autour du pôle Sud. Trois rangs : le bas s'allume, le cœur brille, le haut s'efface */
-const AUN = 110,
+/* aurore australe : un ruban ondulant autour du pôle Sud. Cinq rangs : le bas naît de rien, le cœur brille, le haut s'efface */
+const _auD = new V3(),
+  _auN = new V3(),
+  _auV = new V3();
+const AUN = 220,
+  /* pour chaque rang : sa hauteur, son éclat */
+  AURANGS = [
+    [0, 0],
+    [0.1, 0.3],
+    [0.24, 1],
+    [0.58, 0.32],
+    [1, 0]
+  ],
   czAur = (() => {
     const g = new THREE.BufferGeometry(),
-      pos = new Float32Array((AUN + 1) * 3 * 3),
-      colA = new Float32Array((AUN + 1) * 3 * 3),
+      rangs = AURANGS.length,
+      pos = new Float32Array((AUN + 1) * rangs * 3),
+      colA = new Float32Array((AUN + 1) * rangs * 3),
       idx = [];
     for (let i = 0; i < AUN; i++) {
-      for (const a of [i * 3, i * 3 + 1]) idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
+      for (let j = 0; j < rangs - 1; j++) {
+        const a = i * rangs + j,
+          b = a + rangs;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
     }
     g.setIndex(idx);
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -19942,6 +19993,8 @@ const SPR = { deer: 0.031, camel: 0.045, peng: 0.017 };
 /* collisions : les bêtes au sol se repoussent entre elles et contournent troncs, rochers et cactus.
    Le prédateur et sa proie ne se repoussent pas (sinon plus de chasse) ; l'ours qui se gratte, l'écureuil, le lézard sous sa pierre ont leurs exceptions */
 class Collisions {
+  static LONG = [-1, 0, 1];
+  static ROND = [0];
   static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
   oT = 0;
@@ -20019,12 +20072,33 @@ class Collisions {
     return false;
   }
 
+  /* les deux points les plus serrés de deux corps allongés, dans _corpsA et _corpsB ; rend leur écart */
+  auPlusPres(x, lx, y, ly) {
+    let pire = 9;
+    const a = x.h || x.head,
+      b = y.h || y.head;
+    for (const i of lx ? Collisions.LONG : Collisions.ROND)
+      for (const j of ly ? Collisions.LONG : Collisions.ROND) {
+        _corpsC.copy(x.p);
+        if (i) _corpsC.addScaledVector(a, i * lx);
+        _corpsD.copy(y.p);
+        if (j) _corpsD.addScaledVector(b, j * ly);
+        const d = _corpsC.distanceTo(_corpsD);
+        if (d >= pire) continue;
+        pire = d;
+        _corpsA.copy(_corpsC);
+        _corpsB.copy(_corpsD);
+      }
+    return pire;
+  }
+
   propager(dt) {
     const A = [],
       vc = contemplation.vc,
       cv = Regard.cone(1);
-    const add = (x, r, ok, cls, no) => {
-      if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no]);
+    /* r : la demi-largeur du corps ; l : pour les bêtes longues, ce qui dépasse devant et derrière */
+    const add = (x, r, ok, cls, no, l) => {
+      if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no, l || 0]);
     };
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
@@ -20037,9 +20111,12 @@ class Collisions {
       if (e.kind !== 'peng')
         add(e, (SPR[e.kind] || 0.02) * Math.min(1, (e.sc || 1.45) / 1.45 + 0.2), e.ok || Planete.convientALaCourse, 0, fr(e));
     if (savaneEtLagune.on && savaneEtLagune.G)
-      for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.024 : (0.044 * e.sc) / 1.2, Planete.convientAuxElephants);
+      for (const e of savaneEtLagune.G.M) add(e, 0.024 * e.sc, Planete.convientAuxElephants, 0, 0, 0.025 * e.sc);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
     grandPrintemps.espacer(add);
+    /* les phoques, sauf en plein saut : ni l'un sur l'autre dans l'eau, ni sur la glace */
+    for (const s of [...vieDesManchots.seals, natureHabitee.Q])
+      if (s && s.p && !['saut', 'sort', 'pose', 'monte'].includes(s.st)) add(s, 0.02, () => true, 0, 'trcn', 0.024);
     if (jungle.on) {
       for (const m of jungle.C.M)
         if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.0105 : 0.0165, convientALaJungle, 0, 'n');
@@ -20057,7 +20134,7 @@ class Collisions {
       if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
     if (savane.on) {
-      for (const m of savane.G.M) add(m, m.petit ? 0.018 : 0.03, Planete.convientAuxElephants, 0, 'n');
+      for (const m of savane.G.M) add(m, m.petit ? 0.014 : 0.022, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.008 : 0.014);
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
       if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
     }
@@ -20067,7 +20144,7 @@ class Collisions {
     }
     for (const f of betes.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, 0.017, Planete.convientALaCourse, 'pred', fr(f));
     for (const b of betes.bears)
-      add(b, 0.04, Planete.convientALaCourse, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0);
+      add(b, 0.03, Planete.convientALaCourse, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0, 0.018);
     for (const b of betesDesPays.boars) add(b, 0.032, Planete.convientALaCourse);
     for (const k of betesDesPays.kids) add(k, 0.018, Planete.convientALaCourse);
     for (const r of lapins) if (r.alive && !r.held) add(r, 0.02, Planete.convientALaCourse, 'prey');
@@ -20082,11 +20159,12 @@ class Collisions {
         add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
     const k = Math.min(1, dt * 5);
     for (let i = 0; i < A.length; i++) {
-      const [x, rx, okx, cx] = A[i];
+      const [x, rx, okx, cx, , lx] = A[i];
       for (let j = i + 1; j < A.length; j++) {
-        const [y, ry, oky, cy] = A[j],
+        const [y, ry, oky, cy, , ly] = A[j],
           d = x.p.dot(y.p),
-          mm = rx + ry;
+          long = lx + ly,
+          mm = rx + ry + long;
         if (d < 1 - mm * mm * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
         if (x.duel && x.duel === y.duel) continue;
@@ -20098,10 +20176,13 @@ class Collisions {
         if ((x.cax && (x.cax.o === y || x.cax.o2)) || (y.cax && (y.cax.o === x || y.cax.o2))) m *= 0.2;
         else if ((x.cra && x.cra.o === y) || (y.cra && y.cra.o === x)) m *= x.cra && x.cra.ph && y.cra && y.cra.ph ? 0.2 : 0.5;
         else if ((x.cra && !x.cra.ph) || (y.cra && !y.cra.ph)) m *= 0.62;
-        if (d < Math.cos(m)) continue;
-        const a = Math.acos(clamp(d, -1, 1)),
-          push = (m - a) * 0.5 * k;
-        _zt.copy(x.p).sub(y.p);
+        /* deux grands corps qui se saluent se touchent, sans entrer l'un dans l'autre */
+        if (lx && ly) m = Math.max(m, (rx + ry) * 0.85);
+        const a = long ? this.auPlusPres(x, lx, y, ly) : Math.acos(clamp(d, -1, 1));
+        if (a > m) continue;
+        const push = (m - a) * 0.5 * k;
+        if (long) _zt.copy(_corpsA).sub(_corpsB);
+        else _zt.copy(x.p).sub(y.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
         const cede = this.reculer(x.p, _zt, push, okx),
@@ -20137,22 +20218,24 @@ class Collisions {
     }
     const O = this.O,
       ko = Math.min(1, dt * 8);
-    for (const [x, rx, okx, , no] of A) {
+    for (const [x, rx, okx, , no, lx] of A) {
       const ra = rx * 0.7;
       if (x.obv !== this.v) {
         x.obv = this.v;
         x.obl = O.filter(o => {
-          const m = o.r + ra + 0.05;
+          const m = o.r + ra + lx + 0.05;
           return x.p.dot(o.p) > 1 - m * m * 0.5;
         });
       }
       for (const o of x.obl) {
         if (no && no.includes(o.k)) continue;
         const m = o.r + ra,
-          d = x.p.dot(o.p);
-        if (d < 1 - m * m * 0.5 || d < Math.cos(m)) continue;
-        const a = Math.acos(clamp(d, -1, 1));
-        _zt.copy(x.p).sub(o.p);
+          d = x.p.dot(o.p),
+          /* un long corps contourne de la tête à la queue */
+          a = lx ? this.auPlusPres(x, lx, o, 0) : d < 1 - m * m * 0.5 ? 9 : Math.acos(clamp(d, -1, 1));
+        if (a >= m) continue;
+        if (lx) _zt.copy(_corpsA).sub(o.p);
+        else _zt.copy(x.p).sub(o.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
         _zb
@@ -20166,6 +20249,10 @@ class Collisions {
     }
   }
 }
+const _corpsA = new V3(),
+  _corpsB = new V3(),
+  _corpsC = new V3(),
+  _corpsD = new V3();
 const collisions = new Collisions();
 /* la cadence : sur un appareil lent, une région sur deux avance à chaque image, d'un pas deux fois plus grand */
 class Cadence {
@@ -42045,7 +42132,7 @@ class SavaneEtLagune {
       }
       W.t = Math.max(W.t, 60);
       for (const e of M) {
-        const r = e.petit ? 0.05 : 0.07;
+        const r = e.petit ? 0.06 : 0.086;
         svRond(W.p, r, e.i, n, G.a0, _sp);
         if (W.k < 1 && e.i) svRond(W.p, 0.11, e.i, n, G.a0, _sp);
         e.boit = 0;
@@ -42053,7 +42140,7 @@ class SavaneEtLagune {
         if (!Planete.convientAuxElephants(_sp)) _sp.copy(Sphere.decalerVers(W.p, e.p, r));
         const pr = svVa(e, _sp, 0.012, dt),
           dw = Sphere.distance(e.p, W.p);
-        e.at = !pr && dw < 0.1 && dw > 0.04 && e.p.dot(W.p) ? (e.at || 0) + dt : 0;
+        e.at = !pr && dw < 0.115 && dw > 0.04 && e.p.dot(W.p) ? (e.at || 0) + dt : 0;
         if (pr || e.at > 5) {
           e.moving = 0;
           Animal.orienter(e, W.p, Math.min(1, dt * 2));
@@ -67572,11 +67659,11 @@ class Toundra extends Systeme {
   espacer(add) {
     if (!this.on) return;
     if (this.M.st !== 'cercle') {
-      for (const m of this.M.L) add(m, 0.029, convientALaToundra, 0, 0);
-      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.016, convientALaToundra, 0, 0);
+      for (const m of this.M.L) add(m, 0.024, convientALaToundra, 0, 0, 0.026);
+      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.014, convientALaToundra, 0, 0, 0.012);
     }
-    for (const m of this.W.L) add(m, 0.024, convientALaToundra);
-    if (this.N) for (const m of this.N.L) add(m, 0.026, convientALaToundra);
+    for (const m of this.W.L) add(m, 0.015, convientALaToundra, 0, 0, 0.02);
+    if (this.N) for (const m of this.N.L) add(m, 0.018, convientALaToundra, 0, 0, 0.024);
     if (this.F.st !== 'saute') add(this.F, 0.0135, convientALaToundra);
   }
 
@@ -67631,7 +67718,7 @@ class Toundra extends Systeme {
       G.st = 'cercle';
       G.t = 9;
       G.di = 0;
-      const P = A.map((_, i) => Sphere.decaler(c, 0.0076 * A.length, (i / A.length) * TAU, new V3())),
+      const P = A.map((_, i) => Sphere.decaler(c, 0.0118 * A.length, (i / A.length) * TAU, new V3())),
         lib = A.slice();
       for (const p of P) {
         lib.sort((x, y) => Sphere.distance(x.p, p) - Sphere.distance(y.p, p));
@@ -67640,7 +67727,7 @@ class Toundra extends Systeme {
         m.bl = 0;
       }
       G.V.forEach((v, i) => {
-        v.tg = Sphere.decaler(c, 0.013, i * 3.1, new V3());
+        v.tg = Sphere.decaler(c, 0.016, i * 3.1, new V3());
       });
     };
     if (G.st === 'broute') {
@@ -74060,7 +74147,7 @@ class BordDeMer extends Systeme {
       u.t -= dt;
       u.moving = 0;
       if (!basse || nuit) {
-        const q = Sphere.decaler(this.R0, 0.0065 * u.i, 0.8, new V3());
+        const q = Sphere.decaler(this.R0, 0.0145 * Math.sqrt(u.i), 2.4 * u.i, new V3());
         if (Sphere.distance(u.p, q) > 0.003) {
           if (u.t <= 0 || u.st === 'sol') {
             u.st = 'rep';
@@ -77483,7 +77570,7 @@ class CheminsDesBetes extends Systeme {
   }
 
   espacer(add) {
-    if (this.on && this.C.st !== 'fuite') for (const m of this.C.M) add(m, m.petit ? 0.0155 : 0.023, Planete.convientAuxElephants, 0, 'n');
+    if (this.on) for (const m of this.C.M) add(m, m.petit ? 0.012 : 0.018, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.012 : 0.026);
   }
 
   partir(C) {
@@ -77913,7 +78000,7 @@ const roAll = Object.values(roQd).flatMap(S => [S.C, S.H, S.P, S.Q]);
 function roGene() {
   const O = [];
   for (const t of arbres) if (!t.dead) O.push([t.p, 0.021]);
-  for (const r of rochers) if (!r.dead) O.push([r.p, 0.018 + 0.012 * r.s]);
+  for (const r of rochers) if (!r.dead) O.push([r.p, 0.016 + 0.031 * r.s]);
   for (const c of CACTI) O.push([c.p, c.r + 0.009]);
   for (const E of [...bushAustralien.E, ...bushAustralien.T, ...bushAustralien.N, ...jungle.E, ...savane.A]) O.push([E.p, 0.02]);
   for (const c of [bushAustralien.on && bushAustralien.B, jungle.on && jungle.B, grandEte.c]) if (c) O.push([c, 0.058]);
@@ -84424,7 +84511,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v459',
+      'Lordsheep v460',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -92032,7 +92119,7 @@ class Iles extends Systeme {
       if (I.k === 1) {
         pl(ISN.a, 0.1, 0.78, 0.0045);
         for (let i = 0; i < ISN.o; i++) {
-          const a = 1 + i * 0.34,
+          const a = 1 + i * 0.62,
             p = isQ(I, isBord(I, a) * 0.95, a);
           this.O.push(
             new Otarie({
@@ -92556,6 +92643,11 @@ class Iles extends Systeme {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
+  }
+
+  /* au soleil, chaque otarie a sa dalle ; dans l'eau, chacune sa vague */
+  espacer(add) {
+    if (this.on) for (const o of this.O) if (o.I.pr) add(o, 0.0125, () => true, 0, 'trcn', 0.02);
   }
 
   raconter(L) {
@@ -113225,11 +113317,11 @@ class Marees extends Systeme {
           b = this.B[j];
         if (a.st !== 'mange' || b.st !== 'mange') continue;
         const d = Sphere.distance(a.p, b.p);
-        if (d > 1e-5 && d < 0.021) {
+        if (d > 1e-5 && d < 0.03) {
           _me1
             .copy(a.p)
             .sub(b.p)
-            .multiplyScalar(((0.021 - d) / d) * Math.min(0.5, dt * 4));
+            .multiplyScalar(((0.03 - d) / d) * Math.min(0.5, dt * 4));
           a.p.add(_me1).normalize();
           b.p.sub(_me1).normalize();
         }
@@ -123635,7 +123727,7 @@ class Autruches extends Systeme {
         g = i
           ? _pl2
               .copy(m.p)
-              .addScaledVector(_pl3.crossVectors(m.p, m.h), i === 1 ? 0.034 : -0.036)
+              .addScaledVector(_pl3.crossVectors(m.p, m.h), i === 1 ? 0.046 : -0.048)
               .addScaledVector(m.h, -0.03)
               .normalize()
           : F.but;
@@ -123753,6 +123845,10 @@ class Autruches extends Systeme {
         atM[k].instanceMatrix.needsUpdate = true;
         if (atM[k].instanceColor) atM[k].instanceColor.needsUpdate = true;
       }
+  }
+
+  espacer(add) {
+    if (this.F) for (const e of this.F.A) add(e, 0.019, atOk);
   }
 
   raconter(L) {
@@ -139186,7 +139282,7 @@ const CRA = { v: SUR_TELEPHONE ? 3 : 5, n: 26, m: 6 };
             T
         );
       P.push(Math.cos(a) * r, Math.sin(a) * r, 0);
-      const pied = Sphere.adoucir(0, 0.12, Math.sin(a));
+      const pied = Sphere.adoucir(0.04, 0.5, Math.sin(a));
       K.push(Math.min(1, m[0]), Math.min(1, m[1]), Math.min(1, m[2]), Math.min(1, T) * pied);
       B.push(1, 1, 1, pic(r, 2.42, 0.13) * 0.75 * pied);
       if (i < N && j < S) {

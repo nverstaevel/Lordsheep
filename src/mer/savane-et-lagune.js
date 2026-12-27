@@ -344,7 +344,7 @@ class SavaneEtLagune {
       }
       W.t = Math.max(W.t, 60);
       for (const e of M) {
-        const r = e.petit ? 0.05 : 0.07;
+        const r = e.petit ? 0.06 : 0.086;
         svRond(W.p, r, e.i, n, G.a0, _sp);
         if (W.k < 1 && e.i) svRond(W.p, 0.11, e.i, n, G.a0, _sp);
         e.boit = 0;
@@ -352,7 +352,7 @@ class SavaneEtLagune {
         if (!Planete.convientAuxElephants(_sp)) _sp.copy(Sphere.decalerVers(W.p, e.p, r));
         const pr = svVa(e, _sp, 0.012, dt),
           dw = Sphere.distance(e.p, W.p);
-        e.at = !pr && dw < 0.1 && dw > 0.04 && e.p.dot(W.p) ? (e.at || 0) + dt : 0;
+        e.at = !pr && dw < 0.115 && dw > 0.04 && e.p.dot(W.p) ? (e.at || 0) + dt : 0;
         if (pr || e.at > 5) {
           e.moving = 0;
           Animal.orienter(e, W.p, Math.min(1, dt * 2));

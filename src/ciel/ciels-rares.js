@@ -173,7 +173,7 @@ const CRA = { v: SUR_TELEPHONE ? 3 : 5, n: 26, m: 6 };
             T
         );
       P.push(Math.cos(a) * r, Math.sin(a) * r, 0);
-      const pied = Sphere.adoucir(0, 0.12, Math.sin(a));
+      const pied = Sphere.adoucir(0.04, 0.5, Math.sin(a));
       K.push(Math.min(1, m[0]), Math.min(1, m[1]), Math.min(1, m[2]), Math.min(1, T) * pied);
       B.push(1, 1, 1, pic(r, 2.42, 0.13) * 0.75 * pied);
       if (i < N && j < S) {

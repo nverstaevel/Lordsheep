@@ -81,7 +81,7 @@ class Iles extends Systeme {
       if (I.k === 1) {
         pl(ISN.a, 0.1, 0.78, 0.0045);
         for (let i = 0; i < ISN.o; i++) {
-          const a = 1 + i * 0.34,
+          const a = 1 + i * 0.62,
             p = isQ(I, isBord(I, a) * 0.95, a);
           this.O.push(
             new Otarie({
@@ -605,6 +605,11 @@ class Iles extends Systeme {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
+  }
+
+  /* au soleil, chaque otarie a sa dalle ; dans l'eau, chacune sa vague */
+  espacer(add) {
+    if (this.on) for (const o of this.O) if (o.I.pr) add(o, 0.0125, () => true, 0, 'trcn', 0.02);
   }
 
   raconter(L) {
