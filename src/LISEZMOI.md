@@ -1,6 +1,8 @@
 # Le code de Contemplation
 
-Le code vit ici, dans `src/`. La page `index.html` est **générée** : on ne la modifie pas à la main. (`contemplation.html`, l’ancienne adresse, y renvoie.)
+Le code vit ici, dans `src/`. La page `index.html` est **générée** : on ne la modifie pas à la main. (`contemplation.html`, l’ancienne adresse, y renvoie ; `infos.html`, la page des parents, vient de `page/infos.html`.)
+
+**La page ne contacte personne.** Le moteur 3D et la police sont dans `bibliotheques/`, l’assembleur les y intègre. N’ajoutez ni lien vers un service extérieur, ni mesure d’audience : c’est une promesse faite aux familles, et l’essai `rien-ne-sort` la vérifie.
 
 ```
 python3 tools/assembler.py              # refait la page

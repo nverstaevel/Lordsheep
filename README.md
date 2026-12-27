@@ -28,7 +28,13 @@ Ce que vous avez vu se range tout seul dans le carnet.
 
 ## L’ouvrir chez soi
 
-Téléchargez le dépôt et ouvrez `index.html` dans un navigateur récent. Il faut une connexion : la bibliothèque 3D (Three.js) est chargée en ligne.
+Téléchargez le dépôt et ouvrez `index.html` dans un navigateur récent. Tout est dans la page : elle marche sans connexion.
+
+## Pour les enfants et leurs parents
+
+Conseillé à partir de 3 ans, avec un adulte. Pas de publicité, pas d’achat, pas de compte, pas de traceur : **aucune donnée personnelle n’est collectée**. Les souvenirs de la planète restent dans l’appareil.
+
+La nature y est entière : des prédateurs chassent, des animaux meurent, les orages font des éclairs. Tout est expliqué sur la page [Parents, vie privée, licences](https://nverstaevel.github.io/Lordsheep/infos.html).
 
 ## Suivre le projet
 
@@ -38,6 +44,14 @@ Ce qui est prévu et ce qui est en cours est dans les [issues](https://github.co
 
 Il est dans [`src/`](src/LISEZMOI.md), rangé par domaine : monde, faune, flore, ciel, son… La page est assemblée à partir de là.
 
-## Licence
+## Fabriqué avec une IA générative
 
-[GNU AGPL v3](LICENSE)
+Le code, les textes, la musique et les formes ont été produits pour l’essentiel par Claude (Anthropic), sous la direction de Nicolas Verstaevel. Aucune IA ne tourne dans la page. [En savoir plus](LICENCES.md#lia-générative).
+
+## Licences
+
+- Le code : [GNU AGPL v3](LICENSE)
+- Les textes, la musique, les sons et les images : [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)
+- Three.js (MIT) et la police Comic Neue (SIL OFL 1.1) sont inclus dans la page
+
+Le détail et les crédits sont dans [LICENCES.md](LICENCES.md).

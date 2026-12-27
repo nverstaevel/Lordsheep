@@ -1,7 +1,16 @@
 /* ---------- Le stockage : ce que la planète garde d'une visite à l'autre ---------- */
 /* Stockage : base de l'artifact si disponible, sinon stockage du navigateur */
 const store = (() => {
-  let ready = null;
+  let ready = null,
+    ferme = false;
+  /* tout a été effacé depuis la page d'informations : une planète ressortie de l'historique ne doit rien réécrire */
+  addEventListener('pageshow', e => {
+    try {
+      if (!e.persisted || !sessionStorage.getItem('lordsheep-efface')) return;
+      ferme = true;
+      location.reload();
+    } catch (x) {}
+  });
   const init = () =>
     ready ||
     (ready = (async () => {
@@ -45,6 +54,7 @@ const store = (() => {
       return ls.get(k);
     },
     async set(k, v) {
+      if (ferme) return;
       ls.set(k, v);
       const r = await init();
       if (r) {
