@@ -3291,6 +3291,30 @@ class VolDOiseaux extends Animal {
     return serre ? lerp(di, -0.2, b.vf) : di * (1 - rame) + b.va * Math.sin(b.vp) + 0.22 * frein;
   }
 }
+/** Un mouvement qui prend son élan et se pose : jamais de départ brusque, jamais de dépassement. Le même à 20 ou à 60 images par seconde. */
+class Amorti {
+  v = 0;
+
+  /** Rapproche `x` de `but` en `duree` secondes environ. La vitesse est gardée d'un appel à l'autre. */
+  vers(x, but, duree, dt) {
+    const w = 2 / Math.max(0.05, duree),
+      e = Math.exp(-w * dt),
+      d = x - but,
+      t = (this.v + w * d) * dt;
+    this.v = (this.v - w * t) * e;
+    const y = but + (d + t) * e;
+    /* arrivé : on ne passe pas de l'autre côté */
+    if (d > 0 === y < but) {
+      this.v = 0;
+      return but;
+    }
+    return y;
+  }
+
+  arreter() {
+    this.v = 0;
+  }
+}
 /** Ce que voit la personne qui contemple : où elle regarde, et de quelle distance. */
 class Regard {
   static get centre() {
@@ -7122,7 +7146,8 @@ function draw(rdt) {
     grandSoin.ensuite();
   }
   if (modePhoto.w) modePhoto.saisir();
-  if (carnetDessine.w) carnetDessine.saisir();
+  if (carnetDessine.main) carnetDessine.continuer();
+  else if (carnetDessine.w) carnetDessine.saisir();
   douceurDuDoigt.battre(rdt);
   camN.copy(camera.position).normalize();
 }
@@ -7368,6 +7393,30 @@ function camRot(sx, sy) {
   Regard.relireLesAngles();
   positionDeVue.tth = null;
 }
+/* ---------- aller d'un lieu à l'autre : on s'élève un peu, on voit le chemin, on redescend ---------- */
+class VoyageDeVue {
+  pas = new Amorti();
+  vol = new Amorti();
+  haut = 0;
+  loin = 0;
+
+  avancer(rdt) {
+    if (positionDeVue.tth === null) {
+      this.loin = 0;
+      this.pas.arreter();
+    }
+    const but = positionDeVue.d < 22 && !plongee.on && !vieNocturne.on ? clamp((this.loin - 0.3) * 6, 0, 6) : 0;
+    if (but || this.haut) {
+      this.haut = this.vol.vers(this.haut, but, but > this.haut ? 1.1 : 1.6, rdt);
+      if (!but && this.haut < 0.005) {
+        this.haut = 0;
+        this.vol.arreter();
+      }
+    }
+  }
+}
+const voyageDeVue = new VoyageDeVue();
+
 function updCam(rdt) {
   if (window.__camHook) return window.__camHook(camera);
 
@@ -7381,13 +7430,13 @@ function updCam(rdt) {
         Math.cos(positionDeVue.tph),
         Math.sin(positionDeVue.tph) * Math.sin(positionDeVue.tth)
       );
-    const a = Math.acos(clamp(faceAuCiel.dot(positionDeVue.tp), -1, 1)),
-      k = Math.min(1, rdt * 3);
+    const a = Math.acos(clamp(faceAuCiel.dot(positionDeVue.tp), -1, 1));
+    voyageDeVue.loin = a;
     if (a > 1e-4) {
       _ca.crossVectors(faceAuCiel, positionDeVue.tp);
       if (_ca.lengthSq() < 1e-10) _ca.copy(nordDeLaVue);
       _ca.normalize();
-      _cqq.setFromAxisAngle(_ca, a * k);
+      _cqq.setFromAxisAngle(_ca, a - voyageDeVue.pas.vers(a, 0, 0.75 + 0.55 * Math.min(1.6, a), rdt));
       faceAuCiel.applyQuaternion(_cqq).normalize();
       nordDeLaVue.applyQuaternion(_cqq);
       nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
@@ -7398,6 +7447,7 @@ function updCam(rdt) {
       positionDeVue.tp = null;
     }
   }
+  voyageDeVue.avancer(rdt);
   {
     const e = faceAuCiel.dot(nordDeLaVue);
     if (Math.abs(e) > 1e-5) {
@@ -7409,7 +7459,7 @@ function updCam(rdt) {
   const k = clamp((34 - positionDeVue.d) / 19, 0, 1),
     al = 0.42 * k;
   mtCam(rdt, al, k);
-  const d = positionDeVue.d + relief.lift,
+  const d = positionDeVue.d + relief.lift + voyageDeVue.haut,
     tilt = (R * (0.95 + 0.065 * fondusDeVue.uFk.value) + relief.lt * 1.02) * k;
   camera.position.copy(faceAuCiel).multiplyScalar(Math.cos(al)).addScaledVector(nordDeLaVue, -Math.sin(al)).multiplyScalar(d);
   camera.up.copy(faceAuCiel).multiplyScalar(Math.sin(al)).addScaledVector(nordDeLaVue, Math.cos(al));
@@ -23573,10 +23623,25 @@ class VieDesPlantes {
     const C = [...betes.flock, ...contemplation.walkers]
       .map(e => e.p)
       .filter(p => !Planete.estPolaire(p) && !seen.some(q => q.dot(p) > Math.cos(0.16)) && seen.push(p));
-    const free = q =>
-      Planete.altitude(q) > NIVEAU_DES_TERRES &&
-      !arbres.some(t => t.p.dot(q) > Math.cos(0.017)) &&
-      !rochers.some(t => t.p.dot(q) > Math.cos(0.02));
+    const free = q => Planete.altitude(q) > NIVEAU_DES_TERRES && libreDeTroncs(q);
+    /* les troncs et les rochers proches d'un trajet, triés une fois : chaque pas n'interroge que ceux-là */
+    const TRONC = Math.cos(0.017),
+      ROC = Math.cos(0.02),
+      surLeTrajet = (a, b) => {
+        const c = a.clone().add(b).normalize(),
+          k = Math.cos(Math.min(3.1, Math.acos(clamp(a.dot(b), -1, 1)) / 2 + 0.25)),
+          L = [];
+        for (const t of arbres) if (t.p.dot(c) > k) L.push(t.p, TRONC);
+        for (const t of rochers) if (t.p.dot(c) > k) L.push(t.p, ROC);
+        return { c, k: Math.cos(Math.min(3.1, Math.acos(clamp(k, -1, 1)) - 0.03)), L };
+      };
+    let zone = null;
+    const libreDeTroncs = q => {
+      if (!zone || q.dot(zone.c) < zone.k) return !arbres.some(t => t.p.dot(q) > TRONC) && !rochers.some(t => t.p.dot(q) > ROC);
+      const L = zone.L;
+      for (let i = 0; i < L.length; i += 2) if (L[i].dot(q) > L[i + 1]) return false;
+      return true;
+    };
     for (const c of C.slice(0, 9)) {
       const o = ruisseaux.gue(c) || betesDesPays.rive(c, 0.3),
         w = o && vgB0(o).clone(),
@@ -23590,8 +23655,10 @@ class VieDesPlantes {
       if (w) for (const q of ps) if (vgDry(w, q)) R0.push([w, q]);
       if (ps[1] && vgDry(ps[0], ps[1])) R0.push([ps[0], ps[1]]);
     }
+    for (const o of R0) o.push(surLeTrajet(o[0], o[1]));
     for (let n = 0; n < 24; n++)
-      for (const [a, b] of R0) {
+      for (const [a, b, z] of R0) {
+        zone = z;
         const A = n % 2 ? a : b,
           B = n % 2 ? b : a,
           e = { p: Sphere.decaler(A, rnd(0, 0.02), rnd(0, TAU), new V3()), head: Sphere.capAuHasard(A) },
@@ -26144,6 +26211,10 @@ class ConfortDeVue {
   txt = 1;
   q = 'auto';
   lost = 0;
+  /* le zoom et le suivi ont leur élan ; sous le doigt, le zoom répond plus vite */
+  zoom = new Amorti();
+  suivi = new Amorti();
+  doigt = 0;
 
   rapprocher(f) {
     entreeSousLeSol.but = null;
@@ -26199,16 +26270,19 @@ class ConfortDeVue {
       }
     } else if (f > 1) plongee.ac = 0;
     this.zd = clamp(z, zMin(), 42);
+    this.doigt = this.zd;
   }
 
   cadrer(rdt) {
     arrivee.cadrer(rdt);
 
-    const g = Math.min(1, rdt * 5);
     if (this.zd !== null) {
-      positionDeVue.d += (this.zd - positionDeVue.d) * g;
-      if (Math.abs(this.zd - positionDeVue.d) < 0.02) this.zd = null;
-    }
+      positionDeVue.d = this.zoom.vers(positionDeVue.d, this.zd, this.doigt === this.zd ? 0.32 : 1.1, rdt);
+      if (Math.abs(this.zd - positionDeVue.d) < 0.02 && Math.abs(this.zoom.v) < 0.05) {
+        this.zd = null;
+        this.zoom.arreter();
+      }
+    } else this.zoom.arreter();
     if (!this.drag && Math.abs(this.vx) + Math.abs(this.vy) > 1e-4) {
       camRot(this.vx * rdt, this.vy * rdt);
       const k = Math.exp(-rdt * 3.4);
@@ -26238,7 +26312,7 @@ class ConfortDeVue {
         _ca.crossVectors(faceAuCiel, f.p);
         if (_ca.lengthSq() > 1e-12) {
           _ca.normalize();
-          _cqq.setFromAxisAngle(_ca, a * Math.min(1, rdt * 1.8));
+          _cqq.setFromAxisAngle(_ca, a - this.suivi.vers(a, 0, 0.9 + 0.5 * Math.min(1, a), rdt));
           faceAuCiel.applyQuaternion(_cqq).normalize();
           nordDeLaVue.applyQuaternion(_cqq);
           nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
@@ -26246,6 +26320,7 @@ class ConfortDeVue {
         }
       }
     }
+    if (!f) this.suivi.arreter();
     fondusDeVue.uFoc.value.copy(faceAuCiel).multiplyScalar(R + 0.25 + relief.lt);
     vueDegagee.cadrer(rdt);
     fondusDeVue.uFk.value +=
@@ -26332,7 +26407,7 @@ class ConfortDeVue {
     if (chargement.chaud || chargement.pre) return;
     chargement.pre = 1;
     try {
-      renderer.compile(scene, camera);
+      matieresEnParallele.lancer(() => renderer.compile(scene, camera));
     } catch (e) {}
   }
 }
@@ -34079,6 +34154,7 @@ function cyStart() {
       let bd = 0.24,
         bi = -1;
       for (const o of ruisseaux.P) {
+        if (Math.abs(o.p.x - q.x) >= bd || Math.abs(o.p.y - q.y) >= bd) continue;
         const d = o.p.distanceTo(q);
         if (d < bd && [0.25, 0.5, 0.75].every(k => Planete.altitude(_ck.copy(q).lerp(o.p, k).normalize()) > 0.004)) {
           bd = d;
@@ -83805,7 +83881,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v372',
+      'Lordsheep v375',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -94799,7 +94875,7 @@ class CarnetDessine extends Systeme {
 
   recommencer() {
     this.Q = [];
-    this.w = null;
+    this.w = this.main = null;
     this.t = 6;
   }
 
@@ -94809,7 +94885,7 @@ class CarnetDessine extends Systeme {
     if (this.lu < 2) return;
     for (const q of this.Q) q.t -= dt;
     while (this.Q.length && this.Q[0].t < 0) this.Q.shift();
-    if ((this.t -= dt) > 0 || this.w || document.hidden || sousLaTerre.on || (plongee.k > 0 && plongee.k < 1)) return;
+    if ((this.t -= dt) > 0 || this.w || this.main || document.hidden || sousLaTerre.on || (plongee.k > 0 && plongee.k < 1)) return;
     this.t = 1.4;
     /* d'abord ce qui vient de se passer, puis qui est là */
     for (const q of this.Q)
@@ -94855,13 +94931,32 @@ class CarnetDessine extends Systeme {
     if (!q || relief.play || (this.D[q.k] && this.D[q.k].h !== 3)) return;
     const v = dsVois(q.k, q.p);
     if (!v || !dsLibre(q.k, q.p)) return;
-    let u = null;
+    this.main = {
+      q,
+      G: dsPeindre(canvas, v),
+      a: memoireDePlanete.m.an,
+      s: ecosysteme.si,
+      h: Horloge.faitNuit(q.p) ? 3 : q.p.dot(directionDuSoleil) < 0.3 ? 2 : 1
+    };
+    this.continuer();
+  }
+
+  /* un coup de pinceau par image */
+  continuer() {
+    const m = this.main;
+    let x;
     try {
-      u = dsTrait(canvas, v);
+      x = m.G.next();
     } catch (e) {
-      u = null;
+      x = { done: true };
     }
-    if (!u || u.length < 1500 || u.length > 60000) return;
+    if (!x.done) return;
+    this.main = null;
+    this.ranger(m, x.value);
+  }
+
+  ranger({ q, a, s, h }, u) {
+    if (!u || u.length < 1500 || u.length > 60000 || !memoireDePlanete.m) return;
     const K = Object.keys(this.D),
       re = !!this.D[q.k];
     if (K.length >= DSMAX && !re) {
@@ -94872,9 +94967,9 @@ class CarnetDessine extends Systeme {
     }
     this.D[q.k] = {
       u,
-      a: memoireDePlanete.m.an,
-      s: ecosysteme.si,
-      h: Horloge.faitNuit(q.p) ? 3 : q.p.dot(directionDuSoleil) < 0.3 ? 2 : 1,
+      a,
+      s,
+      h,
       t: Date.now()
     };
     this.n++;
@@ -95037,6 +95132,42 @@ function dsVois(k, p) {
 }
 const _ds4 = new V3(),
   _dsR = new THREE.Raycaster();
+const _dsM = new THREE.Matrix4(),
+  _dsU = new THREE.Mesh();
+/* un fil touche-t-il cet objet ? Pour une troupe, on n'essaie que ceux qui sont près du fil : les autres ne coûtent qu'une distance */
+function dsTouche(m, fil) {
+  const geo = m.geometry;
+  if (!m.isInstancedMesh) return fil.intersectObject(m, false).length > 0;
+  if (!geo.boundingSphere) geo.computeBoundingSphere();
+  const E = m.instanceMatrix.array,
+    b = geo.boundingSphere,
+    O = fil.ray.origin,
+    D = fil.ray.direction;
+  _dsU.geometry = geo;
+  _dsU.material = m.material;
+  for (let i = 0; i < m.count; i++) {
+    const o = i * 16,
+      s = Math.sqrt(
+        Math.max(
+          E[o] ** 2 + E[o + 1] ** 2 + E[o + 2] ** 2,
+          E[o + 4] ** 2 + E[o + 5] ** 2 + E[o + 6] ** 2,
+          E[o + 8] ** 2 + E[o + 9] ** 2 + E[o + 10] ** 2
+        )
+      ),
+      r = (b.center.length() + b.radius) * s,
+      x = E[o + 12] - O.x,
+      y = E[o + 13] - O.y,
+      z = E[o + 14] - O.z,
+      l = x * D.x + y * D.y + z * D.z;
+    if (l < -r || l > fil.far + r || x * x + y * y + z * z - l * l > r * r) continue;
+    m.getMatrixAt(i, _dsM);
+    _dsU.matrixWorld.multiplyMatrices(m.matrixWorld, _dsM);
+    const T = [];
+    _dsU.raycast(fil, T);
+    if (T.length) return true;
+  }
+  return false;
+}
 /* rien devant ? on tend trois fils jusqu'à lui */
 function dsLibre(k, p) {
   const G = Math.min(2.4, DSG[k] || 1),
@@ -95066,13 +95197,20 @@ function dsLibre(k, p) {
     _dsR.set(camera.position, d);
     _dsR.near = 0.02;
     _dsR.far = L - 0.2 * G - 0.06;
-    if (_dsR.intersectObjects(M, false).length) n++;
+    if (M.some(m => dsTouche(m, _dsR)) && ++n > 1) return false;
   }
-  return n < 2;
+  return true;
 }
 
 /* ---------- dessiner ---------- */
-function dsTrait(src, v, W = 320, h = 240, brut = 0) {
+function dsTrait(...a) {
+  const G = dsPeindre(...a);
+  let x = G.next();
+  while (!x.done) x = G.next();
+  return x.value;
+}
+/* la même main, qui s'arrête souvent : quelques lignes par image, et la planète ne tressaute pas */
+function* dsPeindre(src, v, W = 320, h = 240, brut = 0) {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = h;
@@ -95091,6 +95229,7 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) {
     W,
     h
   );
+  yield;
   const I = g.getImageData(0, 0, W, h),
     d = I.data,
     N = W * h,
@@ -95112,11 +95251,13 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) {
   let va = 0;
   for (let i = 0; i < N; i++) if (al[i] > 0.5) va += (l[i] - m) ** 2;
   if (va / n < 0.0012 && !brut) return null; /* rien à voir : on attend */
+  yield;
   const gain = clamp(0.6 / m, 0.95, 2.6),
     P = [251, 244, 228],
     rn = meGraine((v.x * 7 + v.y * 13) | 0),
     A = Array.from({ length: 5 }, () => rn() * 6.28);
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
+    if (y % 16 === 15) yield;
     for (let x = 0; x < W; x++) {
       const i = y * W + x,
         j = i * 4,
@@ -95150,7 +95291,9 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) {
       }
       d[j + 3] = 255;
     }
+  }
   g.putImageData(I, 0, 0);
+  yield;
   return brut ? c : c.toDataURL('image/jpeg', 0.66);
 }
 
@@ -102188,7 +102331,7 @@ const SOT = { on: 1, k: { value: 1 }, t: { value: null } };
     can = f => {
       const c = document.createElement('canvas');
       c.width = c.height = N;
-      const x = c.getContext('2d');
+      const x = c.getContext('2d', { willReadFrequently: true });
       x.fillStyle = 'rgb(128,128,128)';
       x.fillRect(0, 0, N, N);
       x.lineCap = x.lineJoin = 'round';
@@ -119892,6 +120035,52 @@ const _cvB = new V3(),
 chacunSonCorps.brancher();
 /* ================= v245 : s'ouvrir plus vite =================
    Les matières étaient préparées une à une, en attendant chacune. On les demande maintenant toutes d'abord ; la carte graphique y travaille en même temps, et l'image ne vient qu'ensuite. */
+
+/* v374 : le moteur 3D demandait à chaque matière la liste de ses réglages dès sa création, et attendait donc qu'elle soit prête avant de passer à la suivante.
+   On les lance toutes sans rien demander ; quand la carte graphique a fini, on relève les listes d'un coup. */
+class MatieresEnParallele {
+  static REGLAGES = 0x8b86; // ACTIVE_UNIFORMS
+  enAttente = new Set();
+
+  /* f compile ; les réglages paraîtront vides jusqu'à relever() */
+  lancer(f) {
+    const gl = renderer.getContext(),
+      demander = gl.getProgramParameter,
+      avant = new Set(renderer.info.programs);
+    gl.getProgramParameter = (p, quoi) => (quoi === MatieresEnParallele.REGLAGES ? 0 : demander.call(gl, p, quoi));
+    try {
+      f();
+    } finally {
+      delete gl.getProgramParameter;
+      if (gl.getProgramParameter !== demander) gl.getProgramParameter = demander;
+      for (const p of renderer.info.programs) if (!avant.has(p)) this.enAttente.add(p);
+    }
+  }
+
+  relever() {
+    if (!this.enAttente.size) return;
+    const gl = renderer.getContext();
+    for (const p of this.enAttente) {
+      const vide = p.getUniforms(),
+        plein = new vide.constructor(gl, p.program);
+      vide.seq.push(...plein.seq);
+      vide.map = plein.map;
+    }
+    scene.traverse(o => {
+      for (const m of o.material ? [].concat(o.material) : []) {
+        const e = renderer.properties.get(m),
+          p = e.currentProgram;
+        if (p && this.enAttente.has(p)) {
+          const u = p.getUniforms();
+          e.uniformsList = u.constructor.seqWithValue(u.seq, e.uniforms);
+        }
+      }
+    });
+    this.enAttente.clear();
+  }
+}
+const matieresEnParallele = new MatieresEnParallele();
+
 function* luDemande(M) {
   const tr = scene.traverse,
     X = renderer.getContext().getExtension('KHR_parallel_shader_compile'),
@@ -119908,13 +120097,13 @@ function* luDemande(M) {
     const P = L.slice(i, i + 40);
     scene.traverse = f => P.forEach(f);
     try {
-      renderer.compile(scene, camera);
+      matieresEnParallele.lancer(() => renderer.compile(scene, camera));
     } finally {
       scene.traverse = tr;
     }
     yield (i / L.length) * 0.3;
   }
-  if (!X) return;
+  if (!X) return matieresEnParallele.relever();
   const gl = renderer.getContext(),
     t0 = performance.now(),
     P = renderer.info.programs;
@@ -119924,6 +120113,7 @@ function* luDemande(M) {
     if (n >= P.length) break;
     yield 0.3 + (0.4 * n) / P.length;
   }
+  matieresEnParallele.relever();
 }
 /* ================= v246 : la musique se prépare à côté =================
    Calculer un son de violon arrêtait l'image un instant. Un autre fil s'en charge ; en attendant, la note voisine fait l'affaire. */
@@ -136919,7 +137109,7 @@ function* czLumiere() {
     M = [];
   scene.traverse(o => {
     if (o === scene) return;
-    all.push([o, o.visible, o.frustumCulled]);
+    all.push([o, o.visible, o.frustumCulled, o.count]);
     if (o.material) M.push(o);
   });
   yield* luDemande(M);
@@ -136936,6 +137126,8 @@ function* czLumiere() {
       for (const o of M.slice(i, i + pas)) {
         o.visible = true;
         o.frustumCulled = false;
+        /* un seul exemplaire suffit pour chauffer la matière */
+        if (o.isInstancedMesh) o.count = Math.min(o.count, 1);
         let q = o.parent;
         while (q && q !== scene) {
           q.visible = true;
@@ -136943,17 +137135,19 @@ function* czLumiere() {
         }
       }
       renderer.render(scene, camera);
-      for (const [o, v, f] of all) {
+      for (const [o, v, f, c] of all) {
         o.visible = v;
         o.frustumCulled = f;
+        if (o.isInstancedMesh) o.count = c;
       }
       yield 0.7 + (0.3 * i) / M.length;
     }
   } finally {
     renderer.setScissorTest(false);
-    for (const [o, v, f] of all) {
+    for (const [o, v, f, c] of all) {
       o.visible = v;
       o.frustumCulled = f;
+      if (o.isInstancedMesh) o.count = c;
     }
   }
 }

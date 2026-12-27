@@ -27,6 +27,30 @@ function camRot(sx, sy) {
   Regard.relireLesAngles();
   positionDeVue.tth = null;
 }
+/* ---------- aller d'un lieu à l'autre : on s'élève un peu, on voit le chemin, on redescend ---------- */
+class VoyageDeVue {
+  pas = new Amorti();
+  vol = new Amorti();
+  haut = 0;
+  loin = 0;
+
+  avancer(rdt) {
+    if (positionDeVue.tth === null) {
+      this.loin = 0;
+      this.pas.arreter();
+    }
+    const but = positionDeVue.d < 22 && !plongee.on && !vieNocturne.on ? clamp((this.loin - 0.3) * 6, 0, 6) : 0;
+    if (but || this.haut) {
+      this.haut = this.vol.vers(this.haut, but, but > this.haut ? 1.1 : 1.6, rdt);
+      if (!but && this.haut < 0.005) {
+        this.haut = 0;
+        this.vol.arreter();
+      }
+    }
+  }
+}
+const voyageDeVue = new VoyageDeVue();
+
 function updCam(rdt) {
   if (window.__camHook) return window.__camHook(camera);
 
@@ -40,13 +64,13 @@ function updCam(rdt) {
         Math.cos(positionDeVue.tph),
         Math.sin(positionDeVue.tph) * Math.sin(positionDeVue.tth)
       );
-    const a = Math.acos(clamp(faceAuCiel.dot(positionDeVue.tp), -1, 1)),
-      k = Math.min(1, rdt * 3);
+    const a = Math.acos(clamp(faceAuCiel.dot(positionDeVue.tp), -1, 1));
+    voyageDeVue.loin = a;
     if (a > 1e-4) {
       _ca.crossVectors(faceAuCiel, positionDeVue.tp);
       if (_ca.lengthSq() < 1e-10) _ca.copy(nordDeLaVue);
       _ca.normalize();
-      _cqq.setFromAxisAngle(_ca, a * k);
+      _cqq.setFromAxisAngle(_ca, a - voyageDeVue.pas.vers(a, 0, 0.75 + 0.55 * Math.min(1.6, a), rdt));
       faceAuCiel.applyQuaternion(_cqq).normalize();
       nordDeLaVue.applyQuaternion(_cqq);
       nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
@@ -57,6 +81,7 @@ function updCam(rdt) {
       positionDeVue.tp = null;
     }
   }
+  voyageDeVue.avancer(rdt);
   {
     const e = faceAuCiel.dot(nordDeLaVue);
     if (Math.abs(e) > 1e-5) {
@@ -68,7 +93,7 @@ function updCam(rdt) {
   const k = clamp((34 - positionDeVue.d) / 19, 0, 1),
     al = 0.42 * k;
   mtCam(rdt, al, k);
-  const d = positionDeVue.d + relief.lift,
+  const d = positionDeVue.d + relief.lift + voyageDeVue.haut,
     tilt = (R * (0.95 + 0.065 * fondusDeVue.uFk.value) + relief.lt * 1.02) * k;
   camera.position.copy(faceAuCiel).multiplyScalar(Math.cos(al)).addScaledVector(nordDeLaVue, -Math.sin(al)).multiplyScalar(d);
   camera.up.copy(faceAuCiel).multiplyScalar(Math.sin(al)).addScaledVector(nordDeLaVue, Math.cos(al));

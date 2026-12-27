@@ -408,7 +408,8 @@ function draw(rdt) {
     grandSoin.ensuite();
   }
   if (modePhoto.w) modePhoto.saisir();
-  if (carnetDessine.w) carnetDessine.saisir();
+  if (carnetDessine.main) carnetDessine.continuer();
+  else if (carnetDessine.w) carnetDessine.saisir();
   douceurDuDoigt.battre(rdt);
   camN.copy(camera.position).normalize();
 }

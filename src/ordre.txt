@@ -33,6 +33,7 @@ especes/pic.js
 especes/renard.js
 especes/tortue.js
 especes/vol-d-oiseaux.js
+noyau/amorti.js
 noyau/regard.js
 monde/horloge.js
 son/sons.js

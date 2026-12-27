@@ -11,6 +11,10 @@ class ConfortDeVue {
   txt = 1;
   q = 'auto';
   lost = 0;
+  /* le zoom et le suivi ont leur élan ; sous le doigt, le zoom répond plus vite */
+  zoom = new Amorti();
+  suivi = new Amorti();
+  doigt = 0;
 
   rapprocher(f) {
     entreeSousLeSol.but = null;
@@ -66,16 +70,19 @@ class ConfortDeVue {
       }
     } else if (f > 1) plongee.ac = 0;
     this.zd = clamp(z, zMin(), 42);
+    this.doigt = this.zd;
   }
 
   cadrer(rdt) {
     arrivee.cadrer(rdt);
 
-    const g = Math.min(1, rdt * 5);
     if (this.zd !== null) {
-      positionDeVue.d += (this.zd - positionDeVue.d) * g;
-      if (Math.abs(this.zd - positionDeVue.d) < 0.02) this.zd = null;
-    }
+      positionDeVue.d = this.zoom.vers(positionDeVue.d, this.zd, this.doigt === this.zd ? 0.32 : 1.1, rdt);
+      if (Math.abs(this.zd - positionDeVue.d) < 0.02 && Math.abs(this.zoom.v) < 0.05) {
+        this.zd = null;
+        this.zoom.arreter();
+      }
+    } else this.zoom.arreter();
     if (!this.drag && Math.abs(this.vx) + Math.abs(this.vy) > 1e-4) {
       camRot(this.vx * rdt, this.vy * rdt);
       const k = Math.exp(-rdt * 3.4);
@@ -105,7 +112,7 @@ class ConfortDeVue {
         _ca.crossVectors(faceAuCiel, f.p);
         if (_ca.lengthSq() > 1e-12) {
           _ca.normalize();
-          _cqq.setFromAxisAngle(_ca, a * Math.min(1, rdt * 1.8));
+          _cqq.setFromAxisAngle(_ca, a - this.suivi.vers(a, 0, 0.9 + 0.5 * Math.min(1, a), rdt));
           faceAuCiel.applyQuaternion(_cqq).normalize();
           nordDeLaVue.applyQuaternion(_cqq);
           nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
@@ -113,6 +120,7 @@ class ConfortDeVue {
         }
       }
     }
+    if (!f) this.suivi.arreter();
     fondusDeVue.uFoc.value.copy(faceAuCiel).multiplyScalar(R + 0.25 + relief.lt);
     vueDegagee.cadrer(rdt);
     fondusDeVue.uFk.value +=
@@ -199,7 +207,7 @@ class ConfortDeVue {
     if (chargement.chaud || chargement.pre) return;
     chargement.pre = 1;
     try {
-      renderer.compile(scene, camera);
+      matieresEnParallele.lancer(() => renderer.compile(scene, camera));
     } catch (e) {}
   }
 }

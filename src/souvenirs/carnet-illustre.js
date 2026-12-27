@@ -19,7 +19,7 @@ class CarnetDessine extends Systeme {
 
   recommencer() {
     this.Q = [];
-    this.w = null;
+    this.w = this.main = null;
     this.t = 6;
   }
 
@@ -29,7 +29,7 @@ class CarnetDessine extends Systeme {
     if (this.lu < 2) return;
     for (const q of this.Q) q.t -= dt;
     while (this.Q.length && this.Q[0].t < 0) this.Q.shift();
-    if ((this.t -= dt) > 0 || this.w || document.hidden || sousLaTerre.on || (plongee.k > 0 && plongee.k < 1)) return;
+    if ((this.t -= dt) > 0 || this.w || this.main || document.hidden || sousLaTerre.on || (plongee.k > 0 && plongee.k < 1)) return;
     this.t = 1.4;
     /* d'abord ce qui vient de se passer, puis qui est là */
     for (const q of this.Q)
@@ -75,13 +75,32 @@ class CarnetDessine extends Systeme {
     if (!q || relief.play || (this.D[q.k] && this.D[q.k].h !== 3)) return;
     const v = dsVois(q.k, q.p);
     if (!v || !dsLibre(q.k, q.p)) return;
-    let u = null;
+    this.main = {
+      q,
+      G: dsPeindre(canvas, v),
+      a: memoireDePlanete.m.an,
+      s: ecosysteme.si,
+      h: Horloge.faitNuit(q.p) ? 3 : q.p.dot(directionDuSoleil) < 0.3 ? 2 : 1
+    };
+    this.continuer();
+  }
+
+  /* un coup de pinceau par image */
+  continuer() {
+    const m = this.main;
+    let x;
     try {
-      u = dsTrait(canvas, v);
+      x = m.G.next();
     } catch (e) {
-      u = null;
+      x = { done: true };
     }
-    if (!u || u.length < 1500 || u.length > 60000) return;
+    if (!x.done) return;
+    this.main = null;
+    this.ranger(m, x.value);
+  }
+
+  ranger({ q, a, s, h }, u) {
+    if (!u || u.length < 1500 || u.length > 60000 || !memoireDePlanete.m) return;
     const K = Object.keys(this.D),
       re = !!this.D[q.k];
     if (K.length >= DSMAX && !re) {
@@ -92,9 +111,9 @@ class CarnetDessine extends Systeme {
     }
     this.D[q.k] = {
       u,
-      a: memoireDePlanete.m.an,
-      s: ecosysteme.si,
-      h: Horloge.faitNuit(q.p) ? 3 : q.p.dot(directionDuSoleil) < 0.3 ? 2 : 1,
+      a,
+      s,
+      h,
       t: Date.now()
     };
     this.n++;
@@ -257,6 +276,42 @@ function dsVois(k, p) {
 }
 const _ds4 = new V3(),
   _dsR = new THREE.Raycaster();
+const _dsM = new THREE.Matrix4(),
+  _dsU = new THREE.Mesh();
+/* un fil touche-t-il cet objet ? Pour une troupe, on n'essaie que ceux qui sont près du fil : les autres ne coûtent qu'une distance */
+function dsTouche(m, fil) {
+  const geo = m.geometry;
+  if (!m.isInstancedMesh) return fil.intersectObject(m, false).length > 0;
+  if (!geo.boundingSphere) geo.computeBoundingSphere();
+  const E = m.instanceMatrix.array,
+    b = geo.boundingSphere,
+    O = fil.ray.origin,
+    D = fil.ray.direction;
+  _dsU.geometry = geo;
+  _dsU.material = m.material;
+  for (let i = 0; i < m.count; i++) {
+    const o = i * 16,
+      s = Math.sqrt(
+        Math.max(
+          E[o] ** 2 + E[o + 1] ** 2 + E[o + 2] ** 2,
+          E[o + 4] ** 2 + E[o + 5] ** 2 + E[o + 6] ** 2,
+          E[o + 8] ** 2 + E[o + 9] ** 2 + E[o + 10] ** 2
+        )
+      ),
+      r = (b.center.length() + b.radius) * s,
+      x = E[o + 12] - O.x,
+      y = E[o + 13] - O.y,
+      z = E[o + 14] - O.z,
+      l = x * D.x + y * D.y + z * D.z;
+    if (l < -r || l > fil.far + r || x * x + y * y + z * z - l * l > r * r) continue;
+    m.getMatrixAt(i, _dsM);
+    _dsU.matrixWorld.multiplyMatrices(m.matrixWorld, _dsM);
+    const T = [];
+    _dsU.raycast(fil, T);
+    if (T.length) return true;
+  }
+  return false;
+}
 /* rien devant ? on tend trois fils jusqu'à lui */
 function dsLibre(k, p) {
   const G = Math.min(2.4, DSG[k] || 1),
@@ -286,13 +341,20 @@ function dsLibre(k, p) {
     _dsR.set(camera.position, d);
     _dsR.near = 0.02;
     _dsR.far = L - 0.2 * G - 0.06;
-    if (_dsR.intersectObjects(M, false).length) n++;
+    if (M.some(m => dsTouche(m, _dsR)) && ++n > 1) return false;
   }
-  return n < 2;
+  return true;
 }
 
 /* ---------- dessiner ---------- */
-function dsTrait(src, v, W = 320, h = 240, brut = 0) {
+function dsTrait(...a) {
+  const G = dsPeindre(...a);
+  let x = G.next();
+  while (!x.done) x = G.next();
+  return x.value;
+}
+/* la même main, qui s'arrête souvent : quelques lignes par image, et la planète ne tressaute pas */
+function* dsPeindre(src, v, W = 320, h = 240, brut = 0) {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = h;
@@ -311,6 +373,7 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) {
     W,
     h
   );
+  yield;
   const I = g.getImageData(0, 0, W, h),
     d = I.data,
     N = W * h,
@@ -332,11 +395,13 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) {
   let va = 0;
   for (let i = 0; i < N; i++) if (al[i] > 0.5) va += (l[i] - m) ** 2;
   if (va / n < 0.0012 && !brut) return null; /* rien à voir : on attend */
+  yield;
   const gain = clamp(0.6 / m, 0.95, 2.6),
     P = [251, 244, 228],
     rn = meGraine((v.x * 7 + v.y * 13) | 0),
     A = Array.from({ length: 5 }, () => rn() * 6.28);
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
+    if (y % 16 === 15) yield;
     for (let x = 0; x < W; x++) {
       const i = y * W + x,
         j = i * 4,
@@ -370,7 +435,9 @@ function dsTrait(src, v, W = 320, h = 240, brut = 0) {
       }
       d[j + 3] = 255;
     }
+  }
   g.putImageData(I, 0, 0);
+  yield;
   return brut ? c : c.toDataURL('image/jpeg', 0.66);
 }
 

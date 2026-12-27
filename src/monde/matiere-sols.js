@@ -10,7 +10,7 @@ const SOT = { on: 1, k: { value: 1 }, t: { value: null } };
     can = f => {
       const c = document.createElement('canvas');
       c.width = c.height = N;
-      const x = c.getContext('2d');
+      const x = c.getContext('2d', { willReadFrequently: true });
       x.fillStyle = 'rgb(128,128,128)';
       x.fillRect(0, 0, N, N);
       x.lineCap = x.lineJoin = 'round';

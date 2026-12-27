@@ -100,10 +100,25 @@ class VieDesPlantes {
     const C = [...betes.flock, ...contemplation.walkers]
       .map(e => e.p)
       .filter(p => !Planete.estPolaire(p) && !seen.some(q => q.dot(p) > Math.cos(0.16)) && seen.push(p));
-    const free = q =>
-      Planete.altitude(q) > NIVEAU_DES_TERRES &&
-      !arbres.some(t => t.p.dot(q) > Math.cos(0.017)) &&
-      !rochers.some(t => t.p.dot(q) > Math.cos(0.02));
+    const free = q => Planete.altitude(q) > NIVEAU_DES_TERRES && libreDeTroncs(q);
+    /* les troncs et les rochers proches d'un trajet, triés une fois : chaque pas n'interroge que ceux-là */
+    const TRONC = Math.cos(0.017),
+      ROC = Math.cos(0.02),
+      surLeTrajet = (a, b) => {
+        const c = a.clone().add(b).normalize(),
+          k = Math.cos(Math.min(3.1, Math.acos(clamp(a.dot(b), -1, 1)) / 2 + 0.25)),
+          L = [];
+        for (const t of arbres) if (t.p.dot(c) > k) L.push(t.p, TRONC);
+        for (const t of rochers) if (t.p.dot(c) > k) L.push(t.p, ROC);
+        return { c, k: Math.cos(Math.min(3.1, Math.acos(clamp(k, -1, 1)) - 0.03)), L };
+      };
+    let zone = null;
+    const libreDeTroncs = q => {
+      if (!zone || q.dot(zone.c) < zone.k) return !arbres.some(t => t.p.dot(q) > TRONC) && !rochers.some(t => t.p.dot(q) > ROC);
+      const L = zone.L;
+      for (let i = 0; i < L.length; i += 2) if (L[i].dot(q) > L[i + 1]) return false;
+      return true;
+    };
     for (const c of C.slice(0, 9)) {
       const o = ruisseaux.gue(c) || betesDesPays.rive(c, 0.3),
         w = o && vgB0(o).clone(),
@@ -117,8 +132,10 @@ class VieDesPlantes {
       if (w) for (const q of ps) if (vgDry(w, q)) R0.push([w, q]);
       if (ps[1] && vgDry(ps[0], ps[1])) R0.push([ps[0], ps[1]]);
     }
+    for (const o of R0) o.push(surLeTrajet(o[0], o[1]));
     for (let n = 0; n < 24; n++)
-      for (const [a, b] of R0) {
+      for (const [a, b, z] of R0) {
+        zone = z;
         const A = n % 2 ? a : b,
           B = n % 2 ? b : a,
           e = { p: Sphere.decaler(A, rnd(0, 0.02), rnd(0, TAU), new V3()), head: Sphere.capAuHasard(A) },

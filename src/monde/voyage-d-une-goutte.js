@@ -65,6 +65,7 @@ function cyStart() {
       let bd = 0.24,
         bi = -1;
       for (const o of ruisseaux.P) {
+        if (Math.abs(o.p.x - q.x) >= bd || Math.abs(o.p.y - q.y) >= bd) continue;
         const d = o.p.distanceTo(q);
         if (d < bd && [0.25, 0.5, 0.75].every(k => Planete.altitude(_ck.copy(q).lerp(o.p, k).normalize()) > 0.004)) {
           bd = d;

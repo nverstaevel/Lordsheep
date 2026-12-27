@@ -57,7 +57,7 @@ function* czLumiere() {
     M = [];
   scene.traverse(o => {
     if (o === scene) return;
-    all.push([o, o.visible, o.frustumCulled]);
+    all.push([o, o.visible, o.frustumCulled, o.count]);
     if (o.material) M.push(o);
   });
   yield* luDemande(M);
@@ -74,6 +74,8 @@ function* czLumiere() {
       for (const o of M.slice(i, i + pas)) {
         o.visible = true;
         o.frustumCulled = false;
+        /* un seul exemplaire suffit pour chauffer la matière */
+        if (o.isInstancedMesh) o.count = Math.min(o.count, 1);
         let q = o.parent;
         while (q && q !== scene) {
           q.visible = true;
@@ -81,17 +83,19 @@ function* czLumiere() {
         }
       }
       renderer.render(scene, camera);
-      for (const [o, v, f] of all) {
+      for (const [o, v, f, c] of all) {
         o.visible = v;
         o.frustumCulled = f;
+        if (o.isInstancedMesh) o.count = c;
       }
       yield 0.7 + (0.3 * i) / M.length;
     }
   } finally {
     renderer.setScissorTest(false);
-    for (const [o, v, f] of all) {
+    for (const [o, v, f, c] of all) {
       o.visible = v;
       o.frustumCulled = f;
+      if (o.isInstancedMesh) o.count = c;
     }
   }
 }
