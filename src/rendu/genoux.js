@@ -47,6 +47,14 @@ class Genoux {
     E[2] *= k;
   }
 
+  /* en vol, les deux pattes ensemble vers l'arrière ; le corps s'amincit un peu */
+  static ranger(M, k) {
+    const f = 1 / (0.9 - 0.04 * clamp(k, 0, 1)),
+      E = M.elements;
+    for (let i = 4; i < 11; i++) if (i !== 7) E[i] *= Math.sqrt(f);
+    for (let i = 0; i < 3; i++) E[i] /= Math.sqrt(f);
+  }
+
   /* le pied se lève quand la patte revient vers l'avant */
   static pli(phase, ampleur) {
     return 2.1 * ampleur * Math.max(0, -Math.cos(phase)) ** 0.8;

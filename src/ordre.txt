@@ -42,6 +42,7 @@ rendu/dessin.js
 rendu/forme.js
 rendu/carrures.js
 rendu/genoux.js
+rendu/poignets.js
 noyau/sphere.js
 noyau/chronique.js
 monde/planete.js
@@ -344,6 +345,7 @@ faune/se-poser.js
 faune/avant-de-se-coucher.js
 faune/manger-pour-de-vrai.js
 faune/pas-des-oiseaux.js
+faune/ailes-qui-plient.js
 faune/visages.js
 faune/chacun-corps.js
 rendu/ouvrir-plus-vite.js

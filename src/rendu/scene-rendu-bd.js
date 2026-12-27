@@ -50,9 +50,17 @@ float vId = aId > .5 ? aId - 1. : float(gl_InstanceID);
 float vId = aId;
 #endif
 vOe = 0.;
-if (aO.y < -9.5) {
+if (aO.y < -11.5) {
 #ifdef USE_INSTANCING
-  float bk = length(instanceMatrix[0].xyz) / max(1e-5, length(instanceMatrix[2].xyz)) - 1., ba = clamp(bk, -.08, .08) / .04 * (aO.y < -10.5 ? -1. : 1.), bc = cos(ba), bs = sin(ba); vec2 bq = vec2(transformed.y - aO.x, transformed.z - aO.z); transformed.x /= 1. + bk; transformed.y = aO.x + bc * bq.x - bs * bq.y; transformed.z = aO.z + bc * bq.y + bs * bq.x;
+  /* le poignet d'une aile (poignets.js) : la main traîne derrière le bras, et se replie quand l'aile remonte */
+  float is = sign(aO.x), ia = dot(normalize(instanceMatrix[0].xyz), normalize(instanceMatrix[3].xyz)) * is, ie = (ia > 0. ? .95 * ia : .5 * ia * smoothstep(.93, .8, -ia)) * aO.z, il = abs(aO.x), id = (transformed.x * is - il) / il;
+  ie *= smoothstep(-.25, .35, id); id = max(0., id) * il; float ic = cos(ie), im = sin(ie), ir = max(0., ie) * .55;
+  transformed.x -= is * id * (1. - ic * cos(ir)); transformed.y -= id * im; transformed.z -= id * sin(ir);
+#endif
+}
+else if (aO.y < -9.5) {
+#ifdef USE_INSTANCING
+  float bk = length(instanceMatrix[0].xyz) / max(1e-5, length(instanceMatrix[2].xyz)) - 1., ba = (bk < -.09 ? clamp(-.1 - bk, 0., .04) * 36. : clamp(bk, -.08, .08) / .04 * (aO.y < -10.5 ? -1. : 1.)), bc = cos(ba), bs = sin(ba); vec2 bq = vec2(transformed.y - aO.x, transformed.z - aO.z); transformed.x /= 1. + bk; transformed.y = aO.x + bc * bq.x - bs * bq.y; transformed.z = aO.z + bc * bq.y + bs * bq.x;
 #endif
 }
 else if (aO.y < -8.) {

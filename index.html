@@ -3945,6 +3945,7 @@ class Forme {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    if (parts.length === 1 && parts[0][0].userData.aile) Poignets.donner(g);
     return g;
   }
 
@@ -4433,6 +4434,14 @@ class Genoux {
     E[2] *= k;
   }
 
+  /* en vol, les deux pattes ensemble vers l'arrière ; le corps s'amincit un peu */
+  static ranger(M, k) {
+    const f = 1 / (0.9 - 0.04 * clamp(k, 0, 1)),
+      E = M.elements;
+    for (let i = 4; i < 11; i++) if (i !== 7) E[i] *= Math.sqrt(f);
+    for (let i = 0; i < 3; i++) E[i] /= Math.sqrt(f);
+  }
+
   /* le pied se lève quand la patte revient vers l'avant */
   static pli(phase, ampleur) {
     return 2.1 * ampleur * Math.max(0, -Math.cos(phase)) ** 0.8;
@@ -4452,6 +4461,19 @@ class Genoux {
     S.vu = 1;
     const m = S.P.geometry.userData.mesure;
     if (m && S.C.geometry.userData.parts) S.C.geometry.userData.membres = { x: S.lx, y: S.ly, avant: S.lf, arriere: S.lb, r: m.r, l: m.l };
+  }
+}
+/* ================= v383 : les poignets des ailes =================
+   Une aile battait comme une planche. Elle a maintenant un poignet : quand elle remonte, la main se referme et recule ; quand elle descend, elle s'ouvre et pousse l'air ; quand l'oiseau plane, elle retombe un peu.
+   Rien à calculer ici : le nuanceur lit la pente de l'aile par rapport au sol, et plie. */
+class Poignets {
+  /* le poignet se trouve un peu avant la moitié de l'aile */
+  static donner(geo, souplesse = 1, ou = 0.42) {
+    geo.computeBoundingBox();
+    const b = geo.boundingBox,
+      cote = b.max.x + b.min.x > 0 ? 1 : -1,
+      bout = cote > 0 ? b.max.x : -b.min.x;
+    return Genoux.marquer(geo, Object.fromEntries(geo.userData.n.map((_, j) => [j, [cote * bout * ou, -12, souplesse]])));
   }
 }
 /** Se repérer et bouger sur une sphère. Les lieux sont des vecteurs unitaires, les distances des angles. */
@@ -4984,9 +5006,17 @@ float vId = aId > .5 ? aId - 1. : float(gl_InstanceID);
 float vId = aId;
 #endif
 vOe = 0.;
-if (aO.y < -9.5) {
+if (aO.y < -11.5) {
 #ifdef USE_INSTANCING
-  float bk = length(instanceMatrix[0].xyz) / max(1e-5, length(instanceMatrix[2].xyz)) - 1., ba = clamp(bk, -.08, .08) / .04 * (aO.y < -10.5 ? -1. : 1.), bc = cos(ba), bs = sin(ba); vec2 bq = vec2(transformed.y - aO.x, transformed.z - aO.z); transformed.x /= 1. + bk; transformed.y = aO.x + bc * bq.x - bs * bq.y; transformed.z = aO.z + bc * bq.y + bs * bq.x;
+  /* le poignet d'une aile (poignets.js) : la main traîne derrière le bras, et se replie quand l'aile remonte */
+  float is = sign(aO.x), ia = dot(normalize(instanceMatrix[0].xyz), normalize(instanceMatrix[3].xyz)) * is, ie = (ia > 0. ? .95 * ia : .5 * ia * smoothstep(.93, .8, -ia)) * aO.z, il = abs(aO.x), id = (transformed.x * is - il) / il;
+  ie *= smoothstep(-.25, .35, id); id = max(0., id) * il; float ic = cos(ie), im = sin(ie), ir = max(0., ie) * .55;
+  transformed.x -= is * id * (1. - ic * cos(ir)); transformed.y -= id * im; transformed.z -= id * sin(ir);
+#endif
+}
+else if (aO.y < -9.5) {
+#ifdef USE_INSTANCING
+  float bk = length(instanceMatrix[0].xyz) / max(1e-5, length(instanceMatrix[2].xyz)) - 1., ba = (bk < -.09 ? clamp(-.1 - bk, 0., .04) * 36. : clamp(bk, -.08, .08) / .04 * (aO.y < -10.5 ? -1. : 1.)), bc = cos(ba), bs = sin(ba); vec2 bq = vec2(transformed.y - aO.x, transformed.z - aO.z); transformed.x /= 1. + bk; transformed.y = aO.x + bc * bq.x - bs * bq.y; transformed.z = aO.z + bc * bq.y + bs * bq.x;
 #endif
 }
 else if (aO.y < -8.) {
@@ -6576,7 +6606,7 @@ class Castors {
       orient(k.vp, Dessin.tourDeFace(k.vp, k.head), vp, TAILLES.crow);
       pose(pitch, yaw, roll, sy, 0);
       _cwA.copy(m4);
-      if (!fl) pasDesOiseaux.marcher(crowMesh, ci, m4);
+      pasDesOiseaux.marcher(crowMesh, ci, m4);
       crowMesh.setMatrixAt(ci, m4);
       wingSet(crowWL, ci, 1, a, fold);
       wingSet(crowWR, ci, -1, a, fold);
@@ -13237,8 +13267,8 @@ const RIGGL = `attribute vec4 aRig; attribute vec4 iA; attribute vec4 iB; attrib
     if (jn > 0.) { if (k > 2.5 && k < 3.5) { p.yz = uJn.zw + (p.yz - uJn.zw) * (1. + .34 * jn); p.x *= 1. + .3 * jn; } else if (k < .5) { p.x *= 1. - .06 * jn; p.y = uJb.x + (p.y - uJb.x) * (1. - .08 * jn); } }
     if (abs(aE.w) > .5) { float og = aE.w > 0. ? iC.x : iC.y, sd = sign(aE.w); vec3 o = p - aE.xyz; if (abs(aE.w) < 1.5) { o.yz = rgR(o.yz, -og); n.yz = rgR(n.yz, -og); o.xy = rgR(o.xy, -sd * max(0., og) * .45); } else { o.xy = rgR(o.xy, -sd * og); n.xy = rgR(n.xy, -sd * og); o.xz = rgR(o.xz, sd * max(0., og) * .5); } p = aE.xyz + o; }
     else if (k < .5) { float so = rigSou(); p.x *= 1. + so; p.y += max(0., so - .012) * .25 * (1. - abs(clamp(n.y, -1., 1.))) * .1; }
-    if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, gal), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * iA.y * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
-      a += .6 * max(0., -iB.y); vec2 q = rgR(vec2(l, p.z - aRig.w), a); p.y = uJb.x + q.x; p.z = aRig.w + q.y; n.yz = rgR(n.yz, a); }
+    if (k > .5 && k < 1.5) { float ar = step(2., aRig.z), fo = iB.y < 0. ? -iB.y * ar : uLv == 0. ? iB.y : (uLv > 0. ? ar > .5 : ar < .5) ? smoothstep(.4, 1., iB.y) : smoothstep(0., .55, iB.y), ph = iA.x + mix(aRig.y, aRig.z, gal), a = (cos(ph) > 0. ? asin(sin(ph)) * .63662 : sin(ph)) * max(0., iA.y) * (1. - abs(iB.y)), lev = max(0., -cos(ph)) * iA.y * (1. - abs(iB.y)), kn = uJb.x * .5, bas = smoothstep(.62, .38, p.y / uJb.x); if (lev > 0.) { vec2 g = rgR(vec2(p.y - kn, p.z - aRig.w), min(1.25, lev * 2.1) * bas); if (bas > 0.) { p.y = mix(p.y, kn + g.x, bas); p.z = mix(p.z, aRig.w + g.y, bas); } } float l = (p.y - uJb.x) * (1. - min(.14, lev * .25) - .8 * fo);
+      a += .6 * max(0., -iB.y) + max(0., -iA.y); vec2 q = rgR(vec2(l, p.z - aRig.w), a); p.y = uJb.x + q.x; p.z = aRig.w + q.y; n.yz = rgR(n.yz, a); }
     else if (k > 1.5 && k < 3.5) { float w = aRig.y;
       if (k > 2.5) { float hp = iA.z > 0. ? -iA.z * uJb.w : iA.z * .25; vec2 q = rgR(p.yz - uJn.zw, hp); p.yz = uJn.zw + q; n.yz = rgR(n.yz, hp); q = rgR(vec2(p.x, p.z - uJn.w), -iB.x * .7); p.x = q.x; p.z = uJn.w + q.y; n.xz = rgR(n.xz, -iB.x * .7); }
       float a = iA.z * w, y = -iB.x * .4 * w; vec2 q = rgR(p.yz - uJn.xy, a), d = rgR(normalize(uJn.zw - uJn.xy + vec2(1e-4)), a); q += d * max(0., iA.z) * aRig.w * w; p.yz = uJn.xy + q; n.yz = rgR(n.yz, a);
@@ -17815,12 +17845,12 @@ function czFrame4(rdt, now) {
     h.hh = (h.hh || 0) + (hh - (h.hh || 0)) * Math.min(1, rdt * (h.st === 'strike' ? 22 : 4));
     h.hy =
       (h.hy || 0) +
-      ((h.sleep ? 2.4 : fl || h.st !== 'stand' ? 0 : Dessin.regardVague(now, h.id * 3, 0.9)) - (h.hy || 0)) * Math.min(1, rdt * 3);
+      ((h.sleep && !fl ? 2.4 : fl || h.st !== 'stand' ? 0 : Dessin.regardVague(now, h.id * 3, 0.9)) - (h.hy || 0)) * Math.min(1, rdt * 3);
     rgSet(
       z2Heron,
       i,
       fl ? Math.PI / 2 : h.st === 'walk' ? now * 3 : 0,
-      fl ? 0 : h.st === 'walk' ? 0.4 : 0,
+      (h.jb = (h.jb || 0) + ((fl ? -1.3 : 0) - (h.jb || 0)) * Math.min(1, rdt * 4)) < -0.02 ? h.jb : h.st === 'walk' ? 0.4 : 0,
       h.hh,
       0,
       h.hy,
@@ -62988,8 +63018,8 @@ const jgDeC = Forme.enNombreAvecContour(
 const jgAi = [1, -1].map(k =>
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.032, 7, 4), '#ffffff', Forme.place(k * 0.031, 0, -0.004, 1.15, 0.13, 0.62)],
-        [Forme.sphere(0.023, 6, 4), '#dfe6ee', Forme.place(k * 0.052, -0.001, -0.014, 1.1, 0.12, 0.6)]
+        [Forme.boite(0.046, 0.004, 0.034), '#ffffff', Forme.place(k * 0.022, 0, -0.004)],
+        [Forme.boite(0.034, 0.004, 0.028), '#d3dae4', Forme.place(k * 0.061, 0, -0.008)]
       ]),
       10,
       0.003
@@ -84278,7 +84308,9 @@ function mrAile(parts) {
   const e = P[0];
   tri(e[0], e[1], e[2], 0.9);
   tri(e[0], e[2], e[3], 0.9);
-  return [[mrGeo(pos, col), B[0][5], new THREE.Matrix4()]];
+  const g = mrGeo(pos, col);
+  g.userData.aile = 1;
+  return [[g, B[0][5], new THREE.Matrix4()]];
 }
 
 /* la neige des nuages : des flocons ronds, plus des carrés */
@@ -84376,7 +84408,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v382',
+      'Lordsheep v383',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -120362,7 +120394,7 @@ const _mgA = new V3();
    Le modèle est d'un seul tenant : c'est le balancier des petites bêtes (genoux.js) qui sert, et la foulée se mesure à la distance vraiment parcourue. */
 class PasDesOiseaux {
   on = 1;
-  st = { pas: 0 };
+  st = { pas: 0, vol: 0 };
 
   /* tout ce qui pend sous la hanche, à gauche ou à droite, devient une patte */
   chausser(mesh, hanche, z = 0) {
@@ -120381,7 +120413,7 @@ class PasDesOiseaux {
   marcher(mesh, i, M) {
     const { hanche, L } = mesh.pas,
       E = M.elements,
-      o = L[i] || (L[i] = { x: E[12], y: E[13], z: E[14], ph: i * 1.7, a: 0, t: 0 }),
+      o = L[i] || (L[i] = { x: E[12], y: E[13], z: E[14], ph: i * 1.7, a: 0, t: 0, vol: 0 }),
       dt = clamp(souffleVivant.value - o.t, 0, 0.2),
       d = Math.hypot(E[12] - o.x, E[13] - o.y, E[14] - o.z),
       l = hanche * Math.hypot(E[0], E[1], E[2]);
@@ -120391,15 +120423,22 @@ class PasDesOiseaux {
     o.t = souffleVivant.value;
     if (!this.on || !(dt > 0)) return;
     const v = d / dt,
-      marche = d < l * 1.5 && v > l * 0.15 && v < l * 14;
+      r = Math.hypot(E[12], E[13], E[14]),
+      haut = r - R * (1 + Math.max(0, Planete.altitude(_poP.set(E[12] / r, E[13] / r, E[14] / r)))) > l * 1.3,
+      marche = !haut && d < l * 1.5 && v > l * 0.15 && v < l * 14;
     o.a += ((marche ? clamp(0.3 + (v / l) * 0.06, 0.3, 0.75) : 0) - o.a) * Math.min(1, dt * 9);
     if (marche) o.ph += Math.min(dt * 26, (d * TAU) / (4 * l * Math.sin(Math.max(0.3, o.a))));
-    if (o.a > 0.02) {
+    o.vol += ((haut ? 1 : 0) - o.vol) * Math.min(1, dt * 5);
+    if (o.vol > 0.03) {
+      this.st.vol++;
+      Genoux.ranger(M, o.vol);
+    } else if (o.a > 0.02) {
       this.st.pas++;
       Genoux.balancer(M, o.a * pasW(o.ph));
     }
   }
 }
+const _poP = new V3();
 const pasDesOiseaux = new PasDesOiseaux();
 for (const [m, h, z] of [
   [jgJac, 0.05, -0.004],
@@ -120411,6 +120450,9 @@ for (const [m, h, z] of [
   [crowMesh, 0.07, 0]
 ])
   pasDesOiseaux.chausser(m, h, z);
+/* v383 : les ailes faites de plumes posées une à une (aigle, héron, chouette, grue, chocard, tichodrome, geai…) ont aussi un poignet (rendu/poignets.js) */
+for (const m of [z2EagleL, z2EagleR, z2HeronL, z2HeronR, z2OwlL, z2OwlR, amAil, haChA, haTiA])
+  if (!m.geometry.userData.marques) Poignets.donner(m.geometry, m === z2OwlL || m === z2OwlR ? 0.75 : 1);
 /* ================= v336 : les visages =================
    L'alerte passe d'une tête à l'autre : l'un se redresse, son voisin l'imite, puis le suivant. Qui est curieux hoche la tête pour mieux voir.
    Après la course on souffle, tête basse ; dans la chaleur ou le soir on somnole debout, la tête tombe par petits bouts, et l'on se réveille d'un coup. */

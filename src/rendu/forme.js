@@ -43,6 +43,7 @@ class Forme {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    if (parts.length === 1 && parts[0][0].userData.aile) Poignets.donner(g);
     return g;
   }
 

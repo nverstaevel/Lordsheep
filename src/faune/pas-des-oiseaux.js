@@ -3,7 +3,7 @@
    Le modèle est d'un seul tenant : c'est le balancier des petites bêtes (genoux.js) qui sert, et la foulée se mesure à la distance vraiment parcourue. */
 class PasDesOiseaux {
   on = 1;
-  st = { pas: 0 };
+  st = { pas: 0, vol: 0 };
 
   /* tout ce qui pend sous la hanche, à gauche ou à droite, devient une patte */
   chausser(mesh, hanche, z = 0) {
@@ -22,7 +22,7 @@ class PasDesOiseaux {
   marcher(mesh, i, M) {
     const { hanche, L } = mesh.pas,
       E = M.elements,
-      o = L[i] || (L[i] = { x: E[12], y: E[13], z: E[14], ph: i * 1.7, a: 0, t: 0 }),
+      o = L[i] || (L[i] = { x: E[12], y: E[13], z: E[14], ph: i * 1.7, a: 0, t: 0, vol: 0 }),
       dt = clamp(souffleVivant.value - o.t, 0, 0.2),
       d = Math.hypot(E[12] - o.x, E[13] - o.y, E[14] - o.z),
       l = hanche * Math.hypot(E[0], E[1], E[2]);
@@ -32,15 +32,22 @@ class PasDesOiseaux {
     o.t = souffleVivant.value;
     if (!this.on || !(dt > 0)) return;
     const v = d / dt,
-      marche = d < l * 1.5 && v > l * 0.15 && v < l * 14;
+      r = Math.hypot(E[12], E[13], E[14]),
+      haut = r - R * (1 + Math.max(0, Planete.altitude(_poP.set(E[12] / r, E[13] / r, E[14] / r)))) > l * 1.3,
+      marche = !haut && d < l * 1.5 && v > l * 0.15 && v < l * 14;
     o.a += ((marche ? clamp(0.3 + (v / l) * 0.06, 0.3, 0.75) : 0) - o.a) * Math.min(1, dt * 9);
     if (marche) o.ph += Math.min(dt * 26, (d * TAU) / (4 * l * Math.sin(Math.max(0.3, o.a))));
-    if (o.a > 0.02) {
+    o.vol += ((haut ? 1 : 0) - o.vol) * Math.min(1, dt * 5);
+    if (o.vol > 0.03) {
+      this.st.vol++;
+      Genoux.ranger(M, o.vol);
+    } else if (o.a > 0.02) {
       this.st.pas++;
       Genoux.balancer(M, o.a * pasW(o.ph));
     }
   }
 }
+const _poP = new V3();
 const pasDesOiseaux = new PasDesOiseaux();
 for (const [m, h, z] of [
   [jgJac, 0.05, -0.004],

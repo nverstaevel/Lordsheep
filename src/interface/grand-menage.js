@@ -238,7 +238,9 @@ function mrAile(parts) {
   const e = P[0];
   tri(e[0], e[1], e[2], 0.9);
   tri(e[0], e[2], e[3], 0.9);
-  return [[mrGeo(pos, col), B[0][5], new THREE.Matrix4()]];
+  const g = mrGeo(pos, col);
+  g.userData.aile = 1;
+  return [[g, B[0][5], new THREE.Matrix4()]];
 }
 
 /* la neige des nuages : des flocons ronds, plus des carrés */

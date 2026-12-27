@@ -289,7 +289,7 @@ class Castors {
       orient(k.vp, Dessin.tourDeFace(k.vp, k.head), vp, TAILLES.crow);
       pose(pitch, yaw, roll, sy, 0);
       _cwA.copy(m4);
-      if (!fl) pasDesOiseaux.marcher(crowMesh, ci, m4);
+      pasDesOiseaux.marcher(crowMesh, ci, m4);
       crowMesh.setMatrixAt(ci, m4);
       wingSet(crowWL, ci, 1, a, fold);
       wingSet(crowWR, ci, -1, a, fold);

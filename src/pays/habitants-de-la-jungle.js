@@ -890,8 +890,8 @@ const jgDeC = Forme.enNombreAvecContour(
 const jgAi = [1, -1].map(k =>
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.032, 7, 4), '#ffffff', Forme.place(k * 0.031, 0, -0.004, 1.15, 0.13, 0.62)],
-        [Forme.sphere(0.023, 6, 4), '#dfe6ee', Forme.place(k * 0.052, -0.001, -0.014, 1.1, 0.12, 0.6)]
+        [Forme.boite(0.046, 0.004, 0.034), '#ffffff', Forme.place(k * 0.022, 0, -0.004)],
+        [Forme.boite(0.034, 0.004, 0.028), '#d3dae4', Forme.place(k * 0.061, 0, -0.008)]
       ]),
       10,
       0.003

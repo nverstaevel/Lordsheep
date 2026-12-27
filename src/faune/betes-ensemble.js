@@ -320,12 +320,12 @@ function czFrame4(rdt, now) {
     h.hh = (h.hh || 0) + (hh - (h.hh || 0)) * Math.min(1, rdt * (h.st === 'strike' ? 22 : 4));
     h.hy =
       (h.hy || 0) +
-      ((h.sleep ? 2.4 : fl || h.st !== 'stand' ? 0 : Dessin.regardVague(now, h.id * 3, 0.9)) - (h.hy || 0)) * Math.min(1, rdt * 3);
+      ((h.sleep && !fl ? 2.4 : fl || h.st !== 'stand' ? 0 : Dessin.regardVague(now, h.id * 3, 0.9)) - (h.hy || 0)) * Math.min(1, rdt * 3);
     rgSet(
       z2Heron,
       i,
       fl ? Math.PI / 2 : h.st === 'walk' ? now * 3 : 0,
-      fl ? 0 : h.st === 'walk' ? 0.4 : 0,
+      (h.jb = (h.jb || 0) + ((fl ? -1.3 : 0) - (h.jb || 0)) * Math.min(1, rdt * 4)) < -0.02 ? h.jb : h.st === 'walk' ? 0.4 : 0,
       h.hh,
       0,
       h.hy,
