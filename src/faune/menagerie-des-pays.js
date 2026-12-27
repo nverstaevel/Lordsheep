@@ -397,6 +397,16 @@ class MenagerieDesPays {
     });
   }
 
+  /* les bêtes de chaque pays, à part : quand la vie et les gestes alternent, elles bougent dans l'image la moins chargée */
+  dessinerLesPays(rdt) {
+    const now = performance.now() / 1000;
+    /* la jungle d'abord : elle vide le modèle d'oiseau que d'autres pays remplissent après elle */
+    sommeilDuCalcul.mesurerSysteme(dessinDeLaJungle, rdt, now);
+    for (const g of REGISTRE)
+      if (sommeilDuCalcul.ok.has(g.k)) sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now);
+      else g.frame(rdt, now);
+  }
+
   dessinerLaSuite(rdt, now) {
     sommeilDuCalcul.mesurerSysteme(z3VoleFrame, rdt, now);
     orages.dessiner(rdt, now);
@@ -429,10 +439,6 @@ class MenagerieDesPays {
     sommeilDuCalcul.mesurerSysteme(dessinDeLAutomne, rdt, now);
     sommeilDuCalcul.mesurerSysteme(dessinDeLaSavane, rdt, now);
     bushAustralien.dessiner(rdt, now);
-    sommeilDuCalcul.mesurerSysteme(dessinDeLaJungle, rdt, now);
-    for (const g of REGISTRE)
-      if (sommeilDuCalcul.ok.has(g.k)) sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now);
-      else g.frame(rdt, now);
     sommeilDuCalcul.n++;
     sommeilDuCalcul.tour = vuesAllegees.tour;
     ambianceLumineuse.dessiner(rdt, now);

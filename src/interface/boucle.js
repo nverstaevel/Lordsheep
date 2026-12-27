@@ -67,6 +67,7 @@ function boucle() {
     if (commence) {
       if (part.gestes) contemplation.dessiner(part.gestes, rdt);
       else contemplation.cadrer(rdt);
+      if (part.pays) betesDesPays.dessinerLesPays(part.pays);
       czNotes(rdt);
     }
     const t2 = performance.now();

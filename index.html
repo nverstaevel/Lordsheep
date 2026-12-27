@@ -18936,6 +18936,16 @@ class MenagerieDesPays {
     });
   }
 
+  /* les bêtes de chaque pays, à part : quand la vie et les gestes alternent, elles bougent dans l'image la moins chargée */
+  dessinerLesPays(rdt) {
+    const now = performance.now() / 1000;
+    /* la jungle d'abord : elle vide le modèle d'oiseau que d'autres pays remplissent après elle */
+    sommeilDuCalcul.mesurerSysteme(dessinDeLaJungle, rdt, now);
+    for (const g of REGISTRE)
+      if (sommeilDuCalcul.ok.has(g.k)) sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now);
+      else g.frame(rdt, now);
+  }
+
   dessinerLaSuite(rdt, now) {
     sommeilDuCalcul.mesurerSysteme(z3VoleFrame, rdt, now);
     orages.dessiner(rdt, now);
@@ -18968,10 +18978,6 @@ class MenagerieDesPays {
     sommeilDuCalcul.mesurerSysteme(dessinDeLAutomne, rdt, now);
     sommeilDuCalcul.mesurerSysteme(dessinDeLaSavane, rdt, now);
     bushAustralien.dessiner(rdt, now);
-    sommeilDuCalcul.mesurerSysteme(dessinDeLaJungle, rdt, now);
-    for (const g of REGISTRE)
-      if (sommeilDuCalcul.ok.has(g.k)) sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now);
-      else g.frame(rdt, now);
     sommeilDuCalcul.n++;
     sommeilDuCalcul.tour = vuesAllegees.tour;
     ambianceLumineuse.dessiner(rdt, now);
@@ -84250,7 +84256,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v456',
+      'Lordsheep v457',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -96500,13 +96506,16 @@ class SommeilDuCalcul {
 const sommeilDuCalcul = new SommeilDuCalcul();
 /* ================= v441 : la cadence alternée =================
    Sur un téléphone qui peine, la vie du monde et les gestes ne tiennent pas dans la même image : ils passent à tour de rôle.
-   La caméra et l'image, elles, avancent toujours. C'est la cadence du dessin animé. */
+   La caméra et l'image, elles, avancent toujours. C'est la cadence du dessin animé.
+   v457 : l'image des gestes était bien plus lourde que l'autre, et c'est elle qui sautait. Les bêtes des pays, qui n'ont aucun
+   modèle en commun avec les autres (essai « cadence-alternee »), bougent donc avec la vie : même cadence, deux images de poids voisin. */
 class CadenceAlternee {
   on = false;
   /* 1 : la vie, 2 : les gestes */
   tour = 1;
   vie = 0;
   gestes = 0;
+  pays = 0;
   /* cette image n'a pas de gestes : presque rien n'a changé de place */
   gestesAuRepos = false;
 
@@ -96537,12 +96546,15 @@ class CadenceAlternee {
   partager(rdt) {
     this.vie += rdt;
     this.gestes += rdt;
+    this.pays += rdt;
     const alterne = this.decider(),
-      P = { vie: 0, gestes: 0 };
+      P = { vie: 0, gestes: 0, pays: 0 };
     if (alterne) this.tour = 3 - this.tour;
     if (!alterne || this.tour === 1) {
       P.vie = this.vie;
       this.vie = 0;
+      P.pays = this.pays;
+      this.pays = 0;
     }
     if (!alterne || this.tour === 2) {
       P.gestes = this.gestes;
@@ -147357,6 +147369,7 @@ function boucle() {
     if (commence) {
       if (part.gestes) contemplation.dessiner(part.gestes, rdt);
       else contemplation.cadrer(rdt);
+      if (part.pays) betesDesPays.dessinerLesPays(part.pays);
       czNotes(rdt);
     }
     const t2 = performance.now();
