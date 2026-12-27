@@ -7,6 +7,7 @@ class HabitantsDeLaLoupe {
     this.peuples = {};
     this.maisons = new MaisonsSousLaTerre();
     this.vues = [];
+    this.visitees = new Set();
     this.arrive = 1;
     /* la maison en cours suit le relief : elle est creusée sous son vrai sol */
     this.dy = 0;
@@ -156,33 +157,45 @@ class HabitantsDeLaLoupe {
   }
 
   /* --- chercher la maison, ouvrir la terre --- */
-  chercher(p, droite, rayon, rdt) {
-    /* chaque maison a sa place sur la planète : la coupe la traverse, elle s'ouvre et se referme avec le chemin, pas avec une horloge */
+  chercher(p, droite, rayon, rdt, calme) {
+    /* chaque maison a sa place. Tant que l'on bouge, rien ne s'ouvre ni ne se ferme sous le verre : les maisons entrent et sortent par le côté.
+       Quand on s'arrête, celle qui est trop loin de la coupe se referme, et la plus proche s'ouvre. */
     const avant = (this.avant = this.avant || new V3()).crossVectors(droite, p).normalize(),
+      M = this.monde,
       placer = v => {
         _na.copy(v.m.p).sub(p).divideScalar(rayon);
         v.x = _na.dot(droite);
-        const z = Math.abs(_na.dot(avant));
-        v.g = 1 - adoucirEntre(0.55, 0.85, z);
-        return Math.abs(v.x) < 2.2 && v.g > 0;
+        v.z = Math.abs(_na.dot(avant));
+        v.dehors = Math.abs(v.x) > 1.06 + v.large;
+        return v;
       },
-      V = (this.vues = this.vues.filter(placer));
-    for (const m of this.maisons.autour(p, rayon * 2.4)) {
-      if (V.length >= 2) break;
-      const v = { m, t: 0, plan: PLANS[HABITANTS[m.k].plan] };
-      if (V.some(w => w.m === m) || !placer(v) || V.some(w => Math.abs(w.x - v.x) < 1.5)) continue;
-      /* celle qui arrive par le bord est déjà ouverte */
-      if (this.arrive || Math.abs(v.x) > 1.4 || v.g < 0.1) v.t = 1;
+      genants = (v, w) => Math.abs(w.x - v.x) < (v.large + w.large) * 0.85;
+    let V = this.vues;
+    for (const v of V) {
+      placer(v);
+      if (v.dehors) v.part = 1;
+      else if (calme && v.z > 0.9) v.part = 1;
+    }
+    V = this.vues = V.filter(v => !v.part || (!v.dehors && v.t > 0));
+    for (const m of this.maisons.autour(p, rayon * 3.4)) {
+      if (V.length >= 4) break;
+      if (V.some(w => w.m === m)) continue;
+      const plan = PLANS[HABITANTS[m.k].plan],
+        v = placer({ m, t: 0, plan, large: MaisonsSousLaTerre.largeur(plan) });
+      if (v.z > 0.8 || Math.abs(v.x) > 3.2 || V.some(w => genants(v, w))) continue;
+      if (this.arrive || Math.abs(v.x) > 1.02 + v.large) v.t = 1;
+      else if (!calme) continue;
+      v.part = 0;
       V.push(v);
     }
     this.arrive = 0;
+    this.pose = calme;
     let c = 0,
       a = 0;
-    const M = this.monde;
     for (const v of V) {
-      v.t = Math.min(1, v.t + rdt * 1.2);
+      v.t = clamp(v.t + rdt * (v.part ? -1.6 : 1.2), 0, 1);
       v.y = M.sommet(v.x);
-      const e = (v.e = v.g * adoucirEntre(0, 1, v.t));
+      const e = (v.e = adoucirEntre(0, 1, v.t));
       if (e < 0.03) continue;
       for (const q of v.plan.chambres) if (c < M.creux.length) M.creux[c++].set(v.x + q[0], v.y + q[1], q[2] * e, q[3] * e);
       const l = clamp((e - 0.25) / 0.6, 0, 1);
@@ -210,15 +223,26 @@ class HabitantsDeLaLoupe {
     for (const v of this.vues) {
       if (v.e < 0.7 || Math.abs(v.x) > 0.75 || Math.abs(profondeur + v.y + v.plan.chambres[0][1]) > 0.85) continue;
       const k = v.m.k;
-      /* ce que l'on découvre à la loupe entre aussi dans le carnet */
-      if (this.notee !== v.m) {
-        this.notee = v.m;
-        const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
-        if (cle) sousLaTerre.noter(cle, v.m.p);
-      }
       return MaisonsSousLaTerre.nom(k);
     }
     return '';
+  }
+
+  /* les pages du carnet que raconte ce que l'on a sous les yeux */
+  pages(profondeur) {
+    const L = [];
+    if (profondeur > 0.3 && profondeur < 2 && (this.troncs || []).some(t => Math.abs(t.x) < 0.8 && t.k > 0.5)) L.push('utracine');
+    if (!this.nom(profondeur)) return L;
+    const { m } = this.vues.find(v => v.e >= 0.7 && Math.abs(v.x) <= 0.75),
+      cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[m.k] || SSE[m.k];
+    if (cle) L.push(cle);
+    if (m.k === 'terre') L.push('uttaupe');
+    if (m.k === 'fourmi' && profondeur > 1.3) L.push('utreine');
+    if (m.k === 'lapin' && ecosysteme.si === 0) L.push('utpetits');
+    if (m.dedans && m.dedans() > 0) L.push('utmaison');
+    this.visitees.add(m);
+    if (this.visitees.size === 4) L.push('utmarche');
+    return L;
   }
 
   vivre(now) {
@@ -229,6 +253,7 @@ class HabitantsDeLaLoupe {
     this.racines();
     for (const v of this.vues) {
       if (v.e < 0.05) continue;
+      this.vue = v;
       this.maison = v.m;
       this.x = v.x;
       this.e = v.e;
@@ -248,6 +273,12 @@ class HabitantsDeLaLoupe {
 
   /* celui qui vit ici est-il chez lui ? */
   presents(h) {
+    /* on ne se lève ni ne se couche pendant que la loupe file */
+    if (this.vue.n === undefined || this.pose) this.vue.n = this.compterLesDormeurs(h);
+    return this.vue.n;
+  }
+
+  compterLesDormeurs(h) {
     const m = this.maison;
     if (m.dedans) return Math.min(h.foule || 2, m.dedans());
     const hiver = ecosysteme.si === 3,

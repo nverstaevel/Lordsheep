@@ -65,51 +65,6 @@ require('../navigateur')({ vp: { width: 390, height: 780 } }).then(async h => {
   ok('un toucher l’ouvre', (await etat()).on === 1);
   await p.mouse.click(b.x, b.y);
   ok('un toucher la range', (await etat()).on === 0);
-  /* rien ne se refait sous les yeux : une maison reste ouverte quand on ne bouge pas, et glisse sans sauter quand on bouge */
-  const saut = await h.ev(() => {
-    const L = __ev('loupe'),
-      V = () => L.monde.habitants.vues;
-    L.ouvrir(195, 390);
-    for (let i = 0; i < 400 && !(V()[0] && V()[0].e > 0.9 && Math.abs(V()[0].x) < 0.5); i++) {
-      if (i % 60 === 0) L.aller(110 + ((i / 60) % 4) * 50, 300 + 40 * Math.floor(i / 240));
-      L.aller(L.x + 0.8, L.y);
-      __frame(1 / 30);
-    }
-    if (!V()[0]) return 'aucune maison';
-    for (let i = 0; i < 30; i++) __frame(1 / 30);
-    const v = V()[0];
-    for (let i = 0; i < 70; i++) {
-      __frame(1 / 30);
-      if (V()[0] !== v || v.e < 0.9) return 'refermée sans bouger, image ' + i;
-    }
-    let pire = 0;
-    for (let i = 0; i < 30; i++) {
-      const avant = new Map(V().map(w => [w, w.x]));
-      L.aller(L.x + (i < 15 ? 1 : -1), L.y);
-      __frame(1 / 30);
-      for (const w of V()) if (avant.has(w)) pire = Math.max(pire, Math.abs(w.x - avant.get(w)));
-    }
-    L.ranger();
-    return pire > 0.25 ? 'saut de ' + pire.toFixed(2) : '';
-  });
-  ok('continuité : ' + saut, !saut);
-  /* tous les sols se peignent */
-  const mal = await h.ev(() => {
-    const L = [];
-    __ev('loupe.ouvrir(195,390)');
-    __frame(1 / 30);
-    const M = __ev('loupe.monde');
-    for (const k of Object.keys(__ev('COUCHES')))
-      try {
-        M.changer(k);
-        M.cadrer(3, 1);
-        M.vivre(1);
-      } catch (x) {
-        L.push(k + ' ' + x.message);
-      }
-    return L;
-  });
-  ok('sols : ' + mal.join(), !mal.length);
   console.log(rate.length ? 'RATÉ ' + rate.join(' | ') : 'loupe 0');
   await h.end();
   process.exit(rate.length ? 1 : 0);

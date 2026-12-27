@@ -100,19 +100,6 @@ class VieNocturne {
 
   cadrer(rdt) {
     if (!this.on && this.k <= 0) {
-      if (
-        !this.vu &&
-        commence &&
-        !chargement.on &&
-        !plongee.on &&
-        positionDeVue.d < 12.9 &&
-        estSurTerreOuGlace(faceAuCiel) &&
-        !confortDeVue.fol &&
-        (this.ht = (this.ht || 0) + rdt) > 1.6
-      ) {
-        this.vu = 1;
-        announce('Zoomez encore : on descend dans l’herbe');
-      }
       return;
     }
     if (relief.play) {

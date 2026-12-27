@@ -9844,10 +9844,6 @@ class VueContemplation {
       return;
     }
     if (dansLesNuages.on || dansLesNuages.k > 0 || plongee.on || plongee.k > 0 || vieNocturne.on || vieNocturne.k > 0) return;
-    if (this.camTg && this.camTg.gr && !this.camTg.vu && faceAuCiel.dot(this.camTg.p) > Math.cos(0.012) && positionDeVue.d < 13.4) {
-      this.camTg.vu = 1;
-      if (estSurTerreOuGlace(faceAuCiel) && vieNocturne.entrer(rnd(26, 40), this.camTg.p.clone())) return;
-    }
     if (
       this.camTg &&
       (this.camTg.k === 'recif' || this.camTg.dv) &&
@@ -27311,10 +27307,6 @@ class ConfortDeVue {
       }
       const n = vieNocturne.D * f;
       if (n > 1.7) return vieNocturne.sortir();
-      if (n < 0.15 && vieNocturne.k > 0.95) {
-        vieNocturne.D = 0.15;
-        if (utInsiste(f)) return;
-      } else sousLaTerre.ac = 0;
       vieNocturne.D = clamp(n, 0.15, 1.7);
       return;
     }
@@ -27328,7 +27320,6 @@ class ConfortDeVue {
       }
       if (n > 1.5) return plongee.sortir();
       plongee.D = clamp(n, 0.3, 1.5);
-      if (n < 0.3 && plongee.k > 0.95 && !plongee.tp) utInsiste(f);
       return;
     }
 
@@ -27338,7 +27329,12 @@ class ConfortDeVue {
     if (f < 1 && z < zMin() && positionDeVue.d < 13.3) {
       if ((plongee.ac = (plongee.ac || 0) - Math.log(f)) > 0.1) {
         const g = rsVise();
-        if (g && vieNocturne.entrer(0, g)) return;
+        if (g) {
+          /* on insiste : la loupe prend le relais */
+          plongee.ac = 0;
+          this.zd = zMin();
+          return loupe.ouvrir(innerWidth / 2, innerHeight / 2);
+        }
         const p = plongee.vise();
         if (p && plongee.entrer(0, p)) return;
       }
@@ -44999,19 +44995,6 @@ class VieNocturne {
 
   cadrer(rdt) {
     if (!this.on && this.k <= 0) {
-      if (
-        !this.vu &&
-        commence &&
-        !chargement.on &&
-        !plongee.on &&
-        positionDeVue.d < 12.9 &&
-        estSurTerreOuGlace(faceAuCiel) &&
-        !confortDeVue.fol &&
-        (this.ht = (this.ht || 0) + rdt) > 1.6
-      ) {
-        this.vu = 1;
-        announce('Zoomez encore : on descend dans l’herbe');
-      }
       return;
     }
     if (relief.play) {
@@ -84215,6 +84198,10 @@ class Ciel extends Systeme {
         ((b && sol && contemplation.idle > 3 && contemplation.balade && !confortDeVue.fol && !sousLaTerre.on ? 0.92 : 0) - this.lv) *
         Math.min(1, rdt * 0.7);
       if (!sol || confortDeVue.fol || sousLaTerre.on) this.pn = 0;
+      else if (this.voulu) {
+        this.voulu = 0;
+        this.pn = 1;
+      }
       this.pt += (this.pn - this.pt) * Math.min(1, rdt * 2.2);
       if (sol && this.k > 0.7 && !this.av && !sousLaTerre.on) {
         this.av = 1;
@@ -85375,7 +85362,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v451',
+      'Lordsheep v452',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -96264,15 +96251,7 @@ function amVa() {
     faceAuCiel.copy(contemplation.vc);
     const b = o.k === 'rousse' ? lune.position : sunBall.position;
     _am1.copy(b).normalize().addScaledVector(faceAuCiel, -faceAuCiel.dot(_am1)).normalize();
-    let q = faceAuCiel;
-    if (!estSurTerreOuGlace(faceAuCiel) || Planete.altitude(faceAuCiel) < NIVEAU_DES_TERRES)
-      q =
-        Sphere.autourDe(
-          faceAuCiel,
-          0.25,
-          z => estSurTerreOuGlace(z) && Planete.altitude(z) > NIVEAU_DES_TERRES && !Sphere.plusProche(arbres, z, 0.04, t => !t.dead),
-          200
-        ) || null;
+    const q = LeverLesYeux.clairiere(faceAuCiel);
     if (q) {
       if (_am1.lengthSq() > 0.5) {
         nordDeLaVue.copy(_am1).addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
@@ -96283,37 +96262,13 @@ function amVa() {
     return;
   }
   if (o.k !== 'grues') {
-    /* au ras du sable, tourné vers eux */ const D = o.k === 'tortues' ? [0.05, 0.06, 0.07] : [0.1, 0.12, 0.085];
-    let q = null;
-    for (const d of D)
-      for (let i = 0; i < 14 && !q; i++) {
-        const z = Sphere.decaler(o.p, d, i * 0.449 * (i % 2 ? 1 : -1) + rnd(0, 0.3), new V3());
-        if (
-          estSurTerreOuGlace(z) &&
-          Planete.altitude(z) > NIVEAU_DES_TERRES &&
-          Planete.altitude(z) < 0.035 &&
-          Planete.altitude(Sphere.decaler(z, 0.03, 0, _am2)) < 0.045 &&
-          Planete.altitude(Sphere.decaler(z, 0.03, 2.1, _am2)) < 0.045 &&
-          Planete.altitude(Sphere.decaler(z, 0.03, 4.2, _am2)) < 0.045 &&
-          (o.k !== 'tortues' || _am1.copy(z).sub(o.p).dot(o.h) < 0.02) &&
-          !Sphere.plusProche(arbres, z, 0.035, t => !t.dead) &&
-          !Sphere.plusProche(rochers, z, 0.03, () => 1)
-        )
-          q = z;
-      }
-    if (q) {
-      faceAuCiel.copy(q);
-      nordDeLaVue.copy(o.p).addScaledVector(faceAuCiel, -faceAuCiel.dot(o.p)).normalize();
-      Regard.relireLesAngles();
-      positionDeVue.tth = null;
-      if (vieNocturne.entrer(0, q.clone())) {
-        o.va = 1;
-        return;
-      }
-    }
+    /* de tout près, à la loupe, posée sur eux */
+    Regard.viser(o.p);
+    confortDeVue.zd = 17;
+    return loupe.montrer(o.p);
   }
   Regard.viser(o.p);
-  confortDeVue.zd = o.k === 'grues' ? 19 : 12;
+  confortDeVue.zd = 19;
 }
 
 const amPleine = () => {
@@ -102323,7 +102278,7 @@ class EntreeSousLeSol extends Systeme {
       };
     for (const b of el.children) {
       const x = b.dataset.e;
-      b.hidden = x === 'm' ? !mer : x === 'h' ? mer : x === 't' ? mer && !plongee.on : false;
+      b.hidden = x !== 'p';
       b.classList.toggle('ici', x === e);
       b.classList.toggle('sui', x === sui && (x !== 't' || !!l));
       b.setAttribute('aria-current', x === e);
@@ -148950,83 +148905,35 @@ const BOOK = [
     'Au printemps et en été, là où une vie s’est finie'
   ],
   ['s_vtpetit', '🐣', 'Depuis le début', 'Suivre un petit, et rester jusqu’à la fin.', 'Dans le menu, « Suivre un petit »'],
-  [
-    's_utterrier',
-    '🐇',
-    'Dans le terrier',
-    'Deux portes, quatre chambres, et quelqu’un dort dans chacune.',
-    'Zoomez dans l’herbe, près des lapins, puis zoomez encore'
-  ],
+  ['s_utterrier', '🐇', 'Dans le terrier', 'Deux portes, quatre chambres, et quelqu’un dort dans chacune.', 'À la loupe, près des lapins'],
   ['s_utblaireau', '🦡', 'Chez le blaireau', 'Une chambre, un tas de foin, un ronflement.', 'Sous le terrier du blaireau, de jour'],
-  [
-    's_utfourmi',
-    '🐜',
-    'Dans la fourmilière',
-    'Un grenier, une nurserie, et une reine au milieu.',
-    'Zoomez sur une fourmilière, puis zoomez encore'
-  ],
-  ['s_utracine', '🌳', 'Les racines', 'L’arbre est aussi grand dessous que dessus.', 'Zoomez au pied d’un arbre, puis zoomez encore'],
-  [
-    's_utterre',
-    '🪱',
-    'La terre',
-    'Des vers, des bulbes, une taupe : le sol est habité.',
-    'Zoomez n’importe où dans un pré, puis zoomez encore'
-  ],
-  ['s_utsable', '🦊', 'Sous le sable', 'À un mètre, il fait bon. Tout le monde le sait.', 'Zoomez dans le désert, puis zoomez encore'],
-  [
-    's_utsavane',
-    '🏰',
-    'Sous la savane',
-    'Une termitière qui respire, ou des suricates en tas.',
-    'Zoomez dans la savane, puis zoomez encore'
-  ],
-  ['s_utjungle', '🍄', 'Sous la jungle', 'Des fourmis jardinières, et leurs champignons.', 'Zoomez dans la jungle, puis zoomez encore'],
-  [
-    's_utrouge',
-    '🍯',
-    'Sous la terre rouge',
-    'Un wombat, des pots de miel, une grenouille qui attend.',
-    'Zoomez dans le bush, puis zoomez encore'
-  ],
-  ['s_utmont', '💎', 'Sous la montagne', 'Des marmottes entre les rochers, et une géode.', 'Zoomez sur la montagne, puis zoomez encore'],
-  ['s_utrive', '🐀', 'Sous la berge', 'Une porte sur le pré, une porte sous l’eau.', 'Zoomez tout au bord de l’eau, puis zoomez encore'],
-  ['s_utrenard', '🦊', 'Chez la renarde', 'Une grande chambre, de jour.', 'Zoomez dans la forêt, puis zoomez encore'],
-  [
-    's_utmer',
-    '🐚',
-    'Sous le fond de la mer',
-    'Sous le sable, on filtre. Dans la roche, on guette.',
-    'Plongez, puis zoomez encore vers le fond'
-  ],
-  ['s_utrecif', '🪸', 'Dans le récif', 'Une ville bâtie sur ses anciennes villes.', 'Plongez au-dessus du corail, puis zoomez encore'],
-  [
-    's_utabysse',
-    '🌫️',
-    'Sous les abysses',
-    'L’eau descend froide, elle remonte noire.',
-    'Plongez là où la mer est la plus profonde, puis zoomez encore'
-  ],
-  [
-    's_utvolcan',
-    '🌋',
-    'Sous le volcan',
-    'Une chambre de feu, et tout le poids de l’île dessus.',
-    'Zoomez sur l’île-volcan, puis zoomez encore'
-  ],
-  ['s_utgeyser', '♨️', 'Sous le geyser', 'Une cocotte-minute, avec de la patience.', 'Zoomez près du geyser, puis zoomez encore'],
-  ['s_utgrotte', '🦇', 'Dans la montagne', 'Une goutte, mille ans, une cathédrale.', 'Zoomez sur la montagne, puis zoomez encore'],
-  ['s_utplage', '🏖️', 'Sous la plage', 'Des crabes, des palourdes, et des œufs qui attendent.', 'Zoomez sur une plage, puis zoomez encore'],
-  ['s_utglacier', '🏔️', 'Dans le glacier', 'Chaque hiver y a laissé une ligne.', 'Zoomez sur les terres polaires, puis zoomez encore'],
-  ['s_utbanquise', '🧊', 'Sous la banquise', 'Le dessous de la glace est un pré.', 'Zoomez sur la mer gelée, puis zoomez encore'],
-  ['s_utlac', '🐟', 'Sous le lac', 'L’hiver, tout au fond, il fait encore quatre degrés.', 'Zoomez sur un lac, puis zoomez encore'],
+  ['s_utfourmi', '🐜', 'Dans la fourmilière', 'Un grenier, une nurserie, et une reine au milieu.', 'À la loupe, sous une fourmilière'],
+  ['s_utracine', '🌳', 'Les racines', 'L’arbre est aussi grand dessous que dessus.', 'À la loupe, au pied d’un arbre'],
+  ['s_utterre', '🪱', 'La terre', 'Des vers, des bulbes, une taupe : le sol est habité.', 'À la loupe, n’importe où dans un pré'],
+  ['s_utsable', '🦊', 'Sous le sable', 'À un mètre, il fait bon. Tout le monde le sait.', 'À la loupe, dans le désert'],
+  ['s_utsavane', '🏰', 'Sous la savane', 'Une termitière qui respire, ou des suricates en tas.', 'À la loupe, dans la savane'],
+  ['s_utjungle', '🍄', 'Sous la jungle', 'Des fourmis jardinières, et leurs champignons.', 'À la loupe, dans la jungle'],
+  ['s_utrouge', '🍯', 'Sous la terre rouge', 'Un wombat, des pots de miel, une grenouille qui attend.', 'À la loupe, dans le bush'],
+  ['s_utmont', '💎', 'Sous la montagne', 'Des marmottes entre les rochers, et une géode.', 'À la loupe, sur la montagne'],
+  ['s_utrive', '🐀', 'Sous la berge', 'Une porte sur le pré, une porte sous l’eau.', 'À la loupe, tout au bord de l’eau'],
+  ['s_utrenard', '🦊', 'Chez la renarde', 'Une grande chambre, de jour.', 'À la loupe, dans la forêt'],
+  ['s_utmer', '🐚', 'Sous le fond de la mer', 'Sous le sable, on filtre. Dans la roche, on guette.', 'À la loupe, sous le fond de la mer'],
+  ['s_utrecif', '🪸', 'Dans le récif', 'Une ville bâtie sur ses anciennes villes.', 'À la loupe, sous le corail'],
+  ['s_utabysse', '🌫️', 'Sous les abysses', 'L’eau descend froide, elle remonte noire.', 'À la loupe, là où la mer est la plus profonde'],
+  ['s_utvolcan', '🌋', 'Sous le volcan', 'Une chambre de feu, et tout le poids de l’île dessus.', 'À la loupe, sur l’île-volcan'],
+  ['s_utgeyser', '♨️', 'Sous le geyser', 'Une cocotte-minute, avec de la patience.', 'À la loupe, près du geyser'],
+  ['s_utgrotte', '🦇', 'Dans la montagne', 'Une goutte, mille ans, une cathédrale.', 'À la loupe, sur la montagne'],
+  ['s_utplage', '🏖️', 'Sous la plage', 'Des crabes, des palourdes, et des œufs qui attendent.', 'À la loupe, sur une plage'],
+  ['s_utglacier', '🏔️', 'Dans le glacier', 'Chaque hiver y a laissé une ligne.', 'À la loupe, sur les terres polaires'],
+  ['s_utbanquise', '🧊', 'Sous la banquise', 'Le dessous de la glace est un pré.', 'À la loupe, sur la mer gelée'],
+  ['s_utlac', '🐟', 'Sous le lac', 'L’hiver, tout au fond, il fait encore quatre degrés.', 'À la loupe, sur un lac'],
   ['s_uthiver', '❄️', 'Dessous, en hiver', 'Le gel s’arrête à une main de profondeur. Plus bas, on dort.', 'Sous la terre, en hiver'],
   [
     's_utpetits',
     '🐰',
     'Les lapereaux',
     'Nés sans poils et sans rien voir, dans un nid doublé de fourrure.',
-    'Au printemps, dans le terrier : touchez le nid'
+    'Au printemps, à la loupe, dans le terrier'
   ],
   [
     's_utmycel',
@@ -149064,64 +148971,70 @@ const BOOK = [
     '🐻',
     'La Grande Ourse',
     'Prolongez le bord de la casserole : l’étoile Polaire est au bout.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_petiteourse',
     '⭐',
     'La Petite Ourse',
     'Au bout de sa queue, l’étoile qui ne bouge pas.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_cassiopee',
     '👑',
     'Cassiopée',
     'Cinq étoiles en zigzag, en face de l’Ourse.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_orion',
     '🏹',
     'Orion',
     'Une épaule rousse, un pied bleu, trois étoiles à la ceinture.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
-  ['s_cst_cygne', '🦢', 'Le Cygne', 'Il vole le long de la Voie lactée.', 'La nuit, au ras du sol : attendez qu’elle se dessine'],
+  [
+    's_cst_cygne',
+    '🦢',
+    'Le Cygne',
+    'Il vole le long de la Voie lactée.',
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
+  ],
   [
     's_cst_lyre',
     '🎵',
     'La Lyre',
     'Toute petite, avec Véga, l’une des plus brillantes.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_lion',
     '🦁',
     'Le Lion',
     'Un point d’interrogation à l’envers : sa crinière.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_scorpion',
     '🦂',
     'Le Scorpion',
     'Son cœur est rouge et s’appelle Antarès.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_taureau',
     '🐂',
     'Le Taureau',
     'Un V d’étoiles pour la tête, et les Pléiades sur le dos.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_croixsud',
     '✨',
     'La Croix du Sud',
     'Quatre étoiles qui montrent le sud.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_rdfleur',
@@ -149469,13 +149382,7 @@ const BOOK = [
   ['s_phcarte', '💌', 'Une carte postale', 'Timbrée, tamponnée, prête à partir.', 'En prenant une photo au format carte postale'],
   ['s_utmaison', '🏠', 'Chez quelqu’un', 'Ce n’est pas un terrier. C’est le sien.', 'Sous terre, là où une bête a sa maison'],
   ['s_utretour', '🚪', 'Le retour', 'On entend les pas avant de le voir.', 'Sous terre, à l’heure où l’on rentre'],
-  [
-    's_utmarche',
-    '👣',
-    'De porte en porte',
-    'Le terrier, les racines, la berge : tout se touche.',
-    'Sous terre, en glissant au bord de la coupe'
-  ],
+  ['s_utmarche', '👣', 'De porte en porte', 'Le terrier, les racines, la berge : tout se touche.', 'À la loupe, d’une maison à l’autre'],
   [
     's_utgoutte',
     '💧',
@@ -149556,7 +149463,7 @@ const BOOK = [
     '🌌',
     'Vers le noir',
     'La lumière descend un peu avec nous, puis elle s’arrête.',
-    'Plongez au-dessus de la grande fosse, puis zoomez encore'
+    'À la loupe, au-dessus de la grande fosse'
   ],
   ['s_fosonde', '🐋', 'La grande plongée', 'Une respiration, et mille mètres plus bas.', 'Dans la grande fosse, en suivant le cachalot'],
   ['s_focalmar', '🦑', 'La rencontre', 'Personne ne l’a jamais vraiment vue.', 'Dans la grande fosse, quand le cachalot trouve le calmar'],
@@ -150357,7 +150264,7 @@ const BOOK = [
     'Approchez-vous sans bouger. Une bête au repos finit par vous regarder.',
     'Tout près d’un animal tranquille'
   ],
-  ['s_rasdusol', '🔍', 'Au ras du sol', 'Zoomez encore : l’herbe devient une forêt.', 'N’importe où sur la terre ferme'],
+  ['s_rasdusol', '🔍', 'Au ras du sol', 'Vu d’en bas, un brin d’herbe a tout d’un arbre.', 'Dans le menu : « Lever les yeux »'],
   ['s_toile', '🕸️', 'Tisser', 'Les rayons d’abord, puis la spirale, du bord vers le milieu.', 'Le soir, près d’une épeire'],
   ['s_rosee', '💧', 'La rosée', 'Elle rend visible ce que la nuit avait caché.', 'À l’aube, une toile'],
   ['s_prise', '🕷️', 'Le fil qui tremble', 'Elle sait où, et presque quoi.', 'Touchez une toile'],
@@ -151520,7 +151427,7 @@ class MondeDeLaLoupe {
 
   /* une seule terre partout */
   changer(pays) {
-    for (const g of this.bords) g.pays = pays;
+    for (const g of this.bords) ((g.pays = pays), (g.part = 0.5), (g.voisin = undefined));
     this.etendre(pays);
   }
 
@@ -151547,7 +151454,10 @@ class MondeDeLaLoupe {
     }
     for (let i = 0; i < N; i++) {
       for (let k = 0; k < 3; k++) {
-        A.array[i * 3 + k] = A.array[(i + N) * 3 + k] = k === P[i] ? 1 : 0;
+        /* la limite tombe où elle est vraiment, même entre deux points de la paroi */
+        const c = this.bords[i],
+          autre = c.voisin === undefined ? P[i] : P[c.voisin];
+        A.array[i * 3 + k] = A.array[(i + N) * 3 + k] = (k === P[i] ? 0.5 + c.part : 0) + (k === autre ? 0.5 - c.part : 0);
       }
       vues.setComponent(P[i], 1);
     }
@@ -151645,7 +151555,33 @@ class MondeDeLaLoupe {
       g.y = (h * c - this.haut) / this.echelle;
       g.eau = Math.max(g.y, (R * 0.998 * c - this.haut) / this.echelle);
     });
-    for (let i = 1; i < MondeDeLaLoupe.PAS; i += 2) this.bords[i].pays = this.bords[i + 1].pays;
+    for (const g of this.bords) ((g.part = 0.5), (g.voisin = undefined));
+    for (let i = 0; i < MondeDeLaLoupe.PAS; i += 2) {
+      const a = this.bords[i],
+        b = this.bords[i + 1],
+        c = this.bords[i + 2];
+      b.pays = c.pays;
+      if (a.pays === c.pays) continue;
+      let u = 0,
+        v = 1;
+      for (let n = 0; n < 5; n++) {
+        const m = (u + v) / 2;
+        q.copy(centre)
+          .addScaledVector(x, lerp(a.x, c.x, m) * rayon)
+          .normalize();
+        if (Loupe.sol(q) === a.pays) u = m;
+        else v = m;
+      }
+      /* à un pas de part et d'autre, une terre est entièrement elle-même */
+      const l = u * 2;
+      if (l > 1) b.pays = a.pays;
+      a.part = Math.min(a.part, l / 2);
+      a.voisin = i + 2;
+      b.part = Math.abs(l - 1) / 2;
+      b.voisin = l > 1 ? i + 2 : i;
+      c.part = Math.min(c.part, (2 - l) / 2);
+      c.voisin = i;
+    }
     this.etendre(ici);
     const P = this.geometrieDeLaParoi.attributes.position;
     const N = MondeDeLaLoupe.PAS + 1,
@@ -151939,6 +151875,14 @@ class MaisonsSousLaTerre {
     });
   }
 
+  /* jusqu'où va une maison, de part et d'autre de son milieu */
+  static largeur(plan) {
+    return (plan.large ??= Math.max(
+      ...plan.chambres.map(c => Math.abs(c[0]) + c[2]),
+      ...plan.galeries.flatMap(g => [Math.abs(g[0]) + 0.1, Math.abs(g[2]) + 0.1])
+    ));
+  }
+
   static genre(p) {
     const mer = { froche: 'poulpe', fcorail: 'poulpe', fsable: 'palourde' }[ssLieu(p)];
     if (mer) return mer;
@@ -151996,6 +151940,7 @@ class HabitantsDeLaLoupe {
     this.peuples = {};
     this.maisons = new MaisonsSousLaTerre();
     this.vues = [];
+    this.visitees = new Set();
     this.arrive = 1;
     /* la maison en cours suit le relief : elle est creusée sous son vrai sol */
     this.dy = 0;
@@ -152145,33 +152090,45 @@ class HabitantsDeLaLoupe {
   }
 
   /* --- chercher la maison, ouvrir la terre --- */
-  chercher(p, droite, rayon, rdt) {
-    /* chaque maison a sa place sur la planète : la coupe la traverse, elle s'ouvre et se referme avec le chemin, pas avec une horloge */
+  chercher(p, droite, rayon, rdt, calme) {
+    /* chaque maison a sa place. Tant que l'on bouge, rien ne s'ouvre ni ne se ferme sous le verre : les maisons entrent et sortent par le côté.
+       Quand on s'arrête, celle qui est trop loin de la coupe se referme, et la plus proche s'ouvre. */
     const avant = (this.avant = this.avant || new V3()).crossVectors(droite, p).normalize(),
+      M = this.monde,
       placer = v => {
         _na.copy(v.m.p).sub(p).divideScalar(rayon);
         v.x = _na.dot(droite);
-        const z = Math.abs(_na.dot(avant));
-        v.g = 1 - adoucirEntre(0.55, 0.85, z);
-        return Math.abs(v.x) < 2.2 && v.g > 0;
+        v.z = Math.abs(_na.dot(avant));
+        v.dehors = Math.abs(v.x) > 1.06 + v.large;
+        return v;
       },
-      V = (this.vues = this.vues.filter(placer));
-    for (const m of this.maisons.autour(p, rayon * 2.4)) {
-      if (V.length >= 2) break;
-      const v = { m, t: 0, plan: PLANS[HABITANTS[m.k].plan] };
-      if (V.some(w => w.m === m) || !placer(v) || V.some(w => Math.abs(w.x - v.x) < 1.5)) continue;
-      /* celle qui arrive par le bord est déjà ouverte */
-      if (this.arrive || Math.abs(v.x) > 1.4 || v.g < 0.1) v.t = 1;
+      genants = (v, w) => Math.abs(w.x - v.x) < (v.large + w.large) * 0.85;
+    let V = this.vues;
+    for (const v of V) {
+      placer(v);
+      if (v.dehors) v.part = 1;
+      else if (calme && v.z > 0.9) v.part = 1;
+    }
+    V = this.vues = V.filter(v => !v.part || (!v.dehors && v.t > 0));
+    for (const m of this.maisons.autour(p, rayon * 3.4)) {
+      if (V.length >= 4) break;
+      if (V.some(w => w.m === m)) continue;
+      const plan = PLANS[HABITANTS[m.k].plan],
+        v = placer({ m, t: 0, plan, large: MaisonsSousLaTerre.largeur(plan) });
+      if (v.z > 0.8 || Math.abs(v.x) > 3.2 || V.some(w => genants(v, w))) continue;
+      if (this.arrive || Math.abs(v.x) > 1.02 + v.large) v.t = 1;
+      else if (!calme) continue;
+      v.part = 0;
       V.push(v);
     }
     this.arrive = 0;
+    this.pose = calme;
     let c = 0,
       a = 0;
-    const M = this.monde;
     for (const v of V) {
-      v.t = Math.min(1, v.t + rdt * 1.2);
+      v.t = clamp(v.t + rdt * (v.part ? -1.6 : 1.2), 0, 1);
       v.y = M.sommet(v.x);
-      const e = (v.e = v.g * adoucirEntre(0, 1, v.t));
+      const e = (v.e = adoucirEntre(0, 1, v.t));
       if (e < 0.03) continue;
       for (const q of v.plan.chambres) if (c < M.creux.length) M.creux[c++].set(v.x + q[0], v.y + q[1], q[2] * e, q[3] * e);
       const l = clamp((e - 0.25) / 0.6, 0, 1);
@@ -152199,15 +152156,26 @@ class HabitantsDeLaLoupe {
     for (const v of this.vues) {
       if (v.e < 0.7 || Math.abs(v.x) > 0.75 || Math.abs(profondeur + v.y + v.plan.chambres[0][1]) > 0.85) continue;
       const k = v.m.k;
-      /* ce que l'on découvre à la loupe entre aussi dans le carnet */
-      if (this.notee !== v.m) {
-        this.notee = v.m;
-        const cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[k] || SSE[k];
-        if (cle) sousLaTerre.noter(cle, v.m.p);
-      }
       return MaisonsSousLaTerre.nom(k);
     }
     return '';
+  }
+
+  /* les pages du carnet que raconte ce que l'on a sous les yeux */
+  pages(profondeur) {
+    const L = [];
+    if (profondeur > 0.3 && profondeur < 2 && (this.troncs || []).some(t => Math.abs(t.x) < 0.8 && t.k > 0.5)) L.push('utracine');
+    if (!this.nom(profondeur)) return L;
+    const { m } = this.vues.find(v => v.e >= 0.7 && Math.abs(v.x) <= 0.75),
+      cle = { lapin: 'utterrier', blaireau: 'utblaireau', fourmi: 'utfourmi', terre: 'utterre' }[m.k] || SSE[m.k];
+    if (cle) L.push(cle);
+    if (m.k === 'terre') L.push('uttaupe');
+    if (m.k === 'fourmi' && profondeur > 1.3) L.push('utreine');
+    if (m.k === 'lapin' && ecosysteme.si === 0) L.push('utpetits');
+    if (m.dedans && m.dedans() > 0) L.push('utmaison');
+    this.visitees.add(m);
+    if (this.visitees.size === 4) L.push('utmarche');
+    return L;
   }
 
   vivre(now) {
@@ -152218,6 +152186,7 @@ class HabitantsDeLaLoupe {
     this.racines();
     for (const v of this.vues) {
       if (v.e < 0.05) continue;
+      this.vue = v;
       this.maison = v.m;
       this.x = v.x;
       this.e = v.e;
@@ -152237,6 +152206,12 @@ class HabitantsDeLaLoupe {
 
   /* celui qui vit ici est-il chez lui ? */
   presents(h) {
+    /* on ne se lève ni ne se couche pendant que la loupe file */
+    if (this.vue.n === undefined || this.pose) this.vue.n = this.compterLesDormeurs(h);
+    return this.vue.n;
+  }
+
+  compterLesDormeurs(h) {
     const m = this.maison;
     if (m.dedans) return Math.min(h.foule || 2, m.dedans());
     const hiver = ecosysteme.si === 3,
@@ -152592,7 +152567,11 @@ class Loupe extends Systeme {
   /* la profondeur voulue, et celle où l'on est */
   P = 0.2;
   p = 0.2;
-  k = 0;
+  calme = 0;
+  /* un lieu à montrer dès que la planète y est ; et les pages déjà notées */
+  but = null;
+  suivie = null;
+  lues = new Set();
   lieu = null;
   /* vers la droite de l'écran, et ce que le verre embrasse de la planète */
   droite = new V3(1, 0, 0);
@@ -152714,6 +152693,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
 
   /* les touches de la planète la consultent d'abord ; vrai : elle a pris celle-ci */
   touche(e) {
+    this.suivie = null;
     const pas = 24,
       D = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key],
       surLaReglette = e.target === this.reglette;
@@ -152749,16 +152729,46 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     Sons.bruit('soin', faceAuCiel);
   }
 
+  /* aller voir quelque chose : on attend que la planète soit tournée, puis le verre se pose dessus */
+  montrer(p) {
+    this.ranger();
+    this.but = { p: p.clone(), t: 0 };
+  }
+
+  /* tant que la planète finit de tourner, le verre reste sur le lieu ; dès qu'on y touche, il est à nous */
+  seCaler() {
+    if (this.tenue || this.calme > 1) return (this.suivie = null);
+    const v = _nb.copy(this.suivie).multiplyScalar(Planete.rayonDuSol(this.suivie)).project(camera);
+    this.aller(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
+    this.vx = this.vy = 0;
+  }
+
+  attendre(rdt) {
+    const b = this.but;
+    if ((b.t += rdt) > 9 || confortDeVue.fol) return (this.but = null);
+    contemplation.idle = 0;
+    const loin = Sphere.distance(faceAuCiel, b.p) > 0.15;
+    /* la balade ou une autre envie avait détourné la planète : on la ramène */
+    if (loin && positionDeVue.tth === null) Regard.viser(b.p);
+    if (loin || !this.permise() || b.t < 0.8) return;
+    this.but = null;
+    this.ouvrir(innerWidth / 2, innerHeight / 2);
+    this.suivie = b.p;
+    this.seCaler();
+    this.P = this.p = -0.15;
+  }
+
   ranger() {
     if (!this.on) return;
     this.on = 0;
+    this.suivie = null;
     this.boite.hidden = true;
     this.bouton.setAttribute('aria-pressed', 'false');
     this.bouton.setAttribute('aria-label', 'Prendre la loupe');
   }
 
   recommencer() {
-    this.lieu = this.pays = null;
+    this.lieu = this.pays = this.but = null;
     if (this.monde) this.monde.habitants.maisons.recommencer();
   }
 
@@ -152854,14 +152864,35 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       M.habitants.arrive = 1;
       M.habitants.vues = [];
     }
+    /* tant que le regard court, la terre se tient tranquille ; quand il se pose, on découvre qui habite là */
+    this.calme =
+      avant && avant.distanceTo(but) < this.rayon * 0.25 + 0.002 && avant.distanceTo(p) < rdt * this.rayon * 0.6 ? this.calme + rdt : 0;
     this.lieu = p;
     if (this.bouge || !M.pose) {
       M.installer(p, this.droite, this.rayon, rdt);
       M.habitants.chercherLesArbres(p, this.droite, this.rayon);
     }
     this.pays = M.pays;
-    M.habitants.chercher(p, this.droite, this.rayon, rdt);
+    M.habitants.chercher(p, this.droite, this.rayon, rdt, this.calme > 0.35);
+    if (this.calme > 0.8) this.feuilleter();
     return true;
+  }
+
+  /* ce que l'on prend le temps de regarder entre dans le carnet */
+  feuilleter() {
+    const M = this.monde,
+      L = M.habitants.pages(this.p),
+      sol = { tourbe: 'uttourbe' }[this.pays] || (!HABITANTS[this.pays] && SSE[this.pays]);
+    if (this.p > 0.5) {
+      if (sol) L.push(sol);
+      if (ecosysteme.si === 3 && !M.mer) L.push('uthiver');
+    }
+    for (const k of L) {
+      const cle = k + Math.round(this.lieu.x * 12) + Math.round(this.lieu.y * 12) + Math.round(this.lieu.z * 12);
+      if (this.lues.has(cle)) continue;
+      this.lues.add(cle);
+      sousLaTerre.noter(k, this.lieu);
+    }
   }
 
   dessiner(rdt) {
@@ -152871,8 +152902,10 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       this.bouton.classList.toggle('on', permise);
       this.bouton.inert = !permise;
     }
+    if (this.but) this.attendre(rdt);
     if (!this.on) return;
     if (!permise) return this.ranger();
+    if (this.suivie) this.seCaler();
     contemplation.idle = 0;
     if (this.tenue && this.tenue.bouge && (this.vx || this.vy)) camRot(this.vx * rdt * 0.35, this.vy * rdt * 0.35);
     this.p += (this.P - this.p) * Math.min(1, rdt * 8);
@@ -152904,6 +152937,44 @@ loupe.brancher();
 /* à quelle distance voit-on la mer : à celle de la caméra, ou tout près quand la loupe est dessus */
 function distanceDeLaMer() {
   return loupe && loupe.enMer() ? Math.min(positionDeVue.d, 12.8) : positionDeVue.d;
+}
+/* ================= v452 : lever les yeux =================
+   Au ras du sol, on ne vient plus que pour le ciel : les constellations, la lune rousse, les trois soleils. Le reste se regarde à la loupe. */
+class LeverLesYeux {
+  /* un coin dégagé : pas d'arbre ni de grande touffe devant les étoiles */
+  static clairiere(p) {
+    const degage = arbre => z =>
+      estSurTerreOuGlace(z) &&
+      Planete.altitude(z) > NIVEAU_DES_TERRES &&
+      !arbres.some(t => !t.dead && t.p.distanceToSquared(z) < arbre * arbre) &&
+      !herbes.some(h => h.p.distanceToSquared(z) < 0.0012) &&
+      !rochers.some(r => r.p.distanceToSquared(z) < 0.0025);
+    if (degage(0.14)(p)) return p.clone();
+    return (
+      Sphere.autourDe(p, 0.7, degage(0.14), 400) || Sphere.autourDe(p, 0.7, degage(0.08), 400) || Sphere.autourDe(p, 0.7, degage(0), 300)
+    );
+  }
+
+  aller() {
+    ouvrirLaPause(false);
+    Regard.suivre(null);
+    loupe.ranger();
+    if (dansLesNuages.on) dansLesNuages.sortir();
+    const q = LeverLesYeux.clairiere(faceAuCiel);
+    if (!q || !vieNocturne.entrer(0, q)) return;
+    /* le regard se lève une fois arrivé */
+    leCiel.voulu = 1;
+    contemplation.idle = 0;
+  }
+}
+const leverLesYeux = new LeverLesYeux();
+{
+  const b = $('czpBl'),
+    n = document.createElement('button');
+  n.id = 'czpYe';
+  n.innerHTML = '✨ Lever les yeux <span>allongé dans l’herbe, le ciel au-dessus</span>';
+  n.addEventListener('click', () => leverLesYeux.aller());
+  b.after(n);
 }
 const PAGES_DU_CARNET = Object.fromEntries(BOOK.map(b => [b[0], b]));
 contemplation.book = {};

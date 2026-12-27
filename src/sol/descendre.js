@@ -122,7 +122,7 @@ class EntreeSousLeSol extends Systeme {
       };
     for (const b of el.children) {
       const x = b.dataset.e;
-      b.hidden = x === 'm' ? !mer : x === 'h' ? mer : x === 't' ? mer && !plongee.on : false;
+      b.hidden = x !== 'p';
       b.classList.toggle('ici', x === e);
       b.classList.toggle('sui', x === sui && (x !== 't' || !!l));
       b.setAttribute('aria-current', x === e);

@@ -1621,83 +1621,35 @@ const BOOK = [
     'Au printemps et en été, là où une vie s’est finie'
   ],
   ['s_vtpetit', '🐣', 'Depuis le début', 'Suivre un petit, et rester jusqu’à la fin.', 'Dans le menu, « Suivre un petit »'],
-  [
-    's_utterrier',
-    '🐇',
-    'Dans le terrier',
-    'Deux portes, quatre chambres, et quelqu’un dort dans chacune.',
-    'Zoomez dans l’herbe, près des lapins, puis zoomez encore'
-  ],
+  ['s_utterrier', '🐇', 'Dans le terrier', 'Deux portes, quatre chambres, et quelqu’un dort dans chacune.', 'À la loupe, près des lapins'],
   ['s_utblaireau', '🦡', 'Chez le blaireau', 'Une chambre, un tas de foin, un ronflement.', 'Sous le terrier du blaireau, de jour'],
-  [
-    's_utfourmi',
-    '🐜',
-    'Dans la fourmilière',
-    'Un grenier, une nurserie, et une reine au milieu.',
-    'Zoomez sur une fourmilière, puis zoomez encore'
-  ],
-  ['s_utracine', '🌳', 'Les racines', 'L’arbre est aussi grand dessous que dessus.', 'Zoomez au pied d’un arbre, puis zoomez encore'],
-  [
-    's_utterre',
-    '🪱',
-    'La terre',
-    'Des vers, des bulbes, une taupe : le sol est habité.',
-    'Zoomez n’importe où dans un pré, puis zoomez encore'
-  ],
-  ['s_utsable', '🦊', 'Sous le sable', 'À un mètre, il fait bon. Tout le monde le sait.', 'Zoomez dans le désert, puis zoomez encore'],
-  [
-    's_utsavane',
-    '🏰',
-    'Sous la savane',
-    'Une termitière qui respire, ou des suricates en tas.',
-    'Zoomez dans la savane, puis zoomez encore'
-  ],
-  ['s_utjungle', '🍄', 'Sous la jungle', 'Des fourmis jardinières, et leurs champignons.', 'Zoomez dans la jungle, puis zoomez encore'],
-  [
-    's_utrouge',
-    '🍯',
-    'Sous la terre rouge',
-    'Un wombat, des pots de miel, une grenouille qui attend.',
-    'Zoomez dans le bush, puis zoomez encore'
-  ],
-  ['s_utmont', '💎', 'Sous la montagne', 'Des marmottes entre les rochers, et une géode.', 'Zoomez sur la montagne, puis zoomez encore'],
-  ['s_utrive', '🐀', 'Sous la berge', 'Une porte sur le pré, une porte sous l’eau.', 'Zoomez tout au bord de l’eau, puis zoomez encore'],
-  ['s_utrenard', '🦊', 'Chez la renarde', 'Une grande chambre, de jour.', 'Zoomez dans la forêt, puis zoomez encore'],
-  [
-    's_utmer',
-    '🐚',
-    'Sous le fond de la mer',
-    'Sous le sable, on filtre. Dans la roche, on guette.',
-    'Plongez, puis zoomez encore vers le fond'
-  ],
-  ['s_utrecif', '🪸', 'Dans le récif', 'Une ville bâtie sur ses anciennes villes.', 'Plongez au-dessus du corail, puis zoomez encore'],
-  [
-    's_utabysse',
-    '🌫️',
-    'Sous les abysses',
-    'L’eau descend froide, elle remonte noire.',
-    'Plongez là où la mer est la plus profonde, puis zoomez encore'
-  ],
-  [
-    's_utvolcan',
-    '🌋',
-    'Sous le volcan',
-    'Une chambre de feu, et tout le poids de l’île dessus.',
-    'Zoomez sur l’île-volcan, puis zoomez encore'
-  ],
-  ['s_utgeyser', '♨️', 'Sous le geyser', 'Une cocotte-minute, avec de la patience.', 'Zoomez près du geyser, puis zoomez encore'],
-  ['s_utgrotte', '🦇', 'Dans la montagne', 'Une goutte, mille ans, une cathédrale.', 'Zoomez sur la montagne, puis zoomez encore'],
-  ['s_utplage', '🏖️', 'Sous la plage', 'Des crabes, des palourdes, et des œufs qui attendent.', 'Zoomez sur une plage, puis zoomez encore'],
-  ['s_utglacier', '🏔️', 'Dans le glacier', 'Chaque hiver y a laissé une ligne.', 'Zoomez sur les terres polaires, puis zoomez encore'],
-  ['s_utbanquise', '🧊', 'Sous la banquise', 'Le dessous de la glace est un pré.', 'Zoomez sur la mer gelée, puis zoomez encore'],
-  ['s_utlac', '🐟', 'Sous le lac', 'L’hiver, tout au fond, il fait encore quatre degrés.', 'Zoomez sur un lac, puis zoomez encore'],
+  ['s_utfourmi', '🐜', 'Dans la fourmilière', 'Un grenier, une nurserie, et une reine au milieu.', 'À la loupe, sous une fourmilière'],
+  ['s_utracine', '🌳', 'Les racines', 'L’arbre est aussi grand dessous que dessus.', 'À la loupe, au pied d’un arbre'],
+  ['s_utterre', '🪱', 'La terre', 'Des vers, des bulbes, une taupe : le sol est habité.', 'À la loupe, n’importe où dans un pré'],
+  ['s_utsable', '🦊', 'Sous le sable', 'À un mètre, il fait bon. Tout le monde le sait.', 'À la loupe, dans le désert'],
+  ['s_utsavane', '🏰', 'Sous la savane', 'Une termitière qui respire, ou des suricates en tas.', 'À la loupe, dans la savane'],
+  ['s_utjungle', '🍄', 'Sous la jungle', 'Des fourmis jardinières, et leurs champignons.', 'À la loupe, dans la jungle'],
+  ['s_utrouge', '🍯', 'Sous la terre rouge', 'Un wombat, des pots de miel, une grenouille qui attend.', 'À la loupe, dans le bush'],
+  ['s_utmont', '💎', 'Sous la montagne', 'Des marmottes entre les rochers, et une géode.', 'À la loupe, sur la montagne'],
+  ['s_utrive', '🐀', 'Sous la berge', 'Une porte sur le pré, une porte sous l’eau.', 'À la loupe, tout au bord de l’eau'],
+  ['s_utrenard', '🦊', 'Chez la renarde', 'Une grande chambre, de jour.', 'À la loupe, dans la forêt'],
+  ['s_utmer', '🐚', 'Sous le fond de la mer', 'Sous le sable, on filtre. Dans la roche, on guette.', 'À la loupe, sous le fond de la mer'],
+  ['s_utrecif', '🪸', 'Dans le récif', 'Une ville bâtie sur ses anciennes villes.', 'À la loupe, sous le corail'],
+  ['s_utabysse', '🌫️', 'Sous les abysses', 'L’eau descend froide, elle remonte noire.', 'À la loupe, là où la mer est la plus profonde'],
+  ['s_utvolcan', '🌋', 'Sous le volcan', 'Une chambre de feu, et tout le poids de l’île dessus.', 'À la loupe, sur l’île-volcan'],
+  ['s_utgeyser', '♨️', 'Sous le geyser', 'Une cocotte-minute, avec de la patience.', 'À la loupe, près du geyser'],
+  ['s_utgrotte', '🦇', 'Dans la montagne', 'Une goutte, mille ans, une cathédrale.', 'À la loupe, sur la montagne'],
+  ['s_utplage', '🏖️', 'Sous la plage', 'Des crabes, des palourdes, et des œufs qui attendent.', 'À la loupe, sur une plage'],
+  ['s_utglacier', '🏔️', 'Dans le glacier', 'Chaque hiver y a laissé une ligne.', 'À la loupe, sur les terres polaires'],
+  ['s_utbanquise', '🧊', 'Sous la banquise', 'Le dessous de la glace est un pré.', 'À la loupe, sur la mer gelée'],
+  ['s_utlac', '🐟', 'Sous le lac', 'L’hiver, tout au fond, il fait encore quatre degrés.', 'À la loupe, sur un lac'],
   ['s_uthiver', '❄️', 'Dessous, en hiver', 'Le gel s’arrête à une main de profondeur. Plus bas, on dort.', 'Sous la terre, en hiver'],
   [
     's_utpetits',
     '🐰',
     'Les lapereaux',
     'Nés sans poils et sans rien voir, dans un nid doublé de fourrure.',
-    'Au printemps, dans le terrier : touchez le nid'
+    'Au printemps, à la loupe, dans le terrier'
   ],
   [
     's_utmycel',
@@ -1735,64 +1687,70 @@ const BOOK = [
     '🐻',
     'La Grande Ourse',
     'Prolongez le bord de la casserole : l’étoile Polaire est au bout.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_petiteourse',
     '⭐',
     'La Petite Ourse',
     'Au bout de sa queue, l’étoile qui ne bouge pas.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_cassiopee',
     '👑',
     'Cassiopée',
     'Cinq étoiles en zigzag, en face de l’Ourse.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_orion',
     '🏹',
     'Orion',
     'Une épaule rousse, un pied bleu, trois étoiles à la ceinture.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
-  ['s_cst_cygne', '🦢', 'Le Cygne', 'Il vole le long de la Voie lactée.', 'La nuit, au ras du sol : attendez qu’elle se dessine'],
+  [
+    's_cst_cygne',
+    '🦢',
+    'Le Cygne',
+    'Il vole le long de la Voie lactée.',
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
+  ],
   [
     's_cst_lyre',
     '🎵',
     'La Lyre',
     'Toute petite, avec Véga, l’une des plus brillantes.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_lion',
     '🦁',
     'Le Lion',
     'Un point d’interrogation à l’envers : sa crinière.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_scorpion',
     '🦂',
     'Le Scorpion',
     'Son cœur est rouge et s’appelle Antarès.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_taureau',
     '🐂',
     'Le Taureau',
     'Un V d’étoiles pour la tête, et les Pléiades sur le dos.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_cst_croixsud',
     '✨',
     'La Croix du Sud',
     'Quatre étoiles qui montrent le sud.',
-    'La nuit, au ras du sol : attendez qu’elle se dessine'
+    'La nuit, dans le menu : « Lever les yeux ». Attendez qu’elle se dessine'
   ],
   [
     's_rdfleur',
@@ -2140,13 +2098,7 @@ const BOOK = [
   ['s_phcarte', '💌', 'Une carte postale', 'Timbrée, tamponnée, prête à partir.', 'En prenant une photo au format carte postale'],
   ['s_utmaison', '🏠', 'Chez quelqu’un', 'Ce n’est pas un terrier. C’est le sien.', 'Sous terre, là où une bête a sa maison'],
   ['s_utretour', '🚪', 'Le retour', 'On entend les pas avant de le voir.', 'Sous terre, à l’heure où l’on rentre'],
-  [
-    's_utmarche',
-    '👣',
-    'De porte en porte',
-    'Le terrier, les racines, la berge : tout se touche.',
-    'Sous terre, en glissant au bord de la coupe'
-  ],
+  ['s_utmarche', '👣', 'De porte en porte', 'Le terrier, les racines, la berge : tout se touche.', 'À la loupe, d’une maison à l’autre'],
   [
     's_utgoutte',
     '💧',
@@ -2227,7 +2179,7 @@ const BOOK = [
     '🌌',
     'Vers le noir',
     'La lumière descend un peu avec nous, puis elle s’arrête.',
-    'Plongez au-dessus de la grande fosse, puis zoomez encore'
+    'À la loupe, au-dessus de la grande fosse'
   ],
   ['s_fosonde', '🐋', 'La grande plongée', 'Une respiration, et mille mètres plus bas.', 'Dans la grande fosse, en suivant le cachalot'],
   ['s_focalmar', '🦑', 'La rencontre', 'Personne ne l’a jamais vraiment vue.', 'Dans la grande fosse, quand le cachalot trouve le calmar'],
@@ -3028,7 +2980,7 @@ const BOOK = [
     'Approchez-vous sans bouger. Une bête au repos finit par vous regarder.',
     'Tout près d’un animal tranquille'
   ],
-  ['s_rasdusol', '🔍', 'Au ras du sol', 'Zoomez encore : l’herbe devient une forêt.', 'N’importe où sur la terre ferme'],
+  ['s_rasdusol', '🔍', 'Au ras du sol', 'Vu d’en bas, un brin d’herbe a tout d’un arbre.', 'Dans le menu : « Lever les yeux »'],
   ['s_toile', '🕸️', 'Tisser', 'Les rayons d’abord, puis la spirale, du bord vers le milieu.', 'Le soir, près d’une épeire'],
   ['s_rosee', '💧', 'La rosée', 'Elle rend visible ce que la nuit avait caché.', 'À l’aube, une toile'],
   ['s_prise', '🕷️', 'Le fil qui tremble', 'Elle sait où, et presque quoi.', 'Touchez une toile'],

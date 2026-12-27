@@ -114,7 +114,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v451',
+      'Lordsheep v452',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),

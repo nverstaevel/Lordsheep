@@ -134,6 +134,14 @@ class MaisonsSousLaTerre {
     });
   }
 
+  /* jusqu'où va une maison, de part et d'autre de son milieu */
+  static largeur(plan) {
+    return (plan.large ??= Math.max(
+      ...plan.chambres.map(c => Math.abs(c[0]) + c[2]),
+      ...plan.galeries.flatMap(g => [Math.abs(g[0]) + 0.1, Math.abs(g[2]) + 0.1])
+    ));
+  }
+
   static genre(p) {
     const mer = { froche: 'poulpe', fcorail: 'poulpe', fsable: 'palourde' }[ssLieu(p)];
     if (mer) return mer;

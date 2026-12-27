@@ -494,6 +494,7 @@ loupe/monde-de-la-loupe.js
 loupe/maisons.js
 loupe/habitants.js
 loupe/loupe.js
+loupe/lever-les-yeux.js
 interface/pause.js
 interface/genese.js
 souvenirs/stockage.js

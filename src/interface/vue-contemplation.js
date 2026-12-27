@@ -1199,10 +1199,6 @@ class VueContemplation {
       return;
     }
     if (dansLesNuages.on || dansLesNuages.k > 0 || plongee.on || plongee.k > 0 || vieNocturne.on || vieNocturne.k > 0) return;
-    if (this.camTg && this.camTg.gr && !this.camTg.vu && faceAuCiel.dot(this.camTg.p) > Math.cos(0.012) && positionDeVue.d < 13.4) {
-      this.camTg.vu = 1;
-      if (estSurTerreOuGlace(faceAuCiel) && vieNocturne.entrer(rnd(26, 40), this.camTg.p.clone())) return;
-    }
     if (
       this.camTg &&
       (this.camTg.k === 'recif' || this.camTg.dv) &&

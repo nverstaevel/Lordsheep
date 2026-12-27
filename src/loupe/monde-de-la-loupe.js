@@ -181,7 +181,7 @@ class MondeDeLaLoupe {
 
   /* une seule terre partout */
   changer(pays) {
-    for (const g of this.bords) g.pays = pays;
+    for (const g of this.bords) ((g.pays = pays), (g.part = 0.5), (g.voisin = undefined));
     this.etendre(pays);
   }
 
@@ -208,7 +208,10 @@ class MondeDeLaLoupe {
     }
     for (let i = 0; i < N; i++) {
       for (let k = 0; k < 3; k++) {
-        A.array[i * 3 + k] = A.array[(i + N) * 3 + k] = k === P[i] ? 1 : 0;
+        /* la limite tombe où elle est vraiment, même entre deux points de la paroi */
+        const c = this.bords[i],
+          autre = c.voisin === undefined ? P[i] : P[c.voisin];
+        A.array[i * 3 + k] = A.array[(i + N) * 3 + k] = (k === P[i] ? 0.5 + c.part : 0) + (k === autre ? 0.5 - c.part : 0);
       }
       vues.setComponent(P[i], 1);
     }
@@ -306,7 +309,33 @@ class MondeDeLaLoupe {
       g.y = (h * c - this.haut) / this.echelle;
       g.eau = Math.max(g.y, (R * 0.998 * c - this.haut) / this.echelle);
     });
-    for (let i = 1; i < MondeDeLaLoupe.PAS; i += 2) this.bords[i].pays = this.bords[i + 1].pays;
+    for (const g of this.bords) ((g.part = 0.5), (g.voisin = undefined));
+    for (let i = 0; i < MondeDeLaLoupe.PAS; i += 2) {
+      const a = this.bords[i],
+        b = this.bords[i + 1],
+        c = this.bords[i + 2];
+      b.pays = c.pays;
+      if (a.pays === c.pays) continue;
+      let u = 0,
+        v = 1;
+      for (let n = 0; n < 5; n++) {
+        const m = (u + v) / 2;
+        q.copy(centre)
+          .addScaledVector(x, lerp(a.x, c.x, m) * rayon)
+          .normalize();
+        if (Loupe.sol(q) === a.pays) u = m;
+        else v = m;
+      }
+      /* à un pas de part et d'autre, une terre est entièrement elle-même */
+      const l = u * 2;
+      if (l > 1) b.pays = a.pays;
+      a.part = Math.min(a.part, l / 2);
+      a.voisin = i + 2;
+      b.part = Math.abs(l - 1) / 2;
+      b.voisin = l > 1 ? i + 2 : i;
+      c.part = Math.min(c.part, (2 - l) / 2);
+      c.voisin = i;
+    }
     this.etendre(ici);
     const P = this.geometrieDeLaParoi.attributes.position;
     const N = MondeDeLaLoupe.PAS + 1,

@@ -611,15 +611,7 @@ function amVa() {
     faceAuCiel.copy(contemplation.vc);
     const b = o.k === 'rousse' ? lune.position : sunBall.position;
     _am1.copy(b).normalize().addScaledVector(faceAuCiel, -faceAuCiel.dot(_am1)).normalize();
-    let q = faceAuCiel;
-    if (!estSurTerreOuGlace(faceAuCiel) || Planete.altitude(faceAuCiel) < NIVEAU_DES_TERRES)
-      q =
-        Sphere.autourDe(
-          faceAuCiel,
-          0.25,
-          z => estSurTerreOuGlace(z) && Planete.altitude(z) > NIVEAU_DES_TERRES && !Sphere.plusProche(arbres, z, 0.04, t => !t.dead),
-          200
-        ) || null;
+    const q = LeverLesYeux.clairiere(faceAuCiel);
     if (q) {
       if (_am1.lengthSq() > 0.5) {
         nordDeLaVue.copy(_am1).addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
@@ -630,37 +622,13 @@ function amVa() {
     return;
   }
   if (o.k !== 'grues') {
-    /* au ras du sable, tourné vers eux */ const D = o.k === 'tortues' ? [0.05, 0.06, 0.07] : [0.1, 0.12, 0.085];
-    let q = null;
-    for (const d of D)
-      for (let i = 0; i < 14 && !q; i++) {
-        const z = Sphere.decaler(o.p, d, i * 0.449 * (i % 2 ? 1 : -1) + rnd(0, 0.3), new V3());
-        if (
-          estSurTerreOuGlace(z) &&
-          Planete.altitude(z) > NIVEAU_DES_TERRES &&
-          Planete.altitude(z) < 0.035 &&
-          Planete.altitude(Sphere.decaler(z, 0.03, 0, _am2)) < 0.045 &&
-          Planete.altitude(Sphere.decaler(z, 0.03, 2.1, _am2)) < 0.045 &&
-          Planete.altitude(Sphere.decaler(z, 0.03, 4.2, _am2)) < 0.045 &&
-          (o.k !== 'tortues' || _am1.copy(z).sub(o.p).dot(o.h) < 0.02) &&
-          !Sphere.plusProche(arbres, z, 0.035, t => !t.dead) &&
-          !Sphere.plusProche(rochers, z, 0.03, () => 1)
-        )
-          q = z;
-      }
-    if (q) {
-      faceAuCiel.copy(q);
-      nordDeLaVue.copy(o.p).addScaledVector(faceAuCiel, -faceAuCiel.dot(o.p)).normalize();
-      Regard.relireLesAngles();
-      positionDeVue.tth = null;
-      if (vieNocturne.entrer(0, q.clone())) {
-        o.va = 1;
-        return;
-      }
-    }
+    /* de tout près, à la loupe, posée sur eux */
+    Regard.viser(o.p);
+    confortDeVue.zd = 17;
+    return loupe.montrer(o.p);
   }
   Regard.viser(o.p);
-  confortDeVue.zd = o.k === 'grues' ? 19 : 12;
+  confortDeVue.zd = 19;
 }
 
 const amPleine = () => {

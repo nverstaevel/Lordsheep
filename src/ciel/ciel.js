@@ -337,6 +337,10 @@ class Ciel extends Systeme {
         ((b && sol && contemplation.idle > 3 && contemplation.balade && !confortDeVue.fol && !sousLaTerre.on ? 0.92 : 0) - this.lv) *
         Math.min(1, rdt * 0.7);
       if (!sol || confortDeVue.fol || sousLaTerre.on) this.pn = 0;
+      else if (this.voulu) {
+        this.voulu = 0;
+        this.pn = 1;
+      }
       this.pt += (this.pn - this.pt) * Math.min(1, rdt * 2.2);
       if (sol && this.k > 0.7 && !this.av && !sousLaTerre.on) {
         this.av = 1;

@@ -37,10 +37,6 @@ class ConfortDeVue {
       }
       const n = vieNocturne.D * f;
       if (n > 1.7) return vieNocturne.sortir();
-      if (n < 0.15 && vieNocturne.k > 0.95) {
-        vieNocturne.D = 0.15;
-        if (utInsiste(f)) return;
-      } else sousLaTerre.ac = 0;
       vieNocturne.D = clamp(n, 0.15, 1.7);
       return;
     }
@@ -54,7 +50,6 @@ class ConfortDeVue {
       }
       if (n > 1.5) return plongee.sortir();
       plongee.D = clamp(n, 0.3, 1.5);
-      if (n < 0.3 && plongee.k > 0.95 && !plongee.tp) utInsiste(f);
       return;
     }
 
@@ -64,7 +59,12 @@ class ConfortDeVue {
     if (f < 1 && z < zMin() && positionDeVue.d < 13.3) {
       if ((plongee.ac = (plongee.ac || 0) - Math.log(f)) > 0.1) {
         const g = rsVise();
-        if (g && vieNocturne.entrer(0, g)) return;
+        if (g) {
+          /* on insiste : la loupe prend le relais */
+          plongee.ac = 0;
+          this.zd = zMin();
+          return loupe.ouvrir(innerWidth / 2, innerHeight / 2);
+        }
         const p = plongee.vise();
         if (p && plongee.entrer(0, p)) return;
       }

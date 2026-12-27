@@ -10,7 +10,11 @@ class Loupe extends Systeme {
   /* la profondeur voulue, et celle où l'on est */
   P = 0.2;
   p = 0.2;
-  k = 0;
+  calme = 0;
+  /* un lieu à montrer dès que la planète y est ; et les pages déjà notées */
+  but = null;
+  suivie = null;
+  lues = new Set();
   lieu = null;
   /* vers la droite de l'écran, et ce que le verre embrasse de la planète */
   droite = new V3(1, 0, 0);
@@ -132,6 +136,7 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
 
   /* les touches de la planète la consultent d'abord ; vrai : elle a pris celle-ci */
   touche(e) {
+    this.suivie = null;
     const pas = 24,
       D = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key],
       surLaReglette = e.target === this.reglette;
@@ -167,16 +172,46 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     Sons.bruit('soin', faceAuCiel);
   }
 
+  /* aller voir quelque chose : on attend que la planète soit tournée, puis le verre se pose dessus */
+  montrer(p) {
+    this.ranger();
+    this.but = { p: p.clone(), t: 0 };
+  }
+
+  /* tant que la planète finit de tourner, le verre reste sur le lieu ; dès qu'on y touche, il est à nous */
+  seCaler() {
+    if (this.tenue || this.calme > 1) return (this.suivie = null);
+    const v = _nb.copy(this.suivie).multiplyScalar(Planete.rayonDuSol(this.suivie)).project(camera);
+    this.aller(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
+    this.vx = this.vy = 0;
+  }
+
+  attendre(rdt) {
+    const b = this.but;
+    if ((b.t += rdt) > 9 || confortDeVue.fol) return (this.but = null);
+    contemplation.idle = 0;
+    const loin = Sphere.distance(faceAuCiel, b.p) > 0.15;
+    /* la balade ou une autre envie avait détourné la planète : on la ramène */
+    if (loin && positionDeVue.tth === null) Regard.viser(b.p);
+    if (loin || !this.permise() || b.t < 0.8) return;
+    this.but = null;
+    this.ouvrir(innerWidth / 2, innerHeight / 2);
+    this.suivie = b.p;
+    this.seCaler();
+    this.P = this.p = -0.15;
+  }
+
   ranger() {
     if (!this.on) return;
     this.on = 0;
+    this.suivie = null;
     this.boite.hidden = true;
     this.bouton.setAttribute('aria-pressed', 'false');
     this.bouton.setAttribute('aria-label', 'Prendre la loupe');
   }
 
   recommencer() {
-    this.lieu = this.pays = null;
+    this.lieu = this.pays = this.but = null;
     if (this.monde) this.monde.habitants.maisons.recommencer();
   }
 
@@ -272,14 +307,35 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       M.habitants.arrive = 1;
       M.habitants.vues = [];
     }
+    /* tant que le regard court, la terre se tient tranquille ; quand il se pose, on découvre qui habite là */
+    this.calme =
+      avant && avant.distanceTo(but) < this.rayon * 0.25 + 0.002 && avant.distanceTo(p) < rdt * this.rayon * 0.6 ? this.calme + rdt : 0;
     this.lieu = p;
     if (this.bouge || !M.pose) {
       M.installer(p, this.droite, this.rayon, rdt);
       M.habitants.chercherLesArbres(p, this.droite, this.rayon);
     }
     this.pays = M.pays;
-    M.habitants.chercher(p, this.droite, this.rayon, rdt);
+    M.habitants.chercher(p, this.droite, this.rayon, rdt, this.calme > 0.35);
+    if (this.calme > 0.8) this.feuilleter();
     return true;
+  }
+
+  /* ce que l'on prend le temps de regarder entre dans le carnet */
+  feuilleter() {
+    const M = this.monde,
+      L = M.habitants.pages(this.p),
+      sol = { tourbe: 'uttourbe' }[this.pays] || (!HABITANTS[this.pays] && SSE[this.pays]);
+    if (this.p > 0.5) {
+      if (sol) L.push(sol);
+      if (ecosysteme.si === 3 && !M.mer) L.push('uthiver');
+    }
+    for (const k of L) {
+      const cle = k + Math.round(this.lieu.x * 12) + Math.round(this.lieu.y * 12) + Math.round(this.lieu.z * 12);
+      if (this.lues.has(cle)) continue;
+      this.lues.add(cle);
+      sousLaTerre.noter(k, this.lieu);
+    }
   }
 
   dessiner(rdt) {
@@ -289,8 +345,10 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
       this.bouton.classList.toggle('on', permise);
       this.bouton.inert = !permise;
     }
+    if (this.but) this.attendre(rdt);
     if (!this.on) return;
     if (!permise) return this.ranger();
+    if (this.suivie) this.seCaler();
     contemplation.idle = 0;
     if (this.tenue && this.tenue.bouge && (this.vx || this.vy)) camRot(this.vx * rdt * 0.35, this.vy * rdt * 0.35);
     this.p += (this.P - this.p) * Math.min(1, rdt * 8);
