@@ -665,7 +665,15 @@ rigUp(z2Duck, 'BBTT' + 'BBB'.repeat(2) + 'T' + 'NN' + 'HHH' + 'HHHHHH', {
   k: 0.3,
   l: 0.02
 });
-rigUp(z2Squir, 'BBHOOHHTLLLL', { n: [0.07, 0.02], h: [0.09, 0.03], hip: 0.04, t: [0.05, -0.04], tl: 0.06, k: 0.5 });
+rigUp(z2Squir, 'BBHOOHHTLLLL', {
+  cou: [0.027, 0.023, 0.008],
+  n: [0.07, 0.02],
+  h: [0.09, 0.03],
+  hip: 0.04,
+  t: [0.05, -0.04],
+  tl: 0.06,
+  k: 0.5
+});
 rigUp(z3Otter, 'Q', { hip: 0.2 });
 rigUp(z3Liz, 'Q', { hip: 0.1 });
 rigUp(z2Dolph, 'S', { hip: 0.3 });

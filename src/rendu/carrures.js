@@ -181,4 +181,158 @@ class Carrures {
       [Forme.sphere(r * 1.15, 6, 4), pied, Forme.place(0, -l, r * 0.3, 1, 0.6, large)]
     ];
   }
+
+  /* un tube lisse le long de points [centre, rayon, couleur] ; il s'assemble comme une pièce ordinaire */
+  static tube(Q, N = 12, pas = 5) {
+    const P = [],
+      C = [],
+      I = [],
+      n = Q.length,
+      cr = (f, k, u) => {
+        const a = f(Q[Math.max(0, k - 1)]),
+          b = f(Q[k]),
+          c = f(Q[k + 1]),
+          d = f(Q[Math.min(n - 1, k + 2)]);
+        return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3);
+      },
+      R = [];
+    for (let k = 0; k < n - 1; k++)
+      for (let i = 0; i < pas + (k === n - 2 ? 1 : 0); i++) {
+        const u = i / pas;
+        R.push([
+          new V3(
+            cr(q => q[0].x, k, u),
+            cr(q => q[0].y, k, u),
+            cr(q => q[0].z, k, u)
+          ),
+          Math.max(
+            1e-4,
+            cr(q => q[1], k, u)
+          ),
+          new THREE.Color(Q[k][2]).lerp(new THREE.Color(Q[k + 1][2]), u)
+        ]);
+      }
+    const t = new V3(),
+      x = new V3(1, 0, 0),
+      y = new V3();
+    R.forEach(([p, r, c], k) => {
+      t.subVectors(R[Math.min(R.length - 1, k + 1)][0], R[Math.max(0, k - 1)][0]).normalize();
+      y.crossVectors(t, x).normalize();
+      for (let j = 0; j < N; j++) {
+        const a = (j / N) * TAU,
+          ca = Math.cos(a) * r,
+          sa = Math.sin(a) * r;
+        P.push(p.x + ca, p.y + y.y * sa, p.z + y.z * sa);
+        C.push(c.r, c.g, c.b);
+      }
+    });
+    for (let k = 0; k < R.length - 1; k++)
+      for (let j = 0; j < N; j++) {
+        const a = k * N + j,
+          b = k * N + ((j + 1) % N);
+        I.push(a, b, a + N, b, b + N, a + N);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    g.setIndex(I);
+    g.computeVertexNormals();
+    const s = g.toNonIndexed();
+    s.userData.mrc = 1;
+    return [s, Q[0][2], new THREE.Matrix4()];
+  }
+
+  /* un cou fait de tronçons (héron, cygne) devient un seul cou */
+  static cous(L) {
+    const S = new Map(),
+      bout = ([g, , m], s) => new V3(0, (s * g.parameters.height) / 2, 0).applyMatrix4(m),
+      dans = p =>
+        p[0].type === 'CylinderGeometry' &&
+        !p[0].userData.patte &&
+        Math.abs(p[2].elements[12]) < 1e-3 &&
+        p[0].parameters.height > p[0].parameters.radiusTop;
+    for (let i = 0; i < L.length; i++) {
+      if (!dans(L[i])) continue;
+      let j = i;
+      while (j + 1 < L.length && dans(L[j + 1]) && L[j + 1][1] === L[i][1]) {
+        const r = L[j][0].parameters.radiusBottom * 1.6,
+          A = [bout(L[j], 1), bout(L[j], -1)],
+          B = [bout(L[j + 1], 1), bout(L[j + 1], -1)];
+        if (!A.some(a => B.some(b => a.distanceTo(b) < r))) break;
+        j++;
+      }
+      if (j - i >= 2) {
+        const Q = [];
+        for (let k = i; k <= j; k++) {
+          const p = L[k][0].parameters,
+            prec = Q.length ? Q[Q.length - 1][0] : null,
+            suiv =
+              k < j
+                ? bout(L[k + 1], 1)
+                    .add(bout(L[k + 1], -1))
+                    .multiplyScalar(0.5)
+                : null,
+            h = bout(L[k], 1),
+            b = bout(L[k], -1),
+            monte = prec ? b.distanceTo(prec) < h.distanceTo(prec) : h.distanceTo(suiv) < b.distanceTo(suiv),
+            d = monte ? [b, p.radiusBottom] : [h, p.radiusTop],
+            f = monte ? [h, p.radiusTop] : [b, p.radiusBottom];
+          if (!prec) Q.push([d[0], d[1], L[k][1]]);
+          else {
+            Q[Q.length - 1][0].add(d[0]).multiplyScalar(0.5);
+            Q[Q.length - 1][1] = (Q[Q.length - 1][1] + d[1]) / 2;
+          }
+          Q.push([f[0], f[1], L[k][1]]);
+          S.set(k, null);
+        }
+        S.set(i, Carrures.tube(Q, 12, 4));
+      }
+      i = j;
+    }
+    return S;
+  }
+
+  /* la nuque : entre deux boules posées l'une contre l'autre, une ligne qui coule */
+  static nuque(L, yeux) {
+    const B = L.map(([g, c, m], i) => {
+      if (g.type !== 'SphereGeometry') return null;
+      const e = m.elements,
+        R = g.parameters.radius;
+      return {
+        i,
+        c,
+        p: new V3(e[12], e[13], e[14]),
+        rx: R * Math.hypot(e[0], e[1], e[2]),
+        ry: R * Math.hypot(e[4], e[5], e[6]),
+        rz: R * Math.hypot(e[8], e[9], e[10])
+      };
+    }).filter(b => b && Math.abs(b.p.x) < 1e-3);
+    if (B.length < 2) return null;
+    const vol = b => b.rx * b.ry * b.rz,
+      corps = B.reduce((a, b) => (vol(b) > vol(a) ? b : a)),
+      o = yeux[0].p,
+      tete = B.filter(
+        b => b !== corps && b.rx > yeux[0].r * 1.7 && b.rx < corps.rx * 1.3 && b.p.distanceTo(o) < Math.max(b.rx, b.rz) * 1.35
+      ).sort((a, b) => vol(b) - vol(a))[0];
+    if (!tete) return null;
+    const d = tete.p.distanceTo(corps.p),
+      rt = Math.min(tete.rx, tete.ry, tete.rz),
+      rc = Math.min(corps.rx, corps.ry);
+    if (d < rc * 0.6 || d > corps.rz + rt * 1.6) return null;
+    const a = corps.p.clone().lerp(tete.p, 0.12),
+      m = corps.p.clone().lerp(tete.p, 0.55);
+    a.z += (tete.p.z - corps.p.z) * 0.12;
+    return [
+      Carrures.tube(
+        [
+          [a, rc * 0.7, corps.c],
+          [m, lerp(rc * 0.74, rt * 0.86, 0.6), corps.c],
+          [tete.p.clone(), rt * 0.8, tete.c]
+        ],
+        14,
+        4
+      ),
+      corps.i
+    ];
+  }
 }

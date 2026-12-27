@@ -129,15 +129,15 @@ const leafMesh = new THREE.InstancedMesh(leafGeo, Forme.matiere(1), MAXT);
 leafMesh.instanceMatrix = treeMesh.instanceMatrix;
 const rabbitMesh = new THREE.InstancedMesh(rabbitGeo, Forme.matiere(1), MAXRB);
 const CROWC = '#2c2c38',
-  CRB = '#f2a922';
+  CRB = '#26252e';
 const crowGeo = Forme.assembler([
   [Forme.sphere(0.09, 10, 8), CROWC, Forme.placeSimple(0, 0.13, 0, 0.85, 0.8, 1.35)],
   [Forme.sphere(0.065, 10, 8), CROWC, Forme.placeSimple(0, 0.21, 0.12)],
-  [Forme.cone(0.026, 0.1, 6), CRB, Forme.placeSimple(0, 0.2, 0.22, 1, 1, 1, Math.PI / 2)],
-  [Forme.sphere(0.022, 6, 5), '#ffffff', Forme.placeSimple(0.035, 0.235, 0.16)],
-  [Forme.sphere(0.022, 6, 5), '#ffffff', Forme.placeSimple(-0.035, 0.235, 0.16)],
-  [Forme.sphere(0.012, 6, 5), '#111111', Forme.placeSimple(0.04, 0.238, 0.178)],
-  [Forme.sphere(0.012, 6, 5), '#111111', Forme.placeSimple(-0.04, 0.238, 0.178)],
+  [Forme.cone(0.023, 0.105, 7), CRB, Forme.placeSimple(0, 0.203, 0.215, 1, 1, 1.25, Math.PI / 2 + 0.08)],
+  [Forme.sphere(0.0135, 7, 5), '#6a5a4a', Forme.placeSimple(0.046, 0.226, 0.153, 0.8, 1, 1)],
+  [Forme.sphere(0.0135, 7, 5), '#6a5a4a', Forme.placeSimple(-0.046, 0.226, 0.153, 0.8, 1, 1)],
+  [Forme.sphere(0.0105, 6, 5), '#111111', Forme.placeSimple(0.0495, 0.227, 0.1575)],
+  [Forme.sphere(0.0105, 6, 5), '#111111', Forme.placeSimple(-0.0495, 0.227, 0.1575)],
   [Forme.boite(0.08, 0.015, 0.13), CROWC, Forme.placeSimple(0, 0.14, -0.16, 1, 1, 1, 0.35)],
   [Forme.cylindre(0.008, 0.008, 0.07, 4), CRB, Forme.placeSimple(0.03, 0.035, 0)],
   [Forme.cylindre(0.008, 0.008, 0.07, 4), CRB, Forme.placeSimple(-0.03, 0.035, 0)]
@@ -176,7 +176,8 @@ const beavGeo = Forme.assembler([
 ]);
 {
   const P = [];
-  for (const k of [1, -1]) P.push(Genoux.pivot(0.08, 0.09, k), Genoux.pivot(0.08, 0.09, k), Genoux.pivot(0.08, -0.08, -k), Genoux.pivot(0.08, -0.08, -k));
+  for (const k of [1, -1])
+    P.push(Genoux.pivot(0.08, 0.09, k), Genoux.pivot(0.08, 0.09, k), Genoux.pivot(0.08, -0.08, -k), Genoux.pivot(0.08, -0.08, -k));
   Genoux.marquer(beavGeo, Object.fromEntries(P.map((m, i) => [9 + i, m])));
 }
 const beavMesh = new THREE.InstancedMesh(beavGeo, Forme.matiere(1), MAXBV);

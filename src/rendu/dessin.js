@@ -33,6 +33,7 @@ class Dessin {
   static ajouter(m, M4, c) {
     const i = m.count;
     if (i >= m.instanceMatrix.count) return -1;
+    if (m.pas) pasDesOiseaux.marcher(m, i, (M4 = _dsPas.copy(M4)));
     m.setMatrixAt(i, M4);
     if (c) m.setColorAt(i, c);
     m.count++;
@@ -113,3 +114,4 @@ class Dessin {
     return i;
   }
 }
+const _dsPas = new THREE.Matrix4();

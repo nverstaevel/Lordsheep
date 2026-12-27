@@ -513,7 +513,14 @@ function hdParts(g0) {
       gros = i;
     }
   });
+  const cous = Carrures.cous(L),
+    nuque = ye && !g0.rig ? Carrures.nuque(L, ye.y) : null;
   L.forEach((p, i) => {
+    if (cous.has(i)) {
+      const t = cous.get(i);
+      if (t) add(t, i, null);
+      return;
+    }
     const e = ye && ye.y.find(e => e.i === i),
       s = ye && ye.R0.find(r => r[0].i === i),
       o = e
@@ -553,7 +560,7 @@ function hdParts(g0) {
         [e.p.y, 2, e.r]
       );
   /* deux pattes en allumette : un oiseau, on lui rend ses doigts */
-  if (ye && !u.marques) {
+  if (ye && u !== rabbitGeo.userData && u !== beavGeo.userData) {
     const J = L.map(([g, c, m], i) => ({ g, c, m, i, p: g.parameters })).filter(
         o =>
           o.g.type === 'CylinderGeometry' &&
@@ -581,6 +588,7 @@ function hdParts(g0) {
       }
   }
   for (const q of Carrures.muscles(L, u)) add(q, 0);
+  if (nuque) add(nuque[0], nuque[1]);
   for (const [g, c, m, s] of u.plus || [])
     add(
       [g, c, m],
@@ -612,6 +620,7 @@ function hdMerge(g0) {
 }
 function hdPour(m) {
   const lo = m.userData.lo;
+  if (m.rigT) m.rigT.g0.rig = 1;
   if (lo.userData.finG) {
     let g = HDG.get(lo);
     if (!g) HDG.set(lo, (g = lo.userData.finG()));

@@ -288,8 +288,9 @@ class Castors {
       vp.copy(k.vp).multiplyScalar(R * (1 + Math.max(Planete.altitude(k.vp), 0)) + k.va + lift);
       orient(k.vp, Dessin.tourDeFace(k.vp, k.head), vp, TAILLES.crow);
       pose(pitch, yaw, roll, sy, 0);
-      crowMesh.setMatrixAt(ci, m4);
       _cwA.copy(m4);
+      if (!fl) pasDesOiseaux.marcher(crowMesh, ci, m4);
+      crowMesh.setMatrixAt(ci, m4);
       wingSet(crowWL, ci, 1, a, fold);
       wingSet(crowWR, ci, -1, a, fold);
       if (k.glow > 0 && Math.random() < rdt * 6) lancerGerbe(0, k.vp, ['#ffe9a0', '#ffffff'], 1, 0.3, 1, 0.6, 0.03, -0.3);
