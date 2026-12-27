@@ -1207,13 +1207,83 @@ class Aigle extends Animal {
 class Baleine extends Animal {
   /* la queue comprise, elle reste dans l'eau libre : au bord de la glace elle glisse vers le large et fait demi-tour */
   static LIMITE = 0.74;
+  /* du museau à la queue, et les deux nageoires : [vers l'avant, vers le côté] */
+  static CORPS = [
+    [0.16, 0],
+    [0.115, 0],
+    [0.06, 0.06],
+    [0.06, -0.06],
+    [0, 0.055],
+    [0, -0.055],
+    [-0.09, 0],
+    [-0.16, 0]
+  ];
+  static FOND = -0.012;
+
   garderLeLarge(dt) {
     this.eviterLaBanquise(dt);
-    this.chercherLeCreux(dt);
-    /* jamais plus près de la rive qu'à l'instant d'avant */
-    const h = Planete.altitude(this.p);
-    if (this.ici && h > -0.036 && h > this.ici.h && Sphere.distance(this.ici.p, this.p) < 0.05) this.p.copy(this.ici.p);
-    else this.ici = { p: this.ici ? this.ici.p.copy(this.p) : this.p.clone(), h };
+    if (!this.sEcarterDeLaRive(dt)) this.chercherLeCreux(dt);
+    this.serree = this.touche ? (this.serree || 0) + dt : Math.max(0, (this.serree || 0) - dt * 2);
+    if (this.serree > 6) this.gagnerLeLarge();
+  }
+
+  static estAuLarge(q) {
+    if (Planete.altitude(q) > -0.045 || Math.abs(q.y) > Baleine.LIMITE - 0.06) return false;
+    for (let i = 0; i < 8; i++) if (Planete.altitude(Sphere.decaler(q, 0.18, i * 0.785, _vb)) > -0.02) return false;
+    return true;
+  }
+
+  /* prise dans un détroit trop étroit pour elle : elle prend la route du large ; si personne ne la regarde, elle y est déjà */
+  gagnerLeLarge() {
+    this.serree = 0;
+    const q = Sphere.chercherLieu(Baleine.estAuLarge, 600);
+    if (!q) return;
+    if (this.p.dot(contemplation.vc) < 0.5 && q.dot(contemplation.vc) < 0.5) {
+      this.p.copy(q);
+      this.h.copy(Sphere.capAuHasard(q));
+      this.mg = null;
+      return;
+    }
+    const route = ocean.eviterLaCote(this, q, -0.036);
+    if (!route) return;
+    this.mg = [];
+    this.mt = 0;
+    for (let i = 2; i < route.length; i += 3) this.mg.push(Planete.directionDuPoint(route[i], new V3()));
+    this.mg.push(q);
+  }
+
+  /* tout ce qui, de son corps, touche la rive ou une île la repousse vers le large */
+  sEcarterDeLaRive(dt) {
+    const k = this.sc || 1;
+    let touche = 0;
+    _vb.crossVectors(this.p, this.h);
+    _vc.set(0, 0, 0);
+    for (const [a, c] of Baleine.CORPS) {
+      _va
+        .copy(this.p)
+        .addScaledVector(this.h, a * k)
+        .addScaledVector(_vb, c * k)
+        .normalize();
+      const h = Planete.altitude(_va);
+      if (h < Baleine.FOND) continue;
+      touche++;
+      _vc.addScaledVector(_va.sub(this.p).normalize(), -1);
+    }
+    this.touche = touche;
+    if (!touche) return false;
+    _vc.addScaledVector(this.p, -this.p.dot(_vc));
+    /* coincée des deux côtés : le creux le plus proche décidera */
+    if (_vc.length() < 0.3) return false;
+    _vc.normalize();
+    this.p.addScaledVector(_vc, dt * 0.05);
+    this.p.normalize();
+    Animal.prendreLeCap(this, _vc, dt * 0.7);
+    return true;
+  }
+
+  /* assez d'eau devant pour prendre son élan et retomber */
+  peutSauter() {
+    return [0, 0.12, 0.2, 0.28, 0.34].every(a => Planete.altitude(_va.copy(this.p).addScaledVector(this.h, a).normalize()) < -0.03);
   }
 
   chercherLeCreux(dt) {
@@ -1271,6 +1341,7 @@ class Baleine extends Animal {
       this.st = 'surface';
       this.t = 6.5;
     };
+    if (this.sEcarterDeLaRive(dt) && f.k === 'va') f.t = 99;
     if (f.k === 'va') {
       this.r += (R - 0.62 - this.r) * dt;
       this.pitch *= 1 - Math.min(1, dt);
@@ -1372,6 +1443,7 @@ class Baleine extends Animal {
       .lerp(m.h, Math.min(1, dt * 1.2))
       .addScaledVector(this.p, -this.p.dot(this.h))
       .normalize();
+    this.sEcarterDeLaRive(dt);
     const haut = m.st === 'surface' || m.st === 'rise' || m.fi;
     const p2 = this.r;
     this.st = m.st === 'surface' ? 'surface' : 'swim';
@@ -1384,6 +1456,26 @@ class Baleine extends Animal {
   }
 }
 class Castor extends Animal {
+  static PARTOUT = () => true;
+  attente = 0;
+  libre = 0;
+
+  /* par où il peut passer. S'il piétine depuis quatre secondes devant une berge, il grimpe */
+  passage(dt) {
+    if (this.libre > 0) {
+      this.libre -= dt;
+      return Castor.PARTOUT;
+    }
+    if (!this.repere || this.st === 2 || this.repere.distanceTo(this.p) > 0.012) {
+      this.repere = this.p.clone();
+      this.attente = 0;
+    } else if ((this.attente += dt) > 4) {
+      this.attente = 0;
+      this.libre = 8;
+    }
+    return beavOk;
+  }
+
   batirSonBarrage(dt) {
     const S = lesBarrages;
     if (!ruisseauxVivants.o) return false;
@@ -4286,6 +4378,85 @@ class Forme {
     return m;
   }
 }
+/* ================= v458 : les halos calculés =================
+   Un halo peint sur une toile (canvas) revient tacheté de rose et de vert sur iPhone et iPad : pour empêcher le pistage, le navigateur
+   y brouille les points. On calcule donc nous-mêmes chaque point, sans passer par une toile. */
+class TexturePeinte {
+  constructor(l, h = l) {
+    this.l = l;
+    this.h = h;
+    /* couleur déjà multipliée par l'opacité, puis l'opacité */
+    this.points = new Float32Array(l * h * 4);
+    this.fond = [255, 255, 255];
+  }
+
+  /* poser une couleur par-dessus ce qui est déjà peint */
+  poser(i, j, [r, v, b, a]) {
+    const o = (j * this.l + i) * 4,
+      P = this.points,
+      reste = 1 - a;
+    P[o] = r * a + P[o] * reste;
+    P[o + 1] = v * a + P[o + 1] * reste;
+    P[o + 2] = b * a + P[o + 2] * reste;
+    P[o + 3] = a + P[o + 3] * reste;
+  }
+
+  /* chaque point dit sa couleur : [rouge, vert, bleu, opacité] */
+  remplir(couleur) {
+    for (let j = 0; j < this.h; j++) for (let i = 0; i < this.l; i++) this.poser(i, j, couleur(i, j));
+    return this;
+  }
+
+  /* un dégradé rond, du rayon r0 au rayon r1. arrets : [place de 0 à 1, rouge, vert, bleu, opacité] ; aplati : 0,5 pour une ellipse couchée */
+  halo(x, y, r0, r1, arrets, aplati = 1) {
+    const dernier = arrets[arrets.length - 1],
+      c = [0, 0, 0, 0];
+    this.fond = dernier.slice(1, 4);
+    return this.remplir((i, j) => {
+      const u = clamp((Math.hypot(i + 0.5 - x, (j + 0.5) / aplati - y) - r0) / (r1 - r0), 0, 1);
+      let n = 1;
+      while (n < arrets.length - 1 && u > arrets[n][0]) n++;
+      const a = arrets[n - 1],
+        b = arrets[n],
+        k = clamp((u - a[0]) / (b[0] - a[0]), 0, 1);
+      for (let q = 0; q < 4; q++) c[q] = a[q + 1] + (b[q + 1] - a[q + 1]) * k;
+      return c;
+    });
+  }
+
+  /* un halo blanc : [place, opacité] */
+  haloBlanc(x, y, r0, r1, arrets, aplati) {
+    return this.halo(
+      x,
+      y,
+      r0,
+      r1,
+      arrets.map(([u, a]) => [u, 255, 255, 255, a]),
+      aplati
+    );
+  }
+
+  texture() {
+    const { l, h, points, fond } = this,
+      D = new Uint8Array(l * h * 4);
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < l; i++) {
+        /* la première ligne d'une texture est celle du bas */
+        const o = (j * l + i) * 4,
+          d = ((h - 1 - j) * l + i) * 4,
+          a = points[o + 3];
+        for (let q = 0; q < 3; q++) D[d + q] = Math.min(255, Math.round(a > 0.001 ? points[o + q] / a : fond[q]));
+        D[d + 3] = Math.round(255 * Math.min(1, a));
+      }
+    const t = new THREE.DataTexture(D, l, h, THREE.RGBAFormat);
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.unpackAlignment = 4;
+    t.needsUpdate = true;
+    return t;
+  }
+}
 /* ================= v379 : la carrure =================
    Une bête n'est pas un tonneau sur quatre bâtons. L'épaule et la cuisse sortent du corps, la patte s'affine au genou, et le pied dit comment on vit :
    sabot fendu, coussinets, large pied d'éléphant. */
@@ -5298,6 +5469,10 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.05, .28, .9) * bl * lk;
       float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
+#ifndef SOLP
+      /* sous la lune, une laine blanche reste une laine : claire, mais pas fluorescente */
+      { float mx = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), my = mx > .4 ? .4 + .24 * (1. - exp((.4 - mx) / .24)) : mx; vec3 nc = gl_FragColor.rgb * my / max(mx, .001); nc = mix(nc, vec3(dot(nc, vec3(.3, .59, .11))), .2 + .15 * smoothstep(.35, .8, mx)); gl_FragColor.rgb = mix(gl_FragColor.rgb, nc, nt); }
+#endif
       { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk;
 #ifndef SOLP
         /* à contre-jour : le corps s'assombrit un peu, son bord prend feu */
@@ -5376,7 +5551,8 @@ const rsK = { value: 0 },
     '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));' +
     /* le trait s'amincit du côté de la lumière, s'appuie du côté de l'ombre, et tremble un peu, comme une main */
     '\nvec3 hkn = normal;\n#ifdef USE_INSTANCING\nhkn = mat3(instanceMatrix) * hkn;\n#endif\nhk *= mix(1.3, .62, smoothstep(-.5, .8, dot(normalize(hkn), uEn))) * (1. + .16 * sin(dot(position, vec3(67., 53., 61.))));' +
-    '\nvAir = uAir.w * smoothstep(.2, 1.1, (distance(cameraPosition, hkw.xyz) - uAid.x) / uAid.y);',
+    /* la distance se lit devant l'œil : Three.js n'envoie pas la place de la caméra à cette matière-là, tout paraissait lointain et délavé */
+    '\nvAir = uAir.w * smoothstep(.3, 1.3, (length((modelViewMatrix * hkw).xyz) - uAid.x) / uAid.y);',
   hkSh = sh => {
     sh.uniforms.uRs = rsK;
     Object.assign(sh.uniforms, { uEn: NIGHT_U, uAir: AIRU, uAid: AIRD });
@@ -5385,7 +5561,7 @@ const rsK = { value: 0 },
       .replace('#include <common>', '#include <common>\nvarying float vAir; uniform vec4 uAir;')
       .replace(
         '#include <dithering_fragment>',
-        '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, min(.85, vAir * 1.5));'
+        '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, min(.6, vAir * 1.2));'
       );
     sh.vertexShader = sh.vertexShader
       .replace(
@@ -5410,18 +5586,13 @@ for (const [x, y, z, r] of [
   k.position.set(x, y, z);
   lune.add(k);
 }
-const glowTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const x = c.getContext('2d'),
-    g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,.45)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
-})();
+const glowTex = new TexturePeinte(64)
+  .haloBlanc(32, 32, 0, 32, [
+    [0, 1],
+    [0.35, 0.45],
+    [1, 0]
+  ])
+  .texture();
 function glowSprite(color) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, ...LUEUR, depthWrite: false }));
   scene.add(s);
@@ -6690,6 +6861,7 @@ class Castors {
       return;
     }
     if (b.batirSonBarrage(dt)) return;
+    const passe = b.passage(dt);
     const boost = S.boost > 0 ? 2 : 0.5;
     if (S.flee > 0 && b.st !== 4) {
       b.slap = 0.9;
@@ -6698,14 +6870,14 @@ class Castors {
       b.st = 4;
       b.tree = null;
       b.carry = 0;
-      if (!b.tg || Animal.marcherVers(b, b.tg, 0.07, dt, beavOk))
+      if (!b.tg || Animal.marcherVers(b, b.tg, 0.07, dt, passe))
         b.tg = Sphere.autourDe(S.w, 0.1, q => Planete.altitude(q) < 0 && !Planete.estPolaire(q), 10) || S.w;
       return;
     }
     switch (b.st) {
       case 0: {
         if ((b.t -= dt) > 0) {
-          if (!b.tg || Animal.marcherVers(b, b.tg, 0.022, dt, beavOk))
+          if (!b.tg || Animal.marcherVers(b, b.tg, 0.022, dt, passe))
             b.tg = Sphere.autourDe(S.w, 0.06, q => !Planete.estPolaire(q), 8) || S.w;
           return;
         }
@@ -6730,7 +6902,7 @@ class Castors {
           b.tree = null;
           return;
         }
-        if (b.p.dot(b.tree.p) > Math.cos(0.02) || Animal.marcherVers(b, b.tree.p, 0.045 * boost, dt, beavOk)) {
+        if (b.p.dot(b.tree.p) > Math.cos(0.02) || Animal.marcherVers(b, b.tree.p, 0.045 * boost, dt, passe)) {
           b.st = 2;
           b.t = 8 / boost;
         } else if (b.done) {
@@ -6768,7 +6940,7 @@ class Castors {
         return;
       }
       case 3:
-        if (b.p.dot(S.site) > Math.cos(0.02) || Animal.marcherVers(b, S.site, 0.04 * boost, dt, beavOk)) {
+        if (b.p.dot(S.site) > Math.cos(0.02) || Animal.marcherVers(b, S.site, 0.04 * boost, dt, passe)) {
           b.carry = 0;
           b.st = 0;
           b.t = S.done ? rnd(50, 90) : rnd(1, 3);
@@ -7482,15 +7654,9 @@ const m4 = new THREE.Matrix4(),
 
 const _qt = new THREE.Quaternion(),
   _sc = new V3();
-/* ---------- Particules d'activité (copeaux, brins d'herbe, éclats, poussière, Zzz, ronds dans l'eau) ---------- */
+/* ---------- Particules d'activité (copeaux, brins d'herbe, éclats, poussière, ronds dans l'eau) ---------- */
 const PMAX = 260,
   partMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.6, 7, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), PMAX);
-const zGeo = Forme.assembler([
-  [Forme.boite(0.16, 0.035, 0.02), '#ffffff', Forme.placeSimple(0, 0.07, 0)],
-  [Forme.boite(0.16, 0.035, 0.02), '#ffffff', Forme.placeSimple(0, -0.07, 0)],
-  [Forme.boite(0.035, 0.19, 0.02), '#ffffff', new THREE.Matrix4().makeRotationZ(-0.72)]
-]);
-const zMesh = new THREE.InstancedMesh(zGeo, new THREE.MeshBasicMaterial({ color: '#2f3f9e', vertexColors: true }), 40);
 const ringGeo = new THREE.TorusGeometry(1, 0.06, 4, 20);
 ringGeo.rotateX(Math.PI / 2);
 const ringMesh = new THREE.InstancedMesh(
@@ -7502,7 +7668,7 @@ const ringMesh = new THREE.InstancedMesh(
   const c = new THREE.Color('#fff');
   for (let i = 0; i < PMAX; i++) partMesh.setColorAt(i, c);
 }
-for (const m of [partMesh, zMesh, ringMesh]) {
+for (const m of [partMesh, ringMesh]) {
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false;
   m.count = 0;
@@ -7511,7 +7677,6 @@ for (const m of [partMesh, zMesh, ringMesh]) {
 const parts = [],
   _pc = new THREE.Color(),
   _pe = new THREE.Euler(),
-  _pn = new V3(),
   _pq = new THREE.Quaternion();
 function lancerParticule(kind, p, n, vx, vy, life, size, color, grav = 2.2) {
   if (echos.retenir(lancerParticule, kind, p, n, vx, vy, life, size, color, grav)) return;
@@ -7550,9 +7715,7 @@ function lancerGerbe(kind, p, cols, n, vx, vy, life, size, grav) {
 
 function avancerLesParticules(pdt) {
   let pi = 0,
-    zi = 0,
     ri = 0;
-  const cq = camera.quaternion;
   for (let i = parts.length - 1; i >= 0; i--) {
     const q = parts[i];
     q.t += pdt;
@@ -7577,15 +7740,6 @@ function avancerLesParticules(pdt) {
       partMesh.setMatrixAt(pi, m4);
       partMesh.setColorAt(pi, _pc.set(q.col));
       pi++;
-    } else if (q.kind === 1) {
-      Sphere.repere(q.n);
-      _pn
-        .copy(q.p)
-        .addScaledVector(q.n, q.t * 0.45)
-        .addScaledVector(_b1, Math.sin(q.t * 3) * 0.08);
-      const sc = (0.45 + k * 0.7) * (k > 0.8 ? (1 - k) / 0.2 : 1) * q.size;
-      m4.compose(_pn, cq, _sc.set(sc, sc, sc));
-      zMesh.setMatrixAt(zi++, m4);
     } else {
       _pq.setFromUnitVectors(UP, q.n);
       const sc = q.size * (0.3 + k * 1.2);
@@ -7594,11 +7748,9 @@ function avancerLesParticules(pdt) {
     }
   }
   partMesh.count = pi;
-  zMesh.count = zi;
   ringMesh.count = ri;
   partMesh.instanceMatrix.needsUpdate = true;
   if (partMesh.instanceColor) partMesh.instanceColor.needsUpdate = true;
-  zMesh.instanceMatrix.needsUpdate = true;
   ringMesh.instanceMatrix.needsUpdate = true;
 }
 /* Pose : coup d'outil (armé → frappe au moment du « hit ») */
@@ -9101,7 +9253,7 @@ class VueContemplation {
       }
       if (w.t <= 0) {
         const n = {
-          swim: Planete.altitude(w.p) < -0.05 && Math.random() < 0.3 ? 'saut' : 'rise',
+          swim: Math.random() < 0.3 && w.peutSauter() ? 'saut' : 'rise',
           rise: 'surface',
           surface: 'dive',
           dive: 'swim'
@@ -10471,11 +10623,7 @@ const czBfM = Forme.enNombre(czBfBody, MAXBF),
     ]);
 const czBfL = Forme.enNombre(bfWing(1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide })),
   czBfR = Forme.enNombre(bfWing(-1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide }));
-const czDriftM = Forme.enNombre(
-  new THREE.PlaneGeometry(1, 0.72),
-  MAXDP,
-  new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide })
-);
+const czDriftM = Forme.enNombre(new THREE.PlaneGeometry(1, 0.72), MAXDP, Forme.matiereBD({ color: '#ffffff', side: THREE.DoubleSide }));
 for (const [m, n, th] of [
   [czBird, MAXBI, 0.01],
   [czWhaleM, CZWH, 0.03],
@@ -13554,20 +13702,18 @@ function muFonds(now) {
 }
 /* le son attend un geste, n'importe lequel ; les écrans tactiles ne le donnent qu'au moment où le doigt se lève */
 function muGeste() {
-  if (sortieAudio && sortieAudio.ctx.state === 'running') return;
+  if (sortieAudio && sortieAudio.ctx.state === 'running' && !retourDuSon.fige) return;
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
   } catch (e) {}
+  if (sortieAudio && retourDuSon.fige) retourDuSon.refaire();
   audioInit();
-  if (sortieAudio && sortieAudio.ctx.state !== 'running') {
-    const r = sortieAudio.ctx.resume();
-    if (r && r.then) r.then(muPret, () => {});
-  }
+  retourDuSon.revenir();
   muPret();
 }
 function muPret() {
   const b = $('czMus'),
-    ok = !!sortieAudio && sortieAudio.ctx.state === 'running';
+    ok = !!sortieAudio && sortieAudio.ctx.state === 'running' && !retourDuSon.fige;
   b.hidden = ok || sndMode === 2;
   $('ldM').hidden = ok;
   return ok;
@@ -13610,8 +13756,8 @@ class SonsDAmbiance {
     });
     addEventListener('visibilitychange', () => {
       if (!sortieAudio) return;
-      if (document.hidden) sortieAudio.ctx.suspend();
-      else sortieAudio.ctx.resume().then(muPret, () => {});
+      if (document.hidden) retourDuSon.partir();
+      else retourDuSon.revenir();
       if (!document.hidden && this.on) this.veiller();
     });
     for (const k of ['fullscreenchange', 'webkitfullscreenchange'])
@@ -19795,6 +19941,7 @@ const SPR = { deer: 0.031, camel: 0.045, peng: 0.017 };
 /* collisions : les bêtes au sol se repoussent entre elles et contournent troncs, rochers et cactus.
    Le prédateur et sa proie ne se repoussent pas (sinon plus de chasse) ; l'ours qui se gratte, l'écureuil, le lézard sous sa pierre ont leurs exceptions */
 class Collisions {
+  static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
   oT = 0;
 
@@ -19855,6 +20002,22 @@ class Collisions {
     this.v = (this.v || 0) + 1;
   }
 
+  /* reculer tout droit, ou de biais si la place manque derrière */
+  reculer(p, sens, pas, ok) {
+    for (const a of Collisions.BIAIS) {
+      _zb
+        .crossVectors(p, sens)
+        .multiplyScalar(Math.sin(a) * pas)
+        .addScaledVector(sens, Math.cos(a) * pas)
+        .add(p)
+        .normalize();
+      if (!ok(_zb)) continue;
+      p.copy(_zb);
+      return true;
+    }
+    return false;
+  }
+
   propager(dt) {
     const A = [],
       vc = contemplation.vc,
@@ -19865,13 +20028,15 @@ class Collisions {
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
     for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
+    /* deux girafes en joute se touchent ; les autres leur laissent la place */
+    const joute = savane.on && savane.G && savane.G.st === 'duel' ? savane.G.D : [];
     const pr =
       betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
     for (const e of contemplation.walkers)
       if (e.kind !== 'peng')
         add(e, (SPR[e.kind] || 0.02) * Math.min(1, (e.sc || 1.45) / 1.45 + 0.2), e.ok || Planete.convientALaCourse, 0, fr(e));
     if (savaneEtLagune.on && savaneEtLagune.G)
-      for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.02 : (0.036 * e.sc) / 1.2, Planete.convientAuxElephants);
+      for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.024 : (0.044 * e.sc) / 1.2, Planete.convientAuxElephants);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
     if (jungle.on) {
       for (const m of jungle.C.M)
@@ -19890,7 +20055,7 @@ class Collisions {
       if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
     if (savane.on) {
-      for (const m of savane.G.M) if (savane.G.st !== 'duel') add(m, m.petit ? 0.016 : 0.025, Planete.convientAuxElephants, 0, 'n');
+      for (const m of savane.G.M) add(m, m.petit ? 0.018 : 0.03, Planete.convientAuxElephants, 0, 'n');
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
       if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
     }
@@ -19922,7 +20087,7 @@ class Collisions {
           mm = rx + ry;
         if (d < 1 - mm * mm * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
-        if (x.duel && x.duel === y.duel) continue;
+        if ((x.duel && x.duel === y.duel) || (joute.includes(x) && joute.includes(y))) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
         let m = rx + ry;
         if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
@@ -19936,10 +20101,11 @@ class Collisions {
         _zt.copy(x.p).sub(y.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
-        _zb.copy(x.p).addScaledVector(_zt, push).normalize();
-        if (okx(_zb)) x.p.copy(_zb);
-        _zb.copy(y.p).addScaledVector(_zt, -push).normalize();
-        if (oky(_zb)) y.p.copy(_zb);
+        const cede = this.reculer(x.p, _zt, push, okx),
+          cedeAussi = this.reculer(y.p, _zt, -push, oky);
+        /* l'un des deux est contre l'eau ou la falaise : l'autre fait tout le chemin */
+        if (!cede && cedeAussi) this.reculer(y.p, _zt, -push, oky);
+        if (cede && !cedeAussi) this.reculer(x.p, _zt, push, okx);
       }
     }
     /* les corbeaux au sol s'écartent des bêtes (c'est le corbeau qui bouge) */
@@ -20563,18 +20729,13 @@ const WXN = SUR_TELEPHONE ? 380 : 800,
   WXL = 14,
   WXLP = 16,
   WXW = 170;
-const wxDot = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const x = c.getContext('2d'),
-    g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.55, 'rgba(255,255,255,.9)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 32, 32);
-  return new THREE.CanvasTexture(c);
-})();
+const wxDot = new TexturePeinte(32)
+  .haloBlanc(16, 16, 0, 16, [
+    [0, 1],
+    [0.55, 0.9],
+    [1, 0]
+  ])
+  .texture();
 const wxPts = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(WXN * 3), 3));
@@ -41864,11 +42025,12 @@ class SavaneEtLagune {
       }
       W.t = Math.max(W.t, 60);
       for (const e of M) {
-        const r = e.petit ? 0.05 : 0.064;
+        const r = e.petit ? 0.05 : 0.07;
         svRond(W.p, r, e.i, n, G.a0, _sp);
         if (W.k < 1 && e.i) svRond(W.p, 0.11, e.i, n, G.a0, _sp);
         e.boit = 0;
-        if (!Planete.convientAuxElephants(_sp)) _sp.copy(W.p);
+        /* sa place est dans l'eau : au bord du cercle, là où il est, sans se serrer sur le puits */
+        if (!Planete.convientAuxElephants(_sp)) _sp.copy(Sphere.decalerVers(W.p, e.p, r));
         const pr = svVa(e, _sp, 0.012, dt),
           dw = Sphere.distance(e.p, W.p);
         e.at = !pr && dw < 0.1 && dw > 0.04 && e.p.dot(W.p) ? (e.at || 0) + dt : 0;
@@ -57238,7 +57400,7 @@ class Savane extends Chronique {
         if (!a.la) {
           if (Animal.allerA(a, a.tg, 0.012, dt) || a.bl > 4) a.la = 1;
         } else a.moving = 0;
-        b.tg.copy(a.p).addScaledVector(_k2.crossVectors(a.p, a.h).normalize(), 0.021).normalize();
+        b.tg.copy(a.p).addScaledVector(_k2.crossVectors(a.p, a.h).normalize(), 0.032).normalize();
         const d = Sphere.distance(b.p, b.tg);
         if (a.la || d > 0.05) {
           if (d < 0.004) {
@@ -76005,7 +76167,7 @@ function doReveil() {
   $('doT').hidden = true;
   doSon(1);
   reglerLaVitessepgSim(1);
-  if (sortieAudio && sortieAudio.ctx) sortieAudio.ctx.resume();
+  retourDuSon.revenir();
   douceurDuDoigt.mettre(0);
   relireLaBarre();
   contemplation.noteQ.unshift('Bonjour. Rien n’a bougé');
@@ -77695,14 +77857,14 @@ const roQd = {
     f: 9.5,
     C: Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.074, 11, 8), '#6f6a70', Forme.place(0, -0.004, -0.03, 0.82, 0.9, 1.55)],
-        [Forme.sphere(0.077, 11, 8), '#5f5a62', Forme.place(0, 0.018, 0.055, 0.82, 1.06, 0.95)],
+        [Forme.sphere(0.074, 11, 8), '#7a6a5a', Forme.place(0, -0.004, -0.03, 0.82, 0.9, 1.55)],
+        [Forme.sphere(0.077, 11, 8), '#665749', Forme.place(0, 0.018, 0.055, 0.82, 1.06, 0.95)],
         ...[0.012, 0.034, 0.056, 0.078, 0.1].map(z => {
           const k = 1.012 * Math.sqrt(1 - Math.pow((z - 0.055) / 0.073, 2));
-          return [Forme.cylindre(1, 1, 0.0055, 11), '#46424a', Forme.place(0, 0.018, z, 0.0632 * k, 1, 0.0817 * k, Math.PI / 2)];
+          return [Forme.cylindre(1, 1, 0.0055, 11), '#453a33', Forme.place(0, 0.018, z, 0.0632 * k, 1, 0.0817 * k, Math.PI / 2)];
         }),
-        Forme.branche(Forme.point(0, 0.035, 0.085), Forme.point(0, 0.058, 0.155), 0.044, 0.031, '#5f5a62'),
-        ...roCr(0.06, 0.135, 0.1, 0.098, 6, '#221e22'),
+        Forme.branche(Forme.point(0, 0.035, 0.085), Forme.point(0, 0.058, 0.155), 0.044, 0.031, '#665749'),
+        ...roCr(0.06, 0.135, 0.1, 0.098, 6, '#231d1a'),
         ...[0.1, 0.118, 0.136].map(z => [Forme.cone(0.014, 0.055, 5), '#e4ddd0', Forme.place(0, 0.0, z, 0.7, 1, 1, Math.PI)])
       ]),
       RON.g,
@@ -77710,24 +77872,24 @@ const roQd = {
     ),
     H: Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.033, 9, 7), '#4a454c', Forme.place(0, 0.01, 0.004, 0.88, 1, 1)],
-        [Forme.sphere(0.023, 8, 6), '#2f2a30', Forme.place(0, -0.016, 0.036, 0.82, 1.45, 0.95, -0.5)],
-        [Forme.sphere(0.0185, 7, 5), '#221e22', Forme.place(0, -0.038, 0.052, 1.05, 0.8, 0.8)],
+        [Forme.sphere(0.033, 9, 7), '#4c4038', Forme.place(0, 0.01, 0.004, 0.88, 1, 1)],
+        [Forme.sphere(0.023, 8, 6), '#2f2723', Forme.place(0, -0.016, 0.036, 0.82, 1.45, 0.95, -0.5)],
+        [Forme.sphere(0.0185, 7, 5), '#231d1a', Forme.place(0, -0.038, 0.052, 1.05, 0.8, 0.8)],
         ...[1, -1].flatMap(k => [
-          Forme.branche(Forme.point(k * 0.012, 0.034, 0.002), Forme.point(k * 0.05, 0.03, 0.008), 0.009, 0.0065, '#3a3236'),
+          Forme.branche(Forme.point(k * 0.012, 0.034, 0.002), Forme.point(k * 0.05, 0.03, 0.008), 0.009, 0.0065, '#3a322c'),
           Forme.branche(Forme.point(k * 0.049, 0.029, 0.008), Forme.point(k * 0.058, 0.062, 0.004), 0.0065, 0.002, '#c9b48c')
         ]),
-        ...jgOr(0.018, 0.036, -0.012, 0.012, '#5f5a62', '#46424a'),
+        ...jgOr(0.018, 0.036, -0.012, 0.012, '#665749', '#453a33'),
         ...Forme.oeil(0.0245, 0.012, 0.022, 0.0054)
       ]),
       RON.g,
       0.006
     ),
-    P: Forme.enNombreAvecContour(jgPa(0.0138, 0.154, '#5f5a62', '#221e22'), RON.g * 4, 0.005),
+    P: Forme.enNombreAvecContour(jgPa(0.0138, 0.154, '#665749', '#231d1a'), RON.g * 4, 0.005),
     Q: Forme.enNombreAvecContour(
       Forme.assembler([
-        Forme.branche(Forme.point(0, 0, 0), Forme.point(0, -0.05, -0.018), 0.006, 0.005, '#5f5a62'),
-        [Forme.sphere(0.0135, 6, 5), '#221e22', Forme.place(0, -0.078, -0.024, 0.8, 2.4, 0.8)]
+        Forme.branche(Forme.point(0, 0, 0), Forme.point(0, -0.05, -0.018), 0.006, 0.005, '#665749'),
+        [Forme.sphere(0.0135, 6, 5), '#231d1a', Forme.place(0, -0.078, -0.024, 0.8, 2.4, 0.8)]
       ]),
       RON.g,
       0.004
@@ -78283,25 +78445,20 @@ function klPenche() {
 
 /* ---------- la brume des creux ---------- */
 const klTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 64;
-  const x = c.getContext('2d');
+  const T = new TexturePeinte(128, 64);
   for (const [a, b, r, k] of [
     [64, 33, 30, 0.95],
     [36, 38, 24, 0.85],
     [92, 38, 24, 0.85],
     [52, 27, 20, 0.7],
     [78, 26, 20, 0.7]
-  ]) {
-    const g = x.createRadialGradient(a, b, 0, a, b, r);
-    g.addColorStop(0, `rgba(255,255,255,${k})`);
-    g.addColorStop(0.5, `rgba(255,255,255,${k * 0.45})`);
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 128, 64);
-  }
-  return new THREE.CanvasTexture(c);
+  ])
+    T.haloBlanc(a, b, 0, r, [
+      [0, k],
+      [0.5, k * 0.45],
+      [1, 0]
+    ]);
+  return T.texture();
 })();
 const klBru = Forme.enNombre(
   new THREE.PlaneGeometry(1, 0.5),
@@ -84256,7 +84413,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v457',
+      'Lordsheep v458',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -88635,13 +88792,13 @@ const MOUVEMENTS_DE_TOUS = {
     L: () => (savaneEtLagune.on && savaneEtLagune.G ? savaneEtLagune.G.M : []),
     v: 0.013,
     f: 0.06,
-    w: () => [0.2, 0.74],
+    w: () => [0.27, 0.74],
     ok: q => Planete.convientAuxElephants(q)
   },
   girafe: {
     L: () => (savane.on && savane.G ? savane.G.M : []),
     v: 0.011,
-    w: () => [0.12, 0],
+    w: () => [0.17, 0],
     ok: q => Planete.convientAuxElephants(q),
     non: ['museau', 'repos']
   },
@@ -91146,30 +91303,30 @@ const NUC = SUR_TELEPHONE ? { c: 34, m: 60, p: 60 } : { c: 54, m: 100, p: 90 },
   _nuM = new THREE.Matrix4();
 /* un filament : de la glace peignée par le vent */
 const nuTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 64;
-  const x = c.getContext('2d');
-  x.lineCap = 'round';
+  const T = new TexturePeinte(256, 64);
   for (let i = 0; i < 46; i++) {
     const y = 32 + 24 * Math.sin(i * 2.4) * ((i * 0.37) % 1),
       a = 14 + 60 * ((i * 0.61) % 1),
-      b = 150 + 92 * ((i * 0.43) % 1);
-    for (let k = 0; k < 3; k++) {
-      x.strokeStyle = `rgba(255,255,255,${0.035 + 0.03 * k})`;
-      x.lineWidth = 7 - k * 2.6;
-      x.beginPath();
-      x.moveTo(a, y);
-      x.quadraticCurveTo((a + b) / 2, y - 9, b, y - 3 + 13 * ((i * 0.29) % 1) - 10);
-      x.stroke();
+      b = 150 + 92 * ((i * 0.43) % 1),
+      fin = y - 3 + 13 * ((i * 0.29) % 1) - 10;
+    for (let px = Math.floor(a) - 4; px < Math.min(256, b + 4); px++) {
+      const u = clamp((px + 0.5 - a) / (b - a), 0, 1),
+        milieu = (1 - u) * (1 - u) * y + 2 * u * (1 - u) * (y - 9) + u * u * fin,
+        bout = Math.abs(px + 0.5 - a - (b - a) * u);
+      for (let py = Math.max(0, Math.floor(milieu) - 5); py < Math.min(64, milieu + 5); py++) {
+        const d = Math.hypot(bout, py + 0.5 - milieu);
+        for (let k = 0; k < 3; k++) T.poser(px, py, [255, 255, 255, (0.035 + 0.03 * k) * clamp((7 - k * 2.6) / 2 - d + 0.5, 0, 1)]);
+      }
     }
   }
-  const g = x.getImageData(0, 0, 256, 64);
-  for (let j = 0; j < 64; j++)
-    for (let i = 0; i < 256; i++)
-      g.data[(j * 256 + i) * 4 + 3] *= Math.sin((Math.PI * (i + 0.5)) / 256) ** 0.7 * Math.sin((Math.PI * (j + 0.5)) / 64) ** 0.5;
-  x.putImageData(g, 0, 0);
-  return new THREE.CanvasTexture(c);
+  return new TexturePeinte(256, 64)
+    .remplir((i, j) => [
+      255,
+      255,
+      255,
+      T.points[(j * 256 + i) * 4 + 3] * Math.sin((Math.PI * (i + 0.5)) / 256) ** 0.7 * Math.sin((Math.PI * (j + 0.5)) / 64) ** 0.5
+    ])
+    .texture();
 })();
 const nuCir = Forme.enNombre(
   (() => {
@@ -95006,20 +95163,15 @@ const amGru = Forme.enNombreAvecContour(
     AMN.g * 2
   );
 /* le halo de glace : un anneau, deux soleils de côté */
-const amHaT = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const x = c.getContext('2d'),
-    g = x.createRadialGradient(128, 128, 86, 128, 128, 126);
-  g.addColorStop(0, 'rgba(255,120,80,0)');
-  g.addColorStop(0.12, 'rgba(255,150,110,.75)');
-  g.addColorStop(0.3, 'rgba(255,238,190,.7)');
-  g.addColorStop(0.52, 'rgba(205,232,255,.36)');
-  g.addColorStop(1, 'rgba(210,232,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(c);
-})();
+const amHaT = new TexturePeinte(256)
+  .halo(128, 128, 86, 126, [
+    [0, 255, 120, 80, 0],
+    [0.12, 255, 150, 110, 0.75],
+    [0.3, 255, 238, 190, 0.7],
+    [0.52, 205, 232, 255, 0.36],
+    [1, 210, 232, 255, 0]
+  ])
+  .texture();
 const amHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: amHaT, transparent: true, opacity: 0, depthWrite: false, ...LUEUR })),
   amS1 = glowSprite('#ffe2b0'),
   amS2 = glowSprite('#ffe2b0');
@@ -97391,9 +97543,7 @@ const mtoLU = mtoU({ uBox: { value: 3.4 } }),
   mtoLG = mtoAdd(mtoGL, MTOV, MTOF, mtoLU);
 /* les volutes : poudrerie, poussière, brume de bruine ; et le mur de sable qui avance */
 const mtoTx = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d');
+  const T = new TexturePeinte(128);
   let s = 11;
   const al = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) {
@@ -97401,14 +97551,13 @@ const mtoTx = (() => {
       d = Math.sqrt(al()) * 36,
       r = 14 + al() * 16,
       px = 64 + Math.cos(a) * d,
-      py = 64 + Math.sin(a) * d,
-      g = x.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, 'rgba(255,255,255,.34)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 128, 128);
+      py = 64 + Math.sin(a) * d;
+    T.haloBlanc(px, py, 0, r, [
+      [0, 0.34],
+      [1, 0]
+    ]);
   }
-  return new THREE.CanvasTexture(c);
+  return T.texture();
 })();
 const MTOBV = `attribute vec4 aR; uniform vec3 uC, uA, uB; uniform float uT, uRad, uHt, uG, uBox, uI, uFr; uniform vec2 uO; varying vec2 vU; varying float vA, vH; ${MTOG} void main() { vec2 q; float h, s, f = 1.; if (uBox > 0.) { q = (fract(aR.xy + uO / (2. * uBox)) - .5) * 2. * uBox; h = aR.z * uHt; s = .8 + .7 * aR.w; f = (1. - smoothstep(uBox * .55, uBox * .95, length(q))); } else { float y = (aR.y - .5) * 2.; q = vec2(uFr - .55 * y * y * uRad - aR.x * aR.x * 1.5, y * uRad); h = pow(aR.z, 1.25) * uHt * (1. - .5 * y * y) * (1. - .3 * aR.x); s = .42 + .4 * aR.w; f = 1. - smoothstep(.75, 1., abs(y)); }
   h += .05 * sin(uT * .9 + aR.w * 30.); vec3 p = mtP(q, h), e = normalize(cameraPosition - p), d = normalize(p); float D = distance(cameraPosition, p), a = uT * (.25 + .5 * aR.w) * (aR.y > .5 ? 1. : -1.) + aR.x * 6.28; vec3 rt = normalize(cross(d, e)), up = cross(e, rt); vec2 k = vec2(cos(a) * position.x - sin(a) * position.y, sin(a) * position.x + cos(a) * position.y); vU = position.xy * .5 + .5; vH = k.y * .5 + .5; vA = uI * f * smoothstep(uBox > 0. ? .5 : .7, uBox > 0. ? 1.5 : 2., D); p += (rt * k.x + up * k.y) * s; if (vA < .01) p = vec3(0.); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
@@ -101214,17 +101363,10 @@ function lcBut() {
   return clamp(-c * 0.85 + s - 0.12, -0.5, 1);
 }
 const lacTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const x = c.getContext('2d'),
-    r = hasardSeme(77);
-  x.fillStyle = '#a98a62';
-  x.fillRect(0, 0, 256, 256);
-  const P = Array.from({ length: 46 }, () => [r() * 256, r() * 256]);
-  const D = x.getImageData(0, 0, 256, 256),
-    d = D.data;
-  for (let j = 0; j < 256; j++)
-    for (let i = 0; i < 256; i++) {
+  const r = hasardSeme(77),
+    P = Array.from({ length: 46 }, () => [r() * 256, r() * 256]);
+  const t = new TexturePeinte(256)
+    .remplir((i, j) => {
       let a = 1e9,
         b = 1e9,
         k = 0;
@@ -101239,14 +101381,10 @@ const lacTex = (() => {
         } else if (q < b) b = q;
       }
       const e = Math.sqrt(b) - Math.sqrt(a),
-        s = e < 2.2 ? 0.62 : 0.94 + 0.1 * (((k * 37) % 10) / 10),
-        o = (j * 256 + i) * 4;
-      d[o] *= s;
-      d[o + 1] *= s;
-      d[o + 2] *= s;
-    }
-  x.putImageData(D, 0, 0);
-  const t = new THREE.CanvasTexture(c);
+        s = e < 2.2 ? 0.62 : 0.94 + 0.1 * (((k * 37) % 10) / 10);
+      return [169 * s, 138 * s, 98 * s, 1];
+    })
+    .texture();
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 })();
@@ -104130,12 +104268,7 @@ const TYPES_DE_SOIR = {
 /* l'anneau de givre */
 const clsH = (() => {
   const n = 256,
-    c = document.createElement('canvas');
-  c.width = c.height = n;
-  const x = c.getContext('2d'),
-    I = x.createImageData(n, n);
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
+    T = new TexturePeinte(n).remplir((i, j) => {
       const u = (i - n / 2 + 0.5) / (n / 2),
         v = (j - n / 2 + 0.5) / (n / 2),
         r = Math.hypot(u, v),
@@ -104144,17 +104277,10 @@ const clsH = (() => {
         s = Math.exp(-(Math.pow(Math.abs(u) - 0.77, 2) / 0.0028 + (v * v) / 0.0012)),
         q = Math.exp(-(Math.pow((Math.abs(u) - 0.84) / 0.1, 2) + (v * v) / 0.0004)) * (Math.abs(u) > 0.77 ? 0.6 : 0),
         a = Math.min(1, a0 * 0.34 + s * 0.95 + q * 0.5) * clamp((1 - r) * 12, 0, 1),
-        k = clamp((r - 0.72) / 0.09, 0, 1),
-        o = (j * n + i) * 4;
-      I.data[o] = 255;
-      I.data[o + 1] = 214 + 38 * k;
-      I.data[o + 2] = 176 + 79 * k;
-      I.data[o + 3] = 255 * a;
-    }
-  x.putImageData(I, 0, 0);
-  const s = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0, ...LUEUR })
-  );
+        k = clamp((r - 0.72) / 0.09, 0, 1);
+      return [255, 214 + 38 * k, 176 + 79 * k, a];
+    });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.texture(), transparent: true, depthWrite: false, opacity: 0, ...LUEUR }));
   s.visible = false;
   s.renderOrder = -3;
   scene.add(s);
@@ -105863,20 +105989,20 @@ for (const m of [tbSol, tbEau]) {
   scene.add(m);
 }
 let tbQ = [];
-const tbBruT = (() => {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 64;
-  const x = c.getContext('2d');
-  x.scale(1, 0.5);
-  const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0, 'rgba(255,255,255,.85)');
-  g.addColorStop(0.5, 'rgba(255,255,255,.36)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-})();
+const tbBruT = new TexturePeinte(128, 64)
+  .haloBlanc(
+    64,
+    64,
+    4,
+    62,
+    [
+      [0, 0.85],
+      [0.5, 0.36],
+      [1, 0]
+    ],
+    0.5
+  )
+  .texture();
 /** n nappes de brume, encore invisibles. */
 const nappesDeBrume = n =>
   Array.from({ length: n }, () => {
@@ -115848,7 +115974,8 @@ class PasDesOiseaux {
       marche = !haut && d < l * 1.5 && v > l * 0.15 && v < l * 14;
     o.a += ((marche ? clamp(0.3 + (v / l) * 0.06, 0.3, 0.75) : 0) - o.a) * Math.min(1, dt * 9);
     if (marche) o.ph += Math.min(dt * 26, (d * TAU) / (4 * l * Math.sin(Math.max(0.3, o.a))));
-    o.vol += ((haut ? 1 : 0) - o.vol) * Math.min(1, dt * 5);
+    /* perché dans un arbre, il est haut mais ne vole pas : il se tient sur ses pattes */
+    o.vol += ((haut && v > l * 0.8 ? 1 : 0) - o.vol) * Math.min(1, dt * 5);
     if (o.vol > 0.03) {
       this.st.vol++;
       Genoux.ranger(M, o.vol);
@@ -118248,25 +118375,18 @@ const brsM = Forme.enNombre(
     depthWrite: false,
     side: THREE.DoubleSide,
     ...LUEUR,
-    map: (() => {
-      const c = document.createElement('canvas');
-      c.width = 32;
-      c.height = 64;
-      const x = c.getContext('2d'),
-        I = x.createImageData(32, 64);
-      for (let j = 0; j < 64; j++)
-        for (let i = 0; i < 32; i++) {
-          const u = (i - 15.5) / 15.5,
-            w = j / 63,
-            a =
-              Math.max(0, 1 - u * u) ** 2 *
-              Math.sin(Math.PI * Math.min(1, w * 0.97 + 0.02)) ** 0.8 *
-              (0.7 + 0.3 * Math.sin(w * 11 + u * 3));
-          I.data.set([255, 255, 255, 255 * a], (j * 32 + i) * 4);
-        }
-      x.putImageData(I, 0, 0);
-      return new THREE.CanvasTexture(c);
-    })()
+    map: new TexturePeinte(32, 64)
+      .remplir((i, j) => {
+        const u = (i - 15.5) / 15.5,
+          w = j / 63;
+        return [
+          255,
+          255,
+          255,
+          Math.max(0, 1 - u * u) ** 2 * Math.sin(Math.PI * Math.min(1, w * 0.97 + 0.02)) ** 0.8 * (0.7 + 0.3 * Math.sin(w * 11 + u * 3))
+        ];
+      })
+      .texture()
   })
 );
 
@@ -118424,25 +118544,20 @@ const sbBru = Forme.enNombre(
     depthWrite: false,
     side: THREE.DoubleSide,
     ...LUEUR,
-    map: (() => {
-      const c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 32;
-      const x = c.getContext('2d'),
-        I = x.createImageData(128, 32);
-      for (let j = 0; j < 32; j++)
-        for (let i = 0; i < 128; i++) {
-          const u = (i - 63.5) / 63.5,
-            w = 1 - j / 31,
-            a =
-              Math.max(0, 1 - u * u) ** 1.7 *
-              Sphere.adoucir(0, 0.25, w) *
-              Sphere.adoucir(1, 0.3 + 0.12 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 13), w);
-          I.data.set([255, 255, 255, 255 * a], (j * 128 + i) * 4);
-        }
-      x.putImageData(I, 0, 0);
-      return new THREE.CanvasTexture(c);
-    })()
+    map: new TexturePeinte(128, 32)
+      .remplir((i, j) => {
+        const u = (i - 63.5) / 63.5,
+          w = 1 - j / 31;
+        return [
+          255,
+          255,
+          255,
+          Math.max(0, 1 - u * u) ** 1.7 *
+            Sphere.adoucir(0, 0.25, w) *
+            Sphere.adoucir(1, 0.3 + 0.12 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 13), w)
+        ];
+      })
+      .texture()
   })
 );
 /* les feuilles à contre-jour : la lumière les traverse quand on regarde vers le soleil */
@@ -123749,34 +123864,26 @@ class TroisSoleils extends Systeme {
 }
 const troisSoleils = new TroisSoleils();
 function pheFait() {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 256;
-  const x = cv.getContext('2d');
-  x.clearRect(0, 0, 256, 256);
-  const g = x.createRadialGradient(128, 128, 96, 128, 128, 124);
-  g.addColorStop(0, 'rgba(255,170,110,0)');
-  g.addColorStop(0.3, 'rgba(255,186,130,.5)');
-  g.addColorStop(0.55, 'rgba(255,248,225,.42)');
-  g.addColorStop(1, 'rgba(190,220,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 256, 256);
-  for (const s of [1, -1]) {
-    const h = x.createRadialGradient(128 + s * 109, 128, 0, 128 + s * 109, 128, 19);
-    h.addColorStop(0, 'rgba(255,255,240,.95)');
-    h.addColorStop(0.35, 'rgba(255,214,150,.6)');
-    h.addColorStop(1, 'rgba(255,170,120,0)');
-    x.fillStyle = h;
-    x.fillRect(0, 0, 256, 256);
-  }
-  const h = x.createRadialGradient(128, 22, 0, 128, 22, 22);
-  h.addColorStop(0, 'rgba(255,255,245,.4)');
-  h.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = h;
-  x.fillRect(80, 0, 96, 60);
+  const T = new TexturePeinte(256).halo(128, 128, 96, 124, [
+    [0, 255, 170, 110, 0],
+    [0.3, 255, 186, 130, 0.5],
+    [0.55, 255, 248, 225, 0.42],
+    [1, 190, 220, 255, 0]
+  ]);
+  for (const s of [1, -1])
+    T.halo(128 + s * 109, 128, 0, 19, [
+      [0, 255, 255, 240, 0.95],
+      [0.35, 255, 214, 150, 0.6],
+      [1, 255, 170, 120, 0]
+    ]);
+  T.haloBlanc(128, 22, 0, 22, [
+    [0, 0.4],
+    [1, 0]
+  ]);
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(cv),
+      map: T.texture(),
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -133821,7 +133928,7 @@ class Flaque extends Systeme {
           this.st.bains++;
         }
         if (Math.random() < dt * 9 && Math.sin(now * 2.1) > -0.2) {
-          lancerParticule(1, _flA.copy(b.p).multiplyScalar(b.y + 0.03), b.p, 0.12, 0.35, 0.5, 0.05, '#e8f8ff');
+          lancerParticule(0, _flA.copy(b.p).multiplyScalar(b.y + 0.03), b.p, 0.12, 0.35, 0.5, 0.018, '#e8f8ff');
           this.rond(0.25 + rnd(-0.1, 0.1), 0.1, 1.4);
         }
       }
@@ -136955,7 +137062,7 @@ class ChasseursDeNuit extends Systeme {
       o.gr = Math.sin(o.t * 0.8) > -0.2 ? 1 : 0;
       if (o.gr && Math.random() < dt * 7 && Regard.estPres(o.p))
         lancerParticule(
-          1,
+          0,
           _cnA
             .copy(o.p)
             .addScaledVector(o.h, 0.012)
@@ -136965,7 +137072,7 @@ class ChasseursDeNuit extends Systeme {
           0.1,
           0.25,
           0.6,
-          0.05,
+          0.02,
           '#b07a4a'
         );
       if (o.t > 0) return;
@@ -139087,19 +139194,14 @@ const CRA = { v: SUR_TELEPHONE ? 3 : 5, n: 26, m: 6 };
 }
 const craA = new THREE.Sprite(
   new THREE.SpriteMaterial({
-    map: (() => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const x = c.getContext('2d'),
-        g = x.createRadialGradient(128, 128, 90, 128, 128, 126);
-      g.addColorStop(0, 'rgba(210,225,255,0)');
-      g.addColorStop(0.28, 'rgba(255,226,205,.75)');
-      g.addColorStop(0.45, 'rgba(235,240,255,.7)');
-      g.addColorStop(1, 'rgba(170,200,255,0)');
-      x.fillStyle = g;
-      x.fillRect(0, 0, 256, 256);
-      return new THREE.CanvasTexture(c);
-    })(),
+    map: new TexturePeinte(256)
+      .halo(128, 128, 90, 126, [
+        [0, 210, 225, 255, 0],
+        [0.28, 255, 226, 205, 0.75],
+        [0.45, 235, 240, 255, 0.7],
+        [1, 170, 200, 255, 0]
+      ])
+      .texture(),
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -139876,6 +139978,74 @@ class MusiqueDesScenes extends Systeme {
 }
 const musiqueDesScenes = new MusiqueDesScenes();
 musiqueDesScenes.brancher();
+/* ================= v458 : le retour du son =================
+   Quand on quitte le navigateur puis qu'on revient, certains (iPhone, iPad) rendent un son « en marche » dont l'horloge reste arrêtée,
+   ou refusent de le reprendre. On regarde donc si l'horloge avance vraiment ; sinon on insiste, puis on refait la sortie au prochain geste. */
+class RetourDuSon {
+  static PATIENCE = 500;
+  static ESSAIS = 4;
+  fige = false;
+  attente = 0;
+  refaits = 0;
+
+  partir() {
+    clearTimeout(this.attente);
+    if (sortieAudio) RetourDuSon.sansBruit(() => sortieAudio.ctx.suspend());
+  }
+
+  revenir() {
+    this.essayer(1);
+  }
+
+  /* la minuterie du soir a éteint la musique : on ne la rallume pas */
+  attendu() {
+    return !!sortieAudio && !document.hidden && !douceurDuDoigt.fin;
+  }
+
+  essayer(n) {
+    clearTimeout(this.attente);
+    if (!this.attendu()) return;
+    const { ctx } = sortieAudio,
+      depart = ctx.currentTime;
+    RetourDuSon.sansBruit(() => ctx.resume());
+    this.attente = setTimeout(() => {
+      if (!this.attendu() || sortieAudio.ctx !== ctx) return;
+      this.fige = ctx.state !== 'running' || ctx.currentTime <= depart;
+      muPret();
+      if (!this.fige || n >= RetourDuSon.ESSAIS) return;
+      /* « en marche » mais arrêté : on l'endort avant de le réveiller */
+      if (ctx.state === 'running') RetourDuSon.sansBruit(() => ctx.suspend());
+      this.essayer(n + 1);
+    }, RetourDuSon.PATIENCE);
+  }
+
+  /* une sortie toute neuve : son horloge repart de zéro, et tout ce qui attendait une heure de l'ancienne aussi */
+  refaire() {
+    clearTimeout(this.attente);
+    clearInterval(sortieAudio.iv);
+    const { ctx } = sortieAudio;
+    ctx.onstatechange = null;
+    RetourDuSon.sansBruit(() => ctx.close());
+    sortieAudio = window.__lsAU = null;
+    this.fige = false;
+    this.refaits++;
+    Object.assign(musique, { cur: null, bus: null, want: null, t0: 0, wt: 0, vt: 0, n: {}, ef: 0, so: 0, bt: 0, tais: 0 });
+    balladeIrlandaise.t = 0;
+    musiqueDesLieux.z = 0;
+    chantsQuiSeRepondent.recommencer();
+    audioInit();
+    if (sortieAudio) sortieAudio.ctx.onstatechange = muPret;
+  }
+
+  static sansBruit(f) {
+    try {
+      const r = f();
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) {}
+  }
+}
+const retourDuSon = new RetourDuSon();
+addEventListener('pageshow', e => e.persisted && retourDuSon.revenir());
 /* ================= Les grillons : le chœur s'accorde (Walker, Greenfield) =================
    Chacun a son tempo. Quand il entend un voisin, il retarde ou avance un peu son prochain chant. De proche en proche, le pré entier chante d'une seule voix.
    Plus la nuit est tiède, plus ils chantent vite (loi de Dolbear). Un pas, un doigt posé : ils se taisent, et le silence fait un rond. */
@@ -145207,11 +145377,11 @@ class HabitantsDeLaLoupe {
 
   static ver() {
     const L = [];
-    for (let i = 0; i < 11; i++) {
-      const u = i / 10;
+    for (let i = 0; i < 27; i++) {
+      const u = i / 26;
       L.push([
-        Forme.sphere(0.034 * (1 - 0.5 * Math.pow(Math.abs(u - 0.5) * 2, 4)), 7, 6),
-        i === 3 || i === 4 ? '#f0b8a8' : '#d98a80',
+        Forme.sphere(0.034 * (1 - 0.5 * Math.pow(Math.abs(u - 0.5) * 2, 4)), 7, 5),
+        i > 7 && i < 12 ? '#f0b8a8' : '#d98a80',
         Forme.placeSimple((u - 0.5) * 0.42, 0.05 * Math.sin(u * 7), 0.03 * Math.cos(u * 5))
       ]);
     }
@@ -146025,20 +146195,14 @@ class PetitsDeLHerbe {
 
   chenille(x, now) {
     /* une vague passe de la queue à la tête */
-    const a = x + 0.12 * Math.sin(now * 0.07);
+    const a = x + 0.12 * Math.sin(now * 0.07),
+      M = this.monde;
+    /* ses anneaux se touchent toujours, même quand la pente est raide */
+    let px = a - 0.13;
     for (let i = 0; i < 9; i++) {
       _nC.set(i === 8 ? '#f0c040' : i % 2 ? '#7cc850' : '#a4dc68');
-      this.poser(
-        'chenille',
-        a - 0.17 + i * 0.04,
-        0.024 * Math.max(0, Math.sin(now * 2.6 - i * 0.8)),
-        0,
-        i === 8 ? 1.12 : 0.95,
-        0,
-        0,
-        _nC,
-        20
-      );
+      this.poser('chenille', px, 0.024 * Math.max(0, Math.sin(now * 2.6 - i * 0.8)), 0, i === 8 ? 1.12 : 0.95, 0, 0, _nC, 20);
+      px += 0.036 / Math.hypot(1, (M.sommet(px + 0.03) - M.sommet(px)) / 0.03);
     }
   }
 
@@ -146432,7 +146596,9 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     s.setProperty('--r', this.r + 'px');
     s.setProperty('--c', droite ? 1 : -1);
     s.setProperty('--m', this.y + this.r * 1.7 > innerHeight ? (droite ? '225deg' : '315deg') : droite ? '135deg' : '45deg');
-    this.boite.classList.toggle('haut', this.y + this.r + 56 > innerHeight);
+    /* le nom passe au-dessus du verre quand il couvrirait le poème */
+    const dessous = this.y + this.r + 56;
+    this.boite.classList.toggle('haut', dessous > innerHeight || (dessous > innerHeight - 190 && this.y - this.r - 56 > 60));
   }
 
   /* quel sol, à cet endroit de la planète */

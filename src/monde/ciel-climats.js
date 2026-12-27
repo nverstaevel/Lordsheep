@@ -434,25 +434,20 @@ function klPenche() {
 
 /* ---------- la brume des creux ---------- */
 const klTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 64;
-  const x = c.getContext('2d');
+  const T = new TexturePeinte(128, 64);
   for (const [a, b, r, k] of [
     [64, 33, 30, 0.95],
     [36, 38, 24, 0.85],
     [92, 38, 24, 0.85],
     [52, 27, 20, 0.7],
     [78, 26, 20, 0.7]
-  ]) {
-    const g = x.createRadialGradient(a, b, 0, a, b, r);
-    g.addColorStop(0, `rgba(255,255,255,${k})`);
-    g.addColorStop(0.5, `rgba(255,255,255,${k * 0.45})`);
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 128, 64);
-  }
-  return new THREE.CanvasTexture(c);
+  ])
+    T.haloBlanc(a, b, 0, r, [
+      [0, k],
+      [0.5, k * 0.45],
+      [1, 0]
+    ]);
+  return T.texture();
 })();
 const klBru = Forme.enNombre(
   new THREE.PlaneGeometry(1, 0.5),

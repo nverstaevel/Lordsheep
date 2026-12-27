@@ -41,6 +41,7 @@ son/sons.js
 souvenirs/vu.js
 rendu/dessin.js
 rendu/forme.js
+rendu/texture-peinte.js
 rendu/carrures.js
 rendu/genoux.js
 rendu/poignets.js
@@ -477,6 +478,7 @@ son/vent-dans-les-choses.js
 son/pas-sur-le-sol.js
 son/couplets.js
 son/musique-des-scenes.js
+son/retour-du-son.js
 faune/grillons.js
 faune/aigle-image.js
 faune/mulots.js

@@ -37,7 +37,8 @@ class PasDesOiseaux {
       marche = !haut && d < l * 1.5 && v > l * 0.15 && v < l * 14;
     o.a += ((marche ? clamp(0.3 + (v / l) * 0.06, 0.3, 0.75) : 0) - o.a) * Math.min(1, dt * 9);
     if (marche) o.ph += Math.min(dt * 26, (d * TAU) / (4 * l * Math.sin(Math.max(0.3, o.a))));
-    o.vol += ((haut ? 1 : 0) - o.vol) * Math.min(1, dt * 5);
+    /* perché dans un arbre, il est haut mais ne vole pas : il se tient sur ses pattes */
+    o.vol += ((haut && v > l * 0.8 ? 1 : 0) - o.vol) * Math.min(1, dt * 5);
     if (o.vol > 0.03) {
       this.st.vol++;
       Genoux.ranger(M, o.vol);

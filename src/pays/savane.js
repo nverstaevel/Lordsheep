@@ -175,7 +175,7 @@ class Savane extends Chronique {
         if (!a.la) {
           if (Animal.allerA(a, a.tg, 0.012, dt) || a.bl > 4) a.la = 1;
         } else a.moving = 0;
-        b.tg.copy(a.p).addScaledVector(_k2.crossVectors(a.p, a.h).normalize(), 0.021).normalize();
+        b.tg.copy(a.p).addScaledVector(_k2.crossVectors(a.p, a.h).normalize(), 0.032).normalize();
         const d = Sphere.distance(b.p, b.tg);
         if (a.la || d > 0.05) {
           if (d < 0.004) {

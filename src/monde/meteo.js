@@ -589,9 +589,7 @@ const mtoLU = mtoU({ uBox: { value: 3.4 } }),
   mtoLG = mtoAdd(mtoGL, MTOV, MTOF, mtoLU);
 /* les volutes : poudrerie, poussière, brume de bruine ; et le mur de sable qui avance */
 const mtoTx = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d');
+  const T = new TexturePeinte(128);
   let s = 11;
   const al = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) {
@@ -599,14 +597,13 @@ const mtoTx = (() => {
       d = Math.sqrt(al()) * 36,
       r = 14 + al() * 16,
       px = 64 + Math.cos(a) * d,
-      py = 64 + Math.sin(a) * d,
-      g = x.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, 'rgba(255,255,255,.34)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 128, 128);
+      py = 64 + Math.sin(a) * d;
+    T.haloBlanc(px, py, 0, r, [
+      [0, 0.34],
+      [1, 0]
+    ]);
   }
-  return new THREE.CanvasTexture(c);
+  return T.texture();
 })();
 const MTOBV = `attribute vec4 aR; uniform vec3 uC, uA, uB; uniform float uT, uRad, uHt, uG, uBox, uI, uFr; uniform vec2 uO; varying vec2 vU; varying float vA, vH; ${MTOG} void main() { vec2 q; float h, s, f = 1.; if (uBox > 0.) { q = (fract(aR.xy + uO / (2. * uBox)) - .5) * 2. * uBox; h = aR.z * uHt; s = .8 + .7 * aR.w; f = (1. - smoothstep(uBox * .55, uBox * .95, length(q))); } else { float y = (aR.y - .5) * 2.; q = vec2(uFr - .55 * y * y * uRad - aR.x * aR.x * 1.5, y * uRad); h = pow(aR.z, 1.25) * uHt * (1. - .5 * y * y) * (1. - .3 * aR.x); s = .42 + .4 * aR.w; f = 1. - smoothstep(.75, 1., abs(y)); }
   h += .05 * sin(uT * .9 + aR.w * 30.); vec3 p = mtP(q, h), e = normalize(cameraPosition - p), d = normalize(p); float D = distance(cameraPosition, p), a = uT * (.25 + .5 * aR.w) * (aR.y > .5 ? 1. : -1.) + aR.x * 6.28; vec3 rt = normalize(cross(d, e)), up = cross(e, rt); vec2 k = vec2(cos(a) * position.x - sin(a) * position.y, sin(a) * position.x + cos(a) * position.y); vU = position.xy * .5 + .5; vH = k.y * .5 + .5; vA = uI * f * smoothstep(uBox > 0. ? .5 : .7, uBox > 0. ? 1.5 : 2., D); p += (rt * k.x + up * k.y) * s; if (vA < .01) p = vec3(0.); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,

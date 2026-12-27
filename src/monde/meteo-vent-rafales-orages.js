@@ -390,18 +390,13 @@ const WXN = SUR_TELEPHONE ? 380 : 800,
   WXL = 14,
   WXLP = 16,
   WXW = 170;
-const wxDot = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const x = c.getContext('2d'),
-    g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.55, 'rgba(255,255,255,.9)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 32, 32);
-  return new THREE.CanvasTexture(c);
-})();
+const wxDot = new TexturePeinte(32)
+  .haloBlanc(16, 16, 0, 16, [
+    [0, 1],
+    [0.55, 0.9],
+    [1, 0]
+  ])
+  .texture();
 const wxPts = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(WXN * 3), 3));

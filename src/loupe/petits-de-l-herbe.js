@@ -290,20 +290,14 @@ class PetitsDeLHerbe {
 
   chenille(x, now) {
     /* une vague passe de la queue à la tête */
-    const a = x + 0.12 * Math.sin(now * 0.07);
+    const a = x + 0.12 * Math.sin(now * 0.07),
+      M = this.monde;
+    /* ses anneaux se touchent toujours, même quand la pente est raide */
+    let px = a - 0.13;
     for (let i = 0; i < 9; i++) {
       _nC.set(i === 8 ? '#f0c040' : i % 2 ? '#7cc850' : '#a4dc68');
-      this.poser(
-        'chenille',
-        a - 0.17 + i * 0.04,
-        0.024 * Math.max(0, Math.sin(now * 2.6 - i * 0.8)),
-        0,
-        i === 8 ? 1.12 : 0.95,
-        0,
-        0,
-        _nC,
-        20
-      );
+      this.poser('chenille', px, 0.024 * Math.max(0, Math.sin(now * 2.6 - i * 0.8)), 0, i === 8 ? 1.12 : 0.95, 0, 0, _nC, 20);
+      px += 0.036 / Math.hypot(1, (M.sommet(px + 0.03) - M.sommet(px)) / 0.03);
     }
   }
 

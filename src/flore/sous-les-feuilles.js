@@ -151,25 +151,20 @@ const sbBru = Forme.enNombre(
     depthWrite: false,
     side: THREE.DoubleSide,
     ...LUEUR,
-    map: (() => {
-      const c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 32;
-      const x = c.getContext('2d'),
-        I = x.createImageData(128, 32);
-      for (let j = 0; j < 32; j++)
-        for (let i = 0; i < 128; i++) {
-          const u = (i - 63.5) / 63.5,
-            w = 1 - j / 31,
-            a =
-              Math.max(0, 1 - u * u) ** 1.7 *
-              Sphere.adoucir(0, 0.25, w) *
-              Sphere.adoucir(1, 0.3 + 0.12 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 13), w);
-          I.data.set([255, 255, 255, 255 * a], (j * 128 + i) * 4);
-        }
-      x.putImageData(I, 0, 0);
-      return new THREE.CanvasTexture(c);
-    })()
+    map: new TexturePeinte(128, 32)
+      .remplir((i, j) => {
+        const u = (i - 63.5) / 63.5,
+          w = 1 - j / 31;
+        return [
+          255,
+          255,
+          255,
+          Math.max(0, 1 - u * u) ** 1.7 *
+            Sphere.adoucir(0, 0.25, w) *
+            Sphere.adoucir(1, 0.3 + 0.12 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 13), w)
+        ];
+      })
+      .texture()
   })
 );
 /* les feuilles à contre-jour : la lumière les traverse quand on regarde vers le soleil */

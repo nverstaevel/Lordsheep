@@ -218,7 +218,7 @@ function doReveil() {
   $('doT').hidden = true;
   doSon(1);
   reglerLaVitessepgSim(1);
-  if (sortieAudio && sortieAudio.ctx) sortieAudio.ctx.resume();
+  retourDuSon.revenir();
   douceurDuDoigt.mettre(0);
   relireLaBarre();
   contemplation.noteQ.unshift('Bonjour. Rien n’a bougé');

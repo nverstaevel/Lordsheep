@@ -89,6 +89,7 @@ class Castors {
       return;
     }
     if (b.batirSonBarrage(dt)) return;
+    const passe = b.passage(dt);
     const boost = S.boost > 0 ? 2 : 0.5;
     if (S.flee > 0 && b.st !== 4) {
       b.slap = 0.9;
@@ -97,14 +98,14 @@ class Castors {
       b.st = 4;
       b.tree = null;
       b.carry = 0;
-      if (!b.tg || Animal.marcherVers(b, b.tg, 0.07, dt, beavOk))
+      if (!b.tg || Animal.marcherVers(b, b.tg, 0.07, dt, passe))
         b.tg = Sphere.autourDe(S.w, 0.1, q => Planete.altitude(q) < 0 && !Planete.estPolaire(q), 10) || S.w;
       return;
     }
     switch (b.st) {
       case 0: {
         if ((b.t -= dt) > 0) {
-          if (!b.tg || Animal.marcherVers(b, b.tg, 0.022, dt, beavOk))
+          if (!b.tg || Animal.marcherVers(b, b.tg, 0.022, dt, passe))
             b.tg = Sphere.autourDe(S.w, 0.06, q => !Planete.estPolaire(q), 8) || S.w;
           return;
         }
@@ -129,7 +130,7 @@ class Castors {
           b.tree = null;
           return;
         }
-        if (b.p.dot(b.tree.p) > Math.cos(0.02) || Animal.marcherVers(b, b.tree.p, 0.045 * boost, dt, beavOk)) {
+        if (b.p.dot(b.tree.p) > Math.cos(0.02) || Animal.marcherVers(b, b.tree.p, 0.045 * boost, dt, passe)) {
           b.st = 2;
           b.t = 8 / boost;
         } else if (b.done) {
@@ -167,7 +168,7 @@ class Castors {
         return;
       }
       case 3:
-        if (b.p.dot(S.site) > Math.cos(0.02) || Animal.marcherVers(b, S.site, 0.04 * boost, dt, beavOk)) {
+        if (b.p.dot(S.site) > Math.cos(0.02) || Animal.marcherVers(b, S.site, 0.04 * boost, dt, passe)) {
           b.carry = 0;
           b.st = 0;
           b.t = S.done ? rnd(50, 90) : rnd(1, 3);

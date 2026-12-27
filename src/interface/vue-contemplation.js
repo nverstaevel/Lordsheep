@@ -361,7 +361,7 @@ class VueContemplation {
       }
       if (w.t <= 0) {
         const n = {
-          swim: Planete.altitude(w.p) < -0.05 && Math.random() < 0.3 ? 'saut' : 'rise',
+          swim: Math.random() < 0.3 && w.peutSauter() ? 'saut' : 'rise',
           rise: 'surface',
           surface: 'dive',
           dive: 'swim'

@@ -1,12 +1,6 @@
-/* ---------- Particules d'activité (copeaux, brins d'herbe, éclats, poussière, Zzz, ronds dans l'eau) ---------- */
+/* ---------- Particules d'activité (copeaux, brins d'herbe, éclats, poussière, ronds dans l'eau) ---------- */
 const PMAX = 260,
   partMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.6, 7, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), PMAX);
-const zGeo = Forme.assembler([
-  [Forme.boite(0.16, 0.035, 0.02), '#ffffff', Forme.placeSimple(0, 0.07, 0)],
-  [Forme.boite(0.16, 0.035, 0.02), '#ffffff', Forme.placeSimple(0, -0.07, 0)],
-  [Forme.boite(0.035, 0.19, 0.02), '#ffffff', new THREE.Matrix4().makeRotationZ(-0.72)]
-]);
-const zMesh = new THREE.InstancedMesh(zGeo, new THREE.MeshBasicMaterial({ color: '#2f3f9e', vertexColors: true }), 40);
 const ringGeo = new THREE.TorusGeometry(1, 0.06, 4, 20);
 ringGeo.rotateX(Math.PI / 2);
 const ringMesh = new THREE.InstancedMesh(
@@ -18,7 +12,7 @@ const ringMesh = new THREE.InstancedMesh(
   const c = new THREE.Color('#fff');
   for (let i = 0; i < PMAX; i++) partMesh.setColorAt(i, c);
 }
-for (const m of [partMesh, zMesh, ringMesh]) {
+for (const m of [partMesh, ringMesh]) {
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false;
   m.count = 0;
@@ -27,7 +21,6 @@ for (const m of [partMesh, zMesh, ringMesh]) {
 const parts = [],
   _pc = new THREE.Color(),
   _pe = new THREE.Euler(),
-  _pn = new V3(),
   _pq = new THREE.Quaternion();
 function lancerParticule(kind, p, n, vx, vy, life, size, color, grav = 2.2) {
   if (echos.retenir(lancerParticule, kind, p, n, vx, vy, life, size, color, grav)) return;
@@ -66,9 +59,7 @@ function lancerGerbe(kind, p, cols, n, vx, vy, life, size, grav) {
 
 function avancerLesParticules(pdt) {
   let pi = 0,
-    zi = 0,
     ri = 0;
-  const cq = camera.quaternion;
   for (let i = parts.length - 1; i >= 0; i--) {
     const q = parts[i];
     q.t += pdt;
@@ -93,15 +84,6 @@ function avancerLesParticules(pdt) {
       partMesh.setMatrixAt(pi, m4);
       partMesh.setColorAt(pi, _pc.set(q.col));
       pi++;
-    } else if (q.kind === 1) {
-      Sphere.repere(q.n);
-      _pn
-        .copy(q.p)
-        .addScaledVector(q.n, q.t * 0.45)
-        .addScaledVector(_b1, Math.sin(q.t * 3) * 0.08);
-      const sc = (0.45 + k * 0.7) * (k > 0.8 ? (1 - k) / 0.2 : 1) * q.size;
-      m4.compose(_pn, cq, _sc.set(sc, sc, sc));
-      zMesh.setMatrixAt(zi++, m4);
     } else {
       _pq.setFromUnitVectors(UP, q.n);
       const sc = q.size * (0.3 + k * 1.2);
@@ -110,11 +92,9 @@ function avancerLesParticules(pdt) {
     }
   }
   partMesh.count = pi;
-  zMesh.count = zi;
   ringMesh.count = ri;
   partMesh.instanceMatrix.needsUpdate = true;
   if (partMesh.instanceColor) partMesh.instanceColor.needsUpdate = true;
-  zMesh.instanceMatrix.needsUpdate = true;
   ringMesh.instanceMatrix.needsUpdate = true;
 }
 /* Pose : coup d'outil (armé → frappe au moment du « hit ») */

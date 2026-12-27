@@ -182,11 +182,7 @@ const czBfM = Forme.enNombre(czBfBody, MAXBF),
     ]);
 const czBfL = Forme.enNombre(bfWing(1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide })),
   czBfR = Forme.enNombre(bfWing(-1), MAXBF, Forme.matiereBD({ vertexColors: true, side: THREE.DoubleSide }));
-const czDriftM = Forme.enNombre(
-  new THREE.PlaneGeometry(1, 0.72),
-  MAXDP,
-  new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide })
-);
+const czDriftM = Forme.enNombre(new THREE.PlaneGeometry(1, 0.72), MAXDP, Forme.matiereBD({ color: '#ffffff', side: THREE.DoubleSide }));
 for (const [m, n, th] of [
   [czBird, MAXBI, 0.01],
   [czWhaleM, CZWH, 0.03],

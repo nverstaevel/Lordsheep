@@ -118,12 +118,7 @@ const TYPES_DE_SOIR = {
 /* l'anneau de givre */
 const clsH = (() => {
   const n = 256,
-    c = document.createElement('canvas');
-  c.width = c.height = n;
-  const x = c.getContext('2d'),
-    I = x.createImageData(n, n);
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
+    T = new TexturePeinte(n).remplir((i, j) => {
       const u = (i - n / 2 + 0.5) / (n / 2),
         v = (j - n / 2 + 0.5) / (n / 2),
         r = Math.hypot(u, v),
@@ -132,17 +127,10 @@ const clsH = (() => {
         s = Math.exp(-(Math.pow(Math.abs(u) - 0.77, 2) / 0.0028 + (v * v) / 0.0012)),
         q = Math.exp(-(Math.pow((Math.abs(u) - 0.84) / 0.1, 2) + (v * v) / 0.0004)) * (Math.abs(u) > 0.77 ? 0.6 : 0),
         a = Math.min(1, a0 * 0.34 + s * 0.95 + q * 0.5) * clamp((1 - r) * 12, 0, 1),
-        k = clamp((r - 0.72) / 0.09, 0, 1),
-        o = (j * n + i) * 4;
-      I.data[o] = 255;
-      I.data[o + 1] = 214 + 38 * k;
-      I.data[o + 2] = 176 + 79 * k;
-      I.data[o + 3] = 255 * a;
-    }
-  x.putImageData(I, 0, 0);
-  const s = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0, ...LUEUR })
-  );
+        k = clamp((r - 0.72) / 0.09, 0, 1);
+      return [255, 214 + 38 * k, 176 + 79 * k, a];
+    });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.texture(), transparent: true, depthWrite: false, opacity: 0, ...LUEUR }));
   s.visible = false;
   s.renderOrder = -3;
   scene.add(s);

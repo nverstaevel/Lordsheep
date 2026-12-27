@@ -120,11 +120,11 @@ class HabitantsDeLaLoupe {
 
   static ver() {
     const L = [];
-    for (let i = 0; i < 11; i++) {
-      const u = i / 10;
+    for (let i = 0; i < 27; i++) {
+      const u = i / 26;
       L.push([
-        Forme.sphere(0.034 * (1 - 0.5 * Math.pow(Math.abs(u - 0.5) * 2, 4)), 7, 6),
-        i === 3 || i === 4 ? '#f0b8a8' : '#d98a80',
+        Forme.sphere(0.034 * (1 - 0.5 * Math.pow(Math.abs(u - 0.5) * 2, 4)), 7, 5),
+        i > 7 && i < 12 ? '#f0b8a8' : '#d98a80',
         Forme.placeSimple((u - 0.5) * 0.42, 0.05 * Math.sin(u * 7), 0.03 * Math.cos(u * 5))
       ]);
     }

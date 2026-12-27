@@ -257,7 +257,9 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     s.setProperty('--r', this.r + 'px');
     s.setProperty('--c', droite ? 1 : -1);
     s.setProperty('--m', this.y + this.r * 1.7 > innerHeight ? (droite ? '225deg' : '315deg') : droite ? '135deg' : '45deg');
-    this.boite.classList.toggle('haut', this.y + this.r + 56 > innerHeight);
+    /* le nom passe au-dessus du verre quand il couvrirait le poème */
+    const dessous = this.y + this.r + 56;
+    this.boite.classList.toggle('haut', dessous > innerHeight || (dessous > innerHeight - 190 && this.y - this.r - 56 > 60));
   }
 
   /* quel sol, à cet endroit de la planète */

@@ -227,20 +227,20 @@ for (const m of [tbSol, tbEau]) {
   scene.add(m);
 }
 let tbQ = [];
-const tbBruT = (() => {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 64;
-  const x = c.getContext('2d');
-  x.scale(1, 0.5);
-  const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0, 'rgba(255,255,255,.85)');
-  g.addColorStop(0.5, 'rgba(255,255,255,.36)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-})();
+const tbBruT = new TexturePeinte(128, 64)
+  .haloBlanc(
+    64,
+    64,
+    4,
+    62,
+    [
+      [0, 0.85],
+      [0.5, 0.36],
+      [1, 0]
+    ],
+    0.5
+  )
+  .texture();
 /** n nappes de brume, encore invisibles. */
 const nappesDeBrume = n =>
   Array.from({ length: n }, () => {

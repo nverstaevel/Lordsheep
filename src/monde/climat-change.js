@@ -81,17 +81,10 @@ function lcBut() {
   return clamp(-c * 0.85 + s - 0.12, -0.5, 1);
 }
 const lacTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const x = c.getContext('2d'),
-    r = hasardSeme(77);
-  x.fillStyle = '#a98a62';
-  x.fillRect(0, 0, 256, 256);
-  const P = Array.from({ length: 46 }, () => [r() * 256, r() * 256]);
-  const D = x.getImageData(0, 0, 256, 256),
-    d = D.data;
-  for (let j = 0; j < 256; j++)
-    for (let i = 0; i < 256; i++) {
+  const r = hasardSeme(77),
+    P = Array.from({ length: 46 }, () => [r() * 256, r() * 256]);
+  const t = new TexturePeinte(256)
+    .remplir((i, j) => {
       let a = 1e9,
         b = 1e9,
         k = 0;
@@ -106,14 +99,10 @@ const lacTex = (() => {
         } else if (q < b) b = q;
       }
       const e = Math.sqrt(b) - Math.sqrt(a),
-        s = e < 2.2 ? 0.62 : 0.94 + 0.1 * (((k * 37) % 10) / 10),
-        o = (j * 256 + i) * 4;
-      d[o] *= s;
-      d[o + 1] *= s;
-      d[o + 2] *= s;
-    }
-  x.putImageData(D, 0, 0);
-  const t = new THREE.CanvasTexture(c);
+        s = e < 2.2 ? 0.62 : 0.94 + 0.1 * (((k * 37) % 10) / 10);
+      return [169 * s, 138 * s, 98 * s, 1];
+    })
+    .texture();
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 })();

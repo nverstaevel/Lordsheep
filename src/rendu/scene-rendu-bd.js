@@ -99,6 +99,10 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.05, .28, .9) * bl * lk;
       float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
+#ifndef SOLP
+      /* sous la lune, une laine blanche reste une laine : claire, mais pas fluorescente */
+      { float mx = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), my = mx > .4 ? .4 + .24 * (1. - exp((.4 - mx) / .24)) : mx; vec3 nc = gl_FragColor.rgb * my / max(mx, .001); nc = mix(nc, vec3(dot(nc, vec3(.3, .59, .11))), .2 + .15 * smoothstep(.35, .8, mx)); gl_FragColor.rgb = mix(gl_FragColor.rgb, nc, nt); }
+#endif
       { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk;
 #ifndef SOLP
         /* à contre-jour : le corps s'assombrit un peu, son bord prend feu */
@@ -177,7 +181,8 @@ const rsK = { value: 0 },
     '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));' +
     /* le trait s'amincit du côté de la lumière, s'appuie du côté de l'ombre, et tremble un peu, comme une main */
     '\nvec3 hkn = normal;\n#ifdef USE_INSTANCING\nhkn = mat3(instanceMatrix) * hkn;\n#endif\nhk *= mix(1.3, .62, smoothstep(-.5, .8, dot(normalize(hkn), uEn))) * (1. + .16 * sin(dot(position, vec3(67., 53., 61.))));' +
-    '\nvAir = uAir.w * smoothstep(.2, 1.1, (distance(cameraPosition, hkw.xyz) - uAid.x) / uAid.y);',
+    /* la distance se lit devant l'œil : Three.js n'envoie pas la place de la caméra à cette matière-là, tout paraissait lointain et délavé */
+    '\nvAir = uAir.w * smoothstep(.3, 1.3, (length((modelViewMatrix * hkw).xyz) - uAid.x) / uAid.y);',
   hkSh = sh => {
     sh.uniforms.uRs = rsK;
     Object.assign(sh.uniforms, { uEn: NIGHT_U, uAir: AIRU, uAid: AIRD });
@@ -186,7 +191,7 @@ const rsK = { value: 0 },
       .replace('#include <common>', '#include <common>\nvarying float vAir; uniform vec4 uAir;')
       .replace(
         '#include <dithering_fragment>',
-        '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, min(.85, vAir * 1.5));'
+        '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uAir.rgb, min(.6, vAir * 1.2));'
       );
     sh.vertexShader = sh.vertexShader
       .replace(
@@ -211,18 +216,13 @@ for (const [x, y, z, r] of [
   k.position.set(x, y, z);
   lune.add(k);
 }
-const glowTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const x = c.getContext('2d'),
-    g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,.45)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
-})();
+const glowTex = new TexturePeinte(64)
+  .haloBlanc(32, 32, 0, 32, [
+    [0, 1],
+    [0.35, 0.45],
+    [1, 0]
+  ])
+  .texture();
 function glowSprite(color) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0, ...LUEUR, depthWrite: false }));
   scene.add(s);

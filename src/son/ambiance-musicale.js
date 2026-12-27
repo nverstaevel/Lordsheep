@@ -1753,20 +1753,18 @@ function muFonds(now) {
 }
 /* le son attend un geste, n'importe lequel ; les écrans tactiles ne le donnent qu'au moment où le doigt se lève */
 function muGeste() {
-  if (sortieAudio && sortieAudio.ctx.state === 'running') return;
+  if (sortieAudio && sortieAudio.ctx.state === 'running' && !retourDuSon.fige) return;
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
   } catch (e) {}
+  if (sortieAudio && retourDuSon.fige) retourDuSon.refaire();
   audioInit();
-  if (sortieAudio && sortieAudio.ctx.state !== 'running') {
-    const r = sortieAudio.ctx.resume();
-    if (r && r.then) r.then(muPret, () => {});
-  }
+  retourDuSon.revenir();
   muPret();
 }
 function muPret() {
   const b = $('czMus'),
-    ok = !!sortieAudio && sortieAudio.ctx.state === 'running';
+    ok = !!sortieAudio && sortieAudio.ctx.state === 'running' && !retourDuSon.fige;
   b.hidden = ok || sndMode === 2;
   $('ldM').hidden = ok;
   return ok;
@@ -1809,8 +1807,8 @@ class SonsDAmbiance {
     });
     addEventListener('visibilitychange', () => {
       if (!sortieAudio) return;
-      if (document.hidden) sortieAudio.ctx.suspend();
-      else sortieAudio.ctx.resume().then(muPret, () => {});
+      if (document.hidden) retourDuSon.partir();
+      else retourDuSon.revenir();
       if (!document.hidden && this.on) this.veiller();
     });
     for (const k of ['fullscreenchange', 'webkitfullscreenchange'])

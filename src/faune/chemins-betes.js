@@ -687,14 +687,14 @@ const roQd = {
     f: 9.5,
     C: Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.074, 11, 8), '#6f6a70', Forme.place(0, -0.004, -0.03, 0.82, 0.9, 1.55)],
-        [Forme.sphere(0.077, 11, 8), '#5f5a62', Forme.place(0, 0.018, 0.055, 0.82, 1.06, 0.95)],
+        [Forme.sphere(0.074, 11, 8), '#7a6a5a', Forme.place(0, -0.004, -0.03, 0.82, 0.9, 1.55)],
+        [Forme.sphere(0.077, 11, 8), '#665749', Forme.place(0, 0.018, 0.055, 0.82, 1.06, 0.95)],
         ...[0.012, 0.034, 0.056, 0.078, 0.1].map(z => {
           const k = 1.012 * Math.sqrt(1 - Math.pow((z - 0.055) / 0.073, 2));
-          return [Forme.cylindre(1, 1, 0.0055, 11), '#46424a', Forme.place(0, 0.018, z, 0.0632 * k, 1, 0.0817 * k, Math.PI / 2)];
+          return [Forme.cylindre(1, 1, 0.0055, 11), '#453a33', Forme.place(0, 0.018, z, 0.0632 * k, 1, 0.0817 * k, Math.PI / 2)];
         }),
-        Forme.branche(Forme.point(0, 0.035, 0.085), Forme.point(0, 0.058, 0.155), 0.044, 0.031, '#5f5a62'),
-        ...roCr(0.06, 0.135, 0.1, 0.098, 6, '#221e22'),
+        Forme.branche(Forme.point(0, 0.035, 0.085), Forme.point(0, 0.058, 0.155), 0.044, 0.031, '#665749'),
+        ...roCr(0.06, 0.135, 0.1, 0.098, 6, '#231d1a'),
         ...[0.1, 0.118, 0.136].map(z => [Forme.cone(0.014, 0.055, 5), '#e4ddd0', Forme.place(0, 0.0, z, 0.7, 1, 1, Math.PI)])
       ]),
       RON.g,
@@ -702,24 +702,24 @@ const roQd = {
     ),
     H: Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.033, 9, 7), '#4a454c', Forme.place(0, 0.01, 0.004, 0.88, 1, 1)],
-        [Forme.sphere(0.023, 8, 6), '#2f2a30', Forme.place(0, -0.016, 0.036, 0.82, 1.45, 0.95, -0.5)],
-        [Forme.sphere(0.0185, 7, 5), '#221e22', Forme.place(0, -0.038, 0.052, 1.05, 0.8, 0.8)],
+        [Forme.sphere(0.033, 9, 7), '#4c4038', Forme.place(0, 0.01, 0.004, 0.88, 1, 1)],
+        [Forme.sphere(0.023, 8, 6), '#2f2723', Forme.place(0, -0.016, 0.036, 0.82, 1.45, 0.95, -0.5)],
+        [Forme.sphere(0.0185, 7, 5), '#231d1a', Forme.place(0, -0.038, 0.052, 1.05, 0.8, 0.8)],
         ...[1, -1].flatMap(k => [
-          Forme.branche(Forme.point(k * 0.012, 0.034, 0.002), Forme.point(k * 0.05, 0.03, 0.008), 0.009, 0.0065, '#3a3236'),
+          Forme.branche(Forme.point(k * 0.012, 0.034, 0.002), Forme.point(k * 0.05, 0.03, 0.008), 0.009, 0.0065, '#3a322c'),
           Forme.branche(Forme.point(k * 0.049, 0.029, 0.008), Forme.point(k * 0.058, 0.062, 0.004), 0.0065, 0.002, '#c9b48c')
         ]),
-        ...jgOr(0.018, 0.036, -0.012, 0.012, '#5f5a62', '#46424a'),
+        ...jgOr(0.018, 0.036, -0.012, 0.012, '#665749', '#453a33'),
         ...Forme.oeil(0.0245, 0.012, 0.022, 0.0054)
       ]),
       RON.g,
       0.006
     ),
-    P: Forme.enNombreAvecContour(jgPa(0.0138, 0.154, '#5f5a62', '#221e22'), RON.g * 4, 0.005),
+    P: Forme.enNombreAvecContour(jgPa(0.0138, 0.154, '#665749', '#231d1a'), RON.g * 4, 0.005),
     Q: Forme.enNombreAvecContour(
       Forme.assembler([
-        Forme.branche(Forme.point(0, 0, 0), Forme.point(0, -0.05, -0.018), 0.006, 0.005, '#5f5a62'),
-        [Forme.sphere(0.0135, 6, 5), '#221e22', Forme.place(0, -0.078, -0.024, 0.8, 2.4, 0.8)]
+        Forme.branche(Forme.point(0, 0, 0), Forme.point(0, -0.05, -0.018), 0.006, 0.005, '#665749'),
+        [Forme.sphere(0.0135, 6, 5), '#231d1a', Forme.place(0, -0.078, -0.024, 0.8, 2.4, 0.8)]
       ]),
       RON.g,
       0.004

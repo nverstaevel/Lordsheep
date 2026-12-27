@@ -353,30 +353,30 @@ const NUC = SUR_TELEPHONE ? { c: 34, m: 60, p: 60 } : { c: 54, m: 100, p: 90 },
   _nuM = new THREE.Matrix4();
 /* un filament : de la glace peignée par le vent */
 const nuTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 64;
-  const x = c.getContext('2d');
-  x.lineCap = 'round';
+  const T = new TexturePeinte(256, 64);
   for (let i = 0; i < 46; i++) {
     const y = 32 + 24 * Math.sin(i * 2.4) * ((i * 0.37) % 1),
       a = 14 + 60 * ((i * 0.61) % 1),
-      b = 150 + 92 * ((i * 0.43) % 1);
-    for (let k = 0; k < 3; k++) {
-      x.strokeStyle = `rgba(255,255,255,${0.035 + 0.03 * k})`;
-      x.lineWidth = 7 - k * 2.6;
-      x.beginPath();
-      x.moveTo(a, y);
-      x.quadraticCurveTo((a + b) / 2, y - 9, b, y - 3 + 13 * ((i * 0.29) % 1) - 10);
-      x.stroke();
+      b = 150 + 92 * ((i * 0.43) % 1),
+      fin = y - 3 + 13 * ((i * 0.29) % 1) - 10;
+    for (let px = Math.floor(a) - 4; px < Math.min(256, b + 4); px++) {
+      const u = clamp((px + 0.5 - a) / (b - a), 0, 1),
+        milieu = (1 - u) * (1 - u) * y + 2 * u * (1 - u) * (y - 9) + u * u * fin,
+        bout = Math.abs(px + 0.5 - a - (b - a) * u);
+      for (let py = Math.max(0, Math.floor(milieu) - 5); py < Math.min(64, milieu + 5); py++) {
+        const d = Math.hypot(bout, py + 0.5 - milieu);
+        for (let k = 0; k < 3; k++) T.poser(px, py, [255, 255, 255, (0.035 + 0.03 * k) * clamp((7 - k * 2.6) / 2 - d + 0.5, 0, 1)]);
+      }
     }
   }
-  const g = x.getImageData(0, 0, 256, 64);
-  for (let j = 0; j < 64; j++)
-    for (let i = 0; i < 256; i++)
-      g.data[(j * 256 + i) * 4 + 3] *= Math.sin((Math.PI * (i + 0.5)) / 256) ** 0.7 * Math.sin((Math.PI * (j + 0.5)) / 64) ** 0.5;
-  x.putImageData(g, 0, 0);
-  return new THREE.CanvasTexture(c);
+  return new TexturePeinte(256, 64)
+    .remplir((i, j) => [
+      255,
+      255,
+      255,
+      T.points[(j * 256 + i) * 4 + 3] * Math.sin((Math.PI * (i + 0.5)) / 256) ** 0.7 * Math.sin((Math.PI * (j + 0.5)) / 64) ** 0.5
+    ])
+    .texture();
 })();
 const nuCir = Forme.enNombre(
   (() => {

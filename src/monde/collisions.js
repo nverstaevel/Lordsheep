@@ -1,6 +1,7 @@
 /* collisions : les bêtes au sol se repoussent entre elles et contournent troncs, rochers et cactus.
    Le prédateur et sa proie ne se repoussent pas (sinon plus de chasse) ; l'ours qui se gratte, l'écureuil, le lézard sous sa pierre ont leurs exceptions */
 class Collisions {
+  static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
   oT = 0;
 
@@ -61,6 +62,22 @@ class Collisions {
     this.v = (this.v || 0) + 1;
   }
 
+  /* reculer tout droit, ou de biais si la place manque derrière */
+  reculer(p, sens, pas, ok) {
+    for (const a of Collisions.BIAIS) {
+      _zb
+        .crossVectors(p, sens)
+        .multiplyScalar(Math.sin(a) * pas)
+        .addScaledVector(sens, Math.cos(a) * pas)
+        .add(p)
+        .normalize();
+      if (!ok(_zb)) continue;
+      p.copy(_zb);
+      return true;
+    }
+    return false;
+  }
+
   propager(dt) {
     const A = [],
       vc = contemplation.vc,
@@ -71,13 +88,15 @@ class Collisions {
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
     for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
+    /* deux girafes en joute se touchent ; les autres leur laissent la place */
+    const joute = savane.on && savane.G && savane.G.st === 'duel' ? savane.G.D : [];
     const pr =
       betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
     for (const e of contemplation.walkers)
       if (e.kind !== 'peng')
         add(e, (SPR[e.kind] || 0.02) * Math.min(1, (e.sc || 1.45) / 1.45 + 0.2), e.ok || Planete.convientALaCourse, 0, fr(e));
     if (savaneEtLagune.on && savaneEtLagune.G)
-      for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.02 : (0.036 * e.sc) / 1.2, Planete.convientAuxElephants);
+      for (const e of savaneEtLagune.G.M) add(e, e.petit ? 0.024 : (0.044 * e.sc) / 1.2, Planete.convientAuxElephants);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
     if (jungle.on) {
       for (const m of jungle.C.M)
@@ -96,7 +115,7 @@ class Collisions {
       if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
     if (savane.on) {
-      for (const m of savane.G.M) if (savane.G.st !== 'duel') add(m, m.petit ? 0.016 : 0.025, Planete.convientAuxElephants, 0, 'n');
+      for (const m of savane.G.M) add(m, m.petit ? 0.018 : 0.03, Planete.convientAuxElephants, 0, 'n');
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
       if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
     }
@@ -128,7 +147,7 @@ class Collisions {
           mm = rx + ry;
         if (d < 1 - mm * mm * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
-        if (x.duel && x.duel === y.duel) continue;
+        if ((x.duel && x.duel === y.duel) || (joute.includes(x) && joute.includes(y))) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
         let m = rx + ry;
         if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
@@ -142,10 +161,11 @@ class Collisions {
         _zt.copy(x.p).sub(y.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
-        _zb.copy(x.p).addScaledVector(_zt, push).normalize();
-        if (okx(_zb)) x.p.copy(_zb);
-        _zb.copy(y.p).addScaledVector(_zt, -push).normalize();
-        if (oky(_zb)) y.p.copy(_zb);
+        const cede = this.reculer(x.p, _zt, push, okx),
+          cedeAussi = this.reculer(y.p, _zt, -push, oky);
+        /* l'un des deux est contre l'eau ou la falaise : l'autre fait tout le chemin */
+        if (!cede && cedeAussi) this.reculer(y.p, _zt, -push, oky);
+        if (cede && !cedeAussi) this.reculer(x.p, _zt, push, okx);
       }
     }
     /* les corbeaux au sol s'écartent des bêtes (c'est le corbeau qui bouge) */

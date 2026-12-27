@@ -1,4 +1,24 @@
 class Castor extends Animal {
+  static PARTOUT = () => true;
+  attente = 0;
+  libre = 0;
+
+  /* par où il peut passer. S'il piétine depuis quatre secondes devant une berge, il grimpe */
+  passage(dt) {
+    if (this.libre > 0) {
+      this.libre -= dt;
+      return Castor.PARTOUT;
+    }
+    if (!this.repere || this.st === 2 || this.repere.distanceTo(this.p) > 0.012) {
+      this.repere = this.p.clone();
+      this.attente = 0;
+    } else if ((this.attente += dt) > 4) {
+      this.attente = 0;
+      this.libre = 8;
+    }
+    return beavOk;
+  }
+
   batirSonBarrage(dt) {
     const S = lesBarrages;
     if (!ruisseauxVivants.o) return false;

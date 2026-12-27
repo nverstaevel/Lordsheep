@@ -13,13 +13,13 @@ const MOUVEMENTS_DE_TOUS = {
     L: () => (savaneEtLagune.on && savaneEtLagune.G ? savaneEtLagune.G.M : []),
     v: 0.013,
     f: 0.06,
-    w: () => [0.2, 0.74],
+    w: () => [0.27, 0.74],
     ok: q => Planete.convientAuxElephants(q)
   },
   girafe: {
     L: () => (savane.on && savane.G ? savane.G.M : []),
     v: 0.011,
-    w: () => [0.12, 0],
+    w: () => [0.17, 0],
     ok: q => Planete.convientAuxElephants(q),
     non: ['museau', 'repos']
   },

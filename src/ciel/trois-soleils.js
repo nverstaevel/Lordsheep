@@ -39,34 +39,26 @@ class TroisSoleils extends Systeme {
 }
 const troisSoleils = new TroisSoleils();
 function pheFait() {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 256;
-  const x = cv.getContext('2d');
-  x.clearRect(0, 0, 256, 256);
-  const g = x.createRadialGradient(128, 128, 96, 128, 128, 124);
-  g.addColorStop(0, 'rgba(255,170,110,0)');
-  g.addColorStop(0.3, 'rgba(255,186,130,.5)');
-  g.addColorStop(0.55, 'rgba(255,248,225,.42)');
-  g.addColorStop(1, 'rgba(190,220,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 256, 256);
-  for (const s of [1, -1]) {
-    const h = x.createRadialGradient(128 + s * 109, 128, 0, 128 + s * 109, 128, 19);
-    h.addColorStop(0, 'rgba(255,255,240,.95)');
-    h.addColorStop(0.35, 'rgba(255,214,150,.6)');
-    h.addColorStop(1, 'rgba(255,170,120,0)');
-    x.fillStyle = h;
-    x.fillRect(0, 0, 256, 256);
-  }
-  const h = x.createRadialGradient(128, 22, 0, 128, 22, 22);
-  h.addColorStop(0, 'rgba(255,255,245,.4)');
-  h.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = h;
-  x.fillRect(80, 0, 96, 60);
+  const T = new TexturePeinte(256).halo(128, 128, 96, 124, [
+    [0, 255, 170, 110, 0],
+    [0.3, 255, 186, 130, 0.5],
+    [0.55, 255, 248, 225, 0.42],
+    [1, 190, 220, 255, 0]
+  ]);
+  for (const s of [1, -1])
+    T.halo(128 + s * 109, 128, 0, 19, [
+      [0, 255, 255, 240, 0.95],
+      [0.35, 255, 214, 150, 0.6],
+      [1, 255, 170, 120, 0]
+    ]);
+  T.haloBlanc(128, 22, 0, 22, [
+    [0, 0.4],
+    [1, 0]
+  ]);
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(cv),
+      map: T.texture(),
       transparent: true,
       opacity: 0,
       depthWrite: false,

@@ -164,7 +164,7 @@ class Flaque extends Systeme {
           this.st.bains++;
         }
         if (Math.random() < dt * 9 && Math.sin(now * 2.1) > -0.2) {
-          lancerParticule(1, _flA.copy(b.p).multiplyScalar(b.y + 0.03), b.p, 0.12, 0.35, 0.5, 0.05, '#e8f8ff');
+          lancerParticule(0, _flA.copy(b.p).multiplyScalar(b.y + 0.03), b.p, 0.12, 0.35, 0.5, 0.018, '#e8f8ff');
           this.rond(0.25 + rnd(-0.1, 0.1), 0.1, 1.4);
         }
       }

@@ -470,20 +470,15 @@ const amGru = Forme.enNombreAvecContour(
     AMN.g * 2
   );
 /* le halo de glace : un anneau, deux soleils de côté */
-const amHaT = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const x = c.getContext('2d'),
-    g = x.createRadialGradient(128, 128, 86, 128, 128, 126);
-  g.addColorStop(0, 'rgba(255,120,80,0)');
-  g.addColorStop(0.12, 'rgba(255,150,110,.75)');
-  g.addColorStop(0.3, 'rgba(255,238,190,.7)');
-  g.addColorStop(0.52, 'rgba(205,232,255,.36)');
-  g.addColorStop(1, 'rgba(210,232,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(c);
-})();
+const amHaT = new TexturePeinte(256)
+  .halo(128, 128, 86, 126, [
+    [0, 255, 120, 80, 0],
+    [0.12, 255, 150, 110, 0.75],
+    [0.3, 255, 238, 190, 0.7],
+    [0.52, 205, 232, 255, 0.36],
+    [1, 210, 232, 255, 0]
+  ])
+  .texture();
 const amHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: amHaT, transparent: true, opacity: 0, depthWrite: false, ...LUEUR })),
   amS1 = glowSprite('#ffe2b0'),
   amS2 = glowSprite('#ffe2b0');

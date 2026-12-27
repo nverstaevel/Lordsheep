@@ -64,25 +64,18 @@ const brsM = Forme.enNombre(
     depthWrite: false,
     side: THREE.DoubleSide,
     ...LUEUR,
-    map: (() => {
-      const c = document.createElement('canvas');
-      c.width = 32;
-      c.height = 64;
-      const x = c.getContext('2d'),
-        I = x.createImageData(32, 64);
-      for (let j = 0; j < 64; j++)
-        for (let i = 0; i < 32; i++) {
-          const u = (i - 15.5) / 15.5,
-            w = j / 63,
-            a =
-              Math.max(0, 1 - u * u) ** 2 *
-              Math.sin(Math.PI * Math.min(1, w * 0.97 + 0.02)) ** 0.8 *
-              (0.7 + 0.3 * Math.sin(w * 11 + u * 3));
-          I.data.set([255, 255, 255, 255 * a], (j * 32 + i) * 4);
-        }
-      x.putImageData(I, 0, 0);
-      return new THREE.CanvasTexture(c);
-    })()
+    map: new TexturePeinte(32, 64)
+      .remplir((i, j) => {
+        const u = (i - 15.5) / 15.5,
+          w = j / 63;
+        return [
+          255,
+          255,
+          255,
+          Math.max(0, 1 - u * u) ** 2 * Math.sin(Math.PI * Math.min(1, w * 0.97 + 0.02)) ** 0.8 * (0.7 + 0.3 * Math.sin(w * 11 + u * 3))
+        ];
+      })
+      .texture()
   })
 );
 

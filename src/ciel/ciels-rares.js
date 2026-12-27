@@ -198,19 +198,14 @@ const CRA = { v: SUR_TELEPHONE ? 3 : 5, n: 26, m: 6 };
 }
 const craA = new THREE.Sprite(
   new THREE.SpriteMaterial({
-    map: (() => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const x = c.getContext('2d'),
-        g = x.createRadialGradient(128, 128, 90, 128, 128, 126);
-      g.addColorStop(0, 'rgba(210,225,255,0)');
-      g.addColorStop(0.28, 'rgba(255,226,205,.75)');
-      g.addColorStop(0.45, 'rgba(235,240,255,.7)');
-      g.addColorStop(1, 'rgba(170,200,255,0)');
-      x.fillStyle = g;
-      x.fillRect(0, 0, 256, 256);
-      return new THREE.CanvasTexture(c);
-    })(),
+    map: new TexturePeinte(256)
+      .halo(128, 128, 90, 126, [
+        [0, 210, 225, 255, 0],
+        [0.28, 255, 226, 205, 0.75],
+        [0.45, 235, 240, 255, 0.7],
+        [1, 170, 200, 255, 0]
+      ])
+      .texture(),
     transparent: true,
     opacity: 0,
     depthWrite: false,

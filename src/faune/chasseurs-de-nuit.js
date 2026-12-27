@@ -158,7 +158,7 @@ class ChasseursDeNuit extends Systeme {
       o.gr = Math.sin(o.t * 0.8) > -0.2 ? 1 : 0;
       if (o.gr && Math.random() < dt * 7 && Regard.estPres(o.p))
         lancerParticule(
-          1,
+          0,
           _cnA
             .copy(o.p)
             .addScaledVector(o.h, 0.012)
@@ -168,7 +168,7 @@ class ChasseursDeNuit extends Systeme {
           0.1,
           0.25,
           0.6,
-          0.05,
+          0.02,
           '#b07a4a'
         );
       if (o.t > 0) return;

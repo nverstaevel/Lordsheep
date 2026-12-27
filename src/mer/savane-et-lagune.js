@@ -344,11 +344,12 @@ class SavaneEtLagune {
       }
       W.t = Math.max(W.t, 60);
       for (const e of M) {
-        const r = e.petit ? 0.05 : 0.064;
+        const r = e.petit ? 0.05 : 0.07;
         svRond(W.p, r, e.i, n, G.a0, _sp);
         if (W.k < 1 && e.i) svRond(W.p, 0.11, e.i, n, G.a0, _sp);
         e.boit = 0;
-        if (!Planete.convientAuxElephants(_sp)) _sp.copy(W.p);
+        /* sa place est dans l'eau : au bord du cercle, là où il est, sans se serrer sur le puits */
+        if (!Planete.convientAuxElephants(_sp)) _sp.copy(Sphere.decalerVers(W.p, e.p, r));
         const pr = svVa(e, _sp, 0.012, dt),
           dw = Sphere.distance(e.p, W.p);
         e.at = !pr && dw < 0.1 && dw > 0.04 && e.p.dot(W.p) ? (e.at || 0) + dt : 0;
