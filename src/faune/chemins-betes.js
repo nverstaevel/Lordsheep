@@ -302,7 +302,7 @@ class CheminsDesBetes extends Systeme {
   }
 
   espacer(add) {
-    if (this.on && this.C.st !== 'fuite') for (const m of this.C.M) add(m, m.petit ? 0.011 : 0.0165, Planete.convientAuxElephants, 0, 'n');
+    if (this.on && this.C.st !== 'fuite') for (const m of this.C.M) add(m, m.petit ? 0.0155 : 0.023, Planete.convientAuxElephants, 0, 'n');
   }
 
   partir(C) {
@@ -437,7 +437,7 @@ class CheminsDesBetes extends Systeme {
         C.i += C.s;
       }
       const tr = M[M.length - 1],
-        att = Sphere.distance(tr.p, a.p) > 0.05 * M.length ? 0.35 : 1;
+        att = Sphere.distance(tr.p, a.p) > 0.066 * M.length ? 0.35 : 1;
       if (a.bl > 3) {
         a.bl = 0;
         C.i = clamp(C.i + C.s, 0, P.length - 1);
@@ -448,7 +448,7 @@ class CheminsDesBetes extends Systeme {
         const m = M[i],
           o = M[i - 1],
           d = Sphere.distance(m.p, o.p),
-          e = m.petit ? 0.03 : 0.042;
+          e = m.petit ? 0.04 : 0.057;
         if (d > e) {
           if (m.bl > 2) {
             m.p.lerp(o.p, 0.12).normalize();
@@ -602,6 +602,7 @@ const roCr = (z0, z1, y0, y1, n, c, w = 0.009) =>
   });
 const roQd = {
   zeb: {
+    ech: 1.45,
     y: 0.188,
     hy: 0.098,
     hz: 0.148,
@@ -673,6 +674,7 @@ const roQd = {
     )
   },
   gnu: {
+    ech: 1.4,
     y: 0.19,
     hy: 0.05,
     hz: 0.158,

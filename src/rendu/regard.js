@@ -66,7 +66,10 @@ class RegardPose {
       tot: 0,
       arr: 0,
       d: gr ? 14.4 : h < -0.02 ? 13 : rnd(12, 12.9),
-      N: rgdAngle(o.q, e.h || e.head || e.vh),
+      N: rgdAngle(
+        o.q,
+        [e.h, e.head, e.vh].find(v => v && v.isVector3)
+      ),
       nu: Horloge.faitNuit(o.q),
       vit: o.vit || null,
       reste: 0

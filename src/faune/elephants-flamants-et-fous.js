@@ -310,7 +310,7 @@ function departDeLaLagune() {
             p: q,
             head: Sphere.capAuHasard(q),
             kind: 'eleph',
-            sc: ch ? 0.53 : i === 0 ? 1.24 : rnd(1.02, 1.13),
+            sc: ch ? 0.68 : i === 0 ? 1.56 : rnd(1.3, 1.42),
             petit: ch,
             st: 'broute',
             ph: rnd(0, 9),
@@ -821,7 +821,7 @@ function dessinDeLaLagune(rdt, now) {
         dort = F.st === 'dort' && !m.moving,
         par = F.st === 'parade',
         fi = F.st === 'filtre' && !v,
-        s = 1.45 * m.s,
+        s = TAILLES.flamant * m.s,
         ni = m.nid,
         id = v
           ? 3
@@ -848,7 +848,7 @@ function dessinDeLaLagune(rdt, now) {
       if (dd < 0.3) m.w += dd * 13;
       const al = par ? Math.max(0, Math.cos(m.th * 0.5)) ** 14 : 0,
         ck = (m.ck = (m.ck || 0) + ((m.cv && ni ? 1 : 0) - (m.ck || 0)) * Math.min(1, rdt * 2)),
-        y = v ? m.y + 0.06 : lerp(m.y + 0.278 * s, R + 0.165, ck),
+        y = v ? m.y + 0.06 : lerp(m.y + 0.278 * s, R + 0.19, ck),
         pt = v ? 0.06 : fi && id === 1 ? 0.14 : 0;
       m.al = (m.al || 0) + ((al > 0.4 ? 1 : 0) - (m.al || 0)) * Math.min(1, rdt * 9);
       _sc3

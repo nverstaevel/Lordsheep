@@ -169,7 +169,7 @@ class ForetInondee extends Systeme {
       if (this.N.profondeur(B.p) > 0.012) {
         const u = clamp((2.6 - B.t) / 2.6, 0, 1),
           s = Math.sin(u * Math.PI);
-        Dessin.repereEn(B.p, B.h, this.N.rayonEn(B.p) - 0.036 + 0.03 * s, 1.5, 0.55 - 1.1 * u);
+        Dessin.repereEn(B.p, B.h, this.N.rayonEn(B.p) - 0.095 + 0.09 * s, TAILLES.dauphinRose, 0.55 - 1.1 * u);
         Dessin.ajouter(fiDauphin, _zM);
       }
       for (const r of this.R) {

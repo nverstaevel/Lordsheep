@@ -273,7 +273,14 @@ class HauteMontagne extends Systeme {
         if (!o.r) continue;
         if (!o.vp) o.vp = o.p.clone();
         else Dessin.suivreLeSol(o.vp, o.p, Math.min(1, rdt * 9));
-        Dessin.repereEn(o.vp, Dessin.tourDeFace(o.vp, o.h), o.r, 1.35, o.pose ? -0.1 : 0.7 * (o.pi || 0) - 0.15, o.pose ? 0 : -0.35);
+        Dessin.repereEn(
+          o.vp,
+          Dessin.tourDeFace(o.vp, o.h),
+          o.r,
+          TAILLES.chocard,
+          o.pose ? -0.1 : 0.7 * (o.pi || 0) - 0.15,
+          o.pose ? 0 : -0.35
+        );
         _haA.copy(_zM);
         Dessin.ajouter(haCho, _haA);
         if (o.pose) {
@@ -297,7 +304,13 @@ class HauteMontagne extends Systeme {
           up =
             (Planete.altitude(Sphere.decalerVers(T.vp, T.h, e)) - Planete.altitude(Sphere.decalerVers(T.vp, _ha1.copy(T.h).negate(), e))) /
             (2 * e);
-        Dessin.repereEn(T.vp, Dessin.tourDeFace(T.vp, T.h), Planete.rayonDuSol(T.vp) + 0.02, 1.25, -Math.atan(clamp(up, -2.5, 2.5)) * 0.85);
+        Dessin.repereEn(
+          T.vp,
+          Dessin.tourDeFace(T.vp, T.h),
+          Planete.rayonDuSol(T.vp) + 0.029,
+          TAILLES.tichodrome,
+          -Math.atan(clamp(up, -2.5, 2.5)) * 0.85
+        );
         _haA.copy(_zM);
         Dessin.ajouter(haTic, _haA);
         const w = 0.12 + 0.9 * Math.sin(Math.PI * Math.min(1, T.o * 1.02)) * Math.abs(Math.sin(now * 11));

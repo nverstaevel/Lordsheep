@@ -160,7 +160,7 @@ class DeuxSaisonsDuBush extends Systeme {
 
   peindrePelican(o, now) {
     const vol = 1 - Sphere.adoucir(0, 1, clamp(this.k * 1.3 - 0.12 * o.i, 0, 1)),
-      s = this.N.profondeur(o.p) > 0.004 ? this.N.rayonEn(o.p) + 0.005 : Planete.rayonDuSol(o.p) + 0.012,
+      s = this.N.profondeur(o.p) > 0.004 ? this.N.rayonEn(o.p) + 0.012 : Planete.rayonDuSol(o.p) + 0.028,
       plonge = o.u > 0 && !vol ? Math.sin(o.u * Math.PI) : 0;
     Sphere.decaler(this.N.c, 0.022 + 0.16 * vol, o.a + o.i * 0.5 + 3 * vol, _db1);
     if (!vol) _db1.copy(o.p);
@@ -171,7 +171,7 @@ class DeuxSaisonsDuBush extends Systeme {
       _db1,
       _db2,
       vol ? Planete.rayonDuSol(_db1) + 0.02 + 0.8 * vol : s,
-      1.7,
+      TAILLES.pelican,
       vol ? -0.05 : 0.02 * Math.sin(now * 1.4 + o.i),
       vol ? 0.25 : 0
     );

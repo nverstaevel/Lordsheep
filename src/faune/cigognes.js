@@ -50,7 +50,7 @@ class Cigognes extends Systeme {
 
   /* le nid est au-dessus du sol, et gagne un doigt par an */
   haut() {
-    return Planete.rayonDuSol(this.N.p) + this.N.H + 0.018 * CIGN * this.epais();
+    return Planete.rayonDuSol(this.N.p) + this.N.H + 0.027 * CIGN * this.epais();
   }
   epais() {
     return Math.min(2, 0.9 + 0.08 * ((memoireDePlanete.m && memoireDePlanete.m.CG) || 0));
@@ -151,7 +151,7 @@ class Cigognes extends Systeme {
     }
     c.nour = Math.max(0, (c.nour || 0) - dt);
     if (c.st === 'nid') {
-      Sphere.decaler(N.p, this.C[1 - c.i].st === 'nid' ? 0.0033 : 0.0006, c.i * Math.PI + 0.7, c.p);
+      Sphere.decaler(N.p, this.C[1 - c.i].st === 'nid' ? 0.0065 : 0.0006, c.i * Math.PI + 0.7, c.p);
       c.y = this.haut();
       const o = this.C[1 - c.i];
       /* l'une garde, l'autre va aux champs */
@@ -194,7 +194,7 @@ class Cigognes extends Systeme {
     Dessin.ajouter(cigTronc, _cigM);
     const ep = this.epais();
     Dessin.attacher(_cigN, _cigM, 0, 0.304, 0);
-    _cigN.scale(_cigA.set(1, ep, 1));
+    _cigN.scale(_cigA.set(CIGL, ep * 1.5, CIGL));
     Dessin.ajouter(cigNid, _cigN);
     const pt = Cigognes.annee(0).petits,
       nour = this.C.some(c => c.nour > 0);
@@ -206,9 +206,9 @@ class Cigognes extends Systeme {
         Dessin.attacher(
           _cigN,
           _cigM,
-          Math.cos(a) * 0.014,
-          0.3 + 0.018 * ep + 0.002 + saut * 0.008 * Math.abs(Math.sin(now * 5)),
-          Math.sin(a) * 0.014,
+          Math.cos(a) * 0.028,
+          0.3 + 0.027 * ep + 0.002 + saut * 0.008 * Math.abs(Math.sin(now * 5)),
+          Math.sin(a) * 0.028,
           0,
           a + 2 + 0.4 * Math.sin(now * 0.5 + i)
         );
@@ -309,8 +309,9 @@ class Cigognes extends Systeme {
   }
 }
 /* la taille du vieux tronc, et celle des oiseaux */
-const CIGN = 2.4,
-  CIGS = 2;
+const CIGN = 2.7,
+  CIGS = TAILLES.cigogne,
+  CIGL = 2.1; /* le nid, large comme deux oiseaux */
 const cigognes = new Cigognes();
 const _cigA = new V3(),
   _cigM = new THREE.Matrix4(),

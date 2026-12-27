@@ -281,6 +281,7 @@ const jgOr = (x, y, z, r, c, d) =>
 const JGO = { j: '#eba43a', v: '#fcebc8', t: '#40260f', c: '#a86f42', d: '#7d4f2c', g: '#b0602c', w: '#5e4a40', x: '#665a50' };
 const jgQd = {
   jag: {
+    ech: 1.6,
     y: 0.185,
     hy: 0.04,
     hz: 0.17,
@@ -337,6 +338,7 @@ const jgQd = {
     )
   },
   cap: {
+    ech: 1.35,
     y: 0.125,
     hy: 0.038,
     hz: 0.125,
@@ -367,6 +369,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.019, 0.078, JGO.d, '#5a3820'), 28, 0.008)
   },
   ago: {
+    ech: 1.6,
     y: 0.09,
     hy: 0.03,
     hz: 0.062,
@@ -398,6 +401,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.0085, 0.058, '#7a4022', '#4a2a1a', 1.5), 4, 0.005)
   },
   tap: {
+    ech: 1.45,
     y: 0.175,
     hy: 0.045,
     hz: 0.165,
@@ -428,6 +432,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.023, 0.135, '#4e3d35', '#2e2420'), 4)
   },
   tab: {
+    ech: 1.45,
     y: 0.175,
     hy: 0.045,
     hz: 0.165,
@@ -463,6 +468,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.023, 0.135, '#6a4630', '#3a2820'), 4)
   },
   tam: {
+    ech: 1.2,
     y: 0.16,
     hy: 0.018,
     hz: 0.15,
@@ -547,13 +553,15 @@ function jgQF0(S, m, rdt, now, o = {}) {
   if (!S.vu) Genoux.connaitre(S);
   if (m.cax) o = m.orienterLeCorps(o);
   else if (m.vag > 0.1 && !o.co && (o.hd ?? 0.1) < 0.5) o = Object.assign({}, o, { hd: (o.hd ?? 0.1) + 0.16 * m.vag });
-  const k5 = Math.min(1, rdt * 5),
+  /* ech : la taille de l'espèce, pour que chacune suive la même loi */
+  const sc = m.sc * (S.ech || 1),
+    k5 = Math.min(1, rdt * 5),
     ga = o.ga ? 1 : 0,
     co = (m.co = (m.co || 0) + ((o.co ? 1 : 0) - (m.co || 0)) * Math.min(1, rdt * 2.5)),
     ta = (m.ta = (m.ta || 0) + ((o.ta ? 1 : 0) - (m.ta || 0)) * k5),
     up = (m.up = (m.up || 0) + ((o.up || 0) - (m.up || 0)) * k5);
   m.g = (m.g || 0) + ((m.moving ? 1 : 0) - (m.g || 0)) * Math.min(1, rdt * 7);
-  m.pas += m.poserLesPattes(Math.max(0.02, S.y - S.ly) * m.sc, rdt, 0.22, 0.85);
+  m.pas += m.poserLesPattes(Math.max(0.02, S.y - S.ly) * sc, rdt, 0.22, 0.85);
   if (m.vi > 0.5) regards.poserEn(m.vp, 0.7, m);
   let vo = null;
   if (m.h && positionDeVue.d < 21 && !m.cax) {
@@ -577,8 +585,8 @@ function jgQF0(S, m, rdt, now, o = {}) {
   Dessin.repereEn(
     m.vp,
     Dessin.tourDeFace(m.vp, m.h),
-    Planete.rayonDuSol(m.vp) + (o.dy || 0) + (ga ? 0.05 : 0.01) * Math.abs(Math.sin(m.pas * (ga ? 0.5 : 1))) * m.g * m.sc,
-    m.sc,
+    Planete.rayonDuSol(m.vp) + (o.dy || 0) + (ga ? 0.05 : 0.01) * Math.abs(Math.sin(m.pas * (ga ? 0.5 : 1))) * m.g * sc,
+    sc,
     ga ? 0.13 * Math.sin(m.pas) * m.g : 0,
     0.03 * u * m.g,
     0,

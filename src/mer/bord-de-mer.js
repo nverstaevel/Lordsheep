@@ -337,8 +337,8 @@ class BordDeMer extends Systeme {
             Dessin.repereEn(
               u.p,
               u.h,
-              Planete.rayonDuSol(u.p) + y + 0.012 + 0.003 * Math.abs(m),
-              1.45,
+              Planete.rayonDuSol(u.p) + y + 0.022 + 0.003 * Math.abs(m),
+              TAILLES.huitrier,
               pi || (re ? -0.08 : v ? 0.05 : 0.05),
               re ? 0.09 : 0.06 * m,
               0,
@@ -395,7 +395,7 @@ class BordDeMer extends Systeme {
               m.p,
               m.h,
               hauteurDesPattes(m, m.y) + (v ? 0 : 0.003 * Math.abs(Math.sin(now * 2 + m.ph))),
-              (m.pe ? 1.05 : 1.35) * m.k,
+              (m.pe ? 0.78 : 1) * TAILLES.guillemot * m.k,
               v ? 1.15 : am ? 0.12 : 0,
               !v ? 0.05 * Math.sin(now * 1.6 + m.ph) : 0.1 * Math.sin(now * 2 + m.ph),
               am ? 0.28 * Math.sin(now * 9) : v ? 0 : 0.8 * Math.sin(Dessin.parPaliers(now * 0.5 + m.ph) * 2)
@@ -431,7 +431,7 @@ class BordDeMer extends Systeme {
                     .normalize()
                 : k.h,
               hauteurDesPattes(k, k.y),
-              g ? 2.1 : 1.3,
+              g ? 2.6 : TAILLES.mouette,
               0,
               v ? 0.12 * Math.sin(now * 0.9 + k.ph) : 0,
               v ? 0 : 0.7 * Math.sin(Dessin.parPaliers(now * 0.45 + k.ph) * 2)

@@ -416,7 +416,7 @@ function remiseAZeroDeLaSavane() {
     M0.push(
       Animal.naitre(
         q,
-        { i, petit, sc: petit ? 0.56 : i === 1 ? 1.08 : rnd(0.95, 1.02), nk: 0.3, hd: 1.1, ny: 0, nr: 0, ec: 0, g: 0, W: [] },
+        { i, petit, sc: petit ? 0.7 : i === 1 ? 1.32 : rnd(1.16, 1.24), nk: 0.3, hd: 1.1, ny: 0, nr: 0, ec: 0, g: 0, W: [] },
         Girafe
       )
     );
@@ -468,7 +468,7 @@ function remiseAZeroDeLaSavane() {
       rk: 1,
       st: 'repos',
       t: rnd(14, 26),
-      R: Animal.naitre(ra, { nid: ra.clone(), sc: 1.2, hd: 0, ny: 0, up: 0 }, Ratel),
+      R: Animal.naitre(ra, { nid: ra.clone(), sc: 1.35, hd: 0, ny: 0, up: 0 }, Ratel),
       O: { p: ra.clone(), y: 0, a: null, b: null, u: 1, T: 1, ph: rnd(0, 9), h: Sphere.capAuHasard(ra), ev: 0, W: new V3() },
       ab: 0,
       ray: null,

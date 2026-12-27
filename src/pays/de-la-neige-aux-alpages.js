@@ -202,7 +202,7 @@ class DeLaNeigeAuxAlpages extends Systeme {
       blanc = Math.max(1 - Sphere.adoucir(0.15, 0.95, s), Sphere.adoucir(2.6, 3.1, s)),
       broute = X.st === 'assis' ? Math.max(0, Math.sin(now * 0.5)) : 0;
     _naC.set('#a08058').lerp(_naD.set('#f7f6f2'), blanc);
-    Dessin.repereEn(X.p, X.h, Planete.rayonDuSol(X.p) + 0.001 + 0.04 * e, 2, e ? -0.55 * Math.cos(u * Math.PI) : 0);
+    Dessin.repereEn(X.p, X.h, Planete.rayonDuSol(X.p) + 0.001 + 0.1 * e, TAILLES.lievreVariable, e ? -0.55 * Math.cos(u * Math.PI) : 0);
     _naM.copy(_zM);
     Dessin.ajouter(naLievre, _naM, _naC);
     Dessin.ajouter(

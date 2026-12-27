@@ -112,7 +112,7 @@ class Mangrove extends Systeme {
     }
     const la = this.pointEn(1.7, 0.1);
     this.L = {
-      M: [0, 1].map(i => Animal.naitre(i ? this.pointEn(1.72, 0.2) : la, { i, sc: i ? 0.62 : 1.3, y: 0, so: 0 }, Lamantin)),
+      M: [0, 1].map(i => Animal.naitre(i ? this.pointEn(1.72, 0.2) : la, { i, sc: i ? 0.84 : 1.75, y: 0, so: 0 }, Lamantin)),
       st: 'large',
       t: 2
     };
@@ -288,7 +288,7 @@ class Mangrove extends Systeme {
             Math.min(1, rdt * 6);
           const y0 =
             so || (v && o.yb === 0 && o.u > 0.9) ? mgY(o.p) : Planete.rayonDuSol(o.p) + Math.max(o.y, mgY(o.p) - Planete.rayonDuSol(o.p));
-          Dessin.repereEn(o.p, o.h, y0, 1.35, v ? 0.12 : pi ? 0.22 : 0, 0, 0);
+          Dessin.repereEn(o.p, o.h, y0, TAILLES.ibisRouge, v ? 0.12 : pi ? 0.22 : 0, 0, 0);
           _mA.copy(_zM);
           Dessin.ajouter(mgIbC, _mA);
           Dessin.attacher(_mB, _mA, 0, 0.15, 0.042, o.hd, pi ? 0.35 * Math.sin(now * 0.9 + o.ph) : n ? 1.4 : 0, 0);

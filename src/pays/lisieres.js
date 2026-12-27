@@ -215,7 +215,7 @@ class Lisieres extends Systeme {
             b.p,
             b.h,
             hauteurDesPattes(b, b.y),
-            1.15,
+            TAILLES.choucador,
             v ? 0.05 : -0.1 + 0.1 * Math.max(0, Math.sin(now * 3 + b.ph)),
             0,
             v ? 0 : 0.5 * Math.sin(now * 0.9 + b.ph)

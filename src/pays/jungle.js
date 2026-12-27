@@ -221,7 +221,7 @@ class Jungle extends Chronique {
       if ((m.eau > 0.85 && G.st !== 'bain') || nuit || o.t <= 0) {
         const E = this.E[0],
           [q, y] = jgCime(E, 3);
-        o.y = 0.24 * m.sc;
+        o.y = 0.24 * m.sc * jgQd.cap.ech;
         o.st = 'part';
         commencerLEnvol(o, nuit || o.t > 0 ? q : Sphere.autourDe(m.p, 0.02, convientALaJungle, 9) || q, nuit || o.t > 0 ? y : 0);
       }
@@ -232,7 +232,7 @@ class Jungle extends Chronique {
       } else if (o.st === 'attend') {
         if (o.t <= 0 && !nuit && m.eau < 0.3 && !m.moving) {
           o.st = 'monte';
-          commencerLEnvol(o, m.p, 0.24 * m.sc, 0.9);
+          commencerLEnvol(o, m.p, 0.24 * m.sc * jgQd.cap.ech, 0.9);
         }
       } else if (o.st === 'monte') {
         o.st = 'dos';
@@ -1132,7 +1132,7 @@ class Jungle extends Chronique {
 
   dessinerBetes(rdt, now, see) {
     const k8 = Math.min(1, rdt * 8),
-      nage = m => m.eau * (0.034 - 0.072 * m.sc) + (m.eau > 0.5 ? 0.003 * Math.sin(now * 1.8 + m.ph) : 0),
+      nage = m => m.eau * (0.034 - 0.072 * m.sc * jgQd.cap.ech) + (m.eau > 0.5 ? 0.003 * Math.sin(now * 1.8 + m.ph) : 0),
       G = this.C,
       J = this.J,
       X = this.X,
@@ -1164,9 +1164,9 @@ class Jungle extends Chronique {
       const m = G.M[0],
         d = o.st === 'dos';
       if (see(d ? m.vp : o.p)) {
-        if (d && m.MB) (Dessin.attacher(_jB, m.MB, 0, 0.078, -0.02, 0, 0.7 * Math.sin(now * 0.5), 0), _jB.scale(_j3.setScalar(1.15)));
+        if (d && m.MB) (Dessin.attacher(_jB, m.MB, 0, 0.078, -0.02, 0, 0.7 * Math.sin(now * 0.5), 0), _jB.scale(_j3.setScalar(1.2)));
         else {
-          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.4, o.u < 1 ? -0.15 : 0);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), TAILLES.tyran, o.u < 1 ? -0.15 : 0);
           _jB.copy(_zM);
         }
         Dessin.ajouter(jgTyr, _jB);
@@ -1182,7 +1182,7 @@ class Jungle extends Chronique {
       if (see(J.vp)) {
         const b = J.st;
         jgQF(jgQd.jag, J, rdt, now, {
-          dy: ar ? J.y - (b === 'arbre' ? 0.1 * J.sc : 0) : 0,
+          dy: ar ? J.y - (b === 'arbre' ? 0.1 * J.sc * jgQd.jag.ech : 0) : 0,
           br: b === 'arbre',
           co: b === 'arbre' || (b === 'assis' && !J.rate),
           ga: b === 'charge',
@@ -1240,7 +1240,7 @@ class Jungle extends Chronique {
         const b = W.st,
           r = !m.moving;
         jgQF(S, m, rdt, now, {
-          dy: nage(m) * 1.35,
+          dy: nage(m) * 1.45,
           co: r && b === 'dort',
           hd: m.eau > 0.5 ? -0.5 : r && (b === 'broute' || b === 'mange') ? 0.72 + 0.08 * Math.sin(now * 7 + m.ph) : 0.12
         });
@@ -1397,7 +1397,15 @@ class Jungle extends Chronique {
       if (Z.vh.lengthSq() < 1e-4) Z.vh.copy(E.h);
       Z.vh.normalize();
       const bg = ['bouge', 'va0', 'descend', 'monte'].includes(Z.st) ? Math.sin(now * 1.4) : 0;
-      Dessin.repereEn(Z.vp, Z.vh, Planete.rayonDuSol(E.p) + Z.vy, 1.4, Z.pi + 0.04 * bg, 0.05 * Math.sin(now * 0.8) + 0.05 * bg, 0);
+      Dessin.repereEn(
+        Z.vp,
+        Z.vh,
+        Planete.rayonDuSol(E.p) + Z.vy,
+        TAILLES.paresseux,
+        Z.pi + 0.04 * bg,
+        0.05 * Math.sin(now * 0.8) + 0.05 * bg,
+        0
+      );
       _jB.copy(_zM);
       Dessin.ajouter(jgPrC, _jB);
       Z.hd = glisserVers(Z.hd, Z.st === 'dort' ? 0.5 : Z.st === 'mange' ? -0.25 + 0.06 * Math.sin(now * 4) : -0.1, 1.2);
@@ -1411,7 +1419,7 @@ class Jungle extends Chronique {
           const v = o.u < 1,
             l = o.la > 0 ? 1 - o.la / 1.8 : -1,
             dq = T.do * (v ? 0 : 1);
-          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.6, v ? -0.12 : l >= 0 ? -0.2 : 0, 0, 0);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), TAILLES.toucan, v ? -0.12 : l >= 0 ? -0.2 : 0, 0, 0);
           _jB.copy(_zM);
           Dessin.ajouter(jgToC, _jB);
           o.hd = glisserVers(o.hd, dq > 0.5 ? 0.35 : l >= 0 ? (l < 0.25 ? 0.5 : -0.95) : 0.05, 9);
@@ -1496,7 +1504,7 @@ class Jungle extends Chronique {
     if (I && see(I.p)) {
       const v = I.u < 1,
         pi = !v ? 0.7 * Math.max(0, Math.sin(now * 3.4)) * (Math.sin(now * 0.7) > 0 ? 1 : 0) : 0;
-      Dessin.repereEn(I.p, I.h, Planete.rayonDuSol(I.p) + 0.046 + I.y, 1.35, v ? -0.1 : pi, 0, 0);
+      Dessin.repereEn(I.p, I.h, Planete.rayonDuSol(I.p) + 0.065 + I.y, TAILLES.jacana, v ? -0.1 : pi, 0, 0);
       _jB.copy(_zM);
       Dessin.ajouter(jgJac, _jB);
       if (v || Math.sin(now * 0.45) > 0.9) {

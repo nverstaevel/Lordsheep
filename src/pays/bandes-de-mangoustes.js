@@ -245,7 +245,7 @@ class BandesDeMangoustes extends Systeme {
       return;
     }
     m.t -= dt;
-    const serre = b.st === 'erre' || b.st === 'rentre' ? 0.024 : b.st === 'sort' ? 0.034 : 0.055,
+    const serre = b.st === 'rentre' ? 0.024 : b.st === 'erre' ? 0.036 : b.st === 'sort' ? 0.055 : 0.085,
       cible = b.st === 'face' ? m.but : Sphere.decaler(b.c, serre * m.r, m.a + 0.25 * Math.sin(m.ph + b.t * 0.05), _mgrB);
     if (m.k < 1 && (b.st !== 'sort' || b.t < 8.5 - 0.7 * b.M.indexOf(m))) m.k = Math.min(1, m.k + dt * 1.6);
     if (m.k < 0.3) return;
@@ -295,7 +295,7 @@ class BandesDeMangoustes extends Systeme {
     for (const o of b.M) {
       if (o === m) continue;
       const d = m.p.distanceTo(o.p),
-        r = 0.0145 * (m.sc + o.sc) * 0.5;
+        r = 0.03 * (m.sc + o.sc) * 0.5;
       if (d > r || d < 1e-6) continue;
       m.p.addScaledVector(_mgrA.copy(m.p).sub(o.p).normalize(), Math.min(r - d, dt * 0.02)).normalize();
     }
@@ -306,7 +306,7 @@ class BandesDeMangoustes extends Systeme {
     if (!this.B || relief.play || Dessin.auLoin(19)) return;
     for (const d of this.D) {
       if (!Regard.estAutour(d.p, 0.45)) continue;
-      Dessin.repereEn(d.p, d.h, Planete.rayonDuSol(d.p) - 0.01, d.s * 1.9);
+      Dessin.repereEn(d.p, d.h, Planete.rayonDuSol(d.p) - 0.01, d.s * 2.8);
       Dessin.ajouter(bmgTertre, _zM);
     }
     const k7 = Math.min(1, rdt * 7);
@@ -320,7 +320,7 @@ class BandesDeMangoustes extends Systeme {
         m.up += (debout - m.up) * k7;
         m.dn += (bas - m.dn) * k7;
         m.pas += m.v * rdt * 250;
-        const s = m.sc * 2.1 * Math.min(1, m.k),
+        const s = m.sc * TAILLES.mangouste * Math.min(1, m.k),
           u = Math.sin(m.pas),
           rue = face ? 0.0035 * Math.abs(Math.sin(now * 7 + m.ph)) * (b.elan || 0) : 0;
         Dessin.repereEn(m.vp, Dessin.tourDeFace(m.vp, m.h), Planete.rayonDuSol(m.vp) + rue, s, 0, 0.05 * u * (m.v ? 1 : 0));

@@ -43,7 +43,7 @@ class Grue extends Animal {
     L('ai', ai, 7);
     L('co', co, 5);
     L('wl', vole ? 1 : 0, 3);
-    const S = 2.5 * this.sc,
+    const S = TAILLES.grue * this.sc,
       mare = tourbiere.orientation(this.vp),
       y0 = (mare ? mare.y - 0.022 : Planete.rayonDuSol(this.vp) + 0.004) + 0.081 * S * (1 - 0.06 * (dort ? 1 : 0)) + sa * S;
     this.vy = vole ? Planete.rayonDuSol(this.vp) + 0.08 + this.y : y0;

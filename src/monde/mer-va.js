@@ -202,7 +202,7 @@ class Marees extends Systeme {
         b.vp,
         b.h,
         b.ry + b.y + 0.004 * Math.abs(Math.sin(b.w)) * b.v * (sol ? 1 : 0),
-        1.62 * b.sc,
+        TAILLES.huitrier * b.sc,
         (sol ? 0.22 * f : 0) + (b.pi || 0),
         sol ? 0.05 * Math.sin(b.w) * b.v : 0
       );

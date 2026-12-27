@@ -338,7 +338,7 @@ class IleVolcan extends Systeme {
           r.p,
           r.h,
           R + 0.005 + 0.008 * Math.sin(now * 1.5),
-          1.5 * r.k,
+          2.3 * r.k,
           0.05 * Math.sin(now * 1.2),
           0.06 * Math.sin(now * 1.5)
         );
@@ -346,7 +346,7 @@ class IleVolcan extends Systeme {
         if (!r.fini)
           for (let i = 0; i < 3; i++) {
             Dessin.attacher(_ilA, _zM, -0.03 + 0.03 * i, 0.012, -0.03 + 0.04 * (i % 2), 0, i * 0.5 - 0.4, 0);
-            _ilA.scale(_il1.setScalar(0.72));
+            _ilA.scale(_il1.setScalar(0.85));
             Dessin.ajouter(ilIgC, _ilA);
             Dessin.ajouter(ilIgQ, _ilA);
           }
@@ -363,8 +363,8 @@ class IleVolcan extends Systeme {
             Dessin.repereEn(
               o.vp,
               o.vh,
-              e ? R - 0.022 : Planete.rayonDuSol(o.vp),
-              1.25 * o.k,
+              e ? R - 0.042 : Planete.rayonDuSol(o.vp),
+              TAILLES.iguane * o.k,
               o.et > 0 ? -0.35 * Math.sin(o.et * 6.28) : !m && o.st === 'chauffe' ? -0.16 : 0,
               0.05 * on,
               0.13 * on
@@ -385,7 +385,7 @@ class IleVolcan extends Systeme {
             T.vp,
             T.vh,
             Planete.rayonDuSol(T.vp) + (T.moving ? 0.004 * Math.abs(Math.sin(T.pas)) : dort ? -0.012 : 0),
-            1.3 * T.k,
+            TAILLES.tortueGeante * T.k,
             0,
             T.moving ? 0.035 * Math.sin(T.pas) : 0,
             T.moving ? 0.04 * Math.cos(T.pas) : 0
@@ -413,7 +413,7 @@ class IleVolcan extends Systeme {
             b.p,
             b.h,
             hauteurDesPattes(b, b.y),
-            1.75 * b.k,
+            TAILLES.fregate * b.k,
             v ? 0 : -0.35 * go,
             v ? 0.22 : go * 0.06 * Math.sin(now * 15),
             v ? 0 : 0.6 * go * Math.sin(now * 0.8)

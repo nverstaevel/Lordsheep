@@ -290,7 +290,7 @@ class Littoral extends Systeme {
           rep = !vol && b.v < 0.03 && this.T > 0.8,
           y = Math.max(ltSol(b.vp), eau - 0.012) + vol * (0.32 + 0.05 * Math.sin(now * 2 + b.i)),
           pic = b.pi > 0 ? 0.75 + 0.2 * Math.sin(now * 22) : 0;
-        Dessin.repereEn(b.vp, b.h, y, 1.55, vol > 0.1 ? -0.12 : pic, vol > 0.1 ? 0.25 * Math.sin(now * 1.3) : 0);
+        Dessin.repereEn(b.vp, b.h, y, TAILLES.becasseau, vol > 0.1 ? -0.12 : pic, vol > 0.1 ? 0.25 * Math.sin(now * 1.3) : 0);
         _ltM.copy(_zM);
         if (pic) {
           _ltM.multiply(_vjT(0, 0.008, -0.004));
@@ -323,7 +323,7 @@ class Littoral extends Systeme {
       if (see(u.p)) {
         Dessin.suivreLeSol(u.vp, u.p, Math.min(1, rdt * 10));
         const k = u.hd * u.hd * (3 - 2 * u.hd);
-        Dessin.repereEn(u.vp, u.h, Math.max(ltSol(u.vp), eau - 0.03), 1.7, 0.5 * k, u.moving ? 0.04 * Math.sin(u.w) : 0);
+        Dessin.repereEn(u.vp, u.h, Math.max(ltSol(u.vp), eau - 0.03), TAILLES.courlis, 0.5 * k, u.moving ? 0.04 * Math.sin(u.w) : 0);
         _ltM.copy(_zM);
         Dessin.ajouter(ltCou, _ltM);
         Dessin.ajouter(

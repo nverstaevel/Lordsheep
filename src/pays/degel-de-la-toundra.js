@@ -176,11 +176,11 @@ class DegelDeLaToundra extends Systeme {
       _dgl1.copy(o.p);
       h = o.h;
       const d = o.n.profondeur(o.p);
-      y = d > 0.007 ? o.n.rayonEn(o.p) + 0.0015 : Math.max(Planete.rayonDuSol(o.p), o.n.rayonEn(o.p) - 0.006) + (o.y ? 0.003 : 0.0155);
+      y = d > 0.007 ? o.n.rayonEn(o.p) + 0.0015 : Math.max(Planete.rayonDuSol(o.p), o.n.rayonEn(o.p) - 0.006) + (o.y ? 0.007 : 0.0355);
     }
     const nage = vol < 0.002 && o.n.profondeur(o.p) > 0.007,
       mange = !vol && !o.m && !o.y ? Math.max(0, Math.sin(now * 0.6 + o.ph)) : 0;
-    Dessin.repereEn(_dgl1, h, y + 0.003, 1.75, vol > 0 ? -0.08 : 0, o.m && !nage ? 0.07 * Math.sin(now * 7 + o.ph) : 0);
+    Dessin.repereEn(_dgl1, h, y + 0.006, TAILLES.oieDesNeiges, vol > 0 ? -0.08 : 0, o.m && !nage ? 0.07 * Math.sin(now * 7 + o.ph) : 0);
     _dglM.copy(_zM);
     Dessin.ajouter(dglOie, _dglM);
     Dessin.ajouter(

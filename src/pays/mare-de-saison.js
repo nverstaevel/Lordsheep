@@ -191,7 +191,7 @@ class MareDeSaison extends Systeme {
       if (!m.on) continue;
       const u = m.st === 'pique' ? Math.sin(clamp((1.6 - m.t) / 1.6, 0, 1) * Math.PI) : 0,
         a = m.st === 'avale' ? Math.sin(clamp((2.2 - m.t) / 2.2, 0, 1) * Math.PI) : 0;
-      Dessin.repereEn(m.p, m.h, Planete.rayonDuSol(m.p) + 0.003, 1.5);
+      Dessin.repereEn(m.p, m.h, Planete.rayonDuSol(m.p) + 0.003, TAILLES.marabout);
       _msM.copy(_zM);
       const pas = m.v ? Math.sin(now * 5 + m.i) : 0;
       for (const s of [1, -1]) Dessin.ajouter(msPatte, Dessin.attacher(_msN, _msM, s * 0.0085, 0.056, -0.002, s * pas * 0.42));

@@ -1951,7 +1951,7 @@ class Grue extends Animal {
     L('ai', ai, 7);
     L('co', co, 5);
     L('wl', vole ? 1 : 0, 3);
-    const S = 2.5 * this.sc,
+    const S = TAILLES.grue * this.sc,
       mare = tourbiere.orientation(this.vp),
       y0 = (mare ? mare.y - 0.022 : Planete.rayonDuSol(this.vp) + 0.004) + 0.081 * S * (1 - 0.06 * (dort ? 1 : 0)) + sa * S;
     this.vy = vole ? Planete.rayonDuSol(this.vp) + 0.08 + this.y : y0;
@@ -14370,7 +14370,46 @@ const TAILLES = {
   bird: 1.15,
   goose: 1.6,
   owl: 1.9,
-  tree: 1.32
+  tree: 1.32,
+  /* les autres pays : même loi, même table */
+  lievre: 1,
+  lievreVariable: 6.2,
+  flamant: 1.95,
+  autruche: 1.5,
+  grue: 4.1,
+  cigogne: 4.6,
+  marabout: 4.2,
+  oieDesNeiges: 4,
+  pelican: 4,
+  dauphinRose: 4,
+  mangouste: 4.4,
+  drongo: 1.45,
+  koala: 1.8,
+  kooka: 2.5,
+  cacatoes: 1.75,
+  jardinier: 2.1,
+  toucan: 2.2,
+  tyran: 1.9,
+  jacana: 1.9,
+  paresseux: 1.9,
+  ibisRouge: 1.8,
+  harfang: 2.5,
+  lagopede: 1.75,
+  sterne: 2.3,
+  chocard: 2.1,
+  tichodrome: 1.8,
+  otarie: 2.5,
+  maki: 2.7,
+  fouBleu: 3,
+  tortueGeante: 2.3,
+  iguane: 2.4,
+  fregate: 2.7,
+  huitrier: 2.7,
+  becasseau: 2.2,
+  courlis: 1.8,
+  guillemot: 2,
+  mouette: 1.9,
+  choucador: 1.8
 };
 /* ================= Contemplation, deuxième souffle : plus d'animaux, plus de vie ================= */
 class Menagerie {
@@ -19832,22 +19871,22 @@ class Collisions {
     for (const g of REGISTRE) if (g.spread) g.spread(add);
     if (jungle.on) {
       for (const m of jungle.C.M)
-        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.008 : 0.0125, convientALaJungle, 0, 'n');
+        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.0105 : 0.0165, convientALaJungle, 0, 'n');
         else if (m.eau >= 0.1 && jungle.C.st === 'bain')
-          add(m, m.petit ? 0.0062 : 0.0098, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
-      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.02, convientALaJungle, 0, 'n');
-      add(jungle.X, 0.021, convientALaJungle, 0, 'nc');
-      if (jungle.G) add(jungle.G, 0.007, convientALaJungle, 0, 'nc');
-      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.021, convientALaJungle, 0, 'n');
+          add(m, m.petit ? 0.0082 : 0.013, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
+      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.028, convientALaJungle, 0, 'n');
+      add(jungle.X, 0.025, convientALaJungle, 0, 'nc');
+      if (jungle.G) add(jungle.G, 0.011, convientALaJungle, 0, 'nc');
+      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.029, convientALaJungle, 0, 'n');
     }
     if (bushAustralien.on) {
       for (const m of bushAustralien.K.M) add(m, 0.0215, convientAuBush, 0, 'n');
       add(bushAustralien.M, 0.014, convientAuBush, 0, 'n');
-      if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.011, convientAuBush, 0, 'n');
-      if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.007, convientAuBush, 0, 'nc');
+      if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.015, convientAuBush, 0, 'n');
+      if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
     if (savane.on) {
-      for (const m of savane.G.M) if (savane.G.st !== 'duel') add(m, m.petit ? 0.013 : 0.021, Planete.convientAuxElephants, 0, 'n');
+      for (const m of savane.G.M) if (savane.G.st !== 'duel') add(m, m.petit ? 0.016 : 0.025, Planete.convientAuxElephants, 0, 'n');
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
       if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
     }
@@ -43125,7 +43164,7 @@ function departDeLaLagune() {
             p: q,
             head: Sphere.capAuHasard(q),
             kind: 'eleph',
-            sc: ch ? 0.53 : i === 0 ? 1.24 : rnd(1.02, 1.13),
+            sc: ch ? 0.68 : i === 0 ? 1.56 : rnd(1.3, 1.42),
             petit: ch,
             st: 'broute',
             ph: rnd(0, 9),
@@ -43636,7 +43675,7 @@ function dessinDeLaLagune(rdt, now) {
         dort = F.st === 'dort' && !m.moving,
         par = F.st === 'parade',
         fi = F.st === 'filtre' && !v,
-        s = 1.45 * m.s,
+        s = TAILLES.flamant * m.s,
         ni = m.nid,
         id = v
           ? 3
@@ -43663,7 +43702,7 @@ function dessinDeLaLagune(rdt, now) {
       if (dd < 0.3) m.w += dd * 13;
       const al = par ? Math.max(0, Math.cos(m.th * 0.5)) ** 14 : 0,
         ck = (m.ck = (m.ck || 0) + ((m.cv && ni ? 1 : 0) - (m.ck || 0)) * Math.min(1, rdt * 2)),
-        y = v ? m.y + 0.06 : lerp(m.y + 0.278 * s, R + 0.165, ck),
+        y = v ? m.y + 0.06 : lerp(m.y + 0.278 * s, R + 0.19, ck),
         pt = v ? 0.06 : fi && id === 1 ? 0.14 : 0;
       m.al = (m.al || 0) + ((al > 0.4 ? 1 : 0) - (m.al || 0)) * Math.min(1, rdt * 9);
       _sc3
@@ -51528,12 +51567,12 @@ class GrandPrintemps extends Chronique {
           if (Sphere.distance(o.p, F.p) < 0.048) court(o, betes.sEloignerDe(o.p, F.p, 0.05), 0.03);
           else Animal.orienter(o, F.p, Math.min(1, dt * 3));
         }
-      if (d > 0.0185) {
+      if (d > 0.0145) {
         court(m, F.p, 0.04);
         L.t += dt;
         m.st = F.st = 'guet';
       } else {
-        if (d < 0.015) {
+        if (d < 0.0115) {
           _eaP.copy(m.p).sub(F.p);
           if (_eaP.lengthSq() < 1e-10) _eaP.copy(F.head);
           m.p.addScaledVector(_eaP.normalize(), dt * 0.01).normalize();
@@ -51631,8 +51670,8 @@ class GrandPrintemps extends Chronique {
       Dessin.repereEn(
         m.vp,
         Dessin.tourDeFace(m.vp, m.head),
-        Planete.rayonDuSol(m.vp) + sa * (vite ? 0.13 : 0.07) + m.up * 0.075 + bx * 0.025 * Math.abs(Math.sin(now * 6 + m.i)),
-        1.32 * m.sc,
+        Planete.rayonDuSol(m.vp) + sa * (vite ? 0.13 : 0.07) + m.up * 0.057 + bx * 0.025 * Math.abs(Math.sin(now * 6 + m.i)),
+        TAILLES.lievre * m.sc,
         -1.12 * m.up + pi * (1 - m.up) + bal,
         bx * 0.1 * Math.sin(now * 5 + m.i * 3),
         0,
@@ -58477,7 +58516,7 @@ function remiseAZeroDeLaSavane() {
     M0.push(
       Animal.naitre(
         q,
-        { i, petit, sc: petit ? 0.56 : i === 1 ? 1.08 : rnd(0.95, 1.02), nk: 0.3, hd: 1.1, ny: 0, nr: 0, ec: 0, g: 0, W: [] },
+        { i, petit, sc: petit ? 0.7 : i === 1 ? 1.32 : rnd(1.16, 1.24), nk: 0.3, hd: 1.1, ny: 0, nr: 0, ec: 0, g: 0, W: [] },
         Girafe
       )
     );
@@ -58529,7 +58568,7 @@ function remiseAZeroDeLaSavane() {
       rk: 1,
       st: 'repos',
       t: rnd(14, 26),
-      R: Animal.naitre(ra, { nid: ra.clone(), sc: 1.2, hd: 0, ny: 0, up: 0 }, Ratel),
+      R: Animal.naitre(ra, { nid: ra.clone(), sc: 1.35, hd: 0, ny: 0, up: 0 }, Ratel),
       O: { p: ra.clone(), y: 0, a: null, b: null, u: 1, T: 1, ph: rnd(0, 9), h: Sphere.capAuHasard(ra), ev: 0, W: new V3() },
       ab: 0,
       ray: null,
@@ -59309,7 +59348,7 @@ class BushAustralien extends Chronique {
       C.p,
       C.h,
       Planete.rayonDuSol(C.p) + (so ? 0.01 * Math.abs(u) : C.y * C.E.s + 0.02 * u),
-      1.35,
+      TAILLES.koala,
       so ? 0.95 : 0,
       0.08 * u,
       0,
@@ -59480,7 +59519,7 @@ class BushAustralien extends Chronique {
           Dessin.repereEn(
             W.vp,
             Dessin.tourDeFace(W.vp, W.h),
-            Planete.rayonDuSol(W.vp) - 0.16 * (1 - W.k),
+            Planete.rayonDuSol(W.vp) - 0.24 * (1 - W.k),
             W.sc,
             W.st === 'broute' ? 0.1 + 0.03 * Math.sin(now * 7) : W.st === 'cubes' ? -0.12 : 0,
             0.06 * Math.sin(W.pas) * W.g + (W.st === 'cubes' ? 0.05 * Math.sin(now * 12) : 0),
@@ -59846,7 +59885,7 @@ class BushAustralien extends Chronique {
             b.p,
             b.st === 'perche' ? L.E.h : b.h,
             hauteurDesPattes(b, b.y),
-            1.75,
+            TAILLES.kooka,
             v ? (b.st === 'plonge' ? 0.7 : -0.2) : b.st === 'prise' ? 0.35 : ri ? -0.35 : -0.12,
             0,
             0
@@ -59876,8 +59915,8 @@ class BushAustralien extends Chronique {
                   .addScaledVector(o.p, 1 - o.p.dot(this.B))
                   .normalize()
               : o.h,
-            hauteurDesPattes(o, o.y) + (o.pl > 0.02 ? -0.03 * o.pl : 0),
-            1.45,
+            hauteurDesPattes(o, o.y) + (o.pl > 0.02 ? -0.036 * o.pl : 0),
+            TAILLES.cacatoes,
             v ? -0.15 : pi,
             v ? 0.2 * Math.sin(now * 2 + o.ph) : Math.PI * o.pl,
             0
@@ -59911,7 +59950,7 @@ class BushAustralien extends Chronique {
             o.p,
             o.h,
             hauteurDesPattes(o, o.y) + 0.05 * sa,
-            1.45,
+            TAILLES.jardinier,
             v ? -0.12 : ra ? 0.55 * Math.max(0, Math.sin(now * 5)) : da ? -0.25 : 0,
             da ? 0.22 * Math.sin(now * 14) : 0,
             da ? 0.5 * Math.sin(now * 3) : 0
@@ -60814,7 +60853,7 @@ function remiseAZeroDuBush() {
   bushAustralien.M = Animal.naitre(
     e0,
     {
-      sc: 1.12,
+      sc: 1.3,
       st: 'marche',
       t: 3,
       nk: 0.2,
@@ -60848,7 +60887,7 @@ function remiseAZeroDuBush() {
   if (wo)
     bushAustralien.W = Animal.naitre(
       wo,
-      { nid: wo, hn: Sphere.capAuHasard(wo), sc: 1.25, st: 'dort', t: 6, k: 0, g: 0, cu: [], n: 0 },
+      { nid: wo, hn: Sphere.capAuHasard(wo), sc: 1.8, st: 'dort', t: 6, k: 0, g: 0, cu: [], n: 0 },
       Wombat
     );
   const h0 = pl(0.18);
@@ -60856,7 +60895,7 @@ function remiseAZeroDuBush() {
     bushAustralien.H.push(
       Animal.naitre(
         i ? Sphere.autourDe(h0, 0.04, convientAuBush, 20) || h0 : h0,
-        { i, sc: 1.1, st: 'marche', t: rnd(3, 8), k: i ? 0 : 1, bo: 0, g: 0 },
+        { i, sc: 1.65, st: 'marche', t: rnd(3, 8), k: i ? 0 : 1, bo: 0, g: 0 },
         Echidne
       )
     );
@@ -61361,7 +61400,7 @@ class Jungle extends Chronique {
       if ((m.eau > 0.85 && G.st !== 'bain') || nuit || o.t <= 0) {
         const E = this.E[0],
           [q, y] = jgCime(E, 3);
-        o.y = 0.24 * m.sc;
+        o.y = 0.24 * m.sc * jgQd.cap.ech;
         o.st = 'part';
         commencerLEnvol(o, nuit || o.t > 0 ? q : Sphere.autourDe(m.p, 0.02, convientALaJungle, 9) || q, nuit || o.t > 0 ? y : 0);
       }
@@ -61372,7 +61411,7 @@ class Jungle extends Chronique {
       } else if (o.st === 'attend') {
         if (o.t <= 0 && !nuit && m.eau < 0.3 && !m.moving) {
           o.st = 'monte';
-          commencerLEnvol(o, m.p, 0.24 * m.sc, 0.9);
+          commencerLEnvol(o, m.p, 0.24 * m.sc * jgQd.cap.ech, 0.9);
         }
       } else if (o.st === 'monte') {
         o.st = 'dos';
@@ -62272,7 +62311,7 @@ class Jungle extends Chronique {
 
   dessinerBetes(rdt, now, see) {
     const k8 = Math.min(1, rdt * 8),
-      nage = m => m.eau * (0.034 - 0.072 * m.sc) + (m.eau > 0.5 ? 0.003 * Math.sin(now * 1.8 + m.ph) : 0),
+      nage = m => m.eau * (0.034 - 0.072 * m.sc * jgQd.cap.ech) + (m.eau > 0.5 ? 0.003 * Math.sin(now * 1.8 + m.ph) : 0),
       G = this.C,
       J = this.J,
       X = this.X,
@@ -62304,9 +62343,9 @@ class Jungle extends Chronique {
       const m = G.M[0],
         d = o.st === 'dos';
       if (see(d ? m.vp : o.p)) {
-        if (d && m.MB) (Dessin.attacher(_jB, m.MB, 0, 0.078, -0.02, 0, 0.7 * Math.sin(now * 0.5), 0), _jB.scale(_j3.setScalar(1.15)));
+        if (d && m.MB) (Dessin.attacher(_jB, m.MB, 0, 0.078, -0.02, 0, 0.7 * Math.sin(now * 0.5), 0), _jB.scale(_j3.setScalar(1.2)));
         else {
-          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.4, o.u < 1 ? -0.15 : 0);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), TAILLES.tyran, o.u < 1 ? -0.15 : 0);
           _jB.copy(_zM);
         }
         Dessin.ajouter(jgTyr, _jB);
@@ -62322,7 +62361,7 @@ class Jungle extends Chronique {
       if (see(J.vp)) {
         const b = J.st;
         jgQF(jgQd.jag, J, rdt, now, {
-          dy: ar ? J.y - (b === 'arbre' ? 0.1 * J.sc : 0) : 0,
+          dy: ar ? J.y - (b === 'arbre' ? 0.1 * J.sc * jgQd.jag.ech : 0) : 0,
           br: b === 'arbre',
           co: b === 'arbre' || (b === 'assis' && !J.rate),
           ga: b === 'charge',
@@ -62380,7 +62419,7 @@ class Jungle extends Chronique {
         const b = W.st,
           r = !m.moving;
         jgQF(S, m, rdt, now, {
-          dy: nage(m) * 1.35,
+          dy: nage(m) * 1.45,
           co: r && b === 'dort',
           hd: m.eau > 0.5 ? -0.5 : r && (b === 'broute' || b === 'mange') ? 0.72 + 0.08 * Math.sin(now * 7 + m.ph) : 0.12
         });
@@ -62537,7 +62576,15 @@ class Jungle extends Chronique {
       if (Z.vh.lengthSq() < 1e-4) Z.vh.copy(E.h);
       Z.vh.normalize();
       const bg = ['bouge', 'va0', 'descend', 'monte'].includes(Z.st) ? Math.sin(now * 1.4) : 0;
-      Dessin.repereEn(Z.vp, Z.vh, Planete.rayonDuSol(E.p) + Z.vy, 1.4, Z.pi + 0.04 * bg, 0.05 * Math.sin(now * 0.8) + 0.05 * bg, 0);
+      Dessin.repereEn(
+        Z.vp,
+        Z.vh,
+        Planete.rayonDuSol(E.p) + Z.vy,
+        TAILLES.paresseux,
+        Z.pi + 0.04 * bg,
+        0.05 * Math.sin(now * 0.8) + 0.05 * bg,
+        0
+      );
       _jB.copy(_zM);
       Dessin.ajouter(jgPrC, _jB);
       Z.hd = glisserVers(Z.hd, Z.st === 'dort' ? 0.5 : Z.st === 'mange' ? -0.25 + 0.06 * Math.sin(now * 4) : -0.1, 1.2);
@@ -62551,7 +62598,7 @@ class Jungle extends Chronique {
           const v = o.u < 1,
             l = o.la > 0 ? 1 - o.la / 1.8 : -1,
             dq = T.do * (v ? 0 : 1);
-          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.6, v ? -0.12 : l >= 0 ? -0.2 : 0, 0, 0);
+          Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), TAILLES.toucan, v ? -0.12 : l >= 0 ? -0.2 : 0, 0, 0);
           _jB.copy(_zM);
           Dessin.ajouter(jgToC, _jB);
           o.hd = glisserVers(o.hd, dq > 0.5 ? 0.35 : l >= 0 ? (l < 0.25 ? 0.5 : -0.95) : 0.05, 9);
@@ -62636,7 +62683,7 @@ class Jungle extends Chronique {
     if (I && see(I.p)) {
       const v = I.u < 1,
         pi = !v ? 0.7 * Math.max(0, Math.sin(now * 3.4)) * (Math.sin(now * 0.7) > 0 ? 1 : 0) : 0;
-      Dessin.repereEn(I.p, I.h, Planete.rayonDuSol(I.p) + 0.046 + I.y, 1.35, v ? -0.1 : pi, 0, 0);
+      Dessin.repereEn(I.p, I.h, Planete.rayonDuSol(I.p) + 0.065 + I.y, TAILLES.jacana, v ? -0.1 : pi, 0, 0);
       _jB.copy(_zM);
       Dessin.ajouter(jgJac, _jB);
       if (v || Math.sin(now * 0.45) > 0.9) {
@@ -63238,6 +63285,7 @@ const jgOr = (x, y, z, r, c, d) =>
 const JGO = { j: '#eba43a', v: '#fcebc8', t: '#40260f', c: '#a86f42', d: '#7d4f2c', g: '#b0602c', w: '#5e4a40', x: '#665a50' };
 const jgQd = {
   jag: {
+    ech: 1.6,
     y: 0.185,
     hy: 0.04,
     hz: 0.17,
@@ -63294,6 +63342,7 @@ const jgQd = {
     )
   },
   cap: {
+    ech: 1.35,
     y: 0.125,
     hy: 0.038,
     hz: 0.125,
@@ -63324,6 +63373,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.019, 0.078, JGO.d, '#5a3820'), 28, 0.008)
   },
   ago: {
+    ech: 1.6,
     y: 0.09,
     hy: 0.03,
     hz: 0.062,
@@ -63355,6 +63405,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.0085, 0.058, '#7a4022', '#4a2a1a', 1.5), 4, 0.005)
   },
   tap: {
+    ech: 1.45,
     y: 0.175,
     hy: 0.045,
     hz: 0.165,
@@ -63385,6 +63436,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.023, 0.135, '#4e3d35', '#2e2420'), 4)
   },
   tab: {
+    ech: 1.45,
     y: 0.175,
     hy: 0.045,
     hz: 0.165,
@@ -63420,6 +63472,7 @@ const jgQd = {
     P: Forme.enNombreAvecContour(jgPa(0.023, 0.135, '#6a4630', '#3a2820'), 4)
   },
   tam: {
+    ech: 1.2,
     y: 0.16,
     hy: 0.018,
     hz: 0.15,
@@ -63504,13 +63557,15 @@ function jgQF0(S, m, rdt, now, o = {}) {
   if (!S.vu) Genoux.connaitre(S);
   if (m.cax) o = m.orienterLeCorps(o);
   else if (m.vag > 0.1 && !o.co && (o.hd ?? 0.1) < 0.5) o = Object.assign({}, o, { hd: (o.hd ?? 0.1) + 0.16 * m.vag });
-  const k5 = Math.min(1, rdt * 5),
+  /* ech : la taille de l'espèce, pour que chacune suive la même loi */
+  const sc = m.sc * (S.ech || 1),
+    k5 = Math.min(1, rdt * 5),
     ga = o.ga ? 1 : 0,
     co = (m.co = (m.co || 0) + ((o.co ? 1 : 0) - (m.co || 0)) * Math.min(1, rdt * 2.5)),
     ta = (m.ta = (m.ta || 0) + ((o.ta ? 1 : 0) - (m.ta || 0)) * k5),
     up = (m.up = (m.up || 0) + ((o.up || 0) - (m.up || 0)) * k5);
   m.g = (m.g || 0) + ((m.moving ? 1 : 0) - (m.g || 0)) * Math.min(1, rdt * 7);
-  m.pas += m.poserLesPattes(Math.max(0.02, S.y - S.ly) * m.sc, rdt, 0.22, 0.85);
+  m.pas += m.poserLesPattes(Math.max(0.02, S.y - S.ly) * sc, rdt, 0.22, 0.85);
   if (m.vi > 0.5) regards.poserEn(m.vp, 0.7, m);
   let vo = null;
   if (m.h && positionDeVue.d < 21 && !m.cax) {
@@ -63534,8 +63589,8 @@ function jgQF0(S, m, rdt, now, o = {}) {
   Dessin.repereEn(
     m.vp,
     Dessin.tourDeFace(m.vp, m.h),
-    Planete.rayonDuSol(m.vp) + (o.dy || 0) + (ga ? 0.05 : 0.01) * Math.abs(Math.sin(m.pas * (ga ? 0.5 : 1))) * m.g * m.sc,
-    m.sc,
+    Planete.rayonDuSol(m.vp) + (o.dy || 0) + (ga ? 0.05 : 0.01) * Math.abs(Math.sin(m.pas * (ga ? 0.5 : 1))) * m.g * sc,
+    sc,
     ga ? 0.13 * Math.sin(m.pas) * m.g : 0,
     0.03 * u * m.g,
     0,
@@ -64665,7 +64720,7 @@ class Mangrove extends Systeme {
     }
     const la = this.pointEn(1.7, 0.1);
     this.L = {
-      M: [0, 1].map(i => Animal.naitre(i ? this.pointEn(1.72, 0.2) : la, { i, sc: i ? 0.62 : 1.3, y: 0, so: 0 }, Lamantin)),
+      M: [0, 1].map(i => Animal.naitre(i ? this.pointEn(1.72, 0.2) : la, { i, sc: i ? 0.84 : 1.75, y: 0, so: 0 }, Lamantin)),
       st: 'large',
       t: 2
     };
@@ -64841,7 +64896,7 @@ class Mangrove extends Systeme {
             Math.min(1, rdt * 6);
           const y0 =
             so || (v && o.yb === 0 && o.u > 0.9) ? mgY(o.p) : Planete.rayonDuSol(o.p) + Math.max(o.y, mgY(o.p) - Planete.rayonDuSol(o.p));
-          Dessin.repereEn(o.p, o.h, y0, 1.35, v ? 0.12 : pi ? 0.22 : 0, 0, 0);
+          Dessin.repereEn(o.p, o.h, y0, TAILLES.ibisRouge, v ? 0.12 : pi ? 0.22 : 0, 0, 0);
           _mA.copy(_zM);
           Dessin.ajouter(mgIbC, _mA);
           Dessin.attacher(_mB, _mA, 0, 0.15, 0.042, o.hd, pi ? 0.35 * Math.sin(now * 0.9 + o.ph) : n ? 1.4 : 0, 0);
@@ -65838,6 +65893,7 @@ const mgIbC = Forme.enNombreAvecContour(
   );
 Object.assign(JGO, { r: '#8c8078' });
 jgQd.rat = {
+  ech: 1.3,
   y: 0.105,
   hy: 0.03,
   hz: 0.09,
@@ -66946,7 +67002,7 @@ class Toundra extends Systeme {
           n: 0
         }
       : null;
-    this.P = [0, 1, 2].map(i => Animal.naitre(this.zone(0.14), { i, sc: 1.3, st: 'fige', t: rnd(2, 6) }, Lagopede));
+    this.P = [0, 1, 2].map(i => Animal.naitre(this.zone(0.14), { i, sc: TAILLES.lagopede, st: 'fige', t: rnd(2, 6) }, Lagopede));
     for (let i = 0; i < TUN.ta; i++) {
       const q = Sphere.autourDe(c, 0.24, convientALaToundra, 12);
       if (q)
@@ -67143,7 +67199,7 @@ class Toundra extends Systeme {
         }
         if (see(S.p)) {
           const v = S.u < 1 && S.st !== 'guet';
-          Dessin.repereEn(S.p, S.h, hauteurDesPattes(S, S.y), 1.35, v ? 0.85 : 0, 0, 0);
+          Dessin.repereEn(S.p, S.h, hauteurDesPattes(S, S.y), TAILLES.harfang, v ? 0.85 : 0, 0, 0);
           _tuA.copy(_zM);
           Dessin.ajouter(tuHaC, _tuA);
           const tour = 2.4 * Math.sin(Dessin.parPaliers(now * 0.35 + 2) * 2.2);
@@ -67185,7 +67241,7 @@ class Toundra extends Systeme {
         for (const o of T.M)
           if (see(o.p)) {
             const st = o.di > 0.4 && o.di < 1.2;
-            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.8, st ? 0.5 : -0.05, 0.25 * Math.sin(now * 0.9 + o.ph));
+            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), TAILLES.sterne, st ? 0.5 : -0.05, 0.25 * Math.sin(now * 0.9 + o.ph));
             _tuA.copy(_zM);
             Dessin.ajouter(tuStC, _tuA);
             Dessin.attacher(_tuB, _tuA, 0, -0.044, 0, 0, 0, 0);
@@ -67345,12 +67401,12 @@ class Toundra extends Systeme {
   espacer(add) {
     if (!this.on) return;
     if (this.M.st !== 'cercle') {
-      for (const m of this.M.L) add(m, 0.02, convientALaToundra, 0, 0);
-      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.011, convientALaToundra, 0, 0);
+      for (const m of this.M.L) add(m, 0.029, convientALaToundra, 0, 0);
+      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.016, convientALaToundra, 0, 0);
     }
-    for (const m of this.W.L) add(m, 0.015, convientALaToundra);
-    if (this.N) for (const m of this.N.L) add(m, 0.019, convientALaToundra);
-    if (this.F.st !== 'saute') add(this.F, 0.009, convientALaToundra);
+    for (const m of this.W.L) add(m, 0.024, convientALaToundra);
+    if (this.N) for (const m of this.N.L) add(m, 0.026, convientALaToundra);
+    if (this.F.st !== 'saute') add(this.F, 0.0135, convientALaToundra);
   }
 
   zone(r, p, m = 0.05) {
@@ -67404,7 +67460,7 @@ class Toundra extends Systeme {
       G.st = 'cercle';
       G.t = 9;
       G.di = 0;
-      const P = A.map((_, i) => Sphere.decaler(c, 0.0052 * A.length, (i / A.length) * TAU, new V3())),
+      const P = A.map((_, i) => Sphere.decaler(c, 0.0076 * A.length, (i / A.length) * TAU, new V3())),
         lib = A.slice();
       for (const p of P) {
         lib.sort((x, y) => Sphere.distance(x.p, p) - Sphere.distance(y.p, p));
@@ -67413,7 +67469,7 @@ class Toundra extends Systeme {
         m.bl = 0;
       }
       G.V.forEach((v, i) => {
-        v.tg = Sphere.decaler(c, 0.009, i * 3.1, new V3());
+        v.tg = Sphere.decaler(c, 0.013, i * 3.1, new V3());
       });
     };
     if (G.st === 'broute') {
@@ -67868,6 +67924,7 @@ const tuBois = k => [
 ];
 const tuQd = {
   mus: {
+    ech: 1.45,
     y: 0.165,
     hy: 0.02,
     hz: 0.15,
@@ -67909,6 +67966,7 @@ const tuQd = {
     P: Forme.enNombreAvecContour(jgPa(0.021, 0.09, '#d8ccb4', '#2c221c'), TUN.mu * 4, 0.007)
   },
   muv: {
+    ech: 1.45,
     y: 0.165,
     hy: 0.02,
     hz: 0.14,
@@ -67946,6 +68004,7 @@ const tuQd = {
     P: Forme.enNombreAvecContour(jgPa(0.021, 0.1, '#d8ccb4', '#2c221c'), 8, 0.007)
   },
   lar: {
+    ech: 1.6,
     y: 0.155,
     hy: 0.045,
     hz: 0.14,
@@ -67987,6 +68046,7 @@ const tuQd = {
     )
   },
   rpo: {
+    ech: 1.5,
     y: 0.088,
     hy: 0.032,
     hz: 0.078,
@@ -68021,6 +68081,7 @@ const tuQd = {
     )
   },
   ren: {
+    ech: 1.4,
     y: 0.2,
     hy: 0.07,
     hz: 0.15,
@@ -73430,8 +73491,8 @@ class BordDeMer extends Systeme {
             Dessin.repereEn(
               u.p,
               u.h,
-              Planete.rayonDuSol(u.p) + y + 0.012 + 0.003 * Math.abs(m),
-              1.45,
+              Planete.rayonDuSol(u.p) + y + 0.022 + 0.003 * Math.abs(m),
+              TAILLES.huitrier,
               pi || (re ? -0.08 : v ? 0.05 : 0.05),
               re ? 0.09 : 0.06 * m,
               0,
@@ -73488,7 +73549,7 @@ class BordDeMer extends Systeme {
               m.p,
               m.h,
               hauteurDesPattes(m, m.y) + (v ? 0 : 0.003 * Math.abs(Math.sin(now * 2 + m.ph))),
-              (m.pe ? 1.05 : 1.35) * m.k,
+              (m.pe ? 0.78 : 1) * TAILLES.guillemot * m.k,
               v ? 1.15 : am ? 0.12 : 0,
               !v ? 0.05 * Math.sin(now * 1.6 + m.ph) : 0.1 * Math.sin(now * 2 + m.ph),
               am ? 0.28 * Math.sin(now * 9) : v ? 0 : 0.8 * Math.sin(Dessin.parPaliers(now * 0.5 + m.ph) * 2)
@@ -73524,7 +73585,7 @@ class BordDeMer extends Systeme {
                     .normalize()
                 : k.h,
               hauteurDesPattes(k, k.y),
-              g ? 2.1 : 1.3,
+              g ? 2.6 : TAILLES.mouette,
               0,
               v ? 0.12 * Math.sin(now * 0.9 + k.ph) : 0,
               v ? 0 : 0.7 * Math.sin(Dessin.parPaliers(now * 0.45 + k.ph) * 2)
@@ -75053,7 +75114,7 @@ class IleVolcan extends Systeme {
           r.p,
           r.h,
           R + 0.005 + 0.008 * Math.sin(now * 1.5),
-          1.5 * r.k,
+          2.3 * r.k,
           0.05 * Math.sin(now * 1.2),
           0.06 * Math.sin(now * 1.5)
         );
@@ -75061,7 +75122,7 @@ class IleVolcan extends Systeme {
         if (!r.fini)
           for (let i = 0; i < 3; i++) {
             Dessin.attacher(_ilA, _zM, -0.03 + 0.03 * i, 0.012, -0.03 + 0.04 * (i % 2), 0, i * 0.5 - 0.4, 0);
-            _ilA.scale(_il1.setScalar(0.72));
+            _ilA.scale(_il1.setScalar(0.85));
             Dessin.ajouter(ilIgC, _ilA);
             Dessin.ajouter(ilIgQ, _ilA);
           }
@@ -75078,8 +75139,8 @@ class IleVolcan extends Systeme {
             Dessin.repereEn(
               o.vp,
               o.vh,
-              e ? R - 0.022 : Planete.rayonDuSol(o.vp),
-              1.25 * o.k,
+              e ? R - 0.042 : Planete.rayonDuSol(o.vp),
+              TAILLES.iguane * o.k,
               o.et > 0 ? -0.35 * Math.sin(o.et * 6.28) : !m && o.st === 'chauffe' ? -0.16 : 0,
               0.05 * on,
               0.13 * on
@@ -75100,7 +75161,7 @@ class IleVolcan extends Systeme {
             T.vp,
             T.vh,
             Planete.rayonDuSol(T.vp) + (T.moving ? 0.004 * Math.abs(Math.sin(T.pas)) : dort ? -0.012 : 0),
-            1.3 * T.k,
+            TAILLES.tortueGeante * T.k,
             0,
             T.moving ? 0.035 * Math.sin(T.pas) : 0,
             T.moving ? 0.04 * Math.cos(T.pas) : 0
@@ -75128,7 +75189,7 @@ class IleVolcan extends Systeme {
             b.p,
             b.h,
             hauteurDesPattes(b, b.y),
-            1.75 * b.k,
+            TAILLES.fregate * b.k,
             v ? 0 : -0.35 * go,
             v ? 0.22 : go * 0.06 * Math.sin(now * 15),
             v ? 0 : 0.6 * go * Math.sin(now * 0.8)
@@ -76380,7 +76441,7 @@ class Lisieres extends Systeme {
             b.p,
             b.h,
             hauteurDesPattes(b, b.y),
-            1.15,
+            TAILLES.choucador,
             v ? 0.05 : -0.1 + 0.1 * Math.max(0, Math.sin(now * 3 + b.ph)),
             0,
             v ? 0 : 0.5 * Math.sin(now * 0.9 + b.ph)
@@ -77250,7 +77311,7 @@ class CheminsDesBetes extends Systeme {
   }
 
   espacer(add) {
-    if (this.on && this.C.st !== 'fuite') for (const m of this.C.M) add(m, m.petit ? 0.011 : 0.0165, Planete.convientAuxElephants, 0, 'n');
+    if (this.on && this.C.st !== 'fuite') for (const m of this.C.M) add(m, m.petit ? 0.0155 : 0.023, Planete.convientAuxElephants, 0, 'n');
   }
 
   partir(C) {
@@ -77385,7 +77446,7 @@ class CheminsDesBetes extends Systeme {
         C.i += C.s;
       }
       const tr = M[M.length - 1],
-        att = Sphere.distance(tr.p, a.p) > 0.05 * M.length ? 0.35 : 1;
+        att = Sphere.distance(tr.p, a.p) > 0.066 * M.length ? 0.35 : 1;
       if (a.bl > 3) {
         a.bl = 0;
         C.i = clamp(C.i + C.s, 0, P.length - 1);
@@ -77396,7 +77457,7 @@ class CheminsDesBetes extends Systeme {
         const m = M[i],
           o = M[i - 1],
           d = Sphere.distance(m.p, o.p),
-          e = m.petit ? 0.03 : 0.042;
+          e = m.petit ? 0.04 : 0.057;
         if (d > e) {
           if (m.bl > 2) {
             m.p.lerp(o.p, 0.12).normalize();
@@ -77550,6 +77611,7 @@ const roCr = (z0, z1, y0, y1, n, c, w = 0.009) =>
   });
 const roQd = {
   zeb: {
+    ech: 1.45,
     y: 0.188,
     hy: 0.098,
     hz: 0.148,
@@ -77621,6 +77683,7 @@ const roQd = {
     )
   },
   gnu: {
+    ech: 1.4,
     y: 0.19,
     hy: 0.05,
     hz: 0.158,
@@ -80780,7 +80843,10 @@ class RegardPose {
       tot: 0,
       arr: 0,
       d: gr ? 14.4 : h < -0.02 ? 13 : rnd(12, 12.9),
-      N: rgdAngle(o.q, e.h || e.head || e.vh),
+      N: rgdAngle(
+        o.q,
+        [e.h, e.head, e.vh].find(v => v && v.isVector3)
+      ),
       nu: Horloge.faitNuit(o.q),
       vit: o.vit || null,
       reste: 0
@@ -85503,7 +85569,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v454',
+      'Lordsheep v455',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -87270,7 +87336,7 @@ class Littoral extends Systeme {
           rep = !vol && b.v < 0.03 && this.T > 0.8,
           y = Math.max(ltSol(b.vp), eau - 0.012) + vol * (0.32 + 0.05 * Math.sin(now * 2 + b.i)),
           pic = b.pi > 0 ? 0.75 + 0.2 * Math.sin(now * 22) : 0;
-        Dessin.repereEn(b.vp, b.h, y, 1.55, vol > 0.1 ? -0.12 : pic, vol > 0.1 ? 0.25 * Math.sin(now * 1.3) : 0);
+        Dessin.repereEn(b.vp, b.h, y, TAILLES.becasseau, vol > 0.1 ? -0.12 : pic, vol > 0.1 ? 0.25 * Math.sin(now * 1.3) : 0);
         _ltM.copy(_zM);
         if (pic) {
           _ltM.multiply(_vjT(0, 0.008, -0.004));
@@ -87303,7 +87369,7 @@ class Littoral extends Systeme {
       if (see(u.p)) {
         Dessin.suivreLeSol(u.vp, u.p, Math.min(1, rdt * 10));
         const k = u.hd * u.hd * (3 - 2 * u.hd);
-        Dessin.repereEn(u.vp, u.h, Math.max(ltSol(u.vp), eau - 0.03), 1.7, 0.5 * k, u.moving ? 0.04 * Math.sin(u.w) : 0);
+        Dessin.repereEn(u.vp, u.h, Math.max(ltSol(u.vp), eau - 0.03), TAILLES.courlis, 0.5 * k, u.moving ? 0.04 * Math.sin(u.w) : 0);
         _ltM.copy(_zM);
         Dessin.ajouter(ltCou, _ltM);
         Dessin.ajouter(
@@ -93492,7 +93558,7 @@ class Iles extends Systeme {
             air || f.st === 'flotte'
               ? R + (f.st === 'flotte' ? -0.02 : 0) + Math.max(0, Planete.altitude(f.p)) * R
               : Planete.rayonDuSol(f.vp);
-        Dessin.repereEn(f.vp, f.h, r0 + f.y + 0.022, 1.75, f.pi, 0, bal);
+        Dessin.repereEn(f.vp, f.h, r0 + f.y + 0.038, TAILLES.fouBleu, f.pi, 0, bal);
         _isA.copy(_zM);
         Dessin.ajouter(isFoC, _isA);
         Dessin.attacher(
@@ -93542,8 +93608,8 @@ class Iles extends Systeme {
         Dessin.repereEn(
           o.vp,
           o.h,
-          na ? R - 0.038 + 0.085 * Math.max(-0.25, bond) : Planete.rayonDuSol(o.vp) + 0.012 * Math.max(0, gal),
-          1.5,
+          na ? R - 0.063 + 0.14 * Math.max(-0.25, bond) : Planete.rayonDuSol(o.vp) + 0.012 * Math.max(0, gal),
+          TAILLES.otarie,
           na ? -0.62 * Math.cos(u) : -0.14 * gal + (o.st === 'soleil' && o.te < -0.4 ? 0 : -0.12),
           0,
           0
@@ -93586,7 +93652,7 @@ class Iles extends Systeme {
           m.vp,
           m.h,
           Planete.rayonDuSol(m.vp) - 0.004 + 0.012 * m.w * Math.abs(s),
-          1.75 * m.s,
+          TAILLES.maki * m.s,
           0.85 * m.w + 0.35 * bo - 0.12 * m.br,
           0,
           0.05 * s * m.w
@@ -111815,7 +111881,14 @@ class HauteMontagne extends Systeme {
         if (!o.r) continue;
         if (!o.vp) o.vp = o.p.clone();
         else Dessin.suivreLeSol(o.vp, o.p, Math.min(1, rdt * 9));
-        Dessin.repereEn(o.vp, Dessin.tourDeFace(o.vp, o.h), o.r, 1.35, o.pose ? -0.1 : 0.7 * (o.pi || 0) - 0.15, o.pose ? 0 : -0.35);
+        Dessin.repereEn(
+          o.vp,
+          Dessin.tourDeFace(o.vp, o.h),
+          o.r,
+          TAILLES.chocard,
+          o.pose ? -0.1 : 0.7 * (o.pi || 0) - 0.15,
+          o.pose ? 0 : -0.35
+        );
         _haA.copy(_zM);
         Dessin.ajouter(haCho, _haA);
         if (o.pose) {
@@ -111839,7 +111912,13 @@ class HauteMontagne extends Systeme {
           up =
             (Planete.altitude(Sphere.decalerVers(T.vp, T.h, e)) - Planete.altitude(Sphere.decalerVers(T.vp, _ha1.copy(T.h).negate(), e))) /
             (2 * e);
-        Dessin.repereEn(T.vp, Dessin.tourDeFace(T.vp, T.h), Planete.rayonDuSol(T.vp) + 0.02, 1.25, -Math.atan(clamp(up, -2.5, 2.5)) * 0.85);
+        Dessin.repereEn(
+          T.vp,
+          Dessin.tourDeFace(T.vp, T.h),
+          Planete.rayonDuSol(T.vp) + 0.029,
+          TAILLES.tichodrome,
+          -Math.atan(clamp(up, -2.5, 2.5)) * 0.85
+        );
         _haA.copy(_zM);
         Dessin.ajouter(haTic, _haA);
         const w = 0.12 + 0.9 * Math.sin(Math.PI * Math.min(1, T.o * 1.02)) * Math.abs(Math.sin(now * 11));
@@ -120141,7 +120220,7 @@ class Marees extends Systeme {
         b.vp,
         b.h,
         b.ry + b.y + 0.004 * Math.abs(Math.sin(b.w)) * b.v * (sol ? 1 : 0),
-        1.62 * b.sc,
+        TAILLES.huitrier * b.sc,
         (sol ? 0.22 * f : 0) + (b.pi || 0),
         sol ? 0.05 * Math.sin(b.w) * b.v : 0
       );
@@ -130582,7 +130661,7 @@ class Autruches extends Systeme {
       e.a += ((om ? 1 : F.st === 'court' ? 0.35 : 0) - e.a) * Math.min(1, rdt * 2);
       e.hd += ((nuit ? 0.75 : mg ? (Math.sin(now * 0.5 + e.ph) > -0.3 ? 1 : 0) : 0) - e.hd) * Math.min(1, rdt * 1.8);
       e.bs = (e.bs || 0) + ((nuit ? 1 : 0) - (e.bs || 0)) * Math.min(1, rdt);
-      const S = i ? 1.18 : 1.3,
+      const S = (i ? 0.91 : 1) * TAILLES.autruche,
         ph = (e.f = (e.f || 0) + rdt * (4 + e.v * 160) * (e.v > 0.003 ? 1 : 0)),
         w = Math.min(1, e.v * 60),
         dy = -0.19 * e.bs + 0.014 * w * Math.abs(Math.sin(ph));
@@ -135727,7 +135806,7 @@ class ForetInondee extends Systeme {
       if (this.N.profondeur(B.p) > 0.012) {
         const u = clamp((2.6 - B.t) / 2.6, 0, 1),
           s = Math.sin(u * Math.PI);
-        Dessin.repereEn(B.p, B.h, this.N.rayonEn(B.p) - 0.036 + 0.03 * s, 1.5, 0.55 - 1.1 * u);
+        Dessin.repereEn(B.p, B.h, this.N.rayonEn(B.p) - 0.095 + 0.09 * s, TAILLES.dauphinRose, 0.55 - 1.1 * u);
         Dessin.ajouter(fiDauphin, _zM);
       }
       for (const r of this.R) {
@@ -136084,7 +136163,7 @@ class MareDeSaison extends Systeme {
       if (!m.on) continue;
       const u = m.st === 'pique' ? Math.sin(clamp((1.6 - m.t) / 1.6, 0, 1) * Math.PI) : 0,
         a = m.st === 'avale' ? Math.sin(clamp((2.2 - m.t) / 2.2, 0, 1) * Math.PI) : 0;
-      Dessin.repereEn(m.p, m.h, Planete.rayonDuSol(m.p) + 0.003, 1.5);
+      Dessin.repereEn(m.p, m.h, Planete.rayonDuSol(m.p) + 0.003, TAILLES.marabout);
       _msM.copy(_zM);
       const pas = m.v ? Math.sin(now * 5 + m.i) : 0;
       for (const s of [1, -1]) Dessin.ajouter(msPatte, Dessin.attacher(_msN, _msM, s * 0.0085, 0.056, -0.002, s * pas * 0.42));
@@ -136414,11 +136493,11 @@ class DegelDeLaToundra extends Systeme {
       _dgl1.copy(o.p);
       h = o.h;
       const d = o.n.profondeur(o.p);
-      y = d > 0.007 ? o.n.rayonEn(o.p) + 0.0015 : Math.max(Planete.rayonDuSol(o.p), o.n.rayonEn(o.p) - 0.006) + (o.y ? 0.003 : 0.0155);
+      y = d > 0.007 ? o.n.rayonEn(o.p) + 0.0015 : Math.max(Planete.rayonDuSol(o.p), o.n.rayonEn(o.p) - 0.006) + (o.y ? 0.007 : 0.0355);
     }
     const nage = vol < 0.002 && o.n.profondeur(o.p) > 0.007,
       mange = !vol && !o.m && !o.y ? Math.max(0, Math.sin(now * 0.6 + o.ph)) : 0;
-    Dessin.repereEn(_dgl1, h, y + 0.003, 1.75, vol > 0 ? -0.08 : 0, o.m && !nage ? 0.07 * Math.sin(now * 7 + o.ph) : 0);
+    Dessin.repereEn(_dgl1, h, y + 0.006, TAILLES.oieDesNeiges, vol > 0 ? -0.08 : 0, o.m && !nage ? 0.07 * Math.sin(now * 7 + o.ph) : 0);
     _dglM.copy(_zM);
     Dessin.ajouter(dglOie, _dglM);
     Dessin.ajouter(
@@ -136769,7 +136848,7 @@ class DeuxSaisonsDuBush extends Systeme {
 
   peindrePelican(o, now) {
     const vol = 1 - Sphere.adoucir(0, 1, clamp(this.k * 1.3 - 0.12 * o.i, 0, 1)),
-      s = this.N.profondeur(o.p) > 0.004 ? this.N.rayonEn(o.p) + 0.005 : Planete.rayonDuSol(o.p) + 0.012,
+      s = this.N.profondeur(o.p) > 0.004 ? this.N.rayonEn(o.p) + 0.012 : Planete.rayonDuSol(o.p) + 0.028,
       plonge = o.u > 0 && !vol ? Math.sin(o.u * Math.PI) : 0;
     Sphere.decaler(this.N.c, 0.022 + 0.16 * vol, o.a + o.i * 0.5 + 3 * vol, _db1);
     if (!vol) _db1.copy(o.p);
@@ -136780,7 +136859,7 @@ class DeuxSaisonsDuBush extends Systeme {
       _db1,
       _db2,
       vol ? Planete.rayonDuSol(_db1) + 0.02 + 0.8 * vol : s,
-      1.7,
+      TAILLES.pelican,
       vol ? -0.05 : 0.02 * Math.sin(now * 1.4 + o.i),
       vol ? 0.25 : 0
     );
@@ -137450,7 +137529,7 @@ class DeLaNeigeAuxAlpages extends Systeme {
       blanc = Math.max(1 - Sphere.adoucir(0.15, 0.95, s), Sphere.adoucir(2.6, 3.1, s)),
       broute = X.st === 'assis' ? Math.max(0, Math.sin(now * 0.5)) : 0;
     _naC.set('#a08058').lerp(_naD.set('#f7f6f2'), blanc);
-    Dessin.repereEn(X.p, X.h, Planete.rayonDuSol(X.p) + 0.001 + 0.04 * e, 2, e ? -0.55 * Math.cos(u * Math.PI) : 0);
+    Dessin.repereEn(X.p, X.h, Planete.rayonDuSol(X.p) + 0.001 + 0.1 * e, TAILLES.lievreVariable, e ? -0.55 * Math.cos(u * Math.PI) : 0);
     _naM.copy(_zM);
     Dessin.ajouter(naLievre, _naM, _naC);
     Dessin.ajouter(
@@ -138355,7 +138434,7 @@ class BandesDeMangoustes extends Systeme {
       return;
     }
     m.t -= dt;
-    const serre = b.st === 'erre' || b.st === 'rentre' ? 0.024 : b.st === 'sort' ? 0.034 : 0.055,
+    const serre = b.st === 'rentre' ? 0.024 : b.st === 'erre' ? 0.036 : b.st === 'sort' ? 0.055 : 0.085,
       cible = b.st === 'face' ? m.but : Sphere.decaler(b.c, serre * m.r, m.a + 0.25 * Math.sin(m.ph + b.t * 0.05), _mgrB);
     if (m.k < 1 && (b.st !== 'sort' || b.t < 8.5 - 0.7 * b.M.indexOf(m))) m.k = Math.min(1, m.k + dt * 1.6);
     if (m.k < 0.3) return;
@@ -138405,7 +138484,7 @@ class BandesDeMangoustes extends Systeme {
     for (const o of b.M) {
       if (o === m) continue;
       const d = m.p.distanceTo(o.p),
-        r = 0.0145 * (m.sc + o.sc) * 0.5;
+        r = 0.03 * (m.sc + o.sc) * 0.5;
       if (d > r || d < 1e-6) continue;
       m.p.addScaledVector(_mgrA.copy(m.p).sub(o.p).normalize(), Math.min(r - d, dt * 0.02)).normalize();
     }
@@ -138416,7 +138495,7 @@ class BandesDeMangoustes extends Systeme {
     if (!this.B || relief.play || Dessin.auLoin(19)) return;
     for (const d of this.D) {
       if (!Regard.estAutour(d.p, 0.45)) continue;
-      Dessin.repereEn(d.p, d.h, Planete.rayonDuSol(d.p) - 0.01, d.s * 1.9);
+      Dessin.repereEn(d.p, d.h, Planete.rayonDuSol(d.p) - 0.01, d.s * 2.8);
       Dessin.ajouter(bmgTertre, _zM);
     }
     const k7 = Math.min(1, rdt * 7);
@@ -138430,7 +138509,7 @@ class BandesDeMangoustes extends Systeme {
         m.up += (debout - m.up) * k7;
         m.dn += (bas - m.dn) * k7;
         m.pas += m.v * rdt * 250;
-        const s = m.sc * 2.1 * Math.min(1, m.k),
+        const s = m.sc * TAILLES.mangouste * Math.min(1, m.k),
           u = Math.sin(m.pas),
           rue = face ? 0.0035 * Math.abs(Math.sin(now * 7 + m.ph)) * (b.elan || 0) : 0;
         Dessin.repereEn(m.vp, Dessin.tourDeFace(m.vp, m.h), Planete.rayonDuSol(m.vp) + rue, s, 0, 0.05 * u * (m.v ? 1 : 0));
@@ -138902,7 +138981,7 @@ class Cigognes extends Systeme {
 
   /* le nid est au-dessus du sol, et gagne un doigt par an */
   haut() {
-    return Planete.rayonDuSol(this.N.p) + this.N.H + 0.018 * CIGN * this.epais();
+    return Planete.rayonDuSol(this.N.p) + this.N.H + 0.027 * CIGN * this.epais();
   }
   epais() {
     return Math.min(2, 0.9 + 0.08 * ((memoireDePlanete.m && memoireDePlanete.m.CG) || 0));
@@ -139003,7 +139082,7 @@ class Cigognes extends Systeme {
     }
     c.nour = Math.max(0, (c.nour || 0) - dt);
     if (c.st === 'nid') {
-      Sphere.decaler(N.p, this.C[1 - c.i].st === 'nid' ? 0.0033 : 0.0006, c.i * Math.PI + 0.7, c.p);
+      Sphere.decaler(N.p, this.C[1 - c.i].st === 'nid' ? 0.0065 : 0.0006, c.i * Math.PI + 0.7, c.p);
       c.y = this.haut();
       const o = this.C[1 - c.i];
       /* l'une garde, l'autre va aux champs */
@@ -139046,7 +139125,7 @@ class Cigognes extends Systeme {
     Dessin.ajouter(cigTronc, _cigM);
     const ep = this.epais();
     Dessin.attacher(_cigN, _cigM, 0, 0.304, 0);
-    _cigN.scale(_cigA.set(1, ep, 1));
+    _cigN.scale(_cigA.set(CIGL, ep * 1.5, CIGL));
     Dessin.ajouter(cigNid, _cigN);
     const pt = Cigognes.annee(0).petits,
       nour = this.C.some(c => c.nour > 0);
@@ -139058,9 +139137,9 @@ class Cigognes extends Systeme {
         Dessin.attacher(
           _cigN,
           _cigM,
-          Math.cos(a) * 0.014,
-          0.3 + 0.018 * ep + 0.002 + saut * 0.008 * Math.abs(Math.sin(now * 5)),
-          Math.sin(a) * 0.014,
+          Math.cos(a) * 0.028,
+          0.3 + 0.027 * ep + 0.002 + saut * 0.008 * Math.abs(Math.sin(now * 5)),
+          Math.sin(a) * 0.028,
           0,
           a + 2 + 0.4 * Math.sin(now * 0.5 + i)
         );
@@ -139161,8 +139240,9 @@ class Cigognes extends Systeme {
   }
 }
 /* la taille du vieux tronc, et celle des oiseaux */
-const CIGN = 2.4,
-  CIGS = 2;
+const CIGN = 2.7,
+  CIGS = TAILLES.cigogne,
+  CIGL = 2.1; /* le nid, large comme deux oiseaux */
 const cigognes = new Cigognes();
 const _cigA = new V3(),
   _cigM = new THREE.Matrix4(),

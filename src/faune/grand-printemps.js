@@ -478,12 +478,12 @@ class GrandPrintemps extends Chronique {
           if (Sphere.distance(o.p, F.p) < 0.048) court(o, betes.sEloignerDe(o.p, F.p, 0.05), 0.03);
           else Animal.orienter(o, F.p, Math.min(1, dt * 3));
         }
-      if (d > 0.0185) {
+      if (d > 0.0145) {
         court(m, F.p, 0.04);
         L.t += dt;
         m.st = F.st = 'guet';
       } else {
-        if (d < 0.015) {
+        if (d < 0.0115) {
           _eaP.copy(m.p).sub(F.p);
           if (_eaP.lengthSq() < 1e-10) _eaP.copy(F.head);
           m.p.addScaledVector(_eaP.normalize(), dt * 0.01).normalize();
@@ -581,8 +581,8 @@ class GrandPrintemps extends Chronique {
       Dessin.repereEn(
         m.vp,
         Dessin.tourDeFace(m.vp, m.head),
-        Planete.rayonDuSol(m.vp) + sa * (vite ? 0.13 : 0.07) + m.up * 0.075 + bx * 0.025 * Math.abs(Math.sin(now * 6 + m.i)),
-        1.32 * m.sc,
+        Planete.rayonDuSol(m.vp) + sa * (vite ? 0.13 : 0.07) + m.up * 0.057 + bx * 0.025 * Math.abs(Math.sin(now * 6 + m.i)),
+        TAILLES.lievre * m.sc,
         -1.12 * m.up + pi * (1 - m.up) + bal,
         bx * 0.1 * Math.sin(now * 5 + m.i * 3),
         0,

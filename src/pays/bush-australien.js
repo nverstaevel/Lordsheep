@@ -562,7 +562,7 @@ class BushAustralien extends Chronique {
       C.p,
       C.h,
       Planete.rayonDuSol(C.p) + (so ? 0.01 * Math.abs(u) : C.y * C.E.s + 0.02 * u),
-      1.35,
+      TAILLES.koala,
       so ? 0.95 : 0,
       0.08 * u,
       0,
@@ -733,7 +733,7 @@ class BushAustralien extends Chronique {
           Dessin.repereEn(
             W.vp,
             Dessin.tourDeFace(W.vp, W.h),
-            Planete.rayonDuSol(W.vp) - 0.16 * (1 - W.k),
+            Planete.rayonDuSol(W.vp) - 0.24 * (1 - W.k),
             W.sc,
             W.st === 'broute' ? 0.1 + 0.03 * Math.sin(now * 7) : W.st === 'cubes' ? -0.12 : 0,
             0.06 * Math.sin(W.pas) * W.g + (W.st === 'cubes' ? 0.05 * Math.sin(now * 12) : 0),
@@ -1099,7 +1099,7 @@ class BushAustralien extends Chronique {
             b.p,
             b.st === 'perche' ? L.E.h : b.h,
             hauteurDesPattes(b, b.y),
-            1.75,
+            TAILLES.kooka,
             v ? (b.st === 'plonge' ? 0.7 : -0.2) : b.st === 'prise' ? 0.35 : ri ? -0.35 : -0.12,
             0,
             0
@@ -1129,8 +1129,8 @@ class BushAustralien extends Chronique {
                   .addScaledVector(o.p, 1 - o.p.dot(this.B))
                   .normalize()
               : o.h,
-            hauteurDesPattes(o, o.y) + (o.pl > 0.02 ? -0.03 * o.pl : 0),
-            1.45,
+            hauteurDesPattes(o, o.y) + (o.pl > 0.02 ? -0.036 * o.pl : 0),
+            TAILLES.cacatoes,
             v ? -0.15 : pi,
             v ? 0.2 * Math.sin(now * 2 + o.ph) : Math.PI * o.pl,
             0
@@ -1164,7 +1164,7 @@ class BushAustralien extends Chronique {
             o.p,
             o.h,
             hauteurDesPattes(o, o.y) + 0.05 * sa,
-            1.45,
+            TAILLES.jardinier,
             v ? -0.12 : ra ? 0.55 * Math.max(0, Math.sin(now * 5)) : da ? -0.25 : 0,
             da ? 0.22 * Math.sin(now * 14) : 0,
             da ? 0.5 * Math.sin(now * 3) : 0

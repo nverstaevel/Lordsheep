@@ -462,7 +462,7 @@ class Iles extends Systeme {
             air || f.st === 'flotte'
               ? R + (f.st === 'flotte' ? -0.02 : 0) + Math.max(0, Planete.altitude(f.p)) * R
               : Planete.rayonDuSol(f.vp);
-        Dessin.repereEn(f.vp, f.h, r0 + f.y + 0.022, 1.75, f.pi, 0, bal);
+        Dessin.repereEn(f.vp, f.h, r0 + f.y + 0.038, TAILLES.fouBleu, f.pi, 0, bal);
         _isA.copy(_zM);
         Dessin.ajouter(isFoC, _isA);
         Dessin.attacher(
@@ -512,8 +512,8 @@ class Iles extends Systeme {
         Dessin.repereEn(
           o.vp,
           o.h,
-          na ? R - 0.038 + 0.085 * Math.max(-0.25, bond) : Planete.rayonDuSol(o.vp) + 0.012 * Math.max(0, gal),
-          1.5,
+          na ? R - 0.063 + 0.14 * Math.max(-0.25, bond) : Planete.rayonDuSol(o.vp) + 0.012 * Math.max(0, gal),
+          TAILLES.otarie,
           na ? -0.62 * Math.cos(u) : -0.14 * gal + (o.st === 'soleil' && o.te < -0.4 ? 0 : -0.12),
           0,
           0
@@ -556,7 +556,7 @@ class Iles extends Systeme {
           m.vp,
           m.h,
           Planete.rayonDuSol(m.vp) - 0.004 + 0.012 * m.w * Math.abs(s),
-          1.75 * m.s,
+          TAILLES.maki * m.s,
           0.85 * m.w + 0.35 * bo - 0.12 * m.br,
           0,
           0.05 * s * m.w

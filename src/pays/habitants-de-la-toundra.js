@@ -42,6 +42,7 @@ const tuBois = k => [
 ];
 const tuQd = {
   mus: {
+    ech: 1.45,
     y: 0.165,
     hy: 0.02,
     hz: 0.15,
@@ -83,6 +84,7 @@ const tuQd = {
     P: Forme.enNombreAvecContour(jgPa(0.021, 0.09, '#d8ccb4', '#2c221c'), TUN.mu * 4, 0.007)
   },
   muv: {
+    ech: 1.45,
     y: 0.165,
     hy: 0.02,
     hz: 0.14,
@@ -120,6 +122,7 @@ const tuQd = {
     P: Forme.enNombreAvecContour(jgPa(0.021, 0.1, '#d8ccb4', '#2c221c'), 8, 0.007)
   },
   lar: {
+    ech: 1.6,
     y: 0.155,
     hy: 0.045,
     hz: 0.14,
@@ -161,6 +164,7 @@ const tuQd = {
     )
   },
   rpo: {
+    ech: 1.5,
     y: 0.088,
     hy: 0.032,
     hz: 0.078,
@@ -195,6 +199,7 @@ const tuQd = {
     )
   },
   ren: {
+    ech: 1.4,
     y: 0.2,
     hy: 0.07,
     hz: 0.15,

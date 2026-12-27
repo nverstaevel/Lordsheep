@@ -254,6 +254,7 @@ const mgIbC = Forme.enNombreAvecContour(
   );
 Object.assign(JGO, { r: '#8c8078' });
 jgQd.rat = {
+  ech: 1.3,
   y: 0.105,
   hy: 0.03,
   hz: 0.09,

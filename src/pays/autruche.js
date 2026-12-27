@@ -154,7 +154,7 @@ class Autruches extends Systeme {
       e.a += ((om ? 1 : F.st === 'court' ? 0.35 : 0) - e.a) * Math.min(1, rdt * 2);
       e.hd += ((nuit ? 0.75 : mg ? (Math.sin(now * 0.5 + e.ph) > -0.3 ? 1 : 0) : 0) - e.hd) * Math.min(1, rdt * 1.8);
       e.bs = (e.bs || 0) + ((nuit ? 1 : 0) - (e.bs || 0)) * Math.min(1, rdt);
-      const S = i ? 1.18 : 1.3,
+      const S = (i ? 0.91 : 1) * TAILLES.autruche,
         ph = (e.f = (e.f || 0) + rdt * (4 + e.v * 160) * (e.v > 0.003 ? 1 : 0)),
         w = Math.min(1, e.v * 60),
         dy = -0.19 * e.bs + 0.014 * w * Math.abs(Math.sin(ph));

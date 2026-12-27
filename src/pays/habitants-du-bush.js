@@ -668,7 +668,7 @@ function remiseAZeroDuBush() {
   bushAustralien.M = Animal.naitre(
     e0,
     {
-      sc: 1.12,
+      sc: 1.3,
       st: 'marche',
       t: 3,
       nk: 0.2,
@@ -702,7 +702,7 @@ function remiseAZeroDuBush() {
   if (wo)
     bushAustralien.W = Animal.naitre(
       wo,
-      { nid: wo, hn: Sphere.capAuHasard(wo), sc: 1.25, st: 'dort', t: 6, k: 0, g: 0, cu: [], n: 0 },
+      { nid: wo, hn: Sphere.capAuHasard(wo), sc: 1.8, st: 'dort', t: 6, k: 0, g: 0, cu: [], n: 0 },
       Wombat
     );
   const h0 = pl(0.18);
@@ -710,7 +710,7 @@ function remiseAZeroDuBush() {
     bushAustralien.H.push(
       Animal.naitre(
         i ? Sphere.autourDe(h0, 0.04, convientAuBush, 20) || h0 : h0,
-        { i, sc: 1.1, st: 'marche', t: rnd(3, 8), k: i ? 0 : 1, bo: 0, g: 0 },
+        { i, sc: 1.65, st: 'marche', t: rnd(3, 8), k: i ? 0 : 1, bo: 0, g: 0 },
         Echidne
       )
     );

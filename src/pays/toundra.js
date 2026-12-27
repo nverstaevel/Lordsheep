@@ -111,7 +111,7 @@ class Toundra extends Systeme {
           n: 0
         }
       : null;
-    this.P = [0, 1, 2].map(i => Animal.naitre(this.zone(0.14), { i, sc: 1.3, st: 'fige', t: rnd(2, 6) }, Lagopede));
+    this.P = [0, 1, 2].map(i => Animal.naitre(this.zone(0.14), { i, sc: TAILLES.lagopede, st: 'fige', t: rnd(2, 6) }, Lagopede));
     for (let i = 0; i < TUN.ta; i++) {
       const q = Sphere.autourDe(c, 0.24, convientALaToundra, 12);
       if (q)
@@ -308,7 +308,7 @@ class Toundra extends Systeme {
         }
         if (see(S.p)) {
           const v = S.u < 1 && S.st !== 'guet';
-          Dessin.repereEn(S.p, S.h, hauteurDesPattes(S, S.y), 1.35, v ? 0.85 : 0, 0, 0);
+          Dessin.repereEn(S.p, S.h, hauteurDesPattes(S, S.y), TAILLES.harfang, v ? 0.85 : 0, 0, 0);
           _tuA.copy(_zM);
           Dessin.ajouter(tuHaC, _tuA);
           const tour = 2.4 * Math.sin(Dessin.parPaliers(now * 0.35 + 2) * 2.2);
@@ -350,7 +350,7 @@ class Toundra extends Systeme {
         for (const o of T.M)
           if (see(o.p)) {
             const st = o.di > 0.4 && o.di < 1.2;
-            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), 1.8, st ? 0.5 : -0.05, 0.25 * Math.sin(now * 0.9 + o.ph));
+            Dessin.repereEn(o.p, o.h, hauteurDesPattes(o, o.y), TAILLES.sterne, st ? 0.5 : -0.05, 0.25 * Math.sin(now * 0.9 + o.ph));
             _tuA.copy(_zM);
             Dessin.ajouter(tuStC, _tuA);
             Dessin.attacher(_tuB, _tuA, 0, -0.044, 0, 0, 0, 0);
@@ -510,12 +510,12 @@ class Toundra extends Systeme {
   espacer(add) {
     if (!this.on) return;
     if (this.M.st !== 'cercle') {
-      for (const m of this.M.L) add(m, 0.02, convientALaToundra, 0, 0);
-      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.011, convientALaToundra, 0, 0);
+      for (const m of this.M.L) add(m, 0.029, convientALaToundra, 0, 0);
+      if (!(this.M.jeu > 0)) for (const m of this.M.V) add(m, 0.016, convientALaToundra, 0, 0);
     }
-    for (const m of this.W.L) add(m, 0.015, convientALaToundra);
-    if (this.N) for (const m of this.N.L) add(m, 0.019, convientALaToundra);
-    if (this.F.st !== 'saute') add(this.F, 0.009, convientALaToundra);
+    for (const m of this.W.L) add(m, 0.024, convientALaToundra);
+    if (this.N) for (const m of this.N.L) add(m, 0.026, convientALaToundra);
+    if (this.F.st !== 'saute') add(this.F, 0.0135, convientALaToundra);
   }
 
   zone(r, p, m = 0.05) {
@@ -569,7 +569,7 @@ class Toundra extends Systeme {
       G.st = 'cercle';
       G.t = 9;
       G.di = 0;
-      const P = A.map((_, i) => Sphere.decaler(c, 0.0052 * A.length, (i / A.length) * TAU, new V3())),
+      const P = A.map((_, i) => Sphere.decaler(c, 0.0076 * A.length, (i / A.length) * TAU, new V3())),
         lib = A.slice();
       for (const p of P) {
         lib.sort((x, y) => Sphere.distance(x.p, p) - Sphere.distance(y.p, p));
@@ -578,7 +578,7 @@ class Toundra extends Systeme {
         m.bl = 0;
       }
       G.V.forEach((v, i) => {
-        v.tg = Sphere.decaler(c, 0.009, i * 3.1, new V3());
+        v.tg = Sphere.decaler(c, 0.013, i * 3.1, new V3());
       });
     };
     if (G.st === 'broute') {
