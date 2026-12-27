@@ -7837,6 +7837,7 @@ function draw(rdt) {
     vibrations.auparavant();
     if (leCiel && leCiel.u >= 0) leCiel.lune();
     if (!(sousLaTerre && sousLaTerre.k >= 1)) fluidite.rendre();
+    loupe.rendre();
   } finally {
     vibrations.ensuite();
     vuesAllegees.ensuite();
@@ -85374,7 +85375,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v447',
+      'Lordsheep v448',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -102298,7 +102299,7 @@ class EntreeSousLeSol extends Systeme {
 
   accorder() {
     const e = echEt(),
-      on = commence && !chargement.on && !relief.play && (e !== 'p' || positionDeVue.d < 20),
+      on = commence && !chargement.on && !relief.play && e !== 'p',
       el = $('ech');
     if (el._on !== on) {
       el._on = on;
@@ -150864,6 +150865,1026 @@ const BOOK = [
   ['autumn', '🍂', 'L’automne', 'Les forêts repeintes en or.', 'Patience…'],
   ['winter', '❄️', 'L’hiver', 'En chaussons de neige.', 'Patience…']
 ];
+/* ================= v448 : les couches de la terre =================
+   Ce que la loupe montre sous chaque pays : une paroi peinte, couche après couche, qui se referme sur elle-même pour pouvoir glisser sans fin.
+   Une couche : son nom, sa couleur, son épaisseur, et ce qu'on y trouve. */
+const COUCHES = {
+  herbe: [
+    ['Humus', '#4a3322', 0.42, 'radicelles'],
+    ['Terre', '#80552f', 1.15, 'cailloux'],
+    ['Argile', '#b9794a', 1.15, 'stries'],
+    ['Calcaire', '#d9c7a0', 1.35, 'fossiles'],
+    ['Eau souterraine', '#4d9fbd', 0.75, 'eau'],
+    ['Roche', '#6d6a72', 1.6, 'fissures']
+  ],
+  foret: [
+    ['Feuilles mortes', '#7a4a24', 0.22, 'feuilles'],
+    ['Humus', '#35241a', 0.62, 'radicelles'],
+    ['Terre des bois', '#64452d', 1.2, 'cailloux'],
+    ['Argile', '#a86f48', 1.1, 'stries'],
+    ['Grès', '#c9a075', 1.3, 'fissures'],
+    ['Eau souterraine', '#4d9fbd', 0.6, 'eau'],
+    ['Roche', '#63606b', 1.4, 'fissures']
+  ],
+  sable: [
+    ['Sable', '#f0ce84', 1.1, 'vagues'],
+    ['Sable tassé', '#dcae63', 1.2, 'vagues'],
+    ['Grès', '#c98d50', 1.5, 'stries'],
+    ['Très vieille eau', '#4f9db0', 0.9, 'eau'],
+    ['Roche', '#83604c', 1.7, 'fissures']
+  ],
+  savane: [
+    ['Terre sèche', '#b98a45', 0.5, 'radicelles'],
+    ['Terre rouge', '#a9643a', 1.2, 'cailloux'],
+    ['Cuirasse de fer', '#8a4128', 0.7, 'fissures'],
+    ['Argile', '#c08a5a', 1.4, 'stries'],
+    ['Eau souterraine', '#4d9fbd', 0.7, 'eau'],
+    ['Granite', '#7d7478', 1.9, 'cristaux']
+  ],
+  jungle: [
+    ['Humus', '#33221a', 0.25, 'feuilles'],
+    ['Terre rouge', '#a24e30', 1.7, 'radicelles'],
+    ['Argile', '#c9744a', 1.7, 'stries'],
+    ['Eau souterraine', '#4d9fbd', 0.75, 'eau'],
+    ['Granite', '#746a72', 2, 'cristaux']
+  ],
+  rouge: [
+    ['Terre rouge', '#c0552f', 1.1, 'cailloux'],
+    ['Sable rouge', '#d8743f', 1.2, 'vagues'],
+    ['Minerai de fer', '#8c3524', 1.1, 'stries'],
+    ['Grès', '#d39a68', 1.3, 'fissures'],
+    ['Très vieille eau', '#4f9db0', 0.7, 'eau'],
+    ['Roche', '#6f5a5a', 1, 'fissures']
+  ],
+  mont: [
+    ['Terre mince', '#5e4a38', 0.25, 'radicelles'],
+    ['Éboulis', '#958f88', 0.8, 'blocs'],
+    ['Roche plissée', '#7f818c', 1.7, 'plis'],
+    ['Granite', '#a29aa0', 1.9, 'cristaux'],
+    ['Roche', '#5d5c68', 1.8, 'fissures']
+  ],
+  plage: [
+    ['Sable', '#f7dfa6', 0.9, 'vagues'],
+    ['Sable mouillé', '#d9b878', 0.8, 'coquillages'],
+    ['Eau salée', '#4aa9c4', 0.6, 'eau'],
+    ['Galets', '#a39a92', 1.1, 'blocs'],
+    ['Vase', '#6d6250', 1.1, 'stries'],
+    ['Roche', '#67646e', 1.9, 'fissures']
+  ],
+  tourbe: [
+    ['Mousse vivante', '#8c9440', 0.3, 'radicelles'],
+    ['Eau brune', '#5c4426', 0.5, 'eau'],
+    ['Tourbe', '#3f2b1d', 1.6, 'stries'],
+    ['Très vieille tourbe', '#26190f', 1.4, 'souches'],
+    ['Argile', '#8f8577', 1.1, 'stries'],
+    ['Roche', '#66646c', 1.5, 'fissures']
+  ],
+  fsable: [
+    ['Sable', '#f0deac', 0.8, 'coquillages'],
+    ['Sable tassé', '#d8bf88', 1.2, 'vagues'],
+    ['Vase', '#8c8268', 1.4, 'stries'],
+    ['Calcaire', '#d6cbb0', 1.4, 'fossiles'],
+    ['Basalte', '#4a4854', 1.6, 'fissures']
+  ],
+  froche: [
+    ['Rocher', '#8f8d96', 1.2, 'blocs'],
+    ['Calcaire', '#cbbfa6', 1.8, 'fossiles'],
+    ['Basalte', '#4f4c59', 3.4, 'fissures']
+  ],
+  fcorail: [
+    ['Corail vivant', '#f08a8a', 0.4, 'coraux'],
+    ['Corail ancien', '#f2d2bc', 2.2, 'coraux'],
+    ['Calcaire', '#d8cbb0', 1.8, 'fossiles'],
+    ['Basalte', '#4f4c59', 2, 'fissures']
+  ],
+  fabysse: [
+    ['Neige marine', '#8d8496', 0.7, 'vagues'],
+    ['Vase des abysses', '#5e5468', 1.8, 'stries'],
+    ['Basalte', '#3d3747', 2.2, 'fissures'],
+    ['Magma', '#e8592a', 1.7, 'lave']
+  ],
+  volcan: [
+    ['Cendre', '#5d5654', 0.6, 'vagues'],
+    ['Lave refroidie', '#3c3335', 1.2, 'fissures'],
+    ['Vieille cendre', '#7a6a62', 0.6, 'stries'],
+    ['Lave refroidie', '#332a2d', 1.3, 'fissures'],
+    ['Magma', '#f0642a', 2.7, 'lave']
+  ],
+  geyser: [
+    ['Dépôts de sel', '#eee6d2', 0.5, 'stries'],
+    ['Terre chaude', '#cf9a6c', 1.1, 'cailloux'],
+    ['Eau bouillante', '#58bfd8', 0.9, 'eau'],
+    ['Roche chaude', '#8d5c4c', 1.7, 'fissures'],
+    ['Magma', '#f0642a', 2.2, 'lave']
+  ],
+  glacier: [
+    ['Neige', '#ffffff', 0.7, 'vagues'],
+    ['Vieille neige', '#e2f1fa', 0.9, 'bulles'],
+    ['Glace', '#aedaf2', 1.6, 'bulles'],
+    ['Très vieille glace', '#6fb0dc', 1.9, 'bulles'],
+    ['Roche', '#62626f', 1.3, 'blocs']
+  ],
+  banquise: [
+    ['Neige', '#ffffff', 0.35, 'vagues'],
+    ['Glace de mer', '#c2e6f6', 0.8, 'bulles'],
+    ['Mer glacée', '#3a93c2', 3.6, 'flots'],
+    ['Vase', '#6a6470', 1.6, 'stries']
+  ],
+  lacgel: [
+    ['Eau du lac', '#4aa6c8', 2.2, 'flots'],
+    ['Vase', '#7d6a48', 1.1, 'stries'],
+    ['Argile', '#b18a62', 1.3, 'stries'],
+    ['Roche', '#6d6a72', 1.8, 'fissures']
+  ]
+};
+
+class ParoiDesCouches {
+  /* la paroi mesure LARGE sur HAUTE ; l'image est peinte à la même proportion */
+  static LARGE = 3.2;
+  static HAUTE = 6.4;
+  static POINTS = 320;
+
+  constructor() {
+    const c = (this.toile = document.createElement('canvas'));
+    c.width = ParoiDesCouches.LARGE * ParoiDesCouches.POINTS;
+    c.height = ParoiDesCouches.HAUTE * ParoiDesCouches.POINTS;
+    this.g = c.getContext('2d');
+    this.texture = new THREE.CanvasTexture(c);
+    this.texture.wrapS = THREE.RepeatWrapping;
+    this.pays = null;
+  }
+
+  static de(pays) {
+    return COUCHES[pays] || COUCHES.herbe;
+  }
+
+  /* dans quelle couche est-on, à cette profondeur ? */
+  static couche(pays, y) {
+    const C = ParoiDesCouches.de(pays);
+    let bas = 0;
+    for (const c of C) if (y < (bas += c[2])) return c;
+    return C[C.length - 1];
+  }
+
+  /* le même pays a toujours la même terre */
+  hasard(a, b) {
+    const n = (this.graine = (this.graine * 16807) % 2147483647) / 2147483647;
+    return a + (b - a) * n;
+  }
+
+  /* tout ce qui touche un bord est peint aussi de l'autre côté */
+  partout(x, large, peindre) {
+    const g = this.g,
+      L = ParoiDesCouches.LARGE;
+    for (const d of [-L, 0, L]) {
+      if (x + d + large < 0 || x + d - large > L) continue;
+      g.save();
+      g.translate(x + d, 0);
+      peindre(g);
+      g.restore();
+    }
+  }
+
+  peindre(pays, dessus) {
+    if (this.pays === pays) return;
+    this.pays = pays;
+    const g = this.g,
+      L = ParoiDesCouches.LARGE,
+      H = ParoiDesCouches.HAUTE,
+      C = ParoiDesCouches.de(pays);
+    this.graine = [...pays].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483647 || 7;
+    g.setTransform(ParoiDesCouches.POINTS, 0, 0, ParoiDesCouches.POINTS, 0, 0);
+    g.lineCap = g.lineJoin = 'round';
+    let haut = 0;
+    C.forEach((c, i) => {
+      const bas = i === C.length - 1 ? H + 0.2 : haut + c[2],
+        a = this.hasard(0, TAU),
+        b = this.hasard(0, TAU),
+        bord = x => haut + (i ? 0.05 * Math.sin((x * TAU) / L + a) + 0.03 * Math.sin((x * TAU * 3) / L + b) : 0);
+      g.beginPath();
+      g.moveTo(-0.1, H + 0.2);
+      for (let x = -0.1; x <= L + 0.1; x += 0.05) g.lineTo(x, bord(x));
+      g.lineTo(L + 0.1, H + 0.2);
+      g.closePath();
+      g.fillStyle = c[1];
+      g.fill();
+      if (i) {
+        g.lineWidth = 0.022;
+        g.strokeStyle = '#2a201a';
+        g.stroke();
+      }
+      g.save();
+      g.beginPath();
+      g.moveTo(-0.1, bas);
+      for (let x = -0.1; x <= L + 0.1; x += 0.05) g.lineTo(x, bord(x) + 0.02);
+      g.lineTo(L + 0.1, bas);
+      g.closePath();
+      g.clip();
+      this.motif(c[3], c[1], haut, bas);
+      g.restore();
+      haut = bas;
+    });
+    this.lisiere(dessus);
+    this.texture.needsUpdate = true;
+  }
+
+  /* l'herbe, la neige ou le sable qui retombe un peu sur le bord */
+  lisiere(couleur) {
+    const g = this.g,
+      L = ParoiDesCouches.LARGE,
+      n = 26;
+    g.beginPath();
+    g.moveTo(-0.1, -0.1);
+    const Y = Array.from({ length: n }, () => this.hasard(0.05, 0.15));
+    for (let i = -1; i <= n; i++) {
+      const x = (i * L) / n;
+      g.quadraticCurveTo(x + L / n / 2, Y[(i + n) % n] * 1.7, x + L / n, 0.045);
+    }
+    g.lineTo(L + 0.2, -0.1);
+    g.closePath();
+    g.fillStyle = couleur;
+    g.fill();
+    g.lineWidth = 0.02;
+    g.strokeStyle = '#2a201a';
+    g.stroke();
+  }
+
+  motif(quoi, couleur, haut, bas) {
+    const c = new THREE.Color(couleur),
+      sombre = '#' + c.clone().multiplyScalar(0.72).getHexString(),
+      clair = '#' + c.clone().lerp(new THREE.Color('#ffffff'), 0.35).getHexString();
+    this[quoi](haut, bas, sombre, clair);
+  }
+
+  semer(n, haut, bas, large, peindre) {
+    const N = Math.round(n * (bas - haut));
+    for (let i = 0; i < N; i++) {
+      const x = this.hasard(0, ParoiDesCouches.LARGE),
+        y = this.hasard(haut, bas),
+        t = this.hasard(0.6, 1.4),
+        a = this.hasard(0, TAU);
+      this.partout(x, large * t, g => {
+        g.translate(0, y);
+        peindre(g, t, a, i);
+      });
+    }
+  }
+
+  trait(g, c, w, points) {
+    g.beginPath();
+    g.moveTo(...points[0]);
+    for (const p of points.slice(1)) p.length === 4 ? g.quadraticCurveTo(...p) : g.lineTo(...p);
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.stroke();
+  }
+
+  radicelles(haut, bas, sombre, clair) {
+    this.semer(16, haut, bas, 0.2, (g, t, a) =>
+      this.trait(g, clair, 0.014, [
+        [0, -0.12 * t],
+        [0.05 * Math.sin(a), 0, 0.08 * Math.cos(a), 0.14 * t]
+      ])
+    );
+    this.cailloux(haut, bas, sombre, clair, 7);
+  }
+
+  feuilles(haut, bas, sombre, clair) {
+    this.semer(150, haut, bas, 0.1, (g, t, a, i) => {
+      g.rotate(a);
+      g.beginPath();
+      g.ellipse(0, 0, 0.07 * t, 0.026 * t, 0, 0, TAU);
+      g.fillStyle = [sombre, clair, '#b5622c', '#d29a3e'][i % 4];
+      g.fill();
+    });
+  }
+
+  cailloux(haut, bas, sombre, clair, n = 20) {
+    this.semer(n, haut, bas, 0.1, (g, t, a, i) => {
+      g.beginPath();
+      g.ellipse(0, 0, 0.06 * t, 0.042 * t, a, 0, TAU);
+      g.fillStyle = i % 3 ? clair : '#a9a196';
+      g.fill();
+      g.lineWidth = 0.012;
+      g.strokeStyle = sombre;
+      g.stroke();
+    });
+  }
+
+  blocs(haut, bas, sombre, clair) {
+    this.semer(26, haut, bas, 0.3, (g, t, a, i) => {
+      g.rotate(a * 0.1);
+      g.beginPath();
+      g.ellipse(0, 0, 0.18 * t, 0.12 * t, 0, 0, TAU);
+      g.fillStyle = i % 2 ? clair : '#b9b2aa';
+      g.fill();
+      g.lineWidth = 0.018;
+      g.strokeStyle = '#2a201a';
+      g.stroke();
+    });
+  }
+
+  ondes(haut, bas, c, pas, creux, tours) {
+    const L = ParoiDesCouches.LARGE;
+    for (let y = haut + pas; y < bas; y += pas) {
+      const a = this.hasard(0, TAU),
+        P = [];
+      for (let x = -0.1; x <= L + 0.1; x += 0.05) P.push([x, y + creux * Math.sin((x * TAU * tours) / L + a)]);
+      this.trait(this.g, c, 0.013, P);
+    }
+  }
+
+  stries(haut, bas, sombre) {
+    this.ondes(haut, bas, sombre, 0.16, 0.018, 2);
+  }
+
+  vagues(haut, bas, sombre, clair) {
+    this.ondes(haut, bas, clair, 0.17, 0.035, 5);
+    this.semer(60, haut, bas, 0.02, (g, t) => {
+      g.beginPath();
+      g.arc(0, 0, 0.009 * t, 0, TAU);
+      g.fillStyle = sombre;
+      g.fill();
+    });
+  }
+
+  plis(haut, bas, sombre, clair) {
+    this.ondes(haut - 0.3, bas + 0.3, sombre, 0.13, 0.22, 2);
+    this.ondes(haut - 0.2, bas + 0.3, clair, 0.39, 0.22, 2);
+  }
+
+  fissures(haut, bas, sombre) {
+    this.semer(9, haut, bas, 0.4, (g, t, a) => {
+      const s = Math.sin(a) > 0 ? 1 : -1;
+      this.trait(g, sombre, 0.018, [
+        [-0.2 * t * s, -0.16 * t],
+        [-0.04 * s, -0.05],
+        [0.03 * s, 0.06],
+        [0.17 * t * s, 0.13 * t]
+      ]);
+      this.trait(g, sombre, 0.013, [
+        [0.03 * s, 0.06],
+        [-0.05 * s, 0.17 * t]
+      ]);
+    });
+  }
+
+  fossiles(haut, bas, sombre, clair) {
+    this.fissures(haut, bas, sombre);
+    this.semer(4, haut + 0.2, bas - 0.15, 0.2, (g, t, a) => {
+      g.rotate(a);
+      g.beginPath();
+      for (let k = 0; k < 40; k++) {
+        const r = 0.12 * t * (1 - k / 44),
+          b = k * 0.42;
+        g[k ? 'lineTo' : 'moveTo'](r * Math.cos(b), r * Math.sin(b));
+      }
+      g.lineWidth = 0.02;
+      g.strokeStyle = sombre;
+      g.stroke();
+    });
+  }
+
+  cristaux(haut, bas, sombre, clair) {
+    this.semer(120, haut, bas, 0.05, (g, t, a, i) => {
+      g.rotate(a);
+      g.fillStyle = [sombre, clair, '#efe6e2'][i % 3];
+      g.fillRect(-0.02 * t, -0.012 * t, 0.045 * t, 0.024 * t);
+    });
+    this.fissures(haut, bas, sombre);
+  }
+
+  coquillages(haut, bas, sombre, clair) {
+    this.vagues(haut, bas, sombre, clair);
+    this.semer(8, haut + 0.1, bas, 0.1, (g, t, a) => {
+      g.rotate(a);
+      g.beginPath();
+      g.arc(0, 0, 0.055 * t, Math.PI, TAU);
+      g.closePath();
+      g.fillStyle = '#fff2e2';
+      g.fill();
+      g.lineWidth = 0.012;
+      g.strokeStyle = '#8a5f4a';
+      g.stroke();
+    });
+  }
+
+  souches(haut, bas, sombre) {
+    this.stries(haut, bas, sombre);
+    this.semer(2.2, haut + 0.2, bas - 0.1, 0.4, (g, t) => {
+      for (const w of [
+        [0.13, '#1a110a'],
+        [0.09, '#7a5a3a']
+      ])
+        this.trait(g, w[1], w[0], [
+          [-0.25 * t, 0.05],
+          [0, -0.05, 0.28 * t, 0.03]
+        ]);
+    });
+  }
+
+  coraux(haut, bas, sombre, clair) {
+    this.semer(26, haut, bas, 0.15, (g, t, a, i) => {
+      g.rotate(a);
+      for (const s of [-1, 0, 1])
+        this.trait(g, i % 2 ? sombre : clair, 0.028, [
+          [0, 0.08 * t],
+          [0.03 * s, 0, 0.07 * s * t, -0.08 * t]
+        ]);
+    });
+  }
+
+  bulles(haut, bas, sombre) {
+    this.ondes(haut, bas, sombre, 0.3, 0.012, 1);
+    this.semer(38, haut, bas, 0.04, (g, t) => {
+      g.beginPath();
+      g.arc(0, 0, 0.022 * t, 0, TAU);
+      g.lineWidth = 0.009;
+      g.strokeStyle = '#ffffff';
+      g.stroke();
+    });
+  }
+
+  /* l'eau entre les grains : des gouttes, et un trait clair */
+  eau(haut, bas, sombre, clair) {
+    this.ondes(haut, bas, clair, 0.2, 0.022, 4);
+    this.semer(26, haut, bas, 0.06, (g, t) => {
+      g.beginPath();
+      g.moveTo(0, -0.055 * t);
+      g.quadraticCurveTo(0.05 * t, 0.015, 0, 0.035 * t);
+      g.quadraticCurveTo(-0.05 * t, 0.015, 0, -0.055 * t);
+      g.fillStyle = '#c9ecf6';
+      g.fill();
+    });
+  }
+
+  flots(haut, bas, sombre, clair) {
+    this.ondes(haut, bas, clair, 0.42, 0.03, 3);
+  }
+
+  lave(haut, bas, sombre) {
+    this.semer(20, haut, bas, 0.4, (g, t, a, i) => {
+      g.beginPath();
+      g.ellipse(0, 0, 0.26 * t, 0.07 * t, 0.2 * Math.sin(a), 0, TAU);
+      g.fillStyle = i % 3 ? '#ffb03a' : '#ffe07a';
+      g.fill();
+    });
+    this.semer(8, haut, bas, 0.3, (g, t) => {
+      g.beginPath();
+      g.ellipse(0, 0, 0.16 * t, 0.05 * t, 0, 0, TAU);
+      g.fillStyle = sombre;
+      g.fill();
+    });
+  }
+}
+/* ================= v448 : le petit monde de la loupe =================
+   Une vraie scène en relief, dessinée par-dessus la planète, dans le rond de la loupe : la surface du pays, et la paroi de terre dessous.
+   Une unité vaut la moitié de la hauteur du verre. La terre s'enfonce vers le bas ; ce qui est creusé s'ouvre derrière la paroi. */
+class MondeDeLaLoupe {
+  static BRINS = 70;
+  static CAILLOUX = 26;
+  static CREUX = 6;
+  static GALERIES = 10;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
+  paroi = new ParoiDesCouches();
+  pays = 'herbe';
+  /* de combien la terre a glissé sous le verre */
+  glisse = 0;
+  creux = Array.from({ length: MondeDeLaLoupe.CREUX }, () => new THREE.Vector4(0, 0, -1, -1));
+  galeries = Array.from({ length: MondeDeLaLoupe.GALERIES }, () => new THREE.Vector4(0, 99, 0, 99));
+
+  constructor() {
+    this.lumiere = new THREE.HemisphereLight('#ffffff', '#b9a48e', 0.72);
+    const soleil = new THREE.DirectionalLight('#fff4dd', 0.62);
+    soleil.position.set(-1.5, 3, 3);
+    this.scene.add(this.lumiere, soleil);
+    this.batirLeRond();
+    this.batirLaParoi();
+    this.batirLaSurface();
+    this.batirLesCailloux();
+  }
+
+  /* hors du rond, rien ne se dessine : un masque invisible, tout devant */
+  batirLeRond() {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(1, 2, 64),
+      new THREE.MeshBasicMaterial({ colorWrite: false, depthFunc: THREE.AlwaysDepth, side: THREE.DoubleSide })
+    );
+    const d = 0.2,
+      r = d * Math.tan((this.camera.fov * Math.PI) / 360);
+    m.position.z = -d;
+    m.scale.setScalar(r);
+    m.renderOrder = -9;
+    this.camera.add(m);
+    this.scene.add(this.camera);
+  }
+
+  static contour(epaisseur) {
+    const m = new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide });
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\ntransformed += normalize(normal) * ' + epaisseur.toFixed(4) + ';'
+      );
+    };
+    m.customProgramCacheKey = () => 'loupe' + epaisseur;
+    return m;
+  }
+
+  /* un petit peuple d'objets semblables, et leur trait d'encre */
+  peuple(geometrie, n, epaisseur) {
+    const m = new THREE.InstancedMesh(
+        geometrie,
+        new THREE.MeshToonMaterial({ gradientMap: GM, vertexColors: !!geometrie.attributes.color }),
+        n
+      ),
+      L = [m];
+    for (let i = 0; i < n; i++) m.setColorAt(i, WHITE);
+    if (epaisseur) {
+      const h = new THREE.InstancedMesh(geometrie, MondeDeLaLoupe.contour(epaisseur), n);
+      h.instanceMatrix = m.instanceMatrix;
+      m.trait = h;
+      L.push(h);
+    }
+    for (const x of L) {
+      x.frustumCulled = false;
+      x.count = 0;
+      this.scene.add(x);
+    }
+    return m;
+  }
+
+  static compter(m, n) {
+    m.count = n;
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    if (m.trait) m.trait.count = n;
+  }
+
+  batirLaParoi() {
+    const L = 3.6,
+      H = ParoiDesCouches.HAUTE,
+      g = new THREE.PlaneGeometry(L, H, 24, 1);
+    g.translate(0, -H / 2, 0);
+    const P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) P.setZ(i, MondeDeLaLoupe.creusement(P.getX(i)));
+    this.uParoi = { uCr: { value: this.creux }, uGa: { value: this.galeries }, uGl: { value: 0 }, uFond: { value: 0 } };
+    const matiere = fond => {
+      const m = new THREE.MeshBasicMaterial({ map: this.paroi.texture });
+      m.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, this.uParoi, { uFond: { value: fond } });
+        sh.vertexShader = sh.vertexShader
+          .replace('void main() {', 'varying vec2 vLo; uniform float uGl; void main() {')
+          .replace(
+            '#include <uv_vertex>',
+            `vLo = position.xy; vUv = vec2((position.x + uGl) / ${ParoiDesCouches.LARGE.toFixed(1)}, 1. + position.y / ${H.toFixed(1)});`
+          );
+        sh.fragmentShader = sh.fragmentShader
+          .replace(
+            'void main() {',
+            `varying vec2 vLo; uniform vec4 uCr[${MondeDeLaLoupe.CREUX}]; uniform vec4 uGa[${MondeDeLaLoupe.GALERIES}]; uniform float uFond;
+            float creuse(vec2 p) {
+              float d = 9.;
+              for (int i = 0; i < ${MondeDeLaLoupe.CREUX}; i++) if (uCr[i].z > 0.) d = min(d, (length((p - uCr[i].xy) / uCr[i].zw) - 1.) * min(uCr[i].z, uCr[i].w));
+              for (int i = 0; i < ${MondeDeLaLoupe.GALERIES}; i++) if (uGa[i].y < 50.) { vec2 a = p - uGa[i].xy, b = uGa[i].zw - uGa[i].xy; d = min(d, length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)) - .1); }
+              return d;
+            }
+            void main() {
+              float dc = creuse(vLo);
+              if (uFond < .5 && dc < 0.) discard;`
+          )
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            diffuseColor.rgb *= 1. - .16 * smoothstep(.55, 1.15, abs(vLo.x));
+            if (uFond > .5) diffuseColor.rgb = mix(diffuseColor.rgb * .3, vec3(.09, .06, .05), .45);
+            else diffuseColor.rgb = mix(vec3(.1, .07, .06), diffuseColor.rgb, smoothstep(.018, .03, dc));`
+          );
+      };
+      m.customProgramCacheKey = () => 'loupeparoi' + fond;
+      return m;
+    };
+    const paroi = new THREE.Mesh(g, matiere(0)),
+      fond = new THREE.Mesh(g, matiere(1));
+    fond.position.z = -0.6;
+    this.scene.add(paroi, fond);
+  }
+
+  /* la paroi s'arrondit autour du regard */
+  static creusement(x) {
+    return 0.16 * x * x;
+  }
+
+  batirLaSurface() {
+    this.ciel = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.MeshBasicMaterial());
+    this.ciel.position.set(0, 3, -5);
+    this.dessus = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6, 1, 1), new THREE.MeshBasicMaterial());
+    this.dessus.rotation.x = -Math.PI / 2;
+    this.dessus.position.set(0, 0, -2.35);
+    this.scene.add(this.ciel, this.dessus);
+    const g = Forme.assembler([
+      [Forme.cone(0.03, 0.24, 4), '#ffffff', matriceTournee(0, 0.09, 0, 1, 1, 1, 0.1, 0)],
+      [Forme.cone(0.026, 0.18, 4), '#e8e8e8', matriceTournee(0.03, 0.06, 0.01, 1, 1, 1, 0.4, 1.4)],
+      [Forme.cone(0.026, 0.19, 4), '#dddddd', matriceTournee(-0.03, 0.07, 0, 1, 1, 1, 0.4, -1.6)]
+    ]);
+    this.brins = this.peuple(g, MondeDeLaLoupe.BRINS, 0.006);
+    this.places = Array.from({ length: MondeDeLaLoupe.BRINS }, (_, i) => ({
+      x: (i * 0.618034 * 5) % 5,
+      z: 0.12 - 3 * Math.pow((i * 0.754877) % 1, 1.6),
+      t: 0.7 + 0.7 * ((i * 0.5698) % 1),
+      a: i * 2.4
+    }));
+  }
+
+  batirLesCailloux() {
+    this.cailloux = this.peuple(new THREE.DodecahedronGeometry(0.07, 0), MondeDeLaLoupe.CAILLOUX, 0.014);
+    this.pierres = Array.from({ length: MondeDeLaLoupe.CAILLOUX }, (_, i) => ({
+      x: ((i * 0.618034) % 1) * ParoiDesCouches.LARGE,
+      y: -0.3 - (ParoiDesCouches.HAUTE - 0.4) * ((i * 0.754877) % 1),
+      t: 0.6 + 0.9 * ((i * 0.5698) % 1),
+      a: i * 1.7
+    }));
+  }
+
+  /* une place de la planète revient toujours au même endroit sous le verre */
+  enroule(x, large) {
+    return ((((x - this.glisse) % large) + large * 1.5) % large) - large / 2;
+  }
+
+  changer(pays) {
+    this.pays = pays;
+    const c = SOLC[pays] || SOLC.herbe;
+    this.mer = /^f/.test(pays) && pays !== 'foret';
+    this.herbeux = ['herbe', 'foret', 'jungle', 'savane', 'tourbe', 'mont', 'rouge'].includes(pays);
+    this.couleur = this.mer ? COUCHES[pays][0][1] : pays === 'lacgel' ? '#4aa6c8' : c[0];
+    this.paroi.peindre(pays, this.couleur);
+  }
+
+  /* y : la profondeur du regard, 0 à la surface ; jour : 0 la nuit, 1 à midi */
+  cadrer(y, jour) {
+    const h = 0.9 - 0.7 * clamp(y / 1.2, 0, 1);
+    this.camera.position.set(0, -y + h, 3.62);
+    this.camera.lookAt(0, -y, 0);
+    const l = 0.42 + 0.58 * jour;
+    this.dessus.material.color.set(this.couleur).multiplyScalar(l);
+    this.ciel.material.color.set('#16223f').lerp(MondeDeLaLoupe.CIEL.set(this.mer ? '#3b9cc8' : '#aee0f4'), jour);
+    this.clarte = l;
+    this.fondu = y;
+  }
+
+  static CIEL = new THREE.Color();
+
+  vivre(now) {
+    this.uParoi.uGl.value = this.glisse;
+    const vus = this.fondu < 1.3;
+    this.dessus.visible = this.ciel.visible = vus;
+    let n = 0;
+    if (vus && this.herbeux) {
+      _nC.set(this.couleur).multiplyScalar(1.3 * this.clarte);
+      for (const b of this.places) {
+        const x = this.enroule(b.x, 5);
+        MondeDeLaLoupe.poser(
+          this.brins,
+          n,
+          x,
+          0,
+          b.z + (b.z > -0.1 ? MondeDeLaLoupe.creusement(x) : 0),
+          b.t,
+          b.a,
+          0.1 * Math.sin(now * 1.6 + b.a)
+        );
+        this.brins.setColorAt(n++, _nC);
+      }
+    }
+    MondeDeLaLoupe.compter(this.brins, n);
+    n = 0;
+    for (const p of this.pierres) {
+      const x = this.enroule(p.x, ParoiDesCouches.LARGE),
+        c = ParoiDesCouches.couche(this.pays, -p.y);
+      if (['eau', 'flots', 'lave', 'bulles'].includes(c[3]) || this.estCreuse(x, p.y, 0.14)) continue;
+      MondeDeLaLoupe.poser(this.cailloux, n, x, p.y, MondeDeLaLoupe.creusement(x), p.t, p.a, p.a);
+      _nC.set(c[1]).lerp(WHITE, 0.28);
+      this.cailloux.setColorAt(n++, _nC);
+    }
+    MondeDeLaLoupe.compter(this.cailloux, n);
+  }
+
+  estCreuse(x, y, marge) {
+    return (
+      this.creux.some(c => c.z > 0 && Math.hypot((x - c.x) / (c.z + marge), (y - c.y) / (c.w + marge)) < 1) ||
+      this.galeries.some(g => {
+        if (g.y > 50) return false;
+        const bx = g.z - g.x,
+          by = g.w - g.y,
+          t = clamp(((x - g.x) * bx + (y - g.y) * by) / (bx * bx + by * by || 1), 0, 1);
+        return Math.hypot(x - g.x - bx * t, y - g.y - by * t) < 0.1 + marge;
+      })
+    );
+  }
+
+  static O = new THREE.Object3D();
+
+  static poser(m, i, x, y, z, taille, tour = 0, penche = 0, tangue = 0) {
+    const o = MondeDeLaLoupe.O;
+    o.position.set(x, y, z);
+    o.rotation.set(tangue, tour, penche);
+    o.scale.setScalar(taille);
+    o.updateMatrix();
+    m.setMatrixAt(i, o.matrix);
+  }
+
+  /* x, y : le centre du verre, en points de l'écran ; r : son rayon */
+  rendre(x, y, r) {
+    const auto = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.setScissorTest(true);
+    renderer.setScissor(x - r, innerHeight - y - r, r * 2, r * 2);
+    renderer.setViewport(x - r, innerHeight - y - r, r * 2, r * 2);
+    try {
+      renderer.clearDepth();
+      renderer.render(this.scene, this.camera);
+    } finally {
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, innerWidth, innerHeight);
+      renderer.autoClear = auto;
+    }
+  }
+}
+/* ================= v448 : la loupe =================
+   Un seul bouton. On le touche, ou on le fait glisser sur la planète : la loupe suit le doigt, et la terre s'ouvre sous le verre.
+   La réglette, à côté, fait descendre de couche en couche. La planète, autour, ne bouge pas : on ne la quitte jamais. */
+class Loupe extends Systeme {
+  on = 0;
+  /* le milieu du verre à l'écran, et son rayon */
+  x = 0;
+  y = 0;
+  r = 110;
+  /* la profondeur voulue, et celle où l'on est */
+  P = 0.35;
+  p = 0.35;
+  k = 0;
+  lieu = null;
+  pays = null;
+  monde = null;
+  tenue = null;
+
+  static FOND = 5.2;
+
+  constructor() {
+    super('LP');
+    document.head.insertAdjacentHTML('beforeend', Loupe.STYLE);
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<button id="lpB" aria-label="Prendre la loupe" aria-pressed="false">${Loupe.DESSIN}</button>
+<div id="lp" hidden role="group" aria-label="Loupe. Les flèches la déplacent, Page haut et Page bas changent la profondeur, Échap la range.">
+<i class="man"></i><div class="ver" tabindex="0" role="img" aria-label="Sous la loupe"></div><span class="nom" aria-live="polite"></span>
+<div class="reg" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Profondeur" aria-valuemin="0" aria-valuemax="100"><b></b></div></div>`
+    );
+    this.bouton = $('lpB');
+    this.boite = $('lp');
+    this.verre = this.boite.querySelector('.ver');
+    this.reglette = this.boite.querySelector('.reg');
+    this.etiquette = this.boite.querySelector('.nom');
+    this.ecouter();
+  }
+
+  static DESSIN =
+    '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 21l9 9" stroke="#2a201a" stroke-width="8" stroke-linecap="round"/><path d="M21 21l9 9" stroke="#c98b3c" stroke-width="4.500" stroke-linecap="round"/><circle cx="14" cy="14" r="10.500" fill="#bfe6f5" stroke="#2a201a" stroke-width="2.500"/><path d="M4.500 16q9-4 19 0a10 10 0 0 1-19 0z" fill="#80552f"/><path d="M4.500 16q9-4 19 0" stroke="#5da83c" stroke-width="2.500" fill="none"/></svg>';
+
+  static STYLE = `<style>
+#lpB{position:fixed;left:max(10px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:27;width:56px;height:56px;padding:0;border:2.5px solid #2a201a;border-radius:50%;background:#fffdf6;display:grid;place-items:center;cursor:grab;touch-action:none;box-shadow:0 3px 0 #2a201a55;opacity:0;pointer-events:none;transition:opacity .6s}
+#lpB.on{opacity:1;pointer-events:auto}#lpB[aria-pressed=true]{background:#ffe9a8}#lpB:focus-visible{outline:3px solid #2b4a6f;outline-offset:3px}
+body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
+#lp{position:fixed;left:0;top:0;z-index:26;width:0;height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#lp .ver{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;box-sizing:border-box;cursor:grab;box-shadow:0 0 0 2.5px #2a201a,0 0 0 10px #c98b3c,0 0 0 12.5px #2a201a,0 10px 26px #0006;background:radial-gradient(circle at 32% 24%,#ffffff40,#fff0 34%)}
+#lp .ver:focus-visible{outline:3px solid #fff;outline-offset:14px}
+#lp .man{position:absolute;left:0;top:0;width:calc(var(--r)*.85);height:22px;margin-top:-11px;transform-origin:0 50%;transform:rotate(var(--m)) translateX(calc(var(--r) + 10px));background:#a5682c;border:2.5px solid #2a201a;border-radius:4px 12px 12px 4px;cursor:grab}
+#lp.prise,#lp.prise *{cursor:grabbing}
+#lp .nom{position:absolute;left:0;top:calc(var(--r) + 20px);transform:translateX(-50%);white-space:nowrap;font:700 17px "Comic Neue",sans-serif;color:#2a2a35;background:#fffdf6e6;border-radius:12px;padding:2px 12px;pointer-events:none}
+#lp.haut .nom{top:auto;bottom:calc(var(--r) + 20px)}#lp .nom:empty{display:none}
+#lp .reg{position:absolute;left:calc(var(--c)*(var(--r) + 40px) - 22px);top:calc(var(--r)*-.8);width:44px;height:calc(var(--r)*1.6);cursor:ns-resize;touch-action:none}
+#lp .reg::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:12px;box-sizing:border-box;border:2.5px solid #2a201a;border-radius:9px;background:linear-gradient(#6cae3e 0 9%,#80552f 9% 50%,#8f8b94 50% 80%,#e8703a)}
+#lp .reg b{position:absolute;left:7px;top:calc(var(--p)*100%);width:30px;height:30px;margin-top:-15px;box-sizing:border-box;border:2.5px solid #2a201a;border-radius:50%;background:#ffe9a8;box-shadow:0 2px 0 #2a201a66}
+#lp .reg:focus-visible{outline:3px solid #fff;border-radius:14px}
+</style>`;
+
+  ecouter() {
+    const b = this.bouton,
+      prendre = (e, el, dx, dy) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        this.tenue = { id: e.pointerId, dx, dy, x0: e.clientX, y0: e.clientY, bouge: 0 };
+        this.boite.classList.add('prise');
+      };
+    b.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      this.posee = 0;
+      prendre(e, b, 0, 0);
+      this.tenue.bouton = 1;
+    });
+    for (const el of [this.verre, this.boite.querySelector('.man')])
+      el.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        this.verre.focus({ preventScroll: true });
+        prendre(e, el, this.x - e.clientX, this.y - e.clientY);
+      });
+    const bouger = e => {
+        const t = this.tenue;
+        if (!t || t.id !== e.pointerId) return;
+        if (!t.bouge && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) < 7) return;
+        t.bouge = 1;
+        if (t.bouton) {
+          this.ouvrir();
+          /* tirée du bouton, elle passe au-dessus du doigt : on voit ce qu'on regarde */
+          t.dy = e.pointerType === 'mouse' ? 0 : -this.r - 26;
+        }
+        this.aller(e.clientX + t.dx, e.clientY + t.dy);
+      },
+      lacher = e => {
+        const t = this.tenue;
+        if (!t || t.id !== e.pointerId) return;
+        this.tenue = null;
+        this.boite.classList.remove('prise');
+        if (t.bouton) this.posee = t.bouge;
+      };
+    addEventListener('pointermove', bouger);
+    addEventListener('pointerup', lacher);
+    addEventListener('pointercancel', lacher);
+    b.addEventListener('click', () => {
+      /* le doigt qui vient de poser la loupe ne la range pas */
+      if (this.posee) return (this.posee = 0);
+      this.on ? this.ranger() : this.ouvrir(innerWidth / 2, innerHeight * 0.46);
+    });
+    const R = this.reglette,
+      regler = e => {
+        const q = R.getBoundingClientRect();
+        this.descendre(clamp((e.clientY - q.top) / q.height, 0, 1) * Loupe.FOND);
+      };
+    R.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      R.focus({ preventScroll: true });
+      R.setPointerCapture(e.pointerId);
+      regler(e);
+    });
+    R.addEventListener('pointermove', e => R.hasPointerCapture(e.pointerId) && regler(e));
+    this.boite.addEventListener(
+      'wheel',
+      e => {
+        e.preventDefault();
+        this.descendre(this.P + clamp(e.deltaY, -120, 120) * 0.0035);
+      },
+      { passive: false }
+    );
+  }
+
+  /* les touches de la planète la consultent d'abord ; vrai : elle a pris celle-ci */
+  touche(e) {
+    const pas = 24,
+      D = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key],
+      surLaReglette = e.target === this.reglette;
+    if (e.key === 'Escape') {
+      if (this.boite.contains(document.activeElement)) this.bouton.focus();
+      this.ranger();
+    } else if (!this.boite.contains(e.target)) return false;
+    else if (e.key === 'PageDown' || (surLaReglette && e.key === 'ArrowDown')) this.descendre(this.P + 0.3);
+    else if (e.key === 'PageUp' || (surLaReglette && e.key === 'ArrowUp')) this.descendre(this.P - 0.3);
+    else if (D && !surLaReglette) this.aller(this.x + D[0], this.y + D[1]);
+    else return false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return true;
+  }
+
+  permise() {
+    return commence && !chargement.on && !relief.play && echEt() === 'p' && !dansLesNuages.on && !anneeEntiere.on;
+  }
+
+  ouvrir(x, y) {
+    if (this.on || !this.permise()) return;
+    if (!this.monde) this.monde = new MondeDeLaLoupe();
+    this.on = 1;
+    this.lieu = this.pays = null;
+    this.p = this.P = 0.35;
+    this.boite.hidden = false;
+    this.bouton.setAttribute('aria-pressed', 'true');
+    this.bouton.setAttribute('aria-label', 'Ranger la loupe');
+    if (confortDeVue.fol) Regard.suivre(null);
+    confortDeVue.vx = confortDeVue.vy = 0;
+    this.aller(x === undefined ? innerWidth / 2 : x, y === undefined ? innerHeight / 2 : y);
+    Sons.bruit('soin', faceAuCiel);
+  }
+
+  ranger() {
+    if (!this.on) return;
+    this.on = 0;
+    this.boite.hidden = true;
+    this.bouton.setAttribute('aria-pressed', 'false');
+    this.bouton.setAttribute('aria-label', 'Prendre la loupe');
+  }
+
+  recommencer() {
+    this.lieu = this.pays = null;
+  }
+
+  descendre(p) {
+    this.P = clamp(p, 0, Loupe.FOND);
+    contemplation.idle = 0;
+  }
+
+  /* le verre reste entier à l'écran ; au bord, c'est la planète qui tourne */
+  aller(x, y) {
+    this.r = clamp(Math.min(innerWidth, innerHeight) * 0.27, 90, 200);
+    const m = this.r + 14;
+    this.vx = x < m ? 1 : x > innerWidth - m ? -1 : 0;
+    this.vy = y < m ? 1 : y > innerHeight - m ? -1 : 0;
+    this.x = clamp(x, m, innerWidth - m);
+    this.y = clamp(y, m, innerHeight - m);
+    contemplation.idle = 0;
+    this.habiller();
+  }
+
+  /* la réglette et le manche passent du côté où il y a de la place */
+  habiller() {
+    const s = this.boite.style,
+      droite = this.x + this.r + 66 < innerWidth || this.x < innerWidth / 2;
+    s.transform = `translate(${this.x}px,${this.y}px)`;
+    s.setProperty('--r', this.r + 'px');
+    s.setProperty('--c', droite ? 1 : -1);
+    s.setProperty('--m', this.y + this.r * 1.7 > innerHeight ? (droite ? '225deg' : '315deg') : droite ? '135deg' : '45deg');
+    this.boite.classList.toggle('haut', this.y + this.r + 56 > innerHeight);
+  }
+
+  /* quel sol, à cet endroit de la planète */
+  static sol(p) {
+    const l = ssLieu(p);
+    if (l) return l;
+    if (ssAuBord(p)) return 'plage';
+    const k = Planete.paysDuSousSol(p);
+    return COUCHES[k] ? k : 'herbe';
+  }
+
+  regarder(rdt) {
+    const p = pickDir(this.x, this.y),
+      M = this.monde;
+    if (!p) return false;
+    p.normalize();
+    const bord = pickDir(this.x + this.r * 0.5, this.y);
+    if (this.lieu && bord) {
+      const droite = _na.copy(bord.normalize()).sub(p),
+        large = droite.length() * 2;
+      if (large > 1e-5) M.glisse += (_nb.copy(p).sub(this.lieu).dot(droite.normalize()) / large) * 1;
+    }
+    this.lieu = p;
+    const pays = Loupe.sol(p);
+    if (pays !== this.pays) {
+      /* on ne change de terre que si l'on s'y arrête un instant, sauf la première fois */
+      this.attente = (this.attente || 0) + rdt;
+      if (!this.pays || this.attente > 0.12) {
+        this.pays = pays;
+        this.attente = 0;
+        M.changer(pays);
+      }
+    } else this.attente = 0;
+    return true;
+  }
+
+  dessiner(rdt) {
+    const permise = this.permise();
+    if (this.bouton._on !== permise) {
+      this.bouton._on = permise;
+      this.bouton.classList.toggle('on', permise);
+      this.bouton.inert = !permise;
+    }
+    if (!this.on) return;
+    if (!permise) return this.ranger();
+    contemplation.idle = 0;
+    if (this.tenue && this.tenue.bouge && (this.vx || this.vy)) camRot(this.vx * rdt * 0.35, this.vy * rdt * 0.35);
+    this.p += (this.P - this.p) * Math.min(1, rdt * 8);
+    this.vue = this.regarder(rdt);
+    if (!this.vue) return this.dire('');
+    this.monde.cadrer(this.p, clamp(this.lieu.dot(directionDuSoleil) * 3 + 0.5, 0, 1));
+    this.monde.vivre(souffleVivant.value);
+    const c = ParoiDesCouches.couche(this.pays, this.p);
+    this.dire(c[0]);
+    this.boite.style.setProperty('--p', (this.p / Loupe.FOND).toFixed(3));
+    this.reglette.setAttribute('aria-valuenow', Math.round((this.p / Loupe.FOND) * 100));
+    this.reglette.setAttribute('aria-valuetext', c[0]);
+  }
+
+  dire(t) {
+    if (this._t === t) return;
+    this._t = this.etiquette.textContent = t;
+  }
+
+  /* après l'image de la planète, et jamais sur une photo */
+  rendre() {
+    if (this.on && this.vue && !modePhoto.w && !carnetDessine.main && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r);
+  }
+}
+const loupe = new Loupe();
+loupe.brancher();
 const PAGES_DU_CARNET = Object.fromEntries(BOOK.map(b => [b[0], b]));
 contemplation.book = {};
 contemplation.bookC = {};
@@ -151329,6 +152350,7 @@ addEventListener(
       doReveil();
       return;
     }
+    if (loupe.on && $('czPanel').hidden && loupe.touche(e)) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();

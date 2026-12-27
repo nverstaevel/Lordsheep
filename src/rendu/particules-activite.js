@@ -449,6 +449,7 @@ function draw(rdt) {
     vibrations.auparavant();
     if (leCiel && leCiel.u >= 0) leCiel.lune();
     if (!(sousLaTerre && sousLaTerre.k >= 1)) fluidite.rendre();
+    loupe.rendre();
   } finally {
     vibrations.ensuite();
     vuesAllegees.ensuite();
