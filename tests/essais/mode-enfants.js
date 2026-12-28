@@ -26,75 +26,100 @@ const { chromium } = require('playwright'),
   if (boite.x < 0 || boite.y < 0 || boite.x + boite.width > 360 || boite.y + boite.height > 640) mal.push('la question déborde');
   await p.keyboard.press('Escape');
   if (!(await p.evaluate(() => document.getElementById('modeQ').open))) mal.push('Échap ferme la question sans réponse');
-  await prete();
+  await p.waitForFunction(() => window.__ev && document.getElementById('ldB').getAttribute('aria-valuenow') === '100', null, {
+    timeout: 60000
+  });
+  if (await p.evaluate(() => document.getElementById('load').dataset.ok)) mal.push('le voyage commence dans le dos de la question');
   if (!(await p.evaluate(() => __ev('modeEnfants.on')))) mal.push('sans réponse, la planète n’est pas douce');
   if (process.env.IMAGES) await p.screenshot({ path: process.env.IMAGES + '/question.png' });
   await p.click('#modeQ [data-m=enfants]');
+  await prete();
 
-  const vu = await p.evaluate(secondes => {
-    /* on vit, on ne peint pas */
-    window.requestAnimationFrame = () => 0;
-    const gl = __ev('renderer').getContext();
-    for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) gl[n] = () => {};
-    const mal = {},
-      brutes = {},
-      dire = (x, y) => (mal[x] = mal[x] || y || ''),
-      DURS = __ev('ModeEnfants.DURS'),
-      CHASSE = /^(hunt|feast|chase|stalk|listen|dive|steal|scav|strike|swoop|bond|rampe|ronde|vague|versglace|charge|approche|happe|mulote|pique|glisse|guette)$/;
-    /* ce que la planète voulait raconter, avant que les mots soient triés : une scène dure est une chasse oubliée */
-    const PERMISES = 'guepierchasse huppelance treve cadeau alarm zigzag lkpeur rosace requinfuit faitlemort ressuscite muscercle encre renardsuit tbdrosera'.split(' '), // un insecte au vol, un sursaut, un voisin que l'on évite : on se tait, c'est tout
-      C = __ev('contemplation'),
-      dit = C.evenement;
-    C.evenement = function (k, q) {
-      if (__ev('modeEnfants').tait(k) && !PERMISES.includes(k)) dire('scène ' + k);
-      return dit.call(this, k, q);
-    };
-    const poeme = C.poem;
-    C.poem = function (t) {
-      if (DURS.test(t)) dire('haïku ' + t);
-      return poeme.call(this, t);
-    };
-    __ev('arrivee').finir();
-    const morts0 = __ev('cercleDeVie').st.mort,
-      an = __ev('heureDuMonde'),
-      n0 = __ev('betes').flock.length;
-    for (let i = 0; i < 48; i++) {
-      const a = i * 2.4,
-        y = 1 - (2 * i + 1) / 48,
-        r = Math.sqrt(1 - y * y);
-      window.__q = [r * Math.cos(a), y, r * Math.sin(a)];
-      __ev('Regard.viser(new V3(...__q))');
-      __ev('contemplation.vc.set(...__q)');
-      __ev(`(heureDuMonde = ${an + i * 6})`);
-      for (let j = 0; j < secondes * 10; j++) {
-        __ev('sim(0.1)');
-        if (j % 10) continue;
-        const B = __ev('betes'),
-          etats = {
-            loups: [B.pack],
-            renards: B.foxes,
-            aigle: [B.eagle],
-            chouettes: B.owls,
-            hérons: B.herons,
-            lynx: [__ev('alliances').L],
-            orques: [__ev('ocean').K],
-            requins: __ev('ocean').Q,
-            baudroie: [__ev('grandsFonds').B]
-          };
-        for (const k in etats) for (const e of etats[k]) if (e && CHASSE.test(e.st) && !(k === 'hérons' && e.st === 'stalk') && !(k === 'renards' && /listen|stalk/.test(e.st) && !e.vole && !e.gibier)) dire(`${k} : ${e.st}`);
-        if (B.carcass.length) dire('dépouille');
-        if (B.flock.some(e => e.adieu > 0)) dire('adieu');
-        if (__ev('orages').flash > 0 || __ev('orages').th.length) dire('éclair');
+  const vu = await p.evaluate(
+    secondes => {
+      /* on vit, on ne peint pas */
+      window.requestAnimationFrame = () => 0;
+      const gl = __ev('renderer').getContext();
+      for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) gl[n] = () => {};
+      const mal = {},
+        brutes = {},
+        dire = (x, y) => (mal[x] = mal[x] || y || ''),
+        DURS = __ev('ModeEnfants.DURS'),
+        CHASSE =
+          /^(hunt|feast|chase|stalk|listen|dive|steal|scav|strike|swoop|bond|rampe|ronde|vague|versglace|charge|approche|happe|mulote|pique|glisse|guette)$/;
+      /* ce que la planète voulait raconter, avant que les mots soient triés : une scène dure est une chasse oubliée */
+      const PERMISES =
+          'guepierchasse huppelance treve cadeau alarm zigzag lkpeur rosace requinfuit faitlemort ressuscite muscercle encre renardsuit tbdrosera'.split(
+            ' '
+          ), // un insecte au vol, un sursaut, un voisin que l'on évite : on se tait, c'est tout
+        C = __ev('contemplation'),
+        dit = C.evenement;
+      C.evenement = function (k, q) {
+        if (__ev('modeEnfants').tait(k) && !PERMISES.includes(k)) dire('scène ' + k);
+        return dit.call(this, k, q);
+      };
+      const poeme = C.poem;
+      C.poem = function (t) {
+        if (DURS.test(t)) dire('haïku ' + t);
+        return poeme.call(this, t);
+      };
+      __ev('arrivee').finir();
+      const morts0 = __ev('cercleDeVie').st.mort,
+        an = __ev('heureDuMonde'),
+        n0 = __ev('betes').flock.length;
+      for (let i = 0; i < 48; i++) {
+        const a = i * 2.4,
+          y = 1 - (2 * i + 1) / 48,
+          r = Math.sqrt(1 - y * y);
+        window.__q = [r * Math.cos(a), y, r * Math.sin(a)];
+        __ev('Regard.viser(new V3(...__q))');
+        __ev('contemplation.vc.set(...__q)');
+        __ev(`(heureDuMonde = ${an + i * 6})`);
+        for (let j = 0; j < secondes * 10; j++) {
+          __ev('sim(0.1)');
+          if (j % 10) continue;
+          const B = __ev('betes'),
+            etats = {
+              loups: [B.pack],
+              renards: B.foxes,
+              aigle: [B.eagle],
+              chouettes: B.owls,
+              hérons: B.herons,
+              lynx: [__ev('alliances').L],
+              orques: [__ev('ocean').K],
+              requins: __ev('ocean').Q,
+              baudroie: [__ev('grandsFonds').B]
+            };
+          for (const k in etats)
+            for (const e of etats[k])
+              if (
+                e &&
+                CHASSE.test(e.st) &&
+                !(k === 'hérons' && e.st === 'stalk') &&
+                !(k === 'renards' && /listen|stalk/.test(e.st) && !e.vole && !e.gibier)
+              )
+                dire(`${k} : ${e.st}`);
+          if (B.carcass.length) dire('dépouille');
+          if (B.flock.some(e => e.adieu > 0)) dire('adieu');
+          if (__ev('orages').flash > 0 || __ev('orages').th.length) dire('éclair');
+        }
+        __ev('contemplation.dessiner(0.05)');
+        for (const o of C.toutRaconter()) if (o.t && DURS.test(o.t)) brutes[o.k] = o.t;
+        for (const o of C.lookAll()) if (o.t && DURS.test(o.t)) dire('ÉTIQUETTE ' + o.t);
       }
-      __ev('contemplation.dessiner(0.05)');
-      for (const o of C.toutRaconter()) if (o.t && DURS.test(o.t)) (brutes[o.k] = o.t);
-      for (const o of C.lookAll()) if (o.t && DURS.test(o.t)) dire('ÉTIQUETTE ' + o.t);
-    }
-    if (__ev('cercleDeVie').st.mort !== morts0) dire('mort');
-    if (__ev('betes').flock.length < n0) dire('moutons perdus');
-    for (const x of __ev('BOOK')) if (DURS.test(x.slice(2).join(' '))) dire('page ' + x[0]);
-    return { brutes, mal: Object.entries(mal).map(x => x.join(' ')), pages: __ev('BOOK').length, haiku: __ev('HAIKUS').length, lapins: __ev('lapins').length };
-  }, +(process.argv[2] || 8));
+      if (__ev('cercleDeVie').st.mort !== morts0) dire('mort');
+      if (__ev('betes').flock.length < n0) dire('moutons perdus');
+      for (const x of __ev('BOOK')) if (DURS.test(x.slice(2).join(' '))) dire('page ' + x[0]);
+      return {
+        brutes,
+        mal: Object.entries(mal).map(x => x.join(' ')),
+        pages: __ev('BOOK').length,
+        haiku: __ev('HAIKUS').length,
+        lapins: __ev('lapins').length
+      };
+    },
+    +(process.argv[2] || 8)
+  );
   mal.push(...vu.mal);
   if (process.argv.includes('--mots')) console.log(vu.brutes);
   delete vu.brutes;

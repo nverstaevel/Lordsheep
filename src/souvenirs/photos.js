@@ -123,7 +123,7 @@ class AlbumDePhotos extends Systeme {
       const l = pw * 0.62;
       let t = Math.round(bas * 0.24);
       g.textAlign = 'left';
-      g.font = `italic ${t}px Georgia,serif`;
+      g.font = `italic ${t}px Fraunces,Georgia,serif`;
       const L = psLignes(g, mot, l, 2),
         y0 = ph + m + bas * (L.length > 1 ? 0.2 : 0.38);
       L.forEach((s, i) => g.fillText(s, m * 1.4, y0 + i * t * 1.25));
@@ -146,11 +146,11 @@ class AlbumDePhotos extends Systeme {
     } else {
       let t = Math.round(bas * 0.27);
       g.textAlign = 'center';
-      g.font = `italic ${t}px Georgia,serif`;
+      g.font = `italic ${t}px Fraunces,Georgia,serif`;
       const L = psLignes(g, mot, pw * 0.94, 2);
       if (L.length > 1) {
         t = Math.round(t * 0.82);
-        g.font = `italic ${t}px Georgia,serif`;
+        g.font = `italic ${t}px Fraunces,Georgia,serif`;
       }
       const M = psLignes(g, mot, pw * 0.94, 2);
       M.forEach((s, i) => g.fillText(s, c.width / 2, ph + m + bas * (M.length > 1 ? 0.24 : 0.38) + i * t * 1.2));
@@ -352,7 +352,7 @@ function psTimbre(g, x, y, s, em, nom, an) {
   g.fillStyle = '#2a2a35';
   g.font = `${Math.round(w * 0.46)}px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif`;
   g.fillText(em, 0, -h * 0.04);
-  g.font = `600 ${Math.round(w * 0.1)}px Georgia,serif`;
+  g.font = `italic 600 ${Math.round(w * 0.1)}px Fraunces,Georgia,serif`;
   g.fillText(nom.toUpperCase().slice(0, 14), 0, h * 0.34, w * 0.74);
   g.restore();
   g.save();
@@ -368,7 +368,7 @@ function psTimbre(g, x, y, s, em, nom, an) {
   }
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `600 ${Math.round(s * 0.115)}px Georgia,serif`;
+  g.font = `italic 600 ${Math.round(s * 0.115)}px Fraunces,Georgia,serif`;
   g.fillText(['PRINT.', 'ÉTÉ', 'AUT.', 'HIVER'][ecosysteme.si], 0, -s * 0.09);
   g.fillText('AN ' + an, 0, s * 0.09);
   for (let i = 0; i < 4; i++) {

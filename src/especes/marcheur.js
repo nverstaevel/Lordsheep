@@ -86,14 +86,23 @@ class Marcheur extends Animal {
         this.pfg = null;
         return false;
       }
-      const d = Sphere.distance(this.p, f.p);
-      if (d > 0.054) {
+      /* le museau contre le petit, pas dans le petit */
+      const d = Sphere.distance(this.p, f.p),
+        pres = 0.028 * this.sc + 0.027 * f.sc;
+      if (d > pres + (this.st === 'veille' ? 0.02 : 0.004)) {
         this.st = 'walk';
         Animal.marcherVers(this, f.p, 0.012, dt, this.ok);
       } else {
         this.moving = 0;
         this.st = 'veille';
         tournerLeCorps(this, f.p, dt);
+        if (d < pres) {
+          _va
+            .copy(this.p)
+            .addScaledVector(_vb.copy(this.p).sub(f.p), Math.min(1, dt * 1.5) * (pres / Math.max(d, 0.01) - 1))
+            .normalize();
+          if (this.ok(_va)) this.p.copy(_va);
+        }
       }
       return true;
     }

@@ -6,7 +6,7 @@ class NuagesDUnTrait {
   contour = null;
   sph = new THREE.Sphere();
   m = new THREE.Matrix4();
-  k = new THREE.Matrix4().makeScale(1.1, 1.1, 1.1);
+  k = new THREE.Matrix4().makeScale(1.055, 1.055, 1.055);
 
   naitre() {
     for (const c of clouds) for (const b of c.piv.children[0].children) this.B.push([c, b]);
@@ -20,7 +20,10 @@ class NuagesDUnTrait {
         return o;
       };
     this.corps = faire(matiere);
-    this.contour = faire(new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide }));
+    /* un nuage se cerne de ciel, pas de noir */
+    const bord = new THREE.MeshBasicMaterial({ color: '#7f97b8', side: THREE.BackSide });
+    bord.onBeforeCompile = nightPatch;
+    this.contour = faire(bord);
   }
 
   /* des bourgeons s'ajoutent : il faut de la place pour eux (ciel/vie-des-nuages.js) */

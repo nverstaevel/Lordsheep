@@ -32,7 +32,7 @@ const leverLesYeux = new LeverLesYeux();
   const b = $('czpBl'),
     n = document.createElement('button');
   n.id = 'czpYe';
-  n.innerHTML = '✨ Lever les yeux <span>allongé dans l’herbe, le ciel au-dessus</span>';
+  n.innerHTML = '✨ Lever les yeux <span>couché dans l’herbe</span>';
   n.addEventListener('click', () => leverLesYeux.aller());
   b.after(n);
 }

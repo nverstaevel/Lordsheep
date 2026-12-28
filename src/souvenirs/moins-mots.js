@@ -88,6 +88,6 @@ function clmPush(...L) {
 /* le même souffle que les poèmes : pas de carton blanc, des mots posés sur l'image */
 document.head.insertAdjacentHTML(
   'beforeend',
-  '<style>#czNote{background:radial-gradient(closest-side,#0b1a2e99 40%,#0b1a2e00);color:#fffdf5;box-shadow:none;border-radius:0;padding:12px 34px;text-shadow:0 1px 3px #000d,0 0 10px #000b;transition:opacity 1.8s,transform 1.8s}.clmP{position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:#e0a63a;opacity:0;transition:opacity 1.6s;pointer-events:none}body.clmN .clmP{opacity:1}@media (prefers-reduced-motion:reduce){#czNote,.clmP{transition:none}}</style>'
+  '<style>#czNote{background:radial-gradient(closest-side,#0b1a2e59 20%,#0b1a2e24 65%,#0b1a2e00);color:#fffdf5;box-shadow:none;border-radius:0;padding:12px 34px;text-shadow:0 1px 3px #000d,0 0 10px #000b;transition:opacity 1.8s,transform 1.8s}.clmP{position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:#e0a63a;opacity:0;transition:opacity 1.6s;pointer-events:none}body.clmN .clmP{opacity:1}@media (prefers-reduced-motion:reduce){#czNote,.clmP{transition:none}}</style>'
 );
 calmeDesMots.brancher();

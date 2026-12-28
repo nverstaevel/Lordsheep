@@ -20,12 +20,13 @@ Une grande part du projet a été générée par IA (voir plus bas). Selon les p
 
 ## Ce qui vient d’ailleurs
 
-Ces deux éléments sont dans la page livrée. Ils sont copiés dans [`bibliotheques/`](bibliotheques), sans modification.
+Ces trois éléments sont dans la page livrée. Ils sont copiés dans [`bibliotheques/`](bibliotheques), sans modification.
 
 | Quoi | Version | Auteurs | Licence |
 |---|---|---|---|
 | [Three.js](https://threejs.org), le moteur 3D | r128 (npm `three` 0.128.0), une ligne retouchée par `tools/assembler.py` | © 2010-2021 three.js authors | [MIT](LICENSES/MIT-three.js.txt) |
 | [Comic Neue](https://github.com/crozynski/comicneue), la police, en normal et gras | jeu de caractères latin, fichiers du paquet npm `@fontsource/comic-neue` | © 2014 The Comic Neue Project Authors | [SIL OFL 1.1](LICENSES/OFL-1.1-Comic-Neue.txt) |
+| [Fraunces](https://github.com/undercasetype/Fraunces), la police des poèmes et des titres, en italique normal et demi-gras | jeu de caractères latin, fichiers du paquet npm `@fontsource/fraunces` 6.0.1 | © 2018 The Fraunces Project Authors | [SIL OFL 1.1](LICENSES/OFL-1.1-Fraunces.txt) |
 
 Il n’y a rien d’autre : ni modèle 3D, ni texture, ni photo, ni enregistrement sonore venus de l’extérieur. Les formes, la musique et les sons sont calculés par le code. Les emojis sont ceux de l’appareil qui affiche la page.
 

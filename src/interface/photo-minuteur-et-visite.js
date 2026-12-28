@@ -46,8 +46,8 @@ class ModePhoto {
     const L3 = hk3 || (mot ? [mot] : []),
       lg = () => Math.max(0, ...L3.map(l => g.measureText(l).width));
     let t = Math.round(b0 * 0.27);
-    g.font = `italic ${t}px Georgia,serif`;
-    while (L3.length && t > 9 && lg() > W * 0.96) g.font = `italic ${--t}px Georgia,serif`;
+    g.font = `italic ${t}px Fraunces,Georgia,serif`;
+    while (L3.length && t > 9 && lg() > W * 0.96) g.font = `italic ${--t}px Fraunces,Georgia,serif`;
     L3.forEach((l, i) => g.fillText(l, c.width / 2, H + m + (hk3 ? b0 * (0.34 + 0.36 * i) : b * 0.38)));
     g.font = `600 ${Math.round(b0 * 0.17)}px system-ui,sans-serif`;
     g.fillStyle = '#6a6a78';

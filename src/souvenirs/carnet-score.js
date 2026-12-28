@@ -6,5 +6,5 @@ const cnRenc = () => {
 };
 document.head.insertAdjacentHTML(
   'beforeend',
-  '<style>#czbN:empty{display:none}#czbL .hk{font:italic calc(17px*var(--czt,1))/1.55 Georgia,serif;text-align:center;padding:14px 8px;border-bottom:1px solid rgba(60,60,80,.12)}#czbL .hk:last-child{border:0}</style>'
+  '<style>#czbN:empty{display:none}#czbL .hk{font:italic calc(17px*var(--czt,1))/1.55 Fraunces,Georgia,serif;text-align:center;padding:14px 8px;border-bottom:1px solid rgba(60,60,80,.12)}#czbL .hk:last-child{border:0}</style>'
 );

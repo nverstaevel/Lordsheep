@@ -316,6 +316,7 @@ monde/mare-en-une-saison.js
 ciel/heure-bleue.js
 sol/savoir-plonge.js
 interface/ecran-plus-calme.js
+interface/dessins-des-boutons.js
 souvenirs/haiku-leur-place.js
 souvenirs/trouver-sans-chercher.js
 rendu/une-image-sur-deux.js
@@ -463,7 +464,9 @@ son/nuit-des-lieux.js
 faune/chasseurs-de-nuit.js
 faune/regards-dans-la-nuit.js
 monde/rosee.js
+flore/feuillage-peint.js
 rendu/ombres-douces.js
+rendu/ombres-portees.js
 rendu/reflets-peints.js
 ciel/couleur-de-l-air.js
 souvenirs/vieux-sentiers.js

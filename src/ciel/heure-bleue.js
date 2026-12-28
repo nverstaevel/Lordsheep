@@ -73,7 +73,7 @@ const _bl1 = new V3(),
   _bl2 = new V3();
 document.head.insertAdjacentHTML(
   'beforeend',
-  '<style>body.ble>*:not(canvas):not(script):not(style):not(#sky):not(#czFlash):not(#czWx):not(#vouV):not(#bleX):not(:has(canvas)){opacity:0!important;pointer-events:none!important;transition:opacity 1.6s}#bleX{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));transform:translateX(-50%);z-index:60;max-width:88vw;padding:10px 18px;border-radius:999px;background:rgba(16,20,44,.62);color:#eef2ff;font:calc(15px*var(--czt,1))/1.35 Georgia,serif;text-align:center;pointer-events:none;transition:opacity 2.4s}</style>'
+  '<style>body.ble>*:not(canvas):not(script):not(style):not(#sky):not(#czFlash):not(#czWx):not(#vouV):not(#bleX):not(:has(canvas)){opacity:0!important;pointer-events:none!important;transition:opacity 1.6s}#bleX{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));transform:translateX(-50%);z-index:60;max-width:88vw;padding:10px 18px;border-radius:999px;background:rgba(16,20,44,.62);color:#eef2ff;font:calc(15px*var(--czt,1))/1.35 Comic Neue,sans-serif;text-align:center;pointer-events:none;transition:opacity 2.4s}</style>'
 );
 document.body.insertAdjacentHTML('beforeend', '<div id="bleX" role="status" hidden></div>');
 function bleVa() {

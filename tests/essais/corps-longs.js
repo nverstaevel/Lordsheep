@@ -28,11 +28,14 @@ ouvrir({ vp: { width: 200, height: 200 } }).then(async h => {
         __ev('faceAuCiel').copy(L[0].p);
         __frame(0.12);
         if (i < 40 || i % 4) continue;
+        /* derrière l'horizon, on ne range personne : nul ne le voit */
+        const vue = __ev('Regard').cone(1),
+          face = __ev('contemplation').vc;
         for (let a = 0; a < L.length; a++)
           for (let b = 0; b < a; b++) {
             const x = L[a],
               y = L[b];
-            if (x.dead || y.dead) continue;
+            if (x.dead || y.dead || Math.min(x.p.dot(face), y.p.dot(face)) < vue) continue;
             let ecart = 9;
             for (let u = -1; u <= 1; u += 0.25)
               for (let v = -1; v <= 1; v += 0.25)

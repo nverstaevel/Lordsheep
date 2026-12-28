@@ -603,9 +603,9 @@ function cyDraw(now) {
     x.stroke(q);
     x.fillStyle = '#1e2f3e';
     x.textAlign = 'center';
-    x.font = '600 12.5px Georgia, serif';
+    x.font = '600 12.5px Comic Neue,sans-serif';
     x.fillText(t, a + w / 2, b + h / 2 - 1);
-    x.font = '11px Georgia, serif';
+    x.font = '11px Comic Neue,sans-serif';
     x.fillText(((m[n] / m.tot) * 100).toFixed(1).replace('.', ',') + ' %', a + w / 2, b + h / 2 + 12);
     if (on) {
       const px = a + w - 4,
@@ -624,7 +624,7 @@ function cyDraw(now) {
   }
   x.fillStyle = '#3c5062';
   x.textAlign = 'center';
-  x.font = 'italic 12px Georgia, serif';
+  x.font = 'italic 12px Fraunces,Georgia, serif';
   x.fillText(
     eauDuMonde.tours
       ? `La même eau, toujours · ${eauDuMonde.tours} grand${eauDuMonde.tours > 1 ? 's' : ''} tour${eauDuMonde.tours > 1 ? 's' : ''}`

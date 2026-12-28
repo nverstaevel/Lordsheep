@@ -166,6 +166,9 @@ async function czCharge(apres) {
         t = performance.now();
       }
     }
+    ldPas(1);
+    /* rien ne commence dans le dos de qui n'a pas encore choisi */
+    await choixDuMode.repondu;
     chargement.on = 0;
     apres();
     ldPas(1);
@@ -369,9 +372,13 @@ function relireLaBarre() {
   $('czPoe').setAttribute('aria-pressed', contemplation.poems);
   $('czpPo').setAttribute('aria-pressed', contemplation.poems);
   $('czpPoV').textContent = contemplation.poems ? 'oui' : 'non';
-  $('czSpd').innerHTML = '<span class="lng">Temps </span>' + (enPause ? '⏸' : `×${speed}`);
-  $('czSnd').innerHTML = '<span class="lng">Son : ' + SND[sndMode] + '</span><span class="sht">' + ['🔊', '🔉', '🔇'][sndMode] + '</span>';
-  $('czSnd').setAttribute('aria-label', 'Son : ' + SND[sndMode]);
+  DessinsDesBoutons.poser(
+    'czSpd',
+    enPause ? 'pause' : 'temps',
+    enPause ? 'Le temps est arrêté' : `Vitesse du temps : ×${speed}`,
+    enPause || speed === 1 ? '' : `×${speed}`
+  );
+  DessinsDesBoutons.poser('czSnd', ['fort', 'doux', 'muet'][sndMode], 'Son : ' + SND[sndMode]);
 }
 $('czBal').addEventListener('click', () => {
   contemplation.balade = !contemplation.balade;

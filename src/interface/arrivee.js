@@ -22,7 +22,13 @@ class Arrivee {
     this.q = faceAuCiel.clone();
     camRot(-0.27, 0);
     document.body.classList.add('ouv');
-    e.textContent = (memoireDePlanete.m && memoireDePlanete.m.nom) || 'Contemplation';
+    const nom = memoireDePlanete.m && memoireDePlanete.m.nom;
+    e.textContent = nom || 'Lordsheep';
+    if (nom) {
+      const s = document.createElement('small');
+      s.textContent = 'une petite planète';
+      e.appendChild(s);
+    }
     e.className = 'on';
   }
 

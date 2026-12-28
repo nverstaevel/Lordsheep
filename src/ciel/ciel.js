@@ -502,6 +502,61 @@ scene.add(ciDome);
     _ci1.copy(G).multiplyScalar(Math.cos(l)).addScaledVector(E, Math.sin(l)).addScaledVector(N, b).normalize().multiplyScalar(ciD);
     add(_ci1, 0.9 + 0.9 * r(), i % 5 ? '#c8d0ff' : '#ffe8d0');
   }
+  /* v463 : sa lueur, derrière les étoiles : un ruban de lait le long du même plan, plus large vers le centre, fendu par ses nuages sombres */
+  {
+    const NL = 180,
+      NB = 18,
+      Q = [],
+      A = [],
+      I = [],
+      bruit = (l, b) =>
+        0.5 +
+        0.22 * Math.sin(l * 5 + 2.1 * Math.sin(b * 9 + l * 2)) +
+        0.16 * Math.sin(l * 13 + b * 31 + 1.7) +
+        0.12 * Math.sin(l * 29 - b * 47 + 0.6);
+    for (let i = 0; i <= NL; i++)
+      for (let j = 0; j <= NB; j++) {
+        const l = (i / NL) * TAU,
+          b = (j / NB - 0.5) * 0.92,
+          coeur = Math.exp(-(((l > Math.PI ? l - TAU : l) / 0.75) ** 2)),
+          x = (b + 0.05 * Math.sin(l * 3)) / (0.13 + 0.1 * coeur),
+          faille =
+            0.72 * Math.exp(-(((b - 0.02 - 0.05 * Math.sin(l * 4 + 1)) / 0.035) ** 2)) * clamp(bruit(l * 1.3 + 4, b) * 1.6 - 0.25, 0, 1);
+        _ci1
+          .copy(G)
+          .multiplyScalar(Math.cos(l))
+          .addScaledVector(E, Math.sin(l))
+          .addScaledVector(N, b)
+          .normalize()
+          .multiplyScalar(ciD * 1.01);
+        Q.push(_ci1.x, _ci1.y, _ci1.z);
+        A.push(j && j < NB ? Math.exp(-x * x) * (0.42 + 0.58 * coeur) * (0.45 + 0.75 * bruit(l, b)) * (1 - faille) : 0, coeur);
+        if (i < NL && j < NB) {
+          const o = i * (NB + 1) + j;
+          I.push(o, o + 1, o + NB + 1, o + 1, o + NB + 2, o + NB + 1);
+        }
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3));
+    g.setAttribute('aL', new THREE.Float32BufferAttribute(A, 2));
+    g.setIndex(I);
+    const lait = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial({
+        uniforms: ciU,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        vertexShader:
+          'attribute vec2 aL; varying vec2 vL; void main() { vL = aL; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader:
+          'uniform float uK; varying vec2 vL; void main() { gl_FragColor = vec4(mix(vec3(.66, .72, 1.), vec3(1., .86, .76), vL.y * .75), vL.x * uK * .5); }'
+      })
+    );
+    lait.frustumCulled = false;
+    lait.renderOrder = -6;
+    ciDome.add(lait);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3));

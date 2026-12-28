@@ -1613,7 +1613,7 @@ class Menagerie {
       const c = document.createElement('canvas');
       c.width = c.height = 64;
       const g = c.getContext('2d');
-      g.font = 'italic bold 50px Georgia,serif';
+      g.font = 'italic bold 50px Fraunces,Georgia,serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.lineWidth = 7;

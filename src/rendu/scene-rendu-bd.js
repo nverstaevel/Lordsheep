@@ -115,13 +115,16 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
     if (uLu.x > .001) { float lk = min(uLu.x, 1.5); vec3 lw = normalize(vWP), lb = gl_FragColor.rgb; float jr = 1. - nt;
       float om = 0., lwb = .014 * sin(vWP.x * 4.3 + vWP.z * 3.1) + .011 * sin(vWP.y * 6.1 - vWP.x * 2.7); for (int i = 0; i < ${LUN}; i++) if (uNu[i].w > 0.) om = max(om, smoothstep(uNu[i].w, uNu[i].w * .72, distance(lw, uNu[i].xyz) + lwb)); if (length(vWP) < 12.2) gl_FragColor.rgb *= mix(vec3(1.), vec3(.66, .72, .86), om * smoothstep(.0, .2, nd) * min(lk, 1.2));
       float go = smoothstep(.46, .16, nd) * smoothstep(-.03, .1, nd), ro = smoothstep(.12, .0, nd) * smoothstep(-.12, -.01, nd), bl = smoothstep(.0, -.09, nd) * smoothstep(-.3, -.13, nd);
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.05, .28, .9) * bl * lk;
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.08, .2, .46) * bl * lk;
       float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
-#ifndef SOLP
-      /* sous la lune, une laine blanche reste une laine : claire, mais pas fluorescente */
-      { float mx = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), my = mx > .4 ? .4 + .24 * (1. - exp((.4 - mx) / .24)) : mx; vec3 nc = gl_FragColor.rgb * my / max(mx, .001); nc = mix(nc, vec3(dot(nc, vec3(.3, .59, .11))), .2 + .15 * smoothstep(.35, .8, mx)); gl_FragColor.rgb = mix(gl_FragColor.rgb, nc, nt); }
+      /* sous la lune, une laine blanche reste une laine, et la neige de la neige : claires, mais pas fluorescentes */
+#ifdef SOLP
+      const float ng = .44, nh = .4, ne = .3;
+#else
+      const float ng = .4, nh = .24, ne = .2;
 #endif
+      { float mx = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), my = mx > ng ? ng + nh * (1. - exp((ng - mx) / nh)) : mx; vec3 nc = gl_FragColor.rgb * my / max(mx, .001); nc = mix(nc, vec3(dot(nc, vec3(.3, .59, .11))) * vec3(.93, 1., 1.16), ne + .15 * smoothstep(.35, .8, mx)); gl_FragColor.rgb = mix(gl_FragColor.rgb, nc, nt); }
       { vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); fr = smoothstep(.62, .82, fr); float fs = smoothstep(.05, .5, dot(normal, sv)); gl_FragColor.rgb += vec3(1., .74, .38) * fr * fs * (go + ro) * .38 * lk; float fm = smoothstep(.05, .5, dot(normal, -sv)); gl_FragColor.rgb += vec3(.3, .42, .75) * fr * fm * nt * uLu.y * .5 * lk;
 #ifndef SOLP
         /* à contre-jour : le corps s'assombrit un peu, son bord prend feu */
@@ -146,8 +149,25 @@ const LUOL = { value: 1 };
 /* l'air entre l'œil et les choses (couleur-de-l-air.js) : sa teinte et son épaisseur ; où il commence, sur quelle distance */
 const AIRU = { value: new THREE.Vector4(0, 0, 0, 0) },
   AIRD = { value: new THREE.Vector2(0, 1) };
+/* les ombres portées (rendu/ombres-portees.js) : ce que voit la lumière, son repère, d'où elle vient et sa force, et l'épaisseur qu'on lui pardonne */
+const OMBP = {
+  image: { value: null },
+  repere: { value: new THREE.Matrix4() },
+  force: { value: new THREE.Vector4(1, 0, 0, 0) },
+  epaisseur: { value: 0.004 }
+};
+/* combien ce point est à l'ombre : quatre lectures adoucies, le bord reste net sans être en marches d'escalier */
+const OMBGL = `uniform sampler2D uOpI; uniform mat4 uOpR; uniform vec4 uOpF; uniform float uOpE;
+float opLu(vec2 u, float z) { vec2 t = texture2D(uOpI, u).rg; float o = z - (t.r * 255. + t.g) / 255.; return step(uOpE, o) * step(o, uOpE * 85.); }
+/* les bêtes, les troncs et les buissons : une seule lecture, et assez de marge pour ne pas s'ombrer soi-même */
+float opCorps(vec3 w) { vec3 q = (uOpR * vec4(w, 1.)).xyz * .5 + .5; vec2 b = min(q.xy, 1. - q.xy); return min(b.x, b.y) < .01 ? 0. : opLu(q.xy, q.z - uOpE * 5.); }
+float opOmbre(vec3 w) { if (uOpF.w < .01) return 0.; vec3 q = (uOpR * vec4(w, 1.)).xyz * .5 + .5; vec2 b = min(q.xy, 1. - q.xy); float bd = min(b.x, b.y); if (bd < .004 || q.z > .999) return 0.;
+  const float n = ${SUR_TELEPHONE ? '768.' : '1280.'}; vec2 g = q.xy * n - .5, i = floor(g), f = g - i; i = (i + .5) / n; const float e = 1. / n;
+  float s = mix(mix(opLu(i, q.z), opLu(i + vec2(e, 0.), q.z), f.x), mix(opLu(i + vec2(0., e), q.z), opLu(i + vec2(e, e), q.z), f.x), f.y);
+  return s * smoothstep(.004, .06, bd); }`;
 function nightPatch(sh) {
   Object.assign(sh.uniforms, { uLu: LUX, uNu: LUO, uPt: LUA, uPc: LUB, uTs: LUW, uEc: LUEC, uOl: LUOL, uAir: AIRU, uAid: AIRD });
+  Object.assign(sh.uniforms, { uOpI: OMBP.image, uOpR: OMBP.repere, uOpF: OMBP.force, uOpE: OMBP.epaisseur });
   sh.uniforms.uSun = NIGHT_U;
   if (!sh.vieFait) souffleVivant.nuancer(sh);
   sh.vertexShader = sh.vertexShader
@@ -159,7 +179,8 @@ function nightPatch(sh) {
   sh.fragmentShader = sh.fragmentShader
     .replace(
       '#include <common>',
-      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl; uniform vec4 uAir; uniform vec2 uAid;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;`
+      `#include <common>\nuniform vec3 uSun;\nvarying vec3 vWP; varying float vOe; uniform float uOl; uniform vec4 uAir; uniform vec2 uAid;\nuniform vec4 uLu; uniform vec4 uNu[${LUN}]; uniform vec4 uPt[${LUPN}]; uniform vec3 uPc[${LUPN}]; uniform vec3 uTs; uniform vec4 uEc;
+${OMBGL}`
     )
     .replace(
       '#include <dithering_fragment>',
@@ -167,14 +188,22 @@ function nightPatch(sh) {
     float nd = dot(normalize(vWP), uSun);
     float nt = smoothstep(0.05, -0.13, nd);
     float dusk = smoothstep(0.24, 0.03, nd) * (1.0 - nt);
-    vec2 hc = fract(gl_FragCoord.xy / 7.0) - 0.5;
-    float dotm = 1.0 - smoothstep(0.17, 0.25, length(hc));
+#ifdef TOON
+#if !defined(SOLP) && !defined(SANSOMBRE)
+    if (uOpF.w > .01) gl_FragColor.rgb *= mix(vec3(1.), vec3(.60, .67, .84), opCorps(vWP) * smoothstep(.02, .14, dot(normalize(vWP), uOpF.xyz)) * uOpF.w * .85);
+#endif
+#endif
     gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.76, 0.56), dusk * 0.75);
-    gl_FragColor.rgb *= 1.0 - 0.22 * dotm * smoothstep(0.2, 0.0, abs(nd + 0.04));
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.27, 0.33, 0.62) * (1.0 - 0.12 * dotm), nt * 0.85);` +
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.27, 0.33, 0.62), nt * 0.85);
+    /* l'œil de la nuit : les couleurs s'éteignent, le bleu reste */
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, dot(gl_FragColor.rgb, vec3(.3, .55, .15)) * vec3(.64, .86, 1.36), nt * .45);
+#ifdef TOON
+    /* la nuit, c'est la lune qui modèle les corps : un côté d'argent, un côté d'encre bleue */
+    { float ml = smoothstep(-.12, .3, dot(normal, normalize((viewMatrix * vec4(-uSun, 0.)).xyz))); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.66, .72, .9), vec3(1.34, 1.4, 1.46), ml), nt * (.35 + .65 * uLu.y)); }
+#endif` +
         LUGL +
         `
-    if (uEc.w > .001) { float ec = uEc.w * smoothstep(.9, .985, dot(normalize(vWP), uEc.xyz)); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.3, .34, .6) * (1. - .2 * dotm), ec * .88); }
+    if (uEc.w > .001) { float ec = uEc.w * smoothstep(.9, .985, dot(normalize(vWP), uEc.xyz)); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(.3, .34, .6), ec * .88); }
 
     if (vOe > .5) { /* le fond de l'œil renvoie la lumière à qui le regarde en face */
       float re = .55;
@@ -197,7 +226,7 @@ const LUEUR = {
 };
 const rsK = { value: 0 },
   HULLK =
-    '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.34, .28, uRs), .1, 1.) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));' +
+    '#include <begin_vertex>\nvec4 hkw = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nhkw = instanceMatrix * hkw;\n#endif\nfloat hk = clamp(-(modelViewMatrix * hkw).z * mix(.25, .24, uRs), .1, .86) * (aO.y < -3.1 && aO.y > -3.4 ? 1. : max(0., 1. - abs(aO.y)));' +
     /* le trait s'amincit du côté de la lumière, s'appuie du côté de l'ombre, et tremble un peu, comme une main */
     '\nvec3 hkn = normal;\n#ifdef USE_INSTANCING\nhkn = mat3(instanceMatrix) * hkn;\n#endif\nhk *= mix(1.3, .62, smoothstep(-.5, .8, dot(normalize(hkn), uEn))) * (1. + .16 * sin(dot(position, vec3(67., 53., 61.))));' +
     /* la distance se lit devant l'œil : Three.js n'envoie pas la place de la caméra à cette matière-là, tout paraissait lointain et délavé */
@@ -344,9 +373,6 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
       c = mix(c, vec3(.40, .29, .19) * shade, smoothstep(.12, .5, tc.r + (n - .5) * .45) * .72);
       float bo = smoothstep(.12, .42, tc.g + (n - .5) * .3); if (bo > .01) { vec3 bc = vec3(.68, .58, .46) * shade; if (distance(cameraPosition, vWP) < 7.) { vec2 q = sFen(vWP * 11.); bc *= (.93 + .14 * q.y) * (1. - .5 * (1. - smoothstep(.05, .11, q.x)) * smoothstep(.2, .55, tc.g)); } c = mix(c, bc, bo * .85); }
       gl_FragColor.rgb = mix(gl_FragColor.rgb, c, land); }
-    /* v325 : l'ombre des feuillages, décalée par le soleil, et ses trous de lumière */
-    float sbN = dot(dW, uSun); if (sbN > .02 && uFeu.z > .5 && land > .01) { vec3 sp = normalize(dW + (uSun - dW * sbN) * min(.05, .022 / (sbN + .12))); float cv = omFe(uTrc, sp) * smoothstep(.02, .16, sbN) * land;
-      if (cv > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.5, .66, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(30., 14., distance(cameraPosition, vWP)); gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.62, .71, .8), vec3(1.2, 1.12, .9), tr), cv); } }
     float sn = 0.; if (uSeas.x * (1. - clw) > .002) { vec3 fN = normalize(cross(dFdx(vWP), dFdy(vWP))); fN *= sign(dot(fN, dW)); vec3 eQ = vec3(0., -sign(dW.y), 0.); eQ = normalize(eQ - dW * dot(eQ, dW) + .0001); float re = .1 + .62 * sn3(vWP * 1.9) + .24 * sn3(vWP * 7.) + clamp(dot(fN, eQ) * .5, -.14, .2) - clamp(hh * 1.6, 0., .35); re = clamp(re + uNei.z * (.55 * smoothstep(.25, .75, texture2D(uTrc, uC).a) + .12 * (sn3(vWP * 17.) - .5)), .05, 1.7); sn = land * smoothstep(0., .2, uSeas.x * (1. - clw) * 1.42 - re) * (.93 + .07 * sin(vWP.x * 3.1 + vWP.z * 2.7)); }
     gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.96, 1.0) * shade, clamp(sn, 0.0, 1.0));
     if (sn > .02 && dot(uNei.xyz, vec3(1.)) > .02) { float dn = distance(cameraPosition, vWP); vec3 vd = normalize(cameraPosition - vWP), hv = normalize(uSun + vd);
@@ -359,6 +385,10 @@ vec3 sGal(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9., id = 0.; for 
       if (uNei.x > .05 && dn < 9.) { vec3 e = floor(vWP * 48.); float g = sh3(e); gl_FragColor.rgb += clamp(sn, 0., 1.) * uNei.x * .5 * step(.985, g) * step(.4, fract(g * 91. + dot(vd, vec3(7., 11., 5.)))) * step(length(fract(vWP * 48.) - .5), .4) * step(0., dot(uSun, dW)); } }
     /* le givre du matin : il blanchit l'herbe tant que le soleil ne l'a pas touchée, et tient plus longtemps à l'ombre */
     if (uNei.w > .01) { float sg = dot(dW, uSun), om = smoothstep(.2, .7, texture2D(uTrc, uC).a); float gv = uNei.w * (1. - clw) * land * gr * smoothstep(-.42, -.12, sg) * (1. - smoothstep(.07 + .13 * om, .17 + .16 * om, sg + .05 * (sn3(vWP * 2.4) - .5))) * smoothstep(.12, .5, sn3(vWP * 3.1) * .55 + sn3(vWP * 23.) * .5); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(gl_FragColor.rgb * 1.25, vec3(.88, .95, 1.03) * max(shade, .8), .86), clamp(gv, 0., 1.) * (1. - clamp(sn, 0., 1.))); }
+    /* v463 : les ombres portées, bleues comme sous un ciel clair, jusque sur la neige ; elles s'effacent quand la lumière rase. Sous les arbres, le soleil passe par des trous qui bougent avec le vent */
+    { float opN = dot(dW, uOpF.xyz), op = opN < .02 ? 0. : opOmbre(vWP) * smoothstep(.02, .14, opN) * uOpF.w * smoothstep(-.004, .004, hh) * smoothstep(-.02, .16, dot(normal, (viewMatrix * vec4(uOpF.xyz, 0.)).xyz));
+      if (op > .02) { vec3 sw = vWP + uFeu.y * .035 * vec3(sin(uFeu.x * .9 + vWP.y * 3.), sin(uFeu.x * 1.1 + vWP.z * 3.), sin(uFeu.x * .8 + vWP.x * 3.)); float tr = smoothstep(.52, .7, sn3(sw * 6.5) * .6 + sn3(sw * 14.) * .42) * smoothstep(24., 14., distance(cameraPosition, vWP)) * step(.02, dot(dW, uSun));
+        gl_FragColor.rgb *= mix(vec3(1.), mix(vec3(.50, .58, .78), vec3(.98, .96, .88), tr * .55), op * .86); } }
     if (hh > -.012) { /* la matière : près de nous un dessin fin, plus loin le même en plus grand */
       vec3 sw = pow(abs(dW), vec3(9.)); sw /= sw.x + sw.y + sw.z; float dc = distance(cameraPosition, vWP), z1 = smoothstep(4.2, 7.5, dc), z2 = smoothstep(11., 19., dc);
       vec4 so = z1 < 1. ? soT(vWP * .44, sw) : vec4(0.); if (z1 > 0. && z2 < 1.) so = mix(so, soT(vWP * .21 + .37, sw), z1); if (z2 > 0.) so = mix(so, soT(vWP * .1 + .71, sw), z2); so = clamp((so * 2. - 1.) * 1.7, -1., 1.);

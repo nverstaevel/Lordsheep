@@ -1315,7 +1315,7 @@ class VueContemplation {
       }
       if (txt !== this.info) {
         this.info = txt;
-        $('czInfo').textContent = txt;
+        DessinsDesBoutons.situer(txt);
       }
       relireLaBarre();
       if (this.lastSi !== ecosysteme.si) {

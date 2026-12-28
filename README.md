@@ -52,6 +52,6 @@ Le code, les textes, la musique et les formes ont été produits pour l’essent
 
 - Le code : [GNU AGPL v3](LICENSE)
 - Les textes, la musique, les sons et les images : [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)
-- Three.js (MIT) et la police Comic Neue (SIL OFL 1.1) sont inclus dans la page
+- Three.js (MIT) et les polices Comic Neue et Fraunces (SIL OFL 1.1) sont inclus dans la page
 
 Le détail et les crédits sont dans [LICENCES.md](LICENCES.md).

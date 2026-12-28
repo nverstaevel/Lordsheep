@@ -449,7 +449,7 @@ function clSais(k) {
 /* ---------- la page des climats ---------- */
 document.head.insertAdjacentHTML(
   'beforeend',
-  '<style>#clP .czcard{text-align:left}.cll{border-top:1px solid #d9cfb8;padding:12px 0 10px}.cll h3{font:600 18px/1.3 Georgia,serif;margin:0 0 3px;color:#2b4a6f}.cll h3 small{font:italic 14px Georgia,serif;color:#8a5a12;margin-left:6px}.cll p{margin:0 0 6px;font-size:15px;line-height:1.4;color:#2a2a35}.cll p.e{color:#4a5262}.clg{display:grid;grid-template-columns:4.6em repeat(4,1fr);gap:3px 8px;align-items:end;margin:6px 0 8px;font-size:13px;color:#4a5262;max-width:430px}.clg i{display:block;height:var(--h);min-height:2px;border-radius:3px 3px 0 0}.clg .c{background:#c8743a}.clg .p{background:#3f7fb5}.clg span{text-align:center}.clg b{font-weight:600;align-self:center}.clg .n{color:#2a2a35;font-weight:600}</style>'
+  '<style>#clP .czcard{text-align:left}.cll{border-top:1px solid #d9cfb8;padding:12px 0 10px}.cll h3{font:600 18px/1.3 Comic Neue,sans-serif;margin:0 0 3px;color:#2b4a6f}.cll h3 small{font:italic 14px Fraunces,Georgia,serif;color:#8a5a12;margin-left:6px}.cll p{margin:0 0 6px;font-size:15px;line-height:1.4;color:#2a2a35}.cll p.e{color:#4a5262}.clg{display:grid;grid-template-columns:4.6em repeat(4,1fr);gap:3px 8px;align-items:end;margin:6px 0 8px;font-size:13px;color:#4a5262;max-width:430px}.clg i{display:block;height:var(--h);min-height:2px;border-radius:3px 3px 0 0}.clg .c{background:#c8743a}.clg .p{background:#3f7fb5}.clg span{text-align:center}.clg b{font-weight:600;align-self:center}.clg .n{color:#2a2a35;font-weight:600}</style>'
 );
 document.body.insertAdjacentHTML(
   'beforeend',

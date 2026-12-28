@@ -837,9 +837,9 @@ function ceDraw(now) {
     x.stroke(q);
     x.fillStyle = '#26301f';
     x.textAlign = 'center';
-    x.font = '600 12.5px Georgia, serif';
+    x.font = '600 12.5px Comic Neue,sans-serif';
     x.fillText(t, a + w / 2, b + h / 2 - 1);
-    x.font = '11px Georgia, serif';
+    x.font = '11px Comic Neue,sans-serif';
     x.fillText(N[n][0], a + w / 2, b + h / 2 + 12);
     if (on) {
       x.fillStyle = '#ffc42e';
@@ -853,7 +853,7 @@ function ceDraw(now) {
   }
   x.fillStyle = '#46523a';
   x.textAlign = 'center';
-  x.font = 'italic 12px Georgia, serif';
+  x.font = 'italic 12px Fraunces,Georgia, serif';
   x.fillText(
     cercleDeVie.tours
       ? `Tout se transmet · ${cercleDeVie.tours} cercle${cercleDeVie.tours > 1 ? 's' : ''} accompli${cercleDeVie.tours > 1 ? 's' : ''}`
