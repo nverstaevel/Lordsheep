@@ -465,7 +465,8 @@ planetMat.extensions = { derivatives: true };
 planetMat.customProgramCacheKey = () => 'planet';
 const planet = new THREE.Mesh(pgeo, planetMat);
 scene.add(planet);
-const planetHull = new THREE.Mesh(pgeo, Forme.matiereDuContour(0.05));
+/* une crête toute proche se cerne d'un trait, pas d'une poutre */
+const planetHull = new THREE.Mesh(pgeo, Forme.matiereDuContour(0.03));
 scene.add(planetHull);
 class CartesDeTeintes {
   deep = new THREE.Color('#2f86ad');

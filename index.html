@@ -6009,7 +6009,8 @@ planetMat.extensions = { derivatives: true };
 planetMat.customProgramCacheKey = () => 'planet';
 const planet = new THREE.Mesh(pgeo, planetMat);
 scene.add(planet);
-const planetHull = new THREE.Mesh(pgeo, Forme.matiereDuContour(0.05));
+/* une crête toute proche se cerne d'un trait, pas d'une poutre */
+const planetHull = new THREE.Mesh(pgeo, Forme.matiereDuContour(0.03));
 scene.add(planetHull);
 class CartesDeTeintes {
   deep = new THREE.Color('#2f86ad');
@@ -6881,7 +6882,7 @@ function pousserLesArbres(dt) {
 /* Cycle de l'eau : les nuages se chargent au-dessus de la mer, crèvent sur les terres (surtout sur les hauteurs) */
 const cloudGeo = Forme.sphere(1, 12, 9),
   stormMat = Forme.matiereBD({ color: '#8e99ad', transparent: true }),
-  stormInk = new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide, transparent: true });
+  stormInk = new THREE.MeshBasicMaterial({ color: '#4a5670', side: THREE.BackSide, transparent: true });
 const rainGeo = (() => {
   const pos = [];
   for (let i = 0; i < 46; i++) {
@@ -78810,7 +78811,7 @@ class CielDesClimats extends Systeme {
     });
     klCap.visible = !!vis;
     klCm.opacity = 0.9 * op;
-    klCi.opacity = op;
+    klCi.opacity = op * op;
     if (d < 23 && this.C[0])
       for (const o of this.O)
         if (o.p.dot(contemplation.vc) > 0.6) {
@@ -79072,7 +79073,8 @@ const klCreux = (q, h) => {
 /* ---------- le chapeau des montagnes, et les choucas qui jouent dedans ---------- */
 const klCap = new THREE.Group(),
   klCm = Forme.matiereBD({ color: '#ffffff', transparent: true, vertexColors: true }),
-  klCi = new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide, transparent: true }),
+  /* cerné de ciel, et son trait s'efface avant lui */
+  klCi = new THREE.MeshBasicMaterial({ color: '#7f97b8', side: THREE.BackSide, transparent: true }),
   klCg = (() => {
     const N = 30,
       n = 6,
@@ -79107,6 +79109,7 @@ const klCap = new THREE.Group(),
     g.computeVertexNormals();
     return g;
   })();
+klCi.onBeforeCompile = nightPatch;
 scene.add(klCap);
 klCap.visible = false;
 for (let i = 0; i < 3; i++) {
@@ -85065,7 +85068,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v464',
+      'Lordsheep v465',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -101558,7 +101561,9 @@ class Climats extends Systeme {
           ? 'cote'
           : vu,
       D = CLD[k];
-    return `${D[1]} · ${clSais(k)} · ${tod}`;
+    /* loin du pôle, sur la banquise, il fait quand même jour en hiver */
+    const contredit = k === 'polaire' && { 1: 'la nuit', 3: 'le jour' }[ecosysteme.si] === tod;
+    return `${D[1]} · ${contredit ? SEAS[ecosysteme.si].toLowerCase() : clSais(k)} · ${tod}`;
   }
 
   emplacement(k) {

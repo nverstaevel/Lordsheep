@@ -199,7 +199,9 @@ class Climats extends Systeme {
           ? 'cote'
           : vu,
       D = CLD[k];
-    return `${D[1]} · ${clSais(k)} · ${tod}`;
+    /* loin du pôle, sur la banquise, il fait quand même jour en hiver */
+    const contredit = k === 'polaire' && { 1: 'la nuit', 3: 'le jour' }[ecosysteme.si] === tod;
+    return `${D[1]} · ${contredit ? SEAS[ecosysteme.si].toLowerCase() : clSais(k)} · ${tod}`;
   }
 
   emplacement(k) {

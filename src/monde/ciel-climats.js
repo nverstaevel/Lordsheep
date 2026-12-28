@@ -202,7 +202,7 @@ class CielDesClimats extends Systeme {
     });
     klCap.visible = !!vis;
     klCm.opacity = 0.9 * op;
-    klCi.opacity = op;
+    klCi.opacity = op * op;
     if (d < 23 && this.C[0])
       for (const o of this.O)
         if (o.p.dot(contemplation.vc) > 0.6) {
@@ -464,7 +464,8 @@ const klCreux = (q, h) => {
 /* ---------- le chapeau des montagnes, et les choucas qui jouent dedans ---------- */
 const klCap = new THREE.Group(),
   klCm = Forme.matiereBD({ color: '#ffffff', transparent: true, vertexColors: true }),
-  klCi = new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide, transparent: true }),
+  /* cerné de ciel, et son trait s'efface avant lui */
+  klCi = new THREE.MeshBasicMaterial({ color: '#7f97b8', side: THREE.BackSide, transparent: true }),
   klCg = (() => {
     const N = 30,
       n = 6,
@@ -499,6 +500,7 @@ const klCap = new THREE.Group(),
     g.computeVertexNormals();
     return g;
   })();
+klCi.onBeforeCompile = nightPatch;
 scene.add(klCap);
 klCap.visible = false;
 for (let i = 0; i < 3; i++) {

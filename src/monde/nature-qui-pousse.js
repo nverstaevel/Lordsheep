@@ -117,7 +117,7 @@ function pousserLesArbres(dt) {
 /* Cycle de l'eau : les nuages se chargent au-dessus de la mer, crèvent sur les terres (surtout sur les hauteurs) */
 const cloudGeo = Forme.sphere(1, 12, 9),
   stormMat = Forme.matiereBD({ color: '#8e99ad', transparent: true }),
-  stormInk = new THREE.MeshBasicMaterial({ color: ENCRE, side: THREE.BackSide, transparent: true });
+  stormInk = new THREE.MeshBasicMaterial({ color: '#4a5670', side: THREE.BackSide, transparent: true });
 const rainGeo = (() => {
   const pos = [];
   for (let i = 0; i < 46; i++) {
