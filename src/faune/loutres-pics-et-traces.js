@@ -494,4 +494,4 @@ function z3Ground(dt) {
 /* chacun garde sa place : les grosses bêtes du sol se repoussent doucement quand elles se chevauchent (même d'espèces différentes) */
 const SPR = { deer: 0.02, camel: 0.027, peng: 0.017 },
   /* ce que le corps dépasse, devant et derrière */
-  SPL = { deer: 0.02, camel: 0.028 };
+  SPL = { deer: 0.025, camel: 0.031 };

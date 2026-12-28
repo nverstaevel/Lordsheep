@@ -302,7 +302,7 @@ class CheminsDesBetes extends Systeme {
   }
 
   espacer(add) {
-    if (this.on) for (const m of this.C.M) add(m, m.petit ? 0.012 : 0.018, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.012 : 0.026);
+    if (this.on) for (const m of this.C.M) add(m, m.petit ? 0.012 : 0.018, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.012 : 0.03);
   }
 
   partir(C) {

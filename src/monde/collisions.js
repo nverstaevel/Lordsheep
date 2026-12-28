@@ -7,6 +7,7 @@ class Collisions {
   static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
   genants = [];
+  nombres = new Float64Array(0);
   oT = 0;
 
   obstacles() {
@@ -151,6 +152,8 @@ class Collisions {
 
   /* un corps allongé compte pour trois : la tête, le ventre, la croupe */
   noterArret(x, y, r, l) {
+    const cap = x.h || x.head;
+    if (cap && (y.p.x - x.p.x) * cap.x + (y.p.y - x.p.y) * cap.y + (y.p.z - x.p.z) * cap.z < -0.02) return; /* il est derrière */
     x.arrets.push(y.p, r);
     const h = y.h || y.head;
     if (l && h) for (const k of [-l, l]) x.arrets.push(y.p.clone().addScaledVector(h, k), r);
@@ -226,7 +229,7 @@ class Collisions {
       for (const m of jungle.C.M)
         if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st))
           add(m, m.petit ? 0.0085 : 0.0135, convientALaJungle, 0, 'n', m.petit ? 0.006 : 0.013);
-        else if (m.eau >= 0.1 && jungle.C.st === 'bain')
+        else if (m.eau >= 0.1 && !['plonge', 'cache'].includes(jungle.C.st))
           add(m, m.petit ? 0.0082 : 0.013, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
       if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.017, convientALaJungle, 0, 'n', 0.02);
       if (jungle.U && ['flotte', 'soleil'].includes(jungle.U.st)) add(jungle.U, 0.014, () => true, 0, 'trcn', 0.03);
@@ -277,14 +280,30 @@ class Collisions {
       else x.arrets = [];
     }
     const k = Math.min(1, dt * 5);
-    for (let i = 0; i < A.length; i++) {
-      const [x, rx, okx, cx, , lx] = A[i];
-      for (let j = i + 1; j < A.length; j++) {
+    /* un premier tri, sur des nombres seuls : la plupart des paires sont bien trop loin l'une de l'autre */
+    const n = A.length,
+      N = this.nombres.length < n * 4 ? (this.nombres = new Float64Array(n * 8)) : this.nombres;
+    for (let i = 0; i < n; i++) {
+      const [x, r, , , , l] = A[i];
+      N[i * 4] = x.p.x;
+      N[i * 4 + 1] = x.p.y;
+      N[i * 4 + 2] = x.p.z;
+      N[i * 4 + 3] = r + l;
+    }
+    for (let i = 0; i < n; i++) {
+      const [x, rx, okx, cx, , lx] = A[i],
+        nx = N[i * 4],
+        ny = N[i * 4 + 1],
+        nz = N[i * 4 + 2],
+        nr = N[i * 4 + 3];
+      for (let j = i + 1; j < n; j++) {
+        /* on ne regarde plus loin que s'il y a quelqu'un à contourner */
+        const e = nr + N[j * 4 + 3] + (x.moving || A[j][0].moving ? 0.05 : 0.004);
+        if (nx * N[j * 4] + ny * N[j * 4 + 1] + nz * N[j * 4 + 2] < 1 - e * e * 0.5) continue;
         const [y, ry, oky, cy, , ly] = A[j],
           d = x.p.dot(y.p),
           long = lx + ly,
           mm = rx + ry + long;
-        if (d < 1 - (mm + 0.05) * (mm + 0.05) * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
         if (x.duel && x.duel === y.duel) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
@@ -294,7 +313,7 @@ class Collisions {
         if (d < 1 - mm * mm * 0.85) continue;
         let m = rx + ry;
         if (joute.includes(x) && joute.includes(y)) m *= 0.5;
-        if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
+        if (!long && x.st === 'rest' && y.st === 'rest') m *= 0.94;
         if ((x.lamb && x.mom === y) || (y.lamb && y.mom === x)) m *= 0.8;
         if ((x.cax && (x.cax.o === y || x.cax.o2)) || (y.cax && (y.cax.o === x || y.cax.o2))) m *= 0.2;
         else if ((x.cra && x.cra.o === y) || (y.cra && y.cra.o === x)) m *= x.cra && x.cra.ph && y.cra && y.cra.ph ? 0.2 : 0.5;
