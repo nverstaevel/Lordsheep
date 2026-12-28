@@ -322,7 +322,7 @@ class CarteGraphique {
       this.pas = 90;
       this.L = [];
       scene.traverse(m => {
-        if (m.isInstancedMesh) {
+        if (m.isInstancedMesh && !m.userData.verre) {
           const A = [m.instanceMatrix];
           if (m.instanceColor) A.push(m.instanceColor);
           for (const k in m.geometry.attributes) {

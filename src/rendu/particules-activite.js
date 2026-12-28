@@ -428,6 +428,7 @@ function draw(rdt) {
     nuagesDUnTrait.assembler();
     vibrations.auparavant();
     if (leCiel && leCiel.u >= 0) leCiel.lune();
+    fondusDeVue.assembler();
     fluidite.rendre();
     loupe.rendre();
   } finally {

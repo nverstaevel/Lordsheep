@@ -112,7 +112,7 @@ class Marees extends Systeme {
       b.pi = 0;
       const noie = hauteurParRapportALaMer(b.p) < n + 0.0035;
       if (noie || (!b.tg && b.t <= 0)) {
-        const q = mrPas(this.S, n);
+        const q = mrPas(this.S, n, b);
         if (q) {
           b.tg = q;
           b.st = 'mange';
@@ -148,11 +148,11 @@ class Marees extends Systeme {
           b = this.B[j];
         if (a.st !== 'mange' || b.st !== 'mange') continue;
         const d = Sphere.distance(a.p, b.p);
-        if (d > 1e-5 && d < 0.03) {
+        if (d > 1e-5 && d < Huitrier.ECART) {
           _me1
             .copy(a.p)
             .sub(b.p)
-            .multiplyScalar(((0.03 - d) / d) * Math.min(0.5, dt * 4));
+            .multiplyScalar(((Huitrier.ECART - d) / d) * Math.min(0.5, dt * 4));
           a.p.add(_me1).normalize();
           b.p.sub(_me1).normalize();
         }
@@ -483,10 +483,12 @@ const mrSec = (p, n) => {
   return h > n + 0.004 && h < 0.02;
 };
 
-const mrPas = (m, n) => {
-  for (let i = 0; i < 9; i++) {
-    const q = Sphere.decaler(m.p, rnd(0.006, 0.085), rnd(0, TAU), new V3());
-    if (mrSec(q, n) && !Sphere.plusProche(rochers, q, 0.03, r => !r.dead)) return q;
+/* un endroit au sec où picorer, que personne n'a déjà choisi */
+const mrPas = (m, n, moi) => {
+  const pris = q => marees.B.some(b => b !== moi && Sphere.distance(b.tg || (b.st === 'vole' && b.va) || b.p, q) < Huitrier.ECART);
+  for (let i = 0; i < 14; i++) {
+    const q = Sphere.decaler(m.p, rnd(0.006, i < 9 ? 0.085 : 0.13), rnd(0, TAU), new V3());
+    if (mrSec(q, n) && !pris(q) && !Sphere.plusProche(rochers, q, 0.03, r => !r.dead)) return q;
   }
   return null;
 };

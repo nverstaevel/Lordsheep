@@ -922,9 +922,11 @@ class VueContemplation {
     } else czRain.visible = false;
     /* aurore australe */
     {
-      const ak = czAurK();
-      czAur.visible = true;
-      czAur.material.opacity = 0.85;
+      const ak = czAurK(),
+        /* on ne voit pas d'aurore sur un ciel bleu : elle vient avec le soir de celui qui regarde */
+        soir = Sphere.adoucir(0.22, -0.12, this.vc.dot(directionDuSoleil));
+      czAur.visible = soir > 0.01;
+      czAur.material.opacity = 0.85 * soir;
       const P = czAur.geometry.attributes.position.array,
         Cc = czAur.geometry.attributes.color.array;
       const ou = (a, v) => {

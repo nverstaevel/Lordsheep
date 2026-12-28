@@ -42,7 +42,10 @@ class Gypaete extends Animal {}
 class Hamster extends Animal {}
 class Heron extends Animal {}
 class Hippocampe extends Animal {}
-class Huitrier extends Animal {}
+class Huitrier extends Animal {
+  /* la place d'un corps et de son bec : ils mangent côte à côte, jamais l'un dans l'autre */
+  static ECART = 0.048;
+}
 class Huppe extends Animal {}
 class Iguane extends Animal {}
 class Jaguar extends Animal {}

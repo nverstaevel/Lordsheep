@@ -44,6 +44,8 @@ class OmbresPortees extends Systeme {
       matiere = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     matiere.onBeforeCompile = sh => {
       avant.call(contour, sh);
+      /* un arbre devenu de verre garde son ombre */
+      if (sh.uniforms.uFv) sh.uniforms.uFv.value = new THREE.Vector2(1, 0);
       sh.fragmentShader = sh.fragmentShader.replace(
         '#include <dithering_fragment>',
         'float oz = clamp(gl_FragCoord.z, 0., .9999) * 255.; gl_FragColor = vec4(floor(oz) / 255., fract(oz), 0., 1.);'
