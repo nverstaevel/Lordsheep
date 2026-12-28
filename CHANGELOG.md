@@ -1,0 +1,23 @@
+# Ce qui change dans Lordsheep
+
+Les nouveautés et les corrections, version par version, la plus récente en haut.
+
+- Une **mise à jour** (1.1, 1.2…) apporte des nouveautés.
+- Un **correctif** (1.0.1, 1.0.2…) répare ce qui n’allait pas.
+
+Rien à installer : il suffit de recharger la page.
+
+## À venir
+
+Rien pour l’instant.
+
+## 1.0 — 28 décembre 2026
+
+La première version.
+
+- **Une petite planète vivante**, à regarder et à écouter : le jour et la nuit, les saisons, la météo, les rivières et les marées.
+- **Des animaux qui ont leur vie** : ils mangent, dorment, voyagent, chassent, élèvent leurs petits, de la savane à la banquise et jusqu’au fond des mers.
+- **Une loupe** à faire glisser pour voir la vie de tout près, et ce qui se passe sous le sol.
+- **Un carnet** qui garde ce que vous avez vu, des haïku et une ballade qui suit les saisons.
+- **Deux façons de regarder** : le mode enfants (pas de chasse, pas de mort, moins d’effets à l’écran) et le mode normal.
+- **Ni publicité, ni compte, ni traceur** : aucune donnée personnelle n’est collectée.

@@ -38,11 +38,15 @@ Conseillé à partir de 3 ans, avec un adulte. Pas de publicité, pas d’achat,
 
 ## Suivre le projet
 
+Ce qui a changé à chaque version est dans [CHANGELOG.md](CHANGELOG.md).
+
 Ce qui est prévu et ce qui est en cours est dans les [issues](https://github.com/nverstaevel/Lordsheep/issues), regroupé par [jalons](https://github.com/nverstaevel/Lordsheep/milestones). Une remarque ou un bug ? [Ouvrez une issue](https://github.com/nverstaevel/Lordsheep/issues/new).
 
 ## Le code
 
 Il est dans [`src/`](src/LISEZMOI.md), rangé par domaine : monde, faune, flore, ciel, son… La page est assemblée à partir de là.
+
+Deux branches : `main` est la version en ligne, `dev` est celle où l’on prépare la suite. Quand `dev` est prête et vérifiée, elle rejoint `main`, avec un numéro de version et sa page dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Fabriqué avec une IA générative
 
