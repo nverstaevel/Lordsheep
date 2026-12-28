@@ -165,8 +165,7 @@ canvas.addEventListener('pointerdown', e => {
   drag = 0;
   confortDeVue.vx = confortDeVue.vy = 0;
   if (ptrs.size === 2) {
-    const [a, b] = [...ptrs.values()];
-    pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    pinch = 1;
     priseDeVue.deux();
   }
 });
@@ -178,14 +177,11 @@ canvas.addEventListener('pointermove', e => {
   if (ptrs.size === 2) {
     p.x = e.clientX;
     p.y = e.clientY;
-    const [a, b] = [...ptrs.values()],
-      d = Math.hypot(a.x - b.x, a.y - b.y);
+    const [a, b] = [...ptrs.values()];
     plongee.mx = (a.x + b.x) / 2;
     plongee.my = (a.y + b.y) / 2;
-    if (pinch) confortDeVue.rapprocher(pinch / d);
-    pinch = d;
     drag = 99;
-    priseDeVue.pivoter();
+    priseDeVue.aDeuxDoigts();
     return;
   }
   drag += Math.abs(dx) + Math.abs(dy);

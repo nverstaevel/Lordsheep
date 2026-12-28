@@ -6,7 +6,10 @@ class PriseDeVue {
   to = false;
   a0 = 0;
   ac = 0;
-  dec = 0;
+  e0 = 1;
+  ecart = 1;
+  zoome = false;
+  pivote = false;
   d = null;
   aff = null;
 
@@ -35,27 +38,40 @@ class PriseDeVue {
     this.v = performance.now() - (this.lt || 0) < 90 ? clamp(this.v, -3, 3) : 0;
   }
 
+  /* deux doigts viennent de se poser : on ne sait pas encore ce qu'ils veulent */
   deux() {
     this.a0 = bsPtr();
     this.ac = 0;
-    this.dec = 0;
     this.v = 0;
+    this.e0 = this.ecart = bsEcart();
+    this.zoome = this.pivote = false;
   }
 
-  /* à deux doigts : la rotation ne s'enclenche qu'après 8°, pour ne pas gêner le zoom */
-  pivoter() {
+  /* v469 : une main qui écarte les doigts penche toujours un peu, une main qui pivote les écarte un peu. Le premier mouvement franc décide :
+     zoom ou rotation, jamais les deux par mégarde. L'autre ne s'ajoute que si on insiste. */
+  static FRANC = 12;
+  static INSISTE = { angle: 0.6, zoom: 0.4 };
+
+  aDeuxDoigts() {
     const a = bsPtr(),
-      da = bsD(a - this.a0);
+      e = Math.max(1, bsEcart()),
+      da = bsD(a - this.a0),
+      f = this.ecart / e;
     this.a0 = a;
+    this.ecart = e;
     this.ac += da;
-    if (!this.dec) {
-      if (Math.abs(this.ac) < 0.14) return;
-      this.dec = 1;
+    const ouvre = Math.abs(e - this.e0),
+      arc = (Math.abs(this.ac) * e) / 2;
+    if (!this.zoome && !this.pivote) {
+      if (Math.max(ouvre, arc) < PriseDeVue.FRANC) return;
+      if (arc > ouvre) this.pivote = true;
+      else this.zoome = true;
       return;
     }
-    const t = performance.now(),
-      dt = (t - (this.lt || 0)) / 1000;
-    this.geste(da, dt);
+    if (!this.pivote && Math.abs(this.ac) > PriseDeVue.INSISTE.angle) this.pivote = true;
+    else if (this.pivote) this.geste(da, (performance.now() - (this.lt || 0)) / 1000);
+    if (!this.zoome && Math.abs(Math.log(e / this.e0)) > PriseDeVue.INSISTE.zoom) this.zoome = true;
+    else if (this.zoome) confortDeVue.rapprocher(f);
   }
 
   /* clic droit, ou Maj : on tourne autour du centre de l'écran */
@@ -115,6 +131,11 @@ const reduceMotion = () => pourTous.mouvementsDoux(),
 const bsPtr = () => {
   const [a, b] = [...ptrs.values()];
   return Math.atan2(b.y - a.y, b.x - a.x);
+};
+
+const bsEcart = () => {
+  const [a, b] = [...ptrs.values()];
+  return Math.hypot(a.x - b.x, a.y - b.y);
 };
 
 {
