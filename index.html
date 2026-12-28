@@ -833,6 +833,12 @@ class Animal {
     _d.copy(target).addScaledVector(p, -dot);
     if (_d.lengthSq() < 1e-12) _d.copy(e.head);
     _d.normalize();
+    const detour = collisions.devier(e, _d, dist);
+    if (detour === 'arrive') {
+      e.stall = 0;
+      return true;
+    }
+    if (detour) e.stall = Math.max(0, (e.stall || 0) - dt * 0.7);
     if (vieDesPlantes && vieDesPlantes.on && spd < 0.032 && dist > 0.024 && Math.abs(p.y) < 0.94) vegetationVivante.courber(p, _d);
     const s = Math.min(spd * dt, dist),
       free = !ok(p);
@@ -899,8 +905,12 @@ class Animal {
       m.kt = 0;
     }
     if (d < 0.0015) return true;
-    Animal.tournerVers(m, q, dt * tour);
-    _k3.copy(q).sub(m.p).normalize();
+    _k3.copy(q).addScaledVector(m.p, -m.p.dot(q));
+    if (_k3.lengthSq() < 1e-14) return true;
+    const detour = collisions.devier(m, _k3.normalize(), d);
+    if (detour === 'arrive') return true;
+    if (detour) Animal.prendreLeCap(m, _k3, dt * tour);
+    else Animal.tournerVers(m, q, dt * tour);
     v = gestesDuQuotidien.avancer(m, _k3, d, v, dt);
     _k3
       .multiplyScalar(Math.min(d, v * dt))
@@ -914,6 +924,13 @@ class Animal {
     m.p.copy(_k3);
     m.moving = 1;
     return d < 0.003;
+  }
+
+  /* suivre sans marcher sur les talons : on s'arrête à la bonne distance, on ne repart que lorsqu'elle s'est vraiment ouverte */
+  garderLaDistance(d, e) {
+    if (d < e) this.suit = 0;
+    else if (d > e * 1.12) this.suit = 1;
+    return !!this.suit;
   }
 
   static naitre(p, o, Espece = Animal) {
@@ -3480,12 +3497,30 @@ class Tortue extends Animal {
   }
 }
 class VolDOiseaux extends Animal {
+  /* les oies toujours ; les grands oiseaux quand ils voyagent. Hirondelles et moineaux volent en bande, et pour se poser on rompt le V */
   formerLeV() {
-    return !this.murm && (this.k.n === 'oies sauvages' || ecosysteme.si === 0 || ecosysteme.si === 2);
+    const n = this.k.n;
+    if (this.murm || this.st === 'home') return false;
+    return n === 'oies sauvages' || ((n === 'mouettes' || n === 'flamants') && (ecosysteme.si === 0 || ecosysteme.si === 2));
   }
 
-  choisirSonCote(i) {
-    return i % 2 ? -1 : 1;
+  envergure() {
+    return this.k.n === 'oies sauvages' ? TAILLES.goose : TAILLES.bird;
+  }
+
+  /* rejoindre l'arbre : on ralentit d'autant plus qu'on en est près ou qu'on lui tourne le dos. À pleine vitesse, le vol tournait autour sans jamais l'atteindre */
+  rentrer(vers, dt) {
+    const d = vers.length();
+    if (d < 1e-5) return;
+    vers.divideScalar(d);
+    const face = vers.dot(this.h),
+      v = this.sp * 1.2 * clamp(d / 0.12, 0.25, 1) * (0.3 + 0.7 * Math.max(0, face));
+    if (face < -0.96) vers.addScaledVector(_plCap.crossVectors(this.p, this.h), 0.5);
+    this.h
+      .lerp(vers, Math.min(1, dt * 1.1))
+      .addScaledVector(this.p, -this.p.dot(this.h))
+      .normalize();
+    Animal.faireAvancer(this, v, dt);
   }
 
   axeDuVol(out) {
@@ -3496,26 +3531,25 @@ class VolDOiseaux extends Animal {
     return out.applyAxisAngle(p, a);
   }
 
-  /* la place d'un oiseau perché : position dans _plB, retourne l'altitude */
+  /* la place d'un oiseau perché : position dans _plB, retourne l'altitude.
+     On se pose sur le feuillage, ou au bout des vraies branches quand l'arbre est nu */
   chercherOuSePercher(b, rdt, now) {
-    const S = Dessin.hauteurDuTronc(this.tree),
-      n = this.birds.length,
-      sd = this.choisirSonCote(b.i),
-      k = plRang(b.i),
-      m = Math.ceil(n / 2);
+    const t = this.tree,
+      places = Perchoirs.de(t),
+      n = places.length,
+      /* de temps en temps, le premier se décale, et tout le monde suit */
+      c = now * 0.05 + this.ph,
+      pas = Math.floor(c - b.i * 0.012),
+      L = places[(((b.i + pas) % n) + n) % n];
     this.axeDuVol(_plA);
-    /* de temps en temps, le premier de la rangée se décale, et tout le monde suit */
-    const c = (now * 0.11 + this.ph) % 1,
-      pouss = c < 0.3 ? Math.sin(Math.min(1, Math.max(0, c * 6 - k * 0.16)) * Math.PI) * 0.028 : 0,
-      L = 0.3 * S + 0.045 + k * plEsp + pouss * (sd > 0 ? 1 : 0);
-    b.pl = b.pl === undefined ? L : b.pl + (L - b.pl) * Math.min(1, (rdt || 0) * 5);
-    const d = Math.abs(L - b.pl);
-    if (c > 0.02 && c < 0.1 && !k && n > 5 && this.tree.p.dot(contemplation.vc) > 0.98) placesDeChacun.noterVu('pousse', this.tree.p);
-    _plB
-      .copy(this.tree.p)
-      .addScaledVector(_plA, (sd * b.pl) / R)
-      .normalize();
-    return Planete.rayonDuSol(this.tree.p) + 0.43 * S + 0.062 + Math.min(0.03, d * 1.4);
+    if (!b.pl) b.pl = new V3().copy(L);
+    const d = b.pl.distanceTo(L);
+    b.pl.lerp(L, Math.min(1, (rdt || 0) * 5));
+    if (c % 1 < 0.1 && !b.i && this.birds.length > 5 && t.p.dot(contemplation.vc) > 0.98) placesDeChacun.noterVu('pousse', t.p);
+    Perchoirs.placer(t, b.pl, _plB);
+    const r = _plB.length();
+    _plB.divideScalar(r);
+    return r + 0.04 + Math.min(0.05, d * 0.4);
   }
 
   /* rend l'angle de l'aile ; range dans b : vf aile fermée, vu montée et descente, vt tangage */
@@ -3567,6 +3601,99 @@ class VolDOiseaux extends Animal {
     return serre ? lerp(di, -0.2, b.vf) : di * (1 - rame) + b.va * Math.sin(b.vp) + 0.22 * frein;
   }
 }
+/* ================= v462 : où se percher =================
+   Les places d'un arbre, prises sur sa vraie forme : le dessus des houppes qu'il porte ce jour-là, le bout des branches quand elles sont tombées.
+   Le calcul suit pas à pas celui du nuanceur (houppes.js et arbre-par-arbre.js), une fois par essence et par degré de nudité. */
+class Perchoirs {
+  static NOMBRE = 10;
+  static RAYONS = [0.2, 0.15, 0.14, 0.12];
+  static connues = {};
+
+  static de(t) {
+    const p = ArbreParArbre.port(t),
+      nu = Math.floor(ArbreParArbre.nudite(t) * 20) / 20,
+      cle = p + '/' + nu;
+    return Perchoirs.connues[cle] || (Perchoirs.connues[cle] = Perchoirs.chercher(p, nu));
+  }
+
+  /* du modèle de l'arbre à la planète */
+  static placer(t, q, out) {
+    const k = Dessin.hauteurDuTronc(t);
+    return out
+      .copy(q)
+      .applyAxisAngle(UP, t.r)
+      .applyQuaternion(_peQ.setFromUnitVectors(UP, t.p))
+      .multiplyScalar(k)
+      .addScaledVector(t.p, R * (1 + t.h));
+  }
+
+  static reste(b, nu) {
+    const [d, f] = [
+      [0.5, 0.98],
+      [0.2, 0.66],
+      [0.36, 0.82],
+      [0.02, 0.46]
+    ][b];
+    return 1 - Sphere.adoucir(d, f, nu);
+  }
+
+  /* l'allure de l'essence : s'étaler, monter, s'ouvrir, s'arrondir, pencher */
+  static allure(v, p) {
+    const a = Sphere.adoucir(0.2, 0.42, v.y),
+      h = Math.max(0, v.y - 0.3),
+      [l, m] = [
+        [1 + 0.2 * a, -0.1 * a * h],
+        [1 - 0.3 * a, 0.42 * h],
+        [0.92 + 1.1 * h, 0.1 * h],
+        [1 + 0.06 * a, 0.16 * h],
+        [1, 0]
+      ][p];
+    v.x *= l;
+    v.z *= l;
+    v.y += m;
+    if (p === 4) v.x += 0.3 * a * h + 0.04 * a;
+    return v;
+  }
+
+  static chercher(p, nu) {
+    const F = Houppes.FORMES[p],
+      boules = F.b.map(([x, y, z, k], b) => ({ x, y, z, r: Perchoirs.RAYONS[b] * k * Perchoirs.reste(b, nu) })).filter(b => b.r > 0.05),
+      dedans = v => boules.some(b => Math.hypot(v.x - b.x, (v.y - b.y) / F.a, v.z - b.z) < b.r * 0.97),
+      C = [];
+    for (const b of boules)
+      for (let i = 0; i < 40; i++) {
+        /* rien que le dessus : on ne se pose pas sur une pente */
+        const y = 1 - 0.38 * ((i + 0.5) / 40),
+          s = Math.sqrt(1 - y * y),
+          v = new V3(b.x + b.r * s * Math.cos(i * 2.4), b.y + b.r * y * F.a, b.z + b.r * s * Math.sin(i * 2.4));
+        if (!dedans(v)) C.push(v);
+      }
+    const etire = lerp(0.66, 1, Sphere.adoucir(0.3, 0.9, nu));
+    RAMEAUX.forEach(([, bout], i) => {
+      if (i % 4 === 0) return;
+      const v = new V3(0, 0.4, 0).lerp(bout, etire);
+      if (v.y > 0.42 && !dedans(v)) C.push(v);
+    });
+    C.sort((a, b) => b.y - a.y);
+    /* la plus haute d'abord, puis chaque fois la plus éloignée des places prises */
+    const P = [C[0]];
+    while (P.length < Math.min(Perchoirs.NOMBRE, C.length)) {
+      let m = null,
+        md = -1;
+      for (const c of C) {
+        const d = Math.min(...P.map(q => q.distanceTo(c)));
+        if (d > md) {
+          md = d;
+          m = c;
+        }
+      }
+      P.push(m);
+    }
+    /* rangées en tournant, pour que le voisin de liste soit un voisin d'arbre */
+    return P.sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)).map(v => Perchoirs.allure(v, p));
+  }
+}
+const _peQ = new THREE.Quaternion();
 /** Un mouvement qui prend son élan et se pose : jamais de départ brusque, jamais de dépassement. Le même à 20 ou à 60 images par seconde. */
 class Amorti {
   v = 0;
@@ -4924,6 +5051,22 @@ class Sphere {
 
   static capTire(p, rn) {
     return new V3(rn() - 0.5, rn() - 0.5, rn() - 0.5).addScaledVector(p, 0).cross(p).normalize();
+  }
+
+  /* tout droit d'ici à là, sans rien qui arrête ? */
+  static cheminLibre(p, q, ok) {
+    const v = new V3();
+    for (let i = 1; i < 7; i++)
+      if (
+        !ok(
+          v
+            .copy(p)
+            .lerp(q, i / 7)
+            .normalize()
+        )
+      )
+        return false;
+    return true;
   }
 
   static autourDe(p, maxA, pred, tries = 20) {
@@ -9119,7 +9262,7 @@ class VueContemplation {
         if (!night && Planete.pleut(f.p)) f.rt = Math.max(f.rt || 0, rnd(3, 9));
         if (!f.tree || f.tree.dead || (!night && (f.rt = (f.rt || 0) - dt) <= 0)) {
           f.st = 'fly';
-          for (const b of f.birds) b.pl = undefined;
+          for (const b of f.birds) b.pl = null;
           if (!night) Sons.bruit('flap', f.p);
         }
         continue;
@@ -9152,12 +9295,7 @@ class VueContemplation {
           continue;
         }
         _zt.copy(f.tree.p).addScaledVector(f.p, -f.p.dot(f.tree.p));
-        if (_zt.lengthSq() > 1e-10)
-          f.h
-            .lerp(_zt.normalize(), Math.min(1, dt * 1.5))
-            .addScaledVector(f.p, -f.p.dot(f.h))
-            .normalize();
-        Animal.faireAvancer(f, f.sp * 1.2, dt);
+        f.rentrer(_zt, dt);
         if (f.p.dot(f.tree.p) > Math.cos(0.012)) {
           f.st = 'roost';
           f.p.copy(f.tree.p);
@@ -10845,9 +10983,27 @@ function czFlock(p) {
    goal = rejoindre le vol (ou sa place dans le V), noise = fantaisie, flee = fuir l'aigle. */
 class VolGroupe {
   libre = { sep: 1.6, ali: 1.0, coh: 0.8, goal: 0.5, noise: 0.35, flee: 2, rN: 0.6, rS: 0.17, vmax: 0.32 };
-  vee = { sep: 0.8, ali: 1.0, coh: 0, goal: 2.4, noise: 0.05, flee: 2, rN: 0.5, rS: 0.12, vmax: 0.4 };
+  vee = { sep: 0.8, ali: 1.0, coh: 0, goal: 2.4, noise: 0.05, flee: 2, rN: 0.5, rS: 0.22, vmax: 0.4 };
   murm = { sep: 5, ali: 1.6, coh: 0.7, goal: 0.45, noise: 0.6, flee: 6, rN: 0.75, rS: 0.36, vmax: 0.9 };
   pose = { sep: 0.6, ali: 0.2, coh: 0, goal: 2.6, noise: 0, flee: 0, rN: 0.3, rS: 0.13, vmax: 0.4 };
+
+  /* v462 : quand le vol change de cap, chacun continue d'abord sur sa lancée puis rejoint sa place. Avant, tout le V tournait d'un bloc, comme une hélice */
+  suivreLeCap(f) {
+    const cap = f.h0 || (f.h0 = f.h.clone());
+    _bo.crossVectors(cap, f.h);
+    const s = clamp(_bo.dot(f.p), -1, 1),
+      c = Math.sqrt(1 - s * s) * (cap.dot(f.h) < 0 ? -1 : 1);
+    cap.copy(f.h);
+    if (f.murm || Math.abs(s) < 1e-6) return;
+    for (const b of f.birds) {
+      const x = b.x,
+        vx = b.vx;
+      b.x = x * c + b.y * s;
+      b.y = b.y * c - x * s;
+      b.vx = vx * c + b.vy * s;
+      b.vy = b.vy * c - vx * s;
+    }
+  }
 
   volGroupe(f, dt) {
     const air = f.st === 'fly' || f.st === 'home',
@@ -10878,6 +11034,7 @@ class VolGroupe {
         b.z = 0;
         b.vx = b.vy = b.vz = b.nx = b.ny = b.nz = b.roll = 0;
       }
+    this.suivreLeCap(f);
     if (f.murm && air) nuees.murmurer(f, dt, E);
     for (let i = 0; i < n; i++) {
       const b = B[i],
@@ -10940,8 +11097,9 @@ class VolGroupe {
       } else if (W === this.vee) {
         const k = Math.ceil(b.i / 2),
           sg = b.i % 2 ? 1 : -1;
-        gx = -k * 0.18;
-        gy = sg * k * 0.16;
+        /* une envergure d'écart : les ailes ne se croisent jamais */
+        gx = -k * 0.2 * f.envergure();
+        gy = sg * k * 0.25 * f.envergure();
       }
       fx += (gx - b.x) * W.goal;
       fy += (gy - b.y) * W.goal;
@@ -18592,8 +18750,9 @@ function czSim4(dt) {
   if (pod)
     for (const f of contemplation.flocks)
       if (f.k.n === 'mouettes' && f.st === 'fly' && f.p.dot(pod.p) > Math.cos(0.7)) {
-        if (f.p.dot(pod.p) > Math.cos(0.05)) {
-          Animal.faireTourner(f, dt * 0.9);
+        if (f.p.dot(pod.p) > Math.cos(0.1)) {
+          /* un grand cercle au-dessus d'eux, plutôt qu'une toupie */
+          Animal.faireTourner(f, dt * 0.35);
           if (Math.random() < dt * 0.1) {
             Carnet.remarquer('gulls', f.p);
             contemplation.evenement('gulls', f.p);
@@ -19600,12 +19759,13 @@ const okOt = q => {
 /* --- sangliers --- */
 function z3Boars(dt) {
   for (const S of betesDesPays.boars) {
-    if (S.et && grandEte.bete(S, S.et, dt)) continue;
-    const kids = betesDesPays.kids.filter(k => k.mom === S),
+    /* à l'ombre par grande chaleur, la laie a sa propre vie ; ses petits la suivent quand même (ils restaient plantés là) */
+    const ombre = S.et && grandEte.bete(S, S.et, dt),
+      kids = betesDesPays.kids.filter(k => k.mom === S),
       night = Horloge.faitNuit(S.p);
     const fox = betes.foxes.find(f => f.st !== 'sleep' && kids.some(k => k.p.dot(f.p) > Math.cos(0.04)));
     S.cc = Math.max(0, (S.cc || 0) - dt);
-    if (fox && S.st !== 'charge' && !(S.cc > 0)) {
+    if (!ombre && fox && S.st !== 'charge' && !(S.cc > 0)) {
       S.cc = 90;
       S.st = 'charge';
       S.t = 2.5;
@@ -19614,7 +19774,9 @@ function z3Boars(dt) {
       contemplation.evenement('charge', S.p);
       Carnet.remarquer('charge', S.p);
     }
-    if (S.st === 'charge') {
+    if (ombre) {
+      /* rien de plus */
+    } else if (S.st === 'charge') {
       Animal.marcherVers(S, S.fox.p, 0.03, dt, Planete.convientALaCourse);
       if (S.fox.st !== 'pounce') {
         S.fox.st = 'walk';
@@ -20016,14 +20178,18 @@ function z3Ground(dt) {
   if (betesDesPays.digs.some(d => d.t > d.life)) betesDesPays.digs = betesDesPays.digs.filter(d => d.t <= d.life);
 }
 /* chacun garde sa place : les grosses bêtes du sol se repoussent doucement quand elles se chevauchent (même d'espèces différentes) */
-const SPR = { deer: 0.031, camel: 0.045, peng: 0.017 };
+const SPR = { deer: 0.02, camel: 0.027, peng: 0.017 },
+  /* ce que le corps dépasse, devant et derrière */
+  SPL = { deer: 0.02, camel: 0.028 };
 /* collisions : les bêtes au sol se repoussent entre elles et contournent troncs, rochers et cactus.
    Le prédateur et sa proie ne se repoussent pas (sinon plus de chasse) ; l'ours qui se gratte, l'écureuil, le lézard sous sa pierre ont leurs exceptions */
 class Collisions {
   static LONG = [-1, 0, 1];
   static ROND = [0];
+  static ANGLES = [0, 0.35, 0.7, 1.05, 1.4, 1.75];
   static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
+  genants = [];
   oT = 0;
 
   obstacles() {
@@ -20099,6 +20265,99 @@ class Collisions {
     return false;
   }
 
+  /* v462 : on ne pousse plus l'autre de front, on le contourne, chacun par sa droite s'ils se font face */
+  contourner(x, sens, pas, ok) {
+    const h = x.head || x.h;
+    if (!x.moving || !h) return;
+    const face = h.dot(sens);
+    if (face < 0.3) return;
+    _zb.crossVectors(x.p, h);
+    const cote = _zb.dot(sens);
+    _zb
+      .multiplyScalar((cote > 0.25 ? -1 : cote < -0.25 ? 1 : -1) * pas * face)
+      .add(x.p)
+      .normalize();
+    if (ok(_zb)) x.p.copy(_zb);
+  }
+
+  /* regarder devant soi : si un tronc, un cactus ou une bête arrêtée barre la route, le cap s'écarte juste assez, et l'on garde le même côté jusqu'à l'avoir passé.
+     dir est corrigé sur place ; vrai s'il a changé. Rend « arrive » quand la place visée est prise et qu'on est déjà tout contre : inutile de pousser */
+  devier(x, dir, dist) {
+    if (!x.obl || x.obv !== this.v || !(x.larg > 0)) return false;
+    const vue = Math.min(dist, 0.03 + x.larg * 2),
+      G = this.genants;
+    let occupe = false;
+    G.length = 0;
+    const noter = (o, r) => {
+      const m = r + x.larg,
+        d = _corpsC.copy(o).sub(x.p).length();
+      /* la destination est au pied de l'obstacle : rien à contourner */
+      if (dist <= d + m * 0.5 && d < m * 1.2) occupe = true;
+      if (d < vue + m && d > m * 0.5 && dist > d - m * 0.5) G.push(o, Math.min(m, d * 0.97)); /* déjà contre : on longe */
+    };
+    for (const o of x.obl) if (!(x.nob && x.nob.includes(o.k))) noter(o.p, o.r);
+    for (let i = 0; i < x.arrets.length; i += 2) noter(x.arrets[i], x.arrets[i + 1]);
+    if (occupe) {
+      if (!(T - x.appuiFin < 0.5)) x.appui = T;
+      x.appuiFin = T;
+      if (T - x.appui > 1.2) return 'arrive';
+    }
+    if (!G.length) return false;
+    _corpsD.crossVectors(x.p, dir);
+    const passe = a => {
+      const c = Math.cos(a),
+        s = Math.sin(a);
+      for (let i = 0; i < G.length; i += 2) {
+        _corpsC.copy(G[i]).sub(x.p);
+        const u = _corpsC.dot(dir),
+          w = _corpsC.dot(_corpsD);
+        if (u * c + w * s > 0 && Math.abs(w * c - u * s) < G[i + 1]) return false;
+      }
+      return true;
+    };
+    const cote = x.devT > T ? x.devS : 0;
+    for (const a of Collisions.ANGLES)
+      for (const s of cote ? [cote] : [1, -1]) {
+        if (!passe(a * s)) continue;
+        if (!a) return false;
+        x.devS = s;
+        x.devT = T + 2.5;
+        dir
+          .multiplyScalar(Math.cos(a))
+          .addScaledVector(_corpsD, Math.sin(a) * s)
+          .normalize();
+        return true;
+      }
+    x.devT = 0;
+    return false;
+  }
+
+  /* un corps allongé compte pour trois : la tête, le ventre, la croupe */
+  noterArret(x, y, r, l) {
+    x.arrets.push(y.p, r);
+    const h = y.h || y.head;
+    if (l && h) for (const k of [-l, l]) x.arrets.push(y.p.clone().addScaledVector(h, k), r);
+  }
+
+  /* celui qui marche sans avancer depuis quatre secondes renonce : il ira ailleurs */
+  renoncer(x, dt) {
+    if (!x.moving || !x.p) {
+      x.bqT = 0;
+      x.bqN = 0;
+      return;
+    }
+    if (!x.bqP) x.bqP = x.p.clone();
+    if (!x.bqT) x.bqP.copy(x.p);
+    if ((x.bqT = (x.bqT || 0) + dt) < 2) return;
+    x.bqN = Sphere.distance(x.p, x.bqP) < 0.0035 ? (x.bqN || 0) + 1 : 0;
+    x.bqT = 0;
+    if (x.bqN < 2) return;
+    x.bqN = 0;
+    x.bute = 1;
+    if (x.tg) x.done = true;
+    x.bl = Math.max(x.bl || 0, 2.6);
+  }
+
   /* les deux points les plus serrés de deux corps allongés, dans _corpsA et _corpsB ; rend leur écart */
   auPlusPres(x, lx, y, ly) {
     let pire = 9;
@@ -20129,14 +20388,16 @@ class Collisions {
     };
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
-    for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
+    for (const w of betes.wolves) add(w, 0.0155 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w), 0.017 * (w.sc || 1));
     /* deux girafes en joute se tiennent flanc à flanc ; les autres leur laissent la place */
     const joute = savane.on && savane.G && savane.G.st === 'duel' ? savane.G.D : [];
     const pr =
       betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
     for (const e of contemplation.walkers)
-      if (e.kind !== 'peng')
-        add(e, (SPR[e.kind] || 0.02) * Math.min(1, (e.sc || 1.45) / 1.45 + 0.2), e.ok || Planete.convientALaCourse, 0, fr(e));
+      if (e.kind !== 'peng') {
+        const k = Math.min(1, (e.sc || 1.45) / 1.45 + 0.2);
+        add(e, (SPR[e.kind] || 0.02) * k, e.ok || Planete.convientALaCourse, 0, fr(e), (SPL[e.kind] || 0) * k);
+      }
     if (savaneEtLagune.on && savaneEtLagune.G)
       for (const e of savaneEtLagune.G.M) add(e, 0.024 * e.sc, Planete.convientAuxElephants, 0, 0, 0.025 * e.sc);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
@@ -20146,13 +20407,15 @@ class Collisions {
       if (s && s.p && !['saut', 'sort', 'pose', 'monte'].includes(s.st)) add(s, 0.02, () => true, 0, 'trcn', 0.024);
     if (jungle.on) {
       for (const m of jungle.C.M)
-        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.0105 : 0.0165, convientALaJungle, 0, 'n');
+        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st))
+          add(m, m.petit ? 0.0085 : 0.0135, convientALaJungle, 0, 'n', m.petit ? 0.006 : 0.013);
         else if (m.eau >= 0.1 && jungle.C.st === 'bain')
           add(m, m.petit ? 0.0082 : 0.013, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
-      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.028, convientALaJungle, 0, 'n');
+      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.017, convientALaJungle, 0, 'n', 0.02);
+      if (jungle.U && ['flotte', 'soleil'].includes(jungle.U.st)) add(jungle.U, 0.014, () => true, 0, 'trcn', 0.03);
       add(jungle.X, 0.025, convientALaJungle, 0, 'nc');
       if (jungle.G) add(jungle.G, 0.011, convientALaJungle, 0, 'nc');
-      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.029, convientALaJungle, 0, 'n');
+      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.022, convientALaJungle, 0, 'n', 0.018);
     }
     if (bushAustralien.on) {
       for (const m of bushAustralien.K.M) add(m, 0.0215, convientAuBush, 0, 'n');
@@ -20160,20 +20423,26 @@ class Collisions {
       if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.015, convientAuBush, 0, 'n');
       if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
+    /* les flamants debout, sauf ceux qui bâtissent ou couvent côte à côte */
+    if (savaneEtLagune.on && savaneEtLagune.F)
+      for (const m of savaneEtLagune.F.M) if (m.st === 'sol' && !m.nid) add(m, 0.012, convientALaLagune, 0, 'trcn');
+    for (const b of savaneEtLagune.on ? savaneEtLagune.E : []) if (b.st === 'sol') add(b, 0.0085, Planete.convientAuxElephants);
     if (savane.on) {
       for (const m of savane.G.M) add(m, m.petit ? 0.014 : 0.022, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.008 : 0.014);
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
       if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
     }
     if (alliances.on) {
+      if (alliances.M)
+        for (const m of alliances.M.S) if (m.st !== 'in') add(m, 0.0125 * m.sc, alliances.M.ok || Planete.convientALaCourse, 'prey', 'n');
       if (alliances.L && alliances.L.st !== 'bond') add(alliances.L, 0.022, Planete.convientALaCourse, 'pred');
       if (alliances.B && alliances.B.st !== 'in') add(alliances.B, 0.018, Planete.convientALaCourse, 'pred');
     }
     for (const f of betes.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, 0.017, Planete.convientALaCourse, 'pred', fr(f));
     for (const b of betes.bears)
       add(b, 0.03, Planete.convientALaCourse, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0, 0.018);
-    for (const b of betesDesPays.boars) add(b, 0.032, Planete.convientALaCourse);
-    for (const k of betesDesPays.kids) add(k, 0.018, Planete.convientALaCourse);
+    for (const b of betesDesPays.boars) add(b, 0.02, Planete.convientALaCourse, 0, 0, 0.018);
+    for (const k of betesDesPays.kids) add(k, 0.009, Planete.convientALaCourse, 0, 0, 0.008);
     for (const r of lapins) if (r.alive && !r.held) add(r, 0.02, Planete.convientALaCourse, 'prey');
     for (const g of betes.hogs) add(g, 0.016, Planete.convientALaCourse, 'prey');
     for (const q of betes.squirrels) if (q.st === 'ground' || q.st === 'run') add(q, 0.011, Planete.convientALaCourse, 'prey', 't');
@@ -20184,6 +20453,12 @@ class Collisions {
     for (const f of betes.ducks)
       for (const e of [f.mom, ...f.kids])
         add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
+    for (const [x, r, , , no, l] of A) {
+      x.larg = r * 0.95 + l * 0.25;
+      x.nob = no;
+      if (x.arrets) x.arrets.length = 0;
+      else x.arrets = [];
+    }
     const k = Math.min(1, dt * 5);
     for (let i = 0; i < A.length; i++) {
       const [x, rx, okx, cx, , lx] = A[i];
@@ -20192,10 +20467,14 @@ class Collisions {
           d = x.p.dot(y.p),
           long = lx + ly,
           mm = rx + ry + long;
-        if (d < 1 - mm * mm * 0.5) continue;
+        if (d < 1 - (mm + 0.05) * (mm + 0.05) * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
         if (x.duel && x.duel === y.duel) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
+        /* celui qui ne bouge pas se contourne, comme un rocher */
+        if (!y.moving && x.moving) this.noterArret(x, y, ry, ly);
+        else if (!x.moving && y.moving) this.noterArret(y, x, rx, lx);
+        if (d < 1 - mm * mm * 0.85) continue;
         let m = rx + ry;
         if (joute.includes(x) && joute.includes(y)) m *= 0.5;
         if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
@@ -20206,12 +20485,16 @@ class Collisions {
         /* deux grands corps qui se saluent se touchent, sans entrer l'un dans l'autre */
         if (lx && ly) m = Math.max(m, (rx + ry) * 0.85);
         const a = long ? this.auPlusPres(x, lx, y, ly) : Math.acos(clamp(d, -1, 1));
-        if (a > m) continue;
-        const push = (m - a) * 0.5 * k;
+        if (a > m * 1.3) continue;
         if (long) _zt.copy(_corpsA).sub(_corpsB);
         else _zt.copy(x.p).sub(y.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+        const cote = dt * 0.012 * clamp((1.3 * m - a) / (0.3 * m), 0, 1);
+        this.contourner(y, _zt, cote, oky);
+        this.contourner(x, _zn.copy(_zt).negate(), cote, okx);
+        if (a > m) continue;
+        const push = (m - a) * 0.5 * k;
         const cede = this.reculer(x.p, _zt, push, okx),
           cedeAussi = this.reculer(y.p, _zt, -push, oky);
         /* l'un des deux est contre l'eau ou la falaise : l'autre fait tout le chemin */
@@ -20246,7 +20529,8 @@ class Collisions {
     const O = this.O,
       ko = Math.min(1, dt * 8);
     for (const [x, rx, okx, , no, lx] of A) {
-      const ra = rx * 0.7;
+      this.renoncer(x, dt);
+      const ra = rx * (lx ? 0.85 : 0.7);
       if (x.obv !== this.v) {
         x.obv = this.v;
         x.obl = O.filter(o => {
@@ -20279,7 +20563,8 @@ class Collisions {
 const _corpsA = new V3(),
   _corpsB = new V3(),
   _corpsC = new V3(),
-  _corpsD = new V3();
+  _corpsD = new V3(),
+  _zn = new V3();
 const collisions = new Collisions();
 /* la cadence : sur un appareil lent, une région sur deux avance à chaque image, d'un pas deux fois plus grand */
 class Cadence {
@@ -42067,11 +42352,11 @@ class SavaneEtLagune {
       for (let i = 1; i < O.length; i++) {
         const a = O[i - 1],
           e = O[i],
-          g = e.petit || a.petit ? 0.062 : 0.086;
+          g = e.petit || a.petit ? 0.1 : 0.128;
         _sp.copy(a.p).addScaledVector(a.head, -g).normalize();
         if (!Planete.convientAuxElephants(_sp)) _sp.copy(a.p);
         if (Sphere.distance(e.p, a.p) > g * 0.8) svVa(e, _sp, v * 1.12, dt);
-        e.tient = e.petit && Sphere.distance(e.p, a.p) < 0.078 && e.moving;
+        e.tient = e.petit && Sphere.distance(e.p, a.p) < 0.108 && e.moving;
       }
       return;
     }
@@ -42104,14 +42389,17 @@ class SavaneEtLagune {
           e.but =
             Sphere.autourDe(
               near,
-              e.petit ? 0.07 : 0.15,
-              q => svLibre(q) && !M.some(o => o !== e && (o.but || o.p).dot(q) > Math.cos(o.petit || e.petit ? 0.05 : 0.08)),
+              e.petit ? 0.12 : 0.2,
+              q =>
+                svLibre(q) &&
+                Sphere.cheminLibre(e.p, q, Planete.convientAuxElephants) &&
+                !M.some(o => o !== e && (o.but || o.p).dot(q) > Math.cos(o.petit || e.petit ? 0.09 : 0.13)),
               14
             ) || e.p.clone();
           e.la = 0;
         }
         if (!e.la) {
-          if (svVa(e, e.but, 0.0075, dt)) {
+          if (svVa(e, e.but, 0.0105, dt)) {
             e.la = 1;
             e.t = rnd(7, 15);
           }
@@ -42292,7 +42580,10 @@ class SavaneEtLagune {
         const t = Sphere.plusProche(arbres, b.p, 0.5, t => t.amt >= 1.2 && !t.dead && !t.sap);
         if (t) {
           b.tr = t;
-          alliances.sEnvolerVers(b, Sphere.decaler(t.p, 0.006, b.i, new V3()), alliances.cimeDe(t) - 0.02 * (b.i % 3), 'perche');
+          const L = Perchoirs.de(t),
+            q = Perchoirs.placer(t, L[(b.i * 3) % L.length], new V3()),
+            y = q.length() + 0.02;
+          alliances.sEnvolerVers(b, q.normalize(), y, 'perche');
           continue;
         }
       }
@@ -43588,7 +43879,8 @@ const svPred = () => [
 function svVa(e, tg, sp, dt) {
   e.tv.copy(tg);
   const d = Sphere.distance(e.p, e.tv);
-  if (d < 0.013) {
+  if (d < 0.013 || e.bute) {
+    e.bute = 0;
     e.moving = 0;
     return true;
   }
@@ -49539,35 +49831,10 @@ function plAbeilles(dt) {
       if (!(A[j + 2].ft > 0)) q.addScaledVector(_zt, -k).normalize();
     }
 }
-/* la branche aux oiseaux : deux rameaux dépassent du feuillage, on s'y range, on se pousse un peu */
-const plBr = Forme.enNombreAvecContour(
-  Forme.assembler([[Forme.cylindre(0.012, 0.02, 1, 6), '#7a5030', matriceTournee(0, 0, 0.5, 1, 1, 1, Math.PI / 2, 0)]]),
-  12,
-  0.008
-);
-const plRang = i => i >> 1;
+const _plA = new V3(),
+  _plB = new V3(),
+  _plCap = new V3();
 
-const plEsp = 0.125,
-  _plA = new V3(),
-  _plB = new V3();
-
-function plBranches() {
-  let i = 0;
-  for (const f of contemplation.flocks) {
-    if (f.st !== 'roost' || !f.tree || f.murm || i > 10 || f.tree.p.dot(contemplation.vc) < Math.cos(0.6)) continue;
-    const S = Dessin.hauteurDuTronc(f.tree),
-      n = f.birds.length,
-      r = Planete.rayonDuSol(f.tree.p) + 0.43 * S;
-    f.axeDuVol(_plA);
-    for (const sd of [1, -1]) {
-      const m = sd > 0 ? Math.ceil(n / 2) : n >> 1;
-      Dessin.repereEn(f.tree.p, _plB.copy(_plA).multiplyScalar(sd), r, 1);
-      _zM.scale(_v5.set(1, 1, 0.3 * S + 0.06 + m * plEsp));
-      plBr.setMatrixAt(i++, _zM);
-    }
-  }
-  plBr.count = i;
-}
 /* les traces : à chacun son pied */
 const plDisq = (r, x, z, sx, sz) => [Forme.cylindre(r, r, 0.005, 9), '#ffffff', Forme.placeSimple(x, 0, z, sx || 1, 1, sz || 1)],
   plTrait = (x, z, l, a, w) => [Forme.boite(w || 0.006, 0.005, l), '#ffffff', matriceTournee(x, 0, z, 1, 1, 1, 0, a)];
@@ -49766,7 +50033,6 @@ function remiseAZeroDesPlaces() {
     if (m.rigT) m.gj = 1;
   placesDeChacun.st = {};
   for (const k in PLT) PLT[k].count = 0;
-  plBr.count = 0;
 }
 function vieDesPlaces(dt) {
   plAbeilles(dt);
@@ -49775,12 +50041,6 @@ function dessinDesPlaces() {
   SOLF.value = confortDeVue.q === 'eco' || (performances.lent && confortDeVue.q !== 'belle') ? 0 : 1;
   /* une empreinte s'efface en une minute : la redessiner une image sur six suffit */
   if (relief.play || (placesDeChacun.image = ((placesDeChacun.image || 0) + 1) % 6) === 0) plTracesFrame();
-  if (relief.play) {
-    plBr.count = 0;
-    return;
-  }
-  plBranches();
-  plBr.instanceMatrix.needsUpdate = true;
 }
 /* ================= Les petites familles =================
    Les jeunes regardent, essaient, ratent, recommencent. Chacun garde un petit apprentissage (app, de 0 à 1) qui monte à chaque essai. */
@@ -67280,7 +67540,7 @@ class Toundra extends Systeme {
     this.N = r0
       ? {
           L: Array.from({ length: TUN.re }, (_, i) =>
-            Animal.naitre(Sphere.placeLibre(r0, 0.07, convientALaToundra, [], 0.026) || r0, { i, sc: i === TUN.re - 1 ? 0.8 : 1.15 }, Renne)
+            Animal.naitre(Sphere.autourDe(r0, 0.12, convientALaToundra, 12) || r0, { i, sc: i === TUN.re - 1 ? 0.8 : 1.15 }, Renne)
           ),
           st: 'broute',
           t: 10,
@@ -67692,6 +67952,8 @@ class Toundra extends Systeme {
     for (const m of this.W.L) add(m, 0.015, convientALaToundra, 0, 0, 0.02);
     if (this.N) for (const m of this.N.L) add(m, 0.018, convientALaToundra, 0, 0, 0.024);
     if (this.F.st !== 'saute') add(this.F, 0.0135, convientALaToundra);
+    for (const l of this.P) add(l, 0.0095, convientALaToundra);
+    for (const l of this.G) if (l.st !== 'trou') add(l, 0.0055, convientALaToundra, 'prey');
   }
 
   zone(r, p, m = 0.05) {
@@ -67842,7 +68104,9 @@ class Toundra extends Systeme {
     }
     const suite = (q, r = 0.018) =>
       W.L.forEach((m, i) => {
-        m.tg = i ? Sphere.autourDe(q, r + 0.008 * i, convientALaToundra, 9) || q : q;
+        /* chacun sa place autour du meneur : à une longueur de loup, pas dans ses pattes */
+        const c = Sphere.decaler(q, r + 0.03 + 0.014 * i, i * 2.4 + W.n, new V3());
+        m.tg = i && convientALaToundra(c) ? c : q;
         m.bl = 0;
       });
     if (W.st === 'repos') {
@@ -68053,7 +68317,8 @@ class Toundra extends Systeme {
           l.tg = Sphere.autourDe(l.p, 0.04, convientALaToundra, 9);
           l.t = 9;
         }
-      } else if (d || !l.tg || Animal.allerA(l, l.tg, 0.009, dt, 4, convientALaToundra) || l.t <= 0) {
+      } else if (d || !l.tg || Animal.allerA(l, l.tg, 0.009, dt, 4, convientALaToundra) || l.t <= 0 || l.bl > 2) {
+        l.bl = 0;
         l.st = 'fige';
         l.t = rnd(3, 7);
       }
@@ -68085,7 +68350,9 @@ class Toundra extends Systeme {
         const m = L[i],
           o = L[i - 1],
           d = Sphere.distance(m.p, o.p);
-        if (d > 0.034) Animal.allerA(m, (m.k9 = o.p), Math.min(0.04, 0.021 + (d - 0.034) * 0.8), dt, 4, convientAuxToisons);
+        /* en file, mais pas le nez dans la queue du précédent */
+        if (m.garderLaDistance(d, 0.088))
+          Animal.allerA(m, (m.k9 = o.p), Math.min(0.04, 0.021 + (d - 0.088) * 0.8), dt, 4, convientAuxToisons);
       }
       if (f || a.bl > 2.5 || G.t <= 0) {
         a.bl = 0;
@@ -68094,7 +68361,7 @@ class Toundra extends Systeme {
         const P = [];
         for (const m of L) {
           m.bl = 0;
-          m.tg = Sphere.placeLibre(a.p, 0.075, convientALaToundra, P, 0.03) || null;
+          m.tg = Sphere.placeLibre(a.p, 0.12, convientALaToundra, P, 0.065) || null;
           if (m.tg) P.push(m.tg);
         }
         if (this.bl > 0.6) this.noter('rennecreuse', a.p);
@@ -77695,7 +77962,7 @@ class CheminsDesBetes extends Systeme {
         const c = roCoeur(M).clone(),
           pr = [];
         for (const m of M) {
-          const q = Sphere.placeLibre(c, 0.085, roOk, pr, 0.036);
+          const q = Sphere.placeLibre(c, 0.13, roOk, pr, 0.07);
           if (q) pr.push(q);
           m.tg = q;
           m.bl = 0;
@@ -77732,7 +77999,7 @@ class CheminsDesBetes extends Systeme {
         C.i += C.s;
       }
       const tr = M[M.length - 1],
-        att = Sphere.distance(tr.p, a.p) > 0.066 * M.length ? 0.35 : 1;
+        att = Sphere.distance(tr.p, a.p) > 0.05 * M.length + 0.04 ? 0.35 : 1;
       if (a.bl > 3) {
         a.bl = 0;
         C.i = clamp(C.i + C.s, 0, P.length - 1);
@@ -77741,15 +78008,16 @@ class CheminsDesBetes extends Systeme {
       Animal.allerA(a, P[C.i], 0.0135 * att, dt, 2.4, Planete.convientAuxElephants);
       for (let i = 1; i < M.length; i++) {
         const m = M[i],
-          o = M[i - 1],
+          /* deux rangs en quinconce plutôt qu'une queue ; le petit, lui, colle à sa mère */
+          o = M[m.petit || i < 2 ? i - 1 : i - 2],
           d = Sphere.distance(m.p, o.p),
-          e = m.petit ? 0.04 : 0.057;
-        if (d > e) {
+          e = m.petit ? 0.06 : i < 2 ? 0.066 : 0.092;
+        if (m.garderLaDistance(d, e)) {
           if (m.bl > 2) {
             m.p.lerp(o.p, 0.12).normalize();
             m.bl = 0;
           }
-          _ro1.crossVectors(o.p, o.h).multiplyScalar(0.007 * (i % 2 ? 1 : -1));
+          _ro1.crossVectors(o.p, o.h).multiplyScalar(i < 2 ? 0.048 : 0);
           m._k = m._k || new V3();
           m._k.copy(o.p).add(_ro1).normalize();
           Animal.allerA(m, m._k, Math.min(0.034, 0.0125 + (d - e) * 0.7), dt, 3, Planete.convientAuxElephants);
@@ -77791,7 +78059,7 @@ class CheminsDesBetes extends Systeme {
         const c = C.e.p,
           pr = [];
         for (const m of M) {
-          m.tg = Sphere.placeLibre(c, 0.15, roOk, pr, 0.05);
+          m.tg = Sphere.placeLibre(c, 0.19, roOk, pr, 0.075);
           if (m.tg) pr.push(m.tg);
           m.bl = 0;
         }
@@ -77802,7 +78070,7 @@ class CheminsDesBetes extends Systeme {
     for (const m of M) {
       if (m.tg) prend(m, 0.0095);
       else if (Math.random() < dt * 0.06)
-        m.tg = Sphere.autourDe(m.p, 0.05, q => roOk(q) && M.every(o => o === m || Sphere.distance(o.p, q) > 0.03), 8);
+        m.tg = Sphere.autourDe(m.p, 0.05, q => roOk(q) && M.every(o => o === m || Sphere.distance(o.p, q) > 0.065), 8);
     }
     if (!C.dit && C.t < 14) {
       C.dit = 1;
@@ -84538,7 +84806,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v461',
+      'Lordsheep v462',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -105537,8 +105805,9 @@ class Tourbiere extends Systeme {
           g.t = rnd(6, 14);
         }
       } else {
-        if (!g.tg) g.tg = g.pe ? Sphere.decaler(G[0].p, 0.012, rnd(0, TAU), new V3()) : this.lieu();
-        if (Animal.allerA(g, g.tg, g.pe ? 0.013 : 0.0095, dt, 3, tbOk) || g.t <= 0) {
+        if (!g.tg) g.tg = g.pe ? Sphere.decaler(G[0].p, 0.036, rnd(0, TAU), new V3()) : this.lieu();
+        if (Animal.allerA(g, g.tg, g.pe ? 0.013 : 0.0095, dt, 3, tbOk) || g.t <= 0 || g.bl > 2) {
+          g.bl = 0;
           g.st = 'fouille';
           g.t = rnd(3, 8);
         }
@@ -143654,7 +143923,7 @@ const BOOK = [
     'Une fleur, une abeille : la suivante patiente en tournant au-dessus.',
     'Une prairie butinée, par beau temps'
   ],
-  ['s_pousse', '🐦', 'Pousse-toi !', 'Sur la branche, l’un se décale et toute la rangée suit.', 'Un arbre où un vol d’oiseaux s’est posé'],
+  ['s_pousse', '🐦', 'Pousse-toi !', 'Dans l’arbre, l’un se décale et les voisins suivent.', 'Un arbre où un vol d’oiseaux s’est posé'],
   [
     's_boue',
     '🟤',

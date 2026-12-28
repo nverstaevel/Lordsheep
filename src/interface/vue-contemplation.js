@@ -205,7 +205,7 @@ class VueContemplation {
         if (!night && Planete.pleut(f.p)) f.rt = Math.max(f.rt || 0, rnd(3, 9));
         if (!f.tree || f.tree.dead || (!night && (f.rt = (f.rt || 0) - dt) <= 0)) {
           f.st = 'fly';
-          for (const b of f.birds) b.pl = undefined;
+          for (const b of f.birds) b.pl = null;
           if (!night) Sons.bruit('flap', f.p);
         }
         continue;
@@ -238,12 +238,7 @@ class VueContemplation {
           continue;
         }
         _zt.copy(f.tree.p).addScaledVector(f.p, -f.p.dot(f.tree.p));
-        if (_zt.lengthSq() > 1e-10)
-          f.h
-            .lerp(_zt.normalize(), Math.min(1, dt * 1.5))
-            .addScaledVector(f.p, -f.p.dot(f.h))
-            .normalize();
-        Animal.faireAvancer(f, f.sp * 1.2, dt);
+        f.rentrer(_zt, dt);
         if (f.p.dot(f.tree.p) > Math.cos(0.012)) {
           f.st = 'roost';
           f.p.copy(f.tree.p);

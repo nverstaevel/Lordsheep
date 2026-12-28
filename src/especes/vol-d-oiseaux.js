@@ -1,10 +1,28 @@
 class VolDOiseaux extends Animal {
+  /* les oies toujours ; les grands oiseaux quand ils voyagent. Hirondelles et moineaux volent en bande, et pour se poser on rompt le V */
   formerLeV() {
-    return !this.murm && (this.k.n === 'oies sauvages' || ecosysteme.si === 0 || ecosysteme.si === 2);
+    const n = this.k.n;
+    if (this.murm || this.st === 'home') return false;
+    return n === 'oies sauvages' || ((n === 'mouettes' || n === 'flamants') && (ecosysteme.si === 0 || ecosysteme.si === 2));
   }
 
-  choisirSonCote(i) {
-    return i % 2 ? -1 : 1;
+  envergure() {
+    return this.k.n === 'oies sauvages' ? TAILLES.goose : TAILLES.bird;
+  }
+
+  /* rejoindre l'arbre : on ralentit d'autant plus qu'on en est près ou qu'on lui tourne le dos. À pleine vitesse, le vol tournait autour sans jamais l'atteindre */
+  rentrer(vers, dt) {
+    const d = vers.length();
+    if (d < 1e-5) return;
+    vers.divideScalar(d);
+    const face = vers.dot(this.h),
+      v = this.sp * 1.2 * clamp(d / 0.12, 0.25, 1) * (0.3 + 0.7 * Math.max(0, face));
+    if (face < -0.96) vers.addScaledVector(_plCap.crossVectors(this.p, this.h), 0.5);
+    this.h
+      .lerp(vers, Math.min(1, dt * 1.1))
+      .addScaledVector(this.p, -this.p.dot(this.h))
+      .normalize();
+    Animal.faireAvancer(this, v, dt);
   }
 
   axeDuVol(out) {
@@ -15,26 +33,25 @@ class VolDOiseaux extends Animal {
     return out.applyAxisAngle(p, a);
   }
 
-  /* la place d'un oiseau perché : position dans _plB, retourne l'altitude */
+  /* la place d'un oiseau perché : position dans _plB, retourne l'altitude.
+     On se pose sur le feuillage, ou au bout des vraies branches quand l'arbre est nu */
   chercherOuSePercher(b, rdt, now) {
-    const S = Dessin.hauteurDuTronc(this.tree),
-      n = this.birds.length,
-      sd = this.choisirSonCote(b.i),
-      k = plRang(b.i),
-      m = Math.ceil(n / 2);
+    const t = this.tree,
+      places = Perchoirs.de(t),
+      n = places.length,
+      /* de temps en temps, le premier se décale, et tout le monde suit */
+      c = now * 0.05 + this.ph,
+      pas = Math.floor(c - b.i * 0.012),
+      L = places[(((b.i + pas) % n) + n) % n];
     this.axeDuVol(_plA);
-    /* de temps en temps, le premier de la rangée se décale, et tout le monde suit */
-    const c = (now * 0.11 + this.ph) % 1,
-      pouss = c < 0.3 ? Math.sin(Math.min(1, Math.max(0, c * 6 - k * 0.16)) * Math.PI) * 0.028 : 0,
-      L = 0.3 * S + 0.045 + k * plEsp + pouss * (sd > 0 ? 1 : 0);
-    b.pl = b.pl === undefined ? L : b.pl + (L - b.pl) * Math.min(1, (rdt || 0) * 5);
-    const d = Math.abs(L - b.pl);
-    if (c > 0.02 && c < 0.1 && !k && n > 5 && this.tree.p.dot(contemplation.vc) > 0.98) placesDeChacun.noterVu('pousse', this.tree.p);
-    _plB
-      .copy(this.tree.p)
-      .addScaledVector(_plA, (sd * b.pl) / R)
-      .normalize();
-    return Planete.rayonDuSol(this.tree.p) + 0.43 * S + 0.062 + Math.min(0.03, d * 1.4);
+    if (!b.pl) b.pl = new V3().copy(L);
+    const d = b.pl.distanceTo(L);
+    b.pl.lerp(L, Math.min(1, (rdt || 0) * 5));
+    if (c % 1 < 0.1 && !b.i && this.birds.length > 5 && t.p.dot(contemplation.vc) > 0.98) placesDeChacun.noterVu('pousse', t.p);
+    Perchoirs.placer(t, b.pl, _plB);
+    const r = _plB.length();
+    _plB.divideScalar(r);
+    return r + 0.04 + Math.min(0.05, d * 0.4);
   }
 
   /* rend l'angle de l'aile ; range dans b : vf aile fermée, vu montée et descente, vt tangage */

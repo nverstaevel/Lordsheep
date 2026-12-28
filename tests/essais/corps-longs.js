@@ -9,6 +9,10 @@ ouvrir({ vp: { width: 200, height: 200 } }).then(async h => {
     const troupeaux = {
       elephants: () => [(__ev('savaneEtLagune').G || { M: [] }).M, e => 0.045 * e.sc, e => 0.02 * e.sc],
       boeufs: () => [(__ev('toundra').M || { L: [] }).L, () => 0.045, () => 0.02],
+      rennes: () => [(__ev('toundra').N || { L: [] }).L, () => 0.04, () => 0.013],
+      loups: () => [__ev('betes').wolves, () => 0.032, () => 0.011],
+      zebres: () => [__ev('cheminsDesBetes').C.M.filter(m => !m.petit), () => 0.045, () => 0.015],
+      cerfs: () => [__ev('contemplation').walkers.filter(e => e.kind === 'deer'), () => 0.04, () => 0.013],
       otaries: () => [__ev('iles').O, () => 0.028, () => 0.009],
       phoques: () => [__ev('vieDesManchots').seals, () => 0.03, () => 0.013],
       autruches: () => [(__ev('autruches').F || { A: [] }).A, () => 0.012, () => 0.012]

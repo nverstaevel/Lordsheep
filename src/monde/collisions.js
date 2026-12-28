@@ -3,8 +3,10 @@
 class Collisions {
   static LONG = [-1, 0, 1];
   static ROND = [0];
+  static ANGLES = [0, 0.35, 0.7, 1.05, 1.4, 1.75];
   static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
+  genants = [];
   oT = 0;
 
   obstacles() {
@@ -80,6 +82,99 @@ class Collisions {
     return false;
   }
 
+  /* v462 : on ne pousse plus l'autre de front, on le contourne, chacun par sa droite s'ils se font face */
+  contourner(x, sens, pas, ok) {
+    const h = x.head || x.h;
+    if (!x.moving || !h) return;
+    const face = h.dot(sens);
+    if (face < 0.3) return;
+    _zb.crossVectors(x.p, h);
+    const cote = _zb.dot(sens);
+    _zb
+      .multiplyScalar((cote > 0.25 ? -1 : cote < -0.25 ? 1 : -1) * pas * face)
+      .add(x.p)
+      .normalize();
+    if (ok(_zb)) x.p.copy(_zb);
+  }
+
+  /* regarder devant soi : si un tronc, un cactus ou une bête arrêtée barre la route, le cap s'écarte juste assez, et l'on garde le même côté jusqu'à l'avoir passé.
+     dir est corrigé sur place ; vrai s'il a changé. Rend « arrive » quand la place visée est prise et qu'on est déjà tout contre : inutile de pousser */
+  devier(x, dir, dist) {
+    if (!x.obl || x.obv !== this.v || !(x.larg > 0)) return false;
+    const vue = Math.min(dist, 0.03 + x.larg * 2),
+      G = this.genants;
+    let occupe = false;
+    G.length = 0;
+    const noter = (o, r) => {
+      const m = r + x.larg,
+        d = _corpsC.copy(o).sub(x.p).length();
+      /* la destination est au pied de l'obstacle : rien à contourner */
+      if (dist <= d + m * 0.5 && d < m * 1.2) occupe = true;
+      if (d < vue + m && d > m * 0.5 && dist > d - m * 0.5) G.push(o, Math.min(m, d * 0.97)); /* déjà contre : on longe */
+    };
+    for (const o of x.obl) if (!(x.nob && x.nob.includes(o.k))) noter(o.p, o.r);
+    for (let i = 0; i < x.arrets.length; i += 2) noter(x.arrets[i], x.arrets[i + 1]);
+    if (occupe) {
+      if (!(T - x.appuiFin < 0.5)) x.appui = T;
+      x.appuiFin = T;
+      if (T - x.appui > 1.2) return 'arrive';
+    }
+    if (!G.length) return false;
+    _corpsD.crossVectors(x.p, dir);
+    const passe = a => {
+      const c = Math.cos(a),
+        s = Math.sin(a);
+      for (let i = 0; i < G.length; i += 2) {
+        _corpsC.copy(G[i]).sub(x.p);
+        const u = _corpsC.dot(dir),
+          w = _corpsC.dot(_corpsD);
+        if (u * c + w * s > 0 && Math.abs(w * c - u * s) < G[i + 1]) return false;
+      }
+      return true;
+    };
+    const cote = x.devT > T ? x.devS : 0;
+    for (const a of Collisions.ANGLES)
+      for (const s of cote ? [cote] : [1, -1]) {
+        if (!passe(a * s)) continue;
+        if (!a) return false;
+        x.devS = s;
+        x.devT = T + 2.5;
+        dir
+          .multiplyScalar(Math.cos(a))
+          .addScaledVector(_corpsD, Math.sin(a) * s)
+          .normalize();
+        return true;
+      }
+    x.devT = 0;
+    return false;
+  }
+
+  /* un corps allongé compte pour trois : la tête, le ventre, la croupe */
+  noterArret(x, y, r, l) {
+    x.arrets.push(y.p, r);
+    const h = y.h || y.head;
+    if (l && h) for (const k of [-l, l]) x.arrets.push(y.p.clone().addScaledVector(h, k), r);
+  }
+
+  /* celui qui marche sans avancer depuis quatre secondes renonce : il ira ailleurs */
+  renoncer(x, dt) {
+    if (!x.moving || !x.p) {
+      x.bqT = 0;
+      x.bqN = 0;
+      return;
+    }
+    if (!x.bqP) x.bqP = x.p.clone();
+    if (!x.bqT) x.bqP.copy(x.p);
+    if ((x.bqT = (x.bqT || 0) + dt) < 2) return;
+    x.bqN = Sphere.distance(x.p, x.bqP) < 0.0035 ? (x.bqN || 0) + 1 : 0;
+    x.bqT = 0;
+    if (x.bqN < 2) return;
+    x.bqN = 0;
+    x.bute = 1;
+    if (x.tg) x.done = true;
+    x.bl = Math.max(x.bl || 0, 2.6);
+  }
+
   /* les deux points les plus serrés de deux corps allongés, dans _corpsA et _corpsB ; rend leur écart */
   auPlusPres(x, lx, y, ly) {
     let pire = 9;
@@ -110,14 +205,16 @@ class Collisions {
     };
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
-    for (const w of betes.wolves) add(w, 0.023 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w));
+    for (const w of betes.wolves) add(w, 0.0155 * (w.sc || 1), Planete.convientALaCourse, 'wolf', fr(w), 0.017 * (w.sc || 1));
     /* deux girafes en joute se tiennent flanc à flanc ; les autres leur laissent la place */
     const joute = savane.on && savane.G && savane.G.st === 'duel' ? savane.G.D : [];
     const pr =
       betes.pack && betes.pack.st === 'hunt' ? betes.pack.prey : null; /* la proie, elle, ne repousse pas les loups qui la chassent */
     for (const e of contemplation.walkers)
-      if (e.kind !== 'peng')
-        add(e, (SPR[e.kind] || 0.02) * Math.min(1, (e.sc || 1.45) / 1.45 + 0.2), e.ok || Planete.convientALaCourse, 0, fr(e));
+      if (e.kind !== 'peng') {
+        const k = Math.min(1, (e.sc || 1.45) / 1.45 + 0.2);
+        add(e, (SPR[e.kind] || 0.02) * k, e.ok || Planete.convientALaCourse, 0, fr(e), (SPL[e.kind] || 0) * k);
+      }
     if (savaneEtLagune.on && savaneEtLagune.G)
       for (const e of savaneEtLagune.G.M) add(e, 0.024 * e.sc, Planete.convientAuxElephants, 0, 0, 0.025 * e.sc);
     for (const g of REGISTRE) if (g.spread) g.spread(add);
@@ -127,13 +224,15 @@ class Collisions {
       if (s && s.p && !['saut', 'sort', 'pose', 'monte'].includes(s.st)) add(s, 0.02, () => true, 0, 'trcn', 0.024);
     if (jungle.on) {
       for (const m of jungle.C.M)
-        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st)) add(m, m.petit ? 0.0105 : 0.0165, convientALaJungle, 0, 'n');
+        if (m.eau < 0.1 && !['bain', 'plonge', 'cache'].includes(jungle.C.st))
+          add(m, m.petit ? 0.0085 : 0.0135, convientALaJungle, 0, 'n', m.petit ? 0.006 : 0.013);
         else if (m.eau >= 0.1 && jungle.C.st === 'bain')
           add(m, m.petit ? 0.0082 : 0.013, q => Planete.altitude(q) < NIVEAU_DES_TERRES + 0.02, 0, 'trcn');
-      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.028, convientALaJungle, 0, 'n');
+      if (['marche', 'guette', 'assis', 'face'].includes(jungle.J.st)) add(jungle.J, 0.017, convientALaJungle, 0, 'n', 0.02);
+      if (jungle.U && ['flotte', 'soleil'].includes(jungle.U.st)) add(jungle.U, 0.014, () => true, 0, 'trcn', 0.03);
       add(jungle.X, 0.025, convientALaJungle, 0, 'nc');
       if (jungle.G) add(jungle.G, 0.011, convientALaJungle, 0, 'nc');
-      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.029, convientALaJungle, 0, 'n');
+      if (jungle.W && jungle.W.M.eau < 0.1 && jungle.W.st !== 'nage') add(jungle.W.M, 0.022, convientALaJungle, 0, 'n', 0.018);
     }
     if (bushAustralien.on) {
       for (const m of bushAustralien.K.M) add(m, 0.0215, convientAuBush, 0, 'n');
@@ -141,20 +240,26 @@ class Collisions {
       if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.015, convientAuBush, 0, 'n');
       if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
+    /* les flamants debout, sauf ceux qui bâtissent ou couvent côte à côte */
+    if (savaneEtLagune.on && savaneEtLagune.F)
+      for (const m of savaneEtLagune.F.M) if (m.st === 'sol' && !m.nid) add(m, 0.012, convientALaLagune, 0, 'trcn');
+    for (const b of savaneEtLagune.on ? savaneEtLagune.E : []) if (b.st === 'sol') add(b, 0.0085, Planete.convientAuxElephants);
     if (savane.on) {
       for (const m of savane.G.M) add(m, m.petit ? 0.014 : 0.022, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.008 : 0.014);
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
       if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
     }
     if (alliances.on) {
+      if (alliances.M)
+        for (const m of alliances.M.S) if (m.st !== 'in') add(m, 0.0125 * m.sc, alliances.M.ok || Planete.convientALaCourse, 'prey', 'n');
       if (alliances.L && alliances.L.st !== 'bond') add(alliances.L, 0.022, Planete.convientALaCourse, 'pred');
       if (alliances.B && alliances.B.st !== 'in') add(alliances.B, 0.018, Planete.convientALaCourse, 'pred');
     }
     for (const f of betes.foxes) if (f.st !== 'pounce' && !f.mouse) add(f, 0.017, Planete.convientALaCourse, 'pred', fr(f));
     for (const b of betes.bears)
       add(b, 0.03, Planete.convientALaCourse, 0, b.ea ? 'trcn' : b.st === 'scratch' || b.st === 'toTree' ? 't' : 0, 0.018);
-    for (const b of betesDesPays.boars) add(b, 0.032, Planete.convientALaCourse);
-    for (const k of betesDesPays.kids) add(k, 0.018, Planete.convientALaCourse);
+    for (const b of betesDesPays.boars) add(b, 0.02, Planete.convientALaCourse, 0, 0, 0.018);
+    for (const k of betesDesPays.kids) add(k, 0.009, Planete.convientALaCourse, 0, 0, 0.008);
     for (const r of lapins) if (r.alive && !r.held) add(r, 0.02, Planete.convientALaCourse, 'prey');
     for (const g of betes.hogs) add(g, 0.016, Planete.convientALaCourse, 'prey');
     for (const q of betes.squirrels) if (q.st === 'ground' || q.st === 'run') add(q, 0.011, Planete.convientALaCourse, 'prey', 't');
@@ -165,6 +270,12 @@ class Collisions {
     for (const f of betes.ducks)
       for (const e of [f.mom, ...f.kids])
         add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
+    for (const [x, r, , , no, l] of A) {
+      x.larg = r * 0.95 + l * 0.25;
+      x.nob = no;
+      if (x.arrets) x.arrets.length = 0;
+      else x.arrets = [];
+    }
     const k = Math.min(1, dt * 5);
     for (let i = 0; i < A.length; i++) {
       const [x, rx, okx, cx, , lx] = A[i];
@@ -173,10 +284,14 @@ class Collisions {
           d = x.p.dot(y.p),
           long = lx + ly,
           mm = rx + ry + long;
-        if (d < 1 - mm * mm * 0.5) continue;
+        if (d < 1 - (mm + 0.05) * (mm + 0.05) * 0.5) continue;
         if (pr && ((x === pr && cy === 'wolf') || (y === pr && cx === 'wolf'))) continue;
         if (x.duel && x.duel === y.duel) continue;
         if (((cx === 'pred' || cx === 'wolf') && cy === 'prey') || ((cy === 'pred' || cy === 'wolf') && cx === 'prey')) continue;
+        /* celui qui ne bouge pas se contourne, comme un rocher */
+        if (!y.moving && x.moving) this.noterArret(x, y, ry, ly);
+        else if (!x.moving && y.moving) this.noterArret(y, x, rx, lx);
+        if (d < 1 - mm * mm * 0.85) continue;
         let m = rx + ry;
         if (joute.includes(x) && joute.includes(y)) m *= 0.5;
         if (x.st === 'rest' && y.st === 'rest') m *= 0.94;
@@ -187,12 +302,16 @@ class Collisions {
         /* deux grands corps qui se saluent se touchent, sans entrer l'un dans l'autre */
         if (lx && ly) m = Math.max(m, (rx + ry) * 0.85);
         const a = long ? this.auPlusPres(x, lx, y, ly) : Math.acos(clamp(d, -1, 1));
-        if (a > m) continue;
-        const push = (m - a) * 0.5 * k;
+        if (a > m * 1.3) continue;
         if (long) _zt.copy(_corpsA).sub(_corpsB);
         else _zt.copy(x.p).sub(y.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+        const cote = dt * 0.012 * clamp((1.3 * m - a) / (0.3 * m), 0, 1);
+        this.contourner(y, _zt, cote, oky);
+        this.contourner(x, _zn.copy(_zt).negate(), cote, okx);
+        if (a > m) continue;
+        const push = (m - a) * 0.5 * k;
         const cede = this.reculer(x.p, _zt, push, okx),
           cedeAussi = this.reculer(y.p, _zt, -push, oky);
         /* l'un des deux est contre l'eau ou la falaise : l'autre fait tout le chemin */
@@ -227,7 +346,8 @@ class Collisions {
     const O = this.O,
       ko = Math.min(1, dt * 8);
     for (const [x, rx, okx, , no, lx] of A) {
-      const ra = rx * 0.7;
+      this.renoncer(x, dt);
+      const ra = rx * (lx ? 0.85 : 0.7);
       if (x.obv !== this.v) {
         x.obv = this.v;
         x.obl = O.filter(o => {
@@ -260,5 +380,6 @@ class Collisions {
 const _corpsA = new V3(),
   _corpsB = new V3(),
   _corpsC = new V3(),
-  _corpsD = new V3();
+  _corpsD = new V3(),
+  _zn = new V3();
 const collisions = new Collisions();

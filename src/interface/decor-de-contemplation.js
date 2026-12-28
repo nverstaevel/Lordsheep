@@ -372,9 +372,27 @@ function czFlock(p) {
    goal = rejoindre le vol (ou sa place dans le V), noise = fantaisie, flee = fuir l'aigle. */
 class VolGroupe {
   libre = { sep: 1.6, ali: 1.0, coh: 0.8, goal: 0.5, noise: 0.35, flee: 2, rN: 0.6, rS: 0.17, vmax: 0.32 };
-  vee = { sep: 0.8, ali: 1.0, coh: 0, goal: 2.4, noise: 0.05, flee: 2, rN: 0.5, rS: 0.12, vmax: 0.4 };
+  vee = { sep: 0.8, ali: 1.0, coh: 0, goal: 2.4, noise: 0.05, flee: 2, rN: 0.5, rS: 0.22, vmax: 0.4 };
   murm = { sep: 5, ali: 1.6, coh: 0.7, goal: 0.45, noise: 0.6, flee: 6, rN: 0.75, rS: 0.36, vmax: 0.9 };
   pose = { sep: 0.6, ali: 0.2, coh: 0, goal: 2.6, noise: 0, flee: 0, rN: 0.3, rS: 0.13, vmax: 0.4 };
+
+  /* v462 : quand le vol change de cap, chacun continue d'abord sur sa lancée puis rejoint sa place. Avant, tout le V tournait d'un bloc, comme une hélice */
+  suivreLeCap(f) {
+    const cap = f.h0 || (f.h0 = f.h.clone());
+    _bo.crossVectors(cap, f.h);
+    const s = clamp(_bo.dot(f.p), -1, 1),
+      c = Math.sqrt(1 - s * s) * (cap.dot(f.h) < 0 ? -1 : 1);
+    cap.copy(f.h);
+    if (f.murm || Math.abs(s) < 1e-6) return;
+    for (const b of f.birds) {
+      const x = b.x,
+        vx = b.vx;
+      b.x = x * c + b.y * s;
+      b.y = b.y * c - x * s;
+      b.vx = vx * c + b.vy * s;
+      b.vy = b.vy * c - vx * s;
+    }
+  }
 
   volGroupe(f, dt) {
     const air = f.st === 'fly' || f.st === 'home',
@@ -405,6 +423,7 @@ class VolGroupe {
         b.z = 0;
         b.vx = b.vy = b.vz = b.nx = b.ny = b.nz = b.roll = 0;
       }
+    this.suivreLeCap(f);
     if (f.murm && air) nuees.murmurer(f, dt, E);
     for (let i = 0; i < n; i++) {
       const b = B[i],
@@ -467,8 +486,9 @@ class VolGroupe {
       } else if (W === this.vee) {
         const k = Math.ceil(b.i / 2),
           sg = b.i % 2 ? 1 : -1;
-        gx = -k * 0.18;
-        gy = sg * k * 0.16;
+        /* une envergure d'écart : les ailes ne se croisent jamais */
+        gx = -k * 0.2 * f.envergure();
+        gy = sg * k * 0.25 * f.envergure();
       }
       fx += (gx - b.x) * W.goal;
       fy += (gy - b.y) * W.goal;

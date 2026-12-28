@@ -443,7 +443,8 @@ const svPred = () => [
 function svVa(e, tg, sp, dt) {
   e.tv.copy(tg);
   const d = Sphere.distance(e.p, e.tv);
-  if (d < 0.013) {
+  if (d < 0.013 || e.bute) {
+    e.bute = 0;
     e.moving = 0;
     return true;
   }

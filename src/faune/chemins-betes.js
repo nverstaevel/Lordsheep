@@ -400,7 +400,7 @@ class CheminsDesBetes extends Systeme {
         const c = roCoeur(M).clone(),
           pr = [];
         for (const m of M) {
-          const q = Sphere.placeLibre(c, 0.085, roOk, pr, 0.036);
+          const q = Sphere.placeLibre(c, 0.13, roOk, pr, 0.07);
           if (q) pr.push(q);
           m.tg = q;
           m.bl = 0;
@@ -437,7 +437,7 @@ class CheminsDesBetes extends Systeme {
         C.i += C.s;
       }
       const tr = M[M.length - 1],
-        att = Sphere.distance(tr.p, a.p) > 0.066 * M.length ? 0.35 : 1;
+        att = Sphere.distance(tr.p, a.p) > 0.05 * M.length + 0.04 ? 0.35 : 1;
       if (a.bl > 3) {
         a.bl = 0;
         C.i = clamp(C.i + C.s, 0, P.length - 1);
@@ -446,15 +446,16 @@ class CheminsDesBetes extends Systeme {
       Animal.allerA(a, P[C.i], 0.0135 * att, dt, 2.4, Planete.convientAuxElephants);
       for (let i = 1; i < M.length; i++) {
         const m = M[i],
-          o = M[i - 1],
+          /* deux rangs en quinconce plutôt qu'une queue ; le petit, lui, colle à sa mère */
+          o = M[m.petit || i < 2 ? i - 1 : i - 2],
           d = Sphere.distance(m.p, o.p),
-          e = m.petit ? 0.04 : 0.057;
-        if (d > e) {
+          e = m.petit ? 0.06 : i < 2 ? 0.066 : 0.092;
+        if (m.garderLaDistance(d, e)) {
           if (m.bl > 2) {
             m.p.lerp(o.p, 0.12).normalize();
             m.bl = 0;
           }
-          _ro1.crossVectors(o.p, o.h).multiplyScalar(0.007 * (i % 2 ? 1 : -1));
+          _ro1.crossVectors(o.p, o.h).multiplyScalar(i < 2 ? 0.048 : 0);
           m._k = m._k || new V3();
           m._k.copy(o.p).add(_ro1).normalize();
           Animal.allerA(m, m._k, Math.min(0.034, 0.0125 + (d - e) * 0.7), dt, 3, Planete.convientAuxElephants);
@@ -496,7 +497,7 @@ class CheminsDesBetes extends Systeme {
         const c = C.e.p,
           pr = [];
         for (const m of M) {
-          m.tg = Sphere.placeLibre(c, 0.15, roOk, pr, 0.05);
+          m.tg = Sphere.placeLibre(c, 0.19, roOk, pr, 0.075);
           if (m.tg) pr.push(m.tg);
           m.bl = 0;
         }
@@ -507,7 +508,7 @@ class CheminsDesBetes extends Systeme {
     for (const m of M) {
       if (m.tg) prend(m, 0.0095);
       else if (Math.random() < dt * 0.06)
-        m.tg = Sphere.autourDe(m.p, 0.05, q => roOk(q) && M.every(o => o === m || Sphere.distance(o.p, q) > 0.03), 8);
+        m.tg = Sphere.autourDe(m.p, 0.05, q => roOk(q) && M.every(o => o === m || Sphere.distance(o.p, q) > 0.065), 8);
     }
     if (!C.dit && C.t < 14) {
       C.dit = 1;

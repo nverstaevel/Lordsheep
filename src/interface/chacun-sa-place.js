@@ -90,35 +90,10 @@ function plAbeilles(dt) {
       if (!(A[j + 2].ft > 0)) q.addScaledVector(_zt, -k).normalize();
     }
 }
-/* la branche aux oiseaux : deux rameaux dépassent du feuillage, on s'y range, on se pousse un peu */
-const plBr = Forme.enNombreAvecContour(
-  Forme.assembler([[Forme.cylindre(0.012, 0.02, 1, 6), '#7a5030', matriceTournee(0, 0, 0.5, 1, 1, 1, Math.PI / 2, 0)]]),
-  12,
-  0.008
-);
-const plRang = i => i >> 1;
+const _plA = new V3(),
+  _plB = new V3(),
+  _plCap = new V3();
 
-const plEsp = 0.125,
-  _plA = new V3(),
-  _plB = new V3();
-
-function plBranches() {
-  let i = 0;
-  for (const f of contemplation.flocks) {
-    if (f.st !== 'roost' || !f.tree || f.murm || i > 10 || f.tree.p.dot(contemplation.vc) < Math.cos(0.6)) continue;
-    const S = Dessin.hauteurDuTronc(f.tree),
-      n = f.birds.length,
-      r = Planete.rayonDuSol(f.tree.p) + 0.43 * S;
-    f.axeDuVol(_plA);
-    for (const sd of [1, -1]) {
-      const m = sd > 0 ? Math.ceil(n / 2) : n >> 1;
-      Dessin.repereEn(f.tree.p, _plB.copy(_plA).multiplyScalar(sd), r, 1);
-      _zM.scale(_v5.set(1, 1, 0.3 * S + 0.06 + m * plEsp));
-      plBr.setMatrixAt(i++, _zM);
-    }
-  }
-  plBr.count = i;
-}
 /* les traces : à chacun son pied */
 const plDisq = (r, x, z, sx, sz) => [Forme.cylindre(r, r, 0.005, 9), '#ffffff', Forme.placeSimple(x, 0, z, sx || 1, 1, sz || 1)],
   plTrait = (x, z, l, a, w) => [Forme.boite(w || 0.006, 0.005, l), '#ffffff', matriceTournee(x, 0, z, 1, 1, 1, 0, a)];
@@ -317,7 +292,6 @@ function remiseAZeroDesPlaces() {
     if (m.rigT) m.gj = 1;
   placesDeChacun.st = {};
   for (const k in PLT) PLT[k].count = 0;
-  plBr.count = 0;
 }
 function vieDesPlaces(dt) {
   plAbeilles(dt);
@@ -326,10 +300,4 @@ function dessinDesPlaces() {
   SOLF.value = confortDeVue.q === 'eco' || (performances.lent && confortDeVue.q !== 'belle') ? 0 : 1;
   /* une empreinte s'efface en une minute : la redessiner une image sur six suffit */
   if (relief.play || (placesDeChacun.image = ((placesDeChacun.image || 0) + 1) % 6) === 0) plTracesFrame();
-  if (relief.play) {
-    plBr.count = 0;
-    return;
-  }
-  plBranches();
-  plBr.instanceMatrix.needsUpdate = true;
 }

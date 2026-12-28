@@ -252,11 +252,11 @@ class SavaneEtLagune {
       for (let i = 1; i < O.length; i++) {
         const a = O[i - 1],
           e = O[i],
-          g = e.petit || a.petit ? 0.062 : 0.086;
+          g = e.petit || a.petit ? 0.1 : 0.128;
         _sp.copy(a.p).addScaledVector(a.head, -g).normalize();
         if (!Planete.convientAuxElephants(_sp)) _sp.copy(a.p);
         if (Sphere.distance(e.p, a.p) > g * 0.8) svVa(e, _sp, v * 1.12, dt);
-        e.tient = e.petit && Sphere.distance(e.p, a.p) < 0.078 && e.moving;
+        e.tient = e.petit && Sphere.distance(e.p, a.p) < 0.108 && e.moving;
       }
       return;
     }
@@ -289,14 +289,17 @@ class SavaneEtLagune {
           e.but =
             Sphere.autourDe(
               near,
-              e.petit ? 0.07 : 0.15,
-              q => svLibre(q) && !M.some(o => o !== e && (o.but || o.p).dot(q) > Math.cos(o.petit || e.petit ? 0.05 : 0.08)),
+              e.petit ? 0.12 : 0.2,
+              q =>
+                svLibre(q) &&
+                Sphere.cheminLibre(e.p, q, Planete.convientAuxElephants) &&
+                !M.some(o => o !== e && (o.but || o.p).dot(q) > Math.cos(o.petit || e.petit ? 0.09 : 0.13)),
               14
             ) || e.p.clone();
           e.la = 0;
         }
         if (!e.la) {
-          if (svVa(e, e.but, 0.0075, dt)) {
+          if (svVa(e, e.but, 0.0105, dt)) {
             e.la = 1;
             e.t = rnd(7, 15);
           }
@@ -477,7 +480,10 @@ class SavaneEtLagune {
         const t = Sphere.plusProche(arbres, b.p, 0.5, t => t.amt >= 1.2 && !t.dead && !t.sap);
         if (t) {
           b.tr = t;
-          alliances.sEnvolerVers(b, Sphere.decaler(t.p, 0.006, b.i, new V3()), alliances.cimeDe(t) - 0.02 * (b.i % 3), 'perche');
+          const L = Perchoirs.de(t),
+            q = Perchoirs.placer(t, L[(b.i * 3) % L.length], new V3()),
+            y = q.length() + 0.02;
+          alliances.sEnvolerVers(b, q.normalize(), y, 'perche');
           continue;
         }
       }

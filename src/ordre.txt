@@ -34,6 +34,7 @@ especes/pic.js
 especes/renard.js
 especes/tortue.js
 especes/vol-d-oiseaux.js
+especes/perchoirs.js
 noyau/amorti.js
 noyau/regard.js
 monde/horloge.js

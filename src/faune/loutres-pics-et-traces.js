@@ -73,12 +73,13 @@ const okOt = q => {
 /* --- sangliers --- */
 function z3Boars(dt) {
   for (const S of betesDesPays.boars) {
-    if (S.et && grandEte.bete(S, S.et, dt)) continue;
-    const kids = betesDesPays.kids.filter(k => k.mom === S),
+    /* à l'ombre par grande chaleur, la laie a sa propre vie ; ses petits la suivent quand même (ils restaient plantés là) */
+    const ombre = S.et && grandEte.bete(S, S.et, dt),
+      kids = betesDesPays.kids.filter(k => k.mom === S),
       night = Horloge.faitNuit(S.p);
     const fox = betes.foxes.find(f => f.st !== 'sleep' && kids.some(k => k.p.dot(f.p) > Math.cos(0.04)));
     S.cc = Math.max(0, (S.cc || 0) - dt);
-    if (fox && S.st !== 'charge' && !(S.cc > 0)) {
+    if (!ombre && fox && S.st !== 'charge' && !(S.cc > 0)) {
       S.cc = 90;
       S.st = 'charge';
       S.t = 2.5;
@@ -87,7 +88,9 @@ function z3Boars(dt) {
       contemplation.evenement('charge', S.p);
       Carnet.remarquer('charge', S.p);
     }
-    if (S.st === 'charge') {
+    if (ombre) {
+      /* rien de plus */
+    } else if (S.st === 'charge') {
       Animal.marcherVers(S, S.fox.p, 0.03, dt, Planete.convientALaCourse);
       if (S.fox.st !== 'pounce') {
         S.fox.st = 'walk';
@@ -489,4 +492,6 @@ function z3Ground(dt) {
   if (betesDesPays.digs.some(d => d.t > d.life)) betesDesPays.digs = betesDesPays.digs.filter(d => d.t <= d.life);
 }
 /* chacun garde sa place : les grosses bêtes du sol se repoussent doucement quand elles se chevauchent (même d'espèces différentes) */
-const SPR = { deer: 0.031, camel: 0.045, peng: 0.017 };
+const SPR = { deer: 0.02, camel: 0.027, peng: 0.017 },
+  /* ce que le corps dépasse, devant et derrière */
+  SPL = { deer: 0.02, camel: 0.028 };

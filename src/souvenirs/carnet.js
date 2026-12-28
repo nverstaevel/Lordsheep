@@ -2943,7 +2943,7 @@ const BOOK = [
     'Une fleur, une abeille : la suivante patiente en tournant au-dessus.',
     'Une prairie butinée, par beau temps'
   ],
-  ['s_pousse', '🐦', 'Pousse-toi !', 'Sur la branche, l’un se décale et toute la rangée suit.', 'Un arbre où un vol d’oiseaux s’est posé'],
+  ['s_pousse', '🐦', 'Pousse-toi !', 'Dans l’arbre, l’un se décale et les voisins suivent.', 'Un arbre où un vol d’oiseaux s’est posé'],
   [
     's_boue',
     '🟤',

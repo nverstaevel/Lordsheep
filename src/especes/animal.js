@@ -513,6 +513,12 @@ class Animal {
     _d.copy(target).addScaledVector(p, -dot);
     if (_d.lengthSq() < 1e-12) _d.copy(e.head);
     _d.normalize();
+    const detour = collisions.devier(e, _d, dist);
+    if (detour === 'arrive') {
+      e.stall = 0;
+      return true;
+    }
+    if (detour) e.stall = Math.max(0, (e.stall || 0) - dt * 0.7);
     if (vieDesPlantes && vieDesPlantes.on && spd < 0.032 && dist > 0.024 && Math.abs(p.y) < 0.94) vegetationVivante.courber(p, _d);
     const s = Math.min(spd * dt, dist),
       free = !ok(p);
@@ -579,8 +585,12 @@ class Animal {
       m.kt = 0;
     }
     if (d < 0.0015) return true;
-    Animal.tournerVers(m, q, dt * tour);
-    _k3.copy(q).sub(m.p).normalize();
+    _k3.copy(q).addScaledVector(m.p, -m.p.dot(q));
+    if (_k3.lengthSq() < 1e-14) return true;
+    const detour = collisions.devier(m, _k3.normalize(), d);
+    if (detour === 'arrive') return true;
+    if (detour) Animal.prendreLeCap(m, _k3, dt * tour);
+    else Animal.tournerVers(m, q, dt * tour);
     v = gestesDuQuotidien.avancer(m, _k3, d, v, dt);
     _k3
       .multiplyScalar(Math.min(d, v * dt))
@@ -594,6 +604,13 @@ class Animal {
     m.p.copy(_k3);
     m.moving = 1;
     return d < 0.003;
+  }
+
+  /* suivre sans marcher sur les talons : on s'arrête à la bonne distance, on ne repart que lorsqu'elle s'est vraiment ouverte */
+  garderLaDistance(d, e) {
+    if (d < e) this.suit = 0;
+    else if (d > e * 1.12) this.suit = 1;
+    return !!this.suit;
   }
 
   static naitre(p, o, Espece = Animal) {

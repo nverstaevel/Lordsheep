@@ -307,8 +307,9 @@ class Tourbiere extends Systeme {
           g.t = rnd(6, 14);
         }
       } else {
-        if (!g.tg) g.tg = g.pe ? Sphere.decaler(G[0].p, 0.012, rnd(0, TAU), new V3()) : this.lieu();
-        if (Animal.allerA(g, g.tg, g.pe ? 0.013 : 0.0095, dt, 3, tbOk) || g.t <= 0) {
+        if (!g.tg) g.tg = g.pe ? Sphere.decaler(G[0].p, 0.036, rnd(0, TAU), new V3()) : this.lieu();
+        if (Animal.allerA(g, g.tg, g.pe ? 0.013 : 0.0095, dt, 3, tbOk) || g.t <= 0 || g.bl > 2) {
+          g.bl = 0;
           g.st = 'fouille';
           g.t = rnd(3, 8);
         }

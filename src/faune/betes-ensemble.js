@@ -287,8 +287,9 @@ function czSim4(dt) {
   if (pod)
     for (const f of contemplation.flocks)
       if (f.k.n === 'mouettes' && f.st === 'fly' && f.p.dot(pod.p) > Math.cos(0.7)) {
-        if (f.p.dot(pod.p) > Math.cos(0.05)) {
-          Animal.faireTourner(f, dt * 0.9);
+        if (f.p.dot(pod.p) > Math.cos(0.1)) {
+          /* un grand cercle au-dessus d'eux, plutôt qu'une toupie */
+          Animal.faireTourner(f, dt * 0.35);
           if (Math.random() < dt * 0.1) {
             Carnet.remarquer('gulls', f.p);
             contemplation.evenement('gulls', f.p);

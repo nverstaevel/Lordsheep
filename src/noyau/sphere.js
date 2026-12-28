@@ -35,6 +35,22 @@ class Sphere {
     return new V3(rn() - 0.5, rn() - 0.5, rn() - 0.5).addScaledVector(p, 0).cross(p).normalize();
   }
 
+  /* tout droit d'ici à là, sans rien qui arrête ? */
+  static cheminLibre(p, q, ok) {
+    const v = new V3();
+    for (let i = 1; i < 7; i++)
+      if (
+        !ok(
+          v
+            .copy(p)
+            .lerp(q, i / 7)
+            .normalize()
+        )
+      )
+        return false;
+    return true;
+  }
+
   static autourDe(p, maxA, pred, tries = 20) {
     for (let i = 0; i < tries; i++) {
       const q = Sphere.decaler(p, Math.sqrt(Math.random()) * maxA, Math.random() * TAU, new V3());
