@@ -499,6 +499,7 @@ loupe/lever-les-yeux.js
 interface/pause.js
 interface/genese.js
 souvenirs/stockage.js
+interface/dessins-du-menu.js
 interface/choix-du-mode.js
 interface/boucle.js
 page/fin.html

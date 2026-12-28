@@ -494,7 +494,7 @@ async function tlLit() {
 }
 
 tempsLong.brancher();
-$('czpPh').insertAdjacentHTML('afterend', '<button id="czpIci">📌 Une photo d’ici, à chaque saison</button>');
+$('czpPh').insertAdjacentHTML('afterend', '<button id="czpIci">📌 Photo des saisons</button>');
 $('czpIci').addEventListener('click', () => {
   ouvrirLaPause(false);
   tempsLong.ici();
