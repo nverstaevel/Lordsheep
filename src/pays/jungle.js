@@ -539,7 +539,7 @@ class Jungle extends Chronique {
         go(this.rive(a + Math.PI + rnd(-0.4, 0.4), 0.015), 'nage', 45);
       } else go(this.zone(0.19, m.p), 'marche', 40);
     }
-    const q = _j1.copy(m.p).addScaledVector(m.h, -0.02).addScaledVector(_j2.crossVectors(m.p, m.h), 0.008).normalize().clone(),
+    const q = _j1.copy(m.p).addScaledVector(m.h, -0.026).addScaledVector(_j2.crossVectors(m.p, m.h), 0.02).normalize().clone(),
       d = Sphere.distance(q, b.p);
     if (d > 0.012 || (b.ok && d > 0.004)) {
       b.ok = 1;

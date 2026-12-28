@@ -3,12 +3,15 @@
 class Collisions {
   static LONG = [-1, 0, 1];
   static ROND = [0];
+  static VIFS = new Set(['flee', 'fuite', 'chase', 'chasse', 'hunt', 'course', 'bond', 'jeu', 'joue', 'duel']);
   static ANGLES = [0, 0.35, 0.7, 1.05, 1.4, 1.75];
   static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
   genants = [];
   nombres = new Float64Array(0);
   oT = 0;
+  tour = 0;
+  presents = [];
 
   obstacles() {
     const vc = contemplation.vc,
@@ -178,6 +181,119 @@ class Collisions {
     x.bl = Math.max(x.bl || 0, 2.6);
   }
 
+  /* v464 : qui piétine sans avancer (poussé d'un côté, tiré de l'autre) s'arrête pour de bon, souffle un moment, puis réessaie.
+     tenir : avant les poussées, on rend sa place à celui qui patiente */
+  tenir(x) {
+    if (!(x.halte > 0)) return;
+    if (this.presse(x) || x.haltP.distanceToSquared(x.p) > 0.0004 || x.haltN !== this.tour - 1) {
+      x.halte = 0;
+      return;
+    }
+    x.p.copy(x.haltP);
+    x.moving = 0;
+  }
+
+  /* prise entre deux obstacles, une bête était renvoyée de l'un à l'autre à chaque pas : une poussée qui se retourne perd de sa force,
+     et l'on ne dépasse jamais l'allure d'un pas de côté */
+  amortir(x, dt) {
+    const c = _corpsC.copy(x.p).sub(x.pousP),
+      l = c.length(),
+      der = (x.pousD = x.pousD || new V3());
+    if (x.pousG === undefined) x.pousG = 1;
+    if (l < 1e-6) {
+      x.pousG = Math.min(1, x.pousG + dt * 0.3);
+      der.multiplyScalar(0.8);
+      return;
+    }
+    const sens = c.dot(der);
+    x.pousG = clamp(sens < 0 ? x.pousG * 0.55 : x.pousG * (1 + dt * 2.5), 0.04, 1);
+    der.copy(c);
+    const g = Math.min(x.pousG, (0.07 * dt) / l);
+    x.p.copy(x.pousP).addScaledVector(c, g).normalize();
+    /* coincée pour de bon : elle se dégage, à petits pas, vers la première place libre */
+    if (x.pousG < 0.15 && l > 0.0008) this.degager(x, dt);
+  }
+
+  degager(x, dt) {
+    if (!(x.degT > T)) {
+      x.degT = T + 4;
+      x.degQ = this.placeAutour(x);
+    }
+    if (!x.degQ) return;
+    _corpsD.copy(x.degQ).sub(x.p);
+    const d = _corpsD.length();
+    if (d < 0.002) return;
+    x.p.addScaledVector(_corpsD, Math.min(1, (0.014 * dt) / d)).normalize();
+  }
+
+  placeAutour(x) {
+    const ok = x.pousO,
+      q = new V3();
+    for (const r of [0.018, 0.032, 0.05, 0.07])
+      for (let i = 0; i < 10; i++) {
+        Sphere.decaler(x.p, r, i * 0.6283 + r * 40, q);
+        if (ok && !ok(q)) continue;
+        if (x.obl.some(o => !(x.nob && x.nob.includes(o.k)) && o.p.distanceTo(q) < o.r + x.larg * 1.25)) continue;
+        let libre = true;
+        for (const [y, r, , , , l] of this.presents) {
+          if (y !== x && y.p.distanceToSquared(q) < (r + l * 0.7 + x.larg) ** 2) {
+            libre = false;
+            break;
+          }
+        }
+        if (libre) return q;
+      }
+    return null;
+  }
+
+  /* ceux-là ont une raison de bouger comme ils bougent */
+  presse(x) {
+    if (x.run > 0 || x.al > 0 || x.cra || x.cax || x.duel || x.cap > 0 || x.adieu > 0 || x.job === 4 || x.thT > 0) return true;
+    return Collisions.VIFS.has(x.st) || (x.halV > 0.06 && !(x.halte > 0));
+  }
+
+  /* patienter : après les poussées, on compare le chemin parcouru à celui qui a servi */
+  patienter(x, dt) {
+    if (!x.haltP) {
+      x.haltP = x.p.clone();
+      x.haltD = new V3();
+      x.halV = x.haltT = x.halte = 0;
+      x.haltN = this.tour;
+      return;
+    }
+    _corpsC.copy(x.p).sub(x.haltP);
+    x.haltP.copy(x.p);
+    const suite = x.haltN === this.tour - 1,
+      pas = _corpsC.length();
+    x.haltN = this.tour;
+    if (x.halte > 0) {
+      x.halte -= dt;
+      return;
+    }
+    if (!suite || pas > 0.03) {
+      x.haltD.set(0, 0, 0);
+      x.halV = x.haltT = 0;
+      return;
+    }
+    const k = Math.min(1, dt / 2.2);
+    x.haltD.lerp(_corpsC.divideScalar(Math.max(dt, 1e-3)), k);
+    x.halV += (pas / Math.max(dt, 1e-3) - x.halV) * k;
+    const vain = x.halV > 0.0015 && x.haltD.length() < x.halV * 0.38;
+    x.haltT = clamp(x.haltT + (vain && !this.presse(x) ? dt : -dt), 0, 2);
+    if (x.haltT < 1.1) return;
+    x.haltT = 0;
+    x.halV = 0;
+    x.haltD.set(0, 0, 0);
+    /* s'il rebute au même endroit, il attend un peu plus à chaque fois */
+    x.haltK = T - (x.haltQ || -99) < 14 ? Math.min(4, (x.haltK || 1) * 1.6) : 1;
+    x.halte = rnd(2.5, 5) * x.haltK;
+    x.haltQ = T + x.halte;
+    x.bute = 1;
+    x.moving = 0;
+    if (x.tg) x.done = true;
+    x.bl = Math.max(x.bl || 0, 2.6);
+  }
+
   /* les deux points les plus serrés de deux corps allongés, dans _corpsA et _corpsB ; rend leur écart */
   auPlusPres(x, lx, y, ly) {
     let pire = 9;
@@ -273,7 +389,12 @@ class Collisions {
     for (const f of betes.ducks)
       for (const e of [f.mom, ...f.kids])
         add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
-    for (const [x, r, , , no, l] of A) {
+    this.tour++;
+    this.presents = A;
+    for (const [x, r, okx, , no, l] of A) {
+      this.tenir(x);
+      x.pousP = (x.pousP || new V3()).copy(x.p);
+      x.pousO = okx;
       x.larg = r * 0.95 + l * 0.25;
       x.nob = no;
       if (x.arrets) x.arrets.length = 0;
@@ -393,6 +514,8 @@ class Collisions {
         /* une destination dans l'obstacle : on la tient pour atteinte */
         if (x.tg && x.tg.dot(o.p) > Math.cos(m)) x.done = true;
       }
+      this.amortir(x, dt);
+      this.patienter(x, dt);
     }
   }
 }

@@ -190,7 +190,14 @@ class Climats extends Systeme {
 
   ligne(tod) {
     if (!this.on || !this.Z.length || positionDeVue.d > 19 || plongee.on) return '';
-    const k = climatEn(contemplation.vc),
+    /* l'eau d'une anse, avec la plage sous les yeux, n'est pas la pleine mer */
+    const p = contemplation.vc,
+      vu = climatEn(p),
+      k =
+        vu === 'mer' &&
+        [0, 1, 2, 3, 4, 5, 6, 7].some(i => Planete.altitude(Sphere.decaler(p, 0.13, i * 0.785, new V3())) > NIVEAU_DES_TERRES)
+          ? 'cote'
+          : vu,
       D = CLD[k];
     return `${D[1]} · ${clSais(k)} · ${tod}`;
   }

@@ -909,8 +909,8 @@ class SavaneEtLagune {
       }
       if (F.st === 'parade') {
         _sq.crossVectors(F.pc, F.D);
-        const x = ((m.i % col) - (col - 1) / 2) * 0.0245 + 0.003 * Math.sin(m.ph),
-          z = (Math.floor(m.i / col) - (M.length / col - 1) / 2) * 0.0265;
+        const x = ((m.i % col) - (col - 1) / 2) * 0.031 + 0.003 * Math.sin(m.ph),
+          z = (Math.floor(m.i / col) - (M.length / col - 1) / 2) * 0.033;
         _sp.copy(F.pc).addScaledVector(_sq, x).addScaledVector(F.D, z).normalize();
         const d = Sphere.distance(m.p, _sp);
         if (d > 0.0012 && convientALaLagune(_sp)) {
@@ -928,7 +928,10 @@ class SavaneEtLagune {
       }
       if (!m.tg || (F.st === 'filtre' && m.t <= 0)) {
         m.t = rnd(5, 12);
-        m.tg = Sphere.autourDe(F.c, 0.115, convientALaLagune, 14) || m.p.clone();
+        /* chacun son coin d'eau : on choisit une place où personne ne filtre déjà */
+        m.tg =
+          Sphere.autourDe(F.c, 0.14, q => convientALaLagune(q) && M.every(o => o === m || o.p.distanceToSquared(q) > 0.0016), 30) ||
+          m.p.clone();
       }
       if (Sphere.distance(m.p, m.tg) > 0.012) {
         if (Animal.marcherVers(m, m.tg, F.st === 'dort' ? 0.009 : 0.0042, dt, convientALaLagune) || m.done) {
@@ -943,7 +946,7 @@ class SavaneEtLagune {
         const a = M[i],
           b = M[j],
           d = a.p.distanceTo(b.p),
-          r = F.st === 'dort' ? 0.023 : 0.027;
+          r = F.st === 'dort' ? 0.028 : F.st === 'parade' ? 0.029 : 0.038;
         if (d > r || d < 1e-7 || a.nid || b.nid) continue;
         _oa
           .copy(a.p)

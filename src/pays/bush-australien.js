@@ -363,7 +363,7 @@ class BushAustralien extends Chronique {
         if (!k || m.t <= 0) {
           m.st = 'marche';
           m.tg = null;
-        } else if (Sphere.distance(k.p, m.p) > 0.034) Animal.allerA(m, k.p, 0.02, dt, 3, convientAuBush);
+        } else if (Sphere.distance(k.p, m.p) > 0.044) Animal.allerA(m, k.p, 0.02, dt, 3, convientAuBush);
         else {
           Animal.tournerVers(m, k.p, dt * 5);
           if (!m.cu) {

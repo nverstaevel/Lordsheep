@@ -1,4 +1,9 @@
 class Lapin extends Animal {
+  /* à deux autour d'une touffe, chacun broute son bord : inutile de pousser le premier arrivé */
+  aTable(touffe) {
+    return lapins.some(r => r !== this && r.alive && r.p.dot(touffe.p) > 0.99968);
+  }
+
   vivreSaJournee(dt) {
     if (vieDesPlantes.on && this.hunger > 1.5 && lapins.length < 8) this.hunger = 0.9; /* les derniers trouvent toujours un brin d'herbe */
     this.age += dt;
@@ -82,9 +87,15 @@ class Lapin extends Animal {
           Sphere.plusProche(herbes, this.p, 0.7, g => g.bloom > 0 && g.amount > 0.12) ||
           (vieDesPlantes.on && Sphere.plusProche(herbes, this.p, 0.3, g => g.amount > 0.4 && !(this.no && this.no.includes(g)))) ||
           Sphere.plusProche(herbes, this.p, 0.5, g => g.amount > 0.12 && !(this.no && this.no.includes(g)));
+      /* la touffe est prise, on n'y arrive pas : on en cherche une autre */
+      if (this.bute && this.patch) {
+        this.no = [...(this.no || []).slice(-3), this.patch];
+        this.patch = null;
+      }
+      this.bute = 0;
       if (!this.patch) {
         if (!this.tg || Animal.marcherVers(this, this.tg, 0.03, dt, ok)) this.tg = Sphere.autourDe(this.p, 0.2, ok, 8);
-      } else if (this.p.dot(this.patch.p) > Math.cos(0.02)) {
+      } else if (this.p.dot(this.patch.p) > Math.cos(this.aTable(this.patch) ? 0.046 : 0.02)) {
         this.job = 1;
         const a = Math.min(this.patch.amount, (vieDesPlantes.on ? 0.1 : 0.13) * dt);
         if (Math.random() < dt * 1.2) lancerGerbe(0, this.patch.p, ['#6cc24a', '#9be07a'], 1, 0.25, 0.5, 0.5, 0.035, 2.5);
