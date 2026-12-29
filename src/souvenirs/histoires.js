@@ -311,8 +311,7 @@ class Histoires extends Systeme {
     if (b.hidden === !!ok) b.hidden = !ok;
     if (!ok) return;
     geRond(b, this.on ? '⏹' : '📜', this.on ? 'Arrêter l’histoire' : 'Raconter sa journée');
-    const v = $('czVieB'),
-      a = $('czFol'),
+    const a = $('czFol'),
       y = Math.round(a.offsetTop + a.offsetHeight + 8) + 'px';
     if (b.style.top !== y) b.style.top = y;
   }

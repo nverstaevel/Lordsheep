@@ -515,7 +515,7 @@ class RoueDeLaVie {
         j.alt +=
           (Math.max(0, Planete.rayonDuSol(j.r) - Planete.rayonDuSol(j.p)) + Math.min(2.4, (d / 0.12) * 1.5) - j.alt) * Math.min(1, dt * 2);
       } else {
-        j.alt *= 0.94;
+        j.alt *= Math.exp(-3.7 * dt);
         if (!nt) {
           j.st = 'vol';
           j.c.copy(j.p);
@@ -1097,7 +1097,6 @@ class RoueDeLaVie {
       const v = G.v;
       go(v.p, Planete.rayonDuSol(v.p) + v.alt + 0.3, 8);
       if (v.st === 'vol' && G.t.startsWith('La vie s’en')) {
-        const x = 0;
         this.noter(G, 'rapace', 'Portée par l’air chaud, très haut');
         confortDeVue.zd = 16;
       }
@@ -1112,7 +1111,6 @@ class RoueDeLaVie {
         lancerGerbe(0, q, ['#ffffff', '#f2ede2'], 3, 0.2, 0.6, 0.6, 0.03, 2);
         G.T = cercleDeLaVie.humusCe(q, 0.5);
         this.noter(G, 'sol', 'Retombée du ciel, la vie retrouve la terre');
-        if (G.T) G.p.copy(G.p);
       }
       return;
     }

@@ -226,8 +226,7 @@ class Toundra extends Systeme {
               }
           }
         }
-        const G = this.M,
-          bz = orages.entrer(this.c, 'blizzard');
+        const G = this.M;
         for (const m of [...G.L, ...G.V]) {
           m.suivreEnDouceur(k8);
           if (!see(m.vp)) continue;

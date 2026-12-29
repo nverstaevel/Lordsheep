@@ -65,7 +65,6 @@ class GrandEte extends Chronique {
       for (let i = 0; i < 6; i++)
         for (let j = 0; j < etSect[i]; j++) {
           const n = etSect[i],
-            ca = ((j + 0.5) / n) * TAU,
             cr = (ETR * (etRay[i] + etRay[i + 1])) / 2,
             hu = clamp((cr - rw) / (ETR * 0.42), 0, 1),
             g = 0.06 + 0.2 * hu * sec,

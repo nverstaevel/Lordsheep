@@ -9,7 +9,11 @@ Rien à installer : il suffit de recharger la page.
 
 ## À venir
 
-Rien pour l’instant.
+- Le martin-pêcheur ne disparaît plus après un plongeon trop lointain.
+- Les bêtes couchées restent à leur place : leurs voisines ne les font plus glisser dans l’herbe, elles les contournent.
+- Une petite bête ne pousse plus une grande : c’est elle qui s’écarte.
+- La planète ne se fige plus si un de ses habitants rencontre un imprévu : le reste continue de vivre.
+- Un éléphant arrêté par un cactus n’insiste plus, il s’arrête là.
 
 ## 1.0 — 28 décembre 2026
 

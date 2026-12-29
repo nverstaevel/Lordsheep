@@ -675,12 +675,11 @@ class PetitsMondesDeNuit extends Chronique {
     }
     C.t += dt;
     const jour = pmEl(C.m) > 0.1;
-    let ar = 0;
+
     for (const k of C.K) {
       k.moving = 0;
       k.k = clamp(k.k + (C.fin ? -1 : 1) * dt * 0.5, 0, 1);
       if (k.st === 'mare') {
-        ar++;
         k.w -= dt;
         if (k.w <= 0) {
           k.w = rnd(3, 8);

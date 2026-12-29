@@ -31,7 +31,6 @@ function gqPose(G, q, o) {
     d = G.d;
   if (!GQT[k]) return;
   const u = rnDoux(monterPuisRedescendre(t, 0.1, 0.7, d - 0.8, d - 0.1)),
-    chat = G.b === 'fox' || G.b === 'wolf' || G.b === 'lynx',
     bas = q.f > 0.5;
   if (k === 'ebroue') {
     o.h = 0.22 * u;

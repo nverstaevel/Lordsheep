@@ -572,8 +572,7 @@ class SousLaSurface extends Systeme {
     }
     if (S === 'flotte' || S === 'radeau' || S === 'mange' || S === 'toilette') {
       l.r += (haut - l.r) * Math.min(1, dt * 4);
-      /* la nuit, on se serre et on se tient par la patte */ const ra = nu ? 1 : 0,
-        a = (l.i * TAU) / this.L.length + this.ti * 0.02;
+      /* la nuit, on se serre et on se tient par la patte */ const a = (l.i * TAU) / this.L.length + this.ti * 0.02;
       if (nu && S !== 'mange') {
         l.st = 'radeau';
         Sphere.decaler(F.p, 0.0088, a, _sm1);

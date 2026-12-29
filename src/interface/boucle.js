@@ -55,7 +55,7 @@ function boucle() {
         pas = dt / Math.max(1, Math.ceil(dt / pm - 0.2));
       while (dt > 1e-6) {
         const s = Math.min(pas, dt);
-        sim(s);
+        Secours.tenter('vie', sim, s);
         dt -= s;
         if (pm > 0.05 && performance.now() - t0 > 7) break;
       }
@@ -65,9 +65,9 @@ function boucle() {
 
     const t1 = performance.now();
     if (commence) {
-      if (part.gestes) contemplation.dessiner(part.gestes, rdt);
+      if (part.gestes) Secours.tenter('gestes', (a, b) => contemplation.dessiner(a, b), part.gestes, rdt);
       else contemplation.cadrer(rdt);
-      if (part.pays) betesDesPays.dessinerLesPays(part.pays);
+      if (part.pays) Secours.tenter('pays', a => betesDesPays.dessinerLesPays(a), part.pays);
       czNotes(rdt);
     }
     const t2 = performance.now();

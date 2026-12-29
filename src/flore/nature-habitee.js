@@ -109,7 +109,6 @@ class NatureHabitee extends Systeme {
     for (const m of hbAll) m.count = 0;
     if (this.on && !relief.play) {
       const cv = Regard.cone(1),
-        loin = positionDeVue.d,
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
       if (!Dessin.auLoin(19))
         for (const a of this.A)

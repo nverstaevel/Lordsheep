@@ -241,9 +241,7 @@ class IleVolcan extends Systeme {
         /* les coulées : elles descendent, elles s'éteignent en commençant par le haut */
         for (const c of this.C)
           if (c.u > 0.01) {
-            const n = 14,
-              sx = Math.sin(c.a),
-              cx = Math.cos(c.a);
+            const n = 14;
             for (let i = 0; i < n; i++) {
               const u0 = i / n,
                 x0 = 0.19 + 1.08 * u0,

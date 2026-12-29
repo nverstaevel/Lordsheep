@@ -4,6 +4,7 @@ class Collisions {
   static LONG = [-1, 0, 1];
   static ROND = [0];
   static VIFS = new Set(['flee', 'fuite', 'chase', 'chasse', 'hunt', 'course', 'bond', 'jeu', 'joue', 'duel']);
+  static COUCHES = new Set(['rest', 'sleep', 'dort', 'couche', 'couve', 'repos', 'sieste']);
   static ANGLES = [0, 0.35, 0.7, 1.05, 1.4, 1.75];
   static BIAIS = [0, 0.9, -0.9, 1.4, -1.4];
   O = [];
@@ -70,6 +71,16 @@ class Collisions {
     this.v = (this.v || 0) + 1;
   }
 
+  /* couchée pour de bon : la pose dessinée fait foi, l'état la devance d'un instant */
+  static estCouche(x) {
+    return !x.moving && ((x.rg && x.rg.f > 0.5) || Collisions.COUCHES.has(x.st));
+  }
+
+  /* à taille égale, qui cède la place ? Celle qui marche, bien avant celle qui est arrêtée, et jamais celle qui dort : elle glisserait dans l'herbe */
+  static assise(x) {
+    return x.moving ? 1 : Collisions.estCouche(x) ? 400 : 6;
+  }
+
   /* reculer tout droit, ou de biais si la place manque derrière */
   reculer(p, sens, pas, ok) {
     for (const a of Collisions.BIAIS) {
@@ -112,8 +123,8 @@ class Collisions {
     const noter = (o, r) => {
       const m = r + x.larg,
         d = _corpsC.copy(o).sub(x.p).length();
-      /* la destination est au pied de l'obstacle : rien à contourner */
-      if (dist <= d + m * 0.5 && d < m * 1.2) occupe = true;
+      /* la destination est au pied de l'obstacle : rien à contourner. Un long corps le touche du front bien avant que son ventre y soit */
+      if (dist <= d + m * 0.5 && d < m * 1.2 + x.avance) occupe = true;
       if (d < vue + m && d > m * 0.5 && dist > d - m * 0.5) G.push(o, Math.min(m, d * 0.97)); /* déjà contre : on longe */
     };
     for (const o of x.obl) if (!(x.nob && x.nob.includes(o.k))) noter(o.p, o.r);
@@ -396,6 +407,7 @@ class Collisions {
       x.pousP = (x.pousP || new V3()).copy(x.p);
       x.pousO = okx;
       x.larg = r * 0.95 + l * 0.25;
+      x.avance = l * 0.75;
       x.nob = no;
       if (x.arrets) x.arrets.length = 0;
       else x.arrets = [];
@@ -451,12 +463,19 @@ class Collisions {
         this.contourner(y, _zt, cote, oky);
         this.contourner(x, _zn.copy(_zt).negate(), cote, okx);
         if (a > m) continue;
-        const push = (m - a) * 0.5 * k;
-        const cede = this.reculer(x.p, _zt, push, okx),
-          cedeAussi = this.reculer(y.p, _zt, -push, oky);
+        /* couchées flanc contre flanc, elles se tiennent chaud : on ne les écarte que si l'une est dans l'autre */
+        if (a > m * 0.72 && Collisions.estCouche(x) && Collisions.estCouche(y)) continue;
+        /* le plus petit fait le plus grand pas de côté : une grue ne déplace pas un éléphant */
+        const push = (m - a) * k,
+          px = nr * nr * Collisions.assise(x),
+          py = N[j * 4 + 3] * N[j * 4 + 3] * Collisions.assise(y),
+          deX = (push * py) / (px + py),
+          deY = push - deX;
+        const cede = this.reculer(x.p, _zt, deX, okx),
+          cedeAussi = this.reculer(y.p, _zt, -deY, oky);
         /* l'un des deux est contre l'eau ou la falaise : l'autre fait tout le chemin */
-        if (!cede && cedeAussi) this.reculer(y.p, _zt, -push, oky);
-        if (cede && !cedeAussi) this.reculer(x.p, _zt, push, okx);
+        if (!cede && cedeAussi) this.reculer(y.p, _zt, -deX, oky);
+        if (cede && !cedeAussi) this.reculer(x.p, _zt, deY, okx);
       }
     }
     /* les corbeaux au sol s'écartent des bêtes (c'est le corbeau qui bouge) */

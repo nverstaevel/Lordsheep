@@ -275,7 +275,6 @@ function departDeLaRive() {
 }
 
 function vieDeLaRive(dt) {
-  const S = betes.frogs;
   for (const d of sousBois.D) {
     if (d.gone > 0) {
       if ((d.gone -= dt) <= 0) {

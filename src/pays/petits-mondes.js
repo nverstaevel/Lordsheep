@@ -131,8 +131,7 @@ class PetitsMondes extends Systeme {
     const lent = this.t <= 0;
     if (lent) this.t = 0.4;
     for (const o of this.T) {
-      const pres = o.p.dot(vc) > 0.97,
-        w0 = o.w;
+      const pres = o.p.dot(vc) > 0.97;
       o.w = moEau(o.p, o.w, dt);
       if (o.w < 0.14) o.sec = 1;
       if (o.sec && o.w > 0.55) {
@@ -370,7 +369,6 @@ class PetitsMondes extends Systeme {
     if (!this.on || relief.play || Dessin.auLoin(17.5)) return;
     const vc = contemplation.vc,
       pres = vieNocturne.k > 0 ? 1 : Dessin.presence(14.6),
-      tout = Dessin.fondu,
       cv = Math.cos(pres ? 0.3 : 0.22),
       see = p => p.dot(vc) > cv,
       ng = 1 - 0.55 * clamp(ecosysteme.snow * 1.4, 0, 1),

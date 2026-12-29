@@ -790,9 +790,7 @@ class Ocean {
     }
     const mill = B.st === 'spire' && !nuit,
       sol = -Planete.altitude(B.p) * R;
-    let cx = 0,
-      cy = 0,
-      L = 0,
+    let L = 0,
       vx = 0,
       vy = 0;
     if (B.st === 'banc' && B.tg) {

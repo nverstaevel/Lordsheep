@@ -405,7 +405,7 @@ class HauteMontagne extends Systeme {
 
   raconter(L) {
     if (!this.on || relief.play || positionDeVue.d > 19) return;
-    const c = this.C[0];
+
     for (const o of this.C)
       L.push({
         k: 'chocard',

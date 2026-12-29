@@ -232,7 +232,7 @@ class Animal {
     const k = Math.min(1, this.k),
       s = enDouceur(k);
     this.p.copy(this.p0).lerp(this.p1, s).normalize();
-    const g = Planete.rayonDuSol(this.p);
+
     this.y = this.y0 + (this.y1 - this.y0) * s + Math.sin(Math.PI * k) * (0.12 + 0.16 * Math.min(1.5, this.d));
     this.h.addScaledVector(this.p, -this.p.dot(this.h)).normalize();
     if (this.k >= 1) {
@@ -489,6 +489,7 @@ class Animal {
   }
 
   static marcherVers(e, target, spd, dt, ok) {
+    if (!target) return true;
     if (e.me && typeof crPas === 'function') spd = crPas(e, spd);
     if (e.vag > 0) spd = e.pasDuVieux(spd);
     const p = e.p,
@@ -571,8 +572,10 @@ class Animal {
 
   /* avancer sans entrer dans l'eau ; vrai quand on y est */
   static allerA(m, q, v, dt, tour = 3, ok = knOk) {
-    const d = Sphere.distance(m.p, q);
     m.moving = 0;
+    /* aucune place trouvée où aller : elle est déjà arrivée */
+    if (!q) return true;
+    const d = Sphere.distance(m.p, q);
     if (m.kq !== q) {
       m.kq = q;
       m.kd = d;
@@ -621,10 +624,6 @@ class Animal {
   static naitreOiseau(p, y, o, Espece = Animal) {
     const h = Sphere.capAuHasard(p);
     return new Espece({ p: p.clone(), h, head: h, y, st: 'sol', t: rnd(1, 9), ph: rnd(0, 9), wings: 1, ...o });
-  }
-
-  static estMort(x) {
-    return !x || x.alive === false || x.gone;
   }
 
   seCoucher() {

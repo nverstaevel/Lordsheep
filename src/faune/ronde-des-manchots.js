@@ -463,8 +463,7 @@ function dessinDesManchots(rdt, now) {
         rol = 0,
         hd = 0.05,
         yw = 0,
-        fl = 0.12,
-        q = {};
+        fl = 0.12;
       const belly = e.slide && e.moving && !wat;
       e.bl =
         (e.bl || 0) + ((belly || wat || e.st === 'saut' || e.st === 'sort' ? 1 : 0) - (e.bl || 0)) * Math.min(1, rdt * (belly ? 5 : 7));

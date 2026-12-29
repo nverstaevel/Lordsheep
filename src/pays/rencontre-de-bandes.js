@@ -22,9 +22,9 @@ class RencontresDeBandes {
     if (B.length > 1 && Math.random() < 0.02) {
       const [a, b] = B;
       if (a.st === 'fouille' && b.st === 'fouille' && a.den && b.den) {
-        a.st = b.st = 'va';
         const m = _mgrB.copy(a.den.p).add(b.den.p).normalize();
         if (BandesDeMangoustes.ok(m)) {
+          a.st = b.st = 'va';
           a.tg = m.clone();
           b.tg = m.clone();
           a.t = b.t = 60;

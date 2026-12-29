@@ -217,12 +217,11 @@ class Almanach extends Systeme {
     }
     if (sol) {
       _am1.copy(o.p);
-      let n = 1;
+
       if (o.k === 'tortues')
         for (const t of o.T)
           if (t.k && t.mer < 0.8) {
             _am1.add(t.p);
-            n++;
           }
       _am1.normalize().multiplyScalar(R + (o.k === 'tortues' ? 0.08 : 0.5));
       o.b.copy(_am1).sub(camera.position).normalize();

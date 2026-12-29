@@ -116,8 +116,7 @@ const SOT = { on: 1, k: { value: 1 }, t: { value: null } };
   /* la roche : des plaques, chacune son ton, un joint sombre entre elles et une arête claire */
   const roche = (() => {
     const P = Array.from({ length: 44 }, () => [T(r()), T(r()), r()]),
-      D = new Uint8ClampedArray(N * N * 4),
-      q = new Float32Array(N * N);
+      D = new Uint8ClampedArray(N * N * 4);
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
         const wx = i + 7 * Math.sin(((j * TAU) / N) * 6),

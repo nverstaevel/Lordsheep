@@ -156,7 +156,6 @@ class VagueQuiDeferle extends Systeme {
       z = clamp((15.4 - distanceDeLaMer()) / 1.2, 0, 1),
       force = clamp(0.5 + vagues.c.value * 0.8, 0.5, 1.25),
       P = vqdPos.array,
-      N = vqdNor.array,
       K = vqdCol.array;
     let v = 0;
     for (let q = 0; q < VQD.s; q++) {

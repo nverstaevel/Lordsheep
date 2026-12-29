@@ -427,7 +427,7 @@ class TempsLong extends Systeme {
       s += '<h4 class="bkh">Les arbres remarquables</h4><p>' + T.R.map(r => `${enTexteSur(r.n)}, ${tlAge(r)} ans`).join(' · ') + '</p>';
     if (A && A.L.length) {
       s += '<h4 class="bkh">Le même endroit, d’année en année</h4>';
-      const S = ['au printemps', 'en été', 'à l’automne', 'en hiver'];
+
       A.L.forEach((l, n) => {
         s +=
           `<p class="czsmall">${enTexteSur(l.n)}</p>` +

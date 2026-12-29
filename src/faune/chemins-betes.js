@@ -424,8 +424,18 @@ class CheminsDesBetes extends Systeme {
     }
     if (C.st === 'route') {
       const P = C.A.P;
-      let k = 0;
-      while (Sphere.distance(a.p, P[C.i]) < 0.016 && k++ < 4) {
+      let k = 0,
+        coince = a.bl > 3;
+      if (coince) {
+        a.bl = 0;
+        /* hors de vue, il saute l'obstacle ; sous nos yeux, il renonce à cette étape et vise la suivante */
+        if (a.p.dot(contemplation.vc) < 0.8) {
+          coince = false;
+          a.p.lerp(P[C.i], 0.3).normalize();
+        }
+      }
+      while ((coince || Sphere.distance(a.p, P[C.i]) < 0.016) && k++ < 4) {
+        coince = false;
         if (C.s > 0 ? C.i >= P.length - 1 : C.i <= 0) {
           C.st = 'boit';
           C.t = 46;
@@ -438,11 +448,6 @@ class CheminsDesBetes extends Systeme {
       }
       const tr = M[M.length - 1],
         att = Sphere.distance(tr.p, a.p) > 0.05 * M.length + 0.04 ? 0.35 : 1;
-      if (a.bl > 3) {
-        a.bl = 0;
-        C.i = clamp(C.i + C.s, 0, P.length - 1);
-        a.p.lerp(P[C.i], 0.3).normalize();
-      }
       Animal.allerA(a, P[C.i], 0.0135 * att, dt, 2.4, Planete.convientAuxElephants);
       for (let i = 1; i < M.length; i++) {
         const m = M[i],
@@ -452,7 +457,7 @@ class CheminsDesBetes extends Systeme {
           e = m.petit ? 0.06 : i < 2 ? 0.066 : 0.092;
         if (m.garderLaDistance(d, e)) {
           if (m.bl > 2) {
-            m.p.lerp(o.p, 0.12).normalize();
+            if (m.p.dot(contemplation.vc) < 0.8) m.p.lerp(o.p, 0.12).normalize();
             m.bl = 0;
           }
           _ro1.crossVectors(o.p, o.h).multiplyScalar(i < 2 ? 0.048 : 0);

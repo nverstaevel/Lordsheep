@@ -41,9 +41,6 @@ class Ecosysteme {
     this.decrireLEtat();
     if (this.last !== this.si) {
       if (this.last >= 0 && commence) {
-        const n = ['LE PRINTEMPS !', 'L’ÉTÉ !', 'L’AUTOMNE !', 'L’HIVER !'][this.si];
-        camN.copy(camera.position).normalize();
-
         announce(SEAS[this.si]);
         if (this.si === 0) {
           for (const g of herbes) g.wet = Math.max(g.wet || 0, 45);
@@ -52,13 +49,7 @@ class Ecosysteme {
       }
       this.last = this.si;
     }
-    const fr = this.freeze > 0.6;
-    if (fr !== this.frozen) {
-      this.frozen = fr;
-      if (commence) {
-        camN.copy(camera.position).normalize();
-      }
-    }
+    this.frozen = this.freeze > 0.6;
   }
 }
 const ecosysteme = new Ecosysteme();

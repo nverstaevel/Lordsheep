@@ -273,7 +273,7 @@ class MemoireDePlanete extends Systeme {
   evenement(k) {
     const j = MEJ[k];
     if (!j || !this.on) return;
-    const c = k + this.m.an;
+
     if ((this.m.F = this.m.F || {})[k] === this.m.an) return;
     this.m.F[k] = this.m.an;
     this.noter(j[0], j[1]);

@@ -71,7 +71,7 @@ class Ours extends Animal {
     const S = ruisseauxVivants.spot;
     if (!S) return false;
     this.eac = (this.eac || 0) - dt;
-    const bok = q => Planete.altitude(q) > -0.012 && !Planete.estPolaire(q) && !Planete.estDesert(q) && !Planete.estTropRaide(q);
+
     if (!this.ea) {
       if (this.eac > 0 || !['walk', 'sniff', 'stand'].includes(this.st) || this.hive || !eaMonte()) return false;
       this.ea = { t: 0 };

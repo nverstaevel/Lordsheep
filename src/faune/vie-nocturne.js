@@ -216,10 +216,7 @@ class VieNocturne {
     if (!this.T) this.T = Array.from({ length: tot }, () => ({ p: null }));
     const cr = Math.cos(RSR),
       T0 = this.T;
-    let ih = 0,
-      it = 0,
-      ic = 0,
-      ig = pmGou.count;
+    let ig = pmGou.count;
     const ros = pluieVueDePres.aleatoire(),
       cw9 = 1 - climats.aleatoire(faceAuCiel),
       aut = ecosysteme.si === 2 ? ecosysteme.f * cw9 : 0,
@@ -263,7 +260,7 @@ class VieNocturne {
       if (ty === 2) {
         Dessin.repereEn(o.p, o.h, o.g, s, 0, 0, 0, 1);
         Dessin.ajouter(pmCai, _zM, _g7K.setHSL(0.09 + 0.04 * o.c, 0.12 + 0.15 * (o.sa ? 1 : 0), 0.5 + 0.35 * o.c));
-        ic++;
+
         continue;
       }
       _g7c.copy(o.p).multiplyScalar(o.g + 0.05);
@@ -275,14 +272,13 @@ class VieNocturne {
       Dessin.repereEn(o.p, o.h, o.g - 0.004, s * (ty ? 1 : 0.95) * (neige > 0.3 ? 0.55 : 1), ve, ve * 0.6, 0, pr * cl);
       if (ty) {
         Dessin.ajouter(pmTre, _zM, _g7K.setHSL(0.29 - 0.12 * aut, 0.5, 0.42 + 0.12 * o.c));
-        it++;
       } else {
         Dessin.ajouter(
           pmHer,
           _zM,
           _g7K.setHSL(lerp(0.24 + 0.07 * o.c, 0.13, aut * 0.8), 0.62 - 0.45 * neige, 0.4 + 0.16 * o.c + 0.28 * neige)
         );
-        ih++;
+
         if (ros > 0.1 && i % 4 === 0 && ig < pmGou.instanceMatrix.count) {
           _g7b.set(0.013, 0.098, 0).applyMatrix4(_zM);
           _g7M.makeScale(ros * 1.1, ros * 1.1, ros * 1.1).setPosition(_g7b);

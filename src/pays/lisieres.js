@@ -293,8 +293,7 @@ class Lisieres extends Systeme {
   }
 
   plein() {
-    const L = this.O,
-      G = this.G;
+    const G = this.G;
     return (q, e) => {
       const v = G[liCase(q)];
       if (v) for (const o of v) if (q.dot(o.p) > Math.cos(o.r + e)) return false;

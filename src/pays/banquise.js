@@ -44,7 +44,7 @@ class Banquise extends Systeme {
     this.v.value += (clamp(0.25 + 0.5 * leVent, 0.2, 1) - this.v.value) * Math.min(1, rdt * 0.4);
     if (Math.abs(contemplation.vc.y) < 0.62) return;
     if (!this.ok) this.poser();
-    let n = 0;
+
     for (const b of this.L) {
       if (b.p.dot(contemplation.vc) < 0.25) continue;
       Dessin.repereEn(b.p, b.h, R + 0.032, b.s * 1.5, b.t, b.r);

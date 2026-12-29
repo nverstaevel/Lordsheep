@@ -186,7 +186,7 @@ function poserLesLapins(rdt, pdt) {
         if (b.vh.lengthSq() < 1e-8) b.vh.copy(b.head);
         b.vh.normalize();
       }
-      const va = vanim + b.id * 1.7;
+
       let lift = 0,
         pitch = 0,
         sy = 1,

@@ -188,8 +188,7 @@ class VueContemplation {
 
   /* --- Simulation (temps de jeu) --- */
   vivre(dt) {
-    const vc = this.vc,
-      day = vc.dot(directionDuSoleil) > 0.05;
+    const vc = this.vc;
     for (const f of this.flocks) {
       const night = f.murm ? f.p.dot(directionDuSoleil) < -0.3 : Horloge.faitNuit(f.p);
       if (f.st === 'fly' && night) {
@@ -562,7 +561,6 @@ class VueContemplation {
     let bi = 0;
     for (const f of this.flocks) {
       const gnd = f.st === 'ground',
-        vee = !gnd && (f.k.n === 'oies sauvages' || ecosysteme.si === 0 || ecosysteme.si === 2),
         roost = f.st === 'roost';
       f.a = f.a == null ? f.alt : f.a + ((gnd ? 0 : f.alt) - f.a) * Math.min(1, rdt * (gnd ? 0.9 : 0.6));
       f.vq = (f.vq || 0) + rdt * 6.4;
@@ -669,8 +667,7 @@ class VueContemplation {
     for (const e of this.walkers) {
       if (!e.vp) e.vp = e.p.clone();
       else Dessin.suivreLeSol(e.vp, e.p, Math.min(1, rdt * 6));
-      const ph = va * 9 + e.ph,
-        mv = e.moving;
+      const mv = e.moving;
       if (e.kind === 'peng') continue;
       if (e.kind === 'camel') {
         if (ci >= 6) continue;

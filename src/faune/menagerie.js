@@ -179,7 +179,6 @@ class Menagerie {
   }
 
   vivre(dt) {
-    const C = contemplation.C;
     for (const f of this.foxes) {
       if ((f.gr_g || f.gr_l) && grTient(f, dt)) continue;
       if (f.et && grandEte.bete(f, f.et, dt)) continue;
@@ -568,8 +567,7 @@ class Menagerie {
     for (const f of this.foxes) {
       if (!f.vp) f.vp = f.p.clone();
       else Dessin.suivreLeSol(f.vp, f.p, Math.min(1, rdt * 6));
-      const ph = va * 11 + f.ph,
-        k = f.jump;
+      const k = f.jump;
       if (f.st === 'sit') gjFace(f.p, f.head);
       const run = f.st === 'chase',
         slp = f.st === 'sleep',
@@ -1727,7 +1725,6 @@ class Menagerie {
 
   choisirPerchoir(k) {
     const c = k.cz,
-      P = this.pack,
       E = this.eagle;
     c.t = rnd(8, 16);
     if (Horloge.faitNuit(k.p)) {

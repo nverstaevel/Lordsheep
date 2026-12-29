@@ -81,7 +81,7 @@ class VieDuRecif {
     }
     if (f.st === 'invite') {
       f.a += recif.angle(Math.atan2(o.y - f.y, o.x - f.x) - f.a) * Math.min(1, dt * 5);
-      f.sp *= 0.9;
+      f.sp *= Math.exp(-6.3 * dt);
       f.w += dt * 5;
       if (f.t <= 0) {
         if (Math.random() < 0.82) {
@@ -860,7 +860,7 @@ function dessinDuRecif(rdt, now) {
   };
   for (S of recif.S) {
     if (S.p.dot(vc) < cv) continue;
-    const st = S.st;
+
     for (const c of S.C) {
       const i = met(rcK[c.k], c.x, c.y, c.r - 0.005, c.a, c.z * c.s);
       if (i < 0) continue;

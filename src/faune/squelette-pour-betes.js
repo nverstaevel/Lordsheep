@@ -99,8 +99,7 @@ function rigGeo(g0, tags, J, iA, iB, iC) {
     const k = tags[j];
     let mx = 0,
       my = 0,
-      mz = 0,
-      far = 0;
+      mz = 0;
     for (let i = v; i < v + c; i++) {
       mx += P.getX(i) / c;
       my = Math.max(my, P.getY(i));

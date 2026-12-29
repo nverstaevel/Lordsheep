@@ -65,7 +65,7 @@ function* czLumiere() {
       for (const [o] of all) o.visible = !o.material || v;
     },
     pas = 24;
-  let e = null;
+
   renderer.setScissor(0, 0, 1, 1);
   renderer.setScissorTest(true);
   try {

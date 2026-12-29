@@ -21,7 +21,7 @@ class MenagerieDesPays {
 
   dessiner(rdt, now) {
     betes.dessinerSommeil(rdt, contemplation.vc);
-    const va = vanim;
+
     let i = 0;
     for (const s of betes.flock) {
       if (i >= 44) break;
@@ -403,8 +403,7 @@ class MenagerieDesPays {
     /* la jungle d'abord : elle vide le modèle d'oiseau que d'autres pays remplissent après elle */
     sommeilDuCalcul.mesurerSysteme(dessinDeLaJungle, rdt, now);
     for (const g of REGISTRE)
-      if (sommeilDuCalcul.ok.has(g.k)) sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now);
-      else g.frame(rdt, now);
+      Secours.tenter(g, () => (sommeilDuCalcul.ok.has(g.k) ? sommeilDuCalcul.mesurerSysteme(g.frame, rdt, now) : g.frame(rdt, now)));
   }
 
   dessinerLaSuite(rdt, now) {
@@ -446,7 +445,7 @@ class MenagerieDesPays {
     grandSoin.battre(rdt);
     grillons.dessiner(rdt, now);
     let i = 0;
-    const va = vanim;
+
     for (const S of this.boars) {
       if (!S.vp) S.vp = S.p.clone();
       else Dessin.suivreLeSol(S.vp, S.p, Math.min(1, rdt * 6));

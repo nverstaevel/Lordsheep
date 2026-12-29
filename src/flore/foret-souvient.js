@@ -183,7 +183,6 @@ class ForetQuiSeSouvient extends Systeme {
         if (k < 0.02 || d > 0.98 || !po(o, o.s * 1.5 * k, 1, -0.05 * d, 1 - 0.3 * d)) continue;
         if (!o.dv) o.dv = Sphere.capAuHasard(o.p);
         if (v > 0) {
-          const s = this.vent;
           chute(o, v);
         } else if (tb) {
           const s = o.dv;
@@ -233,8 +232,7 @@ class ForetQuiSeSouvient extends Systeme {
         }
       }
       for (const o of L.T) {
-        const d = foD(3.5, 8, a),
-          n = foD(0, 0.05, a);
+        const d = foD(3.5, 8, a);
         if (tb < 0.9 && this.ch > 0) continue;
         if (d > 0.97 || !po(o, o.s * 1.15, 0, -0.06 * d, 1 - 0.55 * d)) continue;
         Dessin.ajouter(
@@ -291,8 +289,7 @@ class ForetQuiSeSouvient extends Systeme {
             if (k > 0.05 && po(o, o.s * 1.5 * k, 1)) Dessin.ajouter(foJac, _zM);
           }
         if (!Horloge.faitNuit(this.c) && !this.ch) {
-          const [p, y] = this.percher(a),
-            k = this.pv ? 1 : 0;
+          const [p, y] = this.percher(a);
           this.pp = this.pp || p.clone();
           this.py = this.py ?? y;
           const mv = Math.min(1, rdt * 2.4);

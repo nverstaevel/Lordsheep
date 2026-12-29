@@ -197,7 +197,6 @@ class NatureDesPays extends Systeme {
     for (const m of ntAll) m.count = 0;
     if (this.on && !relief.play) {
       const cv = Regard.cone(1),
-        loin = positionDeVue.d,
         see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p),
         k8 = Math.min(1, rdt * 8);
       for (const t of this.T) {
@@ -577,7 +576,7 @@ class NatureDesPays extends Systeme {
     }
     /* les macaques : l'hiver, dans l'eau jusqu'au cou */
     const froid = ecosysteme.si === 3 || (ecosysteme.si === 2 && ecosysteme.f > 0.75);
-    let nb = 0;
+
     for (const m of this.K) {
       m.t -= dt;
       m.moving = 0;
@@ -631,7 +630,6 @@ class NatureDesPays extends Systeme {
           }
         }
       } else {
-        nb++;
         if ((froid && Planete.pleut(m.p)) || ecosysteme.snow > 0.5) {
           m.ne = Math.min(1, (m.ne || 0) + dt * 0.05);
           if (m.ne > 0.8 && !m.nv) {

@@ -211,8 +211,7 @@ class Meteo extends Systeme {
     mtoLG.visible = !!G && lg > 0.02;
     mtoVo.visible = mtoLG.visible && this.gk !== 'neige';
     if (mtoLG.visible) {
-      const sol = vieNocturne.k > 0.3 ? 0.6 : 1,
-        vit = G[3] * (0.5 + 0.5 * orages.s);
+      const vit = G[3] * (0.5 + 0.5 * orages.s);
       F.o.x += wx * vit * (enPause ? 0 : rdt);
       F.o.y += wy * vit * (enPause ? 0 : rdt);
       const box = clamp(positionDeVue.d - 9.4, 2.4, 6.5),

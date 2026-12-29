@@ -250,9 +250,8 @@ class RendezVous extends Systeme {
           _rd3.copy(pt);
         }
         const bat = vo
-            ? 0.25 + 0.95 * Math.abs(Math.sin(now * 9 + b.w * 7))
-            : 0.15 + 1.15 * Math.pow(0.5 + 0.5 * Math.sin(now * 1.2 + b.a * 0.5), 2),
-          l = _rd1.length();
+          ? 0.25 + 0.95 * Math.abs(Math.sin(now * 9 + b.w * 7))
+          : 0.15 + 1.15 * Math.pow(0.5 + 0.5 * Math.sin(now * 1.2 + b.a * 0.5), 2);
         _rd3.addScaledVector(_rd2, -_rd3.dot(_rd2)).normalize();
         const S = 1.25 + 0.4 * b.v;
         for (const s of [1, -1]) {

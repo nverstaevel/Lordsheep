@@ -110,8 +110,7 @@ class RivieresVivantes extends Systeme {
             Dessin.repereEn(s.p, s.h, Planete.rayonDuSol(s.p) + 0.022, s.s * 1.25);
             Dessin.ajouter(riGue, _zM, _riK.set(s.c));
           }
-      const hv = ecosysteme.si === 3 ? 1 : 0,
-        pl = this.pl || 1;
+      const hv = ecosysteme.si === 3 ? 1 : 0;
       for (const m of this.M)
         if (see(m.c)) {
           const jo = brJonc(m) * 1.5,

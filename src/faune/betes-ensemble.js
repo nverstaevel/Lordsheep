@@ -298,7 +298,6 @@ function czSim4(dt) {
       }
 }
 function czFrame4(rdt, now) {
-  const E = betes.eagle;
   let i = 0;
   betes.dessinerAigle(rdt, now);
   for (const h of betes.herons) {

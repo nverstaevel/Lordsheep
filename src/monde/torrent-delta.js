@@ -56,7 +56,7 @@ class TorrentEtDelta extends Systeme {
       }
     for (const D of this.D) {
       if (D.p.dot(contemplation.vc) < 0.94) continue;
-      const m = littoral.n || 0;
+
       for (const b of D.B) {
         Dessin.repereEn(b.p, b.h, R * (1 + MEU.value) + 0.022 + b.z * 0.3, b.s * 2);
         Dessin.ajouter(dlB, _zM);

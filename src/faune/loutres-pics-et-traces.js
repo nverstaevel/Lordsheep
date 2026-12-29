@@ -419,9 +419,7 @@ function z3Lizards(dt) {
 }
 /* --- traces, souffle, flaques --- */
 function z3Ground(dt) {
-  const vc = contemplation.vc,
-    cv = Math.cos(0.45),
-    snow = ecosysteme.snow > 0.35;
+  const vc = contemplation.vc;
   plTraces(dt);
   /* le souffle des bêtes, les matins d'hiver */
   if ((ecosysteme.si === 3 || Planete.estPolaire(vc)) && vc.dot(directionDuSoleil) < 0.35)

@@ -881,7 +881,7 @@ class BordDeMer extends Systeme {
     const ete = (ecosysteme.si === 0 && ecosysteme.f > 0.15) || ecosysteme.si === 1,
       jour = Horloge.soleil(this.F.p) > -0.08,
       Lg = this.L;
-    let pos = 0;
+
     for (const m of this.M) {
       if (m.pe) {
         const vu = ecosysteme.si === 1 && ecosysteme.f > 0.12 && ecosysteme.f < 0.97 && this.yp !== ecosysteme.year;
@@ -949,7 +949,6 @@ class BordDeMer extends Systeme {
           }
         }
       } else {
-        pos++;
         if (m.st === 'rentre') {
           m.st = 'pose';
           m.t = rnd(6, 14);

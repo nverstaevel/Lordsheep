@@ -232,7 +232,7 @@ function journeeDesAbeilles(dt) {
     if (!near && !swarm) continue;
     h.act = !Horloge.faitNuit(h.p) && !Planete.pleut(h.p) && ecosysteme.si < 3 && ecosysteme.snow < 0.3;
     if (!swarm && (h.pT -= dt) <= 0) ruche.patches(h);
-    const H0 = h;
+
     if (!swarm && (h.tree.dead || h.tree.amt < 1)) {
       const S = ruche.essaim(h);
       if (S) {

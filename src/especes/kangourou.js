@@ -4,7 +4,6 @@ class Kangourou extends Animal {
     const b = this.but,
       s = this.sc,
       k5 = Math.min(1, rdt * 5),
-      bo = b === 'bond',
       up = { mange: -0.32, boit: -0.5, guet: 0.95, guet2: 0.8, couche: 0.05, boxe: 1.12, bond: 0.18 }[b] ?? 0.3,
       al = b === 'couche' ? 1 : 0;
     this.up += (up - this.up) * k5;

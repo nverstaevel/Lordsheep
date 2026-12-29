@@ -13,9 +13,9 @@ class GestesFins extends Systeme {
 
   avancer(e, r, rdt, leg, q, sp) {
     if (!(rdt > 0) || rdt > 0.2 || !e.head || e.wings || r.rn) return;
-    /* poussé de côté : on pivote vers son chemin */
+    /* poussé de côté : on pivote vers son chemin. Qui marche de lui-même choisit déjà son cap : deux mains sur la tête, elle tremblait */
     if (!r.gp) r.gp = e.vp.clone();
-    if (sp > 0.3 * leg && r.f < 0.3 && !e.cax && !e.cra && !e.duel && !(e.ram > 0) && !(e.k >= 0)) {
+    if (!e.moving && sp > 0.3 * leg && r.f < 0.3 && !e.cax && !e.cra && !e.duel && !(e.ram > 0) && !(e.k >= 0)) {
       _gn1.copy(e.vp).sub(r.gp);
       _gn1.addScaledVector(e.vp, -_gn1.dot(e.vp));
       if (_gn1.lengthSq() > 1e-12 && _gn1.normalize().dot(e.head) < 0.55) {

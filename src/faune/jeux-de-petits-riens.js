@@ -218,8 +218,7 @@ function rnPut(m, r) {
     for (let i = 0; i < P.count; i++) if (A.getX(i) === 3) T.push([P.getX(i), P.getY(i), P.getZ(i)]);
     const n = S.nez[0] || [0, 0, 0],
       z0 = Math.min(...T.map(v => v[2])),
-      V = T.filter(v => v[2] > n[2] - 0.28 * (n[2] - z0)),
-      W = T.filter(v => v[2] > n[2] - 0.5 * (n[2] - z0));
+      V = T.filter(v => v[2] > n[2] - 0.28 * (n[2] - z0));
     S.nz = [0, n[1], n[2]];
     const c = Math.min(...V.map(v => v[1])),
       x = Math.max(...V.map(v => Math.abs(v[0])));

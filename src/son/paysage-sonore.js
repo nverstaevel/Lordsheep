@@ -34,7 +34,7 @@ class PaysageSonore extends Systeme {
     const M = {},
       vc = contemplation.vc;
     _psR.setFromMatrixColumn(camera.matrixWorld, 0);
-    let N = 0;
+
     for (const [r, w, n] of [
       [0, 1.6, 1],
       [0.13, 0.55, 6],
@@ -191,8 +191,7 @@ class PaysageSonore extends Systeme {
       this.t = 0.8;
       this.ecouter();
     }
-    const C = contemplation.C,
-      nv = ['mer', 'jungle', 'sable'].includes(this.la) ? 0 : this.la === 'glace' ? 0.7 : clamp((ecosysteme.snow - 0.25) / 0.4, 0, 1);
+    const nv = ['mer', 'jungle', 'sable'].includes(this.la) ? 0 : this.la === 'glace' ? 0.7 : clamp((ecosysteme.snow - 0.25) / 0.4, 0, 1);
     this.n += ((plongee.on ? 0 : nv) - this.n) * Math.min(1, d * 0.35);
     this.si += (((this.sq && sndMode === 0) || sndMode === 1 ? 1 : 0) - this.si) * Math.min(1, d * 0.4);
     if ((this.tb = (this.tb || 0) - d) <= 0) {

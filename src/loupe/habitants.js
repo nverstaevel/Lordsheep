@@ -269,7 +269,7 @@ class HabitantsDeLaLoupe {
   vivre(now) {
     for (const k in this.peuples) this.peuples[k].n = 0;
     this.dy = 0;
-    const M = this.monde;
+
     this.vers(now);
     this.racines(now);
     this.herbe.vivre(now);

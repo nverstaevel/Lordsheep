@@ -372,7 +372,7 @@ function vieDeLaGoutte(dt) {
       if (d < v * dt * 1.5) G.way.shift();
       else {
         _cq.copy(w).addScaledVector(G.p, -w.dot(G.p)).normalize();
-        G.h.lerp(_cq, 0.1).normalize();
+        G.h.lerp(_cq, Math.min(1, dt * 6)).normalize();
         G.p.addScaledVector(_cq, v * dt).normalize();
       }
       if (!G.tree && Planete.distanceAuRuisseau(G.p) < 0.002 && _ruO) cyRide(G, _ruO);

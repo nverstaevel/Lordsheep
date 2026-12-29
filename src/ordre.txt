@@ -162,6 +162,7 @@ pays/habitants-de-la-jungle.js
 noyau/registre.js
 noyau/echos.js
 noyau/systeme.js
+noyau/secours.js
 noyau/etat.js
 noyau/oiseau-de-scene.js
 pays/mangrove-modeles.js

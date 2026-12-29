@@ -34,7 +34,7 @@ class BrasDeRiviere extends Systeme {
     for (const m of rivieresVivantes.M) {
       const k = preDuBras(m);
       if (k < 0.02 || m.c.dot(contemplation.vc) < 0.55 || Regard.estCache(m.c)) continue;
-      const nu = Horloge.faitNuit(m.c) ? 0.55 : 1;
+
       fleursDuBras(m).forEach((o, i) => {
         const q = clamp((k - o.d * 0.5) * 2, 0, 1);
         if (q <= 0) return;

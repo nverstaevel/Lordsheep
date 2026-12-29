@@ -233,8 +233,7 @@ class FeuEtRepousse extends Systeme {
       }
     }
     if (this.e === 'repousse' || this.e === 'foret') {
-      const v = ecosysteme.si === 3 ? 0.15 : 1,
-        g0 = this.T.reduce((a, t) => a + (t.tr ? t.g : 0), 0);
+      const v = ecosysteme.si === 3 ? 0.15 : 1;
       for (const t of this.T) {
         if (t.g < 1) {
           if (t.dl > 0) t.dl -= dt * v;

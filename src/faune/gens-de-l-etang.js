@@ -428,11 +428,9 @@ function eaMar(dt) {
           k.st = 'dive';
           k.d = 0;
           k.c = f ? f.p.clone() : k.o.w.clone();
-          if (k.c.distanceTo(k.p) > 0.075)
-            k.c
-              .copy(k.p)
-              .lerp(k.c, 0.06 / k.c.distanceTo(k.p))
-              .normalize();
+          /* trop loin pour un seul plongeon : il vise plus près, dans la même direction */
+          const loin = k.c.distanceTo(k.p);
+          if (loin > 0.075) k.c.lerp(k.p, 1 - 0.06 / loin).normalize();
           k.a = k.p.clone();
           k.ya = k.y;
           k.ok = Math.random() < 0.55;
@@ -664,7 +662,7 @@ function eaIbx(dt) {
       continue;
     }
     x.y = Planete.rayonDuSol(x.p);
-    x.pit *= 0.9;
+    x.pit *= Math.exp(-6.3 * dt);
     if (D && D.st !== 'go' && (x === D.a || x === D.b)) continue;
     if (!(D && (x === D.a || x === D.b))) x.up = Math.max(0, x.up - dt * 2);
     if ((x.w = (x.w || 0) - dt) > 0) continue;

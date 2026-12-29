@@ -568,9 +568,7 @@ function jdHerbe() {
   return A.fini();
 }
 function jdCactus() {
-  const A = jdAtelier(61),
-    v0 = new V3(),
-    n0 = new V3();
+  const A = jdAtelier(61);
   const cote = (u, k) => 1 + 0.1 * Math.cos(u * TAU * k);
   const pousse = (L, r, k, nv) => {
     const c = u => Math.cos(u * TAU * k);
@@ -581,8 +579,7 @@ function jdCactus() {
       nv,
       (u, v) => A.rgb(CAC, c(u) < -0.3 ? 0.78 : 1 + 0.06 * v)
     );
-    const a = L[0],
-      b = L[L.length - 1];
+
     for (let i = 0; i < k; i++)
       for (let j = 1; j < nv; j++) {
         const t = (j / nv) * 0.82,

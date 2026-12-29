@@ -283,7 +283,6 @@ function thMain(A, t, s, bar, F, b) {
     L = A.dm ? 6 : 12,
     q = s % L,
     M = musique.bus,
-    si = ecosysteme.si,
     reste = (L - q) * A.s;
   let ba = A.r + (A.hi && bar % 16 === 3 && s < 6 ? 1 : A.ba);
   while (ba > 47) ba -= 12;
@@ -343,8 +342,7 @@ function thChante(A, t, s, bar, F, T) {
     B = thBase(A),
     X = balladeDuMonde.air(thMes(A, bar), A, bar, si),
     par = k >> 2,
-    loc = A.me[0],
-    ls = !!MUI[loc].s;
+    loc = A.me[0];
   if (!F[2]) {
     const z = bar % 48;
     if (z === 47 && s > 9 && F[0]) musique.nombre('harpe', B + (s === 10 ? -5 : A.m === 'min' ? -2 : -3), t, 0.13, 0, 0);

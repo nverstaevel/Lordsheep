@@ -175,7 +175,7 @@ class Littoral extends Systeme {
     for (const u of S.U) {
       u.t -= dt;
       u.moving = 0;
-      const e = ltBord(S, n, u.l);
+
       if (u.st === 'sonde') {
         u.hd = Math.min(1, u.hd + dt * 2.4);
         if (u.t <= 0) {
@@ -227,7 +227,6 @@ class Littoral extends Systeme {
     const see = p => p.dot(contemplation.vc) > Regard.cone(0.93) && !Regard.estCache(p),
       n = this.n,
       det = Dessin.presence(18.5, distanceDeLaMer()),
-      gel = Planete.estGelee(S.c),
       eau = R + n;
     const po = (o, y, s, a = 0, b = 0, sy) => {
       Dessin.repereEn(o.p, o.h, y, s, a, b, 0, sy);
@@ -470,8 +469,7 @@ class Littoral extends Systeme {
       }
       S.D.push(row);
     }
-    const at = (n, l) => ltBord(S, n, l),
-      an = R / R;
+    const at = (n, l) => ltBord(S, n, l);
     S.M = [-0.55, 0.5].map((l, i) => {
       const p = ltQ(S, at(-0.02, l), l);
       return {

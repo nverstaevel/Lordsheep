@@ -92,8 +92,7 @@ function vjChemin(a, b) {
   }
   if (pa[s] < 0) return null;
   const P = [];
-  let l = a.clone(),
-    t = 0;
+  let l = a.clone();
   for (let u = pa[s], g = 0; g < 4000; g++) {
     const v = Planete.directionDuPoint(u, new V3());
     if (Sphere.distance(l, v) > 0.12 || u === z) {
@@ -337,7 +336,7 @@ function vjPous(F, dt) {
   for (const p of L) {
     p.moving = 0;
     _va.set(0, 0, 0);
-    let n = 0;
+
     for (const o of L) {
       if (o === p) continue;
       const d = p.p.distanceTo(o.p);

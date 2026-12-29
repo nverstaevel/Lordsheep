@@ -180,7 +180,6 @@ function vieDesRuisseaux(dt) {
   if ((ruisseaux.gt = (ruisseaux.gt || 0) - dt) <= 0) {
     ruisseaux.gt = 0.16;
     if (ruisseaux.ice < 0.6) {
-      let n = 0;
       for (const L of [betes.flock, contemplation.walkers, betes.wolves, betes.foxes, betes.bears, betes.hogs, lapins])
         for (const e of L || []) {
           if (!e || !e.p || e.p.dot(vc) < Math.cos(0.6) || Planete.distanceAuRuisseau(e.p) > (e.moving ? -0.001 : 0.004)) continue;
@@ -190,7 +189,7 @@ function vieDesRuisseaux(dt) {
             e.p.addScaledVector(o.n, sd * 0.0012).normalize();
             continue;
           }
-          n++;
+
           const w = _ruO.p;
           lancerParticule(2, e.p.clone().multiplyScalar(ruisseauxVivants.rayon(e.p)), e.p, 0, 0, 0.7, 0.09, '#fff');
           if (Math.random() < 0.6) lancerGerbe(0, e.p, ['#ffffff', '#cfeaff'], 2, 0.45, 1.3, 0.45, 0.035, 3.2);

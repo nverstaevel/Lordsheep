@@ -125,7 +125,6 @@ class Savane extends Chronique {
         } else if (m.bl > 5) {
           m.bl = 0;
           m.la = 1;
-          m.p.copy(m.p);
         }
       });
       if (l === G.M.length || G.t <= 0) {

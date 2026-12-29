@@ -81,7 +81,7 @@ class Cadence {
         }
       }
       this.r[i] = 0;
-      this.L[i](d);
+      Secours.tenter(this.L[i], this.L[i], d);
     }
     petitsRiens.vivre(dt);
     cxGarde(1);

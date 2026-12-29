@@ -75,6 +75,8 @@ module.exports = async (opt = {}) => {
     ev: (f, a) => p.evaluate(f, a),
     shot: n => p.screenshot({ path: process.env.IMAGES + '/' + n + '.png', timeout: 60000 }),
     end: async t => {
+      /* les erreurs mises à part par le secours arrivent un instant plus tard */
+      await p.evaluate(() => new Promise(ok => setTimeout(ok, 50))).catch(() => {});
       console.log(t || '', errs.length ? errs.slice(0, 6).join('\n') : 'no errors');
       await b.close();
     }
