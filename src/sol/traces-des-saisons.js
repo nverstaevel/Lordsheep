@@ -83,7 +83,7 @@ class TracesDesSaisons extends Systeme {
   flaques() {
     for (const p of betesDesPays.puds) {
       const k = p.t / p.life;
-      if (k < 0.5 || p.gele) continue;
+      if (k < 0.5) continue;
       this.marquer(p.p, 0.02 * p.s, TRA.boue, Math.min(1, (k - 0.5) * 3));
       if (!p.trace && k > 0.75) {
         p.trace = 1;

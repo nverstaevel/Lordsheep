@@ -557,7 +557,7 @@ function vieDeLaVegetation(dt) {
     }
   }
   if (arbres.some(t => t.dead)) arbres = arbres.filter(t => !t.dead);
-  if ((vieDesPlantes.fallT -= dt * (orages.ev && orages.ev.k !== 'brise' ? 2.5 : 1)) <= 0) {
+  if ((vieDesPlantes.fallT -= dt * (orages.ev ? 2.5 : 1)) <= 0) {
     vieDesPlantes.fallT = rnd(90, 150);
     if (arbres.length > vegetationVivante.foret) vieDesPlantes.tomber();
   }

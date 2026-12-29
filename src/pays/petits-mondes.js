@@ -154,7 +154,7 @@ class PetitsMondes extends Systeme {
         if (r === 2) {
           this.B.length < 40 && this.B.push({ p: Sphere.decalerVers(l.p, l.h, 0.0075), t: 0 });
           if (ras && pres && Sphere.distance(l.p, vc) < 0.03) {
-            Sons.bruit('gouttelette', l.p);
+            Sons.voix('gouttelette', l.p, '', 0.4);
             if (!(this.gd > this.ti)) {
               this.gd = this.ti + 60;
               this.noter('gouttetombe', l.p);
@@ -231,7 +231,7 @@ class PetitsMondes extends Systeme {
         const r = moGoutte(l, P.c, dt, pl, ro);
         if (r === 2) {
           this.B.length < 40 && this.B.push({ p: Sphere.decalerVers(l.p, l.h, 0.0075), t: 0 });
-          if (ras && Sphere.distance(l.p, vc) < 0.03) Sons.bruit('gouttelette', l.p);
+          if (ras && Sphere.distance(l.p, vc) < 0.03) Sons.voix('gouttelette', l.p, '', 0.4);
         }
       }
       for (const o of P.S) {
@@ -253,7 +253,7 @@ class PetitsMondes extends Systeme {
         if ((o.t <= 0 && s > -0.05 && o.k > 0.5) || peur) moSaut(P, o);
         else if (ras && s > 0.2 && Math.random() < dt * 0.1 && Sphere.distance(o.p, vc) < 0.05) {
           o.ch = 1.4;
-          Sons.bruit('sauterelle', o.p);
+          Sons.voix('sauterelle', o.p, '', 0.4);
         }
         o.ch = Math.max(0, (o.ch || 0) - dt);
       }

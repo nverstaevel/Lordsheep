@@ -17,6 +17,8 @@ Rien à installer : il suffit de recharger la page.
 - La marée qui monte n’a plus d’ombres en escalier ni de facettes.
 - Le garde-bœuf, le drongo et les flamants replient leurs ailes contre leurs flancs.
 - Le tamanoir porte enfin son écharpe blanche comme il faut.
+- Le soir ne se prend plus pour le matin : les mots et la musique suivent vraiment le soleil.
+- On entend enfin les baleines, les zèbres, les gnous, les grenouilles après la pluie, les gouttes sur la mousse et les fruits qui tombent.
 
 ## 1.0 — 28 décembre 2026
 

@@ -55,7 +55,6 @@ class Montagnes {
             k: 1
           });
       }
-    relief.dirty = 1;
   }
 }
 const montagnes = new Montagnes();
@@ -445,7 +444,6 @@ function* mtBuildG() {
   let mx = 0;
   for (let u = 0; u < NU; u++) if (U[u] > 0.05) mx = Math.max(mx, h[u]);
   const sc = montagnes.haut / mx;
-  relief.raw = mx;
   const put = f => {
     for (let u = 0; u < NU; u++)
       if (W[u] > 0 && h0[u] > NIVEAU_DES_TERRES)

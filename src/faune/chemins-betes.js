@@ -174,7 +174,7 @@ class CheminsDesBetes extends Systeme {
             C.x = { p, k };
             this.noter('croisement', a.p);
             if (k === 'elephant') Sons.bruit('barrit', p);
-            Sons.bruit('gnou', a.p);
+            Sons.voix('gnou', a.p, '', 0.5);
             break;
           }
         }
@@ -194,7 +194,7 @@ class CheminsDesBetes extends Systeme {
         if (C.M.some(m => !m.z && Regard.estAutour(m.p, 0.1))) Carnet.inscrire('gnou');
         if (Math.random() < 0.09 && C.st !== 'dort' && Regard.estAutour(a.p, 0.16)) {
           const m = pick(C.M);
-          Sons.bruit(m.z ? 'zebre' : 'gnou', m.p);
+          Sons.voix(m.z ? 'zebre' : 'gnou', m.p, '', 0.4);
         }
         const q = this.A.some(A => A.P.some(p => Sphere.distance(p, contemplation.vc) < 0.025));
         if (q) Carnet.inscrire('piste');
@@ -325,7 +325,7 @@ class CheminsDesBetes extends Systeme {
       m.bl = 0;
     }
     this.noter('granddepart', C.M[0].p);
-    Sons.bruit('zebre', C.M[0].p);
+    Sons.voix('zebre', C.M[0].p, '', 0.5);
     if (positionDeVue.d > 22 && !contemplation.noteQ.length && Math.random() < 0.5)
       contemplation.noteQ.push('🧭 Les zèbres et les gnous prennent la piste');
   }
@@ -370,7 +370,7 @@ class CheminsDesBetes extends Systeme {
             m.bl = 0;
           }
           this.noter('ruade', a.p);
-          Sons.bruit('zebre', a.p);
+          Sons.voix('zebre', a.p, '', 0.5);
           return;
         }
       }

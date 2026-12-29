@@ -626,6 +626,7 @@ class Mangrove extends Systeme {
         if (va(q, 0.02) || Sphere.distance(m.p, q) < 0.002) {
           Animal.tournerVers(m, o.p, dt * 7);
           m.moving = 0;
+          if (m === this.du[0] && Math.random() < dt * 1.6 && Regard.estAutour(m.p, 0.05)) Sons.bruit('mgclac', m.p);
           if (!this.dd && o.moving === 0 && this.duT < 6) {
             this.dd = 1;
             this.noter('mgduel', m.p);

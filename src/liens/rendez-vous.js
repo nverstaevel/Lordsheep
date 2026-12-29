@@ -120,7 +120,7 @@ class RendezVous extends Systeme {
             .normalize();
           lancerGerbe(0, hd, ['#ffffff', '#e6f6ff', '#d4ecfa'], w.s > 1 ? 46 : 16, 0.35, w.s > 1 ? 4.6 : 2.6, 2, 0.11, 1.6);
           Sons.bruit('souffle', w.p);
-          if (w.s > 1) Sons.bruit('whale', w.p);
+          if (w.s > 1) Sons.voix('whale', w.p, '', 0.6);
         }
         if (!up) w.f = 0;
       }

@@ -113,7 +113,7 @@ class CielDesClimats extends Systeme {
         }
         if (this.O[0] && this.C[0].p.dot(contemplation.vc) > 0.985) {
           Carnet.inscrire('choucas');
-          if (Math.random() < 0.05) Sons.bruit('choucas', this.O[0].p);
+          if (Math.random() < 0.05) Sons.voix('choucas', this.O[0].p, '', 0.5);
         }
       }
     }

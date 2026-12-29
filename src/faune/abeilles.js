@@ -454,7 +454,6 @@ function journeeDesAbeilles(dt) {
       if (g) {
         h.kind = 'ruche';
         h.pick = g.q;
-        h.votes = h.pat.map(p => p.q + ':' + p.go);
         h.tree = g.tree;
         h.p = g.c;
         h.alt = g.sp.alt;

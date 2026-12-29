@@ -506,8 +506,6 @@ class Animal {
     if (e.stall > 2.5) {
       e.stall = 0;
       e.done = true;
-      e.unreach = target;
-      e.unreachT = T;
       e.tg = null;
       return false;
     }

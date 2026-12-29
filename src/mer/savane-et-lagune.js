@@ -369,7 +369,7 @@ class SavaneEtLagune {
               W.t = 210;
               contemplation.evenement('puits', W.p);
               Carnet.remarquer('puits', W.p);
-              Sons.bruit('drink', W.p);
+              Sons.bruit('lape', W.p);
               G.t = 24;
             }
           } else if (W.k >= 1) e.boit = 1;
@@ -870,7 +870,6 @@ class SavaneEtLagune {
       sx /= M.length;
       F.sy = Math.hypot(cx, sx);
       const psi = Math.atan2(sx, cx);
-      F.psi = psi;
       for (const m of M) m.th += (m.om + 1.15 * F.sy * Math.sin(psi - m.th) + 0.25 * Math.sin(psi - m.th)) * dt;
       if (F.sy > 0.9 && !F.vu) {
         F.vu = 1;

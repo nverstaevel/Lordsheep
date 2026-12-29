@@ -602,7 +602,7 @@ class SousLaSurface extends Systeme {
           l.co = (l.co || 0) + 1;
           l.fr = 1;
           if (l.co % 7 === 0) l.tk = 1.1;
-          if (Sphere.distance(l.p, contemplation.vc) < 0.25) Sons.bruit('pierreloutre', l.p);
+          if (Sphere.distance(l.p, contemplation.vc) < 0.25) Sons.voix('pierreloutre', l.p, '', 0.4);
         }
         l.fr = Math.max(0, (l.fr || 0) - dt * 5);
         if (l.t <= 0) {

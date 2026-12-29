@@ -540,7 +540,8 @@ const okCamel = Planete.estUnDesertASec;
 function czCtx() {
   const vc = contemplation.vc,
     d = vc.dot(directionDuSoleil),
-    d2 = vc.dot(_zt.copy(sunAt(T + 3))),
+    /* le soleil monte-t-il ? c'est ce qui sépare l'aube du crépuscule */
+    d2 = vc.dot(_zt.copy(sunAt(heureDuMonde + 3))),
     rising = d2 > d;
   const tod = d > 0.2 ? 'jour' : d < -0.2 ? 'nuit' : rising ? 'aube' : 'crépuscule',
     h = Planete.altitude(vc);

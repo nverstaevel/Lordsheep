@@ -14,7 +14,6 @@ class MemoireDePlanete extends Systeme {
   sal = 0;
   but = null;
   q = [];
-  fam = [];
 
   constructor() {
     super('ME');

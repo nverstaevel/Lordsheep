@@ -183,7 +183,6 @@ class VieDesManchots {
         if (Sphere.distance(s.p, s.home) < 0.004) {
           s.st = 'ice';
           s.t = rnd(50, 95);
-          s.fishy = 0;
         } else pgGo(s, s.home, 0.006, dt);
         continue;
       }

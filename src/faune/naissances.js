@@ -5,7 +5,6 @@ class Naissances {
   on = 0;
   m = null;
   st = {};
-  stk = 1;
   c = 0;
   sem = [];
   st0 = 40;

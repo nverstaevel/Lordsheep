@@ -495,7 +495,11 @@ class GrandEte extends Chronique {
       }
       if ((this.ap = (this.ap || 0) - dt) <= 0) {
         this.ap = 1;
-        const L = [...(betes.birdsG || []), ...(betes.eagle ? [betes.eagle] : []), ...corbeaux.filter(c => c.air)];
+        const L = [
+          ...contemplation.flocks.filter(f => f.st !== 'fly'),
+          ...(betes.eagle ? [betes.eagle] : []),
+          ...corbeaux.filter(c => c.air)
+        ];
         for (const c of this.A)
           if (c.ch > 0.4 && Sphere.plusProcheParmi(L, c.t.p, 0.02)) {
             this.effrayer(c.t.p, 0.3);

@@ -834,8 +834,6 @@ class Animal {
     if (e.stall > 2.5) {
       e.stall = 0;
       e.done = true;
-      e.unreach = target;
-      e.unreachT = T;
       e.tg = null;
       return false;
     }
@@ -3984,6 +3982,10 @@ class Sons {
     } else if (k === 'hum') {
       tone('sine', 92, 78, t, 2.2, 0.03, F, { a: 0.5, glide: 1.8 });
       tone('sine', 184, 156, t, 2.2, 0.011, F, { a: 0.5, glide: 1.8 });
+    } else if (k === 'pas') {
+      /* un petit choc mat : un fruit qui tombe, une pierre qui retombe */
+      hiss(t, 0.09, 0.03, 'lowpass', 620, F, { a: 0.004, f1: 240 });
+      tone('sine', 170, 95, t, 0.08, 0.028, F, { a: 0.004, glide: 0.06 });
     } else if (k === 'mgclac') {
       hiss(t, 0.02, 0.014, 'bandpass', 2600, F, { q: 3 });
       tone('triangle', 900, 500, t, 0.03, 0.01, F, { a: 0.002, glide: 0.02 });
@@ -4738,7 +4740,7 @@ class Carrures {
   static muscles(L, u) {
     if (u.membres) return Carrures.muscleDuCorps(L, u.membres);
     const Q = Carrures.pattes(L);
-    if (!Q.length || u.maigre || L[0][0].type !== 'SphereGeometry') return [];
+    if (!Q.length || L[0][0].type !== 'SphereGeometry') return [];
     const e = L[0][2].elements,
       R = L[0][0].parameters.radius,
       bx = R * Math.hypot(e[0], e[1], e[2]),
@@ -11220,7 +11222,8 @@ const okCamel = Planete.estUnDesertASec;
 function czCtx() {
   const vc = contemplation.vc,
     d = vc.dot(directionDuSoleil),
-    d2 = vc.dot(_zt.copy(sunAt(T + 3))),
+    /* le soleil monte-t-il ? c'est ce qui sépare l'aube du crépuscule */
+    d2 = vc.dot(_zt.copy(sunAt(heureDuMonde + 3))),
     rising = d2 > d;
   const tod = d > 0.2 ? 'jour' : d < -0.2 ? 'nuit' : rising ? 'aube' : 'crépuscule',
     h = Planete.altitude(vc);
@@ -25258,7 +25261,6 @@ function journeeDesAbeilles(dt) {
       if (g) {
         h.kind = 'ruche';
         h.pick = g.q;
-        h.votes = h.pat.map(p => p.q + ':' + p.go);
         h.tree = g.tree;
         h.p = g.c;
         h.alt = g.sp.alt;
@@ -26039,7 +26041,7 @@ function vieDeLaVegetation(dt) {
     }
   }
   if (arbres.some(t => t.dead)) arbres = arbres.filter(t => !t.dead);
-  if ((vieDesPlantes.fallT -= dt * (orages.ev && orages.ev.k !== 'brise' ? 2.5 : 1)) <= 0) {
+  if ((vieDesPlantes.fallT -= dt * (orages.ev ? 2.5 : 1)) <= 0) {
     vieDesPlantes.fallT = rnd(90, 150);
     if (arbres.length > vegetationVivante.foret) vieDesPlantes.tomber();
   }
@@ -27142,7 +27144,6 @@ class VieDesManchots {
         if (Sphere.distance(s.p, s.home) < 0.004) {
           s.st = 'ice';
           s.t = rnd(50, 95);
-          s.fishy = 0;
         } else pgGo(s, s.home, 0.006, dt);
         continue;
       }
@@ -28658,7 +28659,6 @@ class Montagnes {
             k: 1
           });
       }
-    relief.dirty = 1;
   }
 }
 const montagnes = new Montagnes();
@@ -29048,7 +29048,6 @@ function* mtBuildG() {
   let mx = 0;
   for (let u = 0; u < NU; u++) if (U[u] > 0.05) mx = Math.max(mx, h[u]);
   const sc = montagnes.haut / mx;
-  relief.raw = mx;
   const put = f => {
     for (let u = 0; u < NU; u++)
       if (W[u] > 0 && h0[u] > NIVEAU_DES_TERRES)
@@ -40783,7 +40782,6 @@ class VieDuRecif {
       S.bv = 0;
       contemplation.evenement('couleurs', S.p);
     }
-    S.mb = mb;
     if (S.fr > 0) {
       S.fr -= dt;
       if (S.fr <= 0 && S.C.length < this.cor + 4) {
@@ -42780,7 +42778,7 @@ class SavaneEtLagune {
               W.t = 210;
               contemplation.evenement('puits', W.p);
               Carnet.remarquer('puits', W.p);
-              Sons.bruit('drink', W.p);
+              Sons.bruit('lape', W.p);
               G.t = 24;
             }
           } else if (W.k >= 1) e.boit = 1;
@@ -43281,7 +43279,6 @@ class SavaneEtLagune {
       sx /= M.length;
       F.sy = Math.hypot(cx, sx);
       const psi = Math.atan2(sx, cx);
-      F.psi = psi;
       for (const m of M) m.th += (m.om + 1.15 * F.sy * Math.sin(psi - m.th) + 0.25 * Math.sin(psi - m.th)) * dt;
       if (F.sy > 0.9 && !F.vu) {
         F.vu = 1;
@@ -44677,7 +44674,6 @@ class Naissances {
   on = 0;
   m = null;
   st = {};
-  stk = 1;
   c = 0;
   sem = [];
   st0 = 40;
@@ -54009,7 +54005,11 @@ class GrandEte extends Chronique {
       }
       if ((this.ap = (this.ap || 0) - dt) <= 0) {
         this.ap = 1;
-        const L = [...(betes.birdsG || []), ...(betes.eagle ? [betes.eagle] : []), ...corbeaux.filter(c => c.air)];
+        const L = [
+          ...contemplation.flocks.filter(f => f.st !== 'fly'),
+          ...(betes.eagle ? [betes.eagle] : []),
+          ...corbeaux.filter(c => c.air)
+        ];
         for (const c of this.A)
           if (c.ch > 0.4 && Sphere.plusProcheParmi(L, c.t.p, 0.02)) {
             this.effrayer(c.t.p, 0.3);
@@ -66116,6 +66116,7 @@ class Mangrove extends Systeme {
         if (va(q, 0.02) || Sphere.distance(m.p, q) < 0.002) {
           Animal.tournerVers(m, o.p, dt * 7);
           m.moving = 0;
+          if (m === this.du[0] && Math.random() < dt * 1.6 && Regard.estAutour(m.p, 0.05)) Sons.bruit('mgclac', m.p);
           if (!this.dd && o.moving === 0 && this.duT < 6) {
             this.dd = 1;
             this.noter('mgduel', m.p);
@@ -70162,7 +70163,6 @@ class MemoireDePlanete extends Systeme {
   sal = 0;
   but = null;
   q = [];
-  fam = [];
 
   constructor() {
     super('ME');
@@ -78069,7 +78069,7 @@ class CheminsDesBetes extends Systeme {
             C.x = { p, k };
             this.noter('croisement', a.p);
             if (k === 'elephant') Sons.bruit('barrit', p);
-            Sons.bruit('gnou', a.p);
+            Sons.voix('gnou', a.p, '', 0.5);
             break;
           }
         }
@@ -78089,7 +78089,7 @@ class CheminsDesBetes extends Systeme {
         if (C.M.some(m => !m.z && Regard.estAutour(m.p, 0.1))) Carnet.inscrire('gnou');
         if (Math.random() < 0.09 && C.st !== 'dort' && Regard.estAutour(a.p, 0.16)) {
           const m = pick(C.M);
-          Sons.bruit(m.z ? 'zebre' : 'gnou', m.p);
+          Sons.voix(m.z ? 'zebre' : 'gnou', m.p, '', 0.4);
         }
         const q = this.A.some(A => A.P.some(p => Sphere.distance(p, contemplation.vc) < 0.025));
         if (q) Carnet.inscrire('piste');
@@ -78220,7 +78220,7 @@ class CheminsDesBetes extends Systeme {
       m.bl = 0;
     }
     this.noter('granddepart', C.M[0].p);
-    Sons.bruit('zebre', C.M[0].p);
+    Sons.voix('zebre', C.M[0].p, '', 0.5);
     if (positionDeVue.d > 22 && !contemplation.noteQ.length && Math.random() < 0.5)
       contemplation.noteQ.push('🧭 Les zèbres et les gnous prennent la piste');
   }
@@ -78265,7 +78265,7 @@ class CheminsDesBetes extends Systeme {
             m.bl = 0;
           }
           this.noter('ruade', a.p);
-          Sons.bruit('zebre', a.p);
+          Sons.voix('zebre', a.p, '', 0.5);
           return;
         }
       }
@@ -78855,7 +78855,7 @@ class CielDesClimats extends Systeme {
         }
         if (this.O[0] && this.C[0].p.dot(contemplation.vc) > 0.985) {
           Carnet.inscrire('choucas');
-          if (Math.random() < 0.05) Sons.bruit('choucas', this.O[0].p);
+          if (Math.random() < 0.05) Sons.voix('choucas', this.O[0].p, '', 0.5);
         }
       }
     }
@@ -79876,7 +79876,7 @@ class SousLaSurface extends Systeme {
           l.co = (l.co || 0) + 1;
           l.fr = 1;
           if (l.co % 7 === 0) l.tk = 1.1;
-          if (Sphere.distance(l.p, contemplation.vc) < 0.25) Sons.bruit('pierreloutre', l.p);
+          if (Sphere.distance(l.p, contemplation.vc) < 0.25) Sons.voix('pierreloutre', l.p, '', 0.4);
         }
         l.fr = Math.max(0, (l.fr || 0) - dt * 5);
         if (l.t <= 0) {
@@ -80359,7 +80359,7 @@ class PetitsMondes extends Systeme {
         if (r === 2) {
           this.B.length < 40 && this.B.push({ p: Sphere.decalerVers(l.p, l.h, 0.0075), t: 0 });
           if (ras && pres && Sphere.distance(l.p, vc) < 0.03) {
-            Sons.bruit('gouttelette', l.p);
+            Sons.voix('gouttelette', l.p, '', 0.4);
             if (!(this.gd > this.ti)) {
               this.gd = this.ti + 60;
               this.noter('gouttetombe', l.p);
@@ -80436,7 +80436,7 @@ class PetitsMondes extends Systeme {
         const r = moGoutte(l, P.c, dt, pl, ro);
         if (r === 2) {
           this.B.length < 40 && this.B.push({ p: Sphere.decalerVers(l.p, l.h, 0.0075), t: 0 });
-          if (ras && Sphere.distance(l.p, vc) < 0.03) Sons.bruit('gouttelette', l.p);
+          if (ras && Sphere.distance(l.p, vc) < 0.03) Sons.voix('gouttelette', l.p, '', 0.4);
         }
       }
       for (const o of P.S) {
@@ -80458,7 +80458,7 @@ class PetitsMondes extends Systeme {
         if ((o.t <= 0 && s > -0.05 && o.k > 0.5) || peur) moSaut(P, o);
         else if (ras && s > 0.2 && Math.random() < dt * 0.1 && Sphere.distance(o.p, vc) < 0.05) {
           o.ch = 1.4;
-          Sons.bruit('sauterelle', o.p);
+          Sons.voix('sauterelle', o.p, '', 0.4);
         }
         o.ch = Math.max(0, (o.ch || 0) - dt);
       }
@@ -84380,7 +84380,7 @@ class RendezVous extends Systeme {
             .normalize();
           lancerGerbe(0, hd, ['#ffffff', '#e6f6ff', '#d4ecfa'], w.s > 1 ? 46 : 16, 0.35, w.s > 1 ? 4.6 : 2.6, 2, 0.11, 1.6);
           Sons.bruit('souffle', w.p);
-          if (w.s > 1) Sons.bruit('whale', w.p);
+          if (w.s > 1) Sons.voix('whale', w.p, '', 0.6);
         }
         if (!up) w.f = 0;
       }
@@ -85199,7 +85199,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v477',
+      'Lordsheep v478',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -91655,7 +91655,7 @@ class TracesDesSaisons extends Systeme {
   flaques() {
     for (const p of betesDesPays.puds) {
       const k = p.t / p.life;
-      if (k < 0.5 || p.gele) continue;
+      if (k < 0.5) continue;
       this.marquer(p.p, 0.02 * p.s, TRA.boue, Math.min(1, (k - 0.5) * 3));
       if (!p.trace && k > 0.75) {
         p.trace = 1;
@@ -117046,7 +117046,7 @@ class ChacunSonCorps extends Systeme {
     met('boar', betesDesPays.boars, oui);
     met('rabbit', lapins, e => e.alive);
     met('hog', betes.hogs, oui);
-    met('bear', betes.bears, e => e.st !== 'den' && e.st !== 'sleep');
+    met('bear', betes.bears, e => e.st !== 'sleep');
     for (let i = 0; i < A.length; i++) {
       const [e, r] = A[i];
       for (let j = 0; j < i; j++) {
@@ -123887,7 +123887,6 @@ class UneFamille extends Systeme {
     const soir = e.p.dot(directionDuSoleil) < 0.4,
       c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, soir && k !== 'fox' ? 'blotti' : 'ami', { o });
     if (!c) return;
-    c.fam = 1;
     this.cd = rnd(60, 110);
     this.st.reunions++;
   }
@@ -129127,7 +129126,7 @@ class RetourDeLaPluie extends Systeme {
         f.cd = rnd(4, 13);
         f.hop = 1;
         f.h.applyAxisAngle(f.p, rnd(-0.9, 0.9)).normalize();
-        if (Math.random() < 0.5) Sons.bruit('frog', f.p);
+        if (Math.random() < 0.5) Sons.voix('frog', f.p, '', 0.35);
       }
     }
     if (R.t > 190 || R.p.dot(contemplation.vc) < 0.9) this.R = null;

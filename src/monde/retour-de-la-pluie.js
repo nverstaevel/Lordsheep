@@ -109,7 +109,7 @@ class RetourDeLaPluie extends Systeme {
         f.cd = rnd(4, 13);
         f.hop = 1;
         f.h.applyAxisAngle(f.p, rnd(-0.9, 0.9)).normalize();
-        if (Math.random() < 0.5) Sons.bruit('frog', f.p);
+        if (Math.random() < 0.5) Sons.voix('frog', f.p, '', 0.35);
       }
     }
     if (R.t > 190 || R.p.dot(contemplation.vc) < 0.9) this.R = null;

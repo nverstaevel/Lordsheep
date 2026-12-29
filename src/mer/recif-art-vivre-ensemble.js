@@ -164,7 +164,6 @@ class VieDuRecif {
       S.bv = 0;
       contemplation.evenement('couleurs', S.p);
     }
-    S.mb = mb;
     if (S.fr > 0) {
       S.fr -= dt;
       if (S.fr <= 0 && S.C.length < this.cor + 4) {

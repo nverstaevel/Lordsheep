@@ -120,7 +120,7 @@ class Carrures {
   static muscles(L, u) {
     if (u.membres) return Carrures.muscleDuCorps(L, u.membres);
     const Q = Carrures.pattes(L);
-    if (!Q.length || u.maigre || L[0][0].type !== 'SphereGeometry') return [];
+    if (!Q.length || L[0][0].type !== 'SphereGeometry') return [];
     const e = L[0][2].elements,
       R = L[0][0].parameters.radius,
       bx = R * Math.hypot(e[0], e[1], e[2]),

@@ -124,6 +124,10 @@ class Sons {
     } else if (k === 'hum') {
       tone('sine', 92, 78, t, 2.2, 0.03, F, { a: 0.5, glide: 1.8 });
       tone('sine', 184, 156, t, 2.2, 0.011, F, { a: 0.5, glide: 1.8 });
+    } else if (k === 'pas') {
+      /* un petit choc mat : un fruit qui tombe, une pierre qui retombe */
+      hiss(t, 0.09, 0.03, 'lowpass', 620, F, { a: 0.004, f1: 240 });
+      tone('sine', 170, 95, t, 0.08, 0.028, F, { a: 0.004, glide: 0.06 });
     } else if (k === 'mgclac') {
       hiss(t, 0.02, 0.014, 'bandpass', 2600, F, { q: 3 });
       tone('triangle', 900, 500, t, 0.03, 0.01, F, { a: 0.002, glide: 0.02 });

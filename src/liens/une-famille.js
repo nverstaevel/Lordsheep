@@ -135,7 +135,6 @@ class UneFamille extends Systeme {
     const soir = e.p.dot(directionDuSoleil) < 0.4,
       c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, soir && k !== 'fox' ? 'blotti' : 'ami', { o });
     if (!c) return;
-    c.fam = 1;
     this.cd = rnd(60, 110);
     this.st.reunions++;
   }

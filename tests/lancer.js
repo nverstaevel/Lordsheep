@@ -15,6 +15,7 @@ const RACINE = path.join(__dirname, '..'),
   A_LA_FOIS = 3;
 /* une question par essai, sans recoupement : la page s'ouvre, le monde vit, les textes se lisent, le téléphone répond */
 const ESSENTIEL = [
+  'sons-qui-existent',
   'demarrage',
   'essentiel',
   'textes-lisibles',
@@ -23,7 +24,8 @@ const ESSENTIEL = [
   'mode-enfants',
   'loupe',
   'loupe-paysage',
-  'cadence-alternee'
+  'cadence-alternee',
+  'aube-et-crepuscule'
 ];
 const ARGUMENTS = {
   raccourcis: ['tel'],

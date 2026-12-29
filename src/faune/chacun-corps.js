@@ -29,7 +29,7 @@ class ChacunSonCorps extends Systeme {
     met('boar', betesDesPays.boars, oui);
     met('rabbit', lapins, e => e.alive);
     met('hog', betes.hogs, oui);
-    met('bear', betes.bears, e => e.st !== 'den' && e.st !== 'sleep');
+    met('bear', betes.bears, e => e.st !== 'sleep');
     for (let i = 0; i < A.length; i++) {
       const [e, r] = A[i];
       for (let j = 0; j < i; j++) {
