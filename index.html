@@ -10368,7 +10368,7 @@ class VueContemplation {
         this.camTg = pk;
         this.poiK = pk.k;
         this.camD = pk.d;
-        pk.fixed = ['village', 'sunset', 'aurora', 'desert'].includes(pk.k);
+        pk.fixed = ['sunset', 'aurora', 'desert'].includes(pk.k);
         if (pk.fixed) pk.p = pk.p.clone();
       }
       this.camT = rnd(26, 42);
@@ -11242,7 +11242,6 @@ function czCtx() {
     polar: Planete.estPolaire(vc),
     mountain: h > 0.12,
     forest: h > 0.02 && h < 0.12 && Planete.bruitDeForet(vc) > 0.08,
-    village: false,
     mist: contemplation.mist.length > 8,
     rainbow: !!contemplation.rb,
     aurora: Math.max(czAurK() * (vc.y < -0.6 ? 1 : 0), grandeNuitDHiver.on ? grandeNuitDHiver.auroreIci(vc) : 0),
@@ -11341,7 +11340,6 @@ const HAIKUS = [
   ['desert', 'Le désert garde la chaleur du jour comme un secret.'],
   ['forest', 'La forêt chuchote. Personne ne sait ce qu’elle dit.'],
   ['mountain', 'Les montagnes attrapent les nuages au passage.'],
-  ['village', 'Au village, quelqu’un bêle une chanson.'],
   ['polar', 'Le froid du pôle a une lumière très pure.'],
   ['sheep', 'Un mouton mâchonne, les yeux mi-clos. Il a compris quelque chose.'],
   ['shoot', 'Une étoile file. Le vœu, on le garde pour soi.'],
@@ -14878,8 +14876,6 @@ class Menagerie {
   owls = [];
   bio = [];
   glint = [];
-  smoke = [];
-  smT = 0;
   eagle = null;
   herons = [];
   squirrels = [];
@@ -15026,7 +15022,6 @@ class Menagerie {
       'owls',
       'bio',
       'glint',
-      'smoke',
       'herons',
       'squirrels',
       'hogs',
@@ -15693,24 +15688,6 @@ class Menagerie {
     z2Bat.count = z2BatL.count = z2BatR.count = i;
     i = 0;
     this.dessinerChouettes(rdt, now);
-    /* fumée des cheminées : le soir, la nuit, l'hiver */
-    const smokeOn = ecosysteme.si === 3 || ecosysteme.si === 2 || contemplation.C.crep || contemplation.C.nuit || contemplation.C.aube;
-    if (smokeOn && (this.smT -= rdt) <= 0) {
-      this.smT = 0.35;
-    }
-    i = 0;
-    for (const s of this.smoke) {
-      s.t += rdt;
-      if (s.t > s.life) continue;
-      const k = s.t / s.life;
-      s.r += rdt * 0.22;
-      s.p.addScaledVector(s.w, rdt).normalize();
-      const sc = s.s * (1 + k * 2.4) * (k > 0.8 ? (1 - k) / 0.2 : 1);
-      _zR.makeScale(sc, sc, sc).setPosition(_zp.copy(s.p).multiplyScalar(s.r));
-      z2Smoke.setMatrixAt(i++, _zR);
-    }
-    this.smoke = this.smoke.filter(s => s.t <= s.life);
-    z2Smoke.count = i;
     /* plancton lumineux (nuit) et reflets du soleil (jour) sur la mer */
     const pts = (arr, mesh, want, spawn, upd) => {
       if (arr.length < want && Math.random() < rdt * 20) {
@@ -15922,7 +15899,6 @@ class Menagerie {
       owl: this.owls.some(o => o.st === 'fly' && o.p.dot(vc) > Math.cos(0.4)),
       bio: this.bio.length > 10,
       glint: this.glint.length > 10,
-      smoke: this.smoke.length > 6,
       bee: this.bees.length > 3,
       fog: this.fog.length > 10,
       sheep: this.flock.some(s => s.p.dot(vc) > Math.cos(0.3)),
@@ -17841,7 +17817,6 @@ const z2OwlLidGeo = Forme.assembler([
 const _oA = new THREE.Matrix4(),
   _oB = new THREE.Matrix4();
 
-const z2PuffGeo = Forme.sphere(1, 8, 6);
 const z2Fox = Forme.enNombre(z2FoxGeo, 7),
   z2Bear = Forme.enNombre(z2BearGeo, 3),
   z2Frog = Forme.enNombre(z2FrogGeo, 14),
@@ -17857,7 +17832,6 @@ const z2Bat = Forme.enNombre(z2BatGeo, 10),
   z2OwlR = Forme.enNombre(betes.modeleAileDeChouette(-1), 3),
   z2OwlH = Forme.enNombre(z2OwlHeadGeo, 3),
   z2OwlLid = Forme.enNombre(z2OwlLidGeo, 3);
-const z2Smoke = Forme.enNombre(z2PuffGeo, 60, Forme.matiereBD({ color: '#d9d5cf', transparent: true, opacity: 0.6, depthWrite: false }));
 for (const [m, n, th] of [
   [z2Fox, 4, 0.014],
   [z2Bear, 3, 0.02],
@@ -17907,8 +17881,7 @@ var Z2M = [
   z2OwlL,
   z2OwlR,
   z2OwlH,
-  z2OwlLid,
-  z2Smoke
+  z2OwlLid
 ];
 const okShore = q => {
   const h = Planete.altitude(q);
@@ -17935,7 +17908,6 @@ HAIKUS.push(
   ['owl', 'Une chouette traverse la nuit sans un bruit.'],
   ['bio', 'La nuit, la mer s’allume de petites étoiles bleues.'],
   ['glint', 'Le soleil éparpille des paillettes sur la mer.'],
-  ['smoke', 'Une fumée monte des cheminées : quelqu’un a fait du feu.'],
   ['lamb', 'Un agneau est né. Il tient à peine sur ses pattes.'],
   ['lamb', 'Les agneaux sautent sur place, pour rien, pour la joie.'],
   ['sheep', 'Le troupeau broute, tête basse, sans penser à demain.'],
@@ -44285,7 +44257,8 @@ function svChaine(m, base, n, len, ang, c, tap = 1, yaw = 0) {
 const svAiles = (W, base, a, y, z, plie, wd) => {
   for (const s of [0, 1]) {
     const g = s ? -1 : 1;
-    if (plie) Dessin.attacher(_sW, base, g * wd, y, z + 0.042, 0, g * 1.45, g * -0.4);
+    /* repliée, l'aile se couche contre le flanc, la pointe vers la queue */
+    if (plie) Dessin.attacher(_sW, base, g * wd * 1.18, y - 0.006, z + 0.036, 1.25, g * 1.5, g * -0.1);
     else Dessin.attacher(_sW, base, g * 0.012, y, z, 0, 0, g * a);
     Dessin.ajouter(W[s], _sW);
   }
@@ -64357,8 +64330,12 @@ const jgQd = {
       Forme.assembler([
         [Forme.sphere(0.085, 10, 8), JGO.x, Forme.place(0, 0, 0, 0.78, 0.92, 1.75)],
         [Forme.sphere(0.074, 9, 6), '#1e1a1a', Forme.place(0, -0.004, 0.075, 0.87, 0.97, 0.62, 0.5)],
-        [Forme.boite(0.004, 0.02, 0.15), '#f4ecdc', Forme.place(0.066, 0.024, 0.05, 1, 1, 1, -0.55)],
-        [Forme.boite(0.004, 0.02, 0.15), '#f4ecdc', Forme.place(-0.066, 0.024, 0.05, 1, 1, 1, -0.55)],
+        /* l'écharpe blanche épouse le flanc, de la gorge jusqu'au dos */
+        ...[1, -1].map(k => [
+          new THREE.SphereGeometry(0.0885, 3, 12, (k > 0 ? Math.PI : 0) - 0.13 - k * 0.32, 0.26, 0.3, 1.75).rotateX(-0.75),
+          '#f4ecdc',
+          Forme.place(0, 0, 0, 0.78, 0.92, 1.75)
+        ]),
         [Forme.boite(0.014, 0.03, 0.24), '#3a322e', Forme.place(0, 0.076, -0.03)]
       ]),
       1
@@ -75137,7 +75114,12 @@ const bmEau = Forme.enNombre(
     f(sh);
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vBm; void main() { vBm = position.y;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('void main() {', 'varying float vBm; void main() {')
+      /* elle s'éclaire comme la mer autour d'elle, d'un seul tenant : sans facettes, et sans ombre portée, que la mer ne reçoit pas */
+      .replace('void main() {', '#define SANSOMBRE\nvarying float vBm; void main() {')
+      .replace(
+        '#include <normal_fragment_begin>',
+        '#include <normal_fragment_begin>\nnormal = normalize((viewMatrix * vec4(normalize(vWP), 0.)).xyz);'
+      )
       .replace(/}\s*$/, ' gl_FragColor.a *= smoothstep(.12, .75, vBm); }');
   };
   m.customProgramCacheKey = () => 'bmlame';
@@ -85217,7 +85199,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v476',
+      'Lordsheep v477',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),

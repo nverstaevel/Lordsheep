@@ -507,7 +507,8 @@ function svChaine(m, base, n, len, ang, c, tap = 1, yaw = 0) {
 const svAiles = (W, base, a, y, z, plie, wd) => {
   for (const s of [0, 1]) {
     const g = s ? -1 : 1;
-    if (plie) Dessin.attacher(_sW, base, g * wd, y, z + 0.042, 0, g * 1.45, g * -0.4);
+    /* repliée, l'aile se couche contre le flanc, la pointe vers la queue */
+    if (plie) Dessin.attacher(_sW, base, g * wd * 1.18, y - 0.006, z + 0.036, 1.25, g * 1.5, g * -0.1);
     else Dessin.attacher(_sW, base, g * 0.012, y, z, 0, 0, g * a);
     Dessin.ajouter(W[s], _sW);
   }

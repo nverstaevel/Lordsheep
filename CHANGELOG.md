@@ -14,6 +14,9 @@ Rien à installer : il suffit de recharger la page.
 - Une petite bête ne pousse plus une grande : c’est elle qui s’écarte.
 - La planète ne se fige plus si un de ses habitants rencontre un imprévu : le reste continue de vivre.
 - Un éléphant arrêté par un cactus n’insiste plus, il s’arrête là.
+- La marée qui monte n’a plus d’ombres en escalier ni de facettes.
+- Le garde-bœuf, le drongo et les flamants replient leurs ailes contre leurs flancs.
+- Le tamanoir porte enfin son écharpe blanche comme il faut.
 
 ## 1.0 — 28 décembre 2026
 

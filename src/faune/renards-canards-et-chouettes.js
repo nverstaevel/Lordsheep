@@ -199,7 +199,6 @@ const z2OwlLidGeo = Forme.assembler([
 const _oA = new THREE.Matrix4(),
   _oB = new THREE.Matrix4();
 
-const z2PuffGeo = Forme.sphere(1, 8, 6);
 const z2Fox = Forme.enNombre(z2FoxGeo, 7),
   z2Bear = Forme.enNombre(z2BearGeo, 3),
   z2Frog = Forme.enNombre(z2FrogGeo, 14),
@@ -215,7 +214,6 @@ const z2Bat = Forme.enNombre(z2BatGeo, 10),
   z2OwlR = Forme.enNombre(betes.modeleAileDeChouette(-1), 3),
   z2OwlH = Forme.enNombre(z2OwlHeadGeo, 3),
   z2OwlLid = Forme.enNombre(z2OwlLidGeo, 3);
-const z2Smoke = Forme.enNombre(z2PuffGeo, 60, Forme.matiereBD({ color: '#d9d5cf', transparent: true, opacity: 0.6, depthWrite: false }));
 for (const [m, n, th] of [
   [z2Fox, 4, 0.014],
   [z2Bear, 3, 0.02],
@@ -265,8 +263,7 @@ var Z2M = [
   z2OwlL,
   z2OwlR,
   z2OwlH,
-  z2OwlLid,
-  z2Smoke
+  z2OwlLid
 ];
 const okShore = q => {
   const h = Planete.altitude(q);
@@ -293,7 +290,6 @@ HAIKUS.push(
   ['owl', 'Une chouette traverse la nuit sans un bruit.'],
   ['bio', 'La nuit, la mer s’allume de petites étoiles bleues.'],
   ['glint', 'Le soleil éparpille des paillettes sur la mer.'],
-  ['smoke', 'Une fumée monte des cheminées : quelqu’un a fait du feu.'],
   ['lamb', 'Un agneau est né. Il tient à peine sur ses pattes.'],
   ['lamb', 'Les agneaux sautent sur place, pour rien, pour la joie.'],
   ['sheep', 'Le troupeau broute, tête basse, sans penser à demain.'],

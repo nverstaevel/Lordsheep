@@ -15,8 +15,6 @@ class Menagerie {
   owls = [];
   bio = [];
   glint = [];
-  smoke = [];
-  smT = 0;
   eagle = null;
   herons = [];
   squirrels = [];
@@ -163,7 +161,6 @@ class Menagerie {
       'owls',
       'bio',
       'glint',
-      'smoke',
       'herons',
       'squirrels',
       'hogs',
@@ -830,24 +827,6 @@ class Menagerie {
     z2Bat.count = z2BatL.count = z2BatR.count = i;
     i = 0;
     this.dessinerChouettes(rdt, now);
-    /* fumée des cheminées : le soir, la nuit, l'hiver */
-    const smokeOn = ecosysteme.si === 3 || ecosysteme.si === 2 || contemplation.C.crep || contemplation.C.nuit || contemplation.C.aube;
-    if (smokeOn && (this.smT -= rdt) <= 0) {
-      this.smT = 0.35;
-    }
-    i = 0;
-    for (const s of this.smoke) {
-      s.t += rdt;
-      if (s.t > s.life) continue;
-      const k = s.t / s.life;
-      s.r += rdt * 0.22;
-      s.p.addScaledVector(s.w, rdt).normalize();
-      const sc = s.s * (1 + k * 2.4) * (k > 0.8 ? (1 - k) / 0.2 : 1);
-      _zR.makeScale(sc, sc, sc).setPosition(_zp.copy(s.p).multiplyScalar(s.r));
-      z2Smoke.setMatrixAt(i++, _zR);
-    }
-    this.smoke = this.smoke.filter(s => s.t <= s.life);
-    z2Smoke.count = i;
     /* plancton lumineux (nuit) et reflets du soleil (jour) sur la mer */
     const pts = (arr, mesh, want, spawn, upd) => {
       if (arr.length < want && Math.random() < rdt * 20) {
@@ -1059,7 +1038,6 @@ class Menagerie {
       owl: this.owls.some(o => o.st === 'fly' && o.p.dot(vc) > Math.cos(0.4)),
       bio: this.bio.length > 10,
       glint: this.glint.length > 10,
-      smoke: this.smoke.length > 6,
       bee: this.bees.length > 3,
       fog: this.fog.length > 10,
       sheep: this.flock.some(s => s.p.dot(vc) > Math.cos(0.3)),

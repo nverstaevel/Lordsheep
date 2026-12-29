@@ -1241,7 +1241,7 @@ class VueContemplation {
         this.camTg = pk;
         this.poiK = pk.k;
         this.camD = pk.d;
-        pk.fixed = ['village', 'sunset', 'aurora', 'desert'].includes(pk.k);
+        pk.fixed = ['sunset', 'aurora', 'desert'].includes(pk.k);
         if (pk.fixed) pk.p = pk.p.clone();
       }
       this.camT = rnd(26, 42);

@@ -483,8 +483,12 @@ const jgQd = {
       Forme.assembler([
         [Forme.sphere(0.085, 10, 8), JGO.x, Forme.place(0, 0, 0, 0.78, 0.92, 1.75)],
         [Forme.sphere(0.074, 9, 6), '#1e1a1a', Forme.place(0, -0.004, 0.075, 0.87, 0.97, 0.62, 0.5)],
-        [Forme.boite(0.004, 0.02, 0.15), '#f4ecdc', Forme.place(0.066, 0.024, 0.05, 1, 1, 1, -0.55)],
-        [Forme.boite(0.004, 0.02, 0.15), '#f4ecdc', Forme.place(-0.066, 0.024, 0.05, 1, 1, 1, -0.55)],
+        /* l'écharpe blanche épouse le flanc, de la gorge jusqu'au dos */
+        ...[1, -1].map(k => [
+          new THREE.SphereGeometry(0.0885, 3, 12, (k > 0 ? Math.PI : 0) - 0.13 - k * 0.32, 0.26, 0.3, 1.75).rotateX(-0.75),
+          '#f4ecdc',
+          Forme.place(0, 0, 0, 0.78, 0.92, 1.75)
+        ]),
         [Forme.boite(0.014, 0.03, 0.24), '#3a322e', Forme.place(0, 0.076, -0.03)]
       ]),
       1

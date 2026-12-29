@@ -53,7 +53,12 @@ const bmEau = Forme.enNombre(
     f(sh);
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vBm; void main() { vBm = position.y;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('void main() {', 'varying float vBm; void main() {')
+      /* elle s'éclaire comme la mer autour d'elle, d'un seul tenant : sans facettes, et sans ombre portée, que la mer ne reçoit pas */
+      .replace('void main() {', '#define SANSOMBRE\nvarying float vBm; void main() {')
+      .replace(
+        '#include <normal_fragment_begin>',
+        '#include <normal_fragment_begin>\nnormal = normalize((viewMatrix * vec4(normalize(vWP), 0.)).xyz);'
+      )
       .replace(/}\s*$/, ' gl_FragColor.a *= smoothstep(.12, .75, vBm); }');
   };
   m.customProgramCacheKey = () => 'bmlame';
