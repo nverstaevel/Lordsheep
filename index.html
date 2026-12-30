@@ -85214,7 +85214,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v484',
+      'Lordsheep v485',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -88705,7 +88705,7 @@ const THC = (() => {
     g = ['0m 10M', '0m 0m'];
   return {
     maj: X(...a, '0M 9m', '7M 7M', ...a, ...f, '9m 5M', '0M 0M', '9m 5M', '7M 7M', ...a, ...f),
-    min: X(...b, '0m 5M', '3M 10M', ...b, ...g, '0m 3M', '3M 10M', '8M 8M', '7m 10M', ...b, ...g)
+    min: X(...b, '0m 5M', '8M 3M', ...b, ...g, '0m 3M', '3M 10M', '8M 8M', '7m 3M', ...b, ...g)
   };
 })();
 const THB = (() => {
@@ -88727,7 +88727,7 @@ const THB = (() => {
     ];
   return {
     maj: [...a, [0, -3], [-5, -5], ...a, ...f, [-3, -7], [0, -8], [-3, -7], [-5, -5], ...a, ...f],
-    min: [...b, [0, -7], [3, -2], ...b, ...g, [0, 3], [-5, -2], [-4, -4], [-5, -2], ...b, ...g]
+    min: [...b, [0, -7], [-4, 3], ...b, ...g, [0, 3], [-5, -2], [-4, -4], [-5, 3], ...b, ...g]
   };
 })();
 /* le chant : [place sur 12, demi-tons au-dessus de la tonique, durée]. Le mineur est le même air sur l'autre gamme de cinq notes */
@@ -88928,6 +88928,7 @@ function thHabit(A, bar, s) {
   H0.m = thModeN(A, bar);
   let X = (A.air ? THC2 : THC)[H0.m][bar % 16];
   if (A.hi && bar % 16 === 3) X = [1, 'M', 10, 'm'];
+  /* la note baissée du désert veut un si bémol mineur sous elle */ else if (A.hi) X = X.map((q, i) => (X[i - 1] === 10 ? 'm' : q));
   const j = s >= 6 && X.length > 2 ? 2 : 0,
     r = X[j] > 6 ? X[j] - 12 : X[j];
   H0.K = THK[X[j + 1]].map(x => x + r);

@@ -16,6 +16,7 @@ const RACINE = path.join(__dirname, '..'),
 /* une question par essai, sans recoupement : la page s'ouvre, le monde vit, les textes se lisent, le téléphone répond */
 const ESSENTIEL = [
   'sons-qui-existent',
+  'accords-de-la-ballade',
   'demarrage',
   'essentiel',
   'textes-lisibles',

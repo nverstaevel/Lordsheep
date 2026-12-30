@@ -26,6 +26,7 @@ Rien à installer : il suffit de recharger la page.
 - La loupe s’efface pendant qu’on cadre une photo, et revient ensuite.
 - Glisser le doigt d’un bouton à l’autre ne surligne plus la page en bleu.
 - Un mouton, un lièvre ou un bœuf musqué pris entre deux obstacles ne bat plus de la tête de gauche à droite : il se décide, puis il tourne.
+- Quand la ballade passe en mineur (l’automne, le désert, les nuits d’hiver…), deux accords qui grinçaient sous l’air sont enfin justes.
 
 ## 1.0 — 28 décembre 2026
 
