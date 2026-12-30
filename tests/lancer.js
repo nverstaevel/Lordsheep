@@ -27,6 +27,7 @@ const ESSENTIEL = [
   'loupe',
   'loupe-paysage',
   'cadence-alternee',
+  'feuillages-de-verre',
   'aube-et-crepuscule'
 ];
 const ARGUMENTS = {

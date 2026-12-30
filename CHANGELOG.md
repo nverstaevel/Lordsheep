@@ -27,6 +27,7 @@ Rien à installer : il suffit de recharger la page.
 - Glisser le doigt d’un bouton à l’autre ne surligne plus la page en bleu.
 - Un mouton, un lièvre ou un bœuf musqué pris entre deux obstacles ne bat plus de la tête de gauche à droite : il se décide, puis il tourne.
 - Quand la ballade passe en mineur (l’automne, le désert, les nuits d’hiver…), deux accords qui grinçaient sous l’air sont enfin justes.
+- De près, les arbres qui deviennent transparents pour laisser voir la scène ne clignotent plus.
 
 ## 1.0 — 28 décembre 2026
 

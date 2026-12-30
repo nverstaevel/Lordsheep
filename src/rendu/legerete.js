@@ -43,8 +43,18 @@ class VuesAllegees {
     g.n = 0;
     this.noterLesComptes(g);
     this.act[this.nAct++] = g;
-    for (const m of g.M) if (m.count) m.count = v;
+    for (const m of g.M) {
+      if (m.count) m.count = v;
+      m._rang = g.V;
+      m._rangTour = this.tour;
+    }
     return true;
+  }
+
+  /* pour qui lit la liste juste avant l'image : quand la carte graphique garde son tri, le tableau, lui, n'est pas trié.
+     Rend le rang de chaque exemplaire montré, ou rien si les premiers sont les bons */
+  rangs(m) {
+    return m._rangTour === this.tour ? m._rang : null;
   }
 
   noterLesComptes(g) {

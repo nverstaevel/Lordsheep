@@ -28580,8 +28580,10 @@ class FondusDeVue {
       let n = 0;
       if (pres && s.m.visible) {
         const A = s.m.instanceMatrix.array,
-          c = s.m.material.userData.sphere;
-        for (let i = 0; i < s.m.count && n < FondusDeVue.AU_PLUS; i++) {
+          c = s.m.material.userData.sphere,
+          rangs = vuesAllegees.rangs(s.m);
+        for (let q = 0; q < s.m.count && n < FondusDeVue.AU_PLUS; q++) {
+          const i = rangs ? rangs[q] : q;
           if (this.gene(A, i * 16, c) < 0.009) continue;
           if (!s.v) this.faireVerre(s);
           for (let j = 0; j < 16; j++) s.M.array[n * 16 + j] = A[i * 16 + j];
@@ -81303,8 +81305,18 @@ class VuesAllegees {
     g.n = 0;
     this.noterLesComptes(g);
     this.act[this.nAct++] = g;
-    for (const m of g.M) if (m.count) m.count = v;
+    for (const m of g.M) {
+      if (m.count) m.count = v;
+      m._rang = g.V;
+      m._rangTour = this.tour;
+    }
     return true;
+  }
+
+  /* pour qui lit la liste juste avant l'image : quand la carte graphique garde son tri, le tableau, lui, n'est pas trié.
+     Rend le rang de chaque exemplaire montré, ou rien si les premiers sont les bons */
+  rangs(m) {
+    return m._rangTour === this.tour ? m._rang : null;
   }
 
   noterLesComptes(g) {
@@ -85214,7 +85226,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v485',
+      'Lordsheep v486',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),

@@ -130,8 +130,10 @@ class FondusDeVue {
       let n = 0;
       if (pres && s.m.visible) {
         const A = s.m.instanceMatrix.array,
-          c = s.m.material.userData.sphere;
-        for (let i = 0; i < s.m.count && n < FondusDeVue.AU_PLUS; i++) {
+          c = s.m.material.userData.sphere,
+          rangs = vuesAllegees.rangs(s.m);
+        for (let q = 0; q < s.m.count && n < FondusDeVue.AU_PLUS; q++) {
+          const i = rangs ? rangs[q] : q;
           if (this.gene(A, i * 16, c) < 0.009) continue;
           if (!s.v) this.faireVerre(s);
           for (let j = 0; j < 16; j++) s.M.array[n * 16 + j] = A[i * 16 + j];
