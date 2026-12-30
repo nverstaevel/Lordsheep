@@ -47,7 +47,7 @@ class CielsRares extends Systeme {
   /* l'anneau de la lune : l'air est froid et haut, les étoiles tiennent dedans */
   anneau(rdt) {
     const vc = contemplation.vc,
-      j = Math.floor(heureDuMonde / 90),
+      j = Math.floor(heureDuMonde / DAY),
       t =
         !relief.play &&
         lune.visible &&

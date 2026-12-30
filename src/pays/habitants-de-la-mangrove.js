@@ -389,8 +389,8 @@ const mgAll = [
 
 /* ---------- le lieu ---------- */
 
-const mgMaree = () => clamp(0.5 - 0.74 * Math.cos((heureDuMonde * TAU) / 60), 0, 1),
-  mgMonte = () => Math.sin((heureDuMonde * TAU) / 60) > 0;
+const mgMaree = () => clamp(0.5 - 0.74 * Math.cos((heureDuMonde * TAU) / 40), 0, 1),
+  mgMonte = () => Math.sin((heureDuMonde * TAU) / 40) > 0;
 
 /* ---------- la vie, au rythme de l'eau ---------- */
 

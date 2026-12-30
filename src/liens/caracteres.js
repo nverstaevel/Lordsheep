@@ -95,9 +95,10 @@ class Caracteres extends Systeme {
     q.h = q.y = q.f = q.as = undefined;
     const va = (p, d, v = K.v) => {
       if (c.ph) return true;
-      if (Sphere.distance(e.p, p) <= d || c.t > 14) {
+      if (Sphere.distance(e.p, p) <= d || c.t > (c.k === 'natal' ? c.d : 14)) {
         c.ph = 1;
         c.t = 0;
+        if (c.k === 'natal') c.d = 15;
         e.done = false;
         this.noterVu(c.k, e);
         return true;

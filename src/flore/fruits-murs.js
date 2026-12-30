@@ -25,6 +25,10 @@ class FruitsMurs extends Systeme {
           !t.dead && !t.sap && t.amt >= 1.8 && !t.fru && ArbreParArbre.port(t) !== 1 && humeurDuClimat(t) < 0.4 && convientAuPaturage(t.p)
       )
       .sort((a, b) => ArbreParArbre.hasard(b, 6) - ArbreParArbre.hasard(a, 6));
+    /* d'abord là où quelqu'un passe : un verger sans visiteurs ne nourrit personne */
+    const M = [...betes.flock, ...contemplation.walkers.filter(e => e.kind === 'deer'), ...betesDesPays.boars, ...betes.foxes],
+      visite = new Set(B.filter(t => Sphere.plusProcheParmi(M, t.p, 0.22)));
+    B.sort((a, b) => visite.has(b) - visite.has(a));
     for (const t of B) {
       if (this.L.length >= FMN) break;
       if (this.L.some(o => Sphere.distance(o.t.p, t.p) < 0.3)) continue;
@@ -157,11 +161,12 @@ class FruitsMurs extends Systeme {
       L.sort((a, b) => Sphere.distance(a[1].p, o.t.p) - Sphere.distance(b[1].p, o.t.p));
       for (const [k, e] of L) {
         if (!Retrouvailles.libre(k, e) || (e.fmu || 0) > heureDuMonde) continue;
-        const g = T.find(g => !pris.has(g));
-        if (!g) break;
-        const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'croque', { g, d: 50 });
+        const ok = MOUVEMENTS[k] ? MOUVEMENTS[k].ok(e) : Planete.convientALaCourse,
+          g = T.find(g => !pris.has(g) && ok(g.p) && Animal.aPied(e.p, g.p, ok));
+        if (!g) continue;
+        const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'croque', { g, d: 70 });
         if (!c) continue;
-        c.d = 50;
+        c.d = 70;
         c.g = g;
         c.ar = o;
         c.te = 0;
@@ -186,7 +191,7 @@ class FruitsMurs extends Systeme {
         c.la = 1;
         c.tm = 0;
       } else if (c.te > 1) aller(g.p, v);
-      return c.te < 38;
+      return c.te < 56;
     }
     c.tm += dt;
     if (c.tm < 1.2) {
@@ -317,8 +322,8 @@ class FruitsMurs extends Systeme {
   }
 }
 const fruitsMurs = new FruitsMurs();
-Object.assign(CAD_, { croque: 50 });
-Object.assign(CXD, { croque: 50 });
+Object.assign(CAD_, { croque: 70 });
+Object.assign(CXD, { croque: 70 });
 Object.assign(CADIT, { croque: 'a trouvé un fruit' });
 const FMN = SUR_TELEPHONE ? 6 : 8,
   FMF = 11,

@@ -390,6 +390,7 @@ faune/chemin-dans-neige.js
 liens/deux-ressemblent.js
 liens/rivalites-oubliees.js
 liens/mere-petit.js
+liens/lieu-natal.js
 liens/nouvelle-passe.js
 liens/jeux-de-petits.js
 liens/membres.js

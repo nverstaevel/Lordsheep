@@ -184,7 +184,7 @@ const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
 const TAU = Math.PI * 2,
   R = 10,
-  DAY = 90;
+  DAY = 60; /* un jour, en heures du monde ; une saison en compte 72 : chaque lieu y voit au moins un matin */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -3894,7 +3894,7 @@ class Regard {
 }
 /** L'heure et la saison, dites avec les mots du monde plutôt qu'avec des calculs d'angle. */
 class Horloge {
-  static DUREE_JOUR = 90;
+  static DUREE_JOUR = DAY;
   static SAISONS = ['printemps', 'été', 'automne', 'hiver'];
 
   static get saison() {
@@ -3931,7 +3931,7 @@ class Horloge {
   }
 
   static montee(e) {
-    const a = (heureDuMonde / 90) * TAU;
+    const a = (heureDuMonde / DAY) * TAU;
     return Math.cos(a) * e.p.z - Math.sin(a) * e.p.x;
   }
 }
@@ -5531,7 +5531,7 @@ var relief = new Relief();
 let hTop = HMAX;
 var ilF = null;
 /* ---------- Saisons et écosystème ---------- */
-const CZSEASON = 72 /* en Contemplation : une saison ≈ 3 min, une année ≈ 13 min (journée de 4 min) */,
+const CZSEASON = 72 /* en Contemplation : une saison ≈ 5 min, une année ≈ 19 min (journée de 4 min) */,
   SEAS = ['Printemps', 'Été', 'Automne', 'Hiver'];
 class Ecosysteme {
   si = 0;
@@ -6722,7 +6722,7 @@ const clouds = [],
 }
 /* ---------- L'état du monde : l'heure, le temps qui passe, et les listes de ce qui y vit ---------- */
 let heureDuMonde = 0,
-  czDayK = 0.375; /* horloge du ciel : plus lente en Contemplation (une journée de 4 min) */
+  czDayK = 0.25; /* horloge du ciel : une journée de 4 min */
 const clk = () => heureDuMonde;
 let T = 0,
   speed = 1,
@@ -11267,7 +11267,7 @@ function czCtx() {
   const vc = contemplation.vc,
     d = vc.dot(directionDuSoleil),
     /* le soleil monte-t-il ? c'est ce qui sépare l'aube du crépuscule */
-    d2 = vc.dot(_zt.copy(sunAt(heureDuMonde + 3))),
+    d2 = vc.dot(_zt.copy(sunAt(heureDuMonde + 2))),
     rising = d2 > d;
   const tod = d > 0.2 ? 'jour' : d < -0.2 ? 'nuit' : rising ? 'aube' : 'crépuscule',
     h = Planete.altitude(vc);
@@ -15089,6 +15089,8 @@ class Menagerie {
       if (f.et && grandEte.bete(f, f.et, dt)) continue;
       if (f.ot && grandAutomne.renard(f, dt)) continue;
       if (f.rnj && petitsRiens.renard(f, dt)) continue;
+      /* la faim n'attend pas que les envies passent */
+      if (f.cra) f.cd = (f.cd || 0) - dt;
       if (f.cra && caracteres.tenir('fox', f, dt)) continue;
       if (f.rg && f.rg.rn && f.rg.rn.k !== 'reve' && petitsRiens.on) {
         f.moving = 0;
@@ -15096,7 +15098,8 @@ class Menagerie {
       }
       if (f.apprendreLeBond(dt)) continue;
       if (grandeNuitDHiver.on && cielDeGrandeNuit.renard(f, dt)) continue;
-      const day = !Horloge.faitNuit(f.p) && f.p.dot(directionDuSoleil) > 0.25;
+      /* la journée, il dort ; la faim le fait lever plus tôt et coucher plus tard */
+      const day = !Horloge.faitNuit(f.p) && f.p.dot(directionDuSoleil) > (vieDesPlantes.on && f.en < 0.45 ? 0.7 : 0.25);
       if (f.st === 'pounce') {
         if (f.mouse && f.jump < 0.9 && f.jump + dt / 0.7 >= 0.9)
           lancerGerbe(0, f.p, ecosysteme.si === 3 ? ['#ffffff', '#eaf4ff'] : ['#8fbf5a', '#6f5a40'], 8, 0.6, 1.1, 0.8, 0.05, 3);
@@ -15126,7 +15129,7 @@ class Menagerie {
         f.st = 'sit';
         f.t = rnd(1, 3);
       }
-      if (!f.kit && !f.mere && caracteres.tenir('fox', f, dt)) continue;
+      if (!f.kit && !f.mere && (!vieDesPlantes.on || f.en > 0.4) && caracteres.tenir('fox', f, dt)) continue;
       f.cd = (f.cd || 0) - dt;
       if (f.st === 'hogSniff') continue;
       if (f.st === 'stalk' || f.st === 'listen') {
@@ -15156,7 +15159,7 @@ class Menagerie {
           f.jump = 0;
           f.cd = vieDesPlantes.on ? 8 + 40 * (f.en ?? 0.5) : rnd(25, 40);
           r.stam = 2;
-          if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : 0.33) : 0.35)) {
+          if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : lapins.length > 16 ? 0.5 : 0.33) : 0.35)) {
             r.alive = false;
             f.meal = 1;
             if (vieDesPlantes.on) {
@@ -15171,7 +15174,7 @@ class Menagerie {
         continue;
       }
       if (f.cd <= 0 && Math.random() < dt * 0.5) {
-        const r = Sphere.plusProche(lapins, f.p, 0.17, r => r.alive && !r.ss);
+        const r = Sphere.plusProche(lapins, f.p, 0.19, r => r.alive && !r.ss);
         if (r && (!vieDesPlantes.on || ((f.en ?? 0) < 0.92 && !f.leave))) {
           f.st = 'stalk';
           f.gibier = r;
@@ -15202,7 +15205,7 @@ class Menagerie {
           f.jump = 0;
         } else {
           f.st = 'sit';
-          f.t = rnd(2, 6);
+          f.t = rnd(2, 6) * (vieDesPlantes.on && f.en < 0.5 ? 0.4 : 1);
         }
       }
     }
@@ -25580,9 +25583,9 @@ class VegetationVivante {
   herbe = 0.0075;
   faim = 1.7;
   renards = 5;
-  jeune = 0.0036;
+  jeune = 0.0026;
   repas = 0.45;
-  souris = 0.12;
+  souris = 0.2;
   sentier = 0.06;
   oubli = 900;
   attrait = 1;
@@ -25848,7 +25851,7 @@ class VieDesPlantes {
       ? null
       : f.p
           .clone()
-          .addScaledVector(q, Math.min(1, 0.13 / a))
+          .addScaledVector(q, Math.min(1, (f.en < 0.5 ? 0.24 : 0.13) / a))
           .normalize();
   }
 
@@ -26147,13 +26150,15 @@ function vieDeLaVegetation(dt) {
       vieDesPlantes.st.left++;
     }
     if (
-      f.en > 0.74 &&
       f.sc >= 1.35 &&
-      ecosysteme.si < 3 &&
-      lapins.length > 13 &&
+      !f.leave &&
       F.length < vegetationVivante.renards &&
+      ((f.en > 0.68 && ecosysteme.si < 3 && lapins.length > 13) ||
+        /* une portée au printemps, chaque année, même maigre */
+        (ecosysteme.si === 0 && f.portee !== ecosysteme.year && f.en > 0.2 && lapins.length > 4)) &&
       Math.random() < dt / 30
     ) {
+      f.portee = ecosysteme.year;
       const q = Sphere.autourDe(f.p, 0.03, Planete.convientAuxCerfs, 12);
       if (q) {
         F.push(
@@ -32656,7 +32661,7 @@ class Alliances {
       if (n.st === 'petits' && ['sol', 'baies'].includes(n.m.st) && n.m.t > 7) n.m.t = 7;
       n.bq = Math.max(0, n.bq - dt);
       if (n.tr.dead || n.tr.amt < 1) n.x = 1;
-      if (n.st === 'oeufs' && n.t > 55) {
+      if (n.st === 'oeufs' && n.t > 42) {
         n.st = 'petits';
         n.t = 0;
         if (n.cou) n.n = 1;
@@ -32934,6 +32939,7 @@ class Alliances {
         }
         continue;
       }
+      if ((c.mange = (c.mange || 0) - dt) > 0) continue;
       if (!c.tg || c.t <= 0) {
         if (Math.random() < 0.55 && Sphere.distance(c.p, c.tr) < 0.03) {
           c.st = 'signe';
@@ -32947,10 +32953,8 @@ class Alliances {
       if (!vers(c.tg, 0.0095) || Sphere.distance(c.p, c.tg) < 0.0025) {
         c.tg = null;
         c.t = Math.min(c.t, rnd(0.3, 1));
-        if (Math.random() < 0.5) {
-          c.st = 'pince';
-          c.st = 'marche';
-        }
+        /* une pause : la petite pince porte le sable à la bouche, bouchée après bouchée */
+        if (Math.random() < 0.5) c.mange = rnd(2.5, 6);
       }
     }
     if ((this.sy = (this.sy || 0) - dt) <= 0) {
@@ -40651,7 +40655,7 @@ function dessinDesAlliances(rdt, now) {
     put(alCrM, cc);
     const g = c.g;
     loc(g * 0.043, 0.024 + 0.012 * w, 0.016, 1.55, cc, alCrP, 0, 0.5 - 0.5 * w, -g * (0.95 - 1.15 * w));
-    loc(-g * 0.036, 0.02, 0.022, 0.7, cc, alCrP, 0, 0.8 + (c.st === 'marche' && !c.moving ? 0.3 * Math.sin(now * 9) : 0), g * 0.5);
+    loc(-g * 0.036, 0.02, 0.022, 0.7, cc, alCrP, 0, 0.8 - (c.mange > 0 ? 0.55 + 0.45 * Math.sin(now * 7) : 0), g * 0.5);
   }
   const sur = (r, a, e, m, s, ry, c) => {
     const q = 0.122,
@@ -50472,7 +50476,7 @@ class PetitesFamilles extends Chronique {
 
   vivreNids(dt) {
     for (const n of alliances.N)
-      if (n.st === 'petits' && !n.cou && !n.env && n.t > 70 && !Horloge.faitNuit(n.p) && !Planete.pleut(n.p)) {
+      if (n.st === 'petits' && !n.cou && !n.env && n.t > 55 && !Horloge.faitNuit(n.p) && !Planete.pleut(n.p)) {
         n.env = 1;
         for (let i = 0; i < Math.min(carnetDeFamille.oisillons, n.n) && this.O.length < 6; i++)
           this.O.push(
@@ -54779,7 +54783,7 @@ const etJour = q => {
   const an = Math.floor(heureDuMonde / 288) * 288 + (ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.6) ? 288 : 0);
   let m = 0;
   for (let i = 0; i < 8; i++) {
-    const a = ((an + 72 * (1.05 + i * 0.08)) / 90) * TAU;
+    const a = ((an + 72 * (1.05 + i * 0.08)) / DAY) * TAU;
     if ((q.x * Math.cos(a) + q.y * 0.35 + q.z * Math.sin(a)) / 1.0595 > 0.05) m++;
   }
   return m / 8;
@@ -56273,7 +56277,7 @@ const otAut = () => ecosysteme.si === 2,
   };
 /* le soleil monte-t-il, vu d'ici ? */
 const otMonte = p => {
-  const a = (heureDuMonde / 90) * TAU;
+  const a = (heureDuMonde / DAY) * TAU;
   return p.z * Math.cos(a) - p.x * Math.sin(a) > 0;
 };
 
@@ -65349,7 +65353,8 @@ class Systeme extends Chronique {
   static *preparer() {
     for (const s of Systeme.quiAttendent) {
       if (!(s.essai > 0)) continue;
-      s.essai = 0;
+      /* un rien de temps, et non zéro : pour certains, zéro veut dire « plus rien à préparer » */
+      s.essai = 0.0005;
       Systeme.occupe = 0;
       s.vivre(0.001);
       yield s;
@@ -66971,8 +66976,8 @@ const mgAll = [
 
 /* ---------- le lieu ---------- */
 
-const mgMaree = () => clamp(0.5 - 0.74 * Math.cos((heureDuMonde * TAU) / 60), 0, 1),
-  mgMonte = () => Math.sin((heureDuMonde * TAU) / 60) > 0;
+const mgMaree = () => clamp(0.5 - 0.74 * Math.cos((heureDuMonde * TAU) / 40), 0, 1),
+  mgMonte = () => Math.sin((heureDuMonde * TAU) / 40) > 0;
 
 /* ---------- la vie, au rythme de l'eau ---------- */
 
@@ -75131,7 +75136,7 @@ const _bmA = new THREE.Matrix4(),
 /* le repère du rivage : s vers le large, l le long de la côte, en unités du monde */
 const bmY = R + 0.055;
 const bmMare = scene.children.find(m => m.isMesh && m.geometry === waterGeo && m.material === waterMat),
-  bmMont = () => Math.sin((heureDuMonde * TAU) / 60) > 0;
+  bmMont = () => Math.sin((heureDuMonde * TAU) / 40) > 0;
 
 /* ---------- la pierre, l'eau, le sable ---------- */
 const bmBas = Forme.enNombreAvecContour(
@@ -85274,7 +85279,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v488',
+      'Lordsheep v489',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -85624,9 +85629,10 @@ class Caracteres extends Systeme {
     q.h = q.y = q.f = q.as = undefined;
     const va = (p, d, v = K.v) => {
       if (c.ph) return true;
-      if (Sphere.distance(e.p, p) <= d || c.t > 14) {
+      if (Sphere.distance(e.p, p) <= d || c.t > (c.k === 'natal' ? c.d : 14)) {
         c.ph = 1;
         c.t = 0;
+        if (c.k === 'natal') c.d = 15;
         e.done = false;
         this.noterVu(c.k, e);
         return true;
@@ -87358,7 +87364,7 @@ const _ltA = new V3(),
   _ltK = new THREE.Color();
 
 /* le niveau de la mer, en unités du monde : vives-eaux quand la lune est pleine ou nouvelle */
-const ltViv = () => (0.55 + 0.45 * Math.abs(Math.cos((heureDuMonde / 90 / 8) * TAU))) * (1 + 0.34 * GrandesMarees.equinoxe());
+const ltViv = () => (0.55 + 0.45 * Math.abs(Math.cos((heureDuMonde / DAY / 8) * TAU))) * (1 + 0.34 * GrandesMarees.equinoxe());
 
 waterMat.needsUpdate = true;
 /* ---------- ceux de l'estran ---------- */
@@ -88464,7 +88470,7 @@ class ConcertDuMonde extends Systeme {
       if (this.on && this.n === 3) {
         const C = contemplation.C || {},
           k = E.s ? 'ccsolo' : E.b && E.b[0] === 'mer' ? 'ccmer' : C.nuit ? 'ccnuit' : E.m.length > 1 ? 'ccreponse' : 'cctempo';
-        if (!this.st[k] || this.st[k] < heureDuMonde - 90) {
+        if (!this.st[k] || this.st[k] < heureDuMonde - DAY) {
           this.st[k] = heureDuMonde;
           const p = (E.s || E.m[0] || E.t || E.a || E.b || [])[1] || contemplation.vc;
           contemplation.evenement(k, p);
@@ -91844,7 +91850,7 @@ class CielsDeNuages extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     const vc = contemplation.vc;
-    if (Math.floor(heureDuMonde / 90) !== this.j) this.type();
+    if (Math.floor(heureDuMonde / DAY) !== this.j) this.type();
     const d = dt * 0.0024;
     if ((this.t -= dt) <= 0) {
       this.t = 2;
@@ -92037,7 +92043,7 @@ class CielsDeNuages extends Systeme {
 
   /* le ciel du jour : toujours le même pour un jour donné */
   type() {
-    const j = Math.floor(heureDuMonde / 90),
+    const j = Math.floor(heureDuMonde / DAY),
       r = Math.abs(Math.sin(j * 12.9898 + (memoireDePlanete.m ? memoireDePlanete.m.seed % 97 : 3)) * 43758.5453) % 1,
       s = ecosysteme.si;
     this.j = j;
@@ -95107,7 +95113,7 @@ class Histoires extends Systeme {
       this.cw = c;
       this.ct = 0;
     } else this.ct += dt;
-    const u = (heureDuMonde - this.c0) / 90;
+    const u = (heureDuMonde - this.c0) / DAY;
     if (u >= 1 && this.nx <= 0) {
       this.finir();
       return;
@@ -96184,7 +96190,7 @@ function amVa() {
 }
 
 const amPleine = () => {
-  const ph = (((heureDuMonde / 90 / 8) % 1) + 1) % 1;
+  const ph = (((heureDuMonde / DAY / 8) % 1) + 1) % 1;
   return Math.min(ph, 1 - ph) < 0.19;
 };
 function amCri() {
@@ -99231,7 +99237,7 @@ class Chasses extends Systeme {
         f.cd = t;
       };
     f.gt = (f.gt || 0) - dt;
-    if (!r || !r.alive || r.ss || r.job === 4 || d > 0.2 || f.gt < -26) return laisser(8);
+    if (!r || !r.alive || r.ss || r.job === 4 || d > 0.24 || f.gt < -26) return laisser(8);
     /* le lapin a levé la tête : statue */
     if (f.fige > 0) {
       f.fige -= dt;
@@ -101705,7 +101711,7 @@ class Climats extends Systeme {
         const e = J.p.dot(directionDuSoleil),
           d = e < this.je;
         this.je = e;
-        const j = Math.floor(heureDuMonde / 90);
+        const j = Math.floor(heureDuMonde / DAY);
         if (d && e > 0.15 && e < 0.55 && this.jp !== j) {
           this.jp = j;
           if (Math.random() < 0.75 && lancerUnTemps('averse', J.p)) this.noterVu('aprem', J.p);
@@ -105105,7 +105111,7 @@ class CouleursDuSoir extends Systeme {
     if (Horloge.montee({ p: contemplation.vc }) > 0) return aubType();
     const q = contemplation.vc,
       k = climatEn(q),
-      j = Math.floor(heureDuMonde / 90 + 0.25),
+      j = Math.floor(heureDuMonde / DAY + 0.25),
       r = Math.abs(Math.sin(j * 78.233 + (memoireDePlanete.m ? memoireDePlanete.m.seed % 89 : 5)) * 43758.5453) % 1;
     if (this.pl > 0) return 'rose';
     if (k === 'desert' || k === 'bush' || (k === 'savane' && r < 0.6) || (liensDuMonde.centre() < -0.5 && ecosysteme.si === 1))
@@ -105349,7 +105355,7 @@ class FilmDeLAnnee extends Systeme {
       o.k = Math.min(1, o.k + rdt / 5);
     }
     const u = clamp((heureDuMonde - o.c0) / 288, 0, 1);
-    czDayK = o.k ? 0.375 + (288 / o.d - 0.375) * o.k * clamp((1 - u) * 40 + 0.1, 0.1, 1) : czDayK;
+    czDayK = o.k ? DAY / 240 + (288 / o.d - DAY / 240) * o.k * clamp((1 - u) * 40 + 0.1, 0.1, 1) : czDayK;
     nordDeLaVue.applyAxisAngle(faceAuCiel, (o.r * rdt * o.k * (Math.PI / 2)) / o.d);
     nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
     Regard.relireLesAngles();
@@ -113278,7 +113284,7 @@ class JourneeEntiere extends Systeme {
           uaTemps(1);
           this.st = 'jour';
           this.t = 0;
-          this.c0 = heureDuMonde - (la ? Math.max(0, el) * 14 : 0);
+          this.c0 = heureDuMonde - (la ? Math.max(0, el) * 9.5 : 0);
         } else uaTemps(4);
       }
       this.el = el;
@@ -113322,7 +113328,7 @@ class JourneeEntiere extends Systeme {
         )
           this.L.push([h, x[1], x[2]]);
       }
-      const u = (heureDuMonde - this.c0) / 90;
+      const u = (heureDuMonde - this.c0) / DAY;
       if ((h === 5 && (u > 0.62 || this.vu['5dort'] > 14)) || u > 0.95) this.finir(e);
     }
   }
@@ -113364,7 +113370,7 @@ class JourneeEntiere extends Systeme {
 
   /* l'heure qu'il est pour lui : 0 à l'aube, 1 au coucher */
   heure(e) {
-    const u = (heureDuMonde - this.c0) / 90;
+    const u = (heureDuMonde - this.c0) / DAY;
     if (e.p.dot(directionDuSoleil) < -0.02 && u > 0.2) return 5;
     return u < 0.1 ? 0 : u < 0.2 ? 1 : u < 0.32 ? 2 : u < 0.42 ? 3 : 4;
   }
@@ -119203,7 +119209,7 @@ class ChapeauDeMontagne extends Systeme {
         this.p = b.clone ? b.clone() : b;
         this.y = R * (1 + bh) + 0.75;
       }
-      const j = Math.floor(heureDuMonde / 90);
+      const j = Math.floor(heureDuMonde / DAY);
       if (j !== this.j) {
         this.j = j;
         const s = Math.sin((j + (((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) % 97)) * 91.7) * 43758.5;
@@ -120401,6 +120407,10 @@ class FruitsMurs extends Systeme {
           !t.dead && !t.sap && t.amt >= 1.8 && !t.fru && ArbreParArbre.port(t) !== 1 && humeurDuClimat(t) < 0.4 && convientAuPaturage(t.p)
       )
       .sort((a, b) => ArbreParArbre.hasard(b, 6) - ArbreParArbre.hasard(a, 6));
+    /* d'abord là où quelqu'un passe : un verger sans visiteurs ne nourrit personne */
+    const M = [...betes.flock, ...contemplation.walkers.filter(e => e.kind === 'deer'), ...betesDesPays.boars, ...betes.foxes],
+      visite = new Set(B.filter(t => Sphere.plusProcheParmi(M, t.p, 0.22)));
+    B.sort((a, b) => visite.has(b) - visite.has(a));
     for (const t of B) {
       if (this.L.length >= FMN) break;
       if (this.L.some(o => Sphere.distance(o.t.p, t.p) < 0.3)) continue;
@@ -120533,11 +120543,12 @@ class FruitsMurs extends Systeme {
       L.sort((a, b) => Sphere.distance(a[1].p, o.t.p) - Sphere.distance(b[1].p, o.t.p));
       for (const [k, e] of L) {
         if (!Retrouvailles.libre(k, e) || (e.fmu || 0) > heureDuMonde) continue;
-        const g = T.find(g => !pris.has(g));
-        if (!g) break;
-        const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'croque', { g, d: 50 });
+        const ok = MOUVEMENTS[k] ? MOUVEMENTS[k].ok(e) : Planete.convientALaCourse,
+          g = T.find(g => !pris.has(g) && ok(g.p) && Animal.aPied(e.p, g.p, ok));
+        if (!g) continue;
+        const c = (MOUVEMENTS[k] ? lancerEnvie : lancerMouvement)(k, e, 'croque', { g, d: 70 });
         if (!c) continue;
-        c.d = 50;
+        c.d = 70;
         c.g = g;
         c.ar = o;
         c.te = 0;
@@ -120562,7 +120573,7 @@ class FruitsMurs extends Systeme {
         c.la = 1;
         c.tm = 0;
       } else if (c.te > 1) aller(g.p, v);
-      return c.te < 38;
+      return c.te < 56;
     }
     c.tm += dt;
     if (c.tm < 1.2) {
@@ -120693,8 +120704,8 @@ class FruitsMurs extends Systeme {
   }
 }
 const fruitsMurs = new FruitsMurs();
-Object.assign(CAD_, { croque: 50 });
-Object.assign(CXD, { croque: 50 });
+Object.assign(CAD_, { croque: 70 });
+Object.assign(CXD, { croque: 70 });
 Object.assign(CADIT, { croque: 'a trouvé un fruit' });
 const FMN = SUR_TELEPHONE ? 6 : 8,
   FMF = 11,
@@ -122224,6 +122235,52 @@ class MereEtPetit extends Systeme {
 const mereEtPetit = new MereEtPetit();
 
 mereEtPetit.brancher();
+/* ================= Là où l'on est né =================
+   Une fois l'an, au printemps, certains quittent le troupeau un moment. Ils vont à un endroit où il n'y a rien. Ils sentent l'herbe, restent un peu, et reviennent. */
+class LieuNatal extends Systeme {
+  t = 8;
+
+  constructor() {
+    super('NAL');
+  }
+
+  vivre(dt) {
+    if (relief.play || !caracteres.on || !memoireDePlanete.on || (this.t -= dt) > 0) return;
+    this.t = 4;
+    this.retenir();
+    if (ecosysteme.si !== 0) return;
+    this.revenir('sheep', betes.flock) || this.revenir('deer', contemplation.walkers);
+  }
+
+  /* chaque petit garde en mémoire l'endroit où il a ouvert les yeux */
+  retenir() {
+    for (const e of [...betes.flock, ...contemplation.walkers])
+      if ((e.lamb || e.fa) && e.me && !e.me.np) {
+        e.me.np = enTroisNombres(e.p);
+        memoireDePlanete.sale = 1;
+      }
+  }
+
+  revenir(k, L) {
+    for (const e of L) {
+      const i = e.me;
+      if (!i || !i.np || e.lamb || e.fa || i.npa === ecosysteme.year || e.cra) continue;
+      if (e.p.dot(contemplation.vc) < 0.8 || !estLibrePourUneEnvie(k, e)) continue;
+      const p = new V3(...i.np).normalize(),
+        d = Sphere.distance(p, e.p);
+      if (d < 0.03 || d > 0.34 || !MOUVEMENTS[k].ok(e)(p)) continue;
+      /* le temps du chemin, puis celui d'y rester un peu */
+      if (lancerEnvie(k, e, 'natal', { p, d: 15 + d / MOUVEMENTS[k].v })) {
+        i.npa = ecosysteme.year;
+        return true;
+      }
+    }
+    return false;
+  }
+}
+const lieuNatal = new LieuNatal();
+
+lieuNatal.brancher();
 /* ================= v269 : la nouvelle passe =================
    Quelqu'un a vu le loup. Personne ne crie, et pourtant tout le pré le sait : les têtes se lèvent l'une après l'autre, en cercle, d'une espèce à l'autre. Puis elles se baissent, dans le même ordre. */
 class NouvellesQuiPassent extends Systeme {
@@ -124268,7 +124325,7 @@ class Batisseurs extends Systeme {
     if (!n) return;
     if (n.tr !== m.tr || !m.brin) return;
     m.brin = 0;
-    n.k = Math.min(1, n.k + 0.23);
+    n.k = Math.min(1, n.k + 0.3);
     n.u = 1.6;
     this.st.brins++;
     Animal.orienter(m, n.p, 1);
@@ -124292,8 +124349,8 @@ class Batisseurs extends Systeme {
       if (n.tr.dead || n.tr.amt < 1) n.k = 0;
       if (n.m && !n.plein) {
         const m = n.m;
-        if (!cercleDeVie.M.includes(m) || ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.35)) n.m = null;
-        else if (m.st === 'sol' && !m.w && m.t < 9) {
+        if (!cercleDeVie.M.includes(m) || ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.5)) n.m = null;
+        else if (m.st === 'sol' && !m.w && m.t < 14) {
           m.brin = 1;
           m.t = Math.min(m.t, 3);
         }
@@ -125611,8 +125668,8 @@ const aubH = j =>
 function aubType() {
   if (couleursDuSoir.pl > 0) return 'ardoise';
   if (ecosysteme.si === 3 && (Planete.estEnneige(contemplation.vc) || climatEn(contemplation.vc) === 'polaire'))
-    return aubH(Math.floor(heureDuMonde / 90)) % 2 ? 'givre' : 'nacre';
-  const j = Math.floor(heureDuMonde / 90 + 0.5);
+    return aubH(Math.floor(heureDuMonde / DAY)) % 2 ? 'givre' : 'nacre';
+  const j = Math.floor(heureDuMonde / DAY + 0.5);
   let a = aubH(j);
   if (a === aubH(j - 1)) a = (a + 1 + (j % 4)) % AUBK.length;
   return AUBK[a];
@@ -126169,7 +126226,7 @@ class AmbianceLumineuse {
       return;
     }
     U.x += (this.k - U.x) * Math.min(1, rdt * 3);
-    this.ph = (heureDuMonde / 90 / 8) * TAU;
+    this.ph = (heureDuMonde / DAY / 8) * TAU;
     LUP.value.set(this.ph, Math.min(1, this.k));
     if (!this.cr) {
       this.cr = lune.children.filter(m => m.isMesh && m.material.side !== THREE.BackSide);
@@ -133449,7 +133506,13 @@ class PapillonsDesPays extends Systeme {
   choisir(o) {
     const x = PetitesAiles.fleur(o.p.dot(o.c) > Math.cos(0.16) ? o.p : o.c, 0.12);
     o.nect = 0;
-    if (x && Math.random() < 0.75) {
+    /* l'un des siens s'est posé là-bas : il va voir de plus près */
+    const a =
+      Math.random() < 0.3 && this.L.find(x => x !== o && x.e === o.e && x.la && x.st === 'pose' && Sphere.distance(x.p, o.p) < 0.16);
+    if (a) {
+      o.q.copy(a.p);
+      o.yq = a.y + 0.02;
+    } else if (x && Math.random() < 0.75) {
       o.q.copy(x.p);
       o.yq = x.y;
       o.nect = 1;
@@ -133496,10 +133559,10 @@ class PapillonsDesPays extends Systeme {
       else if (o.bain) this.st.bains++;
       return;
     }
-    if (abri || o.t > -4) return;
+    if (abri || o.t > -1.2 || Math.random() > dt * 4) return;
     /* tiens, un autre comme moi */
     for (const x of this.L)
-      if (x !== o && x.e === o.e && x.la && x.st === 'vole' && x.t < -4 && Sphere.distance(x.p, o.p) < 0.03) {
+      if (x !== o && x.e === o.e && x.la && x.st !== 'spirale' && Sphere.distance(x.p, o.p) < (x.st === 'pose' ? 0.014 : 0.05)) {
         const cs = o.p.clone().add(x.p).normalize();
         [o, x].forEach((b, i) => {
           b.st = 'spirale';
@@ -134562,7 +134625,7 @@ class FilsDeLaVierge extends Systeme {
     const s = ArbreParArbre.saison(),
       el = Horloge.soleil(this.c),
       matin = el < 0.62 && !(this.el > el + 1e-6),
-      calme = leVent < 1.1 && !Planete.pleut(this.c) && !Planete.estEnneige(this.c),
+      calme = leVent < 1.5 && !Planete.pleut(this.c) && !Planete.estEnneige(this.c),
       ok = s > 1.95 && s < 2.85 && calme && matin && el > -0.35;
     this.el = el;
     if (ok && !this.ok) this.st.matins++;
@@ -138419,7 +138482,7 @@ class Rosee extends Systeme {
   static quantite(p, monte) {
     const s = ArbreParArbre.saison(),
       el = p.dot(directionDuSoleil);
-    if (s < 0.15 || s > 2.8 || leVent > 1.35 || Planete.pleut(p) || Planete.estEnneige(p)) return 0;
+    if (s < 0.15 || s > 2.8 || leVent > 1.6 || Planete.pleut(p) || Planete.estEnneige(p)) return 0;
     return monte ? adoucirEntre(-0.62, -0.2, el) * adoucirEntre(0.42, 0.2, el) : 0;
   }
 
@@ -140117,7 +140180,7 @@ class CielsRares extends Systeme {
   /* l'anneau de la lune : l'air est froid et haut, les étoiles tiennent dedans */
   anneau(rdt) {
     const vc = contemplation.vc,
-      j = Math.floor(heureDuMonde / 90),
+      j = Math.floor(heureDuMonde / DAY),
       t =
         !relief.play &&
         lune.visible &&

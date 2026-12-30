@@ -61,7 +61,7 @@ class ConcertDuMonde extends Systeme {
       if (this.on && this.n === 3) {
         const C = contemplation.C || {},
           k = E.s ? 'ccsolo' : E.b && E.b[0] === 'mer' ? 'ccmer' : C.nuit ? 'ccnuit' : E.m.length > 1 ? 'ccreponse' : 'cctempo';
-        if (!this.st[k] || this.st[k] < heureDuMonde - 90) {
+        if (!this.st[k] || this.st[k] < heureDuMonde - DAY) {
           this.st[k] = heureDuMonde;
           const p = (E.s || E.m[0] || E.t || E.a || E.b || [])[1] || contemplation.vc;
           contemplation.evenement(k, p);

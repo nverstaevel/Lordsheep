@@ -85,7 +85,7 @@ class CouleursDuSoir extends Systeme {
     if (Horloge.montee({ p: contemplation.vc }) > 0) return aubType();
     const q = contemplation.vc,
       k = climatEn(q),
-      j = Math.floor(heureDuMonde / 90 + 0.25),
+      j = Math.floor(heureDuMonde / DAY + 0.25),
       r = Math.abs(Math.sin(j * 78.233 + (memoireDePlanete.m ? memoireDePlanete.m.seed % 89 : 5)) * 43758.5453) % 1;
     if (this.pl > 0) return 'rose';
     if (k === 'desert' || k === 'bush' || (k === 'savane' && r < 0.6) || (liensDuMonde.centre() < -0.5 && ecosysteme.si === 1))

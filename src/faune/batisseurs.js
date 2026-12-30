@@ -49,7 +49,7 @@ class Batisseurs extends Systeme {
     if (!n) return;
     if (n.tr !== m.tr || !m.brin) return;
     m.brin = 0;
-    n.k = Math.min(1, n.k + 0.23);
+    n.k = Math.min(1, n.k + 0.3);
     n.u = 1.6;
     this.st.brins++;
     Animal.orienter(m, n.p, 1);
@@ -73,8 +73,8 @@ class Batisseurs extends Systeme {
       if (n.tr.dead || n.tr.amt < 1) n.k = 0;
       if (n.m && !n.plein) {
         const m = n.m;
-        if (!cercleDeVie.M.includes(m) || ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.35)) n.m = null;
-        else if (m.st === 'sol' && !m.w && m.t < 9) {
+        if (!cercleDeVie.M.includes(m) || ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.5)) n.m = null;
+        else if (m.st === 'sol' && !m.w && m.t < 14) {
           m.brin = 1;
           m.t = Math.min(m.t, 3);
         }

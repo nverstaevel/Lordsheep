@@ -543,7 +543,7 @@ class Alliances {
       if (n.st === 'petits' && ['sol', 'baies'].includes(n.m.st) && n.m.t > 7) n.m.t = 7;
       n.bq = Math.max(0, n.bq - dt);
       if (n.tr.dead || n.tr.amt < 1) n.x = 1;
-      if (n.st === 'oeufs' && n.t > 55) {
+      if (n.st === 'oeufs' && n.t > 42) {
         n.st = 'petits';
         n.t = 0;
         if (n.cou) n.n = 1;
@@ -821,6 +821,7 @@ class Alliances {
         }
         continue;
       }
+      if ((c.mange = (c.mange || 0) - dt) > 0) continue;
       if (!c.tg || c.t <= 0) {
         if (Math.random() < 0.55 && Sphere.distance(c.p, c.tr) < 0.03) {
           c.st = 'signe';
@@ -834,10 +835,8 @@ class Alliances {
       if (!vers(c.tg, 0.0095) || Sphere.distance(c.p, c.tg) < 0.0025) {
         c.tg = null;
         c.t = Math.min(c.t, rnd(0.3, 1));
-        if (Math.random() < 0.5) {
-          c.st = 'pince';
-          c.st = 'marche';
-        }
+        /* une pause : la petite pince porte le sable à la bouche, bouchée après bouchée */
+        if (Math.random() < 0.5) c.mange = rnd(2.5, 6);
       }
     }
     if ((this.sy = (this.sy || 0) - dt) <= 0) {

@@ -604,7 +604,7 @@ const _ltA = new V3(),
   _ltK = new THREE.Color();
 
 /* le niveau de la mer, en unités du monde : vives-eaux quand la lune est pleine ou nouvelle */
-const ltViv = () => (0.55 + 0.45 * Math.abs(Math.cos((heureDuMonde / 90 / 8) * TAU))) * (1 + 0.34 * GrandesMarees.equinoxe());
+const ltViv = () => (0.55 + 0.45 * Math.abs(Math.cos((heureDuMonde / DAY / 8) * TAU))) * (1 + 0.34 * GrandesMarees.equinoxe());
 
 waterMat.needsUpdate = true;
 /* ---------- ceux de l'estran ---------- */

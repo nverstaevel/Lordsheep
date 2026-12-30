@@ -6,9 +6,9 @@ class VegetationVivante {
   herbe = 0.0075;
   faim = 1.7;
   renards = 5;
-  jeune = 0.0036;
+  jeune = 0.0026;
   repas = 0.45;
-  souris = 0.12;
+  souris = 0.2;
   sentier = 0.06;
   oubli = 900;
   attrait = 1;
@@ -274,7 +274,7 @@ class VieDesPlantes {
       ? null
       : f.p
           .clone()
-          .addScaledVector(q, Math.min(1, 0.13 / a))
+          .addScaledVector(q, Math.min(1, (f.en < 0.5 ? 0.24 : 0.13) / a))
           .normalize();
   }
 
@@ -573,13 +573,15 @@ function vieDeLaVegetation(dt) {
       vieDesPlantes.st.left++;
     }
     if (
-      f.en > 0.74 &&
       f.sc >= 1.35 &&
-      ecosysteme.si < 3 &&
-      lapins.length > 13 &&
+      !f.leave &&
       F.length < vegetationVivante.renards &&
+      ((f.en > 0.68 && ecosysteme.si < 3 && lapins.length > 13) ||
+        /* une portée au printemps, chaque année, même maigre */
+        (ecosysteme.si === 0 && f.portee !== ecosysteme.year && f.en > 0.2 && lapins.length > 4)) &&
       Math.random() < dt / 30
     ) {
+      f.portee = ecosysteme.year;
       const q = Sphere.autourDe(f.p, 0.03, Planete.convientAuxCerfs, 12);
       if (q) {
         F.push(

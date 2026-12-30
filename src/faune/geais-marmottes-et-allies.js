@@ -710,7 +710,7 @@ function dessinDesAlliances(rdt, now) {
     put(alCrM, cc);
     const g = c.g;
     loc(g * 0.043, 0.024 + 0.012 * w, 0.016, 1.55, cc, alCrP, 0, 0.5 - 0.5 * w, -g * (0.95 - 1.15 * w));
-    loc(-g * 0.036, 0.02, 0.022, 0.7, cc, alCrP, 0, 0.8 + (c.st === 'marche' && !c.moving ? 0.3 * Math.sin(now * 9) : 0), g * 0.5);
+    loc(-g * 0.036, 0.02, 0.022, 0.7, cc, alCrP, 0, 0.8 - (c.mange > 0 ? 0.55 + 0.45 * Math.sin(now * 7) : 0), g * 0.5);
   }
   const sur = (r, a, e, m, s, ry, c) => {
     const q = 0.122,

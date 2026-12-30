@@ -13,7 +13,7 @@ const otAut = () => ecosysteme.si === 2,
   };
 /* le soleil monte-t-il, vu d'ici ? */
 const otMonte = p => {
-  const a = (heureDuMonde / 90) * TAU;
+  const a = (heureDuMonde / DAY) * TAU;
   return p.z * Math.cos(a) - p.x * Math.sin(a) > 0;
 };
 

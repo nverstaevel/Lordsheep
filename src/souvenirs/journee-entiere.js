@@ -49,7 +49,7 @@ class JourneeEntiere extends Systeme {
           uaTemps(1);
           this.st = 'jour';
           this.t = 0;
-          this.c0 = heureDuMonde - (la ? Math.max(0, el) * 14 : 0);
+          this.c0 = heureDuMonde - (la ? Math.max(0, el) * 9.5 : 0);
         } else uaTemps(4);
       }
       this.el = el;
@@ -93,7 +93,7 @@ class JourneeEntiere extends Systeme {
         )
           this.L.push([h, x[1], x[2]]);
       }
-      const u = (heureDuMonde - this.c0) / 90;
+      const u = (heureDuMonde - this.c0) / DAY;
       if ((h === 5 && (u > 0.62 || this.vu['5dort'] > 14)) || u > 0.95) this.finir(e);
     }
   }
@@ -135,7 +135,7 @@ class JourneeEntiere extends Systeme {
 
   /* l'heure qu'il est pour lui : 0 à l'aube, 1 au coucher */
   heure(e) {
-    const u = (heureDuMonde - this.c0) / 90;
+    const u = (heureDuMonde - this.c0) / DAY;
     if (e.p.dot(directionDuSoleil) < -0.02 && u > 0.2) return 5;
     return u < 0.1 ? 0 : u < 0.2 ? 1 : u < 0.32 ? 2 : u < 0.42 ? 3 : 4;
   }

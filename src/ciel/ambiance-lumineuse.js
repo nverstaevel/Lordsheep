@@ -160,7 +160,7 @@ class AmbianceLumineuse {
       return;
     }
     U.x += (this.k - U.x) * Math.min(1, rdt * 3);
-    this.ph = (heureDuMonde / 90 / 8) * TAU;
+    this.ph = (heureDuMonde / DAY / 8) * TAU;
     LUP.value.set(this.ph, Math.min(1, this.k));
     if (!this.cr) {
       this.cr = lune.children.filter(m => m.isMesh && m.material.side !== THREE.BackSide);

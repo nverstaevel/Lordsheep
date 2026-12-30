@@ -33,6 +33,15 @@ Rien à installer : il suffit de recharger la page.
 - Les troupeaux ne s’empilent plus du côté de la planète qu’on ne regarde pas.
 - Les lapins ne visent plus l’herbe de l’autre rive : ils n’attendent plus en tas au bord de l’eau.
 - Les ombres portées des arbres et des rochers sont retirées : elles coûtaient cher aux petits appareils pour peu d’effet. Les animaux gardent la leur, à leurs pieds.
+- Les saisons durent un peu plus longtemps (environ cinq minutes chacune) : partout, chaque saison a maintenant son matin et son soir. Une journée dure toujours quatre minutes.
+- Les papillons des pays sont enfin là : le machaon, le paon-du-jour, l’azuré, l’apollon et le morpho. Quand deux semblables se croisent, ils montent en tournant.
+- Au printemps, la renarde a ses petits. Ils apprennent à bondir, puis s’en vont.
+- Un renard qui a faim se lève plus tôt et cherche plus loin.
+- Le merle a le temps de finir son nid et d’élever ses petits avant l’été.
+- Les matins calmes d’automne, les araignées s’envolent au bout de leur fil.
+- Une fois l’an, certains moutons et certains cerfs retournent là où ils sont nés.
+- On vient enfin manger les fruits tombés sous les arbres.
+- Le crabe violoniste porte le sable à sa bouche entre deux saluts.
 
 ## 1.0 — 28 décembre 2026
 

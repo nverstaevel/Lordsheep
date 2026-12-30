@@ -64,7 +64,7 @@ class Histoires extends Systeme {
       this.cw = c;
       this.ct = 0;
     } else this.ct += dt;
-    const u = (heureDuMonde - this.c0) / 90;
+    const u = (heureDuMonde - this.c0) / DAY;
     if (u >= 1 && this.nx <= 0) {
       this.finir();
       return;

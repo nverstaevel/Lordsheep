@@ -181,6 +181,8 @@ class Menagerie {
       if (f.et && grandEte.bete(f, f.et, dt)) continue;
       if (f.ot && grandAutomne.renard(f, dt)) continue;
       if (f.rnj && petitsRiens.renard(f, dt)) continue;
+      /* la faim n'attend pas que les envies passent */
+      if (f.cra) f.cd = (f.cd || 0) - dt;
       if (f.cra && caracteres.tenir('fox', f, dt)) continue;
       if (f.rg && f.rg.rn && f.rg.rn.k !== 'reve' && petitsRiens.on) {
         f.moving = 0;
@@ -188,7 +190,8 @@ class Menagerie {
       }
       if (f.apprendreLeBond(dt)) continue;
       if (grandeNuitDHiver.on && cielDeGrandeNuit.renard(f, dt)) continue;
-      const day = !Horloge.faitNuit(f.p) && f.p.dot(directionDuSoleil) > 0.25;
+      /* la journée, il dort ; la faim le fait lever plus tôt et coucher plus tard */
+      const day = !Horloge.faitNuit(f.p) && f.p.dot(directionDuSoleil) > (vieDesPlantes.on && f.en < 0.45 ? 0.7 : 0.25);
       if (f.st === 'pounce') {
         if (f.mouse && f.jump < 0.9 && f.jump + dt / 0.7 >= 0.9)
           lancerGerbe(0, f.p, ecosysteme.si === 3 ? ['#ffffff', '#eaf4ff'] : ['#8fbf5a', '#6f5a40'], 8, 0.6, 1.1, 0.8, 0.05, 3);
@@ -218,7 +221,7 @@ class Menagerie {
         f.st = 'sit';
         f.t = rnd(1, 3);
       }
-      if (!f.kit && !f.mere && caracteres.tenir('fox', f, dt)) continue;
+      if (!f.kit && !f.mere && (!vieDesPlantes.on || f.en > 0.4) && caracteres.tenir('fox', f, dt)) continue;
       f.cd = (f.cd || 0) - dt;
       if (f.st === 'hogSniff') continue;
       if (f.st === 'stalk' || f.st === 'listen') {
@@ -248,7 +251,7 @@ class Menagerie {
           f.jump = 0;
           f.cd = vieDesPlantes.on ? 8 + 40 * (f.en ?? 0.5) : rnd(25, 40);
           r.stam = 2;
-          if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : 0.33) : 0.35)) {
+          if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : lapins.length > 16 ? 0.5 : 0.33) : 0.35)) {
             r.alive = false;
             f.meal = 1;
             if (vieDesPlantes.on) {
@@ -263,7 +266,7 @@ class Menagerie {
         continue;
       }
       if (f.cd <= 0 && Math.random() < dt * 0.5) {
-        const r = Sphere.plusProche(lapins, f.p, 0.17, r => r.alive && !r.ss);
+        const r = Sphere.plusProche(lapins, f.p, 0.19, r => r.alive && !r.ss);
         if (r && (!vieDesPlantes.on || ((f.en ?? 0) < 0.92 && !f.leave))) {
           f.st = 'stalk';
           f.gibier = r;
@@ -294,7 +297,7 @@ class Menagerie {
           f.jump = 0;
         } else {
           f.st = 'sit';
-          f.t = rnd(2, 6);
+          f.t = rnd(2, 6) * (vieDesPlantes.on && f.en < 0.5 ? 0.4 : 1);
         }
       }
     }

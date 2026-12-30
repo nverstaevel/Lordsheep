@@ -45,7 +45,7 @@ class PetitesFamilles extends Chronique {
 
   vivreNids(dt) {
     for (const n of alliances.N)
-      if (n.st === 'petits' && !n.cou && !n.env && n.t > 70 && !Horloge.faitNuit(n.p) && !Planete.pleut(n.p)) {
+      if (n.st === 'petits' && !n.cou && !n.env && n.t > 55 && !Horloge.faitNuit(n.p) && !Planete.pleut(n.p)) {
         n.env = 1;
         for (let i = 0; i < Math.min(carnetDeFamille.oisillons, n.n) && this.O.length < 6; i++)
           this.O.push(

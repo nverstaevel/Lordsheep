@@ -64,7 +64,7 @@ class FilmDeLAnnee extends Systeme {
       o.k = Math.min(1, o.k + rdt / 5);
     }
     const u = clamp((heureDuMonde - o.c0) / 288, 0, 1);
-    czDayK = o.k ? 0.375 + (288 / o.d - 0.375) * o.k * clamp((1 - u) * 40 + 0.1, 0.1, 1) : czDayK;
+    czDayK = o.k ? DAY / 240 + (288 / o.d - DAY / 240) * o.k * clamp((1 - u) * 40 + 0.1, 0.1, 1) : czDayK;
     nordDeLaVue.applyAxisAngle(faceAuCiel, (o.r * rdt * o.k * (Math.PI / 2)) / o.d);
     nordDeLaVue.addScaledVector(faceAuCiel, -faceAuCiel.dot(nordDeLaVue)).normalize();
     Regard.relireLesAngles();

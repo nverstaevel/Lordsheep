@@ -151,7 +151,7 @@ class Climats extends Systeme {
         const e = J.p.dot(directionDuSoleil),
           d = e < this.je;
         this.je = e;
-        const j = Math.floor(heureDuMonde / 90);
+        const j = Math.floor(heureDuMonde / DAY);
         if (d && e > 0.15 && e < 0.55 && this.jp !== j) {
           this.jp = j;
           if (Math.random() < 0.75 && lancerUnTemps('averse', J.p)) this.noterVu('aprem', J.p);

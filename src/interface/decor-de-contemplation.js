@@ -537,7 +537,7 @@ function czCtx() {
   const vc = contemplation.vc,
     d = vc.dot(directionDuSoleil),
     /* le soleil monte-t-il ? c'est ce qui sépare l'aube du crépuscule */
-    d2 = vc.dot(_zt.copy(sunAt(heureDuMonde + 3))),
+    d2 = vc.dot(_zt.copy(sunAt(heureDuMonde + 2))),
     rising = d2 > d;
   const tod = d > 0.2 ? 'jour' : d < -0.2 ? 'nuit' : rising ? 'aube' : 'crépuscule',
     h = Planete.altitude(vc);

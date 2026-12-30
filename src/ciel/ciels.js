@@ -31,7 +31,7 @@ class CielsDeNuages extends Systeme {
   vivre(dt) {
     if (!this.on || relief.play) return;
     const vc = contemplation.vc;
-    if (Math.floor(heureDuMonde / 90) !== this.j) this.type();
+    if (Math.floor(heureDuMonde / DAY) !== this.j) this.type();
     const d = dt * 0.0024;
     if ((this.t -= dt) <= 0) {
       this.t = 2;
@@ -224,7 +224,7 @@ class CielsDeNuages extends Systeme {
 
   /* le ciel du jour : toujours le même pour un jour donné */
   type() {
-    const j = Math.floor(heureDuMonde / 90),
+    const j = Math.floor(heureDuMonde / DAY),
       r = Math.abs(Math.sin(j * 12.9898 + (memoireDePlanete.m ? memoireDePlanete.m.seed % 97 : 3)) * 43758.5453) % 1,
       s = ecosysteme.si;
     this.j = j;

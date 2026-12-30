@@ -23,7 +23,7 @@ class Rosee extends Systeme {
   static quantite(p, monte) {
     const s = ArbreParArbre.saison(),
       el = p.dot(directionDuSoleil);
-    if (s < 0.15 || s > 2.8 || leVent > 1.35 || Planete.pleut(p) || Planete.estEnneige(p)) return 0;
+    if (s < 0.15 || s > 2.8 || leVent > 1.6 || Planete.pleut(p) || Planete.estEnneige(p)) return 0;
     return monte ? adoucirEntre(-0.62, -0.2, el) * adoucirEntre(0.42, 0.2, el) : 0;
   }
 

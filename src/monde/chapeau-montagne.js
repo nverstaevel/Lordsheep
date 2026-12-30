@@ -45,7 +45,7 @@ class ChapeauDeMontagne extends Systeme {
         this.p = b.clone ? b.clone() : b;
         this.y = R * (1 + bh) + 0.75;
       }
-      const j = Math.floor(heureDuMonde / 90);
+      const j = Math.floor(heureDuMonde / DAY);
       if (j !== this.j) {
         this.j = j;
         const s = Math.sin((j + (((memoireDePlanete.m && memoireDePlanete.m.seed) || 7) % 97)) * 91.7) * 43758.5;

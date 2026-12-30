@@ -60,7 +60,7 @@ const etJour = q => {
   const an = Math.floor(heureDuMonde / 288) * 288 + (ecosysteme.si > 1 || (ecosysteme.si === 1 && ecosysteme.f > 0.6) ? 288 : 0);
   let m = 0;
   for (let i = 0; i < 8; i++) {
-    const a = ((an + 72 * (1.05 + i * 0.08)) / 90) * TAU;
+    const a = ((an + 72 * (1.05 + i * 0.08)) / DAY) * TAU;
     if ((q.x * Math.cos(a) + q.y * 0.35 + q.z * Math.sin(a)) / 1.0595 > 0.05) m++;
   }
   return m / 8;

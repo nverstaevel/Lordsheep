@@ -625,7 +625,7 @@ function amVa() {
 }
 
 const amPleine = () => {
-  const ph = (((heureDuMonde / 90 / 8) % 1) + 1) % 1;
+  const ph = (((heureDuMonde / DAY / 8) % 1) + 1) % 1;
   return Math.min(ph, 1 - ph) < 0.19;
 };
 function amCri() {

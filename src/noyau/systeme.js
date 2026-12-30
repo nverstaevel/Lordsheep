@@ -19,7 +19,8 @@ class Systeme extends Chronique {
   static *preparer() {
     for (const s of Systeme.quiAttendent) {
       if (!(s.essai > 0)) continue;
-      s.essai = 0;
+      /* un rien de temps, et non zéro : pour certains, zéro veut dire « plus rien à préparer » */
+      s.essai = 0.0005;
       Systeme.occupe = 0;
       s.vivre(0.001);
       yield s;

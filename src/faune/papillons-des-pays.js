@@ -83,7 +83,13 @@ class PapillonsDesPays extends Systeme {
   choisir(o) {
     const x = PetitesAiles.fleur(o.p.dot(o.c) > Math.cos(0.16) ? o.p : o.c, 0.12);
     o.nect = 0;
-    if (x && Math.random() < 0.75) {
+    /* l'un des siens s'est posé là-bas : il va voir de plus près */
+    const a =
+      Math.random() < 0.3 && this.L.find(x => x !== o && x.e === o.e && x.la && x.st === 'pose' && Sphere.distance(x.p, o.p) < 0.16);
+    if (a) {
+      o.q.copy(a.p);
+      o.yq = a.y + 0.02;
+    } else if (x && Math.random() < 0.75) {
       o.q.copy(x.p);
       o.yq = x.y;
       o.nect = 1;
@@ -130,10 +136,10 @@ class PapillonsDesPays extends Systeme {
       else if (o.bain) this.st.bains++;
       return;
     }
-    if (abri || o.t > -4) return;
+    if (abri || o.t > -1.2 || Math.random() > dt * 4) return;
     /* tiens, un autre comme moi */
     for (const x of this.L)
-      if (x !== o && x.e === o.e && x.la && x.st === 'vole' && x.t < -4 && Sphere.distance(x.p, o.p) < 0.03) {
+      if (x !== o && x.e === o.e && x.la && x.st !== 'spirale' && Sphere.distance(x.p, o.p) < (x.st === 'pose' ? 0.014 : 0.05)) {
         const cs = o.p.clone().add(x.p).normalize();
         [o, x].forEach((b, i) => {
           b.st = 'spirale';

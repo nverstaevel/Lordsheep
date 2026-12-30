@@ -76,7 +76,7 @@ class FilsDeLaVierge extends Systeme {
     const s = ArbreParArbre.saison(),
       el = Horloge.soleil(this.c),
       matin = el < 0.62 && !(this.el > el + 1e-6),
-      calme = leVent < 1.1 && !Planete.pleut(this.c) && !Planete.estEnneige(this.c),
+      calme = leVent < 1.5 && !Planete.pleut(this.c) && !Planete.estEnneige(this.c),
       ok = s > 1.95 && s < 2.85 && calme && matin && el > -0.35;
     this.el = el;
     if (ok && !this.ok) this.st.matins++;

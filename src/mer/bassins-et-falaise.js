@@ -8,7 +8,7 @@ const _bmA = new THREE.Matrix4(),
 /* le repère du rivage : s vers le large, l le long de la côte, en unités du monde */
 const bmY = R + 0.055;
 const bmMare = scene.children.find(m => m.isMesh && m.geometry === waterGeo && m.material === waterMat),
-  bmMont = () => Math.sin((heureDuMonde * TAU) / 60) > 0;
+  bmMont = () => Math.sin((heureDuMonde * TAU) / 40) > 0;
 
 /* ---------- la pierre, l'eau, le sable ---------- */
 const bmBas = Forme.enNombreAvecContour(

@@ -1,6 +1,6 @@
 /* ---------- L'état du monde : l'heure, le temps qui passe, et les listes de ce qui y vit ---------- */
 let heureDuMonde = 0,
-  czDayK = 0.375; /* horloge du ciel : plus lente en Contemplation (une journée de 4 min) */
+  czDayK = 0.25; /* horloge du ciel : une journée de 4 min */
 const clk = () => heureDuMonde;
 let T = 0,
   speed = 1,

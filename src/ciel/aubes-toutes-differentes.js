@@ -15,8 +15,8 @@ const aubH = j =>
 function aubType() {
   if (couleursDuSoir.pl > 0) return 'ardoise';
   if (ecosysteme.si === 3 && (Planete.estEnneige(contemplation.vc) || climatEn(contemplation.vc) === 'polaire'))
-    return aubH(Math.floor(heureDuMonde / 90)) % 2 ? 'givre' : 'nacre';
-  const j = Math.floor(heureDuMonde / 90 + 0.5);
+    return aubH(Math.floor(heureDuMonde / DAY)) % 2 ? 'givre' : 'nacre';
+  const j = Math.floor(heureDuMonde / DAY + 0.5);
   let a = aubH(j);
   if (a === aubH(j - 1)) a = (a + 1 + (j % 4)) % AUBK.length;
   return AUBK[a];
