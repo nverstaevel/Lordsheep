@@ -41,6 +41,7 @@ Rien à installer : il suffit de recharger la page.
 - Les matins calmes d’automne, les araignées s’envolent au bout de leur fil.
 - Une fois l’an, certains moutons et certains cerfs retournent là où ils sont nés.
 - On vient enfin manger les fruits tombés sous les arbres.
+- Chez les suricates, une sentinelle monte la garde pendant que les autres creusent.
 - Le crabe violoniste porte le sable à sa bouche entre deux saluts.
 
 ## 1.0 — 28 décembre 2026

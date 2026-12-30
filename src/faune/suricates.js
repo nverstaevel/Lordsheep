@@ -5,8 +5,8 @@
 class Sentinelles {
   n = SUR_TELEPHONE ? 7 : 9;
   petits = 2;
-  faim = 110;
-  trouve = 0.15;
+  faim = 150;
+  trouve = 0.2;
   garde = 0.9;
   assez = 0.42;
   voit = 0.2;
@@ -238,7 +238,11 @@ function journeeDesSuricates(dt) {
   } else if (C.night) {
     C.night = 0;
     C.sun = 26;
-    for (const s of S) if (s.st === 'in') s.t = rnd(0.5, 7);
+    for (const s of S) {
+      if (s.st === 'in') s.t = rnd(0.5, 7);
+      /* la nuit a reposé tout le monde : quelqu'un peut veiller dès le matin */
+      s.e = Math.max(s.e, rnd(0.45, 0.8));
+    }
   }
   if (C.sun > 0) C.sun -= dt;
   if (C.al > 0) C.al -= dt;
@@ -286,7 +290,7 @@ function journeeDesSuricates(dt) {
   const okq = q => Planete.altitude(q) > NIVEAU_DES_TERRES;
   for (const s of S) {
     s.moving = 0;
-    s.e = clamp(s.e - (dt / sentinelles.faim) * (s.st === 'guard' ? 1.15 : s.st === 'in' ? 0.1 : 1), 0, 1);
+    s.e = clamp(s.e - (dt / sentinelles.faim) * (s.st === 'guard' ? 1.15 : s.st === 'in' ? 0.1 : s.st === 'bask' ? 0.4 : 1), 0, 1);
     s.t -= dt;
     switch (s.st) {
       case 'run':
