@@ -25,6 +25,7 @@ Rien à installer : il suffit de recharger la page.
 - Sur un téléphone, le schéma de l’eau se referme enfin d’un doigt : sa croix n’est plus cachée sous l’appareil photo.
 - La loupe s’efface pendant qu’on cadre une photo, et revient ensuite.
 - Glisser le doigt d’un bouton à l’autre ne surligne plus la page en bleu.
+- Un mouton, un lièvre ou un bœuf musqué pris entre deux obstacles ne bat plus de la tête de gauche à droite : il se décide, puis il tourne.
 
 ## 1.0 — 28 décembre 2026
 

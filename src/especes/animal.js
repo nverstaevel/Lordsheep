@@ -488,6 +488,18 @@ class Animal {
     m.h.normalize();
   }
 
+  /* entre deux obstacles, le chemin peut passer d'un côté à l'autre plusieurs fois par seconde : le corps, lui, ne bat pas de la tête.
+     Plus la consigne se retourne, moins il s'empresse de la suivre */
+  static vivacite(e, cap, dt) {
+    e.hesite = Math.max(0, (e.hesite || 0) - dt * 0.7);
+    const ecart = _q.crossVectors(e.h || e.head, cap).dot(e.p);
+    if (Math.abs(ecart) > 0.3) {
+      if (ecart * e.dernierVirage < 0) e.hesite = Math.min(3, e.hesite + 1);
+      e.dernierVirage = ecart;
+    }
+    return 1 / (1 + 2 * e.hesite);
+  }
+
   static marcherVers(e, target, spd, dt, ok) {
     if (!target) return true;
     if (e.me && typeof crPas === 'function') spd = crPas(e, spd);
@@ -544,7 +556,7 @@ class Animal {
             ((_q.copy(p).addScaledVector(_k, vue).normalize(), ok(_q)) && (_q.copy(p).addScaledVector(_k, s).normalize(), true))))
       ) {
         p.copy(_q);
-        e.head.lerp(_k, Math.min(1, dt * 8));
+        e.head.lerp(_k, Math.min(1, dt * 8 * Animal.vivacite(e, _k, dt)));
         e.head.addScaledVector(p, -p.dot(e.head));
         if (e.head.lengthSq() < 1e-6) e.head.copy(_k).addScaledVector(p, -p.dot(_k));
         e.head.normalize();
@@ -590,6 +602,7 @@ class Animal {
     if (_k3.lengthSq() < 1e-14) return true;
     const detour = collisions.devier(m, _k3.normalize(), d);
     if (detour === 'arrive') return true;
+    tour *= Animal.vivacite(m, _k3, dt);
     if (detour) Animal.prendreLeCap(m, _k3, dt * tour);
     else Animal.tournerVers(m, q, dt * tour);
     v = gestesDuQuotidien.avancer(m, _k3, d, v, dt);
