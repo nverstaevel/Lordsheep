@@ -1297,7 +1297,7 @@ class VueContemplation {
     const el = $('poem');
     el.classList.remove('on');
     setTimeout(() => {
-      el.textContent = txt;
+      el.textContent = insecable(txt);
       el.classList.add('on');
     }, 600);
     betesAuCalme.noter(txt);

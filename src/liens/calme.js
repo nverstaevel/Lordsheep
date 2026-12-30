@@ -73,7 +73,7 @@ class BetesAuCalme {
     }
     const nom = this.L.find(c => c[0] === this.k),
       T = this.C.get(this.k);
-    el.innerHTML = h;
+    el.innerHTML = insecable(h);
     $('thV').innerHTML =
       `${q ? '' : `<b>${nom[2]}</b>${T && T.filter(vu).length ? `, ${T.filter(vu).length} rencontre${T.filter(vu).length > 1 ? 's' : ''}` : ''} `}${dit}`;
     $('czbV').hidden = !!q || this.k !== 'fin';

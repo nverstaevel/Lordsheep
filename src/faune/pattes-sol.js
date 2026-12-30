@@ -81,6 +81,14 @@ function txGarde() {
       const y = Math.round(f.offsetTop + f.offsetHeight + 8) + 'px';
       if (v.style.top !== y) v.style.top = y;
     }
+    /* et le petit mot du moment se range dessous, au lieu de s'écrire par-dessus */
+    const d = [v, f].find(e => e && !e.hidden && e.offsetHeight),
+      n = d ? Math.round(d.offsetTop + d.offsetHeight + 8) + 'px' : '';
+    if (TXG.n !== n) {
+      TXG.n = n;
+      const s = document.documentElement.style;
+      n ? s.setProperty('--czn', n) : s.removeProperty('--czn');
+    }
   }
   for (const id of TXG) {
     const e = $(id);

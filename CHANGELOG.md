@@ -21,6 +21,10 @@ Rien à installer : il suffit de recharger la page.
 - On entend enfin les baleines, les zèbres, les gnous, les grenouilles après la pluie, les gouttes sur la mousse et les fruits qui tombent.
 - Beaucoup d’animaux sont mieux dessinés : les ailes du faucon et du monarque, les nageoires de la baleine, la queue du drongo, du lézard, de la souris des moissons et du sapajou.
 - La planète demande un peu moins de travail au téléphone : moins de petites saccades.
+- Deux messages ne s’écrivent plus l’un sur l’autre en haut de l’écran.
+- Sur un téléphone, le schéma de l’eau se referme enfin d’un doigt : sa croix n’est plus cachée sous l’appareil photo.
+- La loupe s’efface pendant qu’on cadre une photo, et revient ensuite.
+- Glisser le doigt d’un bouton à l’autre ne surligne plus la page en bleu.
 
 ## 1.0 — 28 décembre 2026
 

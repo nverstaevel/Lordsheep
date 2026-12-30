@@ -680,7 +680,7 @@ function hkA(k) {
 
 function direSousLeDoigt(t, x, y) {
   const el = $('czTip');
-  el.textContent = t;
+  el.textContent = insecable(t);
   const w = Math.min(innerWidth - 16, el.offsetWidth) / 2 + 8;
   el.style.left = clamp(x, w, innerWidth - w) + 'px';
   el.style.top = clamp(y - 40, 70, innerHeight - el.offsetHeight - 12) + 'px';

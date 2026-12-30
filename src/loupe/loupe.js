@@ -399,9 +399,9 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     this._t = this.etiquette.textContent = t;
   }
 
-  /* après l'image de la planète, et jamais sur une photo */
+  /* après l'image de la planète, et jamais sur une photo : dès qu'on la cadre, le verre s'efface */
   rendre() {
-    if (this.on && this.vue && !modePhoto.w && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r, this.bouge);
+    if (this.on && this.vue && !albumDePhotos.on && !modePhoto.w && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r, this.bouge);
   }
 }
 var loupe = new Loupe();

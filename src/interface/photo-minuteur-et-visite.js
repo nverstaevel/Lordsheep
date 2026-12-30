@@ -359,8 +359,8 @@ function guSuite() {
   guideDiscret.arr = 0;
   guideDiscret.t = 60;
   $('guN').textContent = `${guideDiscret.i + 1} / ${guideDiscret.L.length}`;
-  $('guT').textContent = x[0];
-  $('guS').textContent = x[1];
+  $('guT').textContent = insecable(x[0]);
+  $('guS').textContent = insecable(x[1]);
   $('guC').classList.remove('on');
 }
 /* on repart sur le premier temps d'une mesure, si la musique joue */

@@ -220,7 +220,7 @@ class Histoires extends Systeme {
         b.textContent = titre;
         el.appendChild(b);
       }
-      el.appendChild(document.createTextNode(s));
+      el.appendChild(document.createTextNode(insecable(s)));
       el.classList.add('on');
       clearTimeout(this.t2);
       this.t2 = setTimeout(() => el.classList.remove('on'), 5200 + s.length * 45);

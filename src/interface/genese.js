@@ -316,7 +316,7 @@ addEventListener(
       doReveil();
       return;
     }
-    if (loupe.on && $('czPanel').hidden && loupe.touche(e)) return;
+    if (loupe.on && !albumDePhotos.on && $('czPanel').hidden && loupe.touche(e)) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();

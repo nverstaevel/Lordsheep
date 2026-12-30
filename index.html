@@ -64,6 +64,10 @@ body.czfs.czquiet #czBar{opacity:0}body.czfs.czquiet{cursor:none}body.czfs.czqui
 .cz2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.czcard .cz2 button{padding-left:10px;padding-right:6px;justify-content:flex-start;text-align:left}.cz2 span[hidden]{display:none}.czcard .cz2 button[aria-pressed=true]{background:#dff0d0;border-color:#5c8a3a}@media (max-width:600px){.czcard .cz2 button{font-size:calc(15px * var(--czt,1))}}
 @media (max-width:600px) and (max-height:930px){.czcard .czlist{gap:5px}.czcard .czlist button,.czcard .czdt summary{padding-top:7px;padding-bottom:7px;min-height:44px;align-items:center}}
 @media (max-width:900px){#cyc{left:50%;transform:translateX(-50%)}body.cyc #poem{bottom:calc(min(340px,100vw - 24px) * .665 + 30px)}}
+/* le schéma tient tout le bas d'un téléphone : l'appareil photo et la boussole lui laissent la place, et sa croix */
+@media (max-width:600px){body.cyc #czPho,body.cyc #czCmp{display:none!important}}
+/* un doigt qui glisse d'un bouton à l'autre ne doit pas surligner la page */
+body{user-select:none;-webkit-user-select:none}.czcard p,input,textarea{user-select:text;-webkit-user-select:text}
 #poem.on{opacity:1;transform:translate(-50%,0)}
 #poem{white-space:pre-line}
 #czGr_gold,#czGr_blue,#czGr_night,#czGr_vig{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3}#czGr_gold{mix-blend-mode:soft-light;background:radial-gradient(ellipse at 50% 30%,rgba(255,196,110,.95),rgba(255,120,120,.75) 70%,rgba(190,80,140,.8))}#czGr_blue{mix-blend-mode:soft-light;background:radial-gradient(ellipse at 50% 35%,rgba(158,164,232,.62),rgba(84,88,180,.66))}#czGr_night{mix-blend-mode:soft-light;background:radial-gradient(ellipse at 50% 45%,rgba(128,130,190,.35),rgba(26,26,72,.85))}#czGr_vig{background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 58%,rgba(30,18,50,.38))}
@@ -111,7 +115,7 @@ body.ua #poem{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px)}
 .bk b{display:block;font-size:15px;color:#2b4a6f}
 .bk i{font-style:normal;font-size:24px;float:right;margin-left:4px}
 .bk .no{background:#f2f0ea;color:#5f5f5f}.bk .no b{color:#6b6b6b}.bk .no i{filter:grayscale(1);opacity:.35}
-#czNote{position:fixed;left:50%;top:var(--czh,62px);transform:translate(-50%,-8px);padding:7px 18px;border-radius:20px;background:#fffdf6f2;font:italic calc(16px * var(--czt,1))/1.35 Fraunces,Georgia,serif;color:#2b4a6f;box-shadow:0 6px 20px #0003;opacity:0;transition:opacity .9s,transform .9s;z-index:31;pointer-events:none;width:max-content;max-width:min(94vw,46em);text-align:center;text-wrap:balance}
+#czNote{position:fixed;left:50%;top:var(--czn,var(--czh,62px));transform:translate(-50%,-8px);padding:7px 18px;border-radius:20px;background:#fffdf6f2;font:italic calc(16px * var(--czt,1))/1.35 Fraunces,Georgia,serif;color:#2b4a6f;box-shadow:0 6px 20px #0003;opacity:0;transition:opacity .9s,transform .9s;z-index:31;pointer-events:none;width:max-content;max-width:min(94vw,46em);text-align:center;text-wrap:balance}
 #czNote.on{opacity:1;transform:translate(-50%,0)}
 @media (max-height:480px){#poem{font-size:calc(18px * min(var(--czt,1),1.2));max-width:min(calc(100vw - 180px),640px)}}@media (max-width:600px){#poem{font-size:calc(18px * min(var(--czt,1),1.3));padding:10px 4px 12px;max-width:calc(100vw - 136px)}#czBar{gap:4px;padding:4px 6px;border-radius:18px}.czb{font-size:14px;padding:2px 8px}#czBar .czb{min-height:42px;min-width:46px;padding:2px 13px;font-size:15px}#czBar #czPoe,#czBar #czFs{display:none}.czb .lng{display:none}.czb .sht{display:inline}#czInfo{width:100%;text-align:center;font-size:14px}}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -212,6 +216,8 @@ class CouleursRetenues {
   }
 }
 const couleursRetenues = new CouleursRetenues().brancher();
+/** En français, « : », « ; », « ? » et « ! » tiennent au mot qui les précède, et les guillemets à ce qu'ils entourent : jamais seuls au début d'une ligne. */
+const insecable = t => t.replace(/ (?=[:;?!»](?:\s|$|<))/g, '\u00a0').replace(/« /g, '«\u00a0');
 /* ================= v444 : le mode enfants =================
    La même planète, sans chasse, sans mort, et avec moins d'effets à l'écran. Tant que personne n'a choisi, c'est lui.
    Ici : le choix, et les mots. Ce que font les bêtes est dans faune/apaisement.js, la question dans interface/choix-du-mode.js. */
@@ -3820,7 +3826,7 @@ class Regard {
     $('czFol').hidden = !e;
     if (e && vieNocturne.on) vieNocturne.D = Math.min(vieNocturne.D, rsPres(e.k));
     if (e) {
-      $('czFolT').textContent = e.t;
+      $('czFolT').textContent = insecable(e.t);
       if (positionDeVue.d > 15) confortDeVue.zd = 14;
       muBete(e.k);
     }
@@ -10444,7 +10450,7 @@ class VueContemplation {
     const el = $('poem');
     el.classList.remove('on');
     setTimeout(() => {
-      el.textContent = txt;
+      el.textContent = insecable(txt);
       el.classList.add('on');
     }, 600);
     betesAuCalme.noter(txt);
@@ -11385,7 +11391,7 @@ function hkA(k) {
 
 function direSousLeDoigt(t, x, y) {
   const el = $('czTip');
-  el.textContent = t;
+  el.textContent = insecable(t);
   const w = Math.min(innerWidth - 16, el.offsetWidth) / 2 + 8;
   el.style.left = clamp(x, w, innerWidth - w) + 'px';
   el.style.top = clamp(y - 40, 70, innerHeight - el.offsetHeight - 12) + 'px';
@@ -28317,7 +28323,7 @@ class ConfortDeVue {
         }
         f.p = o.p;
         f.o = o.o;
-        if (o.t !== f.t) $('czFolT').textContent = f.t = o.t;
+        if (o.t !== f.t) $('czFolT').textContent = insecable((f.t = o.t));
       }
       contemplation.idle = 0;
       if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();
@@ -75512,7 +75518,7 @@ class ReconnaissanceAnimaux extends Systeme {
     if (en.length) L.push(`${en.length > 1 ? 'Ses petits' : 'Son petit'} : ${en.map(lien).join(', ')}.`);
     if (am.length) L.push(`Souvent vu${meE(i)} avec ${am.map(j => lien(j) + ' ' + MEI[j.k].e).join(' et ')}.`);
     if (i.vu) L.push(`Vous l’avez suivi${meE(i)} ${i.vu} fois.`);
-    $('czvL').innerHTML = lnHtml(i) + uneFamille.page(i) + crHtml(i) + L.map(x => `<p>${x}</p>`).join('');
+    $('czvL').innerHTML = insecable(lnHtml(i) + uneFamille.page(i) + crHtml(i) + L.map(x => `<p>${x}</p>`).join(''));
     if (i.ne > 0) H.push([i.ne, -1, '🌱', pa ? 'Naissance, un matin' : 'Arrivée sur la planète', 1]);
     for (const h of i.H || []) {
       const B = PAGES_DU_CARNET['s_' + h.k];
@@ -77027,8 +77033,8 @@ function guSuite() {
   guideDiscret.arr = 0;
   guideDiscret.t = 60;
   $('guN').textContent = `${guideDiscret.i + 1} / ${guideDiscret.L.length}`;
-  $('guT').textContent = x[0];
-  $('guS').textContent = x[1];
+  $('guT').textContent = insecable(x[0]);
+  $('guS').textContent = insecable(x[1]);
   $('guC').classList.remove('on');
 }
 /* on repart sur le premier temps d'une mesure, si la musique joue */
@@ -83325,6 +83331,14 @@ function txGarde() {
       const y = Math.round(f.offsetTop + f.offsetHeight + 8) + 'px';
       if (v.style.top !== y) v.style.top = y;
     }
+    /* et le petit mot du moment se range dessous, au lieu de s'écrire par-dessus */
+    const d = [v, f].find(e => e && !e.hidden && e.offsetHeight),
+      n = d ? Math.round(d.offsetTop + d.offsetHeight + 8) + 'px' : '';
+    if (TXG.n !== n) {
+      TXG.n = n;
+      const s = document.documentElement.style;
+      n ? s.setProperty('--czn', n) : s.removeProperty('--czn');
+    }
   }
   for (const id of TXG) {
     const e = $(id);
@@ -85187,7 +85201,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v482',
+      'Lordsheep v483',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -95175,7 +95189,7 @@ class Histoires extends Systeme {
         b.textContent = titre;
         el.appendChild(b);
       }
-      el.appendChild(document.createTextNode(s));
+      el.appendChild(document.createTextNode(insecable(s)));
       el.classList.add('on');
       clearTimeout(this.t2);
       this.t2 = setTimeout(() => el.classList.remove('on'), 5200 + s.length * 45);
@@ -96892,7 +96906,7 @@ document.body.insertAdjacentHTML(
 );
 document.head.insertAdjacentHTML(
   'beforeend',
-  '<style>#phsC{position:fixed;z-index:29;pointer-events:none;box-shadow:0 0 0 200vmax #0b1a2e99;outline:2px solid #fffaf0;outline-offset:-1px}#phsC[hidden],#phsB[hidden]{display:none}#phsC.gr{background:linear-gradient(90deg,#0000 calc(33.33% - .5px),#fffaf066 0,#fffaf066 calc(33.33% + .5px),#0000 0,#0000 calc(66.66% - .5px),#fffaf066 0,#fffaf066 calc(66.66% + .5px),#0000 0),linear-gradient(#0000 calc(33.33% - .5px),#fffaf066 0,#fffaf066 calc(33.33% + .5px),#0000 0,#0000 calc(66.66% - .5px),#fffaf066 0,#fffaf066 calc(66.66% + .5px),#0000 0)}.phv{position:fixed;pointer-events:none;z-index:27}#phsB{position:fixed;z-index:31;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.phr{display:flex;gap:6px;max-width:100vw;box-sizing:border-box;padding:2px 10px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.phr::-webkit-scrollbar{display:none}.phr .czb{flex:0 0 auto;min-height:42px;white-space:nowrap}#phsB .czb[aria-pressed=false]{opacity:1;text-decoration:none}#phE{display:inline-flex;align-items:center}#phsB .czb[aria-pressed=true]{background:#dff0d0;border-color:#5c8a3a}#phsP{font-weight:700}body.phs #czBar,body.phs #czCmp,body.phs #czPho,body.phs #czNote,body.phs #poem,body.phs #his,body.phs #hisB,body.phs #amB,body.phs #czTip,body.phs #czFol,body.phs #czVieB,body.phs #czMus,body.phs #czDrop,body.phs #czDive{display:none!important}#phsGL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}#phsGL figure{margin:0}#phsGL img{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 6px 16px #0b1a2e33}#phsGL button{margin-top:6px}@media (max-height:520px){#phsB{gap:4px}.phr .czb{min-height:36px}}</style>'
+  '<style>#phsC{position:fixed;z-index:29;pointer-events:none;box-shadow:0 0 0 200vmax #0b1a2e99;outline:2px solid #fffaf0;outline-offset:-1px}#phsC[hidden],#phsB[hidden]{display:none}#phsC.gr{background:linear-gradient(90deg,#0000 calc(33.33% - .5px),#fffaf066 0,#fffaf066 calc(33.33% + .5px),#0000 0,#0000 calc(66.66% - .5px),#fffaf066 0,#fffaf066 calc(66.66% + .5px),#0000 0),linear-gradient(#0000 calc(33.33% - .5px),#fffaf066 0,#fffaf066 calc(33.33% + .5px),#0000 0,#0000 calc(66.66% - .5px),#fffaf066 0,#fffaf066 calc(66.66% + .5px),#0000 0)}.phv{position:fixed;pointer-events:none;z-index:27}#phsB{position:fixed;z-index:31;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}.phr{display:flex;gap:6px;max-width:100vw;box-sizing:border-box;padding:2px 10px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.phr::-webkit-scrollbar{display:none}.phr .czb{flex:0 0 auto;min-height:42px;white-space:nowrap}#phsB .czb[aria-pressed=false]{opacity:1;text-decoration:none}#phE{display:inline-flex;align-items:center}#phsB .czb[aria-pressed=true]{background:#dff0d0;border-color:#5c8a3a}#phsP{font-weight:700}body.phs #czBar,body.phs #czCmp,body.phs #czPho,body.phs #czNote,body.phs #poem,body.phs #his,body.phs #hisB,body.phs #amB,body.phs #czTip,body.phs #czFol,body.phs #czVieB,body.phs #czMus,body.phs #czDrop,body.phs #czDive,body.phs #lp,body.phs #lpB,body.phs #cyc{display:none!important}#phsGL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}#phsGL figure{margin:0}#phsGL img{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 6px 16px #0b1a2e33}#phsGL button{margin-top:6px}@media (max-height:520px){#phsB{gap:4px}.phr .czb{min-height:36px}}</style>'
 );
 /* ---------- le cadre ---------- */
 
@@ -105549,7 +105563,7 @@ class BetesAuCalme {
     }
     const nom = this.L.find(c => c[0] === this.k),
       T = this.C.get(this.k);
-    el.innerHTML = h;
+    el.innerHTML = insecable(h);
     $('thV').innerHTML =
       `${q ? '' : `<b>${nom[2]}</b>${T && T.filter(vu).length ? `, ${T.filter(vu).length} rencontre${T.filter(vu).length > 1 ? 's' : ''}` : ''} `}${dit}`;
     $('czbV').hidden = !!q || this.k !== 'fin';
@@ -147927,9 +147941,9 @@ body.czquiet #lpB.on:not(:focus-visible){opacity:.35}
     this._t = this.etiquette.textContent = t;
   }
 
-  /* après l'image de la planète, et jamais sur une photo */
+  /* après l'image de la planète, et jamais sur une photo : dès qu'on la cadre, le verre s'efface */
   rendre() {
-    if (this.on && this.vue && !modePhoto.w && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r, this.bouge);
+    if (this.on && this.vue && !albumDePhotos.on && !modePhoto.w && !carnetDessine.w) this.monde.rendre(this.x, this.y, this.r, this.bouge);
   }
 }
 var loupe = new Loupe();
@@ -148089,7 +148103,7 @@ function czNotes(rdt) {
   if (!contemplation.noteQ.length || !commence) return;
   const mot = contemplation.noteQ.shift();
   if (!modeEnfants.convient(mot)) return;
-  el.textContent = mot;
+  el.textContent = insecable(mot);
   el.classList.add('on');
   contemplation.noteT = Math.max(4.5, el.textContent.length / 13);
 }
@@ -148444,7 +148458,7 @@ addEventListener(
       doReveil();
       return;
     }
-    if (loupe.on && $('czPanel').hidden && loupe.touche(e)) return;
+    if (loupe.on && !albumDePhotos.on && $('czPanel').hidden && loupe.touche(e)) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();

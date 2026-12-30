@@ -3,6 +3,7 @@ page/style.css
 page/corps.html
 noyau/ouverture.js
 noyau/couleurs-retenues.js
+noyau/typographie.js
 noyau/mode-enfants.js
 especes/animal.js
 especes/aigle.js

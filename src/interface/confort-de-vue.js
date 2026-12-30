@@ -92,7 +92,7 @@ class ConfortDeVue {
         }
         f.p = o.p;
         f.o = o.o;
-        if (o.t !== f.t) $('czFolT').textContent = f.t = o.t;
+        if (o.t !== f.t) $('czFolT').textContent = insecable((f.t = o.t));
       }
       contemplation.idle = 0;
       if (positionDeVue._th !== positionDeVue.th || positionDeVue._ph !== positionDeVue.ph) Regard.appliquerLesAngles();

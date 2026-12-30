@@ -111,7 +111,7 @@ function czNotes(rdt) {
   if (!contemplation.noteQ.length || !commence) return;
   const mot = contemplation.noteQ.shift();
   if (!modeEnfants.convient(mot)) return;
-  el.textContent = mot;
+  el.textContent = insecable(mot);
   el.classList.add('on');
   contemplation.noteT = Math.max(4.5, el.textContent.length / 13);
 }

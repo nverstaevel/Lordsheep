@@ -19,6 +19,7 @@ const ESSENTIEL = [
   'demarrage',
   'essentiel',
   'textes-lisibles',
+  'rien-ne-se-chevauche',
   'telephone',
   'rien-ne-sort',
   'mode-enfants',

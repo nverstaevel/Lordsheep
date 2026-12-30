@@ -47,7 +47,7 @@ class Regard {
     $('czFol').hidden = !e;
     if (e && vieNocturne.on) vieNocturne.D = Math.min(vieNocturne.D, rsPres(e.k));
     if (e) {
-      $('czFolT').textContent = e.t;
+      $('czFolT').textContent = insecable(e.t);
       if (positionDeVue.d > 15) confortDeVue.zd = 14;
       muBete(e.k);
     }
