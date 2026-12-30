@@ -7,7 +7,7 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
-## À venir
+## 1.0.1 — 30 décembre 2026
 
 - Le martin-pêcheur ne disparaît plus après un plongeon trop lointain.
 - Les bêtes couchées restent à leur place : leurs voisines ne les font plus glisser dans l’herbe, elles les contournent.
