@@ -16,7 +16,7 @@ class Planete {
 
   /* la mer ne prend en glace que loin des tropiques, et jamais au bord d'un pays chaud */
   static merDuFroid(q) {
-    return Math.abs(q.y) > 0.52 && climats.aleatoire(q) < 0.2;
+    return Math.abs(q.y) > 0.52 && climats.emprise(q) < 0.2;
   }
 
   static estGelee(q) {
@@ -106,7 +106,7 @@ class Planete {
   }
 
   static estEnneige(q) {
-    return Planete.estPolaire(q) || (eauDuMonde.te - 3.1 * Math.max(0, Planete.altitude(q)) < 0 && climats.aleatoire(q) < 0.5);
+    return Planete.estPolaire(q) || (eauDuMonde.te - 3.1 * Math.max(0, Planete.altitude(q)) < 0 && climats.emprise(q) < 0.5);
   }
 
   static convientAuxCerfs(q) {

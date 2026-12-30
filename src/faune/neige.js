@@ -232,7 +232,7 @@ class NeigeEtBetes extends Systeme {
               : V.st === 'tourne'
                 ? Math.sin(Math.PI * clamp(V.t / 5, 0, 1))
                 : 0,
-        z = V.st === 'part' ? clamp((5 - V.t) / 1.2, 0.01, 1) : V.st === 'vient' ? clamp(V.t / 1, 0.01, 1) : 1;
+        z = V.st === 'part' ? clamp((5 - V.t) / 1.2, 0.01, 1) : V.st === 'vient' ? clamp(V.t, 0.01, 1) : 1;
       _neB.crossVectors(V.p, V.h).normalize();
       const Bx = _neB.clone(),
         q = new V3();

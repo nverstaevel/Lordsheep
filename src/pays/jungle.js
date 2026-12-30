@@ -1539,8 +1539,7 @@ class Jungle extends Chronique {
       Dessin.ajouter(jgFmN, _zM);
     }
     if (N && N.E && N.k > 0.02 && Regard.estAutour(N.p, 0.3) && positionDeVue.d < 17) {
-      const a = _j1.copy(N.p),
-        X = _j2.crossVectors(N.E.p, N.p).normalize();
+      const X = _j2.crossVectors(N.E.p, N.p).normalize();
       for (const f of N.A) {
         const re = f.u > 1,
           u = re ? 2 - f.u : f.u,

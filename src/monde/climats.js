@@ -80,7 +80,8 @@ class Climats extends Systeme {
   }
 
   /* à quel point un endroit est chaud toute l'année ; en haut des montagnes, l'hiver reprend ses droits */
-  aleatoire(q) {
+  /* à quel point ce lieu appartient à un climat : 0 dehors, 1 au cœur */
+  emprise(q) {
     let w = 0;
     for (const z of this.Z) {
       const d = q.dot(z.p);
@@ -113,7 +114,7 @@ class Climats extends Systeme {
   fleurir(p) {
     if (this.F.length > 100) return;
     for (let i = 0; i < 46; i++) {
-      const q = Sphere.autourDe(p, 0.17, q => this.aleatoire(q) > 0.3 && Planete.altitude(q) > NIVEAU_DES_TERRES + 0.003, 8);
+      const q = Sphere.autourDe(p, 0.17, q => this.emprise(q) > 0.3 && Planete.altitude(q) > NIVEAU_DES_TERRES + 0.003, 8);
       if (q) this.F.push({ p: q, h: Sphere.capAuHasard(q), t: -rnd(4, 22), l: rnd(70, 120), s: rnd(0.8, 1.5), c: CLFC[i % 5] });
     }
     this.noterVu('fleurs', p);
@@ -159,7 +160,7 @@ class Climats extends Systeme {
       for (const c of averses)
         if (c.raining && !c.sn) {
           const z = this.hauteurZ(c.p);
-          if (z && (z.k === 'desert' || z.k === 'bush') && this.aleatoire(c.p) > 0.5) {
+          if (z && (z.k === 'desert' || z.k === 'bush') && this.emprise(c.p) > 0.5) {
             c.cl_p = (c.cl_p || 0) + 1;
             if (c.cl_p === 5 && this.fl0 < heureDuMonde) {
               this.fl0 = heureDuMonde + 130;
@@ -233,7 +234,7 @@ function climatEn(q) {
   if (Planete.estPolaire(q)) return 'polaire';
   if (h > 0.13) return 'montagne';
   const z = climats.hauteurZ(q);
-  if (z && climats.aleatoire(q) > 0.4) return z.k;
+  if (z && climats.emprise(q) > 0.4) return z.k;
   if (h < -0.01) return 'mer';
   let m = 0;
   for (let k = 0; k < 6; k++) if (Planete.altitude(Sphere.decaler(q, 0.09, k * 1.047, _clv)) < -0.004) m++;
@@ -251,7 +252,7 @@ function clSec(k) {
 function clSec0(k, s) {
   return k === 'savane' ? -s : k === 'bush' ? s * 0.9 : k === 'jungle' ? -0.7 : k === 'mangrove' ? -0.4 : 0;
 }
-const humeurDuClimat = o => (o.cl_w === undefined ? (o.cl_w = climats.aleatoire(o.p)) : o.cl_w);
+const humeurDuClimat = o => (o.cl_w === undefined ? (o.cl_w = climats.emprise(o.p)) : o.cl_w);
 /* ---------- ce que le ciel propose, selon l'endroit ---------- */
 function clSel(k) {
   const s = ecosysteme.si,

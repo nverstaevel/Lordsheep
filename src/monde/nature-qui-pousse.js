@@ -219,7 +219,7 @@ function makeRabbit(p, age = 0) {
 }
 function seedRabbits(n = 3) {
   for (let k = 0; k < n; k++) {
-    const q = Sphere.autourDe(Sphere.lieuAuHasard(), 0.5, q => Planete.convientALHerbe(q) && true, 60);
+    const q = Sphere.autourDe(Sphere.lieuAuHasard(), 0.5, q => Planete.convientALHerbe(q), 60);
     if (!q) continue;
     for (let i = 0; i < 4; i++) makeRabbit(Sphere.autourDe(q, 0.05, Planete.estTerre, 10) || q, rnd(30, 120));
   }

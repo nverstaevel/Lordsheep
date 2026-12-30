@@ -168,7 +168,7 @@ class EauDuMonde {
           if (Planete.estEnneige(_ch)) ns++;
           this.atterrir(_ch, a / 6);
         }
-        c.sn = ns > 3 && climats.aleatoire(p) < 0.5;
+        c.sn = ns > 3 && climats.emprise(p) < 0.5;
         if (!quiet) {
           rainOn(p, 0.17, c.sn);
           if (oro > 0.5 && !c.oe) {

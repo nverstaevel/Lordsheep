@@ -170,7 +170,7 @@ function crowSeed(p) {
     }
     return;
   }
-  const t = Sphere.autourDe(p, 0.07, q => okTree(q) && !arbres.some(o => o.p.dot(q) > Math.cos(0.028)) && true, 10);
+  const t = Sphere.autourDe(p, 0.07, q => okTree(q) && !arbres.some(o => o.p.dot(q) > Math.cos(0.028)), 10);
   if (t && arbres.length < MAXT) {
     ajouterRessource(arbres, MAXT, t, 0.12);
     arbres[arbres.length - 1].sap = true;

@@ -272,7 +272,7 @@ const moTar = Forme.enNombreAvecContour(
     Math.ceil(MOC.t / 2),
     0.0006
   );
-for (const [m, k] of [[moFeu, 3]]) m.renderOrder = 0;
+moFeu.renderOrder = 0;
 moGou.renderOrder = 2;
 const moAll = [
     moCou,

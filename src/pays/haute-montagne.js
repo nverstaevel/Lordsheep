@@ -236,7 +236,7 @@ class HauteMontagne extends Systeme {
   dessiner(rdt, now) {
     for (const m of haAll) m.count = 0;
     const vc = contemplation.vc,
-      vu = this.on && true && Regard.estAutour(this.m.top, 0.85) && !(plongee.on && plongee.k > 0.95);
+      vu = this.on && Regard.estAutour(this.m.top, 0.85) && !(plongee.on && plongee.k > 0.95);
     haNev.visible = !!vu && this.N.length > 0;
     if (!vu) {
       haNap.visible = false;

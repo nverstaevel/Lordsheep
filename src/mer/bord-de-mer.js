@@ -847,7 +847,6 @@ class BordDeMer extends Systeme {
             .copy(th ? th.p : this.pointEn(-1.2, 0.3))
             .sub(N)
             .negate()
-            .addScaledVector(N, 0)
             .normalize()
             .clone();
           a.bl = 1;
@@ -1012,7 +1011,7 @@ class BordDeMer extends Systeme {
         .addScaledVector(Lg.p, -Lg.p.dot(_bm1.copy(q).sub(Lg.p)));
       if (_bm1.lengthSq() > 1e-10) Animal.prendreLeCap(Lg, _bm1.normalize(), dt * 3);
       Lg.p.lerp(q, Math.min(1, dt * (but ? 2.4 : 0.7))).normalize();
-      Lg.y += (y - (Planete.rayonDuSol(Lg.p) - R) * 0 - Lg.y) * Math.min(1, dt * (but ? 2.5 : 0.8));
+      Lg.y += (y - Lg.y) * Math.min(1, dt * (but ? 2.5 : 0.8));
       if (Lg.po && Lg.t <= 0) {
         Lg.po = 0;
         Lg.t = rnd(14, 26);

@@ -400,7 +400,7 @@ class Tourbiere extends Systeme {
   dessiner(rdt, now) {
     for (const m of tbAll) m.count = 0;
     const vc = contemplation.vc,
-      vu = this.on && true && Regard.estAutour(this.c, 0.95) && !(plongee.on && plongee.k > 0.95);
+      vu = this.on && Regard.estAutour(this.c, 0.95) && !(plongee.on && plongee.k > 0.95);
     tbSol.visible = tbEau.visible = !!vu;
     if (!vu) {
       for (const s of [...tbBru, ...tbFf]) s.visible = false;
@@ -409,7 +409,7 @@ class Tourbiere extends Systeme {
     this.teinter();
     const s = this.c.dot(directionDuSoleil),
       jour = clamp((s + 0.12) / 0.3, 0, 1),
-      sn = clamp(ecosysteme.snow * (1 - climats.aleatoire(this.c)), 0, 1),
+      sn = clamp(ecosysteme.snow * (1 - climats.emprise(this.c)), 0, 1),
       gel = Planete.estGelee(this.c) || sn > 0.55,
       pr = Regard.estAutour(this.c, 0.45) && Dessin.presence(17);
     tbEau.material.color.setScalar(0.4 + 0.75 * jour).lerp(_tbK.set('#dcecf4'), gel ? 0.75 : 0);
@@ -608,7 +608,7 @@ class Tourbiere extends Systeme {
   }
 
   teinter() {
-    const sn = clamp(ecosysteme.snow * (1 - climats.aleatoire(this.c)), 0, 1),
+    const sn = clamp(ecosysteme.snow * (1 - climats.emprise(this.c)), 0, 1),
       cl = ecosysteme.si * 10 + Math.round(sn * 6);
     if (cl === this.sn) return;
     this.sn = cl;

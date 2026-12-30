@@ -477,7 +477,7 @@ function dessinDuCercleDeVie(rdt, now) {
     );
     put(ceMo, ceCo[c.who] || ceCo.proie);
     for (let i = 0; i < 8; i++) {
-      const a = i * 2.4 + (c.t % 1) * 0;
+      const a = i * 2.4;
       loc(Math.cos(a) * 0.085, 0.042 - 0.012 * (i % 3), Math.sin(a) * 0.14, 1, ceFC[i % 4], ceFe, a, 0.2);
     }
   }

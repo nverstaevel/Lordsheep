@@ -40,7 +40,7 @@ class CouleursDuSoir extends Systeme {
   }
 
   dessiner(rdt) {
-    const on = this.on && true && !relief.play && !plongee.on;
+    const on = this.on && !relief.play && !plongee.on;
     clsH.visible = clsL.visible = false;
     if (!on) return;
     this.k += (1 - this.k) * Math.min(1, rdt * 0.4);

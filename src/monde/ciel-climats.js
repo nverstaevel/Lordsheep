@@ -155,7 +155,6 @@ class CielDesClimats extends Systeme {
       return;
     }
     const d = positionDeVue.d,
-      cx = _kl1.setFromMatrixColumn(camera.matrixWorld, 0),
       cz = _kl2.setFromMatrixColumn(camera.matrixWorld, 2).clone(),
       fx = performances.lowFx ? 3 : KLN.b;
     for (const V of this.V) {

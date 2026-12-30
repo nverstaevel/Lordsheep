@@ -221,8 +221,7 @@ class Savane extends Chronique {
         hd = 1.02,
         ny = 0,
         nr = 0,
-        ec = 0,
-        pt = 0;
+        ec = 0;
       if (b === 'mange') {
         nk = 0.16 + 0.05 * Math.sin(now * 0.5 + ph);
         hd = 0.55 + 0.08 * Math.sin(now * 5 + ph);
@@ -233,7 +232,6 @@ class Savane extends Chronique {
         ec = 1;
         nk = 2.12;
         hd = 0.1 + 0.06 * Math.sin(now * 4 + ph);
-        pt = 0.1;
       } else if (b === 'dort') {
         nk = 0.62 + 0.03 * Math.sin(now * 0.8 + ph);
         hd = 1.35;
@@ -294,7 +292,7 @@ class Savane extends Chronique {
         Dessin.tourDeFace(m.vp, m.h),
         Planete.rayonDuSol(m.vp) + saut * s - ba * s,
         s,
-        0.12 * m.ec + pt * 0,
+        0.12 * m.ec,
         0.02 * Math.sin(m.pas) * m.g,
         0,
         1 + 0.008 * Math.sin(now * 1.1 + ph)

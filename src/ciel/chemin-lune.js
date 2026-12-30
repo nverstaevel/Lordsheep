@@ -18,15 +18,7 @@ class CheminDeLune extends Systeme {
   dessiner(rdt, now) {
     const vc = contemplation.vc,
       ok =
-        vc &&
-        true &&
-        !relief.play &&
-        !plongee.on &&
-        positionDeVue.d < 21 &&
-        amPleine() &&
-        lune.visible &&
-        !Planete.pleut(vc) &&
-        !(leCiel.v > 0.3);
+        vc && !relief.play && !plongee.on && positionDeVue.d < 21 && amPleine() && lune.visible && !Planete.pleut(vc) && !(leCiel.v > 0.3);
     _cu1.copy(lune.position).normalize();
     const e = ok ? vc.dot(_cu1) : 0,
       f = ok ? Sphere.adoucir(-0.02, 0.12, e) * Sphere.adoucir(0.985, 0.9, e) * Sphere.adoucir(0.02, -0.12, vc.dot(directionDuSoleil)) : 0;

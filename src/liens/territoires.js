@@ -103,7 +103,7 @@ class Territoires extends Systeme {
             if (!ok(q)) continue;
             const t = Sphere.plusProche(arbres, q, 0.06, t => !t.dead && t.amt >= 1.2);
             if (t) {
-              const s = Sphere.decaler(t.p, 0.028 + (0.02 * Dessin.hauteurDuTronc(t)) / 1, rn() * TAU, new V3());
+              const s = Sphere.decaler(t.p, 0.028 + 0.02 * Dessin.hauteurDuTronc(t), rn() * TAU, new V3());
               if (ok(s)) q.copy(s);
             }
             if (!this.B.some(x => Sphere.distance(x.p, q) < 0.06)) b = q;

@@ -202,7 +202,7 @@ class VieuxArbres extends Systeme {
       this.st.nourris++;
     } else if (pose) o.pris = 0;
     const a = o.a + 0.7 * Math.sin(TAU * w),
-      d = Dessin.rayonDuTronc(o.t, 0.17 * S) - 0.018 / R + (0.05 * l * S) / 1;
+      d = Dessin.rayonDuTronc(o.t, 0.17 * S) - 0.018 / R + 0.05 * l * S;
     _vxD.copy(offsetDirT(o.t.p, a));
     _vxP.copy(o.t.p).addScaledVector(_vxD, d).normalize();
     _vxE.copy(offsetDirT(o.t.p, o.a + 0.7 * Math.sin(TAU * Math.min(1, w + 0.02))));

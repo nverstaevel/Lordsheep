@@ -264,7 +264,6 @@ class NatureDesPays extends Systeme {
             jgQF(ntMk, m, rdt, now, { hd: 0.05 });
             continue;
           }
-          m.e += 0;
           m.yb = (m.yb || 0) + ((ba ? -0.088 * m.sc * 1.15 : 0) - (m.yb || 0)) * Math.min(1, rdt * 5);
           const y = m.yb + (ba ? 0 : sa ? 0.16 * Math.sin(Math.PI * m.u) + (m.st === 'saute' ? 0.04 * (1 - m.u) : 0) : 0);
           Dessin.repereEn(

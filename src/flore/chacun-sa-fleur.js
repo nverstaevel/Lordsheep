@@ -167,7 +167,7 @@ class ChacunSaFleur extends Systeme {
       }
     } else {
       b.p.lerp(f.p, Math.min(1, dt * 5)).normalize();
-      f.pli = Math.min(1, (f.pli || 0) + dt * 4) * 1;
+      f.pli = Math.min(1, (f.pli || 0) + dt * 4);
       const pli = (b.k === 'syrphe' ? 0.08 : b.k === 'roux' ? 0.24 : 0.36) * f.pli;
       f.plie = pli + 0.03 * Math.sin(b.t * 9);
       b.y += (top * (1 - 0.35 * pli) + 0.004 - b.y) * Math.min(1, dt * 9);

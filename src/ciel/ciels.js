@@ -106,7 +106,6 @@ class CielsDeNuages extends Systeme {
           lancerParticule(0, q.clone().multiplyScalar(Planete.rayonDuSol(q) + 0.03), q, 0.03, 0.11, 2.6, 0.16, '#ffffff');
       }
       if (Math.random() < dt * 9 * k) {
-        const t = pick(arbres);
         for (let i = 0; i < 6; i++) {
           const u = arbres[Math.floor(Math.random() * arbres.length)];
           if (u && !u.dead && u.amt >= 1 && u.p.dot(vc) > Math.cos(0.12)) {
@@ -115,7 +114,7 @@ class CielsDeNuages extends Systeme {
               n: q.clone(),
               r: Planete.rayonDuSol(q) + Dessin.cime(u) * 0.55,
               t: 0,
-              wind: _nuA.set(0, 0, 0).clone(),
+              wind: new V3(),
               ph: 0,
               spin: 0,
               fall: 1.7,

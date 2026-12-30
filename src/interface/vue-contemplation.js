@@ -1004,7 +1004,7 @@ class VueContemplation {
       this.nearT = arbres.filter(t => t.amt >= 1 && !t.sap && t.p.dot(vc) > Math.cos(0.35) && humeurDuClimat(t) < 0.5);
     }
     const add = (n, p, r, o) => {
-      if (o.snow && climats.aleatoire(p) > 0.35) return;
+      if (o.snow && climats.emprise(p) > 0.35) return;
       if (D.length < cap)
         D.push(
           Object.assign(

@@ -403,7 +403,7 @@ class PetitsMondes extends Systeme {
           Dessin.ajouter(moPie[f.k], _moM);
         }
       for (const v of o.V) {
-        Dessin.repereEn(v.p, v.h, moG(v.p) - 0.002, 1.0 * v.z * z);
+        Dessin.repereEn(v.p, v.h, moG(v.p) - 0.002, v.z * z);
         _moM.copy(_zM);
         pmSc(_moM, 1 + 0.12 * v.u, 1 - 0.25 * v.u, 1 + 0.12 * v.u);
         Dessin.ajouter(moVes, _moM);

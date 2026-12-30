@@ -374,7 +374,7 @@ class PetitsDeLHerbe {
 
   petitCrabe(x, now) {
     /* toujours de côté, par petites courses */
-    const u = now * 0.35 + x * 0,
+    const u = now * 0.35,
       f = Math.floor(u),
       a = (n => 0.13 * Math.sin(n * 2.4))(f),
       b = 0.13 * Math.sin((f + 1) * 2.4),

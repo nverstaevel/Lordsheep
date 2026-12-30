@@ -80,7 +80,7 @@ const SOT = { on: 1, k: { value: 1 }, t: { value: null } };
   });
   /* le sable : des rides interrompues, claires d'un côté, et quelques grains */
   const sable = can(x => {
-    const y0 = (k, u) => (k * N) / 16 + 9 * Math.sin(((u * TAU) / N) * 2 + k * 0.9 * 0 + 1) + 5 * Math.sin(((u * TAU) / N) * 5 + 2);
+    const y0 = (k, u) => (k * N) / 16 + 9 * Math.sin(((u * TAU) / N) * 2 + 1) + 5 * Math.sin(((u * TAU) / N) * 5 + 2);
     for (let k = 0; k < 16; k++)
       for (const [dy, g, w] of [
         [0, 48, 3.6],

@@ -98,7 +98,7 @@ function dessinDesHetres(rdt, now) {
           0
         );
         const b = l * (0.6 + 0.4 * Math.sin(now * 0.35 + r.ph));
-        Dessin.ajouter(jaR, _zM, _plC.setRGB(1 * b, 0.95 * b, 0.62 * b));
+        Dessin.ajouter(jaR, _zM, _plC.setRGB(b, 0.95 * b, 0.62 * b));
       }
       if (ecosysteme.si === 1) quatreBois.noter('jarayon', s.p);
     }

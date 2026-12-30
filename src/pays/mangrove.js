@@ -855,7 +855,6 @@ class Mangrove extends Systeme {
         A.ti = 0.5;
         A.n++;
         const p = A.M[0].p,
-          q = Sphere.decaler(E.p, 0.017, A.mo.a, _m1),
           h = this.nombre() + 0.02;
         for (let i = 0; i < 7; i++)
           lancerParticule(0, _m2.copy(p).multiplyScalar(h), p, 0.05, 1.15 + 0.06 * i, 0.32, 0.022, '#dff6ff', 1.6);

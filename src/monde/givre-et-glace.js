@@ -38,7 +38,7 @@ class GivreEtGlace extends Systeme {
     if ((this.ct -= dt) > 0) return;
     this.ct = 1;
     this.L = ruisseaux.on
-      ? ruisseaux.L.filter(l => l.c.dot(vc) > 0.93 && climats.aleatoire(l.c) < 0.5)
+      ? ruisseaux.L.filter(l => l.c.dot(vc) > 0.93 && climats.emprise(l.c) < 0.5)
           .sort((a, b) => b.c.dot(vc) - a.c.dot(vc))
           .slice(0, GIG.l)
       : [];

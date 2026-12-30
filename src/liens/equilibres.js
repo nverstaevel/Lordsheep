@@ -38,7 +38,7 @@ class Equilibres extends Systeme {
             Planete.convientAuxCerfs(q) &&
             q.dot(contemplation.vc) < 0.6 &&
             betes.foxes.every(f => Sphere.distance(f.p, q) > 0.3) &&
-            climats.aleatoire(q) < 0.3,
+            climats.emprise(q) < 0.3,
           500
         );
         if (c) {

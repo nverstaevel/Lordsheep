@@ -280,7 +280,7 @@ class FruitsMurs extends Systeme {
           _fmN
             .copy(_fmM)
             .multiply(_fmO.makeTranslation(...g.q))
-            .scale(_zS.setScalar((g.s * (0.25 + 0.75 * gr)) / 1));
+            .scale(_zS.setScalar(g.s * (0.25 + 0.75 * gr)));
           Dessin.ajouter(o.k ? fmP : fmM, _fmN, _souK);
         } else {
           const vieux = clamp((g.tg || 0) / 130, 0, 1);

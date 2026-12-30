@@ -399,8 +399,7 @@ function lkHtml() {
               ? 'une année bien arrosée'
               : 'une année tranquille',
     D = cerfsVivants().length,
-    W = betes.wolves.length,
-    J = pousseesDeLAnnee();
+    W = betes.wolves.length;
   const suite =
     E.c < -0.3
       ? 'L’herbe sera courte, il naîtra peu de faons.'

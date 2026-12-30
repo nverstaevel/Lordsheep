@@ -87,7 +87,7 @@ function flLieu() {
       Planete.altitude(q) > 0.11 ||
       Planete.estPolaire(q) ||
       Planete.estDesert(q) ||
-      climats.aleatoire(q) > 0.1 ||
+      climats.emprise(q) > 0.1 ||
       Math.abs(q.y) > 0.72
     )
       continue;

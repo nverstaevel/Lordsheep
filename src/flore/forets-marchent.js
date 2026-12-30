@@ -133,7 +133,7 @@ const frBon = q => {
     !Planete.estMouille(q, 0.012) &&
     !Planete.estPolaire(q) &&
     !Planete.estDesert(q) &&
-    climats.aleatoire(q) < 0.5 &&
+    climats.emprise(q) < 0.5 &&
     !(relief.on && Planete.estTropRaide(q)) &&
     !arbres.some(o => !o.dead && o.p.dot(q) > Math.cos(0.028)) &&
     Planete.estLibrePourPousser(q)

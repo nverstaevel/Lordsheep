@@ -37,7 +37,6 @@ for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']
 async function repVerrou() {
   const v =
     !document.hidden &&
-    true &&
     !enPause &&
     !douceurDuDoigt.fin &&
     (contemplation.balade || guideDiscret.on || douceurDuDoigt.m > 0) &&

@@ -206,4 +206,4 @@ class OiseauLyre extends OiseauDeScene {
 }
 const _lyA = new THREE.Matrix4(),
   _lyB = new THREE.Matrix4();
-const LYR = new OiseauLyre().brancher();
+new OiseauLyre().brancher();

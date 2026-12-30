@@ -115,7 +115,7 @@ class PluieVueDePres extends Systeme {
     gtM.color.setRGB(0.89 * j, 0.95 * j, j);
   }
 
-  aleatoire() {
+  mouille() {
     return Math.max(pmRosee(faceAuCiel), this.w * 0.85);
   }
 }

@@ -237,7 +237,7 @@ function psCadre() {
     C = $('phsC');
   C.hidden = !PSF[albumDePhotos.f][1];
   C.className = 'gr';
-  for (const [e, L] of [[C, 1]]) Object.assign(e.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  Object.assign(C.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
   document.querySelectorAll('.phv').forEach(e => e.remove());
   for (const c of PSL[albumDePhotos.l][1]) {
     const e = document.createElement('div');

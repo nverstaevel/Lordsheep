@@ -45,7 +45,7 @@ class GrandEte extends Chronique {
         (i === 6
           ? 0.1 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 7)
           : 0.09 * Math.sin(a * (2 + (i % 3)) + i * 2.1) + 0.05 * Math.sin(a * 9 + i * 4)));
-    const [p, q, r, s, m] = etQ;
+    const [p, q, r, s] = etQ;
     etMaille(etBoue.geometry, T => {
       _tK.set('#4b3727').lerp(_tL.set('#dfe8ee'), gel * 0.7);
       for (let k = 0; k < 30; k++) {
@@ -770,11 +770,7 @@ class GrandEte extends Chronique {
       );
       _tM.copy(_zM);
       Dessin.ajouter(moC, _tM);
-      const a = v
-        ? 0.2 + 1 * Math.sin(now * 38 + b.ph)
-        : ba > 0.05
-          ? -0.35 + 0.55 * Math.sin(now * 27 + b.ph) * ba - 0.7 * (1 - ba)
-          : -1.18;
+      const a = v ? 0.2 + Math.sin(now * 38 + b.ph) : ba > 0.05 ? -0.35 + 0.55 * Math.sin(now * 27 + b.ph) * ba - 0.7 * (1 - ba) : -1.18;
       for (const [j, k] of [
         [0, 1],
         [1, -1]

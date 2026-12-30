@@ -799,7 +799,7 @@ function dessinDeLaLagune(rdt, now) {
       Dessin.attacher(_sW, _sH, 0, 0.16 * up * u, (0.03 * Math.sin(u * 2.4) + 0.09 * hd * u) * up, -1.2 * up, 0, 0);
       Dessin.ajouter(svCoM, _sW, svK[4]);
     }
-    Dessin.attacher(_sW, _sH, 0, 0.012 + 0.185 * up - 0.05 * hd, 0.03 + (0.0 + 0.12 * hd) * up, 0.25 * up + 0.3 * hd);
+    Dessin.attacher(_sW, _sH, 0, 0.012 + 0.185 * up - 0.05 * hd, 0.03 + 0.12 * hd * up, 0.25 * up + 0.3 * hd);
     Dessin.ajouter(svCoH, _sW);
     if (up > 0.1) {
       Dessin.attacher(_sA, _sH, 0, 0.135 * up - 0.03 * hd, 0.012 + 0.085 * hd, 0.12 + 0.5 * hd);

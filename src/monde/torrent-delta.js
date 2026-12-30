@@ -65,7 +65,7 @@ class TorrentEtDelta extends Systeme {
         for (const o of D.O) {
           const b = o.b;
           if (dlO.count >= 18) break;
-          _pl1.copy(b.p).addScaledVector(b.h, 0);
+          _pl1.copy(b.p);
           _pl3.crossVectors(b.p, b.h).normalize();
           _pl1.addScaledVector(_pl3, (o.x * b.s * 1.5) / R).normalize();
           const h = _pl2.copy(_pl3).multiplyScalar(o.h);

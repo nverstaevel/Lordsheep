@@ -205,7 +205,7 @@ class MareDeSaison extends Systeme {
           0,
           0.026,
           0.017,
-          1.0 * u - 0.75 * a + 0.05 * Math.sin(now * 0.7 + m.i * 2),
+          u - 0.75 * a + 0.05 * Math.sin(now * 0.7 + m.i * 2),
           m.st === 'attend' && !m.v ? 0.45 * Math.sin(Dessin.parPaliers(now * 0.3 + m.i) * 2) : 0
         )
       );

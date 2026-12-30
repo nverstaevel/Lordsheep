@@ -180,7 +180,7 @@ function plPas(e, K, vc, cv) {
     return;
   }
   const des = Planete.estDesert(e.p),
-    nei = !des && (pol || (ecosysteme.snow > 0.35 && climats.aleatoire(e.p) < 0.5)),
+    nei = !des && (pol || (ecosysteme.snow > 0.35 && climats.emprise(e.p) < 0.5)),
     pl = !des && !nei && Planete.pleut(e.p);
   if (pl) e._bo = 26;
   const bo = !des && !nei && (e._bo || 0) > 0,

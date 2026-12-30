@@ -145,7 +145,7 @@ class ApresLaVie extends Systeme {
           !cicSol(q) ||
           !['foret', 'herbe', 'mont'].includes(Planete.pays(q)) ||
           Planete.paysDuSousSol(q) === 'rouge' ||
-          (k === 'avalanche' ? climats.aleatoire(q) > 0.45 || h < (t > 350 ? 0.07 : 0.1) || h > 0.24 : h > 0.1) ||
+          (k === 'avalanche' ? climats.emprise(q) > 0.45 || h < (t > 350 ? 0.07 : 0.1) || h > 0.24 : h > 0.1) ||
           (k === 'crue' && !(ruisseaux.on && Planete.distanceAuRuisseau(q) < 0.05)) ||
           (k === 'feu' && (Planete.pays(q) !== 'foret' || arbres.some(t => !t.dead && Sphere.distance(t.p, q) < 0.02))) ||
           m.CI.some(c => Sphere.distance(depuisTroisNombres(c.p), q) < 0.25)

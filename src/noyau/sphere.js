@@ -32,7 +32,7 @@ class Sphere {
   }
 
   static capTire(p, rn) {
-    return new V3(rn() - 0.5, rn() - 0.5, rn() - 0.5).addScaledVector(p, 0).cross(p).normalize();
+    return new V3(rn() - 0.5, rn() - 0.5, rn() - 0.5).cross(p).normalize();
   }
 
   /* tout droit d'ici à là, sans rien qui arrête ? */

@@ -70,7 +70,7 @@ class Orages {
       const ok = q =>
         Planete.altitude(q) > NIVEAU_DES_TERRES &&
         !Planete.estPolaire(q) &&
-        (Planete.estDesert(q) || climats.aleatoire(q) > 0.4 || ecosysteme.si === 2 || ecosysteme.dry > 0.2 || ecosysteme.si === 1);
+        (Planete.estDesert(q) || climats.emprise(q) > 0.4 || ecosysteme.si === 2 || ecosysteme.dry > 0.2 || ecosysteme.si === 1);
       const q = Sphere.chercherLieu(
         q => ok(q) && (Planete.estDesert(q) || ecosysteme.si !== 1 || Planete.bruitDeForet(q) < 0.1),
         200,
@@ -84,7 +84,7 @@ class Orages {
         t: 0,
         life: rnd(22, 34),
         r: 0.06,
-        sand: Planete.estDesert(q) || climats.aleatoire(q) > 0.5,
+        sand: Planete.estDesert(q) || climats.emprise(q) > 0.5,
         h: Sphere.capAuHasard(q)
       };
     }
@@ -103,7 +103,7 @@ class Orages {
       const ek = clamp(Math.min(E.t / 7, (E.life - E.t) / 7), 0, 1),
         a = Math.acos(clamp(vc.dot(E.p), -1, 1));
       vis = ek * clamp(1 - (a - E.r * 0.55) / (E.r * 0.9), 0, 1);
-      if (E.k === 'neige' || E.k === 'blizzard') vis *= 1 - climats.aleatoire(vc);
+      if (E.k === 'neige' || E.k === 'blizzard') vis *= 1 - climats.emprise(vc);
     }
     this.vis += (vis - this.vis) * Math.min(1, rdt * 1.5);
     const V = this.vis;

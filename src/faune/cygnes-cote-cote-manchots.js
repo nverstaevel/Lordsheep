@@ -31,11 +31,7 @@ class CygnesCoteACote {
         _swB.addScaledVector(k.p, -k.p.dot(_swB));
         if (_swB.lengthSq() > 1e-10) _swB.normalize();
         /* il contourne, il ne passe pas dessous */ if (dm < this.ec * 0.92) {
-          _cvC
-            .copy(k.p)
-            .sub(m.p)
-            .addScaledVector(k.p, -k.p.dot(m.p) * 0)
-            .normalize();
+          _cvC.copy(k.p).sub(m.p).normalize();
           _swB
             .addScaledVector(_cvC, 1.6 * (1 - dm / (this.ec * 0.92)) + 0.3)
             .addScaledVector(k.p, -k.p.dot(_swB))

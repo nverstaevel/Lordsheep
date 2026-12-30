@@ -45,7 +45,7 @@ class ClimatQuiChange extends Systeme {
     for (const m of lacM) {
       const l = m.lac,
         k = clamp((l.lc_e - 0.06) * 4, 0, 1) * (1 - 0.8 * ecosysteme.freeze * (l.lc_e < 0.3 ? 1 : 0.6));
-      m.visible = k > 0.02 && true && !relief.play && l.c.dot(contemplation.vc) > 0.3;
+      m.visible = k > 0.02 && !relief.play && l.c.dot(contemplation.vc) > 0.3;
       m.material.opacity = k;
     }
   }

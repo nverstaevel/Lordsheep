@@ -6,11 +6,11 @@ class ToucherLesBetes {
   n = { sheep: 0.0362, deer: 0.029, fox: 0.029, wolf: 0.043 };
   st = {};
 
-  aleatoire(k, e) {
+  demiLargeur(k, e) {
     return this.w[k] * (e.sc || 1);
   }
 
-  bruit(k, e) {
+  portee(k, e) {
     return this.n[k] * (e.sc || 1);
   }
 
@@ -29,13 +29,13 @@ function toOu(k, e, o, v, out) {
   if (v === 'museau')
     return out
       .copy(o.p)
-      .addScaledVector(o.head, (toucherLesBetes.bruit(k, e) + toucherLesBetes.bruit(k, o)) * 0.96)
+      .addScaledVector(o.head, (toucherLesBetes.portee(k, e) + toucherLesBetes.portee(k, o)) * 0.96)
       .normalize();
   _caC.crossVectors(o.p, o.head).normalize();
   if (_caC.dot(e.p) < 0) _caC.negate();
   return out
     .copy(o.p)
-    .addScaledVector(_caC, (toucherLesBetes.aleatoire(k, e) + toucherLesBetes.aleatoire(k, o)) * 0.97)
+    .addScaledVector(_caC, (toucherLesBetes.demiLargeur(k, e) + toucherLesBetes.demiLargeur(k, o)) * 0.97)
     .normalize();
 }
 
@@ -46,7 +46,7 @@ function toFrotte(k, e, c, dt, t, q, va, tourne) {
     return false;
   }
   const K = MOUVEMENTS[k],
-    r = (0.07 * Dessin.hauteurDuTronc(T)) / R + toucherLesBetes.aleatoire(k, e) * 1.02;
+    r = (0.07 * Dessin.hauteurDuTronc(T)) / R + toucherLesBetes.demiLargeur(k, e) * 1.02;
   _caA.copy(e.p).addScaledVector(T.p, -e.p.dot(T.p)).normalize();
   _caC.copy(T.p).addScaledVector(_caA, r).normalize();
   const but = c.p2 || (c.p2 = _caC.clone());

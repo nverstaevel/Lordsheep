@@ -261,4 +261,4 @@ class Paradisier extends OiseauDeScene {
     liste.push({ k: this.etat.est('rien') ? 'lieu' : 'paradisier', p: this.scene.lieu, o: this.scene, t });
   }
 }
-const PRD = new Paradisier().brancher();
+new Paradisier().brancher();

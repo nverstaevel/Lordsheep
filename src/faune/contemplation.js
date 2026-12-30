@@ -291,7 +291,7 @@ function z7Group(G, M) {
 }
 /* la direction voulue : somme pondérée des règles, lissée pour que les bêtes ne tremblent pas */
 function z7Steer(e, G, W, dt, goal, th) {
-  W = reconnaitreDeLoin.aleatoire(e, W, th);
+  W = reconnaitreDeLoin.poidsDe(e, W, th);
   const p = e.p,
     D = _h1.set(0, 0, 0);
   let al = 0;

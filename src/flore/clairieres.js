@@ -205,7 +205,7 @@ class Clairieres extends Systeme {
           f.p,
           f.h,
           Planete.rayonDuSol(f.p) - 0.006,
-          0.25 + 1.0 * k,
+          0.25 + k,
           0.05 * leVent * Math.sin(now * 1.1 + f.ph),
           0.03 * Math.sin(f.ph * 7)
         );

@@ -217,8 +217,8 @@ class VieNocturne {
     const cr = Math.cos(RSR),
       T0 = this.T;
     let ig = pmGou.count;
-    const ros = pluieVueDePres.aleatoire(),
-      cw9 = 1 - climats.aleatoire(faceAuCiel),
+    const ros = pluieVueDePres.mouille(),
+      cw9 = 1 - climats.emprise(faceAuCiel),
       aut = ecosysteme.si === 2 ? ecosysteme.f * cw9 : 0,
       neige = ecosysteme.snow * cw9;
     for (let i = 0; i < tot; i++) {

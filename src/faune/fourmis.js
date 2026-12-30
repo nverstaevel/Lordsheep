@@ -604,7 +604,7 @@ function z8Frame(rdt, now) {
         y = (((c / AG) | 0) + 0.5) * ACELL - AH;
       if (x * x + y * y < 0.0003) continue;
       z8At(N, x, y, q);
-      Dessin.repereEn(q, N.u, Planete.rayonDuSol(q) + 0.012, 0.5 + 1 * Math.min(1, v / 1.4));
+      Dessin.repereEn(q, N.u, Planete.rayonDuSol(q) + 0.012, 0.5 + Math.min(1, v / 1.4));
       z8Ph.setMatrixAt(ph, _zM);
       z8Ph.setColorAt(ph++, _zc.set('#e0b070').multiplyScalar(Horloge.faitNuit(q) ? 0.4 : 1));
     }

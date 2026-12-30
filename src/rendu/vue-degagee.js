@@ -101,5 +101,4 @@ const vcmLibre = () =>
   !relief.play &&
   !chargement.on &&
   !confortDeVue.drag &&
-  true &&
   positionDeVue.d < 16.5;

@@ -136,7 +136,7 @@ class NuitVivante extends Systeme {
       const b = Math.pow(0.5 + 0.5 * Math.sin(now * 1.7 + f.i * 0.55), 2.2) * this.ff,
         r = Planete.rayonDuSol(f.p) + f.y;
       Dessin.repereEn(f.p, directionStable(f.p), r, 0.8 + 0.3 * b);
-      Dessin.ajouter(nvLu, _zM, _nvK.setRGB(0.95 * (0.2 + b), 1 * (0.2 + b), 0.42 * (0.2 + b)));
+      Dessin.ajouter(nvLu, _zM, _nvK.setRGB(0.95 * (0.2 + b), 0.2 + b, 0.42 * (0.2 + b)));
       Dessin.ajouter(nvHa, _zM, _nvK.setRGB(0.75 * b, 0.9 * b, 0.22 * b));
     }
     for (const m of [nvLu, nvHa])

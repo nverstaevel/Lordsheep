@@ -504,7 +504,7 @@ class BalladeIrlandaise {
       Q = d => B - A.r + muD(A, d + de);
     let x = 0;
     L.forEach(([d, w], j) => {
-      musique.nombre(i, Q(d), t + x, v * 1, su ? Math.min(2.9, w * (j === L.length - 1 ? 1.8 : 0.97)) : 0, -0.2 + (0.4 * j) / L.length);
+      musique.nombre(i, Q(d), t + x, v, su ? Math.min(2.9, w * (j === L.length - 1 ? 1.8 : 0.97)) : 0, -0.2 + (0.4 * j) / L.length);
       x += w;
     });
     const D = x,

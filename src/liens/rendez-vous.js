@@ -211,10 +211,7 @@ class RendezVous extends Systeme {
         ra = 0.3 * T.s,
         ce = h0 + top * 0.58,
         pa = this.e - 66,
-        pt = _rd1
-          .copy(T.p)
-          .applyAxisAngle(_rd2.set(0, 1, 0), 0)
-          .clone(),
+        pt = T.p,
         hx = this.B[0].h,
         hz = new V3().crossVectors(pt, hx);
       for (const b of this.B) {
@@ -235,11 +232,7 @@ class RendezVous extends Systeme {
           Y = y + e * (0.35 + 0.5 * b.u) + e * 0.16 * Math.sin(now * 5 + b.w * 5);
         _rd1.copy(pt).multiplyScalar(Y).addScaledVector(hx, X).addScaledVector(hz, Z);
         _rd2.copy(_rd1).normalize();
-        if (vo)
-          _rd3
-            .copy(hx)
-            .multiplyScalar(1)
-            .addScaledVector(hz, Math.cos(now * 0.55 + b.w * 2));
+        if (vo) _rd3.copy(hx).addScaledVector(hz, Math.cos(now * 0.55 + b.w * 2));
         else {
           _rd2
             .set(0, 0, 0)
@@ -351,10 +344,7 @@ class RendezVous extends Systeme {
     const k = this.liste()[0],
       vc = contemplation.vc,
       nu = this.liste()[2] === 'nuit',
-      ici = q =>
-        nu
-          ? Horloge.faitNuit(q) && q.dot(directionDuSoleil) > -0.75 && _rd3.copy(directionDuSoleil).cross(q).y < 9
-          : q.dot(directionDuSoleil) > 0.4;
+      ici = q => (nu ? Horloge.faitNuit(q) && q.dot(directionDuSoleil) > -0.75 : q.dot(directionDuSoleil) > 0.4);
     if (k === 'pluie') return Horloge.faitNuit(vc) ? vc.clone() : null;
     if (k === 'fleur') {
       const ok = q =>

@@ -5,7 +5,7 @@ class ReconnaitreDeLoin {
   W = new Map();
   n = 0;
 
-  aleatoire(e, W, th) {
+  poidsDe(e, W, th) {
     if (th || !caracteres.on) return W;
     const n = motDeCaractere(e),
       c = n && CRV[n];
@@ -91,7 +91,7 @@ function crMarche(e, r, q) {
   } else if (n === 'distrait') {
     if (Math.sin(t * 0.55) < -0.2) {
       o.h = h - 0.15;
-      o.y = 1 * Math.sign(Math.sin(t * 0.27));
+      o.y = Math.sign(Math.sin(t * 0.27));
     }
   } else if (n === 'tendre' || n === 'bavard') {
     const a = r.crA && !r.crA.dead && Sphere.distance(r.crA.p, e.p) < 0.16 ? r.crA : null;

@@ -165,7 +165,7 @@ class Recif {
         sd += b > -0.012 ? 1 : 0;
       }
       if (ma > -0.034) continue;
-      const s = -Sphere.distance(q, contemplation.vc) * 0.8 - Math.abs(h + 0.056) * 14 - sd * 0.3 + (ruisseaux.L || []).length * 0;
+      const s = -Sphere.distance(q, contemplation.vc) * 0.8 - Math.abs(h + 0.056) * 14 - sd * 0.3;
       if (s > bs) {
         bs = s;
         best = q;
@@ -430,7 +430,6 @@ class Recif {
   vivreClowns(S, A, dt) {
     A.fed = Math.max(0, A.fed - dt * 0.25);
     const men = S.m.some(m => this.distanceCarree(m, A) < 0.34),
-      [F, Ma] = A.F,
       nuit = S.nd < -0.05;
     if (ecosysteme.si < 2 && !A.oe && A.oy !== ecosysteme.year && !nuit && A.F.length < 5 && Math.random() < dt * 0.02) {
       A.oe = 0.01;
@@ -928,7 +927,6 @@ class Recif {
         }
       }
     } else if (m.st === 'saut') {
-      m.t += dt * 0;
       m.sj = (m.sj || 0) + dt / 2;
       const k = m.sj;
       m.x += Math.cos(m.a) * 0.42 * dt;

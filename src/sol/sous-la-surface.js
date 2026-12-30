@@ -311,7 +311,7 @@ class SousLaSurface extends Systeme {
           Sphere.decaler(_sm1, m.ra * (nu ? 1.9 : 1), m.an + m.i * 2.4, _sm3);
           _sm1.copy(_sm3);
         }
-        const d = smVers(m, _sm1, dt * (en ? 0.034 : 0.007));
+        smVers(m, _sm1, dt * (en ? 0.034 : 0.007));
         const y = ocean.sol(m.p) + (en ? 0.1 : f >= 1 ? 0.045 + 0.02 * Math.sin(m.w * 0.5 + m.i) : 0.1 + 0.05 * Math.sin(m.i * 2.1));
         m.r += (Math.min(y, R - 0.05) - m.r) * Math.min(1, dt * 1.6);
         m.sp += ((en ? 1 : 0.35) - m.sp) * Math.min(1, dt);

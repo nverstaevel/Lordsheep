@@ -639,7 +639,7 @@ function mtPick() {
     }
     const g = r - R * (1 + Math.max(0, Planete.altitude(_tq.divideScalar(r))));
     if (g <= 0) {
-      t -= 0.1 * (g / (g - pr)) * -1 * 0 + 0.1 * clamp(-g / (pr - g), 0, 1);
+      t -= 0.1 * clamp(-g / (pr - g), 0, 1);
       return new V3().copy(o).addScaledVector(d, t).normalize();
     }
     pr = g;

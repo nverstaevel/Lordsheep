@@ -177,7 +177,6 @@ class Almanach extends Systeme {
         on =
           o.st !== 'attend' &&
           !o.dit &&
-          true &&
           !histoires.on &&
           !(o.st === 'la' && o.t > 24) &&
           !(o.st === 'la' && !K.ciel && o.p.dot(faceAuCiel) > Math.cos(0.05) && positionDeVue.d < 14);

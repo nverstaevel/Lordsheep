@@ -553,7 +553,7 @@ function czCtx() {
     autumn: ecosysteme.si === 2,
     winter: ecosysteme.si === 3,
     rain: averses.some(s => s.raining && s.p.dot(vc) > Math.cos(0.5)),
-    snow: ecosysteme.snow > 0.3 && climats.aleatoire(vc) < 0.5,
+    snow: ecosysteme.snow > 0.3 && climats.emprise(vc) < 0.5,
     sea: h < 0,
     desert: Planete.estDesert(vc),
     polar: Planete.estPolaire(vc),
@@ -573,7 +573,7 @@ function czCtx() {
     sheep: false,
     stormy: averses.some(s => s.p.dot(vc) > Math.cos(0.5))
   };
-  if (climats.aleatoire(vc) > 0.5) C.winter = C.autumn = C.spring = C.summer = false;
+  if (climats.emprise(vc) > 0.5) C.winter = C.autumn = C.spring = C.summer = false;
   betes.contexte(C, vc);
   contemplation.C = C;
   return C;

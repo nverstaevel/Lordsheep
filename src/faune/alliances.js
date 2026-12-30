@@ -640,7 +640,7 @@ class Alliances {
       }
       return;
     }
-    k.cd = Math.max(0, (k.cd || 0) - 0);
+    k.cd = Math.max(0, k.cd || 0);
     if (!k.tr || k.tr.dead || k.tr.amt < 1 || (k.t <= 0 && !nt)) {
       k.cd = Math.max(0, k.cd - 1);
       if (!la) {
