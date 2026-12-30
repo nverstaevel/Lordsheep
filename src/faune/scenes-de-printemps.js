@@ -342,7 +342,7 @@ function dessinDuPrintemps(rdt, now) {
   if (grandPrintemps.on && !relief.play) {
     const cv = Regard.cone(0.85),
       see = p => p.dot(contemplation.vc) > cv && !Regard.estCache(p);
-    grandPrintemps.dessinerGrebes(now, see);
+    grandPrintemps.dessinerGrebes(rdt, now, see);
     grandPrintemps.dessinerLievres(rdt, now, see);
     grandPrintemps.dessinerAreneF(rdt, now, see);
     if (ecosysteme.si < 2) epGrenF(now, see);

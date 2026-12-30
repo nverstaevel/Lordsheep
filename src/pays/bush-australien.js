@@ -570,7 +570,7 @@ class BushAustralien extends Chronique {
     );
     _wB.copy(_zM);
     Dessin.ajouter(ozKoC, _wB);
-    Dessin.attacher(_wH, _wB, 0, 0.14, 0.012, C.hd - (so ? 0.95 : 0), C.ny + (so ? 0 : 0), C.st === 'dort' ? 0.18 : 0);
+    Dessin.attacher(_wH, _wB, 0, 0.14, 0.012, C.hd - (so ? 0.95 : 0), C.ny, C.st === 'dort' ? 0.18 : 0);
     Dessin.ajouter(ozKoH, _wH);
     if (C.st !== 'dort') Dessin.ajouter(ozKoY, _wH);
     Dessin.attacher(_wC, _wB, 0, 0.045, -0.062, 0, 0.2 * Math.sin(Dessin.parPaliers(now * 0.3) * 2), 0);

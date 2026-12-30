@@ -40,7 +40,7 @@ class FleurEnGraine {
   }
 
   /* _zM porte la fleur ; haut : le bout de la tige */
-  dessinerUne(f, haut, pli, ouvert, now) {
+  dessinerUne(f, haut, pli, ouvert, rdt, now) {
     const A = Sphere.adoucir;
     if (!(f.gr > 0)) {
       const k = A(0.08, 0.3, f.b) * (1 - A(0.6, 0.85, f.b));
@@ -59,7 +59,7 @@ class FleurEnGraine {
     const reste = 1 - A(0.45, 0.86, g);
     if (reste < 0.05) return this.poser(fgTete, haut, pli, k * 0.55, k * 0.5, _fgB);
     this.poser(fgHouppe, haut, pli, 0.8 * k * (0.45 + 0.55 * reste), 0.8 * k, _fgC.set('#ffffff'));
-    if (g > 0.45 && positionDeVue.d < 15 && Math.random() < 0.004 * (1 + 2 * leVent) + 0.1 * rafaleEn(f.p)) {
+    if (g > 0.45 && positionDeVue.d < 15 && Math.random() < rdt * (0.2 * (1 + 2 * leVent) + 5 * rafaleEn(f.p))) {
       lancerParticule(0, _fgP.setFromMatrixPosition(_fgM), f.p, 0.07 * (0.5 + leVent), 0.03, 5, 0.011, '#fbf6ea', 0.004);
       this.st.envols++;
     }

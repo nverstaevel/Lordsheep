@@ -694,7 +694,7 @@ function dessinDeLaLagune(rdt, now) {
         0,
         1 + 0.008 * Math.sin(now * 1.2 + e.ph)
       );
-      const cc = svK[e.petit ? 6 : e.i % 2 ? 0 : 0];
+      const cc = svK[e.petit ? 6 : 0];
       gestesJustes.poserEn(svElM, svElM.count, r, 0.35 * Math.sin(now * 1.7 + e.ph));
       if (Dessin.ajouter(svElM, _zM, cc) < 0) continue;
       Dessin.attacher(_sH, _zM, 0, 0.8, 0.33, e.hp + (mv ? 0.03 * Math.sin(r.ph * 2) : 0), e.hy, 0);

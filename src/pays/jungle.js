@@ -1478,7 +1478,7 @@ class Jungle extends Chronique {
         if (!n)
           for (const k of [1, -1]) {
             const f = Math.sin(now * 61 + k);
-            Dessin.attacher(_jC, _jB, k * 0.007, 0.004, 0, 0.2, k > 0 ? 0 : Math.PI, 0.75 * f * (k > 0 ? 1 : 1));
+            Dessin.attacher(_jC, _jB, k * 0.007, 0.004, 0, 0.2, k > 0 ? 0 : Math.PI, 0.75 * f);
             Dessin.ajouter(jgCoA, _jC);
           }
       }

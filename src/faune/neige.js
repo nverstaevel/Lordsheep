@@ -164,7 +164,7 @@ class NeigeEtBetes extends Systeme {
               Dessin.repereEn(q, v, Planete.rayonDuSol(t.p) + T * 0.37, (0.7 + 0.5 * ((i * 0.37 + t.r) % 1)) * Math.min(1, h * 2.4));
               neGla.setMatrixAt(g++, _zM);
             }
-            if (t.p.dot(vc) > 0.985 && t.p.dot(directionDuSoleil) > 0.2 && Math.random() < 0.12)
+            if (t.p.dot(vc) > 0.985 && t.p.dot(directionDuSoleil) > 0.2 && Math.random() < rdt * 6)
               contemplation.drift.push({
                 n: Sphere.decaler(t.p, (T * 0.21) / R, t.r * 5, new V3()),
                 r: Planete.rayonDuSol(t.p) + T * 0.28,

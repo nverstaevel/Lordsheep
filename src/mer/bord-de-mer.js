@@ -339,7 +339,7 @@ class BordDeMer extends Systeme {
               u.h,
               Planete.rayonDuSol(u.p) + y + 0.022 + 0.003 * Math.abs(m),
               TAILLES.huitrier,
-              pi || (re ? -0.08 : v ? 0.05 : 0.05),
+              pi || (re ? -0.08 : 0.05),
               re ? 0.09 : 0.06 * m,
               0,
               re ? 0.92 : 1

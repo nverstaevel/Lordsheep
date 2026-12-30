@@ -121,7 +121,7 @@ class ColonieDeManchots {
       .addScaledVector(e.head, v * dt)
       .normalize();
     if (Planete.altitude(_zb) < 0.002) e.p.copy(_zb);
-    else e.head.lerp(_zt.copy(C.sea).sub(e.p).normalize(), 0.2).normalize();
+    else e.head.lerp(_zt.copy(C.sea).sub(e.p).normalize(), Math.min(1, dt * 8)).normalize();
     e.moving = 1;
     if (e.leap < 0 && Math.random() < dt * (go ? 0.55 : 0.14) && Sphere.distance(e.p, C.edge) > 0.045) {
       e.leap = 0;

@@ -166,7 +166,7 @@ class ForetQuiSeSouvient extends Systeme {
       /* les chênes, puis les bouleaux */
       for (const o of L.ch) {
         const k = foD(o.n, o.m, a);
-        if (k < 0.02 || !po(o, o.s * 1.45 * k * (a < o.m - 3 ? 1 : 1), 0.5)) continue;
+        if (k < 0.02 || !po(o, o.s * 1.45 * k, 0.5)) continue;
         chute(o, tb);
         Dessin.ajouter(foChB, _zM, _foK.set('#ffffff').lerp(_foK2.set('#3a302c'), brule));
         const fe = Math.max(prin, 0.02) * (1 - brule);

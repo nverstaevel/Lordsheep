@@ -263,7 +263,7 @@ class Menagerie {
         continue;
       }
       if (f.cd <= 0 && Math.random() < dt * 0.5) {
-        const r = Sphere.plusProche(lapins, f.p, vieDesPlantes.on ? 0.17 : 0.17, r => r.alive && !r.ss);
+        const r = Sphere.plusProche(lapins, f.p, 0.17, r => r.alive && !r.ss);
         if (r && (!vieDesPlantes.on || ((f.en ?? 0) < 0.92 && !f.leave))) {
           f.st = 'stalk';
           f.gibier = r;

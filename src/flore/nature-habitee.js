@@ -197,7 +197,7 @@ class NatureHabitee extends Systeme {
             Dessin.repereEn(
               o.p,
               ni ? _hb2.copy(R.h).negate().addScaledVector(o.p, o.p.dot(R.h)).normalize() : o.h,
-              hauteurDesPattes(o, o.y) + (v ? 0 : 0),
+              hauteurDesPattes(o, o.y),
               1.15 * vis,
               v ? 0.05 : ni ? -0.5 : -0.15,
               0,

@@ -761,7 +761,7 @@ class GrandEte extends Chronique {
       Dessin.repereEn(
         b.p,
         Dessin.tourDeFace(b.p, b.h),
-        b.y - ba * 0.012 + (v ? 0 : 0.0),
+        b.y - ba * 0.012,
         1.25,
         v ? -0.15 : pic + ba * 0.12 * Math.sin(now * 13 + b.ph),
         ba * 0.45 * Math.sin(now * 17 + b.ph),

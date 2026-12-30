@@ -230,7 +230,7 @@ class GrandPrintemps extends Chronique {
     }
   }
 
-  dessinerGrebes(now, see) {
+  dessinerGrebes(rdt, now, see) {
     const G = this.G;
     if (!G || G.parti || !see(G.c)) return;
     if (G.niv) {
@@ -260,7 +260,7 @@ class GrandPrintemps extends Chronique {
             : m.moving
               ? 0
               : 0.5 * Math.sin(Dessin.parPaliers(now * 0.5 + m.ph) * 2.2);
-      m.ny += (sec - m.ny) * 0.35;
+      m.ny += (sec - m.ny) * Math.min(1, rdt * 18);
       Dessin.attacher(
         _eAP,
         _eM,

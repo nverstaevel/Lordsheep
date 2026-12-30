@@ -280,10 +280,7 @@ class Demoiselles extends Systeme {
     const W = fem ? demAileF : demAileM;
     for (const z of [0.0009, -0.0007])
       for (const k of [1, -1])
-        Dessin.ajouter(
-          W,
-          Dessin.attacher(_dmN, _dmM, k * 0.0004, 0.0007, z, 0, (k > 0 ? 0 : Math.PI) + k * (z > 0 ? -0.12 : 0.16), k > 0 ? a : a)
-        );
+        Dessin.ajouter(W, Dessin.attacher(_dmN, _dmM, k * 0.0004, 0.0007, z, 0, (k > 0 ? 0 : Math.PI) + k * (z > 0 ? -0.12 : 0.16), a));
   }
 
   raconter(L) {

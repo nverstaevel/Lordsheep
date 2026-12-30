@@ -918,7 +918,7 @@ class Savane extends Chronique {
     }
     if (see(O.p)) {
       const vol = O.u < 1,
-        y = vol || O.y > 0.1 ? O.y : O.y;
+        y = O.y;
       Dessin.repereEn(
         O.p,
         Dessin.tourDeFace(O.p, O.h),

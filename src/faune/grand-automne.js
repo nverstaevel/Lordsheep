@@ -820,7 +820,7 @@ class GrandAutomne extends Chronique {
           b.st !== 'trou' &&
           b.st !== 'rentre' &&
           (b.vt = (b.vt || 0) - dt) <= 0 &&
-          ((b.vt = 0.4), Sphere.plusProcheParmi([...betes.foxes, ...betes.wolves, ...(grandEte.H ? [] : [])], b.p, 0.07));
+          ((b.vt = 0.4), Sphere.plusProcheParmi([...betes.foxes, ...betes.wolves], b.p, 0.07));
       if (pr || (b.st !== 'trou' && !ac && b.st !== 'rentre')) {
         b.st = 'rentre';
         b.pe = pr ? 1 : 0;

@@ -55,7 +55,7 @@ class Reveries {
         bl = clamp((f.b - 0.25) / 0.75, 0, 1),
         hs = bl * (0.35 + 0.65 * op),
         haut = 0.1 * Math.min(1, tige * 1.2);
-      fleurEnGraine.dessinerUne(f, haut, bend, op, now);
+      fleurEnGraine.dessinerUne(f, haut, bend, op, rdt, now);
       const js = jdSoleil(f, rdt);
       _zW
         .makeTranslation(0, haut, 0)

@@ -212,17 +212,9 @@ class RemonteesDEauFroide extends Systeme {
       }
     }
     for (const s of this.S) {
-      const tombe = s.st === 'tombe',
-        ra = s.st === 'cherche' ? 0 : 0;
+      const tombe = s.st === 'tombe';
       if (s.st === 'dessous' && !sous) continue;
-      Dessin.repereEn(
-        s.p,
-        s.h,
-        R + s.y,
-        1.5 * Math.min(1, k * 2),
-        tombe ? 1.45 : s.st === 'vise' ? 0.35 : s.st === 'monte' ? -0.3 : -0.05,
-        ra
-      );
+      Dessin.repereEn(s.p, s.h, R + s.y, 1.5 * Math.min(1, k * 2), tombe ? 1.45 : s.st === 'vise' ? 0.35 : s.st === 'monte' ? -0.3 : -0.05);
       _rfM.copy(_zM);
       Dessin.ajouter(rfSterne, _rfM);
       if (s.pris && s.st === 'monte') Dessin.ajouter(rfAnchois, Dessin.attacher(_rfN, _rfM, 0, -0.004, 0.062, 0, Math.PI / 2, 0));

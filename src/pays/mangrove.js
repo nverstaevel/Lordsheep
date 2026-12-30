@@ -709,8 +709,8 @@ class Mangrove extends Systeme {
         continue;
       }
       saut(q, 0, rnd(0.02, 0.05), 0.34);
-      if (++m.n % 14 === 0 || m.n !== m.n) {
-        m.n = 1;
+      m.n = (m.n || 0) + 1;
+      if (m.n % 14 === 0) {
         this.noter('mgsaute', m.p);
       }
     }
