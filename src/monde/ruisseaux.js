@@ -377,9 +377,9 @@ class Ruisseaux {
     if (mtW(mtF, q.x, q.y, q.z) < 0) {
       mtAt(relief.h, q.x, q.y, q.z);
     }
-    const s = mtN / (_mw0 + _mw1 + _mw2);
-    let i = clamp(Math.round(_mw1 * s), 0, mtN),
-      j = clamp(Math.round(_mw2 * s), 0, mtN);
+    const s = mtN / (_mw[0] + _mw[1] + _mw[2]);
+    let i = clamp(Math.round(_mw[1] * s), 0, mtN),
+      j = clamp(Math.round(_mw[2] * s), 0, mtN);
     if (i + j > mtN) i > j ? (i = mtN - j) : (j = mtN - i);
     return mtG[(mtF * (mtN + 1) + i) * (mtN + 1) + j];
   }

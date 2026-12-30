@@ -2,6 +2,7 @@ page/tete.html
 page/style.css
 page/corps.html
 noyau/ouverture.js
+noyau/couleurs-retenues.js
 noyau/mode-enfants.js
 especes/animal.js
 especes/aigle.js

@@ -41,10 +41,15 @@ class VuesAllegees {
     else for (const m of g.M) m._cache = this.tour;
     if (v === n) return true;
     g.n = 0;
-    g.C = g.M.map(m => m.count);
-    this.act.push(g);
+    this.noterLesComptes(g);
+    this.act[this.nAct++] = g;
     for (const m of g.M) if (m.count) m.count = v;
     return true;
+  }
+
+  noterLesComptes(g) {
+    const C = g.C || (g.C = []);
+    for (let i = 0; i < g.M.length; i++) C[i] = g.M[i].count;
   }
 
   /* la carte n'avait qu'une liste triée, et il faut maintenant tout le monde */
@@ -124,7 +129,8 @@ class VuesAllegees {
 
   auparavant() {
     this.tour = (this.tour || 0) + 1;
-    this.act.length = this.sw.length = 0;
+    /* ces deux listes gardent leur place d'une image à l'autre : seul leur compte repart de zéro */
+    this.nAct = this.nSw = 0;
     this.n = this.k = 0;
     detailSelonDistance.b = detailSelonDistance.n = 0;
     if (this.off || relief.play) return;
@@ -246,8 +252,8 @@ class VuesAllegees {
       g.n = v ? n : 0;
       g.nt = n;
       g.vt = v;
-      g.C = M.map(m => m.count);
-      this.act.push(g);
+      this.noterLesComptes(g);
+      this.act[this.nAct++] = g;
       if (!g.S) g.S = new Map();
       for (const a of g.A) {
         a._ver = a.version;
@@ -273,13 +279,12 @@ class VuesAllegees {
 
   ensuite() {
     detailSelonDistance.rendre();
-    for (const g of this.act) {
+    for (let q = 0; q < this.nAct; q++) {
+      const g = this.act[q];
       if (g.n) for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize));
-      g.M.forEach((m, i) => {
-        m.count = g.C[i];
-      });
+      for (let i = 0; i < g.M.length; i++) g.M[i].count = g.C[i];
     }
-    for (const [m, g] of this.sw) m.geometry = g;
+    for (let q = 0; q < this.nSw; q++) this.sw[q].m.geometry = this.sw[q].geo;
   }
 
   hauteur(S) {
@@ -345,7 +350,10 @@ class VuesAllegees {
       for (const k in S.geo.attributes) if (S.g.attributes[k] !== S.geo.attributes[k]) S.g.setAttribute(k, S.geo.attributes[k]);
       for (const m of S.M)
         if (m.geometry === S.geo) {
-          this.sw.push([m, S.geo]);
+          const e = this.sw[this.nSw] || (this.sw[this.nSw] = {});
+          e.m = m;
+          e.geo = S.geo;
+          this.nSw++;
           m.geometry = S.g;
         }
     }

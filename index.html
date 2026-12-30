@@ -186,6 +186,32 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
+/* Les couleurs s'écrivent en toutes lettres ('#ffcf2e') et se relisent plusieurs centaines de fois par image.
+   Chacune n'est déchiffrée qu'une fois : ensuite, on retient ses trois composantes. */
+class CouleursRetenues {
+  static PLACES = 4096;
+  connues = new Map();
+
+  brancher() {
+    const connues = this.connues,
+      dechiffrer = THREE.Color.prototype.setStyle;
+    THREE.Color.prototype.setStyle = function (texte) {
+      const c = connues.get(texte);
+      if (c) {
+        this.r = c.r;
+        this.g = c.g;
+        this.b = c.b;
+        return this;
+      }
+      dechiffrer.call(this, texte);
+      if (connues.size >= CouleursRetenues.PLACES) connues.clear();
+      connues.set(texte, { r: this.r, g: this.g, b: this.b });
+      return this;
+    };
+    return this;
+  }
+}
+const couleursRetenues = new CouleursRetenues().brancher();
 /* ================= v444 : le mode enfants =================
    La même planète, sans chasse, sans mort, et avec moins d'effets à l'écran. Tant que personne n'a choisi, c'est lui.
    Ici : le choix, et les mots. Ce que font les bêtes est dans faune/apaisement.js, la question dans interface/choix-du-mode.js. */
@@ -10045,38 +10071,43 @@ class VueContemplation {
         soir = Sphere.adoucir(0.22, -0.12, this.vc.dot(directionDuSoleil));
       czAur.visible = soir > 0.01;
       czAur.material.opacity = 0.85 * soir;
-      const P = czAur.geometry.attributes.position.array,
-        Cc = czAur.geometry.attributes.color.array;
-      const ou = (a, v) => {
-        const cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.01 * Math.sin(a * 8 - now * 0.6);
-        return v.set(Math.sin(cl) * Math.cos(a), -Math.cos(cl), Math.sin(cl) * Math.sin(a));
-      };
-      for (let i = 0; i <= AUN; i++) {
-        const a = (i / AUN) * TAU,
-          d = ou(a, _auD),
-          /* elle pâlit là où le soleil est levé */
-          nuit = clamp((0.12 - d.dot(directionDuSoleil)) / 0.3, 0, 1),
-          br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
-          haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
-        /* la face du voile à cet endroit */
-        ou(a + 0.03, _auN)
-          .sub(ou(a - 0.03, _auV))
-          .cross(d)
-          .normalize();
-        AURANGS.forEach(([h, eclat], j) => {
-          const o = (i * AURANGS.length + j) * 3;
-          _auV.copy(d).multiplyScalar(R * 1.08 + haut * h);
-          _auV.toArray(P, o);
-          _auV.sub(camera.position);
-          const loin = _auV.length(),
-            /* vu par la tranche ou tout contre l'œil, le voile s'efface : jamais de bord net */
-            e = br * eclat * Sphere.adoucir(0, 0.75, Math.abs(_auV.dot(_auN)) / loin) * Sphere.adoucir(1, 4.5, loin);
-          Cc[o] = 0.18 * e;
-          Cc[o + 1] = e;
-          Cc[o + 2] = (0.5 + 0.3 * h) * e;
-        });
+      /* en plein jour, personne ne la voit : inutile de la tisser */
+      if (czAur.visible) {
+        const P = czAur.geometry.attributes.position.array,
+          Cc = czAur.geometry.attributes.color.array;
+        const ou = (a, v) => {
+          const cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.01 * Math.sin(a * 8 - now * 0.6);
+          return v.set(Math.sin(cl) * Math.cos(a), -Math.cos(cl), Math.sin(cl) * Math.sin(a));
+        };
+        for (let i = 0; i <= AUN; i++) {
+          const a = (i / AUN) * TAU,
+            d = ou(a, _auD),
+            /* elle pâlit là où le soleil est levé */
+            nuit = clamp((0.12 - d.dot(directionDuSoleil)) / 0.3, 0, 1),
+            br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
+            haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
+          /* la face du voile à cet endroit */
+          ou(a + 0.03, _auN)
+            .sub(ou(a - 0.03, _auV))
+            .cross(d)
+            .normalize();
+          for (let j = 0; j < AURANGS.length; j++) {
+            const h = AURANGS[j][0],
+              eclat = AURANGS[j][1];
+            const o = (i * AURANGS.length + j) * 3;
+            _auV.copy(d).multiplyScalar(R * 1.08 + haut * h);
+            _auV.toArray(P, o);
+            _auV.sub(camera.position);
+            const loin = _auV.length(),
+              /* vu par la tranche ou tout contre l'œil, le voile s'efface : jamais de bord net */
+              e = br * eclat * Sphere.adoucir(0, 0.75, Math.abs(_auV.dot(_auN)) / loin) * Sphere.adoucir(1, 4.5, loin);
+            Cc[o] = 0.18 * e;
+            Cc[o + 1] = e;
+            Cc[o + 2] = (0.5 + 0.3 * h) * e;
+          }
+        }
+        czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
       }
-      czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
     }
     for (const m of [
       czBird,
@@ -20212,6 +20243,7 @@ class Collisions {
   oT = 0;
   tour = 0;
   presents = [];
+  fiches = [];
 
   obstacles() {
     const vc = contemplation.vc,
@@ -20525,12 +20557,23 @@ class Collisions {
   }
 
   propager(dt) {
-    const A = [],
+    const A = this.presents,
+      /* une fiche par bête présente, resservie d'une fois sur l'autre */
+      fiches = this.fiches,
       vc = contemplation.vc,
       cv = Regard.cone(1);
+    A.length = 0;
     /* r : la demi-largeur du corps ; l : pour les bêtes longues, ce qui dépasse devant et derrière */
     const add = (x, r, ok, cls, no, l) => {
-      if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no, l || 0]);
+      if (x.p.dot(vc) <= cv) return;
+      const f = fiches[A.length] || (fiches[A.length] = []);
+      f[0] = x;
+      f[1] = r;
+      f[2] = ok;
+      f[3] = cls;
+      f[4] = no;
+      f[5] = l || 0;
+      A.push(f);
     };
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
@@ -20600,14 +20643,16 @@ class Collisions {
       for (const e of [f.mom, ...f.kids])
         add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
     this.tour++;
-    this.presents = A;
-    for (const [x, r, okx, , no, l] of A) {
+    for (let i = 0; i < A.length; i++) {
+      const f = A[i],
+        x = f[0],
+        l = f[5];
       this.tenir(x);
       x.pousP = (x.pousP || new V3()).copy(x.p);
-      x.pousO = okx;
-      x.larg = r * 0.95 + l * 0.25;
+      x.pousO = f[2];
+      x.larg = f[1] * 0.95 + l * 0.25;
       x.avance = l * 0.75;
-      x.nob = no;
+      x.nob = f[4];
       if (x.arrets) x.arrets.length = 0;
       else x.arrets = [];
     }
@@ -20616,11 +20661,12 @@ class Collisions {
     const n = A.length,
       N = this.nombres.length < n * 4 ? (this.nombres = new Float64Array(n * 8)) : this.nombres;
     for (let i = 0; i < n; i++) {
-      const [x, r, , , , l] = A[i];
-      N[i * 4] = x.p.x;
-      N[i * 4 + 1] = x.p.y;
-      N[i * 4 + 2] = x.p.z;
-      N[i * 4 + 3] = r + l;
+      const f = A[i],
+        p = f[0].p;
+      N[i * 4] = p.x;
+      N[i * 4 + 1] = p.y;
+      N[i * 4 + 2] = p.z;
+      N[i * 4 + 3] = f[1] + f[5];
     }
     for (let i = 0; i < n; i++) {
       const [x, rx, okx, cx, , lx] = A[i],
@@ -28647,10 +28693,9 @@ Object.assign(relief, { h: new Float32Array(NU), sl: new Float32Array(NU), S: []
 const mtN = Math.round(Math.sqrt(NV / 60)),
   mtInv = [],
   mtG = new Int32Array(20 * (mtN + 1) * (mtN + 1));
-let mtF = 0,
-  _mw0 = 0,
-  _mw1 = 0,
-  _mw2 = 0;
+let mtF = 0;
+/* les trois poids du dernier point demandé */
+const _mw = new Float64Array(3);
 {
   const B = new THREE.IcosahedronGeometry(1, 0).attributes.position,
     m = new THREE.Matrix3(),
@@ -28666,8 +28711,8 @@ let mtF = 0,
     mtInv.push(Float64Array.from(m.elements));
     for (let i = f * per; i < (f + 1) * per; i++) {
       mtW(f, dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]);
-      const s = mtN / (_mw0 + _mw1 + _mw2);
-      mtG[(f * (mtN + 1) + Math.round(_mw1 * s)) * (mtN + 1) + Math.round(_mw2 * s)] = vid[i];
+      const s = mtN / (_mw[0] + _mw[1] + _mw[2]);
+      mtG[(f * (mtN + 1) + Math.round(_mw[1] * s)) * (mtN + 1) + Math.round(_mw[2] * s)] = vid[i];
     }
   }
 }
@@ -28676,9 +28721,9 @@ function mtW(f, x, y, z) {
     a = e[0] * x + e[3] * y + e[6] * z,
     b = e[1] * x + e[4] * y + e[7] * z,
     c = e[2] * x + e[5] * y + e[8] * z;
-  _mw0 = a;
-  _mw1 = b;
-  _mw2 = c;
+  _mw[0] = a;
+  _mw[1] = b;
+  _mw[2] = c;
   return a < b ? (a < c ? a : c) : b < c ? b : c;
 }
 let mtF1 = 0,
@@ -28743,9 +28788,9 @@ function mtAt(T, x, y, z) {
       mtW(bf, x, y, z);
     }
   }
-  const s = mtN / (_mw0 + _mw1 + _mw2),
-    X = clamp(_mw1 * s, 0, mtN - 1e-6),
-    Y = clamp(_mw2 * s, 0, mtN - 1e-6),
+  const s = mtN / (_mw[0] + _mw[1] + _mw[2]),
+    X = clamp(_mw[1] * s, 0, mtN - 1e-6),
+    Y = clamp(_mw[2] * s, 0, mtN - 1e-6),
     i = Math.floor(X),
     j = Math.floor(Y),
     u = X - i,
@@ -35076,9 +35121,9 @@ class Ruisseaux {
     if (mtW(mtF, q.x, q.y, q.z) < 0) {
       mtAt(relief.h, q.x, q.y, q.z);
     }
-    const s = mtN / (_mw0 + _mw1 + _mw2);
-    let i = clamp(Math.round(_mw1 * s), 0, mtN),
-      j = clamp(Math.round(_mw2 * s), 0, mtN);
+    const s = mtN / (_mw[0] + _mw[1] + _mw[2]);
+    let i = clamp(Math.round(_mw[1] * s), 0, mtN),
+      j = clamp(Math.round(_mw[2] * s), 0, mtN);
     if (i + j > mtN) i > j ? (i = mtN - j) : (j = mtN - i);
     return mtG[(mtF * (mtN + 1) + i) * (mtN + 1) + j];
   }
@@ -77056,18 +77101,17 @@ class Vibrations {
         if (m.isInstancedMesh) this.L.push(m);
       });
     }
-    this.h.length = 0;
+    this.n = 0;
     for (const m of this.L)
       if (m.count === 0 && m.visible) {
         m.visible = false;
-        this.h.push(m);
+        this.h[this.n++] = m;
       }
-    this.n = this.h.length;
   }
 
   ensuite() {
-    for (const m of this.h) m.visible = true;
-    this.h.length = 0;
+    for (let i = 0; i < this.n; i++) this.h[i].visible = true;
+    this.n = 0;
   }
 }
 const vibrations = new Vibrations();
@@ -81251,10 +81295,15 @@ class VuesAllegees {
     else for (const m of g.M) m._cache = this.tour;
     if (v === n) return true;
     g.n = 0;
-    g.C = g.M.map(m => m.count);
-    this.act.push(g);
+    this.noterLesComptes(g);
+    this.act[this.nAct++] = g;
     for (const m of g.M) if (m.count) m.count = v;
     return true;
+  }
+
+  noterLesComptes(g) {
+    const C = g.C || (g.C = []);
+    for (let i = 0; i < g.M.length; i++) C[i] = g.M[i].count;
   }
 
   /* la carte n'avait qu'une liste triée, et il faut maintenant tout le monde */
@@ -81334,7 +81383,8 @@ class VuesAllegees {
 
   auparavant() {
     this.tour = (this.tour || 0) + 1;
-    this.act.length = this.sw.length = 0;
+    /* ces deux listes gardent leur place d'une image à l'autre : seul leur compte repart de zéro */
+    this.nAct = this.nSw = 0;
     this.n = this.k = 0;
     detailSelonDistance.b = detailSelonDistance.n = 0;
     if (this.off || relief.play) return;
@@ -81456,8 +81506,8 @@ class VuesAllegees {
       g.n = v ? n : 0;
       g.nt = n;
       g.vt = v;
-      g.C = M.map(m => m.count);
-      this.act.push(g);
+      this.noterLesComptes(g);
+      this.act[this.nAct++] = g;
       if (!g.S) g.S = new Map();
       for (const a of g.A) {
         a._ver = a.version;
@@ -81483,13 +81533,12 @@ class VuesAllegees {
 
   ensuite() {
     detailSelonDistance.rendre();
-    for (const g of this.act) {
+    for (let q = 0; q < this.nAct; q++) {
+      const g = this.act[q];
       if (g.n) for (const a of g.A) a.array.set(g.S.get(a).subarray(0, g.n * a.itemSize));
-      g.M.forEach((m, i) => {
-        m.count = g.C[i];
-      });
+      for (let i = 0; i < g.M.length; i++) g.M[i].count = g.C[i];
     }
-    for (const [m, g] of this.sw) m.geometry = g;
+    for (let q = 0; q < this.nSw; q++) this.sw[q].m.geometry = this.sw[q].geo;
   }
 
   hauteur(S) {
@@ -81555,7 +81604,10 @@ class VuesAllegees {
       for (const k in S.geo.attributes) if (S.g.attributes[k] !== S.geo.attributes[k]) S.g.setAttribute(k, S.geo.attributes[k]);
       for (const m of S.M)
         if (m.geometry === S.geo) {
-          this.sw.push([m, S.geo]);
+          const e = this.sw[this.nSw] || (this.sw[this.nSw] = {});
+          e.m = m;
+          e.geo = S.geo;
+          this.nSw++;
           m.geometry = S.g;
         }
     }
@@ -85159,7 +85211,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v479',
+      'Lordsheep v480',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),

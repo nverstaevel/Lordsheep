@@ -924,38 +924,43 @@ class VueContemplation {
         soir = Sphere.adoucir(0.22, -0.12, this.vc.dot(directionDuSoleil));
       czAur.visible = soir > 0.01;
       czAur.material.opacity = 0.85 * soir;
-      const P = czAur.geometry.attributes.position.array,
-        Cc = czAur.geometry.attributes.color.array;
-      const ou = (a, v) => {
-        const cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.01 * Math.sin(a * 8 - now * 0.6);
-        return v.set(Math.sin(cl) * Math.cos(a), -Math.cos(cl), Math.sin(cl) * Math.sin(a));
-      };
-      for (let i = 0; i <= AUN; i++) {
-        const a = (i / AUN) * TAU,
-          d = ou(a, _auD),
-          /* elle pâlit là où le soleil est levé */
-          nuit = clamp((0.12 - d.dot(directionDuSoleil)) / 0.3, 0, 1),
-          br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
-          haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
-        /* la face du voile à cet endroit */
-        ou(a + 0.03, _auN)
-          .sub(ou(a - 0.03, _auV))
-          .cross(d)
-          .normalize();
-        AURANGS.forEach(([h, eclat], j) => {
-          const o = (i * AURANGS.length + j) * 3;
-          _auV.copy(d).multiplyScalar(R * 1.08 + haut * h);
-          _auV.toArray(P, o);
-          _auV.sub(camera.position);
-          const loin = _auV.length(),
-            /* vu par la tranche ou tout contre l'œil, le voile s'efface : jamais de bord net */
-            e = br * eclat * Sphere.adoucir(0, 0.75, Math.abs(_auV.dot(_auN)) / loin) * Sphere.adoucir(1, 4.5, loin);
-          Cc[o] = 0.18 * e;
-          Cc[o + 1] = e;
-          Cc[o + 2] = (0.5 + 0.3 * h) * e;
-        });
+      /* en plein jour, personne ne la voit : inutile de la tisser */
+      if (czAur.visible) {
+        const P = czAur.geometry.attributes.position.array,
+          Cc = czAur.geometry.attributes.color.array;
+        const ou = (a, v) => {
+          const cl = 0.42 + 0.05 * Math.sin(a * 3 + now * 0.25) + 0.01 * Math.sin(a * 8 - now * 0.6);
+          return v.set(Math.sin(cl) * Math.cos(a), -Math.cos(cl), Math.sin(cl) * Math.sin(a));
+        };
+        for (let i = 0; i <= AUN; i++) {
+          const a = (i / AUN) * TAU,
+            d = ou(a, _auD),
+            /* elle pâlit là où le soleil est levé */
+            nuit = clamp((0.12 - d.dot(directionDuSoleil)) / 0.3, 0, 1),
+            br = ak * nuit * (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 5 + now * 0.7), 2)),
+            haut = 3.4 + 0.8 * Math.sin(a * 4 + now * 0.4);
+          /* la face du voile à cet endroit */
+          ou(a + 0.03, _auN)
+            .sub(ou(a - 0.03, _auV))
+            .cross(d)
+            .normalize();
+          for (let j = 0; j < AURANGS.length; j++) {
+            const h = AURANGS[j][0],
+              eclat = AURANGS[j][1];
+            const o = (i * AURANGS.length + j) * 3;
+            _auV.copy(d).multiplyScalar(R * 1.08 + haut * h);
+            _auV.toArray(P, o);
+            _auV.sub(camera.position);
+            const loin = _auV.length(),
+              /* vu par la tranche ou tout contre l'œil, le voile s'efface : jamais de bord net */
+              e = br * eclat * Sphere.adoucir(0, 0.75, Math.abs(_auV.dot(_auN)) / loin) * Sphere.adoucir(1, 4.5, loin);
+            Cc[o] = 0.18 * e;
+            Cc[o + 1] = e;
+            Cc[o + 2] = (0.5 + 0.3 * h) * e;
+          }
+        }
+        czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
       }
-      czAur.geometry.attributes.position.needsUpdate = czAur.geometry.attributes.color.needsUpdate = true;
     }
     for (const m of [
       czBird,

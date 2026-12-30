@@ -13,6 +13,7 @@ class Collisions {
   oT = 0;
   tour = 0;
   presents = [];
+  fiches = [];
 
   obstacles() {
     const vc = contemplation.vc,
@@ -326,12 +327,23 @@ class Collisions {
   }
 
   propager(dt) {
-    const A = [],
+    const A = this.presents,
+      /* une fiche par bête présente, resservie d'une fois sur l'autre */
+      fiches = this.fiches,
       vc = contemplation.vc,
       cv = Regard.cone(1);
+    A.length = 0;
     /* r : la demi-largeur du corps ; l : pour les bêtes longues, ce qui dépasse devant et derrière */
     const add = (x, r, ok, cls, no, l) => {
-      if (x.p.dot(vc) > cv) A.push([x, r, ok, cls, no, l || 0]);
+      if (x.p.dot(vc) <= cv) return;
+      const f = fiches[A.length] || (fiches[A.length] = []);
+      f[0] = x;
+      f[1] = r;
+      f[2] = ok;
+      f[3] = cls;
+      f[4] = no;
+      f[5] = l || 0;
+      A.push(f);
     };
     const fr = x => (x.cra && x.cra.k === 'frotte' ? 't' : 0);
     for (const x of betes.flock) add(x, 0.036 * (0.25 + 0.75 * x.sc), Planete.convientALaCourse, 0, fr(x));
@@ -401,14 +413,16 @@ class Collisions {
       for (const e of [f.mom, ...f.kids])
         add(e, f.kind === 'swan' ? 0.026 : e === f.mom ? 0.0165 : ecosysteme.si > 1 ? 0.0155 : 0.0105, () => true, 0, 'trcn');
     this.tour++;
-    this.presents = A;
-    for (const [x, r, okx, , no, l] of A) {
+    for (let i = 0; i < A.length; i++) {
+      const f = A[i],
+        x = f[0],
+        l = f[5];
       this.tenir(x);
       x.pousP = (x.pousP || new V3()).copy(x.p);
-      x.pousO = okx;
-      x.larg = r * 0.95 + l * 0.25;
+      x.pousO = f[2];
+      x.larg = f[1] * 0.95 + l * 0.25;
       x.avance = l * 0.75;
-      x.nob = no;
+      x.nob = f[4];
       if (x.arrets) x.arrets.length = 0;
       else x.arrets = [];
     }
@@ -417,11 +431,12 @@ class Collisions {
     const n = A.length,
       N = this.nombres.length < n * 4 ? (this.nombres = new Float64Array(n * 8)) : this.nombres;
     for (let i = 0; i < n; i++) {
-      const [x, r, , , , l] = A[i];
-      N[i * 4] = x.p.x;
-      N[i * 4 + 1] = x.p.y;
-      N[i * 4 + 2] = x.p.z;
-      N[i * 4 + 3] = r + l;
+      const f = A[i],
+        p = f[0].p;
+      N[i * 4] = p.x;
+      N[i * 4 + 1] = p.y;
+      N[i * 4 + 2] = p.z;
+      N[i * 4 + 3] = f[1] + f[5];
     }
     for (let i = 0; i < n; i++) {
       const [x, rx, okx, cx, , lx] = A[i],

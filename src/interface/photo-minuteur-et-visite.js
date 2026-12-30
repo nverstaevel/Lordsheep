@@ -421,18 +421,17 @@ class Vibrations {
         if (m.isInstancedMesh) this.L.push(m);
       });
     }
-    this.h.length = 0;
+    this.n = 0;
     for (const m of this.L)
       if (m.count === 0 && m.visible) {
         m.visible = false;
-        this.h.push(m);
+        this.h[this.n++] = m;
       }
-    this.n = this.h.length;
   }
 
   ensuite() {
-    for (const m of this.h) m.visible = true;
-    this.h.length = 0;
+    for (let i = 0; i < this.n; i++) this.h[i].visible = true;
+    this.n = 0;
   }
 }
 const vibrations = new Vibrations();

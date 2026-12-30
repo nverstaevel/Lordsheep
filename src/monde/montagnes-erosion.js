@@ -63,10 +63,9 @@ Object.assign(relief, { h: new Float32Array(NU), sl: new Float32Array(NU), S: []
 const mtN = Math.round(Math.sqrt(NV / 60)),
   mtInv = [],
   mtG = new Int32Array(20 * (mtN + 1) * (mtN + 1));
-let mtF = 0,
-  _mw0 = 0,
-  _mw1 = 0,
-  _mw2 = 0;
+let mtF = 0;
+/* les trois poids du dernier point demandé */
+const _mw = new Float64Array(3);
 {
   const B = new THREE.IcosahedronGeometry(1, 0).attributes.position,
     m = new THREE.Matrix3(),
@@ -82,8 +81,8 @@ let mtF = 0,
     mtInv.push(Float64Array.from(m.elements));
     for (let i = f * per; i < (f + 1) * per; i++) {
       mtW(f, dirs[i * 3], dirs[i * 3 + 1], dirs[i * 3 + 2]);
-      const s = mtN / (_mw0 + _mw1 + _mw2);
-      mtG[(f * (mtN + 1) + Math.round(_mw1 * s)) * (mtN + 1) + Math.round(_mw2 * s)] = vid[i];
+      const s = mtN / (_mw[0] + _mw[1] + _mw[2]);
+      mtG[(f * (mtN + 1) + Math.round(_mw[1] * s)) * (mtN + 1) + Math.round(_mw[2] * s)] = vid[i];
     }
   }
 }
@@ -92,9 +91,9 @@ function mtW(f, x, y, z) {
     a = e[0] * x + e[3] * y + e[6] * z,
     b = e[1] * x + e[4] * y + e[7] * z,
     c = e[2] * x + e[5] * y + e[8] * z;
-  _mw0 = a;
-  _mw1 = b;
-  _mw2 = c;
+  _mw[0] = a;
+  _mw[1] = b;
+  _mw[2] = c;
   return a < b ? (a < c ? a : c) : b < c ? b : c;
 }
 let mtF1 = 0,
@@ -159,9 +158,9 @@ function mtAt(T, x, y, z) {
       mtW(bf, x, y, z);
     }
   }
-  const s = mtN / (_mw0 + _mw1 + _mw2),
-    X = clamp(_mw1 * s, 0, mtN - 1e-6),
-    Y = clamp(_mw2 * s, 0, mtN - 1e-6),
+  const s = mtN / (_mw[0] + _mw[1] + _mw[2]),
+    X = clamp(_mw[1] * s, 0, mtN - 1e-6),
+    Y = clamp(_mw[2] * s, 0, mtN - 1e-6),
     i = Math.floor(X),
     j = Math.floor(Y),
     u = X - i,
