@@ -114,7 +114,7 @@ class Dessin {
   }
 
   static cime(t) {
-    return -0.01 + 0.72 * 1.05 * t.s * (t.sap ? 0.18 + t.amt * 0.45 : 0.45 + Math.min(t.amt, 3) * 0.28) * arbK();
+    return -0.01 + ArbreParArbre.cime(t) * Dessin.hauteurDuTronc(t);
   }
 
   static hauteurDuTronc(t) {

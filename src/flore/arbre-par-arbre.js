@@ -66,6 +66,47 @@ class ArbreParArbre extends Systeme {
     return [x * l + (p === 4 ? 0.3 * k * h + 0.04 * k : 0), y + [-0.1 * k, 0.42, 0.1, 0.16, 0][p] * h, z * l];
   }
 
+  /* où s'arrête vraiment la cime, à l'aplomb du tronc : chaque essence a la sienne, et l'hiver elle descend avec les feuilles */
+  static cime(t) {
+    const p = ArbreParArbre.port(t),
+      n = t.sap ? 0 : Math.round(ArbreParArbre.nudite(t) * 20),
+      C = ArbreParArbre.cimes[p];
+    return C[n] ?? (C[n] = ArbreParArbre.mesurerLaCime(p, n / 20));
+  }
+
+  static cimes = [[], [], [], [], []];
+
+  static mesurerLaCime(p, nu) {
+    const P = leafGeo.attributes.position,
+      B = leafGeo.attributes.aBl,
+      I = leafGeo.index,
+      n = I ? I.count : P.count,
+      reste = [
+        [0.5, 0.98],
+        [0.2, 0.66],
+        [0.36, 0.82],
+        [0.02, 0.46]
+      ].map(([a, b]) => 1 - Sphere.adoucir(a, b, nu)),
+      point = i => {
+        const v = I ? I.getX(i) : i,
+          b = B.getX(v),
+          o = Houppes.ORIGINE[b],
+          r = reste[b];
+        return ArbreParArbre.deformer(o[0] + (P.getX(v) - o[0]) * r, o[1] + (P.getY(v) - o[1]) * r, o[2] + (P.getZ(v) - o[2]) * r, p, b);
+      };
+    let y = 0.5;
+    /* le plus haut des triangles que traverse la verticale */
+    for (let i = 0; i < n; i += 3) {
+      const [a, b, c] = [point(i), point(i + 1), point(i + 2)],
+        d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+      if (Math.abs(d) < 1e-9) continue;
+      const u = ((b[2] - c[2]) * -c[0] + (c[0] - b[0]) * -c[2]) / d,
+        v = ((c[2] - a[2]) * -c[0] + (a[0] - c[0]) * -c[2]) / d;
+      if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+    }
+    return y;
+  }
+
   /* la couleur du feuillage ; la forme de l'arbre et ce qu'il a perdu voyagent avec elle */
   feuillage(t, c) {
     const r = ArbreParArbre.rousseur(t);

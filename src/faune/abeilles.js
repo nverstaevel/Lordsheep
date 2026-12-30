@@ -660,7 +660,7 @@ function dessinDesAbeilles(rdt, now) {
         b.vp,
         Dessin.tourDeFace(b.vp, b.h),
         Planete.rayonDuSol(b.vp) + b.va + wb * 0.03 * Math.sin(now * 5 + b.ph * 3),
-        2.3,
+        2.3 * ileVolcan.mesure(b.vp),
         sit ? 0.25 : 0,
         Math.sin(now * 9 + b.ph) * 0.14 * wb
       );

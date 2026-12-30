@@ -813,7 +813,14 @@ class VueContemplation {
             : b.la > 0.6
               ? 0.35 + 0.55 * Math.max(0, Math.sin(now * 1.6 + b.ph))
               : Math.sin(now * 24 + b.ph) * 1.05 + 0.25;
-      Dessin.repereEn(b.p, Dessin.tourDeFace(b.p, b.h), r, (2.6 - 1.2 * vieNocturne.k) * b.k, 0, Math.sin(now * 3 + b.ph) * 0.2);
+      Dessin.repereEn(
+        b.p,
+        Dessin.tourDeFace(b.p, b.h),
+        r,
+        (2.6 - 1.2 * vieNocturne.k) * b.k * ileVolcan.mesure(b.p),
+        0,
+        Math.sin(now * 3 + b.ph) * 0.2
+      );
       czBfM.setMatrixAt(bfi, _zM);
       Dessin.aile(czBfL, bfi, 1, fl, 0);
       Dessin.aile(czBfR, bfi, -1, fl, 0);

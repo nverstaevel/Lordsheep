@@ -421,7 +421,7 @@ class IleVolcan extends Systeme {
           Dessin.ajouter(ilFrC, _ilA);
           if (go > 0.04 || b.i < 2) {
             Dessin.attacher(_ilB, _ilA, 0, 0.037, 0.034, 0, 0, 0);
-            _ilB.scale(_il1.setScalar(0.18 + 1.05 * go));
+            _ilB.scale(_il1.setScalar(0.18 + 0.72 * go));
             Dessin.ajouter(ilFrP, _ilB);
           }
           battreDesAilesEn(
@@ -537,6 +537,12 @@ class IleVolcan extends Systeme {
       memoireDePlanete.sale = 1;
     }
     this.noter(k, p);
+  }
+
+  /* l'île est une miniature : ce qui vole au-dessus d'elle se met à la taille de ses arbres */
+  mesure(p) {
+    if (!this.on || !this.c) return 1;
+    return 0.5 + 0.5 * Sphere.adoucir(0.13, 0.2, Sphere.distance(p, this.c));
   }
 
   largeur() {

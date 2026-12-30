@@ -7,6 +7,11 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- Les chouettes, les corbeaux et les nids sont vraiment posés sur la cime : ils ne flottent plus au-dessus d’un merisier et ne disparaissent plus dans un tremble.
+- Sur l’île-volcan, les papillons et les abeilles ne sont plus aussi gros que les arbres, et le ballon rouge des frégates est moins gonflé.
+
 ## 1.0.1 — 30 décembre 2026
 
 - Le martin-pêcheur ne disparaît plus après un plongeon trop lointain.
