@@ -77,7 +77,7 @@ body.cozy #czInfo{flex:1 1 0;width:auto;min-width:0;margin:0;padding:1px 0 0!imp
       s = document.createElement('span');
     b.textContent = texte.slice(0, k);
     i.textContent = ' · ';
-    s.textContent = texte.slice(k + 3);
+    s.textContent = insecable(texte.slice(k + 3));
     e.append(b, i, s);
   }
 }

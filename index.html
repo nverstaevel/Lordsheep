@@ -216,8 +216,13 @@ class CouleursRetenues {
   }
 }
 const couleursRetenues = new CouleursRetenues().brancher();
-/** En français, « : », « ; », « ? » et « ! » tiennent au mot qui les précède, et les guillemets à ce qu'ils entourent : jamais seuls au début d'une ligne. */
-const insecable = t => t.replace(/ (?=[:;?!»](?:\s|$|<))/g, '\u00a0').replace(/« /g, '«\u00a0');
+/** En français, « : », « ; », « ? » et « ! » tiennent au mot qui les précède, et les guillemets à ce qu'ils entourent : jamais seuls au début d'une ligne.
+ * Le point du milieu, lui, finit la ligne plutôt que d'ouvrir la suivante. */
+const insecable = t =>
+  t
+    .replace(/ (?=[:;?!»](?:\s|$|<))/g, '\u00a0')
+    .replace(/« /g, '«\u00a0')
+    .replace(/ · /g, '\u00a0· ');
 /* ================= v444 : le mode enfants =================
    La même planète, sans chasse, sans mort, et avec moins d'effets à l'écran. Tant que personne n'a choisi, c'est lui.
    Ici : le choix, et les mots. Ce que font les bêtes est dans faune/apaisement.js, la question dans interface/choix-du-mode.js. */
@@ -85226,7 +85231,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v486',
+      'Lordsheep v487',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -111566,7 +111571,7 @@ body.cozy #czInfo{flex:1 1 0;width:auto;min-width:0;margin:0;padding:1px 0 0!imp
       s = document.createElement('span');
     b.textContent = texte.slice(0, k);
     i.textContent = ' · ';
-    s.textContent = texte.slice(k + 3);
+    s.textContent = insecable(texte.slice(k + 3));
     e.append(b, i, s);
   }
 }
