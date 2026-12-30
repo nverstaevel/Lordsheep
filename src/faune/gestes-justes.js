@@ -243,7 +243,7 @@ const TAILLES = {
   /* les autres pays : même loi, même table */
   lievre: 1,
   lievreVariable: 6.2,
-  flamant: 1.95,
+  flamant: 1.42,
   autruche: 1.5,
   grue: 4.1,
   cigogne: 4.6,

@@ -130,17 +130,17 @@ class Naissances {
         if (W.su) this.noter(G.gen ? 'heritage' : 'memoire', W.p);
       }
     if (G.ici === 'hiv') G.soif = Math.min(G.soif, 0.5); /* là-bas, l'eau coule */
-    for (const e of M) if (!e.petit && e.sc < (e.i ? 1.08 : 1.24)) e.sc = Math.min(1.24, e.sc + dt * 0.0009);
+    for (const e of M) if (!e.petit && e.sc < (e.i ? 1.04 : 1.2)) e.sc = Math.min(1.2, e.sc + dt * 0.00075);
     if (S) {
-      S.sc += dt * 0.00052;
-      if (S.sc < 0.53) S.sc += dt * 0.0009;
+      S.sc += dt * 0.00043;
+      if (S.sc < 0.43) S.sc += dt * 0.00075;
       S.app = Math.min(1, (S.app || 0) + dt / 420);
       if (S.boit && !S.bo) {
         S.bo = 1;
         this.noter(S.app < 0.6 ? 'trompe' : 'trompe2', S.p);
       }
       if (!S.boit) S.bo = 0;
-      if (S.sc > 0.8) {
+      if (S.sc > 0.66) {
         S.petit = false;
         S.tient = 0;
         S.jeu = 0;
@@ -158,7 +158,7 @@ class Naissances {
           p: G.cc.clone(),
           head: Sphere.capAuHasard(G.cc),
           kind: 'eleph',
-          sc: 0.33,
+          sc: 0.27,
           petit: true,
           st: 'broute',
           ph: rnd(0, 9),
@@ -205,7 +205,7 @@ class Naissances {
       if ((G.fin -= dt) <= 0) {
         G.fin = 0;
         lancerGerbe(0, M0.p, ['#e0a03a', '#c8642a', '#9ac05a', '#ffd98a'], 18, 0.8, 1.5, 2.6, 0.055, -0.15);
-        betes.carcass.push({ p: M0.p.clone(), t: 165, who: 'eleph', h: M0.head.clone(), z: 1.35 });
+        betes.carcass.push({ p: M0.p.clone(), t: 165, who: 'eleph', h: M0.head.clone(), z: 1.1 });
         M.shift();
         M.forEach((e, i) => {
           e.i = i;

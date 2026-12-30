@@ -84,17 +84,18 @@ class Lapin extends Animal {
         vieDesPlantes.perdu(this, dt)
       )
         this.patch =
-          Sphere.plusProche(herbes, this.p, 0.7, g => g.bloom > 0 && g.amount > 0.12) ||
+          Sphere.plusProche(herbes, this.p, 0.7, g => g.bloom > 0 && g.amount > 0.12 && !(this.no && this.no.includes(g))) ||
           (vieDesPlantes.on && Sphere.plusProche(herbes, this.p, 0.3, g => g.amount > 0.4 && !(this.no && this.no.includes(g)))) ||
           Sphere.plusProche(herbes, this.p, 0.5, g => g.amount > 0.12 && !(this.no && this.no.includes(g)));
       /* la touffe est prise, on n'y arrive pas : on en cherche une autre */
-      if (this.bute && this.patch) {
-        this.no = [...(this.no || []).slice(-3), this.patch];
+      if (this.patch && (this.bute || (this.patch !== this.vu && !Animal.aPied(this.p, this.patch.p, ok)))) {
+        this.no = [...(this.no || []).slice(-11), this.patch];
         this.patch = null;
       }
       this.bute = 0;
+      this.vu = this.patch;
       if (!this.patch) {
-        if (!this.tg || Animal.marcherVers(this, this.tg, 0.03, dt, ok)) this.tg = Sphere.autourDe(this.p, 0.2, ok, 8);
+        if (!this.tg || Animal.marcherVers(this, this.tg, 0.03, dt, ok)) this.tg = this.promenade(0.2, ok);
       } else if (this.p.dot(this.patch.p) > Math.cos(this.aTable(this.patch) ? 0.046 : 0.02)) {
         this.job = 1;
         const a = Math.min(this.patch.amount, (vieDesPlantes.on ? 0.1 : 0.13) * dt);
@@ -105,7 +106,7 @@ class Lapin extends Animal {
         if (this.hunger < 0.05) this.rest = rnd(2, 6);
       } else Animal.marcherVers(this, this.patch.p, 0.04, dt, ok);
     } else if (!this.tg || Animal.marcherVers(this, this.tg, 0.028, dt, ok)) {
-      this.tg = Sphere.autourDe(this.p, 0.1, ok, 8);
+      this.tg = this.promenade(0.1, ok);
       this.rest = rnd(1, 4);
     }
     if (
@@ -122,6 +123,11 @@ class Lapin extends Animal {
       const k = makeRabbit(Sphere.autourDe(this.p, 0.03, ok, 6) || this.p);
       if (k) k.hunger = 0.3;
     }
+  }
+
+  /* un lieu où aller à pied sec */
+  promenade(r, ok) {
+    return Sphere.autourDe(this.p, r, q => ok(q) && Animal.aPied(this.p, q, ok), 8);
   }
 
   craindreLeLynx(th, dt) {

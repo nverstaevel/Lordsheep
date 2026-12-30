@@ -500,6 +500,23 @@ class Animal {
     return 1 / (1 + 2 * e.hesite);
   }
 
+  /* y va-t-on à pied ? D'une rive à l'autre, non : on ne vise pas l'herbe d'en face */
+  static aPied(p, q, ok) {
+    let non = 0;
+    for (let i = 1; i < 8; i++)
+      if (
+        !ok(
+          _q
+            .copy(p)
+            .lerp(q, i / 8)
+            .normalize()
+        ) &&
+        ++non > 1
+      )
+        return false;
+    return true;
+  }
+
   static marcherVers(e, target, spd, dt, ok) {
     if (!target) return true;
     if (e.me && typeof crPas === 'function') spd = crPas(e, spd);
@@ -525,6 +542,11 @@ class Animal {
     if (_d.lengthSq() < 1e-12) _d.copy(e.head);
     _d.normalize();
     const detour = collisions.devier(e, _d, dist);
+    if (detour === 'contact') {
+      e.stall = 0;
+      e.moving = 0;
+      return false;
+    }
     if (detour === 'arrive') {
       e.stall = 0;
       return true;
@@ -602,6 +624,7 @@ class Animal {
     if (_k3.lengthSq() < 1e-14) return true;
     const detour = collisions.devier(m, _k3.normalize(), d);
     if (detour === 'arrive') return true;
+    if (detour === 'contact') return false;
     tour *= Animal.vivacite(m, _k3, dt);
     if (detour) Animal.prendreLeCap(m, _k3, dt * tour);
     else Animal.tournerVers(m, q, dt * tour);

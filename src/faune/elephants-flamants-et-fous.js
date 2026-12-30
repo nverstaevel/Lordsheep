@@ -310,7 +310,7 @@ function departDeLaLagune() {
             p: q,
             head: Sphere.capAuHasard(q),
             kind: 'eleph',
-            sc: ch ? 0.68 : i === 0 ? 1.56 : rnd(1.3, 1.42),
+            sc: ch ? 0.56 : i === 0 ? 1.26 : rnd(1.04, 1.14),
             petit: ch,
             st: 'broute',
             ph: rnd(0, 9),
@@ -847,10 +847,10 @@ function dessinDeLaLagune(rdt, now) {
       m.dq = m.dq || m.vp.clone();
       const dd = m.dq.distanceTo(m.vp) * R;
       m.dq.copy(m.vp);
-      if (dd < 0.3) m.w += dd * 13;
+      if (dd < 0.3) m.w += dd * 18;
       const al = par ? Math.max(0, Math.cos(m.th * 0.5)) ** 14 : 0,
         ck = (m.ck = (m.ck || 0) + ((m.cv && ni ? 1 : 0) - (m.ck || 0)) * Math.min(1, rdt * 2)),
-        y = v ? m.y + 0.06 : lerp(m.y + 0.278 * s, R + 0.19, ck),
+        y = v ? m.y + 0.06 : lerp(m.y + 0.278 * s, R + 0.093 + 0.05 * s, ck),
         pt = v ? 0.06 : fi && id === 1 ? 0.14 : 0;
       m.al = (m.al || 0) + ((al > 0.4 ? 1 : 0) - (m.al || 0)) * Math.min(1, rdt * 9);
       _sc3

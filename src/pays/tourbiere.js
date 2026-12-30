@@ -205,7 +205,7 @@ class Tourbiere extends Systeme {
   /* les grues à terre gardent un corps d'écart */
   espacer(add) {
     if (!this.on) return;
-    for (const g of this.G) if (['marche', 'fouille', 'danse', 'dort'].includes(g.st)) add(g, g.pe ? 0.014 : 0.0195, tbOk, 0, 'trcn');
+    for (const g of this.G) if (['marche', 'fouille', 'danse', 'dort'].includes(g.st)) add(g, g.pe ? 0.0105 : 0.0145, tbOk, 0, 'trcn');
   }
 
   vivre(dt) {

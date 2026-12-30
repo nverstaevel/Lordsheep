@@ -945,12 +945,12 @@ class SavaneEtLagune {
         const a = M[i],
           b = M[j],
           d = a.p.distanceTo(b.p),
-          r = F.st === 'dort' ? 0.028 : F.st === 'parade' ? 0.029 : 0.038;
+          r = F.st === 'dort' ? 0.022 : F.st === 'parade' ? 0.022 : 0.027;
         if (d > r || d < 1e-7 || a.nid || b.nid) continue;
         _oa
           .copy(a.p)
           .sub(b.p)
-          .multiplyScalar(((r - d) / d) * Math.min(0.5, dt * 3));
+          .multiplyScalar(((r - d) / d) * Math.min(0.4, dt * 1.2));
         _ob.copy(a.p).add(_oa).normalize();
         if (convientALaLagune(_ob)) a.p.copy(_ob);
         _ob.copy(b.p).sub(_oa).normalize();

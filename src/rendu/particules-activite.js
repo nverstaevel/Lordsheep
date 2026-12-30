@@ -436,7 +436,6 @@ function draw(rdt) {
     vuesAllegees.ensuite();
     grandSoin.ensuite();
   }
-  ombresPortees.avancer();
   if (modePhoto.w) modePhoto.saisir();
   if (carnetDessine.main) carnetDessine.continuer();
   else if (carnetDessine.w) carnetDessine.saisir();

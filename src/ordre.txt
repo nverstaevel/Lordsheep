@@ -469,7 +469,6 @@ faune/regards-dans-la-nuit.js
 monde/rosee.js
 flore/feuillage-peint.js
 rendu/ombres-douces.js
-rendu/ombres-portees.js
 rendu/reflets-peints.js
 ciel/couleur-de-l-air.js
 souvenirs/vieux-sentiers.js

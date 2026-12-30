@@ -72,10 +72,7 @@ class FeuillagePeint {
     vFpU = (viewMatrix * vec4(fu, 0.)).xyz; }`
         );
       sh.fragmentShader = sh.fragmentShader
-        .replace(
-          '#include <common>',
-          '#define SANSOMBRE\n#include <common>\nuniform sampler2D uFpT; varying vec3 vFpL, vFpN, vFpU; varying float vFpM;'
-        )
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uFpT; varying vec3 vFpL, vFpN, vFpU; varying float vFpM;')
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>

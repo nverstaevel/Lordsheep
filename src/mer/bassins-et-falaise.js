@@ -54,7 +54,7 @@ const bmEau = Forme.enNombre(
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vBm; void main() { vBm = position.y;');
     sh.fragmentShader = sh.fragmentShader
       /* elle s'éclaire comme la mer autour d'elle, d'un seul tenant : sans facettes, et sans ombre portée, que la mer ne reçoit pas */
-      .replace('void main() {', '#define SANSOMBRE\nvarying float vBm; void main() {')
+      .replace('void main() {', 'varying float vBm; void main() {')
       .replace(
         '#include <normal_fragment_begin>',
         '#include <normal_fragment_begin>\nnormal = normalize((viewMatrix * vec4(normalize(vWP), 0.)).xyz);'

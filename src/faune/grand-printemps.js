@@ -16,7 +16,7 @@ class GrandPrintemps extends Chronique {
   espacer(add) {
     const L = this.L;
     if (!this.on || !L) return;
-    for (const m of L.M) if (!(L.st === 'boxe' && (m === L.B || m === L.M[0]))) add(m, 0.0185 * m.sc, lvOk, 'prey', 'n');
+    for (const m of L.M) if (!(L.st === 'boxe' && (m === L.B || m === L.M[0]))) add(m, 0.011 * m.sc, lvOk, 'prey', 'n', 0.008 * m.sc);
   }
 
   grebesAuDepart() {

@@ -597,7 +597,7 @@ class Toundra extends Systeme {
             .sort((x, y) => (this.N ? x.dot(this.N.L[0].p) - y.dot(this.N.L[0].p) : 0))[0],
           P = [];
         for (const m of A) {
-          const x = Sphere.placeLibre(q, 0.062, convientALaToundra, P, 0.029);
+          const x = Sphere.placeLibre(q, 0.088, convientALaToundra, P, 0.056);
           if (x) {
             P.push(x);
             m.tg = x;
@@ -605,7 +605,7 @@ class Toundra extends Systeme {
           }
         }
         G.V.forEach((v, i) => {
-          const x = Sphere.placeLibre(q, 0.035, convientALaToundra, P, 0.015);
+          const x = Sphere.placeLibre(q, 0.055, convientALaToundra, P, 0.036);
           v.tg = x || q;
         });
         if (G.n % 4 === 3) {

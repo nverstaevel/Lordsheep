@@ -839,9 +839,12 @@ class Jungle extends Chronique {
     U.go = 0;
     const dans = q => Sphere.distance(q, this.B) < JGE + 0.024 && estAuSecLoinDesCotes(q);
     if (U.st === 'flotte') {
-      if (!U.tg) U.tg = this.eauProche(rnd(0.3, 0.7), U.a + rnd(-1, 1));
-      if (Animal.allerA(U, U.tg, 0.006, dt, 1.4, dans) || U.bl > 3) {
+      /* il dérive un peu, puis se laisse flotter */
+      if (!U.tg && (U.pause = (U.pause || 0) - dt) <= 0) U.tg = this.eauProche(rnd(0.3, 0.7), U.a + rnd(-1, 1));
+      if (!U.tg) U.moving = 0;
+      else if (Animal.allerA(U, U.tg, 0.006, dt, 1.4, dans) || U.bl > 3) {
         U.tg = null;
+        U.pause = rnd(3, 7);
         U.bl = 0;
       }
       if (U.t <= 0) {
