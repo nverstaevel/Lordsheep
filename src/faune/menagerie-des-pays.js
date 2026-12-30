@@ -146,36 +146,32 @@ class MenagerieDesPays {
 
   formeDeSanglier(c1, c2, stripes) {
     return Forme.assembler([
-      [Forme.sphere(0.13, 10, 8), c1, Forme.placeSimple(0, 0.2, 0, 0.85, 0.85, 1.45)],
-      [Forme.sphere(0.1, 8, 6), c2, Forme.placeSimple(0, 0.25, 0.1, 0.9, 1, 1)],
-      [Forme.boite(0.03, 0.06, 0.26), c2, Forme.placeSimple(0, 0.31, 0.02)],
-      [Forme.cone(0.075, 0.16, 7), c1, Forme.placeSimple(0, 0.19, 0.24, 1, 1, 1, Math.PI / 2)],
-      [Forme.cylindre(0.026, 0.028, 0.02, 9), '#b5877f', Forme.placeSimple(0, 0.19, 0.322, 1, 1, 1, Math.PI / 2)],
+      [Forme.sphere(0.13, 10, 8), c1, Forme.place(0, 0.2, 0, 0.85, 0.85, 1.45)],
+      [Forme.sphere(0.1, 8, 6), c2, Forme.place(0, 0.25, 0.1, 0.9, 1, 1)],
+      [Forme.boite(0.03, 0.06, 0.26), c2, Forme.place(0, 0.31, 0.02)],
+      [Forme.cone(0.075, 0.16, 7), c1, Forme.place(0, 0.19, 0.24, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.026, 0.028, 0.02, 9), '#b5877f', Forme.place(0, 0.19, 0.322, 1, 1, 1, Math.PI / 2)],
       ...Forme.yeux(0.035, 0.23, 0.24, 0.009),
-      [Forme.cone(0.025, 0.05, 4), c2, Forme.placeSimple(0.045, 0.28, 0.17)],
-      [Forme.cone(0.025, 0.05, 4), c2, Forme.placeSimple(-0.045, 0.28, 0.17)],
+      [Forme.cone(0.025, 0.05, 4), c2, Forme.place(0.045, 0.28, 0.17)],
+      [Forme.cone(0.025, 0.05, 4), c2, Forme.place(-0.045, 0.28, 0.17)],
       ...(stripes
-        ? [-0.05, -0.017, 0.017, 0.05].map(x => [
-            Forme.boite(0.012, 0.006, 0.26),
-            '#e2cfa3',
-            Forme.placeSimple(x, 0.285 - Math.abs(x) * 0.6, 0)
-          ])
+        ? [-0.05, -0.017, 0.017, 0.05].map(x => [Forme.boite(0.012, 0.006, 0.26), '#e2cfa3', Forme.place(x, 0.285 - Math.abs(x) * 0.6, 0)])
         : [
-            [Forme.cone(0.008, 0.04, 4), '#f2ede2', Forme.placeSimple(0.03, 0.17, 0.3, 1, 1, 1, -0.6)],
-            [Forme.cone(0.008, 0.04, 4), '#f2ede2', Forme.placeSimple(-0.03, 0.17, 0.3, 1, 1, 1, -0.6)]
+            [Forme.cone(0.008, 0.04, 4), '#f2ede2', Forme.place(0.03, 0.17, 0.3, 1, 1, 1, -0.6)],
+            [Forme.cone(0.008, 0.04, 4), '#f2ede2', Forme.place(-0.03, 0.17, 0.3, 1, 1, 1, -0.6)]
           ]),
       ...[
         [0.06, 0.1],
         [-0.06, 0.1],
         [0.06, -0.1],
         [-0.06, -0.1]
-      ].map(([x, z]) => [Forme.cylindre(0.0165, 0.0165, 0.14, 6), c2, Forme.placeSimple(x, 0.07, z)]),
-      [Forme.cylindre(0.006, 0.004, 0.08, 4), c2, Forme.placeSimple(0, 0.24, -0.19, 1, 1, 1, -0.6)]
+      ].map(([x, z]) => [Forme.cylindre(0.0165, 0.0165, 0.14, 6), c2, Forme.place(x, 0.07, z)]),
+      [Forme.cylindre(0.006, 0.004, 0.08, 4), c2, Forme.place(0, 0.24, -0.19, 1, 1, 1, -0.6)]
     ]);
   }
 
   modeleAileDePic(side) {
-    return Forme.assembler([[Forme.boite(0.07, 0.006, 0.05), '#577f2e', Forme.placeSimple(side * 0.035, 0, 0)]]);
+    return Forme.assembler([[Forme.boite(0.07, 0.006, 0.05), '#577f2e', Forme.place(side * 0.035, 0, 0)]]);
   }
 
   rive(c, r) {

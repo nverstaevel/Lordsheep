@@ -355,7 +355,7 @@ $('czpSc').addEventListener('click', () => {
 /* le hérisson se met vraiment en boule */
 const uaBou = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.05, 10, 8), '#6b5040', Forme.placeSimple(0, 0.045, 0, 1.05, 0.9, 1.05)],
+    [Forme.sphere(0.05, 10, 8), '#6b5040', Forme.place(0, 0.045, 0, 1.05, 0.9, 1.05)],
     ...Array.from({ length: 44 }, (_, i) => {
       const y = 1 - (1.72 * (i + 0.5)) / 44,
         r = Math.sqrt(1 - y * y),
@@ -366,10 +366,10 @@ const uaBou = Forme.enNombreAvecContour(
       m.setPosition(d.x * 0.058, 0.045 + d.y * 0.05, d.z * 0.058);
       return [Forme.cone(0.0085, 0.032, 4), i % 3 ? '#3f2c22' : '#8a6a50', m];
     }).filter(Boolean),
-    [Forme.sphere(0.022, 8, 6), '#c9a27c', Forme.placeSimple(0, 0.036, 0.04, 1.1, 0.9, 0.7)],
-    [Forme.sphere(0.0065, 6, 5), '#1a1210', Forme.placeSimple(0, 0.031, 0.057)],
-    [Forme.sphere(0.008, 5, 4), '#a98262', Forme.placeSimple(0.017, 0.05, 0.043)],
-    [Forme.sphere(0.008, 5, 4), '#a98262', Forme.placeSimple(-0.017, 0.05, 0.043)]
+    [Forme.sphere(0.022, 8, 6), '#c9a27c', Forme.place(0, 0.036, 0.04, 1.1, 0.9, 0.7)],
+    [Forme.sphere(0.0065, 6, 5), '#1a1210', Forme.place(0, 0.031, 0.057)],
+    [Forme.sphere(0.008, 5, 4), '#a98262', Forme.place(0.017, 0.05, 0.043)],
+    [Forme.sphere(0.008, 5, 4), '#a98262', Forme.place(-0.017, 0.05, 0.043)]
   ]),
   4,
   0.006

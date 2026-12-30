@@ -257,20 +257,26 @@ const tuLeC = Forme.enNombreAvecContour(
 const tuHaC = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.sphere(0.048, 10, 8), '#ffffff', Forme.place(0, 0.06, 0, 0.95, 1.22, 0.95)],
-      ...Array.from({ length: 12 }, (_, i) => [
-        Forme.boite(0.012, 0.0035, 0.003),
-        '#7a746c',
-        Forme.place(
-          Math.sin(i * 0.9 - 2.4 + (i % 3)) * 0.043,
-          0.045 + 0.009 * (i % 4),
-          -0.02 + Math.cos(i * 1.1) * 0.012 - 0.018,
-          1,
-          1,
-          1,
-          0,
-          i
-        )
-      ]),
+      /* les barres du dos suivent la rondeur du corps */
+      ...Array.from({ length: 12 }, (_, i) => {
+        const rang = Math.floor(i / 4),
+          cote = ((i % 4) - 1.5) * 0.48 + (rang % 2 ? 0.2 : -0.05),
+          haut = 0.12 + rang * 0.32;
+        return [
+          Forme.boite(0.012, 0.0035, 0.003),
+          '#7a746c',
+          Forme.place(
+            Math.sin(cote) * Math.cos(haut) * 0.0438,
+            0.06 + Math.sin(haut) * 0.0565,
+            -Math.cos(cote) * Math.cos(haut) * 0.0438,
+            1,
+            1,
+            1,
+            0,
+            -cote
+          )
+        ];
+      }),
       [Forme.boite(0.034, 0.008, 0.05), '#f4f2ee', Forme.place(0, 0.022, -0.045, 1, 1, 1, 0.5)],
       ...[1, -1].map(k => [Forme.sphere(0.013, 6, 4), '#ffffff', Forme.place(k * 0.016, 0.008, 0.012, 1, 0.7, 1.5)])
     ]),

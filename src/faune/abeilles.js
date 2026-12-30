@@ -132,18 +132,18 @@ class VieDesAbeilles {
 var vieDesAbeilles = new VieDesAbeilles();
 const zaHive = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.1, 12, 8), '#d99a3a', Forme.placeSimple(0, 0.05, 0, 0.72, 0.5, 0.72)],
-    [Forme.sphere(0.1, 12, 8), '#e8b04a', Forme.placeSimple(0, 0, 0, 0.95, 0.55, 0.95)],
-    [Forme.sphere(0.1, 12, 8), '#d99a3a', Forme.placeSimple(0, -0.055, 0, 0.86, 0.5, 0.86)],
-    [Forme.sphere(0.1, 10, 7), '#c8842a', Forme.placeSimple(0, -0.1, 0, 0.55, 0.42, 0.55)],
-    [Forme.cylindre(0.012, 0.016, 0.07, 6), '#6b4528', Forme.placeSimple(0, 0.115, 0)],
-    [Forme.sphere(0.022, 8, 6), '#2a160a', Forme.placeSimple(0, -0.055, 0.076, 1, 1, 0.5)]
+    [Forme.sphere(0.1, 12, 8), '#d99a3a', Forme.place(0, 0.05, 0, 0.72, 0.5, 0.72)],
+    [Forme.sphere(0.1, 12, 8), '#e8b04a', Forme.place(0, 0, 0, 0.95, 0.55, 0.95)],
+    [Forme.sphere(0.1, 12, 8), '#d99a3a', Forme.place(0, -0.055, 0, 0.86, 0.5, 0.86)],
+    [Forme.sphere(0.1, 10, 7), '#c8842a', Forme.place(0, -0.1, 0, 0.55, 0.42, 0.55)],
+    [Forme.cylindre(0.012, 0.016, 0.07, 6), '#6b4528', Forme.place(0, 0.115, 0)],
+    [Forme.sphere(0.022, 8, 6), '#2a160a', Forme.place(0, -0.055, 0.076, 1, 1, 0.5)]
   ]),
   ruche.max,
   0.009
 );
 const zaBranch = Forme.enNombreAvecContour(
-  Forme.assembler([[Forme.boite(0.032, 0.032, 1), '#7a5030', Forme.placeSimple(0, 0, 0.5)]]),
+  Forme.assembler([[Forme.boite(0.032, 0.032, 1), '#7a5030', Forme.place(0, 0, 0.5)]]),
   ruche.max,
   0.008
 );

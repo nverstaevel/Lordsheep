@@ -62,9 +62,9 @@ const ocFM = (() => {
     teintesDuRecif.balancer(Forme.enNombreAvecContour(Forme.assembler(her), n(190), 0), 1.6),
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [new THREE.DodecahedronGeometry(0.1), '#b9b6b0', Forme.placeSimple(0, 0.03, 0, 1.15, 0.75, 0.95, 0.3)],
-        [new THREE.DodecahedronGeometry(0.062), '#cbc7bf', Forme.placeSimple(0.095, 0.012, 0.05, 1, 0.8, 1, 0.8)],
-        [Forme.sphere(0.07, 7, 4), '#8fae7a', Forme.placeSimple(-0.01, 0.085, 0, 1.1, 0.3, 0.9)]
+        [new THREE.DodecahedronGeometry(0.1), '#b9b6b0', Forme.place(0, 0.03, 0, 1.15, 0.75, 0.95, 0.3)],
+        [new THREE.DodecahedronGeometry(0.062), '#cbc7bf', Forme.place(0.095, 0.012, 0.05, 1, 0.8, 1, 0.8)],
+        [Forme.sphere(0.07, 7, 4), '#8fae7a', Forme.place(-0.01, 0.085, 0, 1.1, 0.3, 0.9)]
       ]),
       n(80),
       0.007
@@ -77,8 +77,8 @@ const ocFM = (() => {
           [0.028, 0.015, 0.17],
           [0.004, -0.035, 0.1]
         ].flatMap(([x, z, h]) => [
-          [Forme.cylindre(0.024, 0.016, h, 8), W, Forme.placeSimple(x, h / 2 - 0.02, z)],
-          [Forme.cylindre(0.015, 0.015, 0.006, 7), '#5b4058', Forme.placeSimple(x, h - 0.018, z)]
+          [Forme.cylindre(0.024, 0.016, h, 8), W, Forme.place(x, h / 2 - 0.02, z)],
+          [Forme.cylindre(0.015, 0.015, 0.006, 7), '#5b4058', Forme.place(x, h - 0.018, z)]
         ])
       ),
       n(80),
@@ -86,7 +86,7 @@ const ocFM = (() => {
     ),
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.016, 6, 4), W, Forme.placeSimple(0, 0.008, 0, 1, 0.55, 1)],
+        [Forme.sphere(0.016, 6, 4), W, Forme.place(0, 0.008, 0, 1, 0.55, 1)],
         ...[0, 1, 2, 3, 4].map(i => {
           const a = (i * TAU) / 5;
           return ocean.finir(0, 0.006, 0, Math.cos(a), 0, Math.sin(a), 0.052, 0.014, W, 'y', 0.5);
@@ -97,7 +97,7 @@ const ocFM = (() => {
     ),
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.024, 8, 5), '#6d5878', Forme.placeSimple(0, 0.016, 0, 1, 0.75, 1)],
+        [Forme.sphere(0.024, 8, 5), '#6d5878', Forme.place(0, 0.016, 0, 1, 0.75, 1)],
         ...Array.from({ length: 22 }, (_, i) => {
           const y = (i + 0.5) / 22,
             a = i * 2.4,
@@ -143,20 +143,16 @@ const ocFM = (() => {
     ),
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.cylindre(0.05, 0.11, 0.16, 7), '#8d857c', Forme.placeSimple(0, 0.05, 0)],
-        [Forme.cylindre(0.03, 0.05, 0.16, 7), '#6f6862', Forme.placeSimple(0.008, 0.19, 0)],
-        [Forme.cylindre(0.02, 0.024, 0.02, 7), '#2b2624', Forme.placeSimple(0.008, 0.275, 0)],
-        [Forme.cylindre(0.022, 0.045, 0.13, 6), '#7c746c', Forme.placeSimple(0.085, 0.04, 0.03)],
+        [Forme.cylindre(0.05, 0.11, 0.16, 7), '#8d857c', Forme.place(0, 0.05, 0)],
+        [Forme.cylindre(0.03, 0.05, 0.16, 7), '#6f6862', Forme.place(0.008, 0.19, 0)],
+        [Forme.cylindre(0.02, 0.024, 0.02, 7), '#2b2624', Forme.place(0.008, 0.275, 0)],
+        [Forme.cylindre(0.022, 0.045, 0.13, 6), '#7c746c', Forme.place(0.085, 0.04, 0.03)],
         ...Array.from({ length: 9 }, (_, i) => {
           const a = i * 0.7,
             o = 0.1 + (i % 3) * 0.015;
           return [
-            [Forme.cylindre(0.006, 0.006, 0.08 + (i % 4) * 0.015, 5), '#f4efe6', Forme.placeSimple(Math.cos(a) * o, 0.03, Math.sin(a) * o)],
-            [
-              Forme.sphere(0.011, 6, 5),
-              '#e0353d',
-              Forme.placeSimple(Math.cos(a) * o, 0.078 + (i % 4) * 0.008, Math.sin(a) * o, 0.8, 1.5, 0.8)
-            ]
+            [Forme.cylindre(0.006, 0.006, 0.08 + (i % 4) * 0.015, 5), '#f4efe6', Forme.place(Math.cos(a) * o, 0.03, Math.sin(a) * o)],
+            [Forme.sphere(0.011, 6, 5), '#e0353d', Forme.place(Math.cos(a) * o, 0.078 + (i % 4) * 0.008, Math.sin(a) * o, 0.8, 1.5, 0.8)]
           ];
         }).flat()
       ]),
@@ -181,9 +177,9 @@ const ocFH = [0.5, 0.13, 0.1, 0.2, 0.16, 0.02, 0.05, 0.08, 0.3],
 const ocRqM = (() => {
   const G = '#7b8a99',
     P = [
-      [Forme.sphere(0.5, 14, 10), G, Forme.placeSimple(0, 0.006, 0.02, 0.125, 0.135, 0.6)],
-      [Forme.sphere(0.5, 12, 8), '#eef2f4', Forme.placeSimple(0, -0.018, 0.03, 0.108, 0.1, 0.55)],
-      [Forme.sphere(0.5, 8, 6), G, Forme.placeSimple(0, 0.008, -0.24, 0.05, 0.06, 0.3)],
+      [Forme.sphere(0.5, 14, 10), G, Forme.place(0, 0.006, 0.02, 0.125, 0.135, 0.6)],
+      [Forme.sphere(0.5, 12, 8), '#eef2f4', Forme.place(0, -0.018, 0.03, 0.108, 0.1, 0.55)],
+      [Forme.sphere(0.5, 8, 6), G, Forme.place(0, 0.008, -0.24, 0.05, 0.06, 0.3)],
       ocean.finir(0, 0.055, 0.03, 0, 1, -0.55, 0.135, 0.058, G),
       ocean.finir(0, 0.03, -0.2, 0, 1, -0.8, 0.04, 0.02, G),
       ocean.finir(0, 0.01, -0.35, 0, 1, -0.75, 0.17, 0.042, G),
@@ -191,14 +187,14 @@ const ocRqM = (() => {
       ...[1, -1].flatMap(k => [
         ocean.finir(k * 0.045, -0.018, 0.09, k, -0.3, -0.6, 0.19, 0.042, G, 'y', 0.16),
         ocean.finir(k * 0.022, -0.03, -0.14, k, -0.4, -0.8, 0.06, 0.02, G, 'y', 0.2),
-        [Forme.sphere(0.0085, 6, 5), '#0f1318', Forme.placeSimple(k * 0.047, 0.014, 0.235)],
+        [Forme.sphere(0.0085, 6, 5), '#0f1318', Forme.place(k * 0.047, 0.014, 0.235)],
         ...[0, 1, 2, 3].map(i => [
           Forme.boite(0.004, 0.036, 0.004),
           '#4f5c69',
-          Forme.placeSimple(k * (0.0605 - i * 0.0004), 0.004, 0.135 - i * 0.013)
+          Forme.place(k * (0.0605 - i * 0.0004), 0.004, 0.135 - i * 0.013)
         ])
       ]),
-      [Forme.sphere(0.5, 8, 4), '#5a3540', Forme.placeSimple(0, -0.05, 0.215, 0.05, 0.008, 0.032)]
+      [Forme.sphere(0.5, 8, 4), '#5a3540', Forme.place(0, -0.05, 0.215, 0.05, 0.008, 0.032)]
     ];
   return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.req, 0.007), 'Q', { hip: 0.34 });
 })();
@@ -206,17 +202,17 @@ const ocOrM = (() => {
   const N = '#161a22',
     W = '#f6f8f9',
     P = [
-      [Forme.sphere(0.5, 14, 10), N, Forme.placeSimple(0, 0, 0.02, 0.245, 0.255, 0.98)],
-      [Forme.sphere(0.5, 12, 8), W, Forme.placeSimple(0, -0.034, 0.06, 0.205, 0.2, 0.84)],
-      [Forme.sphere(0.5, 8, 6), N, Forme.placeSimple(0, 0.002, -0.38, 0.09, 0.09, 0.36)],
-      [Forme.sphere(0.5, 10, 7), N, Forme.placeSimple(0, 0.025, 0.13, 0.238, 0.2, 0.72)],
+      [Forme.sphere(0.5, 14, 10), N, Forme.place(0, 0, 0.02, 0.245, 0.255, 0.98)],
+      [Forme.sphere(0.5, 12, 8), W, Forme.place(0, -0.034, 0.06, 0.205, 0.2, 0.84)],
+      [Forme.sphere(0.5, 8, 6), N, Forme.place(0, 0.002, -0.38, 0.09, 0.09, 0.36)],
+      [Forme.sphere(0.5, 10, 7), N, Forme.place(0, 0.025, 0.13, 0.238, 0.2, 0.72)],
       ocean.finir(0, 0.1, -0.01, 0, 1, -0.28, 0.27, 0.062, N),
       ...[1, -1].flatMap(k => [
-        [Forme.sphere(0.5, 8, 6), W, Forme.placeSimple(k * 0.094, 0.047, 0.285, 0.03, 0.045, 0.1)],
-        [Forme.sphere(0.5, 8, 5), '#9aa3ad', Forme.placeSimple(k * 0.045, 0.094, -0.13, 0.08, 0.035, 0.15)],
+        [Forme.sphere(0.5, 8, 6), W, Forme.place(k * 0.094, 0.047, 0.285, 0.03, 0.045, 0.1)],
+        [Forme.sphere(0.5, 8, 5), '#9aa3ad', Forme.place(k * 0.045, 0.094, -0.13, 0.08, 0.035, 0.15)],
         ocean.finir(k * 0.08, -0.05, 0.2, k, -0.35, -0.5, 0.2, 0.062, N, 'y', 0.2),
         ocean.finir(k * 0.01, 0.002, -0.54, k, 0, -0.55, 0.19, 0.062, N, 'y', 0.16),
-        [Forme.sphere(0.009, 6, 5), '#05070a', Forme.placeSimple(k * 0.105, 0.012, 0.335)]
+        [Forme.sphere(0.009, 6, 5), '#05070a', Forme.place(k * 0.105, 0.012, 0.335)]
       ])
     ];
   return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.orq, 0.01), 'S', { hip: 0.5 });
@@ -228,7 +224,7 @@ const ocThM = recif.formeDePoisson(
   '#2d5d92',
   '#f0c531',
   [
-    [Forme.sphere(0.5, 9, 6), '#dfe8ee', Forme.placeSimple(0, -0.012, 0.004, 0.057, 0.06, 0.225)],
+    [Forme.sphere(0.5, 9, 6), '#dfe8ee', Forme.place(0, -0.012, 0.004, 0.057, 0.06, 0.225)],
     ...[-0.05, -0.068, -0.084].flatMap(z => [
       ocean.finir(0, 0.022, z, 0, 1, -0.8, 0.018, 0.006, '#f0c531'),
       ocean.finir(0, -0.02, z, 0, -1, -0.8, 0.018, 0.006, '#f0c531')
@@ -244,8 +240,8 @@ const ocBaM = recif.formeDePoisson(
   '#c3d0d8',
   '#4d5b68',
   [
-    [Forme.sphere(0.5, 8, 5), '#5f7484', Forme.placeSimple(0, 0.006, 0, 0.023, 0.024, 0.2)],
-    [Forme.cone(0.008, 0.05, 5), '#a9b7c1', Forme.placeSimple(0, -0.002, 0.112, 1, 1, 0.9, Math.PI / 2)],
+    [Forme.sphere(0.5, 8, 5), '#5f7484', Forme.place(0, 0.006, 0, 0.023, 0.024, 0.2)],
+    [Forme.cone(0.008, 0.05, 5), '#a9b7c1', Forme.place(0, -0.002, 0.112, 1, 1, 0.9, Math.PI / 2)],
     ...[-0.045, -0.02, 0.005, 0.03].map(z => recif.bancEn(0.21, 0.032, 0.026, z, '#46535f', 0.03, 1.02))
   ],
   0,
@@ -254,12 +250,12 @@ const ocBaM = recif.formeDePoisson(
 const ocPoM = (() => {
   const C = '#ffffff',
     P = [
-      [Forme.sphere(0.5, 10, 8), C, Forme.placeSimple(0, 0.062, -0.035, 0.075, 0.07, 0.105, 0.5)],
-      [Forme.sphere(0.5, 9, 7), C, Forme.placeSimple(0, 0.038, 0.012, 0.058, 0.05, 0.055)],
-      [Forme.sphere(0.012, 7, 5), '#fff6d8', Forme.placeSimple(0.022, 0.06, 0.024)],
-      [Forme.sphere(0.012, 7, 5), '#fff6d8', Forme.placeSimple(-0.022, 0.06, 0.024)],
-      [Forme.boite(0.011, 0.004, 0.004), '#15110f', Forme.placeSimple(0.024, 0.062, 0.034)],
-      [Forme.boite(0.011, 0.004, 0.004), '#15110f', Forme.placeSimple(-0.024, 0.062, 0.034)]
+      [Forme.sphere(0.5, 10, 8), C, Forme.place(0, 0.062, -0.035, 0.075, 0.07, 0.105, 0.5)],
+      [Forme.sphere(0.5, 9, 7), C, Forme.place(0, 0.038, 0.012, 0.058, 0.05, 0.055)],
+      [Forme.sphere(0.012, 7, 5), '#fff6d8', Forme.place(0.022, 0.06, 0.024)],
+      [Forme.sphere(0.012, 7, 5), '#fff6d8', Forme.place(-0.022, 0.06, 0.024)],
+      [Forme.boite(0.011, 0.004, 0.004), '#15110f', Forme.place(0.024, 0.062, 0.034)],
+      [Forme.boite(0.011, 0.004, 0.004), '#15110f', Forme.place(-0.024, 0.062, 0.034)]
     ];
   let t = 'BBBBBB';
   for (let i = 0; i < 8; i++) {
@@ -280,9 +276,9 @@ const ocAnM = teintesDuRecif.balancer(
     Forme.assembler([
       ...[0, 1, 2, 3, 4].map(i => recif.branche(0, i * 0.038, 0, 0, 1, 0, 0.04, 0.0055, 0.0055, i % 2 ? '#f5edd8' : '#dcc9a0', 6)),
       recif.branche(0, 0.188, 0, 0, 1, 0.5, 0.03, 0.0055, 0.006, '#f5edd8', 6),
-      [Forme.sphere(0.0078, 7, 5), '#f5edd8', Forme.placeSimple(0, 0.217, 0.019, 0.85, 0.8, 1.5)],
-      [Forme.sphere(0.0026, 5, 4), '#15110f', Forme.placeSimple(0.0056, 0.221, 0.025)],
-      [Forme.sphere(0.0026, 5, 4), '#15110f', Forme.placeSimple(-0.0056, 0.221, 0.025)]
+      [Forme.sphere(0.0078, 7, 5), '#f5edd8', Forme.place(0, 0.217, 0.019, 0.85, 0.8, 1.5)],
+      [Forme.sphere(0.0026, 5, 4), '#15110f', Forme.place(0.0056, 0.221, 0.025)],
+      [Forme.sphere(0.0026, 5, 4), '#15110f', Forme.place(-0.0056, 0.221, 0.025)]
     ]),
     FOND_MARIN.ang * FOND_MARIN.nang,
     0.0016
@@ -293,17 +289,17 @@ const ocLaM = (() => {
   const C = '#d2582f',
     D = '#a93d22',
     P = [
-      [Forme.sphere(0.5, 9, 7), C, Forme.placeSimple(0, 0.02, 0.022, 0.034, 0.032, 0.06)],
+      [Forme.sphere(0.5, 9, 7), C, Forme.place(0, 0.02, 0.022, 0.034, 0.032, 0.06)],
       ...[0, 1, 2, 3].map(i => [
         Forme.sphere(0.5, 8, 6),
         i % 2 ? D : C,
-        Forme.placeSimple(0, 0.018 - i * 0.001, -0.012 - i * 0.012, 0.03 - i * 0.0025, 0.025 - i * 0.002, 0.02)
+        Forme.place(0, 0.018 - i * 0.001, -0.012 - i * 0.012, 0.03 - i * 0.0025, 0.025 - i * 0.002, 0.02)
       ]),
-      [Forme.sphere(0.5, 7, 4), C, Forme.placeSimple(0, 0.012, -0.066, 0.044, 0.006, 0.026)],
+      [Forme.sphere(0.5, 7, 4), C, Forme.place(0, 0.012, -0.066, 0.044, 0.006, 0.026)],
       ...[1, -1].flatMap(k => [
         recif.branche(k * 0.008, 0.028, 0.046, k * 0.45, 0.55, 1, 0.11, 0.0022, 0.0008, D, 4),
         recif.branche(k * 0.005, 0.03, 0.048, k * 0.15, 0.8, 1, 0.035, 0.0014, 0.0007, D, 4),
-        [Forme.sphere(0.0045, 6, 4), '#15110f', Forme.placeSimple(k * 0.009, 0.034, 0.044)]
+        [Forme.sphere(0.0045, 6, 4), '#15110f', Forme.place(k * 0.009, 0.034, 0.044)]
       ])
     ];
   let t = 'B'.repeat(P.length);
@@ -314,11 +310,7 @@ const ocLaM = (() => {
     }
   return monterLeSquelette(Forme.enNombreAvecContour(Forme.assembler(P), FOND_MARIN.lan, 0.0016), t, { hip: 0.018 });
 })();
-const ocGrM = Forme.enNombreAvecContour(
-  Forme.assembler([[Forme.sphere(0.5, 7, 5), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
-  FOND_MARIN.gr,
-  0
-);
+const ocGrM = Forme.enNombreAvecContour(Forme.assembler([[Forme.sphere(0.5, 7, 5), '#ffffff', Forme.place(0, 0, 0)]]), FOND_MARIN.gr, 0);
 const ocTous = [...ocFM, ocRqM, ocOrM, ocThM, ocBaM, ocPoM, ocAnM, ocLaM, ocGrM];
 const _oa = new V3(),
   _ob = new V3(),

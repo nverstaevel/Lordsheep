@@ -422,12 +422,12 @@ const mrLai = Forme.enNombreAvecContour(
         [
           Forme.sphere(0.5, 7, 4),
           ['#6d6a2a', '#857634', '#565a26'][i % 3],
-          Forme.placeSimple(x, 0.004 + 0.0014 * (i % 3), z, 0.036, 0.0045, 0.009, a)
+          Forme.place(x, 0.004 + 0.0014 * (i % 3), z, 0.036, 0.0045, 0.009, a)
         ],
         [
           Forme.sphere(0.5, 6, 4),
           ['#7c7430', '#94823c', '#636829'][i % 3],
-          Forme.placeSimple(x + 0.019 * Math.cos(a + 0.5), 0.0045, z - 0.019 * Math.sin(a + 0.5), 0.024, 0.004, 0.0065, a + 0.9)
+          Forme.place(x + 0.019 * Math.cos(a + 0.5), 0.0045, z - 0.019 * Math.sin(a + 0.5), 0.024, 0.004, 0.0065, a + 0.9)
         ],
         [Forme.sphere(0.0034, 6, 4), '#a8a04a', Forme.place(x + 0.008 * Math.cos(a), 0.0075, z - 0.008 * Math.sin(a))]
       ];

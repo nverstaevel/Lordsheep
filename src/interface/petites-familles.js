@@ -354,31 +354,23 @@ function pfCane(fam, dt) {
 /* ----- le premier vol des oisillons ----- */
 const pfOiM = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.026, 9, 7), '#a5764a', Forme.placeSimple(0, 0.036, 0, 0.92, 0.95, 1.15)],
-      [Forme.sphere(0.02, 8, 6), '#dcb98c', Forme.placeSimple(0, 0.034, 0.012, 0.9, 0.95, 0.9)],
-      [Forme.sphere(0.0185, 9, 7), '#8f6540', Forme.placeSimple(0, 0.068, 0.017)],
-      [Forme.sphere(0.007, 5, 4), '#c89f74', Forme.placeSimple(0.006, 0.087, 0.01)],
-      [Forme.sphere(0.006, 5, 4), '#c89f74', Forme.placeSimple(-0.006, 0.085, 0.014)],
-      [Forme.cone(0.0075, 0.02, 5), '#ffb02e', Forme.placeSimple(0, 0.066, 0.042, 1, 1, 0.8, Math.PI / 2)],
-      [Forme.sphere(0.0042, 5, 4), '#111111', Forme.placeSimple(0.012, 0.073, 0.028)],
-      [Forme.sphere(0.0042, 5, 4), '#111111', Forme.placeSimple(-0.012, 0.073, 0.028)],
-      [Forme.boite(0.016, 0.004, 0.026), '#6e4c30', Forme.placeSimple(0, 0.038, -0.034, 1, 1, 1, -0.35)],
-      [Forme.cylindre(0.0022, 0.0022, 0.018, 4), '#e0912e', Forme.placeSimple(0.009, 0.008, 0)],
-      [Forme.cylindre(0.0022, 0.0022, 0.018, 4), '#e0912e', Forme.placeSimple(-0.009, 0.008, 0)]
+      [Forme.sphere(0.026, 9, 7), '#a5764a', Forme.place(0, 0.036, 0, 0.92, 0.95, 1.15)],
+      [Forme.sphere(0.02, 8, 6), '#dcb98c', Forme.place(0, 0.034, 0.012, 0.9, 0.95, 0.9)],
+      [Forme.sphere(0.0185, 9, 7), '#8f6540', Forme.place(0, 0.068, 0.017)],
+      [Forme.sphere(0.007, 5, 4), '#c89f74', Forme.place(0.006, 0.087, 0.01)],
+      [Forme.sphere(0.006, 5, 4), '#c89f74', Forme.place(-0.006, 0.085, 0.014)],
+      [Forme.cone(0.0075, 0.02, 5), '#ffb02e', Forme.place(0, 0.066, 0.042, 1, 1, 0.8, Math.PI / 2)],
+      [Forme.sphere(0.0042, 5, 4), '#111111', Forme.place(0.012, 0.073, 0.028)],
+      [Forme.sphere(0.0042, 5, 4), '#111111', Forme.place(-0.012, 0.073, 0.028)],
+      [Forme.boite(0.016, 0.004, 0.026), '#6e4c30', Forme.place(0, 0.038, -0.034, 1, 1, 1, -0.35)],
+      [Forme.cylindre(0.0022, 0.0022, 0.018, 4), '#e0912e', Forme.place(0.009, 0.008, 0)],
+      [Forme.cylindre(0.0022, 0.0022, 0.018, 4), '#e0912e', Forme.place(-0.009, 0.008, 0)]
     ]),
     6,
     0.006
   ),
-  pfOiL = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.boite(0.036, 0.005, 0.026), '#7d5738', Forme.placeSimple(0.032, 0, 0)]]),
-    6,
-    0.004
-  ),
-  pfOiR = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.boite(0.036, 0.005, 0.026), '#7d5738', Forme.placeSimple(-0.032, 0, 0)]]),
-    6,
-    0.004
-  );
+  pfOiL = Forme.enNombreAvecContour(Forme.assembler([[Forme.boite(0.036, 0.005, 0.026), '#7d5738', Forme.place(0.032, 0, 0)]]), 6, 0.004),
+  pfOiR = Forme.enNombreAvecContour(Forme.assembler([[Forme.boite(0.036, 0.005, 0.026), '#7d5738', Forme.place(-0.032, 0, 0)]]), 6, 0.004);
 
 function remiseAZeroDesPetitesFamilles() {
   petitesFamilles.st = {};

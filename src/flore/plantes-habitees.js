@@ -142,11 +142,9 @@ const hbSoC = Forme.enNombreAvecContour(
       [Forme.sphere(0.0105, 7, 5), '#d8924e', Forme.place(0, 0.0185, 0.0195)],
       [Forme.sphere(0.0024, 4, 3), '#e88a8a', Forme.place(0, 0.0175, 0.0305)],
       ...[1, -1].map(k => [Forme.sphere(0.0055, 6, 4), '#e8b088', Forme.place(k * 0.0082, 0.0275, 0.015, 1, 1, 0.45)]),
-      ...[0, 1, 2, 3].map(i => [
-        Forme.cylindre(0.0011, 0.0008, 0.013, 4),
-        '#e0a878',
-        Forme.place(0, 0.012 + 0.004 * i, -0.022 - 0.01 * i, 1, 1, 1, -1.1 + 0.35 * i)
-      ]),
+      Forme.branche(Forme.point(0, 0.011, -0.017), Forme.point(0, 0.011, -0.032), 0.0014, 0.0012, '#e0a878'),
+      Forme.branche(Forme.point(0, 0.011, -0.032), Forme.point(0, 0.017, -0.045), 0.0012, 0.001, '#e0a878'),
+      Forme.branche(Forme.point(0, 0.017, -0.045), Forme.point(0, 0.029, -0.053), 0.001, 0.0007, '#e0a878'),
       ...Forme.oeil(0.006, 0.0215, 0.0268, 0.0023)
     ]),
     HBN.so,

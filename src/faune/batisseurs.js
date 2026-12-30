@@ -264,11 +264,11 @@ const batisseurs = new Batisseurs();
 /* une bouche sombre, et la terre rejetée devant */
 const btTer = Forme.enNombre(
   Forme.assembler([
-    [new THREE.TorusGeometry(0.066, 0.024, 6, 14), '#7d6244', Forme.placeSimple(0, 0, 0, 1, 1, 1, Math.PI / 2)],
-    [Forme.cylindre(0.062, 0.062, 0.012, 14), '#1d130c', Forme.placeSimple(0, 0.004, 0)],
-    [Forme.sphere(0.07, 9, 5), '#8a6d4b', Forme.placeSimple(0, -0.006, 0.105, 1.35, 0.42, 0.85)],
-    [Forme.sphere(0.04, 7, 5), '#75593c', Forme.placeSimple(0.075, 0, 0.075, 1, 0.5, 1)],
-    [Forme.sphere(0.014, 5, 4), '#9b8468', Forme.placeSimple(-0.06, 0.02, 0.1)]
+    [new THREE.TorusGeometry(0.066, 0.024, 6, 14), '#7d6244', Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2)],
+    [Forme.cylindre(0.062, 0.062, 0.012, 14), '#1d130c', Forme.place(0, 0.004, 0)],
+    [Forme.sphere(0.07, 9, 5), '#8a6d4b', Forme.place(0, -0.006, 0.105, 1.35, 0.42, 0.85)],
+    [Forme.sphere(0.04, 7, 5), '#75593c', Forme.place(0.075, 0, 0.075, 1, 0.5, 1)],
+    [Forme.sphere(0.014, 5, 4), '#9b8468', Forme.place(-0.06, 0.02, 0.1)]
   ]),
   6
 );

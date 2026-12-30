@@ -3,41 +3,41 @@ const BOC = '#4b3a2f',
 
 const WPG = '#6f9e3c';
 const z3WpGeo = Forme.assembler([
-  [Forme.sphere(0.04, 8, 6), WPG, Forme.placeSimple(0, 0, 0, 0.85, 1.3, 0.85)],
-  [Forme.sphere(0.03, 8, 6), '#e9e2a0', Forme.placeSimple(0, -0.005, 0.02, 0.8, 1.1, 0.6)],
-  [Forme.sphere(0.028, 8, 6), WPG, Forme.placeSimple(0, 0.055, 0.01)],
-  [Forme.sphere(0.02, 6, 5), '#d8302a', Forme.placeSimple(0, 0.074, 0.003, 1, 0.7, 1.25)],
-  [Forme.boite(0.034, 0.012, 0.012), '#222222', Forme.placeSimple(0, 0.052, 0.026)],
-  [Forme.cone(0.008, 0.045, 4), '#6a6a6a', Forme.placeSimple(0, 0.053, 0.056, 1, 1, 1, Math.PI / 2)],
+  [Forme.sphere(0.04, 8, 6), WPG, Forme.place(0, 0, 0, 0.85, 1.3, 0.85)],
+  [Forme.sphere(0.03, 8, 6), '#e9e2a0', Forme.place(0, -0.005, 0.02, 0.8, 1.1, 0.6)],
+  [Forme.sphere(0.028, 8, 6), WPG, Forme.place(0, 0.055, 0.01)],
+  [Forme.sphere(0.02, 6, 5), '#d8302a', Forme.place(0, 0.074, 0.003, 1, 0.7, 1.25)],
+  [Forme.boite(0.034, 0.012, 0.012), '#222222', Forme.place(0, 0.052, 0.026)],
+  [Forme.cone(0.008, 0.045, 4), '#6a6a6a', Forme.place(0, 0.053, 0.056, 1, 1, 1, Math.PI / 2)],
   ...Forme.yeux(0.016, 0.061, 0.03, 0.005),
-  [Forme.boite(0.025, 0.07, 0.008), '#3f5a22', Forme.placeSimple(0, -0.065, -0.022, 1, 1, 1, 0.25)]
+  [Forme.boite(0.025, 0.07, 0.008), '#3f5a22', Forme.place(0, -0.065, -0.022, 1, 1, 1, 0.25)]
 ]);
 
 const OTC = '#5b3f2b';
 const z3OtterGeo = Forme.assembler([
-  [Forme.sphere(0.05, 10, 8), OTC, Forme.placeSimple(0, 0.03, 0, 0.85, 0.7, 2.2)],
-  [Forme.sphere(0.036, 8, 6), OTC, Forme.placeSimple(0, 0.05, 0.11, 1, 0.9, 1.1)],
-  [Forme.sphere(0.026, 8, 6), '#c9a77f', Forme.placeSimple(0, 0.04, 0.137, 1, 0.8, 1)],
-  [Forme.sphere(0.007, 5, 4), '#111111', Forme.placeSimple(0, 0.05, 0.162)],
+  [Forme.sphere(0.05, 10, 8), OTC, Forme.place(0, 0.03, 0, 0.85, 0.7, 2.2)],
+  [Forme.sphere(0.036, 8, 6), OTC, Forme.place(0, 0.05, 0.11, 1, 0.9, 1.1)],
+  [Forme.sphere(0.026, 8, 6), '#c9a77f', Forme.place(0, 0.04, 0.137, 1, 0.8, 1)],
+  [Forme.sphere(0.007, 5, 4), '#111111', Forme.place(0, 0.05, 0.162)],
   ...Forme.yeux(0.018, 0.066, 0.132, 0.006),
-  [Forme.sphere(0.01, 5, 4), OTC, Forme.placeSimple(0.026, 0.08, 0.1)],
-  [Forme.sphere(0.01, 5, 4), OTC, Forme.placeSimple(-0.026, 0.08, 0.1)],
-  [Forme.cone(0.024, 0.17, 6), OTC, Forme.placeSimple(0, 0.025, -0.18, 1, 0.7, 1, -Math.PI / 2)],
-  [Forme.sphere(0.012, 5, 4), '#3f2b1d', Forme.placeSimple(0.035, 0.0, 0.07)],
-  [Forme.sphere(0.012, 5, 4), '#3f2b1d', Forme.placeSimple(-0.035, 0.0, 0.07)],
-  [Forme.sphere(0.03, 8, 6), '#c9a77f', Forme.placeSimple(0, 0.005, 0.04, 0.9, 0.5, 1.6)]
+  [Forme.sphere(0.01, 5, 4), OTC, Forme.place(0.026, 0.08, 0.1)],
+  [Forme.sphere(0.01, 5, 4), OTC, Forme.place(-0.026, 0.08, 0.1)],
+  [Forme.cone(0.024, 0.17, 6), OTC, Forme.place(0, 0.025, -0.18, 1, 0.7, 1, -Math.PI / 2)],
+  [Forme.sphere(0.012, 5, 4), '#3f2b1d', Forme.place(0.035, 0.0, 0.07)],
+  [Forme.sphere(0.012, 5, 4), '#3f2b1d', Forme.place(-0.035, 0.0, 0.07)],
+  [Forme.sphere(0.03, 8, 6), '#c9a77f', Forme.place(0, 0.005, 0.04, 0.9, 0.5, 1.6)]
 ]);
 const LZC = '#a9a24a',
   LZD = '#6d6a2c';
 const z3LizGeo = Forme.assembler([
-  [Forme.sphere(0.02, 8, 6), LZC, Forme.placeSimple(0, 0.012, 0, 0.9, 0.5, 2.2)],
-  [Forme.sphere(0.014, 6, 5), LZC, Forme.placeSimple(0, 0.016, 0.05, 1, 0.7, 1.4)],
+  [Forme.sphere(0.02, 8, 6), LZC, Forme.place(0, 0.012, 0, 0.9, 0.5, 2.2)],
+  [Forme.sphere(0.014, 6, 5), LZC, Forme.place(0, 0.016, 0.05, 1, 0.7, 1.4)],
   ...Forme.yeux(0.009, 0.022, 0.058, 0.0035),
-  [Forme.cone(0.009, 0.09, 5), LZC, Forme.placeSimple(0, 0.01, -0.08, 1, 0.5, 1, -Math.PI / 2)],
-  [Forme.boite(0.04, 0.005, 0.006), LZD, Forme.placeSimple(0, 0.005, 0.026)],
-  [Forme.boite(0.04, 0.005, 0.006), LZD, Forme.placeSimple(0, 0.005, -0.024)],
-  [Forme.sphere(0.006, 4, 3), LZD, Forme.placeSimple(0.008, 0.021, 0.01)],
-  [Forme.sphere(0.006, 4, 3), LZD, Forme.placeSimple(-0.006, 0.021, -0.012)]
+  [Forme.cone(0.009, 0.09, 5), LZC, Forme.place(0, 0.01, -0.08, 1, 1, 0.5, -Math.PI / 2)],
+  [Forme.boite(0.04, 0.005, 0.006), LZD, Forme.place(0, 0.005, 0.026)],
+  [Forme.boite(0.04, 0.005, 0.006), LZD, Forme.place(0, 0.005, -0.024)],
+  [Forme.sphere(0.006, 4, 3), LZD, Forme.place(0.008, 0.021, 0.01)],
+  [Forme.sphere(0.006, 4, 3), LZD, Forme.place(-0.006, 0.021, -0.012)]
 ]);
 const z3Sow = Forme.enNombreAvecContour(betesDesPays.formeDeSanglier(BOC, BOD), 2, 0.02),
   z3Piglet = Forme.enNombreAvecContour(betesDesPays.formeDeSanglier('#9a7552', '#6e5038', 1), 8, 0.016),
@@ -47,16 +47,16 @@ const z3Sow = Forme.enNombreAvecContour(betesDesPays.formeDeSanglier(BOC, BOD), 
 const z3Otter = Forme.enNombreAvecContour(z3OtterGeo, 3, 0.012),
   z3Liz = Forme.enNombreAvecContour(z3LizGeo, 4, 0.008);
 const z3Print = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.cylindre(0.02, 0.02, 0.004, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 1, 1.4)]]),
+    Forme.assembler([[Forme.cylindre(0.02, 0.02, 0.004, 7), '#ffffff', Forme.place(0, 0, 0, 1, 1, 1.4)]]),
     160,
     0
   ),
-  z3Pud = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(0.1, 0.1, 0.006, 14), '#ffffff', Forme.placeSimple(0, 0, 0)]]), 14, 0);
+  z3Pud = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(0.1, 0.1, 0.006, 14), '#ffffff', Forme.place(0, 0, 0)]]), 14, 0);
 const z3Dig = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.05, 0.06, 0.008, 9), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 1, 1.3)],
-    [Forme.sphere(0.02, 5, 4), '#ffffff', Forme.placeSimple(0.035, 0.004, 0.03)],
-    [Forme.sphere(0.016, 5, 4), '#ffffff', Forme.placeSimple(-0.03, 0.004, -0.035)]
+    [Forme.cylindre(0.05, 0.06, 0.008, 9), '#ffffff', Forme.place(0, 0, 0, 1, 1, 1.3)],
+    [Forme.sphere(0.02, 5, 4), '#ffffff', Forme.place(0.035, 0.004, 0.03)],
+    [Forme.sphere(0.016, 5, 4), '#ffffff', Forme.place(-0.03, 0.004, -0.035)]
   ]),
   24,
   0

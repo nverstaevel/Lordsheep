@@ -158,33 +158,33 @@ function vieDuCercleDeVie(dt) {
 /* --- rendu --- */
 const ceVg = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.06, 10, 8), '#a9814f', Forme.placeSimple(0, 0.075, 0, 0.85, 0.85, 1.35)],
-    [Forme.boite(0.075, 0.012, 0.085), '#4a3a30', Forme.placeSimple(0, 0.06, -0.105)],
-    [Forme.sphere(0.036, 9, 7), '#f6efe2', Forme.placeSimple(0, 0.11, 0.06, 1.15, 0.7, 0.9)],
-    [Forme.cylindre(0.013, 0.016, 0.07, 6), '#eadcd2', Forme.placeSimple(0, 0.137, 0.078, 1, 1, 1, 0.5)],
-    [Forme.sphere(0.022, 8, 6), '#f0e4da', Forme.placeSimple(0, 0.168, 0.098, 0.9, 0.85, 1.15)],
-    [Forme.cone(0.011, 0.036, 5), '#5a5048', Forme.placeSimple(0, 0.16, 0.128, 1, 1, 1, 2)],
-    [Forme.sphere(0.0055, 5, 4), '#111111', Forme.placeSimple(0.017, 0.173, 0.106)],
-    [Forme.sphere(0.0055, 5, 4), '#111111', Forme.placeSimple(-0.017, 0.173, 0.106)],
-    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8b8378', Forme.placeSimple(0.022, 0.02, 0.005)],
-    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8b8378', Forme.placeSimple(-0.022, 0.02, 0.005)]
+    [Forme.sphere(0.06, 10, 8), '#a9814f', Forme.place(0, 0.075, 0, 0.85, 0.85, 1.35)],
+    [Forme.boite(0.075, 0.012, 0.085), '#4a3a30', Forme.place(0, 0.06, -0.105)],
+    [Forme.sphere(0.036, 9, 7), '#f6efe2', Forme.place(0, 0.11, 0.06, 1.15, 0.7, 0.9)],
+    [Forme.cylindre(0.013, 0.016, 0.07, 6), '#eadcd2', Forme.place(0, 0.137, 0.078, 1, 1, 1, 0.5)],
+    [Forme.sphere(0.022, 8, 6), '#f0e4da', Forme.place(0, 0.168, 0.098, 0.9, 0.85, 1.15)],
+    [Forme.cone(0.011, 0.036, 5), '#5a5048', Forme.place(0, 0.16, 0.128, 1, 1, 1, 2)],
+    [Forme.sphere(0.0055, 5, 4), '#111111', Forme.place(0.017, 0.173, 0.106)],
+    [Forme.sphere(0.0055, 5, 4), '#111111', Forme.place(-0.017, 0.173, 0.106)],
+    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8b8378', Forme.place(0.022, 0.02, 0.005)],
+    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8b8378', Forme.place(-0.022, 0.02, 0.005)]
   ]),
   6,
   0.01
 );
 const ceGg = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.055, 10, 8), '#d98a3c', Forme.placeSimple(0, 0.075, 0, 0.85, 0.9, 1.4)],
-    [Forme.boite(0.06, 0.012, 0.13), '#3b3a44', Forme.placeSimple(0, 0.07, -0.125)],
-    [Forme.sphere(0.04, 8, 6), '#3b3a44', Forme.placeSimple(0, 0.09, -0.03, 1, 0.7, 1.3)],
-    [Forme.sphere(0.028, 9, 7), '#f3d9ae', Forme.placeSimple(0, 0.125, 0.075, 0.95, 0.95, 1.15)],
-    [Forme.boite(0.05, 0.009, 0.03), '#1c1a1e', Forme.placeSimple(0, 0.133, 0.092)],
-    [Forme.cone(0.011, 0.035, 5), '#4a4450', Forme.placeSimple(0, 0.118, 0.115, 1, 1, 1, 2)],
-    [Forme.cone(0.007, 0.03, 4), '#1c1a1e', Forme.placeSimple(0, 0.096, 0.1, 1, 1, 1, Math.PI)],
-    [Forme.sphere(0.006, 5, 4), '#e8432e', Forme.placeSimple(0.02, 0.13, 0.09)],
-    [Forme.sphere(0.006, 5, 4), '#e8432e', Forme.placeSimple(-0.02, 0.13, 0.09)],
-    [Forme.cylindre(0.008, 0.009, 0.05, 5), '#e6b070', Forme.placeSimple(0.02, 0.02, 0.005)],
-    [Forme.cylindre(0.008, 0.009, 0.05, 5), '#e6b070', Forme.placeSimple(-0.02, 0.02, 0.005)]
+    [Forme.sphere(0.055, 10, 8), '#d98a3c', Forme.place(0, 0.075, 0, 0.85, 0.9, 1.4)],
+    [Forme.boite(0.06, 0.012, 0.13), '#3b3a44', Forme.place(0, 0.07, -0.125)],
+    [Forme.sphere(0.04, 8, 6), '#3b3a44', Forme.place(0, 0.09, -0.03, 1, 0.7, 1.3)],
+    [Forme.sphere(0.028, 9, 7), '#f3d9ae', Forme.place(0, 0.125, 0.075, 0.95, 0.95, 1.15)],
+    [Forme.boite(0.05, 0.009, 0.03), '#1c1a1e', Forme.place(0, 0.133, 0.092)],
+    [Forme.cone(0.011, 0.035, 5), '#4a4450', Forme.place(0, 0.118, 0.115, 1, 1, 1, 2)],
+    [Forme.cone(0.007, 0.03, 4), '#1c1a1e', Forme.place(0, 0.096, 0.1, 1, 1, 1, Math.PI)],
+    [Forme.sphere(0.006, 5, 4), '#e8432e', Forme.place(0.02, 0.13, 0.09)],
+    [Forme.sphere(0.006, 5, 4), '#e8432e', Forme.place(-0.02, 0.13, 0.09)],
+    [Forme.cylindre(0.008, 0.009, 0.05, 5), '#e6b070', Forme.place(0.02, 0.02, 0.005)],
+    [Forme.cylindre(0.008, 0.009, 0.05, 5), '#e6b070', Forme.place(-0.02, 0.02, 0.005)]
   ]),
   1,
   0.009
@@ -196,18 +196,18 @@ const ceVL = Forme.enNombreAvecContour(cercleDeVie.aile(1, '#a9814f', '#4a3a30')
   ceGR = Forme.enNombreAvecContour(cercleDeVie.aile(-1, '#4a4856', '#33323c'), 1, 0.008),
   ceOs = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.01, 0.01, 0.12, 6), '#f6f0e4', Forme.placeSimple(0, 0, 0, 1, 1, 1, Math.PI / 2)],
-      [Forme.sphere(0.017, 6, 5), '#f6f0e4', Forme.placeSimple(0, 0, 0.06)],
-      [Forme.sphere(0.017, 6, 5), '#f6f0e4', Forme.placeSimple(0, 0, -0.06)]
+      [Forme.cylindre(0.01, 0.01, 0.12, 6), '#f6f0e4', Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2)],
+      [Forme.sphere(0.017, 6, 5), '#f6f0e4', Forme.place(0, 0, 0.06)],
+      [Forme.sphere(0.017, 6, 5), '#f6f0e4', Forme.place(0, 0, -0.06)]
     ]),
     3,
     0.008
   );
 const ceBg = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.03, 9, 7), '#26303c', Forme.placeSimple(0, 0.02, 0, 0.95, 0.7, 1.25)],
-      [Forme.sphere(0.017, 7, 5), '#1b222b', Forme.placeSimple(0, 0.017, 0.036, 1.2, 0.7, 0.8)],
-      [Forme.boite(0.003, 0.004, 0.06), '#4b6076', Forme.placeSimple(0, 0.042, -0.006)],
+      [Forme.sphere(0.03, 9, 7), '#26303c', Forme.place(0, 0.02, 0, 0.95, 0.7, 1.25)],
+      [Forme.sphere(0.017, 7, 5), '#1b222b', Forme.place(0, 0.017, 0.036, 1.2, 0.7, 0.8)],
+      [Forme.boite(0.003, 0.004, 0.06), '#4b6076', Forme.place(0, 0.042, -0.006)],
       ...[-1, 1].flatMap(s =>
         [-0.02, 0.004, 0.026].map(z => [
           Forme.cylindre(0.003, 0.003, 0.034, 4),
@@ -221,28 +221,28 @@ const ceBg = Forme.enNombreAvecContour(
   ),
   ceNg = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.024, 8, 6), '#1d1a1a', Forme.placeSimple(0, 0.015, 0, 0.95, 0.7, 1.4)],
-      [Forme.boite(0.043, 0.012, 0.011), '#f08a24', Forme.placeSimple(0, 0.023, 0.006)],
-      [Forme.boite(0.04, 0.012, 0.01), '#f08a24', Forme.placeSimple(0, 0.022, -0.017)],
-      [Forme.sphere(0.012, 6, 5), '#1d1a1a', Forme.placeSimple(0, 0.014, 0.036)]
+      [Forme.sphere(0.024, 8, 6), '#1d1a1a', Forme.place(0, 0.015, 0, 0.95, 0.7, 1.4)],
+      [Forme.boite(0.043, 0.012, 0.011), '#f08a24', Forme.place(0, 0.023, 0.006)],
+      [Forme.boite(0.04, 0.012, 0.01), '#f08a24', Forme.place(0, 0.022, -0.017)],
+      [Forme.sphere(0.012, 6, 5), '#1d1a1a', Forme.place(0, 0.014, 0.036)]
     ]),
     12,
     0.006
   ),
   ceBo = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.034, 9, 7), '#7a5a34', Forme.placeSimple(0, 0, 0)],
-      [Forme.sphere(0.012, 5, 4), '#8d6c42', Forme.placeSimple(0.02, 0.02, 0.005)],
-      [Forme.sphere(0.012, 5, 4), '#674a29', Forme.placeSimple(-0.018, -0.012, 0.018)]
+      [Forme.sphere(0.034, 9, 7), '#7a5a34', Forme.place(0, 0, 0)],
+      [Forme.sphere(0.012, 5, 4), '#8d6c42', Forme.place(0.02, 0.02, 0.005)],
+      [Forme.sphere(0.012, 5, 4), '#674a29', Forme.place(-0.018, -0.012, 0.018)]
     ]),
     8,
     0.006
   ),
   ceCr = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.018, 6, 5), '#6b4d2c', Forme.placeSimple(0, 0.01, 0, 1.1, 0.7, 1)],
-      [Forme.sphere(0.015, 6, 5), '#7a5a34', Forme.placeSimple(0.02, 0.008, 0.008, 1, 0.7, 1)],
-      [Forme.sphere(0.014, 6, 5), '#5d4225', Forme.placeSimple(-0.016, 0.008, 0.012, 1, 0.7, 1)]
+      [Forme.sphere(0.018, 6, 5), '#6b4d2c', Forme.place(0, 0.01, 0, 1.1, 0.7, 1)],
+      [Forme.sphere(0.015, 6, 5), '#7a5a34', Forme.place(0.02, 0.008, 0.008, 1, 0.7, 1)],
+      [Forme.sphere(0.014, 6, 5), '#5d4225', Forme.place(-0.016, 0.008, 0.012, 1, 0.7, 1)]
     ]),
     16,
     0.005
@@ -252,7 +252,7 @@ const ceWg = Forme.enNombreAvecContour(
     [0, 1, 2, 3, 4].map(i => [
       Forme.sphere(0.011 - (i === 4 ? 0.002 : 0), 6, 5),
       i === 2 ? '#e8958c' : '#d9776d',
-      Forme.placeSimple(0.006 * Math.sin(i * 1.6), 0.012 + i * 0.013, 0.004 * i)
+      Forme.place(0.006 * Math.sin(i * 1.6), 0.012 + i * 0.013, 0.004 * i)
     ])
   ),
   10,
@@ -264,31 +264,31 @@ const ceMm = cercleDeVie.geometrie('#22222a'),
   ceMR = cercleDeVie.matiere(-1);
 const ceMo = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.1, 10, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.42, 1.5)],
-      [Forme.sphere(0.05, 8, 6), '#ffffff', Forme.placeSimple(0, 0.005, 0.15, 1, 0.6, 1.1)]
+      [Forme.sphere(0.1, 10, 7), '#ffffff', Forme.place(0, 0, 0, 1, 0.42, 1.5)],
+      [Forme.sphere(0.05, 8, 6), '#ffffff', Forme.place(0, 0.005, 0.15, 1, 0.6, 1.1)]
     ]),
     14,
     0.009
   ),
-  ceFe = Forme.enNombre(Forme.assembler([[Forme.sphere(0.02, 5, 3), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.18, 1.7)]]), 72);
+  ceFe = Forme.enNombre(Forme.assembler([[Forme.sphere(0.02, 5, 3), '#ffffff', Forme.place(0, 0, 0, 1, 0.18, 1.7)]]), 72);
 const ceTe = Forme.enNombre(
-  Forme.assembler([[Forme.sphere(0.3, 14, 5), '#5a3d26', Forme.placeSimple(0, 0, 0, 1, 0.035, 1)]]),
+  Forme.assembler([[Forme.sphere(0.3, 14, 5), '#5a3d26', Forme.place(0, 0, 0, 1, 0.035, 1)]]),
   26,
   new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false })
 );
 const ceLg = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.055, 0.07, 0.52, 8), '#ffffff', Forme.placeSimple(0, 0.05, 0, 1, 1, 1, Math.PI / 2)],
-      [Forme.cylindre(0.056, 0.056, 0.012, 8), '#e8cfa0', Forme.placeSimple(0, 0.05, 0.262, 1, 1, 1, Math.PI / 2)],
-      [Forme.cylindre(0.016, 0.022, 0.12, 5), '#ffffff', Forme.placeSimple(0.05, 0.1, 0.06, 1, 1, 1, 0.5)]
+      [Forme.cylindre(0.055, 0.07, 0.52, 8), '#ffffff', Forme.place(0, 0.05, 0, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.056, 0.056, 0.012, 8), '#e8cfa0', Forme.place(0, 0.05, 0.262, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.016, 0.022, 0.12, 5), '#ffffff', Forme.place(0.05, 0.1, 0.06, 1, 1, 1, 0.5)]
     ]),
     8,
     0.012
   ),
   ceLm = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.05, 7, 5), '#6fae3f', Forme.placeSimple(0, 0.098, 0.02, 1.05, 0.32, 2.6)],
-      [Forme.sphere(0.035, 7, 5), '#83c24d', Forme.placeSimple(0.03, 0.09, -0.14, 1, 0.35, 1.5)]
+      [Forme.sphere(0.05, 7, 5), '#6fae3f', Forme.place(0, 0.098, 0.02, 1.05, 0.32, 2.6)],
+      [Forme.sphere(0.035, 7, 5), '#83c24d', Forme.place(0.03, 0.09, -0.14, 1, 0.35, 1.5)]
     ]),
     8
   ),
@@ -297,14 +297,14 @@ const ceLg = Forme.enNombreAvecContour(
     (() => {
       const g = new THREE.CylinderGeometry(0.0028, 0.0028, 0.085, 4);
       g.rotateZ(Math.PI / 2);
-      return Forme.assembler([[g, '#b08a52', Forme.placeSimple(0, 0, 0)]]);
+      return Forme.assembler([[g, '#b08a52', Forme.place(0, 0, 0)]]);
     })(),
     6
   ),
   ceCh = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.009, 0.012, 0.036, 6), '#f6ecd6', Forme.placeSimple(0, 0.016, 0)],
-      [new THREE.SphereGeometry(0.026, 9, 5, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.placeSimple(0, 0.03, 0, 1, 0.8, 1)]
+      [Forme.cylindre(0.009, 0.012, 0.036, 6), '#f6ecd6', Forme.place(0, 0.016, 0)],
+      [new THREE.SphereGeometry(0.026, 9, 5, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.place(0, 0.03, 0, 1, 0.8, 1)]
     ]),
     64,
     0.006
@@ -319,11 +319,11 @@ const cePf = Forme.enNombre(
     ),
     56
   ),
-  cePt = Forme.enNombre(Forme.assembler([[Forme.cylindre(0.0045, 0.005, 0.12, 5), '#8fc26a', Forme.placeSimple(0, 0.06, 0)]]), 56),
+  cePt = Forme.enNombre(Forme.assembler([[Forme.cylindre(0.0045, 0.005, 0.12, 5), '#8fc26a', Forme.place(0, 0.06, 0)]]), 56),
   cePh = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.024, 9, 6), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.55, 1)],
-      [Forme.sphere(0.014, 7, 5), '#ffffff', Forme.placeSimple(0, 0.009, 0, 1, 0.7, 1)]
+      [Forme.sphere(0.024, 9, 6), '#ffffff', Forme.place(0, 0, 0, 1, 0.55, 1)],
+      [Forme.sphere(0.014, 7, 5), '#ffffff', Forme.place(0, 0.009, 0, 1, 0.7, 1)]
     ]),
     56,
     0.005
@@ -335,36 +335,36 @@ const cePf = Forme.enNombre(
   ),
   ceGr = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.0022, 0.0022, 0.03, 3), '#8a7a5a', Forme.placeSimple(0, -0.012, 0)],
-      [Forme.cone(0.017, 0.01, 7), '#ffffff', Forme.placeSimple(0, 0.008, 0, 1, 1, 1, Math.PI)],
-      [Forme.sphere(0.004, 4, 3), '#5a4a32', Forme.placeSimple(0, -0.028, 0)]
+      [Forme.cylindre(0.0022, 0.0022, 0.03, 3), '#8a7a5a', Forme.place(0, -0.012, 0)],
+      [Forme.cone(0.017, 0.01, 7), '#ffffff', Forme.place(0, 0.008, 0, 1, 1, 1, Math.PI)],
+      [Forme.sphere(0.004, 4, 3), '#5a4a32', Forme.place(0, -0.028, 0)]
     ]),
     48
   );
 const ceRg = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.11, 10, 7), '#ffffff', Forme.placeSimple(0, 0.075, 0, 1.1, 0.85, 1.1)],
-      [Forme.sphere(0.085, 9, 7), '#eaf3e0', Forme.placeSimple(0.1, 0.06, 0.03, 1, 0.85, 1)],
-      [Forme.sphere(0.085, 9, 7), '#dfeccf', Forme.placeSimple(-0.09, 0.055, -0.04, 1, 0.85, 1)],
-      [Forme.sphere(0.07, 9, 7), '#f2f8ea', Forme.placeSimple(-0.02, 0.06, 0.1, 1, 0.85, 1)],
-      [Forme.cylindre(0.005, 0.007, 0.17, 4), '#8a6248', Forme.placeSimple(0.05, 0.13, -0.05, 1, 1, 1, 0.7)],
-      [Forme.cylindre(0.005, 0.007, 0.15, 4), '#8a6248', Forme.placeSimple(-0.06, 0.13, 0.03, 1, 1, 1, -0.6)]
+      [Forme.sphere(0.11, 10, 7), '#ffffff', Forme.place(0, 0.075, 0, 1.1, 0.85, 1.1)],
+      [Forme.sphere(0.085, 9, 7), '#eaf3e0', Forme.place(0.1, 0.06, 0.03, 1, 0.85, 1)],
+      [Forme.sphere(0.085, 9, 7), '#dfeccf', Forme.place(-0.09, 0.055, -0.04, 1, 0.85, 1)],
+      [Forme.sphere(0.07, 9, 7), '#f2f8ea', Forme.place(-0.02, 0.06, 0.1, 1, 0.85, 1)],
+      [Forme.cylindre(0.005, 0.007, 0.17, 4), '#8a6248', Forme.place(0.05, 0.13, -0.05, 1, 1, 1, 0.7)],
+      [Forme.cylindre(0.005, 0.007, 0.15, 4), '#8a6248', Forme.place(-0.06, 0.13, 0.03, 1, 1, 1, -0.6)]
     ]),
     14,
     0.011
   ),
   ceRb = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.013, 6, 5), '#ffffff', Forme.placeSimple(0, 0, 0)],
-      [Forme.sphere(0.009, 5, 4), '#ffffff', Forme.placeSimple(0.008, 0.007, 0.003)]
+      [Forme.sphere(0.013, 6, 5), '#ffffff', Forme.place(0, 0, 0)],
+      [Forme.sphere(0.009, 5, 4), '#ffffff', Forme.place(0.008, 0.007, 0.003)]
     ]),
     170
   );
 const ceGm = (() => {
     const g = new THREE.Group(),
       geo = Forme.assembler([
-        [Forme.sphere(0.05, 12, 9), '#ffffff', Forme.placeSimple(0, 0, 0)],
-        [Forme.cone(0.044, 0.11, 12), '#ffffff', Forme.placeSimple(0, 0.066, 0)]
+        [Forme.sphere(0.05, 12, 9), '#ffffff', Forme.place(0, 0, 0)],
+        [Forme.cone(0.044, 0.11, 12), '#ffffff', Forme.place(0, 0.066, 0)]
       ]),
       m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#ffd24a' })),
       h = new THREE.Mesh(geo, Forme.matiereDuContour(0.012)),

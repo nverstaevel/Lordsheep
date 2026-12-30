@@ -235,23 +235,19 @@ function gnBoule(o) {
     const u = i / (N - 1),
       a = -2.5 + u * 3.9,
       e = 0.2 + 0.15 * Math.sin(Math.PI * Math.min(1, u * 1.15));
-    L.push([Forme.sphere(e, 11, 8), o.c, Forme.placeSimple(Math.cos(a) * 0.3, e * 0.86, Math.sin(a) * 0.3)]);
+    L.push([Forme.sphere(e, 11, 8), o.c, Forme.place(Math.cos(a) * 0.3, e * 0.86, Math.sin(a) * 0.3)]);
   }
-  L.push([Forme.sphere(0.3, 10, 7), o.v || o.c, Forme.placeSimple(0, 0.2, 0, 1, 0.8, 1)]);
+  L.push([Forme.sphere(0.3, 10, 7), o.v || o.c, Forme.place(0, 0.2, 0, 1, 0.8, 1)]);
   const a = 1.75,
     hx = Math.cos(a) * 0.33,
     hz = Math.sin(a) * 0.33;
   L.push(
-    [Forme.sphere(0.17, 11, 9), o.t || o.c, Forme.placeSimple(hx - 0.06, 0.2, hz - 0.02, 1.05, 0.9, 1)],
+    [Forme.sphere(0.17, 11, 9), o.t || o.c, Forme.place(hx - 0.06, 0.2, hz - 0.02, 1.05, 0.9, 1)],
     [Forme.sphere(0.09, 9, 7), o.m || o.c, matriceTournee(hx - 0.2, 0.15, hz - 0.09, 0.8, 0.75, 1.25, 0, -2.1)],
-    [Forme.sphere(0.028, 6, 5), '#15100c', Forme.placeSimple(hx - 0.3, 0.165, hz - 0.14)]
+    [Forme.sphere(0.028, 6, 5), '#15100c', Forme.place(hx - 0.3, 0.165, hz - 0.14)]
   );
   for (const s of [1, -1])
-    L.push([
-      Forme.sphere(0.055, 7, 6),
-      o.e || o.c,
-      Forme.placeSimple(hx + 0.03 + (s > 0 ? 0.06 : -0.05), 0.335, hz + s * 0.085, 0.8, 1, 0.8)
-    ]);
+    L.push([Forme.sphere(0.055, 7, 6), o.e || o.c, Forme.place(hx + 0.03 + (s > 0 ? 0.06 : -0.05), 0.335, hz + s * 0.085, 0.8, 1, 0.8)]);
   L.push(
     [Forme.boite(0.05, 0.012, 0.016), '#1b1410', matriceTournee(hx - 0.145, 0.25, hz + 0.055, 1, 1, 1, 0, 0.5)],
     [Forme.boite(0.05, 0.012, 0.016), '#1b1410', matriceTournee(hx - 0.1, 0.27, hz - 0.12, 1, 1, 1, 0, 0.5)]
@@ -262,7 +258,7 @@ function gnBoule(o) {
       L.push([
         Forme.sphere(0.085 - i * 0.008, 7, 6),
         o.q,
-        Forme.placeSimple(Math.cos(b) * (0.44 - i * 0.02), 0.09, Math.sin(b) * (0.44 - i * 0.02))
+        Forme.place(Math.cos(b) * (0.44 - i * 0.02), 0.09, Math.sin(b) * (0.44 - i * 0.02))
       ]);
     }
   if (o.x) L.push(...o.x(hx, hz));
@@ -333,21 +329,21 @@ const gnDM = {
   )
 };
 const gnTaille = { marmotte: 0.27, ours: 0.82, blaireau: 0.4, herisson: 0.24 };
-const gnPai = Forme.enNombreAvecContour(Forme.assembler([[Forme.boite(0.1, 0.006, 0.007), '#ffffff', Forme.placeSimple(0, 0, 0)]]), 64, 0),
+const gnPai = Forme.enNombreAvecContour(Forme.assembler([[Forme.boite(0.1, 0.006, 0.007), '#ffffff', Forme.place(0, 0, 0)]]), 64, 0),
   gnTan = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.3, 14, 8), '#f2f7ff', Forme.placeSimple(0, -0.05, 0, 1.15, 0.72, 1)],
-      [Forme.sphere(0.2, 10, 7), '#8a6a4a', Forme.placeSimple(0, -0.03, 0.13, 1.05, 0.85, 0.9)],
-      [Forme.sphere(0.135, 10, 8), '#1c130c', Forme.placeSimple(0, 0.015, 0.215, 1.05, 0.95, 0.85)],
-      [Forme.sphere(0.05, 6, 5), '#9a9388', Forme.placeSimple(0.2, 0.01, 0.2)],
-      [Forme.sphere(0.035, 6, 5), '#b0a898', Forme.placeSimple(-0.2, 0.01, 0.21)]
+      [Forme.sphere(0.3, 14, 8), '#f2f7ff', Forme.place(0, -0.05, 0, 1.15, 0.72, 1)],
+      [Forme.sphere(0.2, 10, 7), '#8a6a4a', Forme.place(0, -0.03, 0.13, 1.05, 0.85, 0.9)],
+      [Forme.sphere(0.135, 10, 8), '#1c130c', Forme.place(0, 0.015, 0.215, 1.05, 0.95, 0.85)],
+      [Forme.sphere(0.05, 6, 5), '#9a9388', Forme.place(0.2, 0.01, 0.2)],
+      [Forme.sphere(0.035, 6, 5), '#b0a898', Forme.place(-0.2, 0.01, 0.21)]
     ]),
     2,
     0.014
   );
 const gnFeu = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.17, 10, 7), '#8a5a30', Forme.placeSimple(0, -0.03, 0, 1, 0.62, 1)],
+    [Forme.sphere(0.17, 10, 7), '#8a5a30', Forme.place(0, -0.03, 0, 1, 0.62, 1)],
     ...Array.from({ length: 34 }, (_, i) => {
       const a = i * 2.4,
         r = 0.05 + 0.145 * Math.sqrt(i / 34),
@@ -364,18 +360,18 @@ const gnFeu = Forme.enNombreAvecContour(
 );
 const gnTasM = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.17, 14, 8), '#ffffff', Forme.placeSimple(0, -0.05, 0, 1, 0.62, 1)],
-      [Forme.sphere(0.05, 7, 5), '#ffffff', Forme.placeSimple(0.15, 0, 0.05)],
-      [Forme.sphere(0.04, 7, 5), '#eaf3ff', Forme.placeSimple(-0.13, 0, 0.1)],
-      [Forme.sphere(0.045, 7, 5), '#ffffff', Forme.placeSimple(-0.03, 0, -0.16)]
+      [Forme.sphere(0.17, 14, 8), '#ffffff', Forme.place(0, -0.05, 0, 1, 0.62, 1)],
+      [Forme.sphere(0.05, 7, 5), '#ffffff', Forme.place(0.15, 0, 0.05)],
+      [Forme.sphere(0.04, 7, 5), '#eaf3ff', Forme.place(-0.13, 0, 0.1)],
+      [Forme.sphere(0.045, 7, 5), '#ffffff', Forme.place(-0.03, 0, -0.16)]
     ]),
     5,
     0.01
   ),
   gnCapM = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.1, 10, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 0.95, 0.34, 1.5)],
-      [Forme.sphere(0.05, 8, 5), '#f2f8ff', Forme.placeSimple(0.02, 0.022, 0.06, 1, 0.5, 1.2)]
+      [Forme.sphere(0.1, 10, 7), '#ffffff', Forme.place(0, 0, 0, 0.95, 0.34, 1.5)],
+      [Forme.sphere(0.05, 8, 5), '#f2f8ff', Forme.place(0.02, 0.022, 0.06, 1, 0.5, 1.2)]
     ]),
     26,
     0.005
@@ -414,27 +410,27 @@ const gnNNE = (p, out) => {
 /* --- les mésanges à longue queue : une ficelle de plumes le jour, une boule sur la branche la nuit --- */
 const gnMeM = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.03, 10, 8), '#f3e6e2', Forme.placeSimple(0, 0.034, 0)],
-      [Forme.sphere(0.026, 9, 7), '#d9a59c', Forme.placeSimple(0, 0.038, -0.012, 1, 0.9, 1)],
-      [Forme.sphere(0.022, 9, 7), '#ffffff', Forme.placeSimple(0, 0.062, 0.012)],
-      [Forme.boite(0.008, 0.006, 0.034), '#2a2628', Forme.placeSimple(0.013, 0.079, 0.004)],
-      [Forme.boite(0.008, 0.006, 0.034), '#2a2628', Forme.placeSimple(-0.013, 0.079, 0.004)],
-      [Forme.cone(0.004, 0.009, 4), '#2a2628', Forme.placeSimple(0, 0.06, 0.036, 1, 1, 1, Math.PI / 2)],
-      [Forme.sphere(0.0034, 5, 4), '#111111', Forme.placeSimple(0.012, 0.066, 0.029)],
-      [Forme.sphere(0.0034, 5, 4), '#111111', Forme.placeSimple(-0.012, 0.066, 0.029)],
-      [Forme.boite(0.009, 0.004, 0.075), '#2a2628', Forme.placeSimple(0, 0.03, -0.062, 1, 1, 1, -0.25)],
-      [Forme.boite(0.016, 0.003, 0.05), '#ffffff', Forme.placeSimple(0, 0.027, -0.05, 1, 1, 1, -0.25)]
+      [Forme.sphere(0.03, 10, 8), '#f3e6e2', Forme.place(0, 0.034, 0)],
+      [Forme.sphere(0.026, 9, 7), '#d9a59c', Forme.place(0, 0.038, -0.012, 1, 0.9, 1)],
+      [Forme.sphere(0.022, 9, 7), '#ffffff', Forme.place(0, 0.062, 0.012)],
+      [Forme.boite(0.008, 0.006, 0.034), '#2a2628', Forme.place(0.013, 0.079, 0.004)],
+      [Forme.boite(0.008, 0.006, 0.034), '#2a2628', Forme.place(-0.013, 0.079, 0.004)],
+      [Forme.cone(0.004, 0.009, 4), '#2a2628', Forme.place(0, 0.06, 0.036, 1, 1, 1, Math.PI / 2)],
+      [Forme.sphere(0.0034, 5, 4), '#111111', Forme.place(0.012, 0.066, 0.029)],
+      [Forme.sphere(0.0034, 5, 4), '#111111', Forme.place(-0.012, 0.066, 0.029)],
+      [Forme.boite(0.009, 0.004, 0.075), '#2a2628', Forme.place(0, 0.03, -0.062, 1, 1, 1, -0.25)],
+      [Forme.boite(0.016, 0.003, 0.05), '#ffffff', Forme.place(0, 0.027, -0.05, 1, 1, 1, -0.25)]
     ]),
     cielDeGrandeNuit.mes,
     0.005
   ),
   gnMeL = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.boite(0.034, 0.004, 0.024), '#4a4044', Forme.placeSimple(0.03, 0, 0)]]),
+    Forme.assembler([[Forme.boite(0.034, 0.004, 0.024), '#4a4044', Forme.place(0.03, 0, 0)]]),
     cielDeGrandeNuit.mes,
     0.003
   ),
   gnMeR = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.boite(0.034, 0.004, 0.024), '#4a4044', Forme.placeSimple(-0.03, 0, 0)]]),
+    Forme.assembler([[Forme.boite(0.034, 0.004, 0.024), '#4a4044', Forme.place(-0.03, 0, 0)]]),
     cielDeGrandeNuit.mes,
     0.003
   ),
@@ -489,7 +485,7 @@ const gnPnM = Forme.enNombreAvecContour(
     [Forme.boite(0.007, 0.06, 0.004), '#6fae58', matriceTournee(0.013, 0.03, 0, 1, 1, 1, 0.1, 0.6)],
     [Forme.boite(0.007, 0.052, 0.004), '#6fae58', matriceTournee(-0.012, 0.026, 0.004, 1, 1, 1, -0.2, -0.5)],
     [Forme.cylindre(0.002, 0.002, 0.02, 4), '#5f9a4a', matriceTournee(0, 0.077, 0.01, 1, 1, 1, 1.2, 0)],
-    [Forme.sphere(0.0065, 6, 5), '#7fb562', Forme.placeSimple(0, 0.073, 0.019)],
+    [Forme.sphere(0.0065, 6, 5), '#7fb562', Forme.place(0, 0.073, 0.019)],
     ...[0, 1, 2].map(i => [
       Forme.sphere(0.0085, 6, 5),
       '#ffffff',

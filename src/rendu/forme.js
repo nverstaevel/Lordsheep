@@ -4,8 +4,8 @@ class Forme {
     return new THREE.SphereGeometry(r, w, h);
   }
 
-  static cylindre(a, b, h, s = 8) {
-    return new THREE.CylinderGeometry(a, b, h, s);
+  static cylindre(a, b, h, s = 8, etages = 1, ouvert = false) {
+    return new THREE.CylinderGeometry(a, b, h, s, etages, ouvert);
   }
 
   static boite(w, h, d) {
@@ -55,10 +55,6 @@ class Forme {
     );
   }
 
-  static placeSimple(x, y, z, sx = 1, sy = 1, sz = 1, rx = 0) {
-    return new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0)), new V3(sx, sy, sz));
-  }
-
   static point(x, y, z) {
     return new V3(x, y, z);
   }
@@ -72,8 +68,8 @@ class Forme {
 
   static yeux(x, y, z, r = 0.012) {
     return [
-      [Forme.sphere(r, 5, 4), '#111111', Forme.placeSimple(x, y, z)],
-      [Forme.sphere(r, 5, 4), '#111111', Forme.placeSimple(-x, y, z)]
+      [Forme.sphere(r, 5, 4), '#111111', Forme.place(x, y, z)],
+      [Forme.sphere(r, 5, 4), '#111111', Forme.place(-x, y, z)]
     ];
   }
 

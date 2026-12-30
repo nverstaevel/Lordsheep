@@ -153,17 +153,17 @@ const rvReed = Forme.enNombreAvecContour(
       [-0.035, 0.03, 0.45, 0.14],
       [0.01, -0.04, 0.36, 0.02],
       [-0.02, -0.03, 0.3, -0.2]
-    ].map(([x, z, h, r]) => [Forme.cone(0.011, h, 4), h > 0.4 ? '#6f9a3a' : '#86b048', Forme.placeSimple(x, h / 2, z, 1, 1, 1, r, r)]),
-    [Forme.cylindre(0.017, 0.017, 0.085, 7), '#7a4a26', Forme.placeSimple(0.012, 0.5, 0.012)],
-    [Forme.cylindre(0.014, 0.014, 0.07, 7), '#8a5630', Forme.placeSimple(0.052, 0.43, -0.02)]
+    ].map(([x, z, h, r]) => [Forme.cone(0.011, h, 4), h > 0.4 ? '#6f9a3a' : '#86b048', Forme.place(x, h / 2, z, 1, 1, 1, r, r)]),
+    [Forme.cylindre(0.017, 0.017, 0.085, 7), '#7a4a26', Forme.place(0.012, 0.5, 0.012)],
+    [Forme.cylindre(0.014, 0.014, 0.07, 7), '#8a5630', Forme.place(0.052, 0.43, -0.02)]
   ]),
   RIVE.touffes,
   0.006
 );
 const rvPad = Forme.enNombreAvecContour(
   Forme.assembler([
-    [new THREE.CylinderGeometry(0.075, 0.07, 0.008, 14, 1, false, 0.25, TAU - 0.5), '#4f9a4a', Forme.placeSimple(0, 0, 0)],
-    [new THREE.CylinderGeometry(0.05, 0.05, 0.009, 12, 1, false, 0.3, TAU - 0.6), '#6ab55c', Forme.placeSimple(0, 0.001, 0)]
+    [new THREE.CylinderGeometry(0.075, 0.07, 0.008, 14, 1, false, 0.25, TAU - 0.5), '#4f9a4a', Forme.place(0, 0, 0)],
+    [new THREE.CylinderGeometry(0.05, 0.05, 0.009, 12, 1, false, 0.3, TAU - 0.6), '#6ab55c', Forme.place(0, 0.001, 0)]
   ]),
   RIVE.pads,
   0.006
@@ -172,34 +172,34 @@ const rvLot = Forme.enNombreAvecContour(
   Forme.assembler([
     ...[0, 1, 2, 3, 4, 5, 6].map(i => {
       const a = (i * TAU) / 7;
-      return [Forme.sphere(0.02, 6, 4), '#ffb7d2', Forme.placeSimple(Math.cos(a) * 0.021, 0.016, Math.sin(a) * 0.021, 0.75, 0.55, 0.75)];
+      return [Forme.sphere(0.02, 6, 4), '#ffb7d2', Forme.place(Math.cos(a) * 0.021, 0.016, Math.sin(a) * 0.021, 0.75, 0.55, 0.75)];
     }),
     ...[0, 1, 2, 3].map(i => {
       const a = (i * TAU) / 4 + 0.4;
-      return [Forme.sphere(0.015, 6, 4), '#ffe1ec', Forme.placeSimple(Math.cos(a) * 0.01, 0.026, Math.sin(a) * 0.01, 0.7, 0.8, 0.7)];
+      return [Forme.sphere(0.015, 6, 4), '#ffe1ec', Forme.place(Math.cos(a) * 0.01, 0.026, Math.sin(a) * 0.01, 0.7, 0.8, 0.7)];
     }),
-    [Forme.sphere(0.008, 6, 4), '#ffd23f', Forme.placeSimple(0, 0.036, 0)]
+    [Forme.sphere(0.008, 6, 4), '#ffd23f', Forme.place(0, 0.036, 0)]
   ]),
   RIVE.pads,
   0.004
 );
 const rvBug = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.006, 0.004, 0.1, 6), '#2f9fd0', Forme.placeSimple(0, 0, -0.045, 1, 1, 1, Math.PI / 2)],
-    [Forme.sphere(0.013, 7, 5), '#1f7fae', Forme.placeSimple(0, 0, 0.012, 1, 1, 1.3)],
-    [Forme.sphere(0.012, 7, 5), '#1c5f7a', Forme.placeSimple(0, 0.002, 0.034)],
-    [Forme.sphere(0.007, 5, 4), '#7fe0c0', Forme.placeSimple(0.009, 0.006, 0.038)],
-    [Forme.sphere(0.007, 5, 4), '#7fe0c0', Forme.placeSimple(-0.009, 0.006, 0.038)]
+    [Forme.cylindre(0.006, 0.004, 0.1, 6), '#2f9fd0', Forme.place(0, 0, -0.045, 1, 1, 1, Math.PI / 2)],
+    [Forme.sphere(0.013, 7, 5), '#1f7fae', Forme.place(0, 0, 0.012, 1, 1, 1.3)],
+    [Forme.sphere(0.012, 7, 5), '#1c5f7a', Forme.place(0, 0.002, 0.034)],
+    [Forme.sphere(0.007, 5, 4), '#7fe0c0', Forme.place(0.009, 0.006, 0.038)],
+    [Forme.sphere(0.007, 5, 4), '#7fe0c0', Forme.place(-0.009, 0.006, 0.038)]
   ]),
   RIVE.bugs,
   0.003
 );
 const rvWing = Forme.enNombre(
   Forme.assembler([
-    [Forme.boite(0.09, 0.001, 0.02), '#dff6ff', Forme.placeSimple(0.052, 0.008, 0.016)],
-    [Forme.boite(0.08, 0.001, 0.022), '#dff6ff', Forme.placeSimple(0.048, 0.008, -0.008)],
-    [Forme.boite(0.09, 0.001, 0.02), '#dff6ff', Forme.placeSimple(-0.052, 0.008, 0.016)],
-    [Forme.boite(0.08, 0.001, 0.022), '#dff6ff', Forme.placeSimple(-0.048, 0.008, -0.008)]
+    [Forme.boite(0.09, 0.001, 0.02), '#dff6ff', Forme.place(0.052, 0.008, 0.016)],
+    [Forme.boite(0.08, 0.001, 0.022), '#dff6ff', Forme.place(0.048, 0.008, -0.008)],
+    [Forme.boite(0.09, 0.001, 0.02), '#dff6ff', Forme.place(-0.052, 0.008, 0.016)],
+    [Forme.boite(0.08, 0.001, 0.022), '#dff6ff', Forme.place(-0.048, 0.008, -0.008)]
   ]),
   RIVE.bugs,
   new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
@@ -207,8 +207,8 @@ const rvWing = Forme.enNombre(
 Z2M.push(rvWing);
 const rvMush = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.014, 0.02, 0.06, 7), '#f3ead8', Forme.placeSimple(0, 0.03, 0)],
-    [new THREE.SphereGeometry(0.045, 10, 6, 0, TAU, 0, Math.PI / 2), '#d8402f', Forme.placeSimple(0, 0.052, 0, 1, 0.85, 1)],
+    [Forme.cylindre(0.014, 0.02, 0.06, 7), '#f3ead8', Forme.place(0, 0.03, 0)],
+    [new THREE.SphereGeometry(0.045, 10, 6, 0, TAU, 0, Math.PI / 2), '#d8402f', Forme.place(0, 0.052, 0, 1, 0.85, 1)],
     ...[
       [0, 0.09, 0],
       [0.024, 0.08, 0.012],
@@ -216,9 +216,9 @@ const rvMush = Forme.enNombreAvecContour(
       [0.002, 0.08, -0.028],
       [-0.03, 0.068, -0.012],
       [0.032, 0.066, -0.014]
-    ].map(([x, y, z]) => [Forme.sphere(0.0075, 5, 4), '#fff8ec', Forme.placeSimple(x, y, z, 1, 0.6, 1)]),
-    [Forme.cylindre(0.009, 0.012, 0.035, 6), '#f3ead8', Forme.placeSimple(0.05, 0.017, 0.02)],
-    [new THREE.SphereGeometry(0.027, 8, 5, 0, TAU, 0, Math.PI / 2), '#c98a4a', Forme.placeSimple(0.05, 0.032, 0.02, 1, 0.8, 1)]
+    ].map(([x, y, z]) => [Forme.sphere(0.0075, 5, 4), '#fff8ec', Forme.place(x, y, z, 1, 0.6, 1)]),
+    [Forme.cylindre(0.009, 0.012, 0.035, 6), '#f3ead8', Forme.place(0.05, 0.017, 0.02)],
+    [new THREE.SphereGeometry(0.027, 8, 5, 0, TAU, 0, Math.PI / 2), '#c98a4a', Forme.place(0.05, 0.032, 0.02, 1, 0.8, 1)]
   ]),
   RIVE.champi,
   0.006

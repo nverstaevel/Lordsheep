@@ -488,9 +488,9 @@ function mtDegage(dt) {
 const cyM = (() => {
     const g = new THREE.Group(),
       geo = Forme.assembler([
-        [Forme.sphere(0.1, 14, 10), '#ffffff', Forme.placeSimple(0, 0, 0)],
-        [Forme.cone(0.088, 0.17, 14), '#ffffff', Forme.placeSimple(0, 0.115, 0)],
-        [Forme.sphere(0.026, 8, 6), '#ffffff', Forme.placeSimple(0.035, 0.03, 0.085)]
+        [Forme.sphere(0.1, 14, 10), '#ffffff', Forme.place(0, 0, 0)],
+        [Forme.cone(0.088, 0.17, 14), '#ffffff', Forme.place(0, 0.115, 0)],
+        [Forme.sphere(0.026, 8, 6), '#ffffff', Forme.place(0.035, 0.03, 0.085)]
       ]),
       m = new THREE.Mesh(geo, Forme.matiereBD({ color: '#3fb2f2', emissive: '#1c5f94' })),
       h = new THREE.Mesh(geo, Forme.matiereDuContour(0.016)),

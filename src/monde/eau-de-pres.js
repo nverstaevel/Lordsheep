@@ -112,13 +112,13 @@ class EauDePres extends Systeme {
 const eauDePres = new EauDePres();
 const edGe = Forme.enNombre(
   (() => {
-    const L = [[Forme.sphere(0.006, 6, 5), '#3a3026', Forme.placeSimple(0, 0.007, 0, 0.6, 0.55, 2.4)]];
+    const L = [[Forme.sphere(0.006, 6, 5), '#3a3026', Forme.place(0, 0.007, 0, 0.6, 0.55, 2.4)]];
     /* deux grandes paires de pattes, en croix sur l'eau */
     for (const a of [0.6, -0.6]) {
       const g = new THREE.CylinderGeometry(0.0012, 0.0012, 0.058, 3);
       g.rotateZ(Math.PI / 2);
       g.rotateY(a);
-      L.push([g, '#4a3d30', Forme.placeSimple(0, 0.004, 0)]);
+      L.push([g, '#4a3d30', Forme.place(0, 0.004, 0)]);
     }
     return Forme.assembler(L);
   })(),

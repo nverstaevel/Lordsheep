@@ -155,11 +155,11 @@ z9Mat.onBeforeCompile = sh => {
 z9Mat.customProgramCacheKey = () => 'banc';
 const z9Fish = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.05, 8, 6), '#ffffff', Forme.placeSimple(0, 0, 0, 0.34, 0.5, 1.3)],
-    [Forme.sphere(0.047, 8, 5), '#5f86a8', Forme.placeSimple(0, 0.008, -0.002, 0.33, 0.46, 1.24)],
-    [Forme.cone(0.034, 0.05, 4), '#8fb0c8', Forme.placeSimple(0, 0, -0.082, 0.35, 1, 1, Math.PI / 2)],
-    [Forme.sphere(0.008, 5, 4), '#10202c', Forme.placeSimple(0.013, 0.008, 0.045)],
-    [Forme.sphere(0.008, 5, 4), '#10202c', Forme.placeSimple(-0.013, 0.008, 0.045)]
+    [Forme.sphere(0.05, 8, 6), '#ffffff', Forme.place(0, 0, 0, 0.34, 0.5, 1.3)],
+    [Forme.sphere(0.047, 8, 5), '#5f86a8', Forme.place(0, 0.008, -0.002, 0.33, 0.46, 1.24)],
+    [Forme.cone(0.034, 0.05, 4), '#8fb0c8', Forme.place(0, 0, -0.082, 0.35, 1, 1, Math.PI / 2)],
+    [Forme.sphere(0.008, 5, 4), '#10202c', Forme.place(0.013, 0.008, 0.045)],
+    [Forme.sphere(0.008, 5, 4), '#10202c', Forme.place(-0.013, 0.008, 0.045)]
   ]),
   bancsDePoissons.n * bancsDePoissons.max,
   z9Mat

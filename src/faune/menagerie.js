@@ -24,19 +24,19 @@ class Menagerie {
 
   modeleAileDeChauveSouris(side) {
     return Forme.assembler([
-      [Forme.boite(0.13, 0.004, 0.06), '#4a3a4a', Forme.placeSimple(side * 0.065, 0, 0)],
-      [Forme.boite(0.07, 0.004, 0.05), '#4a3a4a', Forme.placeSimple(side * 0.1, 0, -0.035)]
+      [Forme.boite(0.13, 0.004, 0.06), '#4a3a4a', Forme.place(side * 0.065, 0, 0)],
+      [Forme.boite(0.07, 0.004, 0.05), '#4a3a4a', Forme.place(side * 0.1, 0, -0.035)]
     ]);
   }
 
   modeleAileDeChouette(side) {
     return Forme.assembler([
-      [Forme.sphere(0.075, 10, 6), OWC, Forme.placeSimple(side * 0.072, 0, 0, 1, 0.09, 0.55)],
-      [Forme.sphere(0.05, 8, 5), OWD, Forme.placeSimple(side * 0.115, -0.003, -0.018, 1, 0.08, 0.5)],
+      [Forme.sphere(0.075, 10, 6), OWC, Forme.place(side * 0.072, 0, 0, 1, 0.09, 0.55)],
+      [Forme.sphere(0.05, 8, 5), OWD, Forme.place(side * 0.115, -0.003, -0.018, 1, 0.08, 0.5)],
       ...[0, 1, 2].map(j => [
         Forme.sphere(0.007, 4, 3),
         '#b39468',
-        Forme.placeSimple(side * (0.04 + j * 0.03), 0.006, 0.012 - j * 0.004, 1, 0.5, 1.6)
+        Forme.place(side * (0.04 + j * 0.03), 0.006, 0.012 - j * 0.004, 1, 0.5, 1.6)
       ])
     ]);
   }
@@ -54,7 +54,7 @@ class Menagerie {
   }
 
   modeleAileDAbeille(side) {
-    return Forme.assembler([[Forme.boite(0.03, 0.002, 0.016), '#ffffff', Forme.placeSimple(side * 0.016, 0.012, 0.002)]]);
+    return Forme.assembler([[Forme.boite(0.03, 0.002, 0.016), '#ffffff', Forme.place(side * 0.016, 0.012, 0.002)]]);
   }
 
   commencer() {
@@ -1659,14 +1659,10 @@ class Menagerie {
 
   modeleAileDAigle(side) {
     return Forme.assembler([
-      [Forme.sphere(0.1, 10, 6), EGB, Forme.placeSimple(side * 0.09, 0, -0.005, 0.95, 0.08, 0.68)],
-      [Forme.sphere(0.07, 8, 6), EGL, Forme.placeSimple(side * 0.08, 0.004, 0.025, 1, 0.08, 0.45)],
-      [Forme.sphere(0.08, 8, 6), '#4a3220', Forme.placeSimple(side * 0.2, 0, -0.008, 1, 0.07, 0.7)],
-      ...[0, 1, 2, 3, 4].map(j => [
-        Forme.boite(0.085, 0.008, 0.017),
-        EGD,
-        Forme.placeSimple(side * (0.285 - j * 0.006), 0, 0.03 - j * 0.022)
-      ])
+      [Forme.sphere(0.1, 10, 6), EGB, Forme.place(side * 0.09, 0, -0.005, 0.95, 0.08, 0.68)],
+      [Forme.sphere(0.07, 8, 6), EGL, Forme.place(side * 0.08, 0.004, 0.025, 1, 0.08, 0.45)],
+      [Forme.sphere(0.08, 8, 6), '#4a3220', Forme.place(side * 0.2, 0, -0.008, 1, 0.07, 0.7)],
+      ...[0, 1, 2, 3, 4].map(j => [Forme.boite(0.085, 0.008, 0.017), EGD, Forme.place(side * (0.285 - j * 0.006), 0, 0.03 - j * 0.022)])
     ]);
   }
 
@@ -1684,11 +1680,11 @@ class Menagerie {
 
   modeleAileDeHeron(side) {
     return Forme.assembler([
-      [Forme.sphere(0.05, 9, 5), '#9aa7b6', Forme.placeSimple(side * 0.075, 0, 0.012, 1.75, 0.16, 1)],
+      [Forme.sphere(0.05, 9, 5), '#9aa7b6', Forme.place(side * 0.075, 0, 0.012, 1.75, 0.16, 1)],
       ...Array.from({ length: 9 }, (_, i) => [
         Forme.boite(0.026 + (i > 5 ? 0.004 : 0), 0.005, 0.1 + 0.006 * (i % 2) - (i > 6 ? 0.012 * (i - 6) : 0)),
         i > 3 ? '#2f3640' : '#8b96a3',
-        Forme.placeSimple(side * (0.02 + 0.029 * i), -0.001 * i, -0.03 + 0.003 * i, 1, 1, 1, 0, side * (i > 4 ? -0.16 * (i - 4) : 0))
+        Forme.place(side * (0.02 + 0.029 * i), -0.001 * i, -0.03 + 0.003 * i, 1, 1, 1, 0, side * (i > 4 ? -0.16 * (i - 4) : 0))
       ])
     ]);
   }

@@ -144,7 +144,7 @@ class Carrures {
       return [
         G,
         L[0][1],
-        Forme.placeSimple(Math.sign(x) * Math.max(0, Math.abs(x) - r * 0.35), bas + ry, z, 1, ry / rx, rz / rx, ar ? 0.22 : -0.12)
+        Forme.place(Math.sign(x) * Math.max(0, Math.abs(x) - r * 0.35), bas + ry, z, 1, ry / rx, rz / rx, ar ? 0.22 : -0.12)
       ];
     });
   }
@@ -165,11 +165,7 @@ class Carrures {
           rx = Math.max(r * 1.45, bx * 0.42),
           ry = Math.max(r * 1.5, (sommet - bas) / 2),
           rz = Math.max(r * 2, bz * (i ? 0.3 : 0.23));
-        return [
-          new THREE.SphereGeometry(rx, 14, 10),
-          c,
-          Forme.placeSimple(k * (x - r * 0.3), bas + ry, z, 1, ry / rx, rz / rx, i ? 0.2 : -0.12)
-        ];
+        return [new THREE.SphereGeometry(rx, 14, 10), c, Forme.place(k * (x - r * 0.3), bas + ry, z, 1, ry / rx, rz / rx, i ? 0.2 : -0.12)];
       })
     );
   }

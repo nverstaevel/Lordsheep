@@ -303,15 +303,15 @@ class AlliancesEtRuses {
   oiseaux(c, v, t, extra) {
     return Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.036, 9, 7), c, Forme.placeSimple(0, 0.05, 0, 0.85, 0.88, 1.35)],
-        [Forme.sphere(0.028, 8, 6), v, Forme.placeSimple(0, 0.043, 0.012, 0.82, 0.8, 1.25)],
-        [Forme.sphere(0.025, 8, 6), c, Forme.placeSimple(0, 0.088, 0.036)],
-        [Forme.boite(0.026, 0.007, t), extra ? '#1f2128' : '#4a5260', Forme.placeSimple(0, 0.052, -0.045 - t / 2)],
-        [Forme.cone(0.007, 0.03, 5), '#2b2b30', Forme.placeSimple(0, 0.085, 0.071, 1, 1, 1, Math.PI / 2)],
-        [Forme.sphere(0.0058, 5, 4), '#111111', Forme.placeSimple(0.017, 0.093, 0.048)],
-        [Forme.sphere(0.0058, 5, 4), '#111111', Forme.placeSimple(-0.017, 0.093, 0.048)],
-        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.placeSimple(0.011, 0.014, 0.004)],
-        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.placeSimple(-0.011, 0.014, 0.004)],
+        [Forme.sphere(0.036, 9, 7), c, Forme.place(0, 0.05, 0, 0.85, 0.88, 1.35)],
+        [Forme.sphere(0.028, 8, 6), v, Forme.place(0, 0.043, 0.012, 0.82, 0.8, 1.25)],
+        [Forme.sphere(0.025, 8, 6), c, Forme.place(0, 0.088, 0.036)],
+        [Forme.boite(0.026, 0.007, t), extra ? '#1f2128' : '#4a5260', Forme.place(0, 0.052, -0.045 - t / 2)],
+        [Forme.cone(0.007, 0.03, 5), '#2b2b30', Forme.place(0, 0.085, 0.071, 1, 1, 1, Math.PI / 2)],
+        [Forme.sphere(0.0058, 5, 4), '#111111', Forme.place(0.017, 0.093, 0.048)],
+        [Forme.sphere(0.0058, 5, 4), '#111111', Forme.place(-0.017, 0.093, 0.048)],
+        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.place(0.011, 0.014, 0.004)],
+        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.place(-0.011, 0.014, 0.004)],
         ...(extra || [])
       ]),
       extra ? this.geai : 1,
@@ -322,10 +322,10 @@ class AlliancesEtRuses {
   ondeGravite(s) {
     return Forme.enNombre(
       Forme.assembler([
-        [Forme.boite(0.045, 0.006, 0.044), '#cf9a86', Forme.placeSimple(s * 0.022, 0, 0)],
-        [Forme.boite(0.02, 0.0075, 0.018), '#3f8fe0', Forme.placeSimple(s * 0.045, 0.0005, 0.016)],
-        [Forme.boite(0.036, 0.006, 0.036), '#1f2128', Forme.placeSimple(s * 0.06, 0, -0.004)],
-        [Forme.boite(0.014, 0.007, 0.014), '#ffffff', Forme.placeSimple(s * 0.045, 0.0005, -0.012)]
+        [Forme.boite(0.045, 0.006, 0.044), '#cf9a86', Forme.place(s * 0.022, 0, 0)],
+        [Forme.boite(0.02, 0.0075, 0.018), '#3f8fe0', Forme.place(s * 0.045, 0.0005, 0.016)],
+        [Forme.boite(0.036, 0.006, 0.036), '#1f2128', Forme.place(s * 0.06, 0, -0.004)],
+        [Forme.boite(0.014, 0.007, 0.014), '#ffffff', Forme.place(s * 0.045, 0.0005, -0.012)]
       ]),
       this.geai
     );

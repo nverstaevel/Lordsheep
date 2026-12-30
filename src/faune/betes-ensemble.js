@@ -6,48 +6,48 @@ const EGL = '#8a6440',
   EGD = '#3a281a',
   EGG = '#c49a4c';
 const z2EagleGeo = Forme.assembler([
-  [Forme.sphere(0.09, 12, 10), EGB, Forme.placeSimple(0, 0, 0, 0.78, 0.72, 1.5)],
-  [Forme.sphere(0.07, 10, 8), '#563a24', Forme.placeSimple(0, -0.03, 0.04, 0.8, 0.65, 1.1)],
-  [Forme.sphere(0.06, 8, 6), EGL, Forme.placeSimple(0, 0.04, -0.03, 0.85, 0.4, 1.15)],
-  [Forme.sphere(0.042, 8, 6), EGB, Forme.placeSimple(0, 0.035, 0.11, 1, 1.1, 1)],
-  [Forme.boite(0.1, 0.012, 0.15), EGD, Forme.placeSimple(0, 0.005, -0.2)],
-  [Forme.boite(0.08, 0.013, 0.04), '#6e5030', Forme.placeSimple(0, 0.006, -0.13)],
-  [Forme.sphere(0.03, 8, 6), '#5a3d26', Forme.placeSimple(0.035, -0.055, 0.03, 1, 1.5, 1)],
-  [Forme.sphere(0.03, 8, 6), '#5a3d26', Forme.placeSimple(-0.035, -0.055, 0.03, 1, 1.5, 1)],
-  [Forme.cylindre(0.009, 0.008, 0.03, 5), '#e8b830', Forme.placeSimple(0.035, -0.098, 0.035)],
-  [Forme.cylindre(0.009, 0.008, 0.03, 5), '#e8b830', Forme.placeSimple(-0.035, -0.098, 0.035)],
+  [Forme.sphere(0.09, 12, 10), EGB, Forme.place(0, 0, 0, 0.78, 0.72, 1.5)],
+  [Forme.sphere(0.07, 10, 8), '#563a24', Forme.place(0, -0.03, 0.04, 0.8, 0.65, 1.1)],
+  [Forme.sphere(0.06, 8, 6), EGL, Forme.place(0, 0.04, -0.03, 0.85, 0.4, 1.15)],
+  [Forme.sphere(0.042, 8, 6), EGB, Forme.place(0, 0.035, 0.11, 1, 1.1, 1)],
+  [Forme.boite(0.1, 0.012, 0.15), EGD, Forme.place(0, 0.005, -0.2)],
+  [Forme.boite(0.08, 0.013, 0.04), '#6e5030', Forme.place(0, 0.006, -0.13)],
+  [Forme.sphere(0.03, 8, 6), '#5a3d26', Forme.place(0.035, -0.055, 0.03, 1, 1.5, 1)],
+  [Forme.sphere(0.03, 8, 6), '#5a3d26', Forme.place(-0.035, -0.055, 0.03, 1, 1.5, 1)],
+  [Forme.cylindre(0.009, 0.008, 0.03, 5), '#e8b830', Forme.place(0.035, -0.098, 0.035)],
+  [Forme.cylindre(0.009, 0.008, 0.03, 5), '#e8b830', Forme.place(-0.035, -0.098, 0.035)],
   ...[-1, 1].flatMap(x =>
     [0, 1, 2].map(j => [
       Forme.cone(0.005, 0.022, 4),
       '#2a2420',
-      Forme.placeSimple(x * 0.035 + (j - 1) * 0.008, -0.112, 0.048, 1, 1, 1, Math.PI / 2 + 0.6)
+      Forme.place(x * 0.035 + (j - 1) * 0.008, -0.112, 0.048, 1, 1, 1, Math.PI / 2 + 0.6)
     ])
   )
 ]);
 const z2EagleHeadGeo = Forme.assembler([
-  [Forme.sphere(0.045, 12, 10), EGG, Forme.placeSimple(0, 0.03, 0.02, 0.9, 0.88, 1.15)],
-  [Forme.sphere(0.038, 10, 8), '#d6ae5c', Forme.placeSimple(0, 0.036, -0.014, 1, 0.9, 0.95)],
-  [Forme.boite(0.064, 0.012, 0.034), EGB, Forme.placeSimple(0, 0.05, 0.046, 1, 1, 1, 0.15)],
-  [Forme.sphere(0.009, 8, 6), '#3a1f0c', Forme.placeSimple(0.029, 0.036, 0.05)],
-  [Forme.sphere(0.009, 8, 6), '#3a1f0c', Forme.placeSimple(-0.029, 0.036, 0.05)],
-  [Forme.sphere(0.0028, 4, 3), '#ffffff', Forme.placeSimple(0.031, 0.039, 0.057)],
-  [Forme.sphere(0.0028, 4, 3), '#ffffff', Forme.placeSimple(-0.031, 0.039, 0.057)],
-  [Forme.sphere(0.013, 8, 6), '#e8b830', Forme.placeSimple(0, 0.03, 0.07, 1, 0.8, 1)],
-  [Forme.cone(0.011, 0.034, 6), '#4a443c', Forme.placeSimple(0, 0.028, 0.09, 1, 0.9, 1, Math.PI / 2)],
-  [Forme.cone(0.006, 0.018, 4), '#2a2622', Forme.placeSimple(0, 0.019, 0.105, 1, 1, 1, Math.PI / 2 + 1.3)]
+  [Forme.sphere(0.045, 12, 10), EGG, Forme.place(0, 0.03, 0.02, 0.9, 0.88, 1.15)],
+  [Forme.sphere(0.038, 10, 8), '#d6ae5c', Forme.place(0, 0.036, -0.014, 1, 0.9, 0.95)],
+  [Forme.boite(0.064, 0.012, 0.034), EGB, Forme.place(0, 0.05, 0.046, 1, 1, 1, 0.15)],
+  [Forme.sphere(0.009, 8, 6), '#3a1f0c', Forme.place(0.029, 0.036, 0.05)],
+  [Forme.sphere(0.009, 8, 6), '#3a1f0c', Forme.place(-0.029, 0.036, 0.05)],
+  [Forme.sphere(0.0028, 4, 3), '#ffffff', Forme.place(0.031, 0.039, 0.057)],
+  [Forme.sphere(0.0028, 4, 3), '#ffffff', Forme.place(-0.031, 0.039, 0.057)],
+  [Forme.sphere(0.013, 8, 6), '#e8b830', Forme.place(0, 0.03, 0.07, 1, 0.8, 1)],
+  [Forme.cone(0.011, 0.034, 6), '#4a443c', Forme.place(0, 0.028, 0.09, 1, 0.9, 1, Math.PI / 2)],
+  [Forme.cone(0.006, 0.018, 4), '#2a2622', Forme.place(0, 0.019, 0.105, 1, 1, 1, Math.PI / 2 + 1.3)]
 ]);
 
 const z2CargoR = Forme.assembler([
-  [Forme.sphere(0.03, 8, 6), '#9a8a78', Forme.placeSimple(0, 0, 0, 0.85, 0.75, 1.3)],
-  [Forme.sphere(0.02, 6, 5), '#9a8a78', Forme.placeSimple(0, 0.01, 0.035)],
-  [Forme.cone(0.008, 0.035, 4), '#9a8a78', Forme.placeSimple(0.008, 0.03, 0.03, 1, 1, 1, -0.5)],
-  [Forme.cone(0.008, 0.035, 4), '#9a8a78', Forme.placeSimple(-0.008, 0.03, 0.03, 1, 1, 1, -0.5)],
-  [Forme.sphere(0.01, 5, 4), '#ffffff', Forme.placeSimple(0, 0.005, -0.04)]
+  [Forme.sphere(0.03, 8, 6), '#9a8a78', Forme.place(0, 0, 0, 0.85, 0.75, 1.3)],
+  [Forme.sphere(0.02, 6, 5), '#9a8a78', Forme.place(0, 0.01, 0.035)],
+  [Forme.cone(0.008, 0.035, 4), '#9a8a78', Forme.place(0.008, 0.03, 0.03, 1, 1, 1, -0.5)],
+  [Forme.cone(0.008, 0.035, 4), '#9a8a78', Forme.place(-0.008, 0.03, 0.03, 1, 1, 1, -0.5)],
+  [Forme.sphere(0.01, 5, 4), '#ffffff', Forme.place(0, 0.005, -0.04)]
 ]);
 const z2CargoF = Forme.assembler([
-  [Forme.sphere(0.03, 8, 6), '#b9c7d2', Forme.placeSimple(0, 0, 0, 0.55, 0.7, 1.6)],
-  [Forme.cone(0.02, 0.035, 4), '#8fa3b3', Forme.placeSimple(0, 0, -0.058, 0.4, 1, 1, -Math.PI / 2)],
-  [Forme.sphere(0.004, 4, 3), '#111111', Forme.placeSimple(0.012, 0.006, 0.036)]
+  [Forme.sphere(0.03, 8, 6), '#b9c7d2', Forme.place(0, 0, 0, 0.55, 0.7, 1.6)],
+  [Forme.cone(0.02, 0.035, 4), '#8fa3b3', Forme.place(0, 0, -0.058, 0.4, 1, 1, -Math.PI / 2)],
+  [Forme.sphere(0.004, 4, 3), '#111111', Forme.place(0.012, 0.006, 0.036)]
 ]);
 const _eA = new THREE.Matrix4(),
   _eB = new THREE.Matrix4(),
@@ -55,18 +55,18 @@ const _eA = new THREE.Matrix4(),
 
 const HRC = '#c4ccd6';
 const z2HeronGeo = Forme.assembler([
-  [Forme.sphere(0.068, 11, 8), HRC, Forme.placeSimple(0, 0.325, -0.012, 0.82, 0.8, 1.55, 0.12)],
-  [Forme.sphere(0.05, 9, 7), '#dfe5ec', Forme.placeSimple(0, 0.325, 0.045, 0.78, 0.95, 0.9)],
-  [Forme.boite(0.045, 0.01, 0.085), '#7d8894', Forme.placeSimple(0, 0.31, -0.13, 1, 1, 1, 0.3)],
+  [Forme.sphere(0.068, 11, 8), HRC, Forme.place(0, 0.325, -0.012, 0.82, 0.8, 1.55, 0.12)],
+  [Forme.sphere(0.05, 9, 7), '#dfe5ec', Forme.place(0, 0.325, 0.045, 0.78, 0.95, 0.9)],
+  [Forme.boite(0.045, 0.01, 0.085), '#7d8894', Forme.place(0, 0.31, -0.13, 1, 1, 1, 0.3)],
   ...[1, -1].flatMap(k => [
-    [Forme.sphere(0.056, 9, 6), '#9aa7b6', Forme.placeSimple(k * 0.042, 0.34, -0.024, 0.36, 0.72, 1.6, 0.16)],
-    [Forme.sphere(0.02, 7, 5), '#2c3440', Forme.placeSimple(k * 0.045, 0.35, 0.04, 0.5, 1, 1)],
-    [Forme.cone(0.012, 0.09, 5), '#4a5462', Forme.placeSimple(k * 0.028, 0.322, -0.12, 0.6, 1, 1, -1.85)]
+    [Forme.sphere(0.056, 9, 6), '#9aa7b6', Forme.place(k * 0.042, 0.34, -0.024, 0.36, 0.72, 1.6, 0.16)],
+    [Forme.sphere(0.02, 7, 5), '#2c3440', Forme.place(k * 0.045, 0.35, 0.04, 0.5, 1, 1)],
+    [Forme.cone(0.012, 0.09, 5), '#4a5462', Forme.place(k * 0.028, 0.322, -0.12, 0.6, 1, 1, -1.85)]
   ]),
   ...[-0.008, 0.004, 0.012].map((x, i) => [
     Forme.cone(0.004, 0.06, 4),
     '#eef2f6',
-    Forme.placeSimple(x, 0.29 - 0.006 * i, 0.072, 1, 1, 0.6, 2.85)
+    Forme.place(x, 0.29 - 0.006 * i, 0.072, 1, 1, 0.6, 2.85)
   ]),
   ...tubYZ(
     [
@@ -83,38 +83,38 @@ const z2HeronGeo = Forme.assembler([
     0,
     7
   ),
-  [Forme.sphere(0.0265, 9, 7), '#f4f6f9', Forme.placeSimple(0, 0.522, 0.122, 0.82, 0.82, 1.35)],
-  ...[1, -1].map(k => [Forme.sphere(0.014, 7, 5), '#20262e', Forme.placeSimple(k * 0.0125, 0.5335, 0.108, 0.55, 0.5, 2, -0.12)]),
-  ...[0.006, -0.006].map(x => [Forme.cone(0.0038, 0.075, 4), '#20262e', Forme.placeSimple(x, 0.517, 0.066, 1, 1, 1, -2)]),
-  [Forme.cone(0.0095, 0.115, 6), '#f0b428', Forme.placeSimple(0, 0.517, 0.205, 0.8, 1, 1, Math.PI / 2 + 0.03)],
+  [Forme.sphere(0.0265, 9, 7), '#f4f6f9', Forme.place(0, 0.522, 0.122, 0.82, 0.82, 1.35)],
+  ...[1, -1].map(k => [Forme.sphere(0.014, 7, 5), '#20262e', Forme.place(k * 0.0125, 0.5335, 0.108, 0.55, 0.5, 2, -0.12)]),
+  ...[0.006, -0.006].map(x => [Forme.cone(0.0038, 0.075, 4), '#20262e', Forme.place(x, 0.517, 0.066, 1, 1, 1, -2)]),
+  [Forme.cone(0.0095, 0.115, 6), '#f0b428', Forme.place(0, 0.517, 0.205, 0.8, 1, 1, Math.PI / 2 + 0.03)],
   ...oeil3(0.0185, 0.527, 0.137, 0.0056, '#f2cf3a'),
   ...[1, -1].flatMap(k => [
-    [Forme.cylindre(0.0068, 0.0055, 0.15, 5), '#b98f34', Forme.placeSimple(k * 0.022, 0.225, 0.003)],
-    [Forme.sphere(0.0085, 6, 5), '#a87e2a', Forme.placeSimple(k * 0.022, 0.15, 0.003)],
-    [Forme.cylindre(0.005, 0.0055, 0.15, 5), '#b98f34', Forme.placeSimple(k * 0.022, 0.075, 0.003)],
+    [Forme.cylindre(0.0068, 0.0055, 0.15, 5), '#b98f34', Forme.place(k * 0.022, 0.225, 0.003)],
+    [Forme.sphere(0.0085, 6, 5), '#a87e2a', Forme.place(k * 0.022, 0.15, 0.003)],
+    [Forme.cylindre(0.005, 0.0055, 0.15, 5), '#b98f34', Forme.place(k * 0.022, 0.075, 0.003)],
     ...[-0.45, 0, 0.45].map(a => [
       Forme.cylindre(0.0028, 0.002, 0.04, 4),
       '#a87e2a',
-      Forme.placeSimple(k * 0.022 + Math.sin(a) * 0.016, 0.003, 0.003 + Math.cos(a) * 0.016, 1, 1, 1, Math.PI / 2, 0, -a)
+      Forme.place(k * 0.022 + Math.sin(a) * 0.016, 0.003, 0.003 + Math.cos(a) * 0.016, 1, 1, 1, Math.PI / 2, 0, -a)
     ])
   ])
 ]);
 
 const SQC = '#c2612b';
 const z2SquirGeo = Forme.assembler([
-  [Forme.sphere(0.035, 8, 6), SQC, Forme.placeSimple(0, 0.05, 0, 0.9, 1.1, 1.2)],
-  [Forme.sphere(0.024, 6, 5), '#f4e3c8', Forme.placeSimple(0, 0.045, 0.02, 0.8, 1, 0.8)],
-  [Forme.sphere(0.028, 8, 6), SQC, Forme.placeSimple(0, 0.095, 0.04)],
-  [Forme.cone(0.01, 0.03, 4), SQC, Forme.placeSimple(0.015, 0.125, 0.035)],
-  [Forme.cone(0.01, 0.03, 4), SQC, Forme.placeSimple(-0.015, 0.125, 0.035)],
+  [Forme.sphere(0.035, 8, 6), SQC, Forme.place(0, 0.05, 0, 0.9, 1.1, 1.2)],
+  [Forme.sphere(0.024, 6, 5), '#f4e3c8', Forme.place(0, 0.045, 0.02, 0.8, 1, 0.8)],
+  [Forme.sphere(0.028, 8, 6), SQC, Forme.place(0, 0.095, 0.04)],
+  [Forme.cone(0.01, 0.03, 4), SQC, Forme.place(0.015, 0.125, 0.035)],
+  [Forme.cone(0.01, 0.03, 4), SQC, Forme.place(-0.015, 0.125, 0.035)],
   ...Forme.yeux(0.014, 0.1, 0.062, 0.006),
-  [Forme.sphere(0.045, 8, 6), '#d9783a', Forme.placeSimple(0, 0.1, -0.06, 0.7, 1.6, 0.8)],
+  [Forme.sphere(0.045, 8, 6), '#d9783a', Forme.place(0, 0.1, -0.06, 0.7, 1.6, 0.8)],
   ...[
     [0.021, 0.026],
     [-0.021, 0.026],
     [0.024, -0.018],
     [-0.024, -0.018]
-  ].map(([x, z]) => [Forme.cylindre(0.0095, 0.008, 0.04, 6), '#d9783a', Forme.placeSimple(x, 0.02, z)])
+  ].map(([x, z]) => [Forme.cylindre(0.0095, 0.008, 0.04, 6), '#d9783a', Forme.place(x, 0.02, z)])
 ]);
 const z2HogGeo = (() => {
   const S = [];
@@ -134,27 +134,27 @@ const z2HogGeo = (() => {
     S.push([Forme.cone(0.0062, 0.03, 4), i % 3 ? '#4a3527' : '#c9a983', m]);
   }
   return Forme.assembler([
-    [Forme.sphere(0.05, 10, 7), '#5a4334', Forme.placeSimple(0, 0.036, -0.004, 1, 0.74, 1.3)],
-    [Forme.sphere(0.043, 9, 6), '#e0c09a', Forme.placeSimple(0, 0.023, 0.006, 1, 0.5, 1.3)],
+    [Forme.sphere(0.05, 10, 7), '#5a4334', Forme.place(0, 0.036, -0.004, 1, 0.74, 1.3)],
+    [Forme.sphere(0.043, 9, 6), '#e0c09a', Forme.place(0, 0.023, 0.006, 1, 0.5, 1.3)],
     ...S,
-    [Forme.sphere(0.031, 9, 7), '#e6c8a2', Forme.placeSimple(0, 0.033, 0.057, 0.92, 0.82, 0.95)],
-    [Forme.cone(0.017, 0.042, 7), '#d9b48f', Forme.placeSimple(0, 0.029, 0.092, 1, 1, 0.85, Math.PI / 2)],
-    [Forme.sphere(0.0075, 6, 5), '#141110', Forme.placeSimple(0, 0.031, 0.114)],
-    ...[1, -1].map(k => [Forme.sphere(0.0105, 6, 5), '#b98d6a', Forme.placeSimple(k * 0.025, 0.052, 0.05, 0.9, 1, 0.45)]),
+    [Forme.sphere(0.031, 9, 7), '#e6c8a2', Forme.place(0, 0.033, 0.057, 0.92, 0.82, 0.95)],
+    [Forme.cone(0.017, 0.042, 7), '#d9b48f', Forme.place(0, 0.029, 0.092, 1, 1, 0.85, Math.PI / 2)],
+    [Forme.sphere(0.0075, 6, 5), '#141110', Forme.place(0, 0.031, 0.114)],
+    ...[1, -1].map(k => [Forme.sphere(0.0105, 6, 5), '#b98d6a', Forme.place(k * 0.025, 0.052, 0.05, 0.9, 1, 0.45)]),
     ...oeil3(0.0195, 0.041, 0.075, 0.0052),
     ...[
       [0.026, 0.036],
       [-0.026, 0.036],
       [0.026, -0.036],
       [-0.026, -0.036]
-    ].map(([x, z]) => [Forme.cylindre(0.008, 0.009, 0.03, 6), '#b08a68', Forme.placeSimple(x, 0.012, z)])
+    ].map(([x, z]) => [Forme.cylindre(0.008, 0.009, 0.03, 6), '#b08a68', Forme.place(x, 0.012, z)])
   ]);
 })();
 const z2BoneGeo = Forme.assembler([
-  [Forme.cylindre(0.009, 0.009, 0.14, 5), '#f2ede2', Forme.placeSimple(0, 0.01, 0, 1, 1, 1, Math.PI / 2)],
-  [Forme.cylindre(0.008, 0.008, 0.1, 5), '#f2ede2', Forme.placeSimple(0.03, 0.01, 0.02, 1, 1, 1, 1.2)],
-  [Forme.sphere(0.02, 6, 5), '#f2ede2', Forme.placeSimple(-0.05, 0.015, -0.02)],
-  [Forme.sphere(0.015, 6, 5), '#e6dfcf', Forme.placeSimple(0.04, 0.012, -0.03)]
+  [Forme.cylindre(0.009, 0.009, 0.14, 5), '#f2ede2', Forme.place(0, 0.01, 0, 1, 1, 1, Math.PI / 2)],
+  [Forme.cylindre(0.008, 0.008, 0.1, 5), '#f2ede2', Forme.place(0.03, 0.01, 0.02, 1, 1, 1, 1.2)],
+  [Forme.sphere(0.02, 6, 5), '#f2ede2', Forme.place(-0.05, 0.015, -0.02)],
+  [Forme.sphere(0.015, 6, 5), '#e6dfcf', Forme.place(0.04, 0.012, -0.03)]
 ]);
 const z2Eagle = Forme.enNombre(z2EagleGeo, 2),
   z2EagleL = Forme.enNombre(betes.modeleAileDAigle(1), 2),

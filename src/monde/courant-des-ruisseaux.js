@@ -58,14 +58,14 @@ const RUU = { t: { value: 0 }, i: { value: 0 } };
 }
 /* --- galets, brume, arc-en-ciel, feuilles et glaçons --- */
 const ruGal = Forme.enNombreAvecContour(
-    Forme.assembler([[new THREE.DodecahedronGeometry(0.05, 0), '#ffffff', Forme.placeSimple(0, 0, 0, 1.1, 0.8, 1)]]),
+    Forme.assembler([[new THREE.DodecahedronGeometry(0.05, 0), '#ffffff', Forme.place(0, 0, 0, 1.1, 0.8, 1)]]),
     SUR_TELEPHONE ? 90 : 170,
     0.009
   ),
   ruFeu = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.boite(0.1, 0.008, 0.06), '#ffffff', Forme.placeSimple(0, 0, 0)],
-      [Forme.boite(0.05, 0.01, 0.035), '#e8e8e8', Forme.placeSimple(0.055, 0, 0)]
+      [Forme.boite(0.1, 0.008, 0.06), '#ffffff', Forme.place(0, 0, 0)],
+      [Forme.boite(0.05, 0.01, 0.035), '#e8e8e8', Forme.place(0.055, 0, 0)]
     ]),
     40,
     0.006

@@ -27,30 +27,30 @@ const GRB = '#6b4a36',
   GRW = '#f7f4ee',
   gbC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.062, 10, 8), GRB, Forme.placeSimple(0, 0.022, -0.01, 0.82, 0.6, 1.5)],
-      [Forme.sphere(0.05, 9, 7), GRW, Forme.placeSimple(0, 0.016, 0.04, 0.84, 0.74, 1.2)],
-      [Forme.sphere(0.03, 7, 5), '#d9b9a0', Forme.placeSimple(0.026, 0.014, -0.02, 0.7, 0.6, 1.8)],
-      [Forme.sphere(0.03, 7, 5), '#d9b9a0', Forme.placeSimple(-0.026, 0.014, -0.02, 0.7, 0.6, 1.8)],
-      [Forme.sphere(0.02, 6, 5), GRW, Forme.placeSimple(0, 0.034, -0.092, 0.9, 0.9, 0.8)],
-      [Forme.boite(0.026, 0.006, 0.03), '#5a6a4a', Forme.placeSimple(0.018, -0.012, -0.1)],
-      [Forme.boite(0.026, 0.006, 0.03), '#5a6a4a', Forme.placeSimple(-0.018, -0.012, -0.1)]
+      [Forme.sphere(0.062, 10, 8), GRB, Forme.place(0, 0.022, -0.01, 0.82, 0.6, 1.5)],
+      [Forme.sphere(0.05, 9, 7), GRW, Forme.place(0, 0.016, 0.04, 0.84, 0.74, 1.2)],
+      [Forme.sphere(0.03, 7, 5), '#d9b9a0', Forme.place(0.026, 0.014, -0.02, 0.7, 0.6, 1.8)],
+      [Forme.sphere(0.03, 7, 5), '#d9b9a0', Forme.place(-0.026, 0.014, -0.02, 0.7, 0.6, 1.8)],
+      [Forme.sphere(0.02, 6, 5), GRW, Forme.place(0, 0.034, -0.092, 0.9, 0.9, 0.8)],
+      [Forme.boite(0.026, 0.006, 0.03), '#5a6a4a', Forme.place(0.018, -0.012, -0.1)],
+      [Forme.boite(0.026, 0.006, 0.03), '#5a6a4a', Forme.place(-0.018, -0.012, -0.1)]
     ]),
     2,
     0.008
   );
 const gbT = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.0115, 0.018, 0.115, 7), GRW, Forme.placeSimple(0, 0.05, 0.002)],
-    [Forme.cylindre(0.008, 0.012, 0.1, 6), '#4a3a34', Forme.placeSimple(0, 0.054, -0.007)],
-    [Forme.sphere(0.02, 9, 7), GRW, Forme.placeSimple(0, 0.116, 0.008, 0.9, 0.95, 1.15)],
-    [Forme.sphere(0.0165, 8, 6), '#1e1a1e', Forme.placeSimple(0, 0.127, 0.002, 0.95, 0.72, 1.25)],
-    [Forme.cone(0.0095, 0.034, 5), '#1e1a1e', Forme.placeSimple(0.013, 0.143, -0.01, 1, 1, 0.7, -0.45)],
-    [Forme.cone(0.0095, 0.034, 5), '#1e1a1e', Forme.placeSimple(-0.013, 0.143, -0.01, 1, 1, 0.7, -0.45)],
-    [Forme.cylindre(0.031, 0.024, 0.017, 10), '#c4622a', Forme.placeSimple(0, 0.101, -0.003, 1, 1, 0.72)],
-    [Forme.cylindre(0.0325, 0.031, 0.007, 10), '#2a1c18', Forme.placeSimple(0, 0.092, -0.004, 1, 1, 0.72)],
-    [Forme.cone(0.0065, 0.046, 5), '#e88a94', Forme.placeSimple(0, 0.115, 0.049, 1, 1, 0.8, Math.PI / 2)],
-    [Forme.sphere(0.0046, 5, 4), '#d8262a', Forme.placeSimple(0.0155, 0.12, 0.017)],
-    [Forme.sphere(0.0046, 5, 4), '#d8262a', Forme.placeSimple(-0.0155, 0.12, 0.017)]
+    [Forme.cylindre(0.0115, 0.018, 0.115, 7), GRW, Forme.place(0, 0.05, 0.002)],
+    [Forme.cylindre(0.008, 0.012, 0.1, 6), '#4a3a34', Forme.place(0, 0.054, -0.007)],
+    [Forme.sphere(0.02, 9, 7), GRW, Forme.place(0, 0.116, 0.008, 0.9, 0.95, 1.15)],
+    [Forme.sphere(0.0165, 8, 6), '#1e1a1e', Forme.place(0, 0.127, 0.002, 0.95, 0.72, 1.25)],
+    [Forme.cone(0.0095, 0.034, 5), '#1e1a1e', Forme.place(0.013, 0.143, -0.01, 1, 1, 0.7, -0.45)],
+    [Forme.cone(0.0095, 0.034, 5), '#1e1a1e', Forme.place(-0.013, 0.143, -0.01, 1, 1, 0.7, -0.45)],
+    [Forme.cylindre(0.031, 0.024, 0.017, 10), '#c4622a', Forme.place(0, 0.101, -0.003, 1, 1, 0.72)],
+    [Forme.cylindre(0.0325, 0.031, 0.007, 10), '#2a1c18', Forme.place(0, 0.092, -0.004, 1, 1, 0.72)],
+    [Forme.cone(0.0065, 0.046, 5), '#e88a94', Forme.place(0, 0.115, 0.049, 1, 1, 0.8, Math.PI / 2)],
+    [Forme.sphere(0.0046, 5, 4), '#d8262a', Forme.place(0.0155, 0.12, 0.017)],
+    [Forme.sphere(0.0046, 5, 4), '#d8262a', Forme.place(-0.0155, 0.12, 0.017)]
   ]),
   2,
   0.006
@@ -68,28 +68,28 @@ const gbA = Forme.enNombreAvecContour(
 );
 const gbP = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.017, 8, 6), '#8f8478', Forme.placeSimple(0, 0.012, 0, 0.9, 0.8, 1.2)],
-    [Forme.sphere(0.012, 8, 6), '#f0e8dc', Forme.placeSimple(0, 0.03, 0.013)],
-    [Forme.boite(0.0028, 0.003, 0.022), '#4a3f38', Forme.placeSimple(0.005, 0.041, 0.011)],
-    [Forme.boite(0.0028, 0.003, 0.022), '#4a3f38', Forme.placeSimple(-0.005, 0.041, 0.011)],
-    [Forme.cone(0.003, 0.012, 4), '#f0b0a8', Forme.placeSimple(0, 0.028, 0.03, 1, 1, 1, Math.PI / 2)],
-    [Forme.sphere(0.0026, 4, 3), '#111111', Forme.placeSimple(0.0085, 0.033, 0.021)],
-    [Forme.sphere(0.0026, 4, 3), '#111111', Forme.placeSimple(-0.0085, 0.033, 0.021)]
+    [Forme.sphere(0.017, 8, 6), '#8f8478', Forme.place(0, 0.012, 0, 0.9, 0.8, 1.2)],
+    [Forme.sphere(0.012, 8, 6), '#f0e8dc', Forme.place(0, 0.03, 0.013)],
+    [Forme.boite(0.0028, 0.003, 0.022), '#4a3f38', Forme.place(0.005, 0.041, 0.011)],
+    [Forme.boite(0.0028, 0.003, 0.022), '#4a3f38', Forme.place(-0.005, 0.041, 0.011)],
+    [Forme.cone(0.003, 0.012, 4), '#f0b0a8', Forme.place(0, 0.028, 0.03, 1, 1, 1, Math.PI / 2)],
+    [Forme.sphere(0.0026, 4, 3), '#111111', Forme.place(0.0085, 0.033, 0.021)],
+    [Forme.sphere(0.0026, 4, 3), '#111111', Forme.place(-0.0085, 0.033, 0.021)]
   ]),
   3,
   0.004
 );
 const gbN = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.095, 0.115, 0.022, 11), '#7a6a3e', Forme.placeSimple(0, 0.004, 0)],
+    [Forme.cylindre(0.095, 0.115, 0.022, 11), '#7a6a3e', Forme.place(0, 0.004, 0)],
     ...Array.from({ length: 16 }, (_, i) => [
       Forme.boite(0.09, 0.009, 0.012),
       ['#8f9a4a', '#6b5a34', '#a08c50', '#55703a'][i % 4],
       matriceTournee(Math.cos(i * 1.7) * 0.062, 0.015 + (i % 3) * 0.004, Math.sin(i * 1.7) * 0.062, 1, 1, 1, 0, i * 1.13)
     ]),
-    [Forme.sphere(0.019, 7, 6), '#eef2ea', Forme.placeSimple(0.022, 0.022, 0, 0.85, 0.8, 1.15)],
-    [Forme.sphere(0.019, 7, 6), '#e4e6d6', Forme.placeSimple(-0.018, 0.022, 0.012, 0.85, 0.8, 1.15)],
-    [Forme.sphere(0.019, 7, 6), '#eef2ea', Forme.placeSimple(-0.004, 0.022, -0.022, 0.85, 0.8, 1.15)]
+    [Forme.sphere(0.019, 7, 6), '#eef2ea', Forme.place(0.022, 0.022, 0, 0.85, 0.8, 1.15)],
+    [Forme.sphere(0.019, 7, 6), '#e4e6d6', Forme.place(-0.018, 0.022, 0.012, 0.85, 0.8, 1.15)],
+    [Forme.sphere(0.019, 7, 6), '#eef2ea', Forme.place(-0.004, 0.022, -0.022, 0.85, 0.8, 1.15)]
   ]),
   1,
   0.008
@@ -105,40 +105,40 @@ const LVA = '#b98a56',
   LVC = '#f6eddd',
   lvC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.088, 11, 8), LVA, Forme.placeSimple(0, 0.155, -0.03, 0.86, 0.92, 1.5)],
-      [Forme.sphere(0.066, 9, 7), LVA, Forme.placeSimple(0, 0.165, 0.07, 0.82, 0.95, 1.1)],
-      [Forme.sphere(0.06, 8, 6), LVC, Forme.placeSimple(0, 0.115, 0.0, 0.8, 0.6, 1.7)],
-      [Forme.sphere(0.05, 10, 8), LVA, Forme.placeSimple(0, 0.247, 0.145, 0.84, 0.92, 1.2)],
-      [Forme.sphere(0.026, 7, 6), LVC, Forme.placeSimple(0, 0.228, 0.19, 1, 0.8, 0.8)],
-      [Forme.sphere(0.0085, 5, 4), '#3a2620', Forme.placeSimple(0, 0.238, 0.212)],
-      [Forme.sphere(0.0115, 6, 5), '#2a1a10', Forme.placeSimple(0.036, 0.258, 0.168)],
-      [Forme.sphere(0.0115, 6, 5), '#2a1a10', Forme.placeSimple(-0.036, 0.258, 0.168)],
-      [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.placeSimple(0.042, 0.263, 0.174)],
-      [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.placeSimple(-0.042, 0.263, 0.174)],
+      [Forme.sphere(0.088, 11, 8), LVA, Forme.place(0, 0.155, -0.03, 0.86, 0.92, 1.5)],
+      [Forme.sphere(0.066, 9, 7), LVA, Forme.place(0, 0.165, 0.07, 0.82, 0.95, 1.1)],
+      [Forme.sphere(0.06, 8, 6), LVC, Forme.place(0, 0.115, 0.0, 0.8, 0.6, 1.7)],
+      [Forme.sphere(0.05, 10, 8), LVA, Forme.place(0, 0.247, 0.145, 0.84, 0.92, 1.2)],
+      [Forme.sphere(0.026, 7, 6), LVC, Forme.place(0, 0.228, 0.19, 1, 0.8, 0.8)],
+      [Forme.sphere(0.0085, 5, 4), '#3a2620', Forme.place(0, 0.238, 0.212)],
+      [Forme.sphere(0.0115, 6, 5), '#2a1a10', Forme.place(0.036, 0.258, 0.168)],
+      [Forme.sphere(0.0115, 6, 5), '#2a1a10', Forme.place(-0.036, 0.258, 0.168)],
+      [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.place(0.042, 0.263, 0.174)],
+      [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.place(-0.042, 0.263, 0.174)],
       ...[1, -1].flatMap(k => [
         [Forme.sphere(0.02, 7, 6), LVA, matriceTournee(k * 0.024, 0.35, 0.115, 0.85, 3.9, 0.5, -0.2, 0)],
         [Forme.sphere(0.012, 6, 5), '#eab9a4', matriceTournee(k * 0.025, 0.35, 0.123, 0.85, 5, 0.4, -0.2, 0)],
         [Forme.sphere(0.0165, 6, 5), '#22201f', matriceTournee(k * 0.024, 0.42, 0.1, 0.8, 1.4, 0.55, -0.2, 0)],
-        [Forme.sphere(0.052, 8, 6), LVB, Forme.placeSimple(k * 0.058, 0.12, -0.09, 0.6, 1.15, 1.2)]
+        [Forme.sphere(0.052, 8, 6), LVB, Forme.place(k * 0.058, 0.12, -0.09, 0.6, 1.15, 1.2)]
       ]),
-      [Forme.sphere(0.03, 7, 5), LVC, Forme.placeSimple(0, 0.2, -0.17, 0.8, 0.9, 1)],
-      [Forme.sphere(0.02, 6, 5), '#22201f', Forme.placeSimple(0, 0.217, -0.172, 0.8, 0.9, 0.9)]
+      [Forme.sphere(0.03, 7, 5), LVC, Forme.place(0, 0.2, -0.17, 0.8, 0.9, 1)],
+      [Forme.sphere(0.02, 6, 5), '#22201f', Forme.place(0, 0.217, -0.172, 0.8, 0.9, 0.9)]
     ]),
     6,
     0.013
   );
 const lvP = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.015, 0.012, 0.13, 6), LVA, Forme.placeSimple(0, -0.06, 0)],
-    [Forme.sphere(0.018, 6, 5), LVC, Forme.placeSimple(0, -0.125, 0.008, 1, 0.8, 1.3)]
+    [Forme.cylindre(0.015, 0.012, 0.13, 6), LVA, Forme.place(0, -0.06, 0)],
+    [Forme.sphere(0.018, 6, 5), LVC, Forme.place(0, -0.125, 0.008, 1, 0.8, 1.3)]
   ]),
   12,
   0.008
 );
 const lvF = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.boite(0.03, 0.024, 0.125), LVB, Forme.placeSimple(0, 0, 0.045)],
-    [Forme.sphere(0.017, 6, 5), LVC, Forme.placeSimple(0, 0, 0.105, 1, 0.75, 1)]
+    [Forme.boite(0.03, 0.024, 0.125), LVB, Forme.place(0, 0, 0.045)],
+    [Forme.sphere(0.017, 6, 5), LVC, Forme.place(0, 0, 0.105, 1, 0.75, 1)]
   ]),
   8,
   0.008
@@ -151,25 +151,25 @@ const lvOk = q =>
 const TLN = '#1f2740',
   tlC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.1, 11, 8), TLN, Forme.placeSimple(0, 0.125, 0, 0.9, 0.85, 1.3)],
-      [Forme.sphere(0.062, 9, 7), '#26345c', Forme.placeSimple(0, 0.165, 0.1, 0.9, 1.1, 0.9)],
-      [Forme.sphere(0.041, 9, 7), '#26345c', Forme.placeSimple(0, 0.235, 0.135, 0.9, 1, 1.1)],
-      [Forme.sphere(0.017, 7, 5), '#e2312c', Forme.placeSimple(0.026, 0.266, 0.142, 0.7, 0.9, 1.3)],
-      [Forme.sphere(0.017, 7, 5), '#e2312c', Forme.placeSimple(-0.026, 0.266, 0.142, 0.7, 0.9, 1.3)],
-      [Forme.cone(0.012, 0.034, 5), '#2a2420', Forme.placeSimple(0, 0.23, 0.188, 1, 1, 1, Math.PI / 2)],
-      [Forme.sphere(0.0068, 5, 4), '#ffffff', Forme.placeSimple(0.033, 0.246, 0.158)],
-      [Forme.sphere(0.0068, 5, 4), '#ffffff', Forme.placeSimple(-0.033, 0.246, 0.158)],
-      [Forme.sphere(0.0042, 4, 3), '#111111', Forme.placeSimple(0.037, 0.247, 0.162)],
-      [Forme.sphere(0.0042, 4, 3), '#111111', Forme.placeSimple(-0.037, 0.247, 0.162)],
-      [Forme.cylindre(0.009, 0.009, 0.06, 5), '#8a7a68', Forme.placeSimple(0.034, 0.03, 0.01)],
-      [Forme.cylindre(0.009, 0.009, 0.06, 5), '#8a7a68', Forme.placeSimple(-0.034, 0.03, 0.01)]
+      [Forme.sphere(0.1, 11, 8), TLN, Forme.place(0, 0.125, 0, 0.9, 0.85, 1.3)],
+      [Forme.sphere(0.062, 9, 7), '#26345c', Forme.place(0, 0.165, 0.1, 0.9, 1.1, 0.9)],
+      [Forme.sphere(0.041, 9, 7), '#26345c', Forme.place(0, 0.235, 0.135, 0.9, 1, 1.1)],
+      [Forme.sphere(0.017, 7, 5), '#e2312c', Forme.place(0.026, 0.266, 0.142, 0.7, 0.9, 1.3)],
+      [Forme.sphere(0.017, 7, 5), '#e2312c', Forme.place(-0.026, 0.266, 0.142, 0.7, 0.9, 1.3)],
+      [Forme.cone(0.012, 0.034, 5), '#2a2420', Forme.place(0, 0.23, 0.188, 1, 1, 1, Math.PI / 2)],
+      [Forme.sphere(0.0068, 5, 4), '#ffffff', Forme.place(0.033, 0.246, 0.158)],
+      [Forme.sphere(0.0068, 5, 4), '#ffffff', Forme.place(-0.033, 0.246, 0.158)],
+      [Forme.sphere(0.0042, 4, 3), '#111111', Forme.place(0.037, 0.247, 0.162)],
+      [Forme.sphere(0.0042, 4, 3), '#111111', Forme.place(-0.037, 0.247, 0.162)],
+      [Forme.cylindre(0.009, 0.009, 0.06, 5), '#8a7a68', Forme.place(0.034, 0.03, 0.01)],
+      [Forme.cylindre(0.009, 0.009, 0.06, 5), '#8a7a68', Forme.place(-0.034, 0.03, 0.01)]
     ]),
     5,
     0.011
   );
 const tlQ = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.062, 9, 7), '#ffffff', Forme.placeSimple(0, 0.02, -0.025, 1, 1.05, 0.6)],
+    [Forme.sphere(0.062, 9, 7), '#ffffff', Forme.place(0, 0.02, -0.025, 1, 1.05, 0.6)],
     ...[1, -1].flatMap(k =>
       [0, 1, 2, 3].map(i => [
         Forme.boite(0.026, 0.13 + 0.012 * i, 0.008),
@@ -196,20 +196,20 @@ const tlQ = Forme.enNombreAvecContour(
 );
 const tlF = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.085, 10, 8), '#a5764a', Forme.placeSimple(0, 0.11, 0, 0.88, 0.85, 1.35)],
-    [Forme.sphere(0.05, 8, 6), '#c79a68', Forme.placeSimple(0, 0.13, 0.075, 0.9, 1, 0.9)],
-    [Forme.sphere(0.034, 8, 6), '#b08050', Forme.placeSimple(0, 0.19, 0.11, 0.9, 1, 1.1)],
+    [Forme.sphere(0.085, 10, 8), '#a5764a', Forme.place(0, 0.11, 0, 0.88, 0.85, 1.35)],
+    [Forme.sphere(0.05, 8, 6), '#c79a68', Forme.place(0, 0.13, 0.075, 0.9, 1, 0.9)],
+    [Forme.sphere(0.034, 8, 6), '#b08050', Forme.place(0, 0.19, 0.11, 0.9, 1, 1.1)],
     ...Array.from({ length: 9 }, (_, i) => [
       Forme.boite(0.03, 0.008, 0.014),
       '#5e3f28',
       matriceTournee(Math.sin(i * 2.4) * 0.055, 0.165 - 0.004 * i, 0.05 - i * 0.02, 1, 1, 1, 0, i)
     ]),
-    [Forme.boite(0.07, 0.012, 0.09), '#7d5637', Forme.placeSimple(0, 0.12, -0.13, 1, 1, 1, 0.15)],
-    [Forme.cone(0.01, 0.028, 5), '#4a3a30', Forme.placeSimple(0, 0.186, 0.152, 1, 1, 1, Math.PI / 2)],
-    [Forme.sphere(0.0058, 5, 4), '#111111', Forme.placeSimple(0.028, 0.2, 0.13)],
-    [Forme.sphere(0.0058, 5, 4), '#111111', Forme.placeSimple(-0.028, 0.2, 0.13)],
-    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8a7a68', Forme.placeSimple(0.028, 0.025, 0.01)],
-    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8a7a68', Forme.placeSimple(-0.028, 0.025, 0.01)]
+    [Forme.boite(0.07, 0.012, 0.09), '#7d5637', Forme.place(0, 0.12, -0.13, 1, 1, 1, 0.15)],
+    [Forme.cone(0.01, 0.028, 5), '#4a3a30', Forme.place(0, 0.186, 0.152, 1, 1, 1, Math.PI / 2)],
+    [Forme.sphere(0.0058, 5, 4), '#111111', Forme.place(0.028, 0.2, 0.13)],
+    [Forme.sphere(0.0058, 5, 4), '#111111', Forme.place(-0.028, 0.2, 0.13)],
+    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8a7a68', Forme.place(0.028, 0.025, 0.01)],
+    [Forme.cylindre(0.008, 0.008, 0.05, 5), '#8a7a68', Forme.place(-0.028, 0.025, 0.01)]
   ]),
   3,
   0.01
@@ -217,8 +217,8 @@ const tlF = Forme.enNombreAvecContour(
 const tlA = [1, -1].map(k =>
   Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.boite(0.17, 0.01, 0.1), '#2a3048', Forme.placeSimple(k * 0.085, 0, 0)],
-      [Forme.boite(0.14, 0.012, 0.024), '#ffffff', Forme.placeSimple(k * 0.08, 0, -0.012)]
+      [Forme.boite(0.17, 0.01, 0.1), '#2a3048', Forme.place(k * 0.085, 0, 0)],
+      [Forme.boite(0.14, 0.012, 0.024), '#ffffff', Forme.place(k * 0.08, 0, -0.012)]
     ]),
     8,
     0.007
@@ -227,8 +227,8 @@ const tlA = [1, -1].map(k =>
 const tlB = [1, -1].map(k =>
   Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.boite(0.14, 0.01, 0.085), '#8a5f3c', Forme.placeSimple(k * 0.07, 0, 0)],
-      [Forme.boite(0.12, 0.012, 0.02), '#d9b888', Forme.placeSimple(k * 0.07, 0, -0.02)]
+      [Forme.boite(0.14, 0.01, 0.085), '#8a5f3c', Forme.place(k * 0.07, 0, 0)],
+      [Forme.boite(0.12, 0.012, 0.02), '#d9b888', Forme.place(k * 0.07, 0, -0.02)]
     ]),
     3,
     0.006
@@ -239,8 +239,8 @@ const tlB = [1, -1].map(k =>
    Des horloges qui se repoussent (Aihara et ses collègues, 2011) : à deux, elles alternent ; à trois ou quatre, elles se partagent le tour. */
 const gnSacM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.034, 12, 9), '#e9f2c4', Forme.placeSimple(0, 0, 0)],
-    [Forme.sphere(0.012, 6, 5), '#ffffff', Forme.placeSimple(0.012, 0.017, 0.018)]
+    [Forme.sphere(0.034, 12, 9), '#e9f2c4', Forme.place(0, 0, 0)],
+    [Forme.sphere(0.012, 6, 5), '#ffffff', Forme.place(0.012, 0.017, 0.018)]
   ]),
   12,
   0.005
@@ -273,7 +273,7 @@ const psG = c =>
   psF = Forme.enNombreAvecContour(psG('#b8854a'), EPC.feuilles, 0.0018),
   psC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.0098, 9, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.85, 1.2)],
+      [Forme.sphere(0.0098, 9, 7), '#ffffff', Forme.place(0, 0, 0, 1, 0.85, 1.2)],
       [Forme.boite(0.021, 0.0012, 0.0012), '#d8dde6', matriceTournee(0, 0.006, 0, 1, 1, 1, 0, 0.5)],
       [Forme.boite(0.021, 0.0012, 0.0012), '#d8dde6', matriceTournee(0, 0.0055, 0.004, 1, 1, 1, 0, -0.6)]
     ]),
@@ -282,18 +282,18 @@ const psG = c =>
   ),
   psV = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.0062, 7, 5), '#3a4048', Forme.placeSimple(0, 0, 0, 0.9, 0.9, 1.4)],
-      [Forme.boite(0.013, 0.001, 0.007), '#dfe9f2', Forme.placeSimple(0.007, 0.004, -0.002)],
-      [Forme.boite(0.013, 0.001, 0.007), '#dfe9f2', Forme.placeSimple(-0.007, 0.004, -0.002)]
+      [Forme.sphere(0.0062, 7, 5), '#3a4048', Forme.place(0, 0, 0, 0.9, 0.9, 1.4)],
+      [Forme.boite(0.013, 0.001, 0.007), '#dfe9f2', Forme.place(0.007, 0.004, -0.002)],
+      [Forme.boite(0.013, 0.001, 0.007), '#dfe9f2', Forme.place(-0.007, 0.004, -0.002)]
     ]),
     EPC.feuilles,
     0.0012
   );
 const psL = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.1, 0.1, 0.004, 18), '#5fa548', Forme.placeSimple(0, 0, 0, 0.74, 1, 1.12)],
+    [Forme.cylindre(0.1, 0.1, 0.004, 18), '#5fa548', Forme.place(0, 0, 0, 0.74, 1, 1.12)],
     [Forme.cone(0.045, 0.06, 8), '#5fa548', placerEnMatrice(0, 0, 0.128, 1.1, 1, 0.05, Math.PI / 2)],
-    [Forme.boite(0.004, 0.006, 0.22), '#8fcf6c', Forme.placeSimple(0, 0.001, 0)],
+    [Forme.boite(0.004, 0.006, 0.22), '#8fcf6c', Forme.place(0, 0.001, 0)],
     ...[1, -1].flatMap(k =>
       [0, 1, 2].map(i => [
         Forme.boite(0.06, 0.005, 0.003),
@@ -301,7 +301,7 @@ const psL = Forme.enNombreAvecContour(
         matriceTournee(k * 0.03, 0.001, -0.05 + i * 0.042, 1, 1, 1, 0, k * 0.55)
       ])
     ),
-    [Forme.cylindre(0.005, 0.007, 0.1, 5), '#4c8a3a', Forme.placeSimple(0, -0.05, -0.1)]
+    [Forme.cylindre(0.005, 0.007, 0.1, 5), '#4c8a3a', Forme.place(0, -0.05, -0.1)]
   ]),
   EPC.feuilles,
   0.004

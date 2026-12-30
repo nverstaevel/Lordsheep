@@ -33,30 +33,30 @@ class HabitantsDeLaLoupe {
     fourmi: () => z8Geo,
     taupe: () => HabitantsDeLaLoupe.taupe(),
     ver: () => HabitantsDeLaLoupe.ver(),
-    paille: () => Forme.assembler([[Forme.boite(0.3, 0.014, 0.022), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
-    graine: () => Forme.assembler([[Forme.sphere(0.034, 7, 5), '#ffffff', Forme.placeSimple(0, 0, 0, 0.8, 1.25, 0.8)]]),
+    paille: () => Forme.assembler([[Forme.boite(0.3, 0.014, 0.022), '#ffffff', Forme.place(0, 0, 0)]]),
+    graine: () => Forme.assembler([[Forme.sphere(0.034, 7, 5), '#ffffff', Forme.place(0, 0, 0, 0.8, 1.25, 0.8)]]),
     racine: () => HabitantsDeLaLoupe.racine(),
     perleDEau: () =>
       Forme.assembler([
-        [Forme.sphere(0.075, 14, 10), '#3aa8ee', Forme.placeSimple(0, 0, 0)],
-        [new THREE.ConeGeometry(0.066, 0.12, 14), '#3aa8ee', Forme.placeSimple(0, 0.082, 0)],
-        [Forme.sphere(0.018, 7, 5), '#f2fbff', Forme.placeSimple(-0.03, 0.022, 0.062, 1, 1.5, 0.6)]
+        [Forme.sphere(0.075, 14, 10), '#3aa8ee', Forme.place(0, 0, 0)],
+        [new THREE.ConeGeometry(0.066, 0.12, 14), '#3aa8ee', Forme.place(0, 0.082, 0)],
+        [Forme.sphere(0.018, 7, 5), '#f2fbff', Forme.place(-0.03, 0.022, 0.062, 1, 1.5, 0.6)]
       ]),
     traceDEau: () => new THREE.SphereGeometry(1, 7, 5).scale(1, 1, 0.5),
     goutte: () => new THREE.SphereGeometry(0.1, 9, 7),
     poulpe: () =>
       Forme.assembler([
-        [Forme.sphere(0.13, 12, 9), '#d9694a', Forme.placeSimple(0, 0.24, -0.02, 1, 1.15, 0.95)],
-        [Forme.sphere(0.09, 10, 7), '#d9694a', Forme.placeSimple(0, 0.1, 0.03, 1.1, 0.9, 1)],
+        [Forme.sphere(0.13, 12, 9), '#d9694a', Forme.place(0, 0.24, -0.02, 1, 1.15, 0.95)],
+        [Forme.sphere(0.09, 10, 7), '#d9694a', Forme.place(0, 0.1, 0.03, 1.1, 0.9, 1)],
         ...[1, -1].flatMap(k => [
-          [Forme.sphere(0.032, 8, 6), '#fff4d8', Forme.placeSimple(k * 0.065, 0.17, 0.1)],
-          [Forme.sphere(0.017, 6, 5), '#1a1210', Forme.placeSimple(k * 0.068, 0.17, 0.126, 1.4, 0.8, 1)]
+          [Forme.sphere(0.032, 8, 6), '#fff4d8', Forme.place(k * 0.065, 0.17, 0.1)],
+          [Forme.sphere(0.017, 6, 5), '#1a1210', Forme.place(k * 0.068, 0.17, 0.126, 1.4, 0.8, 1)]
         ]),
         ...[-3, -2, -1, 1, 2, 3].flatMap(k =>
           [0, 1, 2, 3, 4].map(j => [
             Forme.sphere(0.04 * (1 - j * 0.16), 7, 5),
             j % 2 ? '#e88a68' : '#d9694a',
-            Forme.placeSimple(
+            Forme.place(
               k * (0.045 + j * 0.028),
               0.05 - 0.02 * Math.min(j, 2) + 0.02 * Math.sin(j * 1.6 + k),
               0.08 + 0.02 * j - 0.025 * Math.abs(k)
@@ -66,11 +66,11 @@ class HabitantsDeLaLoupe {
       ]),
     palourde: () =>
       Forme.assembler([
-        [Forme.sphere(0.12, 12, 8), '#f4e2c8', Forme.placeSimple(0, 0.02, 0, 1.15, 0.5, 0.85)],
-        [Forme.sphere(0.115, 12, 8), '#e2b48a', Forme.placeSimple(0, -0.02, 0, 1.15, 0.5, 0.85)],
-        [Forme.cylindre(0.02, 0.026, 0.3, 7), '#f0b8a0', Forme.placeSimple(0.03, 0.17, 0)]
+        [Forme.sphere(0.12, 12, 8), '#f4e2c8', Forme.place(0, 0.02, 0, 1.15, 0.5, 0.85)],
+        [Forme.sphere(0.115, 12, 8), '#e2b48a', Forme.place(0, -0.02, 0, 1.15, 0.5, 0.85)],
+        [Forme.cylindre(0.02, 0.026, 0.3, 7), '#f0b8a0', Forme.place(0.03, 0.17, 0)]
       ]),
-    pointe: () => Forme.assembler([[Forme.cone(0.09, 0.5, 6), '#ffffff', Forme.placeSimple(0, 0.25, 0)]])
+    pointe: () => Forme.assembler([[Forme.cone(0.09, 0.5, 6), '#ffffff', Forme.place(0, 0.25, 0)]])
   };
 
   static boule(poil, ventre, queueEpaisse, queue, oreilles) {
@@ -93,7 +93,7 @@ class HabitantsDeLaLoupe {
           L.push([
             Forme.sphere(queueEpaisse * (1.3 - Math.abs(i - 2) * 0.16), 8, 6),
             i > 3 ? '#fff6e8' : poil,
-            Forme.placeSimple(Math.cos(b) * 0.5, 0.11, Math.sin(b) * 0.5)
+            Forme.place(Math.cos(b) * 0.5, 0.11, Math.sin(b) * 0.5)
           ]);
         }
       return L;
@@ -106,12 +106,12 @@ class HabitantsDeLaLoupe {
     const V = '#3b3640',
       M = '#f0a8a0';
     return Forme.assembler([
-      [Forme.sphere(0.13, 12, 9), V, Forme.placeSimple(0, 0.12, 0, 1.7, 0.92, 1)],
-      [Forme.sphere(0.085, 10, 8), V, Forme.placeSimple(0.2, 0.12, 0, 1.3, 0.9, 0.9)],
-      [Forme.sphere(0.03, 8, 6), M, Forme.placeSimple(0.32, 0.12, 0, 1.2, 1, 1)],
-      [Forme.sphere(0.011, 5, 4), '#0c0a0c', Forme.placeSimple(0.25, 0.165, 0.055)],
+      [Forme.sphere(0.13, 12, 9), V, Forme.place(0, 0.12, 0, 1.7, 0.92, 1)],
+      [Forme.sphere(0.085, 10, 8), V, Forme.place(0.2, 0.12, 0, 1.3, 0.9, 0.9)],
+      [Forme.sphere(0.03, 8, 6), M, Forme.place(0.32, 0.12, 0, 1.2, 1, 1)],
+      [Forme.sphere(0.011, 5, 4), '#0c0a0c', Forme.place(0.25, 0.165, 0.055)],
       ...[1, -1].flatMap(s => [
-        [Forme.sphere(0.055, 8, 6), M, Forme.placeSimple(0.14, 0.05, s * 0.13, 1.1, 0.5, 1)],
+        [Forme.sphere(0.055, 8, 6), M, Forme.place(0.14, 0.05, s * 0.13, 1.1, 0.5, 1)],
         ...[-1, 0, 1].map(i => [Forme.cone(0.012, 0.06, 4), '#fff1e6', matriceTournee(0.2, 0.05, s * 0.14 + i * 0.024, 1, 1, 1, 0, 0)])
       ]),
       [Forme.cylindre(0.012, 0.006, 0.12, 5), M, matriceTournee(-0.26, 0.13, 0, 1, 1, 1, 0, 0)]
@@ -125,7 +125,7 @@ class HabitantsDeLaLoupe {
       L.push([
         Forme.sphere(0.034 * (1 - 0.5 * Math.pow(Math.abs(u - 0.5) * 2, 4)), 7, 5),
         i > 7 && i < 12 ? '#f0b8a8' : '#d98a80',
-        Forme.placeSimple((u - 0.5) * 0.42, 0.05 * Math.sin(u * 7), 0.03 * Math.cos(u * 5))
+        Forme.place((u - 0.5) * 0.42, 0.05 * Math.sin(u * 7), 0.03 * Math.cos(u * 5))
       ]);
     }
     return Forme.assembler(L);
@@ -140,7 +140,7 @@ class HabitantsDeLaLoupe {
             x1 = x + dx + 0.03 * Math.sin(i * 1.7 + x * 5),
             y1 = y - 0.1;
           L.push(Forme.branche(Forme.point(x, y, 0), Forme.point(x1, y1, 0), e, r * Math.pow(1 - (i + 0.92) / n, 0.8), '#8a6242'));
-          L.push([Forme.sphere(e, 7, 5), '#8a6242', Forme.placeSimple(x, y, 0)]);
+          L.push([Forme.sphere(e, 7, 5), '#8a6242', Forme.place(x, y, 0)]);
           x = x1;
           y = y1;
         }

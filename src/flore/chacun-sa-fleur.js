@@ -250,11 +250,11 @@ const _csA = new V3(),
 const chacunSaFleur = new ChacunSaFleur();
 const csGros = (poil, bande, cul) =>
   Forme.assembler([
-    [Forme.sphere(0.0125, 9, 7), '#241b17', Forme.placeSimple(0, 0, -0.007, 1, 0.95, 1.25)],
-    [Forme.sphere(0.0127, 9, 6), bande, Forme.placeSimple(0, 0, -0.008, 1.01, 0.96, 0.32)],
-    [Forme.sphere(0.0098, 8, 6), cul, Forme.placeSimple(0, -0.0005, -0.0155, 0.95, 0.9, 0.85)],
-    [Forme.sphere(0.0108, 8, 6), poil, Forme.placeSimple(0, 0.002, 0.007, 1, 0.95, 0.9)],
-    [Forme.sphere(0.0066, 7, 5), '#241b17', Forme.placeSimple(0, -0.001, 0.017)],
+    [Forme.sphere(0.0125, 9, 7), '#241b17', Forme.place(0, 0, -0.007, 1, 0.95, 1.25)],
+    [Forme.sphere(0.0127, 9, 6), bande, Forme.place(0, 0, -0.008, 1.01, 0.96, 0.32)],
+    [Forme.sphere(0.0098, 8, 6), cul, Forme.place(0, -0.0005, -0.0155, 0.95, 0.9, 0.85)],
+    [Forme.sphere(0.0108, 8, 6), poil, Forme.place(0, 0.002, 0.007, 1, 0.95, 0.9)],
+    [Forme.sphere(0.0066, 7, 5), '#241b17', Forme.place(0, -0.001, 0.017)],
     [Forme.cylindre(0.0006, 0.0006, 0.009, 4), '#241b17', Forme.place(0.003, 0.005, 0.022, 1, 1, 1, 1, 0.4, 0)],
     [Forme.cylindre(0.0006, 0.0006, 0.009, 4), '#241b17', Forme.place(-0.003, 0.005, 0.022, 1, 1, 1, 1, -0.4, 0)]
   ]);
@@ -262,10 +262,10 @@ const csCorps = Forme.enNombreAvecContour(csGros('#f2b92c', '#f2b92c', '#f6efe2'
   csRoux = Forme.enNombreAvecContour(csGros('#c8702c', '#8f5a34', '#b8622a'), CSFN, 0.0011),
   csSyr = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.0068, 8, 6), '#f5c730', Forme.placeSimple(0, 0, -0.008, 0.9, 0.62, 1.7)],
-      ...[-0.004, -0.009, -0.014].map(z => [Forme.sphere(0.007, 8, 5), '#2b2118', Forme.placeSimple(0, 0, z, 0.9, 0.62, 0.16)]),
-      [Forme.sphere(0.0058, 7, 5), '#6b5a2e', Forme.placeSimple(0, 0.001, 0.005)],
-      [Forme.sphere(0.0056, 7, 5), '#8a2f22', Forme.placeSimple(0, 0.001, 0.012, 1.15, 0.9, 0.7)]
+      [Forme.sphere(0.0068, 8, 6), '#f5c730', Forme.place(0, 0, -0.008, 0.9, 0.62, 1.7)],
+      ...[-0.004, -0.009, -0.014].map(z => [Forme.sphere(0.007, 8, 5), '#2b2118', Forme.place(0, 0, z, 0.9, 0.62, 0.16)]),
+      [Forme.sphere(0.0058, 7, 5), '#6b5a2e', Forme.place(0, 0.001, 0.005)],
+      [Forme.sphere(0.0056, 7, 5), '#8a2f22', Forme.place(0, 0.001, 0.012, 1.15, 0.9, 0.7)]
     ]),
     CSFN,
     0.0008

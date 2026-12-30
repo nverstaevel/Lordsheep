@@ -54,9 +54,9 @@ class VieDesFourmis {
 }
 var vieDesFourmis = new VieDesFourmis();
 const z8Geo = Forme.assembler([
-  [Forme.sphere(0.013, 6, 5), '#5a2a18', Forme.placeSimple(0, 0.014, 0.024, 0.9, 0.85, 1)],
-  [Forme.sphere(0.011, 6, 5), '#6e3420', Forme.placeSimple(0, 0.015, 0.004, 0.7, 0.7, 1.2)],
-  [Forme.sphere(0.017, 7, 5), '#3a1a10', Forme.placeSimple(0, 0.017, -0.024, 0.85, 0.85, 1.25)],
+  [Forme.sphere(0.013, 6, 5), '#5a2a18', Forme.place(0, 0.014, 0.024, 0.9, 0.85, 1)],
+  [Forme.sphere(0.011, 6, 5), '#6e3420', Forme.place(0, 0.015, 0.004, 0.7, 0.7, 1.2)],
+  [Forme.sphere(0.017, 7, 5), '#3a1a10', Forme.place(0, 0.017, -0.024, 0.85, 0.85, 1.25)],
   ...[-1, 0, 1].flatMap(i =>
     [-1, 1].map(d => [
       Forme.boite(0.026, 0.0035, 0.0035),
@@ -68,15 +68,15 @@ const z8Geo = Forme.assembler([
 ]);
 const z8Ant = Forme.enNombreAvecContour(z8Geo, fourmiliere.n * 3 + 20, 0.0025),
   z8Load = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.sphere(0.015, 5, 4), '#ffffff', Forme.placeSimple(0, 0, 0)]]),
+    Forme.assembler([[Forme.sphere(0.015, 5, 4), '#ffffff', Forme.place(0, 0, 0)]]),
     fourmiliere.n * 3 + 20,
     0.0025
   );
 const z8Nest = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.17, 12, 8), '#8a5c38', Forme.placeSimple(0, 0, 0, 1, 0.62, 1)],
-    [Forme.sphere(0.1, 10, 7), '#a0703f', Forme.placeSimple(0.01, 0.065, 0, 1, 0.62, 1)],
-    [Forme.cylindre(0.022, 0.016, 0.02, 8), '#24130c', Forme.placeSimple(0.01, 0.124, 0)],
+    [Forme.sphere(0.17, 12, 8), '#8a5c38', Forme.place(0, 0, 0, 1, 0.62, 1)],
+    [Forme.sphere(0.1, 10, 7), '#a0703f', Forme.place(0.01, 0.065, 0, 1, 0.62, 1)],
+    [Forme.cylindre(0.022, 0.016, 0.02, 8), '#24130c', Forme.place(0.01, 0.124, 0)],
     ...Array.from({ length: 16 }, (_, i) => [
       Forme.boite(0.05, 0.008, 0.01),
       i % 3 ? '#6e4527' : '#c59a5c',
@@ -97,8 +97,8 @@ const z8Nest = Forme.enNombreAvecContour(
 );
 const z8Fruit = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.05, 10, 8), '#ffffff', Forme.placeSimple(0, 0.045, 0, 1, 0.92, 1)],
-      [Forme.cylindre(0.004, 0.005, 0.03, 4), '#5a3a22', Forme.placeSimple(0, 0.1, 0)]
+      [Forme.sphere(0.05, 10, 8), '#ffffff', Forme.place(0, 0.045, 0, 1, 0.92, 1)],
+      [Forme.cylindre(0.004, 0.005, 0.03, 4), '#5a3a22', Forme.place(0, 0.1, 0)]
     ]),
     9,
     0.008
@@ -108,7 +108,7 @@ const z8Fruit = Forme.enNombreAvecContour(
       [0, 1, 2, 3, 4, 5].map(i => [
         Forme.sphere(0.012, 5, 4),
         '#ffffff',
-        Forme.placeSimple(Math.cos(i * 1.9) * 0.022 * (i % 3) * 0.7, 0.008, Math.sin(i * 1.9) * 0.022 * (i % 3) * 0.7, 0.8, 0.7, 1.3)
+        Forme.place(Math.cos(i * 1.9) * 0.022 * (i % 3) * 0.7, 0.008, Math.sin(i * 1.9) * 0.022 * (i % 3) * 0.7, 0.8, 0.7, 1.3)
       ])
     ),
     9,

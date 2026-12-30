@@ -5,29 +5,29 @@ const _va = new V3(),
   _vd = new V3();
 const vjNid = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.062, 0.115, 0.32, 10), '#8a6d4c', Forme.placeSimple(0, -0.06, 0)],
-      [Forme.cylindre(0.066, 0.062, 0.02, 10), '#6f5539', Forme.placeSimple(0, 0.106, 0)],
-      [Forme.cylindre(0.05, 0.05, 0.006, 10), '#5a432c', Forme.placeSimple(0, 0.117, 0)]
+      [Forme.cylindre(0.062, 0.115, 0.32, 10), '#8a6d4c', Forme.place(0, -0.06, 0)],
+      [Forme.cylindre(0.066, 0.062, 0.02, 10), '#6f5539', Forme.place(0, 0.106, 0)],
+      [Forme.cylindre(0.05, 0.05, 0.006, 10), '#5a432c', Forme.place(0, 0.117, 0)]
     ]),
     6,
     0.006
   ),
-  vjOeuf = Forme.enNombre(Forme.assembler([[Forme.sphere(0.026, 8, 7), '#fbf6ea', Forme.placeSimple(0, 0.137, 0, 0.85, 0.8, 1.15)]]), 6);
+  vjOeuf = Forme.enNombre(Forme.assembler([[Forme.sphere(0.026, 8, 7), '#fbf6ea', Forme.place(0, 0.137, 0, 0.85, 0.8, 1.15)]]), 6);
 const vjPou = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.04, 9, 7), '#b9b4b0', Forme.placeSimple(0, 0.075, 0, 0.9, 0.95, 1.15)],
-    [Forme.cylindre(0.012, 0.014, 0.05, 5), '#c4bfba', Forme.placeSimple(0, 0.118, 0.03, 1, 1, 1, 0.35)],
-    [Forme.sphere(0.021, 8, 6), '#cfcac5', Forme.placeSimple(0, 0.148, 0.042)],
-    [Forme.cone(0.008, 0.03, 5), '#55494a', Forme.placeSimple(0, 0.143, 0.07, 1, 1, 1, Math.PI / 2)],
-    [Forme.cylindre(0.005, 0.005, 0.06, 4), '#8d7f80', Forme.placeSimple(0.014, 0.025, 0)],
-    [Forme.cylindre(0.005, 0.005, 0.06, 4), '#8d7f80', Forme.placeSimple(-0.014, 0.025, 0)],
-    ...[1, -1].map(k => [Forme.sphere(0.0042, 5, 4), '#1a1a1a', Forme.placeSimple(k * 0.016, 0.153, 0.054)])
+    [Forme.sphere(0.04, 9, 7), '#b9b4b0', Forme.place(0, 0.075, 0, 0.9, 0.95, 1.15)],
+    [Forme.cylindre(0.012, 0.014, 0.05, 5), '#c4bfba', Forme.place(0, 0.118, 0.03, 1, 1, 1, 0.35)],
+    [Forme.sphere(0.021, 8, 6), '#cfcac5', Forme.place(0, 0.148, 0.042)],
+    [Forme.cone(0.008, 0.03, 5), '#55494a', Forme.place(0, 0.143, 0.07, 1, 1, 1, Math.PI / 2)],
+    [Forme.cylindre(0.005, 0.005, 0.06, 4), '#8d7f80', Forme.place(0.014, 0.025, 0)],
+    [Forme.cylindre(0.005, 0.005, 0.06, 4), '#8d7f80', Forme.place(-0.014, 0.025, 0)],
+    ...[1, -1].map(k => [Forme.sphere(0.0042, 5, 4), '#1a1a1a', Forme.place(k * 0.016, 0.153, 0.054)])
   ]),
   8,
   0.005
 );
 const vjAil = k => {
-  const d = (r, sx, sz, c, x, z, h, a = 0) => [Forme.cylindre(r, r, h, 9), c, Forme.placeSimple(k * x, 0, z, sx, 1, sz, 0, k * a)];
+  const d = (r, sx, sz, c, x, z, h, a = 0) => [Forme.cylindre(r, r, h, 9), c, Forme.place(k * x, 0, z, sx, 1, sz, 0, -k * a)];
   return Forme.enNombre(
     Forme.assembler([
       d(0.036, 1.2, 0.72, '#1d1512', 0.04, 0.014, 0.003, 0.35),
@@ -38,8 +38,8 @@ const vjAil = k => {
         [0.071, 0.036],
         [0.077, 0.024],
         [0.049, -0.034]
-      ].map(q => [Forme.sphere(0.0032, 5, 4), '#fff6e6', Forme.placeSimple(k * q[0], 0.001, q[1])]),
-      [Forme.sphere(0.007, 6, 5), '#1d1512', Forme.placeSimple(0, 0.002, 0, 0.7, 0.7, 4.2)]
+      ].map(q => [Forme.sphere(0.0032, 5, 4), '#fff6e6', Forme.place(k * q[0], 0.001, q[1])]),
+      [Forme.sphere(0.007, 6, 5), '#1d1512', Forme.place(0, 0.002, 0, 0.7, 0.7, 4.2)]
     ]),
     VJC.mon
   );

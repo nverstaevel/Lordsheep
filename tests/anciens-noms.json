@@ -1229,7 +1229,7 @@
 "cone": "Forme.cone",
 "merge": "Forme.assembler",
 "M9": "Forme.place",
-"M": "Forme.placeSimple",
+"M": "Forme.place",
 "ntV": "Forme.point",
 "mgSeg": "Forme.branche",
 "eyes2": "Forme.yeux",

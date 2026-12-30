@@ -1262,23 +1262,23 @@ class RoueDeLaVie {
 
   aile(s, a, b) {
     return Forme.assembler([
-      [Forme.boite(0.17, 0.011, 0.1), a, Forme.placeSimple(s * 0.085, 0, 0)],
-      [Forme.boite(0.1, 0.01, 0.085), b, Forme.placeSimple(s * 0.2, 0, -0.008)],
-      ...[0, 1, 2, 3].map(i => [Forme.boite(0.075, 0.008, 0.014), b, Forme.placeSimple(s * 0.275, 0, 0.024 - i * 0.021)])
+      [Forme.boite(0.17, 0.011, 0.1), a, Forme.place(s * 0.085, 0, 0)],
+      [Forme.boite(0.1, 0.01, 0.085), b, Forme.place(s * 0.2, 0, -0.008)],
+      ...[0, 1, 2, 3].map(i => [Forme.boite(0.075, 0.008, 0.014), b, Forme.place(s * 0.275, 0, 0.024 - i * 0.021)])
     ]);
   }
 
   geometrie(c) {
     return Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.sphere(0.032, 9, 7), c, Forme.placeSimple(0, 0.045, 0, 0.85, 0.85, 1.3)],
-        [Forme.sphere(0.022, 8, 6), c, Forme.placeSimple(0, 0.078, 0.032)],
-        [Forme.boite(0.026, 0.008, 0.065), c, Forme.placeSimple(0, 0.05, -0.065)],
-        [Forme.cone(0.007, 0.028, 5), c === '#22222a' ? '#ff9a1f' : '#b98048', Forme.placeSimple(0, 0.076, 0.062, 1, 1, 1, Math.PI / 2)],
-        [Forme.sphere(0.0052, 5, 4), c === '#22222a' ? '#ffb347' : '#111111', Forme.placeSimple(0.015, 0.083, 0.043)],
-        [Forme.sphere(0.0052, 5, 4), c === '#22222a' ? '#ffb347' : '#111111', Forme.placeSimple(-0.015, 0.083, 0.043)],
-        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.placeSimple(0.011, 0.014, 0.004)],
-        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.placeSimple(-0.011, 0.014, 0.004)]
+        [Forme.sphere(0.032, 9, 7), c, Forme.place(0, 0.045, 0, 0.85, 0.85, 1.3)],
+        [Forme.sphere(0.022, 8, 6), c, Forme.place(0, 0.078, 0.032)],
+        [Forme.boite(0.026, 0.008, 0.065), c, Forme.place(0, 0.05, -0.065)],
+        [Forme.cone(0.007, 0.028, 5), c === '#22222a' ? '#ff9a1f' : '#b98048', Forme.place(0, 0.076, 0.062, 1, 1, 1, Math.PI / 2)],
+        [Forme.sphere(0.0052, 5, 4), c === '#22222a' ? '#ffb347' : '#111111', Forme.place(0.015, 0.083, 0.043)],
+        [Forme.sphere(0.0052, 5, 4), c === '#22222a' ? '#ffb347' : '#111111', Forme.place(-0.015, 0.083, 0.043)],
+        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.place(0.011, 0.014, 0.004)],
+        [Forme.cylindre(0.003, 0.003, 0.034, 4), '#a8763a', Forme.place(-0.011, 0.014, 0.004)]
       ]),
       5,
       0.006
@@ -1286,7 +1286,7 @@ class RoueDeLaVie {
   }
 
   matiere(s) {
-    return Forme.enNombre(Forme.assembler([[Forme.boite(0.07, 0.006, 0.042), '#ffffff', Forme.placeSimple(s * 0.035, 0, -0.004)]]), 5);
+    return Forme.enNombre(Forme.assembler([[Forme.boite(0.07, 0.006, 0.042), '#ffffff', Forme.place(s * 0.035, 0, -0.004)]]), 5);
   }
 
   couleurs(...a) {

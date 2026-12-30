@@ -2,20 +2,20 @@
 
 const VLC = '#8a6a50';
 const z3VoleGeo = Forme.assembler([
-  [Forme.sphere(0.02, 8, 6), VLC, Forme.placeSimple(0, 0.016, 0, 0.9, 0.8, 1.4)],
-  [Forme.sphere(0.016, 6, 5), '#cdb69a', Forme.placeSimple(0, 0.01, 0.004, 0.8, 0.5, 1.2)],
-  [Forme.sphere(0.013, 8, 6), VLC, Forme.placeSimple(0, 0.022, 0.027, 1, 0.95, 1.1)],
-  [Forme.sphere(0.0035, 4, 3), '#e5a0a0', Forme.placeSimple(0, 0.02, 0.041)],
-  [Forme.sphere(0.007, 5, 4), '#a8826a', Forme.placeSimple(0.009, 0.035, 0.022, 1, 1, 0.5)],
-  [Forme.sphere(0.007, 5, 4), '#a8826a', Forme.placeSimple(-0.009, 0.035, 0.022, 1, 1, 0.5)],
+  [Forme.sphere(0.02, 8, 6), VLC, Forme.place(0, 0.016, 0, 0.9, 0.8, 1.4)],
+  [Forme.sphere(0.016, 6, 5), '#cdb69a', Forme.place(0, 0.01, 0.004, 0.8, 0.5, 1.2)],
+  [Forme.sphere(0.013, 8, 6), VLC, Forme.place(0, 0.022, 0.027, 1, 0.95, 1.1)],
+  [Forme.sphere(0.0035, 4, 3), '#e5a0a0', Forme.place(0, 0.02, 0.041)],
+  [Forme.sphere(0.007, 5, 4), '#a8826a', Forme.place(0.009, 0.035, 0.022, 1, 1, 0.5)],
+  [Forme.sphere(0.007, 5, 4), '#a8826a', Forme.place(-0.009, 0.035, 0.022, 1, 1, 0.5)],
   ...Forme.yeux(0.008, 0.027, 0.035, 0.0032),
-  [Forme.cylindre(0.0025, 0.0012, 0.04, 4), '#b08a70', Forme.placeSimple(0, 0.012, -0.045, 1, 1, 1, -Math.PI / 2 + 0.25)],
+  [Forme.cylindre(0.0025, 0.0012, 0.04, 4), '#b08a70', Forme.place(0, 0.012, -0.045, 1, 1, 1, -Math.PI / 2 + 0.25)],
   ...[
     [0.01, 0.018],
     [-0.01, 0.018],
     [0.011, -0.014],
     [-0.011, -0.014]
-  ].map(([x, z]) => [Forme.cylindre(0.0036, 0.003, 0.014, 4), '#e0b0a0', Forme.placeSimple(x, 0.005, z)])
+  ].map(([x, z]) => [Forme.cylindre(0.0036, 0.003, 0.014, 4), '#e0b0a0', Forme.place(x, 0.005, z)])
 ]);
 const z3VolM = Forme.enNombreAvecContour(z3VoleGeo, 14, 0.006),
   z3Vol0 = monterLeSquelette(z3VolM, 'BBHHHHHHTLLLL', {
@@ -28,8 +28,8 @@ const z3VolM = Forme.enNombreAvecContour(z3VoleGeo, 14, 0.006),
   }),
   z3Hole = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.014, 0.018, 0.006, 8), '#3a2a1e', Forme.placeSimple(0, 0, 0)],
-      [Forme.sphere(0.012, 5, 4), '#6b5440', Forme.placeSimple(0.02, 0.002, 0.004, 1, 0.5, 1)]
+      [Forme.cylindre(0.014, 0.018, 0.006, 8), '#3a2a1e', Forme.place(0, 0, 0)],
+      [Forme.sphere(0.012, 5, 4), '#6b5440', Forme.place(0.02, 0.002, 0.004, 1, 0.5, 1)]
     ]),
     10,
     0

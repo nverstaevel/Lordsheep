@@ -95,7 +95,7 @@ const _plA = new V3(),
   _plCap = new V3();
 
 /* les traces : à chacun son pied */
-const plDisq = (r, x, z, sx, sz) => [Forme.cylindre(r, r, 0.005, 9), '#ffffff', Forme.placeSimple(x, 0, z, sx || 1, 1, sz || 1)],
+const plDisq = (r, x, z, sx, sz) => [Forme.cylindre(r, r, 0.005, 9), '#ffffff', Forme.place(x, 0, z, sx || 1, 1, sz || 1)],
   plTrait = (x, z, l, a, w) => [Forme.boite(w || 0.006, 0.005, l), '#ffffff', matriceTournee(x, 0, z, 1, 1, 1, 0, a)];
 const PLT = {
   sabot: Forme.enNombreAvecContour(

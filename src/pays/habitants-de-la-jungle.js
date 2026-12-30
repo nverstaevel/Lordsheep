@@ -778,9 +778,9 @@ const jgSaC = Forme.enNombreAvecContour(
   ),
   jgSaQ = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.0075, 0.009, 0.08, 5), '#6a462a', Forme.place(0, 0.004, -0.04, 1, 1, 1, Math.PI / 2 - 0.2)],
-      [Forme.cylindre(0.0065, 0.0075, 0.055, 5), '#543620', Forme.place(0, 0.036, -0.083, 1, 1, 1, 0.15)],
-      [Forme.cylindre(0.0055, 0.0065, 0.032, 5), '#3a2618', Forme.place(0, 0.062, -0.068, 1, 1, 1, -1.35)]
+      Forme.branche(Forme.point(0, 0, 0), Forme.point(0, 0.012, -0.079), 0.009, 0.0075, '#6a462a'),
+      Forme.branche(Forme.point(0, 0.01, -0.077), Forme.point(0, 0.064, -0.09), 0.0075, 0.0065, '#543620'),
+      Forme.branche(Forme.point(0, 0.062, -0.091), Forme.point(0, 0.07, -0.058), 0.0065, 0.005, '#3a2618')
     ]),
     JGM.sa,
     0.004

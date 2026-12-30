@@ -264,8 +264,8 @@ function rnPut(m, r) {
 /* ---------- le renard et la feuille, le renard et sa queue ---------- */
 const rnFeu = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.02, 6, 4), '#ffffff', Forme.placeSimple(0, 0, 0, 0.8, 0.12, 1.35)],
-    [Forme.cylindre(0.0014, 0.0014, 0.018, 4), '#6f4a24', Forme.placeSimple(0, 0, -0.032, 1, 1, 1, Math.PI / 2)]
+    [Forme.sphere(0.02, 6, 4), '#ffffff', Forme.place(0, 0, 0, 0.8, 0.12, 1.35)],
+    [Forme.cylindre(0.0014, 0.0014, 0.018, 4), '#6f4a24', Forme.place(0, 0, -0.032, 1, 1, 1, Math.PI / 2)]
   ]),
   2,
   0.003
@@ -289,25 +289,25 @@ const rnTJ = G =>
 /* ---------- ce qu'on dessine en plus : la bouche, le papillon, le flocon ---------- */
 const rnBou = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(1, 10, 8), '#5a1f28', Forme.placeSimple(0, 0, 0, 1, 1, 0.75)],
-      [Forme.sphere(0.62, 8, 6), '#f08a96', Forme.placeSimple(0, -0.42, 0.34, 1, 0.5, 0.7)]
+      [Forme.sphere(1, 10, 8), '#5a1f28', Forme.place(0, 0, 0, 1, 1, 0.75)],
+      [Forme.sphere(0.62, 8, 6), '#f08a96', Forme.place(0, -0.42, 0.34, 1, 0.5, 0.7)]
     ]),
     8
   ),
   rnPaC = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.006, 6, 5), '#3a2a22', Forme.placeSimple(0, 0, 0, 0.7, 0.7, 2.6)],
-      [Forme.cylindre(0.0009, 0.0009, 0.016, 3), '#3a2a22', Forme.placeSimple(0.004, 0.005, 0.019, 1, 1, 1, 0.8)],
-      [Forme.cylindre(0.0009, 0.0009, 0.016, 3), '#3a2a22', Forme.placeSimple(-0.004, 0.005, 0.019, 1, 1, 1, 0.8)]
+      [Forme.sphere(0.006, 6, 5), '#3a2a22', Forme.place(0, 0, 0, 0.7, 0.7, 2.6)],
+      [Forme.cylindre(0.0009, 0.0009, 0.016, 3), '#3a2a22', Forme.place(0.004, 0.005, 0.019, 1, 1, 1, 0.8)],
+      [Forme.cylindre(0.0009, 0.0009, 0.016, 3), '#3a2a22', Forme.place(-0.004, 0.005, 0.019, 1, 1, 1, 0.8)]
     ]),
     3
   );
 const rnPaA = [1, -1].map(k =>
     Forme.enNombre(
       Forme.assembler([
-        [Forme.sphere(0.017, 8, 5), '#ffffff', Forme.placeSimple(k * 0.018, 0, 0.008, 1.1, 0.1, 1)],
-        [Forme.sphere(0.012, 8, 5), '#ffffff', Forme.placeSimple(k * 0.013, 0, -0.014, 1.05, 0.1, 1)],
-        [Forme.sphere(0.0055, 6, 4), '#3a2a22', Forme.placeSimple(k * 0.027, 0.0008, 0.014, 1, 0.28, 1)]
+        [Forme.sphere(0.017, 8, 5), '#ffffff', Forme.place(k * 0.018, 0, 0.008, 1.1, 0.1, 1)],
+        [Forme.sphere(0.012, 8, 5), '#ffffff', Forme.place(k * 0.013, 0, -0.014, 1.05, 0.1, 1)],
+        [Forme.sphere(0.0055, 6, 4), '#3a2a22', Forme.place(k * 0.027, 0.0008, 0.014, 1, 0.28, 1)]
       ]),
       3
     )
@@ -317,7 +317,7 @@ const rnPaA = [1, -1].map(k =>
       [0, 1, 2].map(i => [
         Forme.boite(0.03, 0.003, 0.003),
         '#ffffff',
-        Forme.placeSimple(0, 0, 0).multiply(new THREE.Matrix4().makeRotationZ((i * Math.PI) / 3))
+        Forme.place(0, 0, 0).multiply(new THREE.Matrix4().makeRotationZ((i * Math.PI) / 3))
       ])
     ),
     3

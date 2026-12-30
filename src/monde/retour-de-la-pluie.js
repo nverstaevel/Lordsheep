@@ -208,11 +208,7 @@ const rplC = Forme.enNombre(
       const L = [];
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * TAU;
-        L.push([
-          Forme.sphere(0.006, 5, 4),
-          i % 2 ? '#e3c79a' : '#d3b183',
-          Forme.placeSimple(Math.sin(a) * 0.022, 0.006, Math.cos(a) * 0.022)
-        ]);
+        L.push([Forme.sphere(0.006, 5, 4), i % 2 ? '#e3c79a' : '#d3b183', Forme.place(Math.sin(a) * 0.022, 0.006, Math.cos(a) * 0.022)]);
       }
       return Forme.assembler(L);
     })(),
@@ -261,8 +257,8 @@ const rplC = Forme.enNombre(
   ),
   rplT = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.5, 6, 5), '#6b3f1f', Forme.placeSimple(0, 0, -0.003, 0.0045, 0.0045, 0.013)],
-      [Forme.sphere(0.5, 6, 5), '#3f2412', Forme.placeSimple(0, 0.0005, 0.005, 0.004, 0.004, 0.005)]
+      [Forme.sphere(0.5, 6, 5), '#6b3f1f', Forme.place(0, 0, -0.003, 0.0045, 0.0045, 0.013)],
+      [Forme.sphere(0.5, 6, 5), '#3f2412', Forme.place(0, 0.0005, 0.005, 0.004, 0.004, 0.005)]
     ]),
     RPL.t + 6,
     Forme.matiereBD({ vertexColors: true })

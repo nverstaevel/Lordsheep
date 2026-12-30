@@ -284,11 +284,11 @@ const schM = Forme.enNombreAvecContour(
 );
 const schR = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.002, 0.003, 0.07, 4), '#8a9a4a', Forme.place(0, 0.035, 0)],
+    [Forme.cylindre(0.002, 0.003, 0.078, 4), '#8a9a4a', Forme.place(0, 0.039, 0)],
     ...[0, 1, 2, 3, 4].map(i => [
       Forme.sphere(0.013, 6, 4),
       i % 2 ? '#8ac45a' : '#74b04a',
-      Forme.place(0.012 * Math.sin(i * 2.2), 0.028 + i * 0.012, 0.012 * Math.cos(i * 2.2), 1, 0.25, 0.65, 0.4, i * 2.2, 0)
+      Forme.place(0.012 * Math.cos(i * 2.2), 0.028 + i * 0.012, -0.012 * Math.sin(i * 2.2), 1, 0.25, 0.65, 0.4, i * 2.2, 0)
     ])
   ]),
   SCHN * 3,

@@ -153,13 +153,13 @@ class Grillons {
 var grillons = new Grillons();
 const zgBody = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.012, 7, 5), '#7a5636', Forme.placeSimple(0, 0.012, 0, 0.9, 0.8, 1.7)],
-    [Forme.sphere(0.0095, 6, 5), '#4a3220', Forme.placeSimple(0, 0.014, 0.021)],
-    [Forme.boite(0.017, 0.003, 0.026), '#c79a5c', Forme.placeSimple(0, 0.023, -0.004)],
-    [Forme.boite(0.003, 0.022, 0.004), '#2a1c12', Forme.placeSimple(0.013, 0.016, -0.012, 1, 1, 1, 0.5, 0, -0.35)],
-    [Forme.boite(0.003, 0.022, 0.004), '#2a1c12', Forme.placeSimple(-0.013, 0.016, -0.012, 1, 1, 1, 0.5, 0, 0.35)],
-    [Forme.boite(0.0015, 0.0015, 0.03), '#2a1c12', Forme.placeSimple(0.005, 0.022, 0.036, 1, 1, 1, -0.5, 0.25)],
-    [Forme.boite(0.0015, 0.0015, 0.03), '#2a1c12', Forme.placeSimple(-0.005, 0.022, 0.036, 1, 1, 1, -0.5, -0.25)]
+    [Forme.sphere(0.012, 7, 5), '#7a5636', Forme.place(0, 0.012, 0, 0.9, 0.8, 1.7)],
+    [Forme.sphere(0.0095, 6, 5), '#4a3220', Forme.place(0, 0.014, 0.021)],
+    [Forme.sphere(0.0095, 7, 5), '#c79a5c', Forme.place(0, 0.0185, -0.004, 0.95, 0.45, 1.6)],
+    [Forme.boite(0.003, 0.022, 0.004), '#2a1c12', Forme.place(0.013, 0.016, -0.012, 1, 1, 1, 0.5, 0, -0.35)],
+    [Forme.boite(0.003, 0.022, 0.004), '#2a1c12', Forme.place(-0.013, 0.016, -0.012, 1, 1, 1, 0.5, 0, 0.35)],
+    [Forme.boite(0.0015, 0.0015, 0.03), '#2a1c12', Forme.place(0.005, 0.022, 0.036, 1, 1, 1, -0.5, 0.25)],
+    [Forme.boite(0.0015, 0.0015, 0.03), '#2a1c12', Forme.place(-0.005, 0.022, 0.036, 1, 1, 1, -0.5, -0.25)]
   ]),
   GRIL.pres * GRIL.par,
   0.002

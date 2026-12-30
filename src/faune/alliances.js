@@ -953,7 +953,7 @@ class Alliances {
   }
 
   modeleAile(s) {
-    return Forme.enNombre(Forme.assembler([[Forme.boite(0.08, 0.006, 0.04), '#76828f', Forme.placeSimple(s * 0.04, 0, -0.004)]]), 1);
+    return Forme.enNombre(Forme.assembler([[Forme.boite(0.08, 0.006, 0.04), '#76828f', Forme.place(s * 0.04, 0, -0.004)]]), 1);
   }
 
   /* --- balade, étiquettes, carnet --- */

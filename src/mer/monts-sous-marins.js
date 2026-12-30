@@ -257,12 +257,12 @@ const muGorgone = Forme.enNombre(muEventail(), MUN.gorgones, Forme.matiereBD({ s
     '#8d98a0',
     '#76828c',
     [
-      [Forme.sphere(0.5, 10, 6), '#8d98a0', Forme.placeSimple(0, 0.006, 0.265, 0.29, 0.034, 0.075)],
-      [Forme.sphere(0.5, 9, 6), '#e6eaea', Forme.placeSimple(0, -0.018, 0.02, 0.086, 0.09, 0.44)],
-      [Forme.cone(0.5, 1, 4), '#76828c', Forme.placeSimple(0, 0.09, 0.05, 0.02, 0.13, 0.08, -0.35)],
+      [Forme.sphere(0.5, 10, 6), '#8d98a0', Forme.place(0, 0.006, 0.265, 0.29, 0.034, 0.075)],
+      [Forme.sphere(0.5, 9, 6), '#e6eaea', Forme.place(0, -0.018, 0.02, 0.086, 0.09, 0.44)],
+      [Forme.cone(0.5, 1, 4), '#76828c', Forme.place(0, 0.09, 0.05, 0.02, 0.13, 0.08, -0.35)],
       ...[1, -1].flatMap(k => [
-        [Forme.sphere(0.012, 7, 5), '#f4f0dc', Forme.placeSimple(k * 0.142, 0.008, 0.27)],
-        [Forme.sphere(0.007, 6, 4), '#16181e', Forme.placeSimple(k * 0.15, 0.009, 0.275)]
+        [Forme.sphere(0.012, 7, 5), '#f4f0dc', Forme.place(k * 0.142, 0.008, 0.27)],
+        [Forme.sphere(0.007, 6, 4), '#16181e', Forme.place(k * 0.15, 0.009, 0.275)]
       ])
     ],
     0.006,

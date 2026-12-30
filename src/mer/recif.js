@@ -30,12 +30,12 @@ class Recif {
 
   formeDePoisson(l, h, w, c, cq, plus = [], th = 0.006, n = 8, tags = '') {
     const P = [
-      [Forme.sphere(0.5, 10, 8), c, Forme.placeSimple(0, 0, 0, w, h, l)],
-      [Forme.cone(0.5, 1, 5), cq, Forme.placeSimple(0, 0, -l * 0.6, w * 0.3, l * 0.36, h * 0.95, Math.PI / 2)],
-      [Forme.sphere(0.5, 8, 5), cq, Forme.placeSimple(0, h * 0.42, -l * 0.06, w * 0.22, h * 0.5, l * 0.6)],
-      [Forme.sphere(0.5, 6, 5), cq, Forme.placeSimple(0, -h * 0.38, -l * 0.12, w * 0.2, h * 0.42, l * 0.34)],
-      [Forme.sphere(0.5, 6, 4), cq, Forme.placeSimple(w * 0.5, -h * 0.08, l * 0.1, w * 0.5, h * 0.1, l * 0.16)],
-      [Forme.sphere(0.5, 6, 4), cq, Forme.placeSimple(-w * 0.5, -h * 0.08, l * 0.1, w * 0.5, h * 0.1, l * 0.16)],
+      [Forme.sphere(0.5, 10, 8), c, Forme.place(0, 0, 0, w, h, l)],
+      [Forme.cone(0.5, 1, 5), cq, Forme.place(0, 0, -l * 0.6, w * 0.3, l * 0.36, h * 0.95, Math.PI / 2)],
+      [Forme.sphere(0.5, 8, 5), cq, Forme.place(0, h * 0.42, -l * 0.06, w * 0.22, h * 0.5, l * 0.6)],
+      [Forme.sphere(0.5, 6, 5), cq, Forme.place(0, -h * 0.38, -l * 0.12, w * 0.2, h * 0.42, l * 0.34)],
+      [Forme.sphere(0.5, 6, 4), cq, Forme.place(w * 0.5, -h * 0.08, l * 0.1, w * 0.5, h * 0.1, l * 0.16)],
+      [Forme.sphere(0.5, 6, 4), cq, Forme.place(-w * 0.5, -h * 0.08, l * 0.1, w * 0.5, h * 0.1, l * 0.16)],
       ...Forme.yeux(w * 0.4, h * 0.12, l * 0.33, l * 0.045 + 0.0015),
       ...plus
     ];
@@ -48,13 +48,13 @@ class Recif {
 
   bancEn(l, h, w, z, c, e = 0.1, k = 1.05) {
     const q = Math.sqrt(1 - ((2 * z) / l) ** 2) * k;
-    return [Forme.sphere(0.5, 10, 6), c, Forme.placeSimple(0, 0, z, w * q, h * q, l * e)];
+    return [Forme.sphere(0.5, 10, 6), c, Forme.place(0, 0, z, w * q, h * q, l * e)];
   }
 
   modeleAnemone() {
     return Forme.assembler([
-      [Forme.cylindre(0.05, 0.036, 0.05, 10), '#b9527a', Forme.placeSimple(0, 0.02, 0)],
-      [Forme.sphere(0.05, 10, 6), '#e6a0b8', Forme.placeSimple(0, 0.045, 0, 1, 0.4, 1)],
+      [Forme.cylindre(0.05, 0.036, 0.05, 10), '#b9527a', Forme.place(0, 0.02, 0)],
+      [Forme.sphere(0.05, 10, 6), '#e6a0b8', Forme.place(0, 0.045, 0, 1, 0.4, 1)],
       ...Array.from({ length: 30 }, (_, i) => {
         const a = i * 2.4,
           q = Math.sqrt((i + 1) / 30),
@@ -82,7 +82,7 @@ class Recif {
         return [
           Forme.sphere(0.0095, 6, 5),
           '#ff8fc0',
-          Forme.placeSimple(Math.cos(a) * 0.044 * q + n.x * l, 0.045 + n.y * l, Math.sin(a) * 0.044 * q + n.z * l)
+          Forme.place(Math.cos(a) * 0.044 * q + n.x * l, 0.045 + n.y * l, Math.sin(a) * 0.044 * q + n.z * l)
         ];
       })
     ]);

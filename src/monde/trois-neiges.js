@@ -84,8 +84,8 @@ const _tn1 = new V3(),
   _tn3 = new V3();
 const tngG = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.5, 6, 4), '#ffffff', Forme.placeSimple(0, 0, 0, 0.012, 0.006, 0.12)],
-    [Forme.sphere(0.5, 5, 4), '#ffffff', Forme.placeSimple(0.01, 0.004, -0.03, 0.007, 0.004, 0.06)]
+    [Forme.sphere(0.5, 6, 4), '#ffffff', Forme.place(0, 0, 0, 0.012, 0.006, 0.12)],
+    [Forme.sphere(0.5, 5, 4), '#ffffff', Forme.place(0.01, 0.004, -0.03, 0.007, 0.004, 0.06)]
   ]),
   TNG,
   Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })

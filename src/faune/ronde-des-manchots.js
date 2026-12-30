@@ -1,27 +1,27 @@
 const PGW = '#f7f5ee',
   PGY = '#f5b52e';
 const pgHead = (y, z) => [
-  [Forme.sphere(0.05, 10, 8), PGB, Forme.placeSimple(0, y, z, 0.92, 1.02, 1.05)],
-  [Forme.sphere(0.022, 8, 6), PGY, Forme.placeSimple(0.034, y - 0.016, z + 0.01, 0.7, 1.25, 1)],
-  [Forme.sphere(0.022, 8, 6), PGY, Forme.placeSimple(-0.034, y - 0.016, z + 0.01, 0.7, 1.25, 1)],
-  [Forme.cone(0.012, 0.062, 6), '#2a2622', Forme.placeSimple(0, y - 0.002, z + 0.072, 1, 1, 0.8, Math.PI / 2 + 0.12)],
-  [Forme.cone(0.0085, 0.045, 5), '#e8853a', Forme.placeSimple(0, y - 0.012, z + 0.064, 1, 1, 0.7, Math.PI / 2 + 0.12)],
-  [Forme.sphere(0.0085, 6, 5), '#ffffff', Forme.placeSimple(0.03, y + 0.014, z + 0.036)],
-  [Forme.sphere(0.0085, 6, 5), '#ffffff', Forme.placeSimple(-0.03, y + 0.014, z + 0.036)],
-  [Forme.sphere(0.006, 5, 4), '#111111', Forme.placeSimple(0.033, y + 0.014, z + 0.041)],
-  [Forme.sphere(0.006, 5, 4), '#111111', Forme.placeSimple(-0.033, y + 0.014, z + 0.041)]
+  [Forme.sphere(0.05, 10, 8), PGB, Forme.place(0, y, z, 0.92, 1.02, 1.05)],
+  [Forme.sphere(0.022, 8, 6), PGY, Forme.place(0.034, y - 0.016, z + 0.01, 0.7, 1.25, 1)],
+  [Forme.sphere(0.022, 8, 6), PGY, Forme.place(-0.034, y - 0.016, z + 0.01, 0.7, 1.25, 1)],
+  [Forme.cone(0.012, 0.062, 6), '#2a2622', Forme.place(0, y - 0.002, z + 0.072, 1, 1, 0.8, Math.PI / 2 + 0.12)],
+  [Forme.cone(0.0085, 0.045, 5), '#e8853a', Forme.place(0, y - 0.012, z + 0.064, 1, 1, 0.7, Math.PI / 2 + 0.12)],
+  [Forme.sphere(0.0085, 6, 5), '#ffffff', Forme.place(0.03, y + 0.014, z + 0.036)],
+  [Forme.sphere(0.0085, 6, 5), '#ffffff', Forme.place(-0.03, y + 0.014, z + 0.036)],
+  [Forme.sphere(0.006, 5, 4), '#111111', Forme.place(0.033, y + 0.014, z + 0.041)],
+  [Forme.sphere(0.006, 5, 4), '#111111', Forme.place(-0.033, y + 0.014, z + 0.041)]
 ];
 const pgM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.088, 12, 10), PGB, Forme.placeSimple(0, 0.15, 0, 0.92, 1.5, 0.88)],
-    [Forme.sphere(0.077, 12, 9), PGW, Forme.placeSimple(0, 0.14, 0.024, 0.86, 1.42, 0.78)],
-    [Forme.sphere(0.036, 8, 6), PGY, Forme.placeSimple(0, 0.245, 0.04, 1, 0.6, 0.6)],
+    [Forme.sphere(0.088, 12, 10), PGB, Forme.place(0, 0.15, 0, 0.92, 1.5, 0.88)],
+    [Forme.sphere(0.077, 12, 9), PGW, Forme.place(0, 0.14, 0.024, 0.86, 1.42, 0.78)],
+    [Forme.sphere(0.036, 8, 6), PGY, Forme.place(0, 0.245, 0.04, 1, 0.6, 0.6)],
     ...pgHead(0.315, 0.008),
-    [Forme.boite(0.034, 0.012, 0.055), '#3a3632', Forme.placeSimple(0.034, 0.008, 0.026)],
-    [Forme.boite(0.034, 0.012, 0.055), '#3a3632', Forme.placeSimple(-0.034, 0.008, 0.026)],
-    [Forme.sphere(0.045, 8, 6), PGB, Forme.placeSimple(0.084, 0.165, -0.004, 0.22, 1.55, 0.62)],
-    [Forme.sphere(0.045, 8, 6), PGB, Forme.placeSimple(-0.084, 0.165, -0.004, 0.22, 1.55, 0.62)],
-    [Forme.cone(0.026, 0.05, 4), PGB, Forme.placeSimple(0, 0.035, -0.075, 1, 1, 0.5, -2.3)]
+    [Forme.boite(0.034, 0.012, 0.055), '#3a3632', Forme.place(0.034, 0.008, 0.026)],
+    [Forme.boite(0.034, 0.012, 0.055), '#3a3632', Forme.place(-0.034, 0.008, 0.026)],
+    [Forme.sphere(0.045, 8, 6), PGB, Forme.place(0.084, 0.165, -0.004, 0.22, 1.55, 0.62)],
+    [Forme.sphere(0.045, 8, 6), PGB, Forme.place(-0.084, 0.165, -0.004, 0.22, 1.55, 0.62)],
+    [Forme.cone(0.026, 0.05, 4), PGB, Forme.place(0, 0.035, -0.075, 1, 1, 0.5, -2.3)]
   ]),
   colonieDeManchots.n,
   0.009
@@ -37,16 +37,16 @@ monterLeSquelette(pgM, 'BBBHHHHHHHHHLLWWT', {
 });
 const pgK = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.088, 11, 9), '#a9adb4', Forme.placeSimple(0, 0.115, 0, 1, 1.2, 0.95)],
-    [Forme.sphere(0.07, 9, 7), '#c9ccd2', Forme.placeSimple(0, 0.105, 0.028, 0.9, 1.15, 0.75)],
-    [Forme.sphere(0.054, 10, 8), '#23262e', Forme.placeSimple(0, 0.245, 0.008)],
-    [Forme.sphere(0.043, 9, 7), PGW, Forme.placeSimple(0, 0.24, 0.03, 0.96, 0.86, 0.86)],
-    [Forme.cone(0.01, 0.035, 5), '#2a2622', Forme.placeSimple(0, 0.238, 0.064, 1, 1, 1, Math.PI / 2 + 0.15)],
+    [Forme.sphere(0.088, 11, 9), '#a9adb4', Forme.place(0, 0.115, 0, 1, 1.2, 0.95)],
+    [Forme.sphere(0.07, 9, 7), '#c9ccd2', Forme.place(0, 0.105, 0.028, 0.9, 1.15, 0.75)],
+    [Forme.sphere(0.054, 10, 8), '#23262e', Forme.place(0, 0.245, 0.008)],
+    [Forme.sphere(0.043, 9, 7), PGW, Forme.place(0, 0.24, 0.03, 0.96, 0.86, 0.86)],
+    [Forme.cone(0.01, 0.035, 5), '#2a2622', Forme.place(0, 0.238, 0.064, 1, 1, 1, Math.PI / 2 + 0.15)],
     ...Forme.yeux(0.022, 0.256, 0.053, 0.007),
-    [Forme.boite(0.03, 0.01, 0.045), '#3a3632', Forme.placeSimple(0.03, 0.006, 0.02)],
-    [Forme.boite(0.03, 0.01, 0.045), '#3a3632', Forme.placeSimple(-0.03, 0.006, 0.02)],
-    [Forme.sphere(0.04, 7, 6), '#9296a0', Forme.placeSimple(0.086, 0.13, 0, 0.3, 1.2, 0.6)],
-    [Forme.sphere(0.04, 7, 6), '#9296a0', Forme.placeSimple(-0.086, 0.13, 0, 0.3, 1.2, 0.6)]
+    [Forme.boite(0.03, 0.01, 0.045), '#3a3632', Forme.place(0.03, 0.006, 0.02)],
+    [Forme.boite(0.03, 0.01, 0.045), '#3a3632', Forme.place(-0.03, 0.006, 0.02)],
+    [Forme.sphere(0.04, 7, 6), '#9296a0', Forme.place(0.086, 0.13, 0, 0.3, 1.2, 0.6)],
+    [Forme.sphere(0.04, 7, 6), '#9296a0', Forme.place(-0.086, 0.13, 0, 0.3, 1.2, 0.6)]
   ]),
   colonieDeManchots.petits,
   0.009
@@ -57,25 +57,25 @@ const SEC = '#7f8a96',
   SEL = '#c3cad1';
 const slM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.13, 12, 9), SEC, Forme.placeSimple(0, 0.1, 0, 0.95, 0.76, 2)],
-    [Forme.sphere(0.115, 10, 8), SEL, Forme.placeSimple(0, 0.075, 0.03, 0.88, 0.62, 1.85)],
-    [Forme.sphere(0.078, 10, 8), SEC, Forme.placeSimple(0, 0.15, 0.265, 0.95, 0.95, 1.05)],
-    [Forme.sphere(0.05, 9, 7), SEL, Forme.placeSimple(0, 0.13, 0.325, 1, 0.75, 0.8)],
-    [Forme.sphere(0.013, 6, 5), '#1c1a1a', Forme.placeSimple(0, 0.147, 0.362, 1.2, 0.8, 0.8)],
+    [Forme.sphere(0.13, 12, 9), SEC, Forme.place(0, 0.1, 0, 0.95, 0.76, 2)],
+    [Forme.sphere(0.115, 10, 8), SEL, Forme.place(0, 0.075, 0.03, 0.88, 0.62, 1.85)],
+    [Forme.sphere(0.078, 10, 8), SEC, Forme.place(0, 0.15, 0.265, 0.95, 0.95, 1.05)],
+    [Forme.sphere(0.05, 9, 7), SEL, Forme.place(0, 0.13, 0.325, 1, 0.75, 0.8)],
+    [Forme.sphere(0.013, 6, 5), '#1c1a1a', Forme.place(0, 0.147, 0.362, 1.2, 0.8, 0.8)],
     ...Forme.yeux(0.042, 0.172, 0.322, 0.014),
-    [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.placeSimple(0.046, 0.178, 0.334)],
-    [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.placeSimple(-0.038, 0.178, 0.334)],
+    [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.place(0.046, 0.178, 0.334)],
+    [Forme.sphere(0.004, 4, 3), '#ffffff', Forme.place(-0.038, 0.178, 0.334)],
     ...[
       [0.05, 0.17, -0.05],
       [-0.06, 0.165, 0.02],
       [0.02, 0.195, 0.06],
       [-0.03, 0.19, -0.12],
       [0.07, 0.14, 0.1]
-    ].map(([x, y, z]) => [Forme.sphere(0.019, 6, 4), SED, Forme.placeSimple(x, y, z, 1, 0.3, 1.2)]),
-    [Forme.sphere(0.06, 7, 5), SED, Forme.placeSimple(0.13, 0.05, 0.1, 1.1, 0.22, 0.65)],
-    [Forme.sphere(0.06, 7, 5), SED, Forme.placeSimple(-0.13, 0.05, 0.1, 1.1, 0.22, 0.65)],
-    [Forme.sphere(0.05, 7, 5), SED, Forme.placeSimple(0.04, 0.07, -0.29, 0.8, 0.25, 1.3)],
-    [Forme.sphere(0.05, 7, 5), SED, Forme.placeSimple(-0.04, 0.07, -0.29, 0.8, 0.25, 1.3)]
+    ].map(([x, y, z]) => [Forme.sphere(0.019, 6, 4), SED, Forme.place(x, y, z, 1, 0.3, 1.2)]),
+    [Forme.sphere(0.06, 7, 5), SED, Forme.place(0.13, 0.05, 0.1, 1.1, 0.22, 0.65)],
+    [Forme.sphere(0.06, 7, 5), SED, Forme.place(-0.13, 0.05, 0.1, 1.1, 0.22, 0.65)],
+    [Forme.sphere(0.05, 7, 5), SED, Forme.place(0.04, 0.07, -0.29, 0.8, 0.25, 1.3)],
+    [Forme.sphere(0.05, 7, 5), SED, Forme.place(-0.04, 0.07, -0.29, 0.8, 0.25, 1.3)]
   ]),
   3,
   0.01

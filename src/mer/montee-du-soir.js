@@ -274,7 +274,7 @@ const mdsK = Forme.enNombre(
   ),
   mdsS = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.0125, 0.0125, 0.034, 10, 1, true), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.0125, 0.0125, 0.034, 10, 1, true), '#ffffff', Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2)],
       [new THREE.TorusGeometry(0.0125, 0.0014, 5, 12), '#ffffff', Forme.place(0, 0, 0.012)],
       [new THREE.TorusGeometry(0.0125, 0.0014, 5, 12), '#ffffff', Forme.place(0, 0, -0.012)]
     ]),
@@ -284,9 +284,9 @@ const mdsK = Forme.enNombre(
   mdsN = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0046, 7, 5), '#ff9a5a', Forme.place(0, -0.006, 0)]]), MDS.s),
   mdsC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.5, 11, 8), '#ffffff', Forme.placeSimple(0, 0, 0.012, 0.03, 0.03, 0.1)],
-      [Forme.sphere(0.5, 6, 4), '#fff2ec', Forme.placeSimple(0, 0.002, 0.044, 0.075, 0.005, 0.034)],
-      [Forme.sphere(0.5, 9, 6), '#ffffff', Forme.placeSimple(0, 0, -0.044, 0.027, 0.025, 0.03)],
+      [Forme.sphere(0.5, 11, 8), '#ffffff', Forme.place(0, 0, 0.012, 0.03, 0.03, 0.1)],
+      [Forme.sphere(0.5, 6, 4), '#fff2ec', Forme.place(0, 0.002, 0.044, 0.075, 0.005, 0.034)],
+      [Forme.sphere(0.5, 9, 6), '#ffffff', Forme.place(0, 0, -0.044, 0.027, 0.025, 0.03)],
       ...[0, 1, 2, 3, 4, 5].map(i => {
         const a = i * 1.047;
         return Forme.branche(

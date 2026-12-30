@@ -14,13 +14,13 @@ const FLN = 1100,
     { n: 'primevère', c: ['#ff9ad0', '#ffc0e0'], cc: '#ffe066', s: [1, 0.45, 0, 0], z: 0.95 },
     { n: 'aster', c: ['#b98cff', '#9a6ae0'], cc: '#ffd23f', s: [0, 0.4, 1, 0], z: 1.05 }
   ];
-const matriceTournee = (x, y, z, sx, sy, sz, rx, ry) =>
-  new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')), new V3(sx, sy, sz));
+const matriceTournee = (x, y, z, sx, sy, sz, rx, ry, rz = 0) =>
+  new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new V3(sx, sy, sz));
 const flStemM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.0035, 0.005, 0.1, 4), '#4e9a3a', Forme.placeSimple(0, 0.05, 0)],
-    [Forme.sphere(0.012, 5, 4), '#5fb84a', Forme.placeSimple(0.012, 0.035, 0, 1.4, 0.25, 0.6)],
-    [Forme.sphere(0.012, 5, 4), '#5fb84a', Forme.placeSimple(-0.011, 0.058, 0, 1.4, 0.25, 0.6)]
+    [Forme.cylindre(0.0035, 0.005, 0.1, 4), '#4e9a3a', Forme.place(0, 0.05, 0)],
+    [Forme.sphere(0.012, 5, 4), '#5fb84a', Forme.place(0.012, 0.035, 0, 1.4, 0.25, 0.6)],
+    [Forme.sphere(0.012, 5, 4), '#5fb84a', Forme.place(-0.011, 0.058, 0, 1.4, 0.25, 0.6)]
   ]),
   FLN,
   0
@@ -40,7 +40,7 @@ const flPetM = Forme.enNombreAvecContour(
   0.003
 );
 const flCenM = Forme.enNombreAvecContour(
-  Forme.assembler([[Forme.sphere(0.009, 6, 5), '#ffffff', Forme.placeSimple(0, 0.004, 0, 1, 0.6, 1)]]),
+  Forme.assembler([[Forme.sphere(0.009, 6, 5), '#ffffff', Forme.place(0, 0.004, 0, 1, 0.6, 1)]]),
   FLN,
   0
 );
@@ -153,16 +153,16 @@ function vieDeLaHoule(rdt) {
 /* une cloche de verre : à peine teintée au sommet, un liseré clair, quatre anses au cœur, des filaments qui s'éteignent */
 const jlGeo = (() => {
   const g = Forme.assembler([
-    [new THREE.SphereGeometry(0.05, 20, 8, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
+    [new THREE.SphereGeometry(0.05, 20, 8, 0, TAU, 0, Math.PI / 2), '#ffffff', Forme.place(0, 0, 0, 1, 0.8, 1)],
     ...[0, 1, 2, 3].map(i => [
       new THREE.TorusGeometry(0.0085, 0.0018, 4, 10).rotateX(Math.PI / 2),
       '#ffffff',
-      Forme.placeSimple(Math.cos(i * 1.571) * 0.014, 0.034, Math.sin(i * 1.571) * 0.014)
+      Forme.place(Math.cos(i * 1.571) * 0.014, 0.034, Math.sin(i * 1.571) * 0.014)
     ]),
     ...[0, 1, 2, 3, 4, 5, 6].map(i => [
       Forme.cylindre(0.0022, 0.0006, 0.1, 3),
       '#ffffff',
-      Forme.placeSimple(Math.cos(i * 0.898) * 0.036, -0.05, Math.sin(i * 0.898) * 0.036)
+      Forme.place(Math.cos(i * 0.898) * 0.036, -0.05, Math.sin(i * 0.898) * 0.036)
     ])
   ]);
   const P = g.attributes.position,

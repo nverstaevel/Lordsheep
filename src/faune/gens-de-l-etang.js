@@ -791,60 +791,60 @@ function vieDesGensDeLEtang(dt) {
 /* --- rendu --- */
 const eaFish = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.05, 10, 7), '#ffffff', Forme.placeSimple(0, 0, 0, 0.55, 0.85, 2.1)],
-    [Forme.sphere(0.036, 8, 6), '#a9b59a', Forme.placeSimple(0, 0, 0.085, 0.62, 0.85, 1.3)],
-    [Forme.boite(0.01, 0.085, 0.05), '#e6e6e6', Forme.placeSimple(0, 0.002, -0.125)],
-    [Forme.boite(0.008, 0.04, 0.05), '#dddddd', Forme.placeSimple(0, 0.05, -0.005, 1, 1, 1, -0.4)],
-    [Forme.sphere(0.008, 5, 4), '#111111', Forme.placeSimple(0.022, 0.012, 0.105)],
-    [Forme.sphere(0.008, 5, 4), '#111111', Forme.placeSimple(-0.022, 0.012, 0.105)]
+    [Forme.sphere(0.05, 10, 7), '#ffffff', Forme.place(0, 0, 0, 0.55, 0.85, 2.1)],
+    [Forme.sphere(0.036, 8, 6), '#a9b59a', Forme.place(0, 0, 0.085, 0.62, 0.85, 1.3)],
+    [Forme.boite(0.01, 0.085, 0.05), '#e6e6e6', Forme.place(0, 0.002, -0.125)],
+    [Forme.boite(0.008, 0.04, 0.05), '#dddddd', Forme.place(0, 0.05, -0.005, 1, 1, 1, -0.4)],
+    [Forme.sphere(0.008, 5, 4), '#111111', Forme.place(0.022, 0.012, 0.105)],
+    [Forme.sphere(0.008, 5, 4), '#111111', Forme.place(-0.022, 0.012, 0.105)]
   ]),
   48,
   0.009
 );
 const eaAl = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.05, 7, 5), '#dbe6ee', Forme.placeSimple(0, 0, 0, 0.5, 0.7, 2.1)],
-    [Forme.boite(0.01, 0.07, 0.05), '#9fb4c2', Forme.placeSimple(0, 0, -0.12)],
-    [Forme.sphere(0.014, 5, 4), '#1b2430', Forme.placeSimple(0.018, 0.012, 0.07)],
-    [Forme.sphere(0.014, 5, 4), '#1b2430', Forme.placeSimple(-0.018, 0.012, 0.07)]
+    [Forme.sphere(0.05, 7, 5), '#dbe6ee', Forme.place(0, 0, 0, 0.5, 0.7, 2.1)],
+    [Forme.boite(0.01, 0.07, 0.05), '#9fb4c2', Forme.place(0, 0, -0.12)],
+    [Forme.sphere(0.014, 5, 4), '#1b2430', Forme.place(0.018, 0.012, 0.07)],
+    [Forme.sphere(0.014, 5, 4), '#1b2430', Forme.place(-0.018, 0.012, 0.07)]
   ]),
   16
 );
-const eaEgg = Forme.enNombre(Forme.assembler([[Forme.sphere(0.022, 6, 5), '#ff9a3c', Forme.placeSimple(0, 0, 0)]]), 32);
+const eaEgg = Forme.enNombre(Forme.assembler([[Forme.sphere(0.022, 6, 5), '#ff9a3c', Forme.place(0, 0, 0)]]), 32);
 const eaStk = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.016, 0.026, 0.66, 6), '#7a5836', Forme.placeSimple(0, 0.3, 0, 1, 1, 1, 0.06)],
-    [Forme.cylindre(0.01, 0.015, 0.26, 5), '#8a6642', Forme.placeSimple(0, 0.6, 0.1, 1, 1, 1, 1.35)],
-    [Forme.cylindre(0.007, 0.01, 0.16, 5), '#8a6642', Forme.placeSimple(0, 0.45, -0.06, 1, 1, 1, -0.9)]
+    [Forme.cylindre(0.016, 0.026, 0.66, 6), '#7a5836', Forme.place(0, 0.3, 0, 1, 1, 1, 0.06)],
+    [Forme.cylindre(0.01, 0.015, 0.26, 5), '#8a6642', Forme.place(0, 0.6, 0.1, 1, 1, 1, 1.35)],
+    [Forme.cylindre(0.007, 0.01, 0.16, 5), '#8a6642', Forme.place(0, 0.45, -0.06, 1, 1, 1, -0.9)]
   ]),
   16,
   0.01
 );
 const eaKB = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.042, 9, 7), '#ef8a35', Forme.placeSimple(0, 0, 0, 0.85, 1, 1.15)],
-    [Forme.sphere(0.043, 9, 7), '#1f86d8', Forme.placeSimple(0, 0.013, -0.01, 0.84, 0.95, 1.15)],
-    [Forme.sphere(0.036, 9, 7), '#1b78c8', Forme.placeSimple(0, 0.05, 0.035)],
-    [Forme.sphere(0.014, 6, 5), '#ffffff', Forme.placeSimple(0.026, 0.042, 0.04)],
-    [Forme.sphere(0.014, 6, 5), '#ffffff', Forme.placeSimple(-0.026, 0.042, 0.04)],
-    [Forme.cone(0.011, 0.085, 6), '#2a2a33', Forme.placeSimple(0, 0.046, 0.105, 1, 1, 1, Math.PI / 2)],
-    [Forme.boite(0.022, 0.008, 0.05), '#1664ad', Forme.placeSimple(0, -0.005, -0.065)],
-    [Forme.sphere(0.007, 5, 4), '#111111', Forme.placeSimple(0.024, 0.06, 0.058)],
-    [Forme.sphere(0.007, 5, 4), '#111111', Forme.placeSimple(-0.024, 0.06, 0.058)]
+    [Forme.sphere(0.042, 9, 7), '#ef8a35', Forme.place(0, 0, 0, 0.85, 1, 1.15)],
+    [Forme.sphere(0.043, 9, 7), '#1f86d8', Forme.place(0, 0.013, -0.01, 0.84, 0.95, 1.15)],
+    [Forme.sphere(0.036, 9, 7), '#1b78c8', Forme.place(0, 0.05, 0.035)],
+    [Forme.sphere(0.014, 6, 5), '#ffffff', Forme.place(0.026, 0.042, 0.04)],
+    [Forme.sphere(0.014, 6, 5), '#ffffff', Forme.place(-0.026, 0.042, 0.04)],
+    [Forme.cone(0.011, 0.085, 6), '#2a2a33', Forme.place(0, 0.046, 0.105, 1, 1, 1, Math.PI / 2)],
+    [Forme.boite(0.022, 0.008, 0.05), '#1664ad', Forme.place(0, -0.005, -0.065)],
+    [Forme.sphere(0.007, 5, 4), '#111111', Forme.place(0.024, 0.06, 0.058)],
+    [Forme.sphere(0.007, 5, 4), '#111111', Forme.place(-0.024, 0.06, 0.058)]
   ]),
   3,
   0.008
 );
-const eaKL = Forme.enNombre(Forme.assembler([[Forme.boite(0.11, 0.008, 0.055), '#22a0e6', Forme.placeSimple(0.06, 0, 0)]]), 3),
-  eaKR = Forme.enNombre(Forme.assembler([[Forme.boite(0.11, 0.008, 0.055), '#22a0e6', Forme.placeSimple(-0.06, 0, 0)]]), 3);
+const eaKL = Forme.enNombre(Forme.assembler([[Forme.boite(0.11, 0.008, 0.055), '#22a0e6', Forme.place(0.06, 0, 0)]]), 3),
+  eaKR = Forme.enNombre(Forme.assembler([[Forme.boite(0.11, 0.008, 0.055), '#22a0e6', Forme.place(-0.06, 0, 0)]]), 3);
 const eaDam = Forme.assembler([
-  [Forme.sphere(0.1, 10, 6), '#6a4a30', Forme.placeSimple(0, 0.02, 0, 4.6, 1.5, 1.1)],
+  [Forme.sphere(0.1, 10, 6), '#6a4a30', Forme.place(0, 0.02, 0, 4.6, 1.5, 1.1)],
   ...Array.from({ length: 16 }, (_, i) => {
     const x = -0.38 + 0.0507 * i;
     return [
       Forme.cylindre(0.013, 0.019, 0.22 + 0.06 * Math.sin(i * 2.4), 5),
       ['#a06a35', '#8b5a2b', '#7a4e25', '#b98048'][i % 4],
-      Forme.placeSimple(
+      Forme.place(
         x,
         0.07 + 0.025 * Math.sin(i * 1.7),
         0.035 * Math.sin(i * 4.1),
@@ -855,11 +855,11 @@ const eaDam = Forme.assembler([
       )
     ];
   }),
-  [Forme.boite(0.86, 0.045, 0.05), '#8b5a2b', Forme.placeSimple(0, 0.15, -0.03)],
-  [Forme.boite(0.74, 0.045, 0.05), '#a06a35', Forme.placeSimple(0.03, 0.16, 0.04)],
-  [Forme.boite(0.6, 0.04, 0.045), '#7a4e25', Forme.placeSimple(-0.04, 0.2, 0)],
-  [Forme.sphere(0.035, 6, 5), '#56b546', Forme.placeSimple(0.2, 0.19, 0.04)],
-  [Forme.sphere(0.03, 6, 5), '#56b546', Forme.placeSimple(-0.28, 0.18, -0.03)]
+  [Forme.boite(0.86, 0.045, 0.05), '#8b5a2b', Forme.place(0, 0.15, -0.03)],
+  [Forme.boite(0.74, 0.045, 0.05), '#a06a35', Forme.place(0.03, 0.16, 0.04)],
+  [Forme.boite(0.6, 0.04, 0.045), '#7a4e25', Forme.place(-0.04, 0.2, 0)],
+  [Forme.sphere(0.035, 6, 5), '#56b546', Forme.place(0.2, 0.19, 0.04)],
+  [Forme.sphere(0.03, 6, 5), '#56b546', Forme.place(-0.28, 0.18, -0.03)]
 ]);
 const EAR = '#9a7a5c',
   EAH = '#6b5a48',
@@ -870,7 +870,7 @@ const EAR = '#9a7a5c',
       return [
         Forme.sphere(0.021 - i * 0.0028, 6, 5),
         j % 2 ? '#544636' : EAH,
-        Forme.placeSimple(
+        Forme.place(
           sx * (0.026 + i * 0.009),
           0.5 + 0.075 * Math.sin(a) + 0.012 * i,
           0.155 - 0.085 * (1 - Math.cos(a)) - i * 0.012,
@@ -882,32 +882,32 @@ const EAR = '#9a7a5c',
     });
 const eaIbM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.105, 10, 8), EAR, Forme.placeSimple(0, 0.27, 0, 0.8, 0.9, 1.5)],
-    [Forme.sphere(0.085, 8, 6), '#e9dcc8', Forme.placeSimple(0, 0.235, 0, 0.78, 0.7, 1.4)],
-    [Forme.cylindre(0.045, 0.062, 0.17, 7), EAR, Forme.placeSimple(0, 0.37, 0.13, 1, 1, 1, 0.5)],
-    [Forme.sphere(0.05, 8, 6), EAR, Forme.placeSimple(0, 0.455, 0.185, 0.85, 0.9, 1.3)],
-    [Forme.sphere(0.03, 7, 5), '#c9b294', Forme.placeSimple(0, 0.435, 0.24, 0.9, 0.85, 1)],
-    [Forme.cone(0.018, 0.065, 5), '#5d4a38', Forme.placeSimple(0, 0.39, 0.222, 1, 1, 1, Math.PI)],
+    [Forme.sphere(0.105, 10, 8), EAR, Forme.place(0, 0.27, 0, 0.8, 0.9, 1.5)],
+    [Forme.sphere(0.085, 8, 6), '#e9dcc8', Forme.place(0, 0.235, 0, 0.78, 0.7, 1.4)],
+    [Forme.cylindre(0.045, 0.062, 0.17, 7), EAR, Forme.place(0, 0.37, 0.13, 1, 1, 1, 0.5)],
+    [Forme.sphere(0.05, 8, 6), EAR, Forme.place(0, 0.455, 0.185, 0.85, 0.9, 1.3)],
+    [Forme.sphere(0.03, 7, 5), '#c9b294', Forme.place(0, 0.435, 0.24, 0.9, 0.85, 1)],
+    [Forme.cone(0.018, 0.065, 5), '#5d4a38', Forme.place(0, 0.39, 0.222, 1, 1, 1, Math.PI)],
     [
       Forme.cone(0.0165, 0.07, 5),
       EAR,
-      Forme.placeSimple(0.068, 0.462, 0.165)
+      Forme.place(0.068, 0.462, 0.165)
         .multiply(new THREE.Matrix4().makeRotationZ(-1.45))
         .multiply(new THREE.Matrix4().makeScale(1, 1.05, 0.6))
     ],
     [
       Forme.cone(0.0165, 0.07, 5),
       EAR,
-      Forme.placeSimple(-0.068, 0.462, 0.165)
+      Forme.place(-0.068, 0.462, 0.165)
         .multiply(new THREE.Matrix4().makeRotationZ(1.45))
         .multiply(new THREE.Matrix4().makeScale(1, 1.05, 0.6))
     ],
-    [Forme.sphere(0.008, 5, 4), '#111111', Forme.placeSimple(0.036, 0.468, 0.212)],
-    [Forme.sphere(0.008, 5, 4), '#111111', Forme.placeSimple(-0.036, 0.468, 0.212)],
+    [Forme.sphere(0.008, 5, 4), '#111111', Forme.place(0.036, 0.468, 0.212)],
+    [Forme.sphere(0.008, 5, 4), '#111111', Forme.place(-0.036, 0.468, 0.212)],
     ...eaCorne(1),
     ...eaCorne(-1),
     ...legs4(0.019, 0.2, 0.05, 0.11, '#6e563f'),
-    [Forme.cone(0.016, 0.05, 5), '#4a3a2c', Forme.placeSimple(0, 0.33, -0.16, 1, 1, 1, -0.7)]
+    [Forme.cone(0.016, 0.05, 5), '#4a3a2c', Forme.place(0, 0.33, -0.16, 1, 1, 1, -0.7)]
   ]),
   7,
   0.012

@@ -118,7 +118,7 @@ class TortuesAuLarge extends Systeme {
           o.gh = 0.045;
           o.rv = R - 0.16;
           this.st.gorgees++;
-          if (Regard.estPres(o.p)) lancerGerbe(o.p.clone().multiplyScalar(R + 0.02), o.p, 3, '#ffffff');
+          if (Regard.estPres(o.p)) lancerGerbe(0, o.p, ['#ffffff', '#cfe8ff'], 3, 0.2, 0.7, 0.4, 0.025, 3);
         }
       }
       _tgB.copy(o.p);

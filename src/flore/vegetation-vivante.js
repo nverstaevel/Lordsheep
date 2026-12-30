@@ -368,16 +368,16 @@ class VieDesPlantes {
 var vieDesPlantes = new VieDesPlantes();
 const vgNut = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.016, 7, 6), '#a8642c', Forme.placeSimple(0, 0.012, 0, 1, 1.15, 1)],
-      [Forme.sphere(0.0135, 7, 5), '#6b4020', Forme.placeSimple(0, 0.024, 0, 1.15, 0.55, 1.15)]
+      [Forme.sphere(0.016, 7, 6), '#a8642c', Forme.place(0, 0.012, 0, 1, 1.15, 1)],
+      [Forme.sphere(0.0135, 7, 5), '#6b4020', Forme.place(0, 0.024, 0, 1.15, 0.55, 1.15)]
     ]),
     10,
     0.003
   ),
   vgMound = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.03, 8, 5), '#7a5836', Forme.placeSimple(0, 0.002, 0, 1, 0.42, 1)],
-      [Forme.sphere(0.012, 6, 4), '#94703f', Forme.placeSimple(0.018, 0.004, 0.012, 1, 0.6, 1)]
+      [Forme.sphere(0.03, 8, 5), '#7a5836', Forme.place(0, 0.002, 0, 1, 0.42, 1)],
+      [Forme.sphere(0.012, 6, 4), '#94703f', Forme.place(0.018, 0.004, 0.012, 1, 0.6, 1)]
     ]),
     60,
     0.003

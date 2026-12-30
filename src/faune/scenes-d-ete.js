@@ -130,11 +130,11 @@ function etAngle(k) {
    Chacune chante puis se repose. Entendre les autres avance ou retarde son tour (Kuramoto), et l'alarme court de tronc en tronc. */
 const cgC = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.013, 8, 6), '#4a4438', Forme.placeSimple(0, 0.009, 0, 0.95, 0.8, 1.5)],
-    [Forme.sphere(0.0125, 8, 6), '#6b6048', Forme.placeSimple(0, 0.0105, 0.015, 1.15, 0.8, 0.8)],
-    [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.placeSimple(0.0125, 0.012, 0.021)],
-    [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.placeSimple(-0.0125, 0.012, 0.021)],
-    [Forme.cone(0.008, 0.02, 6), '#8a7a58', Forme.placeSimple(0, 0.007, -0.022, 1, 1, 0.8, -Math.PI / 2)],
+    [Forme.sphere(0.013, 8, 6), '#4a4438', Forme.place(0, 0.009, 0, 0.95, 0.8, 1.5)],
+    [Forme.sphere(0.0125, 8, 6), '#6b6048', Forme.place(0, 0.0105, 0.015, 1.15, 0.8, 0.8)],
+    [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.place(0.0125, 0.012, 0.021)],
+    [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.place(-0.0125, 0.012, 0.021)],
+    [Forme.cone(0.008, 0.02, 6), '#8a7a58', Forme.place(0, 0.007, -0.022, 1, 1, 0.8, -Math.PI / 2)],
     ...[1, -1].flatMap(k =>
       [0, 1, 2].map(i => [
         Forme.boite(0.014, 0.002, 0.002),
@@ -159,11 +159,11 @@ const cgW = [1, -1].map(k => {
 });
 const cgX = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.0125, 7, 5), '#c08a4a', Forme.placeSimple(0, 0.009, 0, 0.95, 0.85, 1.45)],
-    [Forme.sphere(0.012, 7, 5), '#b07a3c', Forme.placeSimple(0, 0.01, 0.015, 1.05, 0.9, 0.85)],
-    [Forme.boite(0.004, 0.004, 0.03), '#5a3a1c', Forme.placeSimple(0, 0.0195, 0.006)],
-    [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.placeSimple(0.011, 0.012, 0.021)],
-    [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.placeSimple(-0.011, 0.012, 0.021)],
+    [Forme.sphere(0.0125, 7, 5), '#c08a4a', Forme.place(0, 0.009, 0, 0.95, 0.85, 1.45)],
+    [Forme.sphere(0.012, 7, 5), '#b07a3c', Forme.place(0, 0.01, 0.015, 1.05, 0.9, 0.85)],
+    [Forme.boite(0.004, 0.004, 0.03), '#5a3a1c', Forme.place(0, 0.0195, 0.006)],
+    [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.place(0.011, 0.012, 0.021)],
+    [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.place(-0.011, 0.012, 0.021)],
     ...[1, -1].flatMap(k => [
       [Forme.boite(0.016, 0.005, 0.005), '#a87038', matriceTournee(k * 0.015, 0.004, 0.018, 1, 1, 1, 0, k * -0.6)],
       [Forme.boite(0.013, 0.003, 0.003), '#a87038', matriceTournee(k * 0.014, 0.003, 0.002, 1, 1, 1, 0, k * 0.4)]
@@ -181,15 +181,15 @@ const etPose = (t, a, y, out) => {
 /* ---------- les moineaux : le bain de poussière, puis la mare ---------- */
 const moC = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.034, 9, 7), '#b08a62', Forme.placeSimple(0, 0.034, 0, 0.92, 0.85, 1.3)],
-    [Forme.sphere(0.026, 8, 6), '#e2d3bd', Forme.placeSimple(0, 0.026, 0.01, 0.95, 0.8, 1.3)],
-    [Forme.sphere(0.023, 9, 7), '#e9dfd0', Forme.placeSimple(0, 0.064, 0.03)],
-    [Forme.sphere(0.0215, 8, 6), '#7d4a2c', Forme.placeSimple(0, 0.073, 0.027, 1, 0.7, 1.05)],
-    [Forme.sphere(0.008, 5, 4), '#2a201c', Forme.placeSimple(0, 0.053, 0.047, 1.1, 0.9, 0.6)],
-    [Forme.cone(0.006, 0.016, 5), '#3a3230', Forme.placeSimple(0, 0.063, 0.056, 1, 1, 1, Math.PI / 2)],
-    [Forme.sphere(0.0038, 5, 4), '#111111', Forme.placeSimple(0.018, 0.068, 0.042)],
-    [Forme.sphere(0.0038, 5, 4), '#111111', Forme.placeSimple(-0.018, 0.068, 0.042)],
-    [Forme.boite(0.02, 0.006, 0.045), '#6f5236', Forme.placeSimple(0, 0.04, -0.055, 1, 1, 1, 0.15)]
+    [Forme.sphere(0.034, 9, 7), '#b08a62', Forme.place(0, 0.034, 0, 0.92, 0.85, 1.3)],
+    [Forme.sphere(0.026, 8, 6), '#e2d3bd', Forme.place(0, 0.026, 0.01, 0.95, 0.8, 1.3)],
+    [Forme.sphere(0.023, 9, 7), '#e9dfd0', Forme.place(0, 0.064, 0.03)],
+    [Forme.sphere(0.0215, 8, 6), '#7d4a2c', Forme.place(0, 0.073, 0.027, 1, 0.7, 1.05)],
+    [Forme.sphere(0.008, 5, 4), '#2a201c', Forme.place(0, 0.053, 0.047, 1.1, 0.9, 0.6)],
+    [Forme.cone(0.006, 0.016, 5), '#3a3230', Forme.place(0, 0.063, 0.056, 1, 1, 1, Math.PI / 2)],
+    [Forme.sphere(0.0038, 5, 4), '#111111', Forme.place(0.018, 0.068, 0.042)],
+    [Forme.sphere(0.0038, 5, 4), '#111111', Forme.place(-0.018, 0.068, 0.042)],
+    [Forme.boite(0.02, 0.006, 0.045), '#6f5236', Forme.place(0, 0.04, -0.055, 1, 1, 1, 0.15)]
   ]),
   7,
   0.006
@@ -197,8 +197,8 @@ const moC = Forme.enNombreAvecContour(
 const moW = [1, -1].map(k =>
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.boite(0.055, 0.005, 0.036), '#8a5f3c', Forme.placeSimple(k * 0.027, 0, -0.004)],
-        [Forme.boite(0.05, 0.006, 0.007), '#f0e4d2', Forme.placeSimple(k * 0.025, 0.001, 0.008)]
+        [Forme.boite(0.055, 0.005, 0.036), '#8a5f3c', Forme.place(k * 0.027, 0, -0.004)],
+        [Forme.boite(0.05, 0.006, 0.007), '#f0e4d2', Forme.place(k * 0.025, 0.001, 0.008)]
       ]),
       7,
       0.004
@@ -206,8 +206,8 @@ const moW = [1, -1].map(k =>
   ),
   moB = Forme.enNombre(
     Forme.assembler([
-      [new THREE.TorusGeometry(0.058, 0.016, 6, 14), '#cdb084', Forme.placeSimple(0, 0.002, 0, 1, 1, 0.7, Math.PI / 2)],
-      [Forme.cylindre(0.055, 0.055, 0.006, 14), '#a98a60', Forme.placeSimple(0, 0.002, 0)]
+      [new THREE.TorusGeometry(0.058, 0.016, 6, 14), '#cdb084', Forme.place(0, 0.002, 0, 1, 1, 0.7, Math.PI / 2)],
+      [Forme.cylindre(0.055, 0.055, 0.006, 14), '#a98a60', Forme.place(0, 0.002, 0)]
     ]),
     7
   );
@@ -216,16 +216,16 @@ const moW = [1, -1].map(k =>
 const HUA = '#e3a06c',
   huC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.05, 10, 8), HUA, Forme.placeSimple(0, 0.072, 0, 0.82, 0.82, 1.35)],
-      [Forme.sphere(0.034, 8, 6), HUA, Forme.placeSimple(0, 0.105, 0.05, 0.85, 1.1, 0.9)],
-      [Forme.sphere(0.028, 9, 7), HUA, Forme.placeSimple(0, 0.14, 0.072, 0.9, 0.95, 1.1)],
-      [Forme.cone(0.0062, 0.085, 5), '#3a302a', Forme.placeSimple(0, 0.13, 0.135, 1, 1, 1, Math.PI / 2 + 0.16)],
-      [Forme.sphere(0.0048, 5, 4), '#1a1412', Forme.placeSimple(0.0225, 0.145, 0.085)],
-      [Forme.sphere(0.0048, 5, 4), '#1a1412', Forme.placeSimple(-0.0225, 0.145, 0.085)],
-      [Forme.boite(0.046, 0.007, 0.08), '#241f1e', Forme.placeSimple(0, 0.07, -0.095, 1, 1, 1, 0.1)],
-      [Forme.boite(0.048, 0.0085, 0.015), '#ffffff', Forme.placeSimple(0, 0.07, -0.098, 1, 1, 1, 0.1)],
-      [Forme.cylindre(0.005, 0.005, 0.04, 5), '#7a6a5e', Forme.placeSimple(0.018, 0.02, 0.006)],
-      [Forme.cylindre(0.005, 0.005, 0.04, 5), '#7a6a5e', Forme.placeSimple(-0.018, 0.02, 0.006)]
+      [Forme.sphere(0.05, 10, 8), HUA, Forme.place(0, 0.072, 0, 0.82, 0.82, 1.35)],
+      [Forme.sphere(0.034, 8, 6), HUA, Forme.place(0, 0.105, 0.05, 0.85, 1.1, 0.9)],
+      [Forme.sphere(0.028, 9, 7), HUA, Forme.place(0, 0.14, 0.072, 0.9, 0.95, 1.1)],
+      [Forme.cone(0.0062, 0.085, 5), '#3a302a', Forme.place(0, 0.13, 0.135, 1, 1, 1, Math.PI / 2 + 0.16)],
+      [Forme.sphere(0.0048, 5, 4), '#1a1412', Forme.place(0.0225, 0.145, 0.085)],
+      [Forme.sphere(0.0048, 5, 4), '#1a1412', Forme.place(-0.0225, 0.145, 0.085)],
+      [Forme.boite(0.046, 0.007, 0.08), '#241f1e', Forme.place(0, 0.07, -0.095, 1, 1, 1, 0.1)],
+      [Forme.boite(0.048, 0.0085, 0.015), '#ffffff', Forme.place(0, 0.07, -0.098, 1, 1, 1, 0.1)],
+      [Forme.cylindre(0.005, 0.005, 0.04, 5), '#7a6a5e', Forme.place(0.018, 0.02, 0.006)],
+      [Forme.cylindre(0.005, 0.005, 0.04, 5), '#7a6a5e', Forme.place(-0.018, 0.02, 0.006)]
     ]),
     2,
     0.008
@@ -248,13 +248,9 @@ const huH = Forme.enNombreAvecContour(
       Forme.assembler(
         [0, 1, 2, 3]
           .flatMap(i => [
-            [
-              Forme.boite(0.026, 0.007, 0.075 - i * 0.006),
-              i % 2 ? '#ffffff' : '#221d1c',
-              Forme.placeSimple(k * (0.014 + i * 0.026), 0, -0.004)
-            ]
+            [Forme.boite(0.026, 0.007, 0.075 - i * 0.006), i % 2 ? '#ffffff' : '#221d1c', Forme.place(k * (0.014 + i * 0.026), 0, -0.004)]
           ])
-          .concat([[Forme.boite(0.03, 0.0075, 0.06), '#221d1c', Forme.placeSimple(k * 0.118, 0, -0.004)]])
+          .concat([[Forme.boite(0.03, 0.0075, 0.06), '#221d1c', Forme.place(k * 0.118, 0, -0.004)]])
       ),
       2,
       0.006
@@ -272,9 +268,9 @@ const huV = Forme.enNombre(
 /* ---------- le mirage : de l'eau, si l'on n'approche pas ---------- */
 const miM = new THREE.Mesh(
   Forme.assembler([
-    [Forme.cylindre(0.5, 0.5, 0.002, 26), '#bfe6ff', Forme.placeSimple(0, 0, 0, 1, 1, 0.34)],
-    [Forme.cylindre(0.34, 0.34, 0.003, 22), '#8fd0f8', Forme.placeSimple(0.1, 0.001, 0.02, 1, 1, 0.3)],
-    [Forme.cylindre(0.2, 0.2, 0.004, 18), '#e9f8ff', Forme.placeSimple(-0.12, 0.002, -0.02, 1, 1, 0.24)]
+    [Forme.cylindre(0.5, 0.5, 0.002, 26), '#bfe6ff', Forme.place(0, 0, 0, 1, 1, 0.34)],
+    [Forme.cylindre(0.34, 0.34, 0.003, 22), '#8fd0f8', Forme.place(0.1, 0.001, 0.02, 1, 1, 0.3)],
+    [Forme.cylindre(0.2, 0.2, 0.004, 18), '#e9f8ff', Forme.place(-0.12, 0.002, -0.02, 1, 1, 0.24)]
   ]),
   new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false })
 );

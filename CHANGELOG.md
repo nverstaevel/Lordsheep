@@ -19,6 +19,7 @@ Rien à installer : il suffit de recharger la page.
 - Le tamanoir porte enfin son écharpe blanche comme il faut.
 - Le soir ne se prend plus pour le matin : les mots et la musique suivent vraiment le soleil.
 - On entend enfin les baleines, les zèbres, les gnous, les grenouilles après la pluie, les gouttes sur la mousse et les fruits qui tombent.
+- Beaucoup d’animaux sont mieux dessinés : les ailes du faucon et du monarque, les nageoires de la baleine, la queue du drongo, du lézard, de la souris des moissons et du sapajou.
 
 ## 1.0 — 28 décembre 2026
 

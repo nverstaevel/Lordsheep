@@ -281,7 +281,7 @@ const sdbV = Forme.enNombre(
     0.13,
     '#77706c',
     '#5e5854',
-    [[Forme.sphere(0.5, 9, 6), '#8a837e', Forme.placeSimple(0, -0.006, 0.26, 0.11, 0.105, 0.2)]],
+    [[Forme.sphere(0.5, 9, 6), '#8a837e', Forme.place(0, -0.006, 0.26, 0.11, 0.105, 0.2)]],
     0.008,
     1
   ),

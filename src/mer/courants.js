@@ -323,12 +323,12 @@ const _crA = new V3(),
   _crS = new V3();
 const crMe = Forme.enNombreAvecContour(
     Forme.assembler([
-      [new THREE.SphereGeometry(0.05, 12, 6, 0, TAU, 0, Math.PI / 2), '#f3dcf0', Forme.placeSimple(0, 0, 0, 1, 0.8, 1)],
-      [new THREE.SphereGeometry(0.028, 8, 4, 0, TAU, 0, Math.PI / 2), '#d58fc4', Forme.placeSimple(0, 0.004, 0, 1, 0.7, 1)],
+      [new THREE.SphereGeometry(0.05, 12, 6, 0, TAU, 0, Math.PI / 2), '#f3dcf0', Forme.place(0, 0, 0, 1, 0.8, 1)],
+      [new THREE.SphereGeometry(0.028, 8, 4, 0, TAU, 0, Math.PI / 2), '#d58fc4', Forme.place(0, 0.004, 0, 1, 0.7, 1)],
       ...[0, 1, 2, 3, 4, 5].map(i => [
         Forme.cylindre(0.0032, 0.0008, 0.1, 3),
         i % 2 ? '#e9b8dc' : '#f6e6f4',
-        Forme.placeSimple(Math.cos(i * 1.05) * 0.03, -0.05, Math.sin(i * 1.05) * 0.03)
+        Forme.place(Math.cos(i * 1.05) * 0.03, -0.05, Math.sin(i * 1.05) * 0.03)
       ])
     ]),
     CRN.me,
@@ -376,7 +376,7 @@ const crMe = Forme.enNombreAvecContour(
       ...[0, 2, 3].map(i => [
         Forme.sphere(0.0085, 6, 4),
         '#c77ad0',
-        Forme.place(Math.cos(i * 1.257 + 0.5) * 0.045, 0.03, Math.sin(i * 1.257 + 0.5) * 0.045, 1, 0.8, 1)
+        Forme.place(Math.cos(i * 1.257) * 0.042, 0.023, Math.sin(i * 1.257) * 0.042, 1, 0.8, 1)
       ])
     ]),
     CRN.ca * 2 + 1,

@@ -812,9 +812,9 @@ function jdCoeur() {
 /* --- la mousse : des coussins à l'ombre, qui gonflent sous la pluie --- */
 const jdMouM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.05, 8, 5), '#ffffff', Forme.placeSimple(0, 0.004, 0, 1, 0.5, 1)],
-    [Forme.sphere(0.034, 7, 5), '#e9efe0', Forme.placeSimple(0.046, 0.002, 0.02, 1, 0.5, 1)],
-    [Forme.sphere(0.028, 7, 5), '#f6fbea', Forme.placeSimple(-0.038, 0.002, 0.03, 1, 0.55, 1)]
+    [Forme.sphere(0.05, 8, 5), '#ffffff', Forme.place(0, 0.004, 0, 1, 0.5, 1)],
+    [Forme.sphere(0.034, 7, 5), '#e9efe0', Forme.place(0.046, 0.002, 0.02, 1, 0.5, 1)],
+    [Forme.sphere(0.028, 7, 5), '#f6fbea', Forme.place(-0.038, 0.002, 0.03, 1, 0.55, 1)]
   ]),
   60,
   0

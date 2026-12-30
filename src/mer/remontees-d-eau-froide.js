@@ -120,7 +120,7 @@ class RemonteesDEauFroide extends Systeme {
         s.pris = Math.random() < 0.55;
         this.st.plongeons++;
         this.sur(s.x, s.z, _rfB);
-        if (Regard.estPres(_rfB)) lancerGerbe(_rfB.clone().multiplyScalar(R + 0.03), _rfB, 7, '#ffffff');
+        if (Regard.estPres(_rfB)) lancerGerbe(0, _rfB, ['#ffffff', '#cfe8ff'], 7, 0.3, 1, 0.5, 0.04, 3);
       }
     } else if (s.st === 'dessous') {
       s.y = -0.09 * Math.sin((s.t / 0.7) * Math.PI);

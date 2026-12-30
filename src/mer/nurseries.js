@@ -429,7 +429,7 @@ const nurH = teintesDuRecif.balancer(
     0.045,
     '#a9b7c0',
     '#6d7f8c',
-    [[Forme.sphere(0.5, 10, 6), '#eef4f4', Forme.placeSimple(0, -0.018, 0.01, 0.036, 0.05, 0.22)]],
+    [[Forme.sphere(0.5, 10, 6), '#eef4f4', Forme.place(0, -0.018, 0.01, 0.036, 0.05, 0.22)]],
     0.006,
     1,
     'Q'
@@ -452,12 +452,12 @@ const nurH = teintesDuRecif.balancer(
   );
 const nurC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.5, 12, 8), '#ffffff', Forme.placeSimple(0, 0.006, -0.015, 0.058, 0.036, 0.115)],
-      [Forme.sphere(0.5, 10, 7), '#f0e6d8', Forme.placeSimple(0, 0.004, 0.044, 0.042, 0.032, 0.044)],
+      [Forme.sphere(0.5, 12, 8), '#ffffff', Forme.place(0, 0.006, -0.015, 0.058, 0.036, 0.115)],
+      [Forme.sphere(0.5, 10, 7), '#f0e6d8', Forme.place(0, 0.004, 0.044, 0.042, 0.032, 0.044)],
       ...[-3, -2, -1, 0, 1, 2, 3].map(i => [
         Forme.sphere(0.5, 8, 4),
         '#c9b49a',
-        Forme.placeSimple(0, 0.0205 - 0.0009 * i * i, -0.018 + 0.013 * i, 0.034, 0.008, 0.0045)
+        Forme.place(0, 0.0205 - 0.0009 * i * i, -0.018 + 0.013 * i, 0.034, 0.008, 0.0045)
       ]),
       ...[-1.5, -0.5, 0.5, 1.5].flatMap(i => [
         Forme.branche(Forme.point(i * 0.007, 0.002, 0.058), Forme.point(i * 0.0085, -0.004, 0.084), 0.0042, 0.003, '#f4eadc'),
@@ -471,13 +471,10 @@ const nurC = Forme.enNombreAvecContour(
     NUR.c,
     0.0024
   ),
-  nurN = Forme.enNombre(
-    Forme.assembler([[Forme.sphere(0.5, 6, 4), '#ffffff', Forme.placeSimple(0, 0, 0, 0.026, 0.0024, 0.022)]]),
-    NUR.c * 12
-  ),
+  nurN = Forme.enNombre(Forme.assembler([[Forme.sphere(0.5, 6, 4), '#ffffff', Forme.place(0, 0, 0, 0.026, 0.0024, 0.022)]]), NUR.c * 12),
   nurB = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.0016, 0.0016, 0.1, 5), '#fff0e0', Forme.placeSimple(0, 0, 0.05, 1, 1, 1, Math.PI / 2)],
+      [Forme.cylindre(0.0016, 0.0016, 0.1, 5), '#fff0e0', Forme.place(0, 0, 0.05, 1, 1, 1, Math.PI / 2)],
       [Forme.sphere(0.0046, 6, 5), '#ffd8c0', Forme.place(0, 0, 0.1, 0.8, 0.8, 1.6)]
     ]),
     NUR.c * 2

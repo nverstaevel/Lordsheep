@@ -5,29 +5,29 @@ Object.assign(HabitantsDeLaLoupe.MODELES, {
   brin: () => PetitsDeLHerbe.touffe(),
   coccinelle: () =>
     Forme.assembler([
-      [Forme.sphere(0.05, 12, 8), '#e0382e', Forme.placeSimple(0, 0.028, 0, 1.1, 0.85, 1)],
-      [Forme.sphere(0.028, 8, 6), '#241c1c', Forme.placeSimple(0.055, 0.024, 0)],
-      [Forme.boite(0.1, 0.012, 0.006), '#241c1c', Forme.placeSimple(-0.004, 0.067, 0)],
+      [Forme.sphere(0.05, 12, 8), '#e0382e', Forme.place(0, 0.028, 0, 1.1, 0.85, 1)],
+      [Forme.sphere(0.028, 8, 6), '#241c1c', Forme.place(0.055, 0.024, 0)],
+      [Forme.boite(0.1, 0.012, 0.006), '#241c1c', Forme.place(-0.004, 0.067, 0)],
       ...[1, -1].flatMap(s => [
-        [Forme.sphere(0.011, 6, 5), '#241c1c', Forme.placeSimple(0.018, 0.058, s * 0.026)],
-        [Forme.sphere(0.012, 6, 5), '#241c1c', Forme.placeSimple(-0.022, 0.05, s * 0.034)],
-        [Forme.sphere(0.007, 5, 4), '#ffffff', Forme.placeSimple(0.072, 0.034, s * 0.014)],
-        ...[-0.03, 0, 0.03].map(x => [Forme.boite(0.008, 0.03, 0.02), '#241c1c', Forme.placeSimple(x, 0.008, s * 0.046)])
+        [Forme.sphere(0.011, 6, 5), '#241c1c', Forme.place(0.018, 0.058, s * 0.026)],
+        [Forme.sphere(0.012, 6, 5), '#241c1c', Forme.place(-0.022, 0.05, s * 0.034)],
+        [Forme.sphere(0.007, 5, 4), '#ffffff', Forme.place(0.072, 0.034, s * 0.014)],
+        ...[-0.03, 0, 0.03].map(x => [Forme.boite(0.008, 0.03, 0.02), '#241c1c', Forme.place(x, 0.008, s * 0.046)])
       ])
     ]),
   escargot: () => PetitsDeLHerbe.escargot(),
   chenille: () =>
     Forme.assembler([
-      [Forme.sphere(0.03, 9, 7), '#fff', Forme.placeSimple(0, 0.03, 0)],
-      ...[1, -1].map(s => [Forme.sphere(0.008, 5, 4), '#5a4030', Forme.placeSimple(0, 0.004, s * 0.014)])
+      [Forme.sphere(0.03, 9, 7), '#fff', Forme.place(0, 0.03, 0)],
+      ...[1, -1].map(s => [Forme.sphere(0.008, 5, 4), '#5a4030', Forme.place(0, 0.004, s * 0.014)])
     ]),
   sauterelle: () =>
     Forme.assembler([
-      [Forme.sphere(0.035, 9, 7), '#8ac04a', Forme.placeSimple(0, 0.06, 0, 2.2, 0.8, 0.75)],
-      [Forme.sphere(0.028, 9, 7), '#9ace58', Forme.placeSimple(0.085, 0.072, 0, 0.95, 1.15, 0.9)],
-      [Forme.sphere(0.03, 8, 6), '#6aa038', Forme.placeSimple(-0.035, 0.078, 0, 2.3, 0.45, 0.6)],
+      [Forme.sphere(0.035, 9, 7), '#8ac04a', Forme.place(0, 0.06, 0, 2.2, 0.8, 0.75)],
+      [Forme.sphere(0.028, 9, 7), '#9ace58', Forme.place(0.085, 0.072, 0, 0.95, 1.15, 0.9)],
+      [Forme.sphere(0.03, 8, 6), '#6aa038', Forme.place(-0.035, 0.078, 0, 2.3, 0.45, 0.6)],
       ...[1, -1].flatMap(s => [
-        [Forme.sphere(0.008, 5, 4), '#17110d', Forme.placeSimple(0.098, 0.084, s * 0.021)],
+        [Forme.sphere(0.008, 5, 4), '#17110d', Forme.place(0.098, 0.084, s * 0.021)],
         Forme.branche(Forme.point(-0.01, 0.06, s * 0.03), Forme.point(-0.07, 0.135, s * 0.045), 0.013, 0.007, '#7ab040'),
         Forme.branche(Forme.point(-0.07, 0.135, s * 0.045), Forme.point(-0.1, 0.0, s * 0.05), 0.006, 0.004, '#6aa038'),
         Forme.branche(Forme.point(0.05, 0.05, s * 0.02), Forme.point(0.07, 0, s * 0.045), 0.005, 0.004, '#6aa038'),
@@ -36,9 +36,9 @@ Object.assign(HabitantsDeLaLoupe.MODELES, {
     ]),
   scarabee: () =>
     Forme.assembler([
-      [Forme.sphere(0.055, 11, 8), '#2c3450', Forme.placeSimple(0, 0.045, 0, 1.25, 0.8, 0.95)],
-      [Forme.sphere(0.036, 9, 7), '#3c4870', Forme.placeSimple(0.068, 0.04, 0, 0.9, 0.85, 1.1)],
-      [Forme.cone(0.01, 0.05, 5), '#1c2238', Forme.placeSimple(0.095, 0.07, 0)],
+      [Forme.sphere(0.055, 11, 8), '#2c3450', Forme.place(0, 0.045, 0, 1.25, 0.8, 0.95)],
+      [Forme.sphere(0.036, 9, 7), '#3c4870', Forme.place(0.068, 0.04, 0, 0.9, 0.85, 1.1)],
+      [Forme.cone(0.01, 0.05, 5), '#1c2238', Forme.place(0.095, 0.07, 0)],
       ...[1, -1].flatMap(s =>
         [-0.04, 0.005, 0.05].map(x =>
           Forme.branche(Forme.point(x, 0.035, s * 0.04), Forme.point(x + (x > 0 ? 0.02 : -0.02), 0, s * 0.078), 0.007, 0.005, '#1c2238')
@@ -48,15 +48,15 @@ Object.assign(HabitantsDeLaLoupe.MODELES, {
   aile: () => {
     const g = Forme.sphere(0.06, 10, 7);
     return Forme.assembler([
-      [g, '#ffffff', Forme.placeSimple(0.022, 0, 0.055, 0.85, 0.06, 1)],
-      [g, '#f4e8f4', Forme.placeSimple(-0.035, 0, 0.045, 0.65, 0.06, 0.8)]
+      [g, '#ffffff', Forme.place(0.022, 0, 0.055, 0.85, 0.06, 1)],
+      [g, '#f4e8f4', Forme.place(-0.035, 0, 0.045, 0.65, 0.06, 0.8)]
     ]);
   },
-  corps: () => Forme.assembler([[Forme.sphere(0.014, 7, 5), '#3a2c28', Forme.placeSimple(0, 0, 0, 4, 1, 1)]]),
+  corps: () => Forme.assembler([[Forme.sphere(0.014, 7, 5), '#3a2c28', Forme.place(0, 0, 0, 4, 1, 1)]]),
   champignon: () =>
     Forme.assembler([
-      [Forme.cylindre(0.022, 0.03, 0.11, 8), '#f6ecd8', Forme.placeSimple(0, 0.05, 0)],
-      [Forme.sphere(0.07, 12, 8), '#ffffff', Forme.placeSimple(0, 0.11, 0, 1, 0.6, 1)]
+      [Forme.cylindre(0.022, 0.03, 0.11, 8), '#f6ecd8', Forme.place(0, 0.05, 0)],
+      [Forme.sphere(0.07, 12, 8), '#ffffff', Forme.place(0, 0.11, 0, 1, 0.6, 1)]
     ]),
   perceneige: () =>
     Forme.assembler([
@@ -71,11 +71,11 @@ Object.assign(HabitantsDeLaLoupe.MODELES, {
     ]),
   petitCrabe: () =>
     Forme.assembler([
-      [Forme.sphere(0.05, 11, 8), '#e8683a', Forme.placeSimple(0, 0.05, 0, 1.35, 0.7, 0.9)],
+      [Forme.sphere(0.05, 11, 8), '#e8683a', Forme.place(0, 0.05, 0, 1.35, 0.7, 0.9)],
       ...[1, -1].flatMap(s => [
-        [Forme.cylindre(0.005, 0.005, 0.035, 5), '#e8683a', Forme.placeSimple(s * 0.022, 0.09, 0.025)],
-        [Forme.sphere(0.011, 6, 5), '#17110d', Forme.placeSimple(s * 0.022, 0.112, 0.025)],
-        [Forme.sphere(s > 0 ? 0.03 : 0.02, 8, 6), '#f4925a', Forme.placeSimple(s * 0.085, 0.07, 0.03, 0.9, 1.1, 0.7)],
+        [Forme.cylindre(0.005, 0.005, 0.035, 5), '#e8683a', Forme.place(s * 0.022, 0.09, 0.025)],
+        [Forme.sphere(0.011, 6, 5), '#17110d', Forme.place(s * 0.022, 0.112, 0.025)],
+        [Forme.sphere(s > 0 ? 0.03 : 0.02, 8, 6), '#f4925a', Forme.place(s * 0.085, 0.07, 0.03, 0.9, 1.1, 0.7)],
         ...[0, 1, 2].map(i =>
           Forme.branche(
             Forme.point(s * 0.05, 0.045, -0.02 + i * 0.01),
@@ -90,11 +90,11 @@ Object.assign(HabitantsDeLaLoupe.MODELES, {
   loge: () => new THREE.SphereGeometry(0.17, 14, 9),
   cigale: () =>
     Forme.assembler([
-      [Forme.sphere(0.06, 10, 8), '#c89058', Forme.placeSimple(-0.03, 0.05, 0, 1.5, 0.95, 0.9)],
-      [Forme.sphere(0.046, 10, 8), '#d8a468', Forme.placeSimple(0.07, 0.055, 0)],
-      ...[-0.09, -0.06, -0.03].map(x => [Forme.boite(0.006, 0.09, 0.08), '#a06c3c', Forme.placeSimple(x, 0.05, 0)]),
+      [Forme.sphere(0.06, 10, 8), '#c89058', Forme.place(-0.03, 0.05, 0, 1.5, 0.95, 0.9)],
+      [Forme.sphere(0.046, 10, 8), '#d8a468', Forme.place(0.07, 0.055, 0)],
+      ...[-0.09, -0.06, -0.03].map(x => [Forme.boite(0.006, 0.09, 0.08), '#a06c3c', Forme.place(x, 0.05, 0)]),
       ...[1, -1].flatMap(s => [
-        [Forme.sphere(0.013, 6, 5), '#17110d', Forme.placeSimple(0.1, 0.075, s * 0.028)],
+        [Forme.sphere(0.013, 6, 5), '#17110d', Forme.place(0.1, 0.075, s * 0.028)],
         Forme.branche(Forme.point(0.06, 0.03, s * 0.03), Forme.point(0.13, 0.0, s * 0.05), 0.014, 0.008, '#a06c3c'),
         Forme.branche(Forme.point(-0.03, 0.02, s * 0.04), Forme.point(-0.05, -0.02, s * 0.06), 0.009, 0.005, '#a06c3c')
       ])
@@ -146,8 +146,8 @@ class PetitsDeLHerbe {
 
   static escargot() {
     const L = [
-      [Forme.sphere(0.03, 9, 7), '#e0c49a', Forme.placeSimple(0, 0.022, 0, 3, 0.7, 0.95)],
-      [Forme.sphere(0.028, 9, 7), '#e8d0a8', Forme.placeSimple(0.09, 0.045, 0, 0.9, 1.2, 0.85)]
+      [Forme.sphere(0.03, 9, 7), '#e0c49a', Forme.place(0, 0.022, 0, 3, 0.7, 0.95)],
+      [Forme.sphere(0.028, 9, 7), '#e8d0a8', Forme.place(0.09, 0.045, 0, 0.9, 1.2, 0.85)]
     ];
     for (let i = 0; i < 13; i++) {
       const a = i * 0.72,
@@ -155,14 +155,14 @@ class PetitsDeLHerbe {
       L.push([
         Forme.sphere(0.036 * (1 - i / 20), 9, 7),
         i % 2 ? '#b8743c' : '#d8985a',
-        Forme.placeSimple(-0.012 - r * Math.cos(a), 0.085 + r * Math.sin(a), 0.003 * i, 1, 1, 0.95)
+        Forme.place(-0.012 - r * Math.cos(a), 0.085 + r * Math.sin(a), 0.003 * i, 1, 1, 0.95)
       ]);
     }
     for (const s of [1, -1])
       L.push(Forme.branche(Forme.point(0.1, 0.07, s * 0.01), Forme.point(0.125, 0.125, s * 0.024), 0.005, 0.004, '#e8d0a8'), [
         Forme.sphere(0.009, 6, 5),
         '#3a2c28',
-        Forme.placeSimple(0.126, 0.128, s * 0.024)
+        Forme.place(0.126, 0.128, s * 0.024)
       ]);
     return Forme.assembler(L);
   }

@@ -79,28 +79,28 @@ const SUA = '#c9a06a',
   SUB = '#efdcb4',
   SUD = '#4a3420';
 const suHead = (y, z) => [
-  [Forme.sphere(0.026, 8, 6), SUA, Forme.placeSimple(0, y, z, 1, 0.95, 1.1)],
-  [Forme.cone(0.014, 0.034, 6), SUB, Forme.placeSimple(0, y - 0.006, z + 0.032, 1, 1, 1, Math.PI / 2)],
-  [Forme.sphere(0.0065, 5, 4), '#1a1210', Forme.placeSimple(0, y - 0.004, z + 0.05)],
-  [Forme.sphere(0.0095, 6, 5), SUD, Forme.placeSimple(0.0125, y + 0.005, z + 0.017)],
-  [Forme.sphere(0.0095, 6, 5), SUD, Forme.placeSimple(-0.0125, y + 0.005, z + 0.017)],
-  [Forme.sphere(0.0045, 5, 4), '#ffffff', Forme.placeSimple(0.014, y + 0.008, z + 0.025)],
-  [Forme.sphere(0.0045, 5, 4), '#ffffff', Forme.placeSimple(-0.014, y + 0.008, z + 0.025)],
-  [Forme.sphere(0.009, 6, 4), SUD, Forme.placeSimple(0.023, y + 0.008, z - 0.006, 0.5, 1, 1)],
-  [Forme.sphere(0.009, 6, 4), SUD, Forme.placeSimple(-0.023, y + 0.008, z - 0.006, 0.5, 1, 1)]
+  [Forme.sphere(0.026, 8, 6), SUA, Forme.place(0, y, z, 1, 0.95, 1.1)],
+  [Forme.cone(0.014, 0.034, 6), SUB, Forme.place(0, y - 0.006, z + 0.032, 1, 1, 1, Math.PI / 2)],
+  [Forme.sphere(0.0065, 5, 4), '#1a1210', Forme.place(0, y - 0.004, z + 0.05)],
+  [Forme.sphere(0.0095, 6, 5), SUD, Forme.place(0.0125, y + 0.005, z + 0.017)],
+  [Forme.sphere(0.0095, 6, 5), SUD, Forme.place(-0.0125, y + 0.005, z + 0.017)],
+  [Forme.sphere(0.0045, 5, 4), '#ffffff', Forme.place(0.014, y + 0.008, z + 0.025)],
+  [Forme.sphere(0.0045, 5, 4), '#ffffff', Forme.place(-0.014, y + 0.008, z + 0.025)],
+  [Forme.sphere(0.009, 6, 4), SUD, Forme.place(0.023, y + 0.008, z - 0.006, 0.5, 1, 1)],
+  [Forme.sphere(0.009, 6, 4), SUD, Forme.place(-0.023, y + 0.008, z - 0.006, 0.5, 1, 1)]
 ];
 const zsUpM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.03, 8, 7), SUA, Forme.placeSimple(0, 0.07, 0, 0.92, 2, 0.9)],
-    [Forme.sphere(0.024, 8, 6), SUB, Forme.placeSimple(0, 0.07, 0.011, 0.85, 2, 0.75)],
-    [Forme.cylindre(0.009, 0.011, 0.05, 5), SUA, Forme.placeSimple(0.013, 0.022, 0.004)],
-    [Forme.cylindre(0.009, 0.011, 0.05, 5), SUA, Forme.placeSimple(-0.013, 0.022, 0.004)],
-    [Forme.boite(0.014, 0.008, 0.03), SUD, Forme.placeSimple(0.013, 0.004, 0.012)],
-    [Forme.boite(0.014, 0.008, 0.03), SUD, Forme.placeSimple(-0.013, 0.004, 0.012)],
-    [Forme.cylindre(0.0055, 0.0065, 0.045, 5), SUB, Forme.placeSimple(0.017, 0.082, 0.024, 1, 1, 1, 0.5)],
-    [Forme.cylindre(0.0055, 0.0065, 0.045, 5), SUB, Forme.placeSimple(-0.017, 0.082, 0.024, 1, 1, 1, 0.5)],
-    [Forme.cylindre(0.004, 0.008, 0.1, 5), SUA, Forme.placeSimple(0, 0.022, -0.045, 1, 1, 1, 1.15)],
-    [Forme.sphere(0.007, 5, 4), SUD, Forme.placeSimple(0, 0.003, -0.092)],
+    [Forme.sphere(0.03, 8, 7), SUA, Forme.place(0, 0.07, 0, 0.92, 2, 0.9)],
+    [Forme.sphere(0.024, 8, 6), SUB, Forme.place(0, 0.07, 0.011, 0.85, 2, 0.75)],
+    [Forme.cylindre(0.009, 0.011, 0.05, 5), SUA, Forme.place(0.013, 0.022, 0.004)],
+    [Forme.cylindre(0.009, 0.011, 0.05, 5), SUA, Forme.place(-0.013, 0.022, 0.004)],
+    [Forme.boite(0.014, 0.008, 0.03), SUD, Forme.place(0.013, 0.004, 0.012)],
+    [Forme.boite(0.014, 0.008, 0.03), SUD, Forme.place(-0.013, 0.004, 0.012)],
+    [Forme.cylindre(0.0055, 0.0065, 0.045, 5), SUB, Forme.place(0.017, 0.082, 0.024, 1, 1, 1, 0.5)],
+    [Forme.cylindre(0.0055, 0.0065, 0.045, 5), SUB, Forme.place(-0.017, 0.082, 0.024, 1, 1, 1, 0.5)],
+    [Forme.cylindre(0.004, 0.008, 0.1, 5), SUA, Forme.place(0, 0.022, -0.045, 1, 1, 1, 1.15)],
+    [Forme.sphere(0.007, 5, 4), SUD, Forme.place(0, 0.003, -0.092)],
     ...suHead(0.145, 0.006)
   ]),
   sentinelles.n + sentinelles.petits + 3,
@@ -108,16 +108,16 @@ const zsUpM = Forme.enNombreAvecContour(
 );
 const zsFourM = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.03, 8, 7), SUA, Forme.placeSimple(0, 0.045, -0.012, 0.92, 0.9, 1.75)],
-    [Forme.sphere(0.024, 7, 5), SUB, Forme.placeSimple(0, 0.036, -0.006, 0.85, 0.8, 1.6)],
-    [Forme.boite(0.05, 0.006, 0.008), '#9a7446', Forme.placeSimple(0, 0.068, -0.03)],
-    [Forme.boite(0.048, 0.006, 0.008), '#9a7446', Forme.placeSimple(0, 0.071, -0.012)],
-    [Forme.cylindre(0.007, 0.008, 0.04, 5), SUA, Forme.placeSimple(0.016, 0.02, 0.02)],
-    [Forme.cylindre(0.007, 0.008, 0.04, 5), SUA, Forme.placeSimple(-0.016, 0.02, 0.02)],
-    [Forme.cylindre(0.008, 0.009, 0.04, 5), SUA, Forme.placeSimple(0.016, 0.02, -0.042)],
-    [Forme.cylindre(0.008, 0.009, 0.04, 5), SUA, Forme.placeSimple(-0.016, 0.02, -0.042)],
-    [Forme.cylindre(0.004, 0.008, 0.1, 5), SUA, Forme.placeSimple(0, 0.058, -0.1, 1, 1, 1, 1.9)],
-    [Forme.sphere(0.007, 5, 4), SUD, Forme.placeSimple(0, 0.074, -0.147)],
+    [Forme.sphere(0.03, 8, 7), SUA, Forme.place(0, 0.045, -0.012, 0.92, 0.9, 1.75)],
+    [Forme.sphere(0.024, 7, 5), SUB, Forme.place(0, 0.036, -0.006, 0.85, 0.8, 1.6)],
+    [Forme.boite(0.05, 0.006, 0.008), '#9a7446', Forme.place(0, 0.068, -0.03)],
+    [Forme.boite(0.048, 0.006, 0.008), '#9a7446', Forme.place(0, 0.071, -0.012)],
+    [Forme.cylindre(0.007, 0.008, 0.04, 5), SUA, Forme.place(0.016, 0.02, 0.02)],
+    [Forme.cylindre(0.007, 0.008, 0.04, 5), SUA, Forme.place(-0.016, 0.02, 0.02)],
+    [Forme.cylindre(0.008, 0.009, 0.04, 5), SUA, Forme.place(0.016, 0.02, -0.042)],
+    [Forme.cylindre(0.008, 0.009, 0.04, 5), SUA, Forme.place(-0.016, 0.02, -0.042)],
+    [Forme.cylindre(0.004, 0.008, 0.1, 5), SUA, Forme.place(0, 0.058, -0.1, 1, 1, 1, 1.9)],
+    [Forme.sphere(0.007, 5, 4), SUD, Forme.place(0, 0.074, -0.147)],
     ...suHead(0.068, 0.042)
   ]),
   sentinelles.n + sentinelles.petits + 3,
@@ -125,19 +125,19 @@ const zsFourM = Forme.enNombreAvecContour(
 );
 const zsHole = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.1, 12, 6), '#d9b06a', Forme.placeSimple(0, 0, 0, 1, 0.42, 1)],
-    [Forme.sphere(0.05, 10, 6), '#c89a55', Forme.placeSimple(0.055, 0.012, -0.045, 1, 0.5, 1)],
-    [Forme.sphere(0.036, 10, 6), '#2a1a0e', Forme.placeSimple(0, 0.017, 0.072, 1, 0.72, 0.55, -0.5)]
+    [Forme.sphere(0.1, 12, 6), '#d9b06a', Forme.place(0, 0, 0, 1, 0.42, 1)],
+    [Forme.sphere(0.05, 10, 6), '#c89a55', Forme.place(0.055, 0.012, -0.045, 1, 0.5, 1)],
+    [Forme.sphere(0.036, 10, 6), '#2a1a0e', Forme.place(0, 0.017, 0.072, 1, 0.72, 0.55, -0.5)]
   ]),
   6,
   0.006
 );
 const zsPerch = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cylindre(0.05, 0.1, 0.13, 7), '#b98f58', Forme.placeSimple(0, 0.06, 0)],
-      [Forme.cylindre(0.032, 0.055, 0.13, 7), '#a87d49', Forme.placeSimple(0.008, 0.18, 0.004, 1, 1, 1, 0.06)],
-      [Forme.cylindre(0.03, 0.034, 0.03, 7), '#c39a62', Forme.placeSimple(0.012, 0.255, 0.008)],
-      [Forme.cylindre(0.022, 0.04, 0.09, 6), '#b08550', Forme.placeSimple(-0.06, 0.05, 0.03)]
+      [Forme.cylindre(0.05, 0.1, 0.13, 7), '#b98f58', Forme.place(0, 0.06, 0)],
+      [Forme.cylindre(0.032, 0.055, 0.13, 7), '#a87d49', Forme.place(0.008, 0.18, 0.004, 1, 1, 1, 0.06)],
+      [Forme.cylindre(0.03, 0.034, 0.03, 7), '#c39a62', Forme.place(0.012, 0.255, 0.008)],
+      [Forme.cylindre(0.022, 0.04, 0.09, 6), '#b08550', Forme.place(-0.06, 0.05, 0.03)]
     ]),
     1,
     0.007

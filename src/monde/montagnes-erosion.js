@@ -524,18 +524,18 @@ function mtPaint(C, N) {
 /* --- sapins et blocs --- */
 const mtSap = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.035, 0.055, 0.24, 6), '#7a5232', Forme.placeSimple(0, 0.1, 0)],
-    [Forme.cone(0.27, 0.42, 8), '#3f8a55', Forme.placeSimple(0, 0.38, 0)],
-    [Forme.cone(0.215, 0.38, 8), '#469760', Forme.placeSimple(0, 0.62, 0)],
-    [Forme.cone(0.15, 0.34, 8), '#52a86c', Forme.placeSimple(0, 0.85, 0)]
+    [Forme.cylindre(0.035, 0.055, 0.24, 6), '#7a5232', Forme.place(0, 0.1, 0)],
+    [Forme.cone(0.27, 0.42, 8), '#3f8a55', Forme.place(0, 0.38, 0)],
+    [Forme.cone(0.215, 0.38, 8), '#469760', Forme.place(0, 0.62, 0)],
+    [Forme.cone(0.15, 0.34, 8), '#52a86c', Forme.place(0, 0.85, 0)]
   ]),
   montagnes.sapins,
   0.018
 );
 const mtBloc = Forme.enNombreAvecContour(
   Forme.assembler([
-    [new THREE.DodecahedronGeometry(0.16, 0), '#a59a92', Forme.placeSimple(0, 0.07, 0, 1.15, 0.85, 1)],
-    [new THREE.DodecahedronGeometry(0.09, 0), '#948a83', Forme.placeSimple(0.17, 0.03, 0.06)]
+    [new THREE.DodecahedronGeometry(0.16, 0), '#a59a92', Forme.place(0, 0.07, 0, 1.15, 0.85, 1)],
+    [new THREE.DodecahedronGeometry(0.09, 0), '#948a83', Forme.place(0.17, 0.03, 0.06)]
   ]),
   montagnes.blocs,
   0.014
