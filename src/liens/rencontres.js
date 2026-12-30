@@ -195,8 +195,8 @@ function lzDefi(k, e, c, dt, pas, face) {
   if (!u || o.dead || o.adieu || (o.cra || o.cax || {}).u !== u) return true;
   if (!c.sec) u.t += dt;
   const d = Sphere.distance(e.p, o.p),
-    L = MOUVEMENTS[k] ? MOUVEMENTS[k].d * 1.5 : Math.max((cxW(k, e, 1) + cxW(k, o, 1)) * 1.18, (cxW(k, e, 0) + cxW(k, o, 0)) * 1.7),
-    l = MOUVEMENTS[k] ? MOUVEMENTS[k].d * 1.15 : (cxW(k, e, 0) + cxW(k, o, 0)) * 1.5,
+    L = MOUVEMENTS[k] ? MOUVEMENTS[k].d * 1.5 : Math.max((cxW(k, e, 1) + cxW(k, o, 1)) * 1.18, (cxW(k, e, 0) + cxW(k, o, 0)) * 2.1),
+    l = MOUVEMENTS[k] ? MOUVEMENTS[k].d * 1.15 : (cxW(k, e, 0) + cxW(k, o, 0)) * 2.1,
     V = MOUVEMENTS[k] ? MOUVEMENTS[k].v : MOUVEMENTS_DE_TOUS[k].v,
     W = s => {
       u.ph = s;
@@ -228,7 +228,7 @@ function lzDefi(k, e, c, dt, pas, face) {
   } else if (u.ph === 'flanc') {
     const G = new V3().copy(e.p).addScaledVector(u.n, 0.09);
     if (d < l) G.addScaledVector(_cxB.copy(e.p).sub(o.p), 0.5);
-    else if (d > l * 1.6) G.addScaledVector(_cxB.copy(o.p).sub(e.p), 0.25);
+    else if (d > l * 1.4) G.addScaledVector(_cxB.copy(o.p).sub(e.p), 0.25);
     G.normalize();
     pas(G, V * 0.45);
     pose(-0.3, e.regarderVers(o) * 0.75);

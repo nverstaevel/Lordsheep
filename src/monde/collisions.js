@@ -211,6 +211,32 @@ class Collisions {
     x.moving = 0;
   }
 
+  /* un grand corps ne se traverse pas : du pas qu'on vient de faire, on retire la part qui entre dans l'autre. Reste le pas de côté.
+     vers : de l'autre à soi */
+  heurter(x, vers) {
+    if (!x.moving || !x.pasFait) return;
+    const entre = x.pasFait.dot(vers);
+    if (entre < 0) x.pasFait.addScaledVector(vers, -entre);
+  }
+
+  /* le pas de cette bête depuis la dernière fois ; un saut trop grand n'est pas un pas */
+  mesurerLePas(x) {
+    x.pasFait = x.pasFait || new V3();
+    x.pasVu = x.pasVu || new V3();
+    if (x.finP && !x.arrive && x.finP.distanceToSquared(x.p) < 0.0001) x.pasFait.copy(x.p).sub(x.finP);
+    else x.pasFait.set(0, 0, 0);
+    x.pasVu.copy(x.pasFait);
+  }
+
+  retenir(x) {
+    x.pasFait.sub(x.pasVu);
+    if (x.pasFait.lengthSq() > 1e-14) {
+      _corpsC.copy(x.p).add(x.pasFait).normalize();
+      if (!x.pousO || x.pousO(_corpsC)) x.p.copy(_corpsC);
+    }
+    x.finP = (x.finP || new V3()).copy(x.p);
+  }
+
   /* prise entre deux obstacles, une bête était renvoyée de l'un à l'autre à chaque pas : une poussée qui se retourne perd de sa force,
      et l'on ne dépasse jamais l'allure d'un pas de côté */
   amortir(x, dt) {
@@ -412,7 +438,7 @@ class Collisions {
     }
     if (bushAustralien.on) {
       for (const m of bushAustralien.K.M) add(m, 0.0125, convientAuBush, 0, 'n', 0.012);
-      add(bushAustralien.M, 0.014, convientAuBush, 0, 'n');
+      add(bushAustralien.M, 0.014, convientAuBush, 0, 'n', 0.015);
       if (bushAustralien.W && bushAustralien.W.st !== 'dort') add(bushAustralien.W, 0.015, convientAuBush, 0, 'n');
       if (bushAustralien.H[0].st !== 'abri') add(bushAustralien.H[0], 0.01, convientAuBush, 0, 'nc');
     }
@@ -423,7 +449,7 @@ class Collisions {
     if (savane.on) {
       for (const m of savane.G.M) add(m, m.petit ? 0.014 : 0.022, Planete.convientAuxElephants, 0, 'n', m.petit ? 0.008 : 0.014);
       if (savane.F && savane.F.st !== 'dort') add(savane.F, 0.009, Planete.convientAuxElephants, 'pred', 'n');
-      if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants);
+      if (savane.M && !['ruche', 'festin'].includes(savane.M.st)) add(savane.M.R, 0.013, Planete.convientAuxElephants, 0, 0, 0.009);
     }
     if (alliances.on) {
       if (alliances.M)
@@ -459,6 +485,7 @@ class Collisions {
       x.arrive = x.venu !== this.tour - 1;
       x.venu = this.tour;
       x.avance = l * 0.75;
+      this.mesurerLePas(x);
       x.nob = f[4];
       if (x.arrets) x.arrets.length = 0;
       else x.arrets = [];
@@ -516,6 +543,11 @@ class Collisions {
         this.contourner(y, _zt, cote, oky);
         this.contourner(x, _zn.copy(_zt).negate(), cote, okx);
         if (a > m) continue;
+        /* deux corps dont l'un au moins est grand : au contact, on n'entre pas */
+        if (nr + N[j * 4 + 3] > 0.045 && a < m * 0.86) {
+          this.heurter(x, _zt);
+          this.heurter(y, _zn);
+        }
         /* couchées flanc contre flanc, elles se tiennent chaud : on ne les écarte que si l'une est dans l'autre */
         if (a > m * 0.72 && Collisions.estCouche(x) && Collisions.estCouche(y)) continue;
         /* le plus petit fait le plus grand pas de côté : une grue ne déplace pas un éléphant */
@@ -573,12 +605,13 @@ class Collisions {
         const m = o.r + ra,
           d = x.p.dot(o.p),
           /* un long corps contourne de la tête à la queue */
-          a = lx ? this.auPlusPres(x, lx * 0.5, o, 0) : d < 1 - m * m * 0.5 ? 9 : Math.acos(clamp(d, -1, 1));
+          a = lx ? this.auPlusPres(x, lx * 0.85, o, 0) : d < 1 - m * m * 0.5 ? 9 : Math.acos(clamp(d, -1, 1));
         if (a >= m) continue;
         if (lx) _zt.copy(_corpsA).sub(o.p);
         else _zt.copy(x.p).sub(o.p);
         if (_zt.lengthSq() < 1e-12) _zt.copy(x.head || x.h || Sphere.capAuHasard(x.p));
         _zt.addScaledVector(x.p, -x.p.dot(_zt)).normalize();
+        if (lx && a < m * 0.92) this.heurter(x, _zt);
         _zb
           .copy(x.p)
           .addScaledVector(_zt, (m - a) * ko)
@@ -588,6 +621,7 @@ class Collisions {
         if (x.tg && x.tg.dot(o.p) > Math.cos(m)) x.done = true;
       }
       this.amortir(x, dt);
+      this.retenir(x);
       this.patienter(x, dt);
     }
   }

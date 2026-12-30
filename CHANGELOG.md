@@ -7,6 +7,13 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- Les grandes bêtes ne se traversent plus : un éléphant, une girafe, un dromadaire, un zèbre ou un cerf qui en touche un autre s’arrête au contact, puis passe à côté.
+- Elles n’entrent plus la tête la première dans les cactus et les rochers.
+- Deux rivaux qui se défient marchent flanc à flanc sans se mélanger.
+- La grue prend enfin toute sa place, long cou compris.
+
 ## 1.0.2 — 30 décembre 2026
 
 - Les chouettes, les corbeaux et les nids sont vraiment posés sur la cime : ils ne flottent plus au-dessus d’un merisier et ne disparaissent plus dans un tremble.
