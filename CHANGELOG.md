@@ -10,6 +10,7 @@ Rien à installer : il suffit de recharger la page.
 ## À venir
 
 - Les renards ont deux fois moins souvent faim. Ils trottent vers les mulots au lieu de ramper de loin, les écoutent encore sous l’herbe, et cherchent un autre territoire quand il n’y a plus rien autour d’eux.
+- Le soir tombe plus doucement : entre le jour et la nuit, l’orange se fond dans le rose, puis dans le mauve, sans trait net sur le sol.
 - Une renarde qui mange partage avec ses petits.
 - Le garde-bœuf marche sur ses pattes au lieu de glisser derrière les éléphants.
 

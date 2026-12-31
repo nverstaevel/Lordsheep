@@ -32,8 +32,9 @@ class Horloge {
     return p.dot(directionDuSoleil) < -0.05;
   }
 
+  /** La même pente que l'ombre peinte sur la planète (nt, dans scene-rendu-bd.js). */
   static partDeNuit(p) {
-    return clamp((0.05 - p.dot(directionDuSoleil)) / 0.18, 0, 1);
+    return clamp((0.18 - p.dot(directionDuSoleil)) / 0.54, 0, 1);
   }
 
   static montee(e) {

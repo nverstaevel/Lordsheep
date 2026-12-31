@@ -4034,8 +4034,9 @@ class Horloge {
     return p.dot(directionDuSoleil) < -0.05;
   }
 
+  /** La même pente que l'ombre peinte sur la planète (nt, dans scene-rendu-bd.js). */
   static partDeNuit(p) {
-    return clamp((0.05 - p.dot(directionDuSoleil)) / 0.18, 0, 1);
+    return clamp((0.18 - p.dot(directionDuSoleil)) / 0.54, 0, 1);
   }
 
   static montee(e) {
@@ -5831,8 +5832,8 @@ const LUEC = { value: new THREE.Vector4(0, 1, 0, 0) },
   LUGL = `
     if (uLu.x > .001) { float lk = min(uLu.x, 1.5); vec3 lw = normalize(vWP), lb = gl_FragColor.rgb; float jr = 1. - nt;
       float om = 0., lwb = .014 * sin(vWP.x * 4.3 + vWP.z * 3.1) + .011 * sin(vWP.y * 6.1 - vWP.x * 2.7); for (int i = 0; i < ${LUN}; i++) if (uNu[i].w > 0.) om = max(om, smoothstep(uNu[i].w, uNu[i].w * .72, distance(lw, uNu[i].xyz) + lwb)); if (length(vWP) < 12.2) gl_FragColor.rgb *= mix(vec3(1.), vec3(.66, .72, .86), om * smoothstep(.0, .2, nd) * min(lk, 1.2));
-      float go = smoothstep(.46, .16, nd) * smoothstep(-.03, .1, nd), ro = smoothstep(.12, .0, nd) * smoothstep(-.12, -.01, nd), bl = smoothstep(.0, -.09, nd) * smoothstep(-.3, -.13, nd);
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .55 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .55 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.08, .2, .46) * bl * lk;
+      float go = smoothstep(.56, .18, nd) * smoothstep(-.2, .16, nd), ro = smoothstep(.22, .0, nd) * smoothstep(-.32, -.06, nd), bl = smoothstep(-.04, -.2, nd) * smoothstep(-.52, -.26, nd);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .99, .76) + vec3(.035, .016, 0.), go * .45 * lk); gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, .84, .95) + vec3(.05, .004, .035), ro * .45 * lk); gl_FragColor.rgb += (gl_FragColor.rgb * .35 + .02) * vec3(.08, .2, .46) * bl * lk;
       float lu = smoothstep(.05, .9, -nd); gl_FragColor.rgb *= 1. + nt * lk * (uLu.y * (.22 + .5 * lu) - .2); gl_FragColor.rgb += vec3(.008, .014, .04) * nt * uLu.y * lk;
 #ifdef TOON
       /* sous la lune, une laine blanche reste une laine, et la neige de la neige : claires, mais pas fluorescentes */
@@ -5885,9 +5886,9 @@ function nightPatch(sh) {
       '#include <dithering_fragment>',
       `#include <dithering_fragment>
     float nd = dot(normalize(vWP), uSun);
-    float nt = smoothstep(0.05, -0.13, nd);
-    float dusk = smoothstep(0.24, 0.03, nd) * (1.0 - nt);
-    gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.76, 0.56), dusk * 0.75);
+    float nt = smoothstep(0.18, -0.36, nd);
+    float dusk = smoothstep(0.42, 0.0, nd) * (1.0 - nt);
+    gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.76, 0.56), dusk * 0.55);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.27, 0.33, 0.62), nt * 0.85);
     /* l'œil de la nuit : les couleurs s'éteignent, le bleu reste */
     gl_FragColor.rgb = mix(gl_FragColor.rgb, dot(gl_FragColor.rgb, vec3(.3, .55, .15)) * vec3(.64, .86, 1.36), nt * .45);
@@ -85453,7 +85454,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v495',
+      'Lordsheep v496',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
