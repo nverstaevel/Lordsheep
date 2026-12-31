@@ -7,7 +7,7 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
-## À venir
+## 1.0.4 — 31 décembre 2026
 
 - Quand un téléphone chauffe et ralentit, la planète se pose à trente images par seconde, régulières, le temps qu’il refroidisse. C’est le réglage « Image : auto » ; les autres ne changent pas.
 - Deux fois sur trois, le jeu renvoyait à la puce graphique ce qu’elle avait déjà : il ne le fait plus.
