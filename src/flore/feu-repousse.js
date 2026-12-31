@@ -834,8 +834,8 @@ const feMiC = oiseauDesHaies('#6a4a36', '#a8745a', '#3a3230', 0.05, 2, [
   ]),
   fePcC = oiseauDesHaies('#26262e', '#e8e6e0', '#6a6e78', 0.026, 1, [
     [Forme.sphere(0.0085, 6, 4), '#ffd22e', Forme.place(0, 0.0655, 0.018, 1, 0.5, 1.2)],
-    [Forme.boite(0.004, 0.012, 0.02), '#e8e6e0', Forme.place(0.0145, 0.05, 0.02)],
-    [Forme.boite(0.004, 0.012, 0.02), '#e8e6e0', Forme.place(-0.0145, 0.05, 0.02)]
+    [Forme.sphere(0.0105, 7, 5), '#e8e6e0', Forme.place(0.0088, 0.0485, 0.0195, 0.85, 0.68, 1)],
+    [Forme.sphere(0.0105, 7, 5), '#e8e6e0', Forme.place(-0.0088, 0.0485, 0.0195, 0.85, 0.68, 1)]
   ]);
 const fePxC = Forme.enNombreAvecContour(
   Forme.assembler([

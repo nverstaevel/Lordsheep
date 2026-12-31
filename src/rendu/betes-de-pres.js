@@ -385,6 +385,7 @@ function hdPatte(a, b, h) {
 }
 function hdForme(g, m, seul, u, c, bete, rel) {
   if (g.userData.patte) return Carrures.patteFine(g.userData.patte, u.pied);
+  if (g.userData.fine) return g.userData.fine();
   const p = g.parameters,
     T = g.type;
   if (!p) return g;
@@ -775,7 +776,7 @@ function hdDetails() {
     (m.rigT ? m.rigT.g0 : m.geometry).userData.pied = 'coussinets';
   z2BatL.geometry.userData.fin = hdChiro(1);
   z2BatR.geometry.userData.fin = hdChiro(-1);
-  alCoM.geometry.userData.aveugle = 1;
+  alCoM.geometry.userData.aveugle = schC.geometry.userData.aveugle = 1; /* leurs points ne sont pas des yeux */
 }
 function hdLaineG(r) {
   return hdLaine(r, 18, 13);

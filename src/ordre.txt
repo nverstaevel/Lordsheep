@@ -44,6 +44,7 @@ son/sons.js
 souvenirs/vu.js
 rendu/dessin.js
 rendu/forme.js
+rendu/modelage.js
 rendu/texture-peinte.js
 rendu/carrures.js
 rendu/genoux.js
@@ -504,6 +505,7 @@ interface/pause.js
 interface/genese.js
 souvenirs/stockage.js
 interface/dessins-du-menu.js
+interface/ce-qui-se-tait.js
 interface/choix-du-mode.js
 interface/boucle.js
 page/fin.html

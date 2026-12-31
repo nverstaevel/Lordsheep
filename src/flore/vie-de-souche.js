@@ -327,18 +327,26 @@ const schU = Forme.enNombreAvecContour(
 );
 const schF = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.0016, 5, 4), '#2a1a14', Forme.place(0, 0.0015, 0.002)],
-    [Forme.sphere(0.0021, 5, 4), '#2a1a14', Forme.place(0, 0.0015, -0.002)]
+    [Forme.sphere(0.0014, 5, 4), '#2a1a14', Forme.place(0, 0.0015, 0.0025)],
+    [Forme.sphere(0.0009, 5, 3), '#3a241c', Forme.place(0, 0.0014, 0.0004, 0.85, 0.9, 1.4)],
+    [Forme.sphere(0.0019, 5, 4), '#2a1a14', Forme.place(0, 0.0016, -0.0023, 0.9, 0.85, 1.2)],
+    ...Modelage.pattes(3, { z0: 0.001, dz: 0.0006, x: 0.0005, y: 0.0013, X: 0.0031, h: 0.002, e: 0.55, r: 0.0002, c: '#2a1a14' })
   ]),
   SCHN * 9,
   0
 );
 const schC = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.0042, 7, 5), '#d8392b', Forme.place(0, 0, 0, 1, 1, 0.75)],
-    [Forme.sphere(0.0022, 5, 4), '#1c1412', Forme.place(0, 0.004, 0.0005)],
-    [Forme.sphere(0.0009, 4, 3), '#1c1412', Forme.place(0.002, 0.0005, 0.003)],
-    [Forme.sphere(0.0009, 4, 3), '#1c1412', Forme.place(-0.002, -0.0005, 0.003)]
+    [Forme.sphere(0.0042, 9, 6), '#d8392b', Forme.place(0, 0, 0, 1, 1.05, 0.72)],
+    [Forme.sphere(0.0021, 6, 4), '#1c1412', Forme.place(0, 0.004, 0.0002, 1.1, 0.8, 0.9)],
+    [Forme.sphere(0.00065, 4, 3), '#f6f0e6', Forme.place(0.0015, 0.0045, 0.0013)],
+    [Forme.sphere(0.00065, 4, 3), '#f6f0e6', Forme.place(-0.0015, 0.0045, 0.0013)],
+    ...[
+      [0.0019, 0.0013],
+      [-0.0019, 0.0013],
+      [0.0017, -0.0018],
+      [-0.0017, -0.0018]
+    ].map(([x, y]) => [Forme.sphere(0.0008, 5, 3), '#1c1412', Forme.place(x, y, 0.0025, 1, 1, 0.4)])
   ]),
   SCHN * 11,
   0

@@ -142,9 +142,22 @@ const tbLib = Forme.enNombreAvecContour(
   tbLia = Forme.enNombre(rvWing.geometry, TBN.b, rvWing.material);
 const tbMch = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.5, 6, 4), '#23252c', Forme.place(0, 0, 0, 0.008, 0.007, 0.012)],
-    [Forme.sphere(0.5, 5, 3), '#dff0ff', Forme.place(0.006, 0.004, -0.003, 0.011, 0.0014, 0.007)],
-    [Forme.sphere(0.5, 5, 3), '#dff0ff', Forme.place(-0.006, 0.004, -0.003, 0.011, 0.0014, 0.007)]
+    [Forme.sphere(0.00399, 7, 5), '#23252c', Forme.place(0, 0, 0.000475, 1, 0.95, 1.1)],
+    [Forme.sphere(0.00418, 7, 5), '#23252c', Forme.place(0, -0.00038, -0.00494, 0.95, 0.85, 1.25)],
+    ...[1, -1].map(k => [Forme.sphere(0.00247, 6, 4), '#8a2f2a', Forme.place(k * 0.00171, 0.000475, 0.00494, 0.9, 1.1, 0.9)]),
+    ...Modelage.ailettes(0.01188, 0.00494, 0.00133, 0.00361, 0.000475, '#dfe9f2'),
+    ...Modelage.pattes(3, {
+      z0: 0.00247,
+      dz: 0.00209,
+      x: 0.0019,
+      y: -0.002375,
+      X: 0.00627,
+      h: -0.00209,
+      e: 0.45,
+      sol: -0.00589,
+      r: 0.000399,
+      c: '#22262c'
+    })
   ]),
   3
 );

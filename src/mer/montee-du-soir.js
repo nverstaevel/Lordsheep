@@ -176,6 +176,7 @@ class MonteeDuSoir extends Systeme {
         const b = a0 * 3 + i * 0.36,
           q = 0.1 + 0.011 * i;
         ici(cx + q * Math.cos(b), cz + q * Math.sin(b));
+        if (i === MDS.s >> 1) (this.S = this.S || { p: new V3() }).p.copy(_md1);
         const r = Math.min(R - 0.06, this.hauteur(_md1, f0) + 0.05 + 0.008 * i + 0.01 * Math.sin(now * 0.7 + i * 0.5)),
           p = 1 + 0.12 * Math.sin(now * 3 - i * 0.7);
         Dessin.repereEn(_md1, cap(b + Math.PI / 2), r, 1.1 * pres(r, 0.12), 0, 0, 0, p);
@@ -236,6 +237,15 @@ class MonteeDuSoir extends Systeme {
       o: this.L[0],
       t: haut ? 'Un poisson-lanterne. Chacun allume ses points à sa façon' : 'Un poisson-lanterne se cache du jour'
     });
+    if (this.S)
+      L.push({
+        k: 'lieu',
+        p: this.S.p,
+        o: this.S,
+        t: haut
+          ? 'Des salpes, montées pour la nuit. Elles se poussent en avalant l’eau'
+          : 'Des salpes, transparentes comme l’eau. Elles voyagent en se tenant'
+      });
   }
 }
 const monteeDuSoir = new MonteeDuSoir();
@@ -274,14 +284,43 @@ const mdsK = Forme.enNombre(
   ),
   mdsS = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.0125, 0.0125, 0.034, 10, 1, true), '#ffffff', Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2)],
-      [new THREE.TorusGeometry(0.0125, 0.0014, 5, 12), '#ffffff', Forme.place(0, 0, 0.012)],
-      [new THREE.TorusGeometry(0.0125, 0.0014, 5, 12), '#ffffff', Forme.place(0, 0, -0.012)]
+      /* un corps en fuseau, ouvert aux deux bouts : l'eau entre devant, ressort derrière */
+      [
+        new THREE.LatheGeometry(
+          [
+            [0.0046, -0.02],
+            [0.0082, -0.0165],
+            [0.0112, -0.009],
+            [0.0121, 0],
+            [0.0113, 0.0085],
+            [0.0088, 0.0155],
+            [0.006, 0.0185]
+          ].map(([x, y]) => new THREE.Vector2(x, y)),
+          14
+        ),
+        '#ffffff',
+        Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2)
+      ],
+      /* ses muscles, en fines ceintures */
+      ...[
+        [0.0111, -0.01],
+        [0.0121, -0.003],
+        [0.012, 0.004],
+        [0.0104, 0.0112]
+      ].map(([q, z]) => [new THREE.TorusGeometry(q, 0.0005, 4, 14), '#ffffff', Forme.place(0, 0, z)]),
+      /* la branchie, en écharpe d'un bout à l'autre */
+      Forme.branche(Forme.point(0, 0.0075, 0.013), Forme.point(0, -0.0055, -0.011), 0.0009, 0.0006, '#ffffff')
     ]),
     MDS.s,
     Forme.matiereBD({ vertexColors: true, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })
   ),
-  mdsN = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0046, 7, 5), '#ff9a5a', Forme.place(0, -0.006, 0)]]), MDS.s),
+  mdsN = Forme.enNombre(
+    Forme.assembler([
+      [Forme.sphere(0.0028, 8, 6), '#e8875a', Forme.place(0, -0.0058, -0.0125, 0.9, 0.85, 1.35, -0.35)],
+      [Forme.sphere(0.0015, 6, 5), '#ffc08a', Forme.place(0, -0.0044, -0.0088, 1, 0.9, 1.3, -0.35)]
+    ]),
+    MDS.s
+  ),
   mdsC = Forme.enNombreAvecContour(
     Forme.assembler([
       [Forme.sphere(0.5, 11, 8), '#ffffff', Forme.place(0, 0, 0.012, 0.03, 0.03, 0.1)],

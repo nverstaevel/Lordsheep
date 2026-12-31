@@ -312,17 +312,8 @@ const fdArb = Forme.enNombreAvecContour(
 );
 const fdAne = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.cylindre(0.011, 0.015, 0.026, 8), '#f4e6da', Forme.place(0, 0.012, 0)],
-    ...Array.from({ length: 11 }, (_, i) => {
-      const a = (i * TAU) / 11;
-      return Forme.branche(
-        Forme.point(Math.cos(a) * 0.009, 0.025, Math.sin(a) * 0.009),
-        Forme.point(Math.cos(a) * 0.026, 0.045 - 0.006 * (i % 2), Math.sin(a) * 0.026),
-        0.0036,
-        0.0014,
-        '#ffffff'
-      );
-    })
+    [Modelage.pied(0.0115, 0.026), '#f4e6da', Forme.place(0, 0, 0)],
+    ...Modelage.tentacules(11, { r: 0.009, y: 0.024, R: 0.028, h: 0.043, e: 0.0032, c: '#ffffff' })
   ]),
   fdN(30),
   0.0014

@@ -70,8 +70,8 @@ const gbP = Forme.enNombreAvecContour(
   Forme.assembler([
     [Forme.sphere(0.017, 8, 6), '#8f8478', Forme.place(0, 0.012, 0, 0.9, 0.8, 1.2)],
     [Forme.sphere(0.012, 8, 6), '#f0e8dc', Forme.place(0, 0.03, 0.013)],
-    [Forme.boite(0.0028, 0.003, 0.022), '#4a3f38', Forme.place(0.005, 0.041, 0.011)],
-    [Forme.boite(0.0028, 0.003, 0.022), '#4a3f38', Forme.place(-0.005, 0.041, 0.011)],
+    [Forme.sphere(0.0115, 8, 6), '#4a3f38', Forme.place(0, 0.0325, 0.0105, 0.88, 0.94, 0.88)],
+    [Forme.sphere(0.0105, 6, 5), '#f0e8dc', Forme.place(0, 0.0345, 0.0118, 0.26, 0.98, 0.95)],
     [Forme.cone(0.003, 0.012, 4), '#f0b0a8', Forme.place(0, 0.028, 0.03, 1, 1, 1, Math.PI / 2)],
     [Forme.sphere(0.0026, 4, 3), '#111111', Forme.place(0.0085, 0.033, 0.021)],
     [Forme.sphere(0.0026, 4, 3), '#111111', Forme.place(-0.0085, 0.033, 0.021)]
@@ -282,9 +282,22 @@ const psG = c =>
   ),
   psV = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.0062, 7, 5), '#3a4048', Forme.place(0, 0, 0, 0.9, 0.9, 1.4)],
-      [Forme.boite(0.013, 0.001, 0.007), '#dfe9f2', Forme.place(0.007, 0.004, -0.002)],
-      [Forme.boite(0.013, 0.001, 0.007), '#dfe9f2', Forme.place(-0.007, 0.004, -0.002)]
+      [Forme.sphere(0.0042, 7, 5), '#3a4048', Forme.place(0, 0, 0.0005, 1, 0.95, 1.1)],
+      [Forme.sphere(0.0044, 7, 5), '#3a4048', Forme.place(0, -0.0004, -0.0052, 0.95, 0.85, 1.25)],
+      ...[1, -1].map(k => [Forme.sphere(0.0026, 6, 4), '#8a2f2a', Forme.place(k * 0.0018, 0.0005, 0.0052, 0.9, 1.1, 0.9)]),
+      ...Modelage.ailettes(0.0125, 0.0052, 0.0014, 0.0038, 0.0005, '#dfe9f2'),
+      ...Modelage.pattes(3, {
+        z0: 0.0026,
+        dz: 0.0022,
+        x: 0.002,
+        y: -0.0025,
+        X: 0.0066,
+        h: -0.0022,
+        e: 0.45,
+        sol: -0.0062,
+        r: 0.00042,
+        c: '#22262c'
+      })
     ]),
     EPC.feuilles,
     0.0012

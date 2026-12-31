@@ -7,6 +7,11 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- **Une cinquantaine de petites formes redessinées.** Les crabes ont des pattes coudées, les fourmis, les mouches et les cigales de vraies pattes, les coléoptères des antennes ; les jacinthes, les campanules et les gentianes des clochettes ; les anémones des tentacules souples ; le castor une queue à écailles. Les salpes sont plus rondes et plus fines.
+- **Presque tout répond au toucher.** Un rocher, un arbre, une mousse, une étoile de mer, une plume sur la grève : ce qui restait muet dit maintenant quelques mots.
+
 ## 1.0.5 — 31 décembre 2026
 
 - Les renards ont deux fois moins souvent faim. Ils trottent vers les mulots au lieu de ramper de loin, les écoutent encore sous l’herbe, et cherchent un autre territoire quand il n’y a plus rien autour d’eux.

@@ -218,7 +218,7 @@ function rsPick() {
       b = o;
     }
   }
-  plongee.pk = b;
+  plongee.pk = b ||= ceQuiSeTait.auBoutDuRayon(ray.ray);
   if (b) return b.p.clone();
   const h = ray.ray.intersectSphere(rsS.set(rsA.set(0, 0, 0), Planete.rayonDuSol(faceAuCiel)), rsA);
   return h ? h.clone().normalize() : null;
@@ -268,9 +268,22 @@ const pmAra = Forme.enNombreAvecContour(
 );
 const pmMou = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.006, 6, 5), '#3a4048', placerEnMatrice(0, 0, 0, 0.9, 0.9, 1.4)],
-      [Forme.boite(0.012, 0.001, 0.006), '#dfe9f2', placerEnMatrice(0.007, 0.004, -0.002)],
-      [Forme.boite(0.012, 0.001, 0.006), '#dfe9f2', placerEnMatrice(-0.007, 0.004, -0.002)]
+      [Forme.sphere(0.004074, 7, 5), '#3a4048', placerEnMatrice(0, 0, 0.000485, 1, 0.95, 1.1)],
+      [Forme.sphere(0.004268, 7, 5), '#3a4048', placerEnMatrice(0, -0.000388, -0.005044, 0.95, 0.85, 1.25)],
+      ...[1, -1].map(k => [Forme.sphere(0.002522, 6, 4), '#8a2f2a', placerEnMatrice(k * 0.001746, 0.000485, 0.005044, 0.9, 1.1, 0.9)]),
+      ...Modelage.ailettes(0.01213, 0.005044, 0.001358, 0.003686, 0.000485, '#dfe9f2'),
+      ...Modelage.pattes(3, {
+        z0: 0.002522,
+        dz: 0.002134,
+        x: 0.00194,
+        y: -0.002425,
+        X: 0.006402,
+        h: -0.002134,
+        e: 0.45,
+        sol: -0.006014,
+        r: 0.0004074,
+        c: '#22262c'
+      })
     ]),
     PMC.web
   ),

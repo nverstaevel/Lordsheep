@@ -271,7 +271,7 @@ class Plongee {
         b = o;
       }
     }
-    this.pk = b;
+    this.pk = b ||= ceQuiSeTait.auBoutDuRayon(ray.ray);
     return b ? b.p.clone() : null;
   }
 }

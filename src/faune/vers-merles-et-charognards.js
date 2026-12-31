@@ -205,26 +205,33 @@ const ceVL = Forme.enNombreAvecContour(cercleDeVie.aile(1, '#a9814f', '#4a3a30')
   );
 const ceBg = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.03, 9, 7), '#26303c', Forme.place(0, 0.02, 0, 0.95, 0.7, 1.25)],
-      [Forme.sphere(0.017, 7, 5), '#1b222b', Forme.place(0, 0.017, 0.036, 1.2, 0.7, 0.8)],
-      [Forme.boite(0.003, 0.004, 0.06), '#4b6076', Forme.place(0, 0.042, -0.006)],
-      ...[-1, 1].flatMap(s =>
-        [-0.02, 0.004, 0.026].map(z => [
-          Forme.cylindre(0.003, 0.003, 0.034, 4),
-          '#1b222b',
-          matriceTournee(s * 0.03, 0.01, z, 1, 1, 1, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(s * 0.95))
-        ])
-      )
+      /* le bousier : élytres cannelés, large tête en pelle */
+      [Forme.sphere(0.03, 10, 8), '#26303c', Forme.place(0, 0.02, -0.004, 0.95, 0.7, 1.2)],
+      [Forme.sphere(0.0235, 9, 6), '#1f2833', Forme.place(0, 0.0205, 0.022, 1.08, 0.72, 0.7)],
+      [Forme.sphere(0.0145, 8, 5), '#1b222b', Forme.place(0, 0.016, 0.042, 1.25, 0.55, 0.85)],
+      ...[-1, 0, 1].map(k => [
+        Forme.sphere(0.029, 8, 6),
+        '#4b6076',
+        Forme.place(k * 0.0118, 0.0215 - 0.0013 * k * k, -0.0045, 0.045, 0.7 - 0.035 * k * k, 1.12 - 0.1 * k * k)
+      ]),
+      ...Modelage.pattes(3, { z0: 0.026, dz: 0.022, x: 0.018, y: 0.014, X: 0.052, h: 0.027, e: 0.35, r: 0.0031, c: '#1b222b' })
     ]),
     8,
     0.006
   ),
   ceNg = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.024, 8, 6), '#1d1a1a', Forme.place(0, 0.015, 0, 0.95, 0.7, 1.4)],
-      [Forme.boite(0.043, 0.012, 0.011), '#f08a24', Forme.place(0, 0.023, 0.006)],
-      [Forme.boite(0.04, 0.012, 0.01), '#f08a24', Forme.place(0, 0.022, -0.017)],
-      [Forme.sphere(0.012, 6, 5), '#1d1a1a', Forme.place(0, 0.014, 0.036)]
+      /* le nécrophore : deux bandes de feu sur les élytres, des antennes à bouton */
+      [Forme.sphere(0.024, 10, 7), '#1d1a1a', Forme.place(0, 0.015, -0.002, 0.95, 0.68, 1.3)],
+      ...[
+        [0.008, 0.98],
+        [-0.017, 0.83]
+      ].map(([z, s]) => [Forme.sphere(0.0236, 11, 7), '#f08a24', Forme.place(0, 0.0165, z, s, 0.66 * s, 0.17)]),
+      [Forme.sphere(0.0165, 9, 6), '#1d1a1a', Forme.place(0, 0.0155, 0.026, 1.05, 0.62, 0.65)],
+      [Forme.sphere(0.01, 7, 5), '#1d1a1a', Forme.place(0, 0.014, 0.038)],
+      ...Modelage.pattes(3, { z0: 0.024, dz: 0.017, x: 0.014, y: 0.012, X: 0.042, h: 0.022, e: 0.4, r: 0.0025, c: '#1d1a1a' }),
+      ...Modelage.antennes(0.005, 0.018, 0.045, 0.016, 0.0011, '#1d1a1a', { leve: 0.3, ouvre: 0.7 }),
+      ...[1, -1].map(k => [Forme.sphere(0.0026, 5, 4), '#f08a24', Forme.place(k * 0.0155, 0.022, 0.061)])
     ]),
     12,
     0.006

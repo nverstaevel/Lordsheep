@@ -666,12 +666,17 @@ const foFou = Forme.enNombreAvecContour(
   ),
   foJac = Forme.enNombreAvecContour(
     Forme.assembler([
-      Forme.branche(Forme.point(0, 0, 0), Forme.point(0.006, 0.06, 0), 0.0022, 0.0014, '#6aa04a'),
-      Forme.branche(Forme.point(0.006, 0.06, 0), Forme.point(0.02, 0.068, 0), 0.0014, 0.001, '#6aa04a'),
+      ...Modelage.patte(
+        [Forme.point(0, 0, 0), Forme.point(0.003, 0.045, 0), Forme.point(0.009, 0.064, 0), Forme.point(0.022, 0.066, 0)],
+        0.0022,
+        0.0009,
+        '#6aa04a',
+        4
+      ),
       ...[0, 1, 2, 3, 4].map(i => [
-        Forme.cone(0.0058, 0.012, 6),
+        Modelage.clochette(0.0056, 0.0125),
         i % 2 ? '#6a72e0' : '#8088f0',
-        Forme.place(0.004 + i * 0.0042, 0.046 + 0.005 * i - (i > 3 ? 0.008 : 0), (i % 2 ? 1 : -1) * 0.006)
+        Forme.place(0.004 + i * 0.0042, 0.046 + 0.005 * i - (i > 3 ? 0.008 : 0), (i % 2 ? 1 : -1) * 0.005, 1, 1, 1, (i % 2 ? -1 : 1) * 0.3)
       ])
     ]),
     FON.ja,

@@ -304,8 +304,8 @@ const naNeige = Forme.enNombre(
   naSoldanelle = Forme.enNombre(
     Forme.assembler([
       Forme.branche(Forme.point(0, 0, 0), Forme.point(0.001, 0.014, 0.001), 0.0006, 0.0005, '#8a5a5a'),
-      [Forme.cone(0.0046, 0.0062, 7), '#9a86dc', Forme.place(0.0035, 0.0125, 0.0015, 1, 1, 1, 0, 0, -0.5)],
-      [Forme.cone(0.0024, 0.003, 7), '#c9bcf2', Forme.place(0.0022, 0.0148, 0.001, 1, 1, 1, 0, 0, -0.5)],
+      [Modelage.clochette(0.0044, 0.0068, 6), '#9a86dc', Forme.place(0.0035, 0.0125, 0.0015, 1, 1, 1, 0, 0, -0.5)],
+      [Forme.sphere(0.0014, 6, 4), '#7a4f5a', Forme.place(0.0022, 0.0154, 0.001, 1, 1, 1, 0, 0, -0.5)],
       [Forme.sphere(0.0036, 7, 3), '#4f8a4c', Forme.place(-0.003, 0.0012, 0.001, 1, 0.22, 1)],
       [Forme.sphere(0.0032, 7, 3), '#5c9a56', Forme.place(0.003, 0.001, -0.002, 1, 0.22, 1)]
     ]),
@@ -332,7 +332,7 @@ const naNeige = Forme.enNombre(
         [-0.0042, 0.0148, 0.0012],
         [0, 0.0128, -0.0038]
       ].map(([x, y, z], i) => [
-        Forme.cone(0.0037, 0.0066, 6),
+        Modelage.clochette(0.0036, 0.0068),
         i % 2 ? '#6f86e8' : '#8a9df2',
         Forme.place(x, y, z, 1, 1, 1, z * 60, 0, -x * 70)
       ])

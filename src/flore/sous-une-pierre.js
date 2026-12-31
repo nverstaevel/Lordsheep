@@ -256,39 +256,54 @@ const spTerre = Forme.enNombre(
 );
 const spClo = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.0042, 7, 5), '#7a7f88', Forme.place(0, 0.0014, 0, 0.8, 0.5, 1.3)],
-    ...[-0.003, -0.001, 0.001, 0.003].map(z => [
-      Forme.boite(0.0066, 0.0008, 0.0006),
-      '#4e525a',
-      Forme.place(0, 0.0032 - Math.abs(z) * 0.25, z)
-    ])
+    /* le cloporte : sept plaques qui se chevauchent */
+    ...[-3, -2, -1, 0, 1, 2, 3].map(i => [
+      Forme.sphere(0.0042, 7, 4),
+      i % 2 ? '#7a7f88' : '#8d929b',
+      Forme.place(0, 0.0014, i * 0.00125, 0.8 - 0.026 * i * i, 0.54 - 0.02 * i * i, 0.3)
+    ]),
+    [Forme.sphere(0.0018, 5, 4), '#5a5f68', Forme.place(0, 0.0014, 0.0056, 1, 0.8, 0.8)],
+    ...Modelage.antennes(0.0009, 0.0016, 0.0064, 0.0034, 0.00026, '#4e525a', { leve: 0.2, ouvre: 0.7 })
   ]),
   SPN * 9
 );
 const spVer = Forme.enNombre(Forme.assembler([[Forme.sphere(0.0036, 6, 5), '#ffffff', Forme.place(0, 0, 0, 0.8, 0.7, 1.5)]]), SPN * 9);
 const spFourmi = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.0014, 5, 4), '#2a1a14', Forme.place(0, 0.001, 0.002)],
-    [Forme.sphere(0.0018, 5, 4), '#2a1a14', Forme.place(0, 0.001, -0.002)],
-    [Forme.sphere(0.0019, 5, 4), '#fbf4e2', Forme.place(0, 0.003, 0.004, 0.8, 0.8, 1.3)]
+    [Forme.sphere(0.0013, 5, 4), '#2a1a14', Forme.place(0, 0.0013, 0.0024, 0.95, 0.9, 1)],
+    [Forme.sphere(0.0009, 5, 3), '#3a241c', Forme.place(0, 0.0013, 0.0004, 0.8, 0.9, 1.3)],
+    [Forme.sphere(0.0018, 5, 4), '#2a1a14', Forme.place(0, 0.0014, -0.0023, 0.9, 0.85, 1.2)],
+    [Forme.sphere(0.0017, 5, 4), '#fbf4e2', Forme.place(0, 0.0028, 0.0042, 0.8, 0.8, 1.3)],
+    ...Modelage.pattes(3, { z0: 0.0009, dz: 0.0006, x: 0.0005, y: 0.0013, X: 0.0029, h: 0.0019, e: 0.55, r: 0.0002, c: '#2a1a14' })
   ]),
   SPN * 8
 );
 const spMille = Forme.enNombre(
   Forme.assembler([
     [Forme.sphere(0.0026, 6, 4), '#a8552a', Forme.place(0, 0.001, 0, 1, 0.5, 0.9)],
-    [Forme.boite(0.011, 0.0006, 0.0008), '#d08a4a', Forme.place(0, 0.0004, 0)]
+    ...Modelage.pattes(1, { z0: 0, dz: 0, x: 0.0016, y: 0.001, X: 0.0058, h: 0.0016, r: 0.0004, c: '#d08a4a' })
   ]),
   SPN * 12
 );
 const spCrapaud = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.014, 9, 6), '#8a7048', Forme.place(0, 0.006, 0, 1.1, 0.62, 1.2)],
-    [Forme.sphere(0.0095, 8, 5), '#94794f', Forme.place(0, 0.008, 0.012, 1.15, 0.7, 0.8)],
+    [Forme.sphere(0.014, 10, 7), '#8a7048', Forme.place(0, 0.006, 0, 1.1, 0.62, 1.2)],
+    [Forme.sphere(0.0095, 9, 6), '#94794f', Forme.place(0, 0.008, 0.012, 1.15, 0.7, 0.8)],
     [Forme.sphere(0.0062, 7, 5), '#7c6440', Forme.place(0.013, 0.004, -0.006, 0.8, 0.6, 1.3)],
     [Forme.sphere(0.0062, 7, 5), '#7c6440', Forme.place(-0.013, 0.004, -0.006, 0.8, 0.6, 1.3)],
-    [Forme.boite(0.004, 0.0008, 0.001), '#4a3a24', Forme.place(0.0062, 0.0135, 0.015)],
-    [Forme.boite(0.004, 0.0008, 0.001), '#4a3a24', Forme.place(-0.0062, 0.0135, 0.015)]
+    /* il dort : les paupières sont baissées sur deux yeux ronds */
+    ...[1, -1].flatMap(k => [
+      [Forme.sphere(0.0031, 7, 5), '#a58a5c', Forme.place(k * 0.0064, 0.0135, 0.0135)],
+      [Forme.sphere(0.0031, 7, 4), '#4a3a24', Forme.place(k * 0.0067, 0.0131, 0.0139, 1, 0.16, 1)],
+      [Forme.sphere(0.0034, 6, 4), '#94794f', Forme.place(k * 0.0085, 0.0016, 0.015, 0.9, 0.45, 1.3, 0, k * 0.5)]
+    ]),
+    ...[
+      [0.004, 0.0142, -0.002],
+      [-0.005, 0.0138, 0.001],
+      [0.001, 0.0143, -0.008],
+      [-0.0075, 0.0118, -0.007],
+      [0.0085, 0.0115, -0.004]
+    ].map(p => [Forme.sphere(0.0016, 5, 3), '#6f5936', Forme.place(...p)])
   ]),
   SPN,
   0.0018

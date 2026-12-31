@@ -57,14 +57,8 @@ const z8Geo = Forme.assembler([
   [Forme.sphere(0.013, 6, 5), '#5a2a18', Forme.place(0, 0.014, 0.024, 0.9, 0.85, 1)],
   [Forme.sphere(0.011, 6, 5), '#6e3420', Forme.place(0, 0.015, 0.004, 0.7, 0.7, 1.2)],
   [Forme.sphere(0.017, 7, 5), '#3a1a10', Forme.place(0, 0.017, -0.024, 0.85, 0.85, 1.25)],
-  ...[-1, 0, 1].flatMap(i =>
-    [-1, 1].map(d => [
-      Forme.boite(0.026, 0.0035, 0.0035),
-      '#2a120a',
-      matriceTournee(d * 0.017, 0.008, i * 0.011 + 0.003, 1, 1, 1, 0, -d * i * 0.5)
-    ])
-  ),
-  ...[-1, 1].map(d => [Forme.boite(0.003, 0.003, 0.018), '#2a120a', matriceTournee(d * 0.007, 0.022, 0.04, 1, 1, 1, -0.4, d * 0.45)])
+  ...Modelage.pattes(3, { z0: 0.013, dz: 0.009, x: 0.005, y: 0.013, X: 0.034, h: 0.0215, e: 0.5, r: 0.0017, c: '#2a120a' }),
+  ...Modelage.antennes(0.005, 0.021, 0.033, 0.022, 0.0013, '#2a120a', { leve: 0.6, ouvre: 0.55 })
 ]);
 const z8Ant = Forme.enNombreAvecContour(z8Geo, fourmiliere.n * 3 + 20, 0.0025),
   z8Load = Forme.enNombreAvecContour(

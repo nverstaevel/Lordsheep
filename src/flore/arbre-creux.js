@@ -427,9 +427,15 @@ const cxTronc = Forme.enNombreAvecContour(
   ),
   cxChC = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.0085, 8, 6), '#4a3a34', Forme.place(0, 0, 0, 0.85, 0.8, 1.35)],
-      [Forme.sphere(0.0064, 7, 5), '#5a4740', Forme.place(0, 0.002, 0.011)],
-      ...[1, -1].map(k => [Forme.cone(0.003, 0.01, 4), '#5a4740', Forme.place(k * 0.004, 0.0095, 0.01, 1, 1, 0.5, 0, 0, -k * 0.25)])
+      [Forme.sphere(0.0085, 9, 7), '#4a3a34', Forme.place(0, 0, 0, 0.85, 0.8, 1.35)],
+      [Forme.sphere(0.0064, 9, 7), '#5a4740', Forme.place(0, 0.002, 0.011)],
+      [Forme.sphere(0.0028, 7, 5), '#8a6a62', Forme.place(0, 0.0005, 0.0165, 1.15, 0.85, 0.8)],
+      ...Forme.oeil(0.0031, 0.0036, 0.016, 0.0013),
+      ...[1, -1].flatMap(k => [
+        [Forme.cone(0.0034, 0.0105, 7), '#5a4740', Forme.place(k * 0.004, 0.0095, 0.0095, 1, 1, 0.55, 0, 0, -k * 0.25)],
+        [Forme.cone(0.0021, 0.0075, 6), '#a87a72', Forme.place(k * 0.00395, 0.009, 0.0106, 1, 1, 0.5, 0, 0, -k * 0.25)],
+        [Forme.sphere(0.0021, 5, 4), '#4a3a34', Forme.place(k * 0.004, -0.005, -0.008, 0.7, 1, 1)]
+      ])
     ]),
     CXN
   ),

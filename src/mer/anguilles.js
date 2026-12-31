@@ -171,7 +171,20 @@ const agAnneau = (c, v) =>
     Forme.assembler([
       [Forme.sphere(0.0062, 8, 6), c, Forme.place(0, 0, 0, 0.85, 1, 1.45)],
       [Forme.sphere(0.0056, 7, 5), v, Forme.place(0, -0.0016, 0, 0.8, 0.85, 1.4)],
-      [Forme.boite(0.0012, 0.0045, 0.0145), c, Forme.place(0, 0.0065, 0)]
+      [
+        Modelage.nageoire(
+          [
+            [0, 0.004],
+            [0.0095, 0.004],
+            [0.0085, 0.0084],
+            [-0.0085, 0.0084],
+            [-0.0095, 0.004]
+          ],
+          0.0012
+        ),
+        c,
+        Forme.place(0, 0, 0)
+      ]
     ]),
   agLaTete = (c, v, y) =>
     Forme.assembler([

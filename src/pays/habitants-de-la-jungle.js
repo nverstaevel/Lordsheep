@@ -254,10 +254,10 @@ const jgBog = Forme.enNombreAvecContour(
   );
 const jgFmi = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.0042, 5, 3), '#8a3418', Forme.place(0, 0.004, -0.005, 0.9, 0.8, 1.2)],
-      [Forme.sphere(0.003, 4, 3), '#a8431f', Forme.place(0, 0.004, 0.001)],
-      [Forme.sphere(0.0038, 5, 3), '#8a3418', Forme.place(0, 0.0045, 0.006)],
-      [Forme.boite(0.012, 0.001, 0.007), '#5a2010', Forme.place(0, 0.002, 0.001)]
+      [Forme.sphere(0.0042, 6, 4), '#8a3418', Forme.place(0, 0.005, -0.005, 0.9, 0.8, 1.2)],
+      [Forme.sphere(0.0028, 5, 3), '#a8431f', Forme.place(0, 0.0048, 0.001, 0.85, 0.9, 1.3)],
+      [Forme.sphere(0.0036, 6, 4), '#8a3418', Forme.place(0, 0.0055, 0.0065, 1.1, 0.9, 0.95)],
+      ...Modelage.pattes(3, { z0: 0.003, dz: 0.0022, x: 0.0015, y: 0.0045, X: 0.0105, h: 0.0072, e: 0.55, r: 0.0006, c: '#5a2010' })
     ]),
     JGM.an
   ),

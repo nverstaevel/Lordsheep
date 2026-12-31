@@ -281,20 +281,23 @@ const dbMimosa = Forme.enNombreAvecContour(
   ),
   dbCigale = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.0036, 7, 5), '#d8a860', Forme.place(0, 0.002, 0, 0.85, 0.7, 1.7)],
-      [Forme.sphere(0.003, 7, 5), '#c8944c', Forme.place(0, 0.0024, 0.0055, 1.15, 0.8, 0.8)],
-      [Forme.boite(0.0008, 0.0008, 0.006), '#7a5226', Forme.place(0, 0.0048, 0.0008)],
-      ...[1, -1].flatMap(k =>
-        [0, 1, 2].map(i =>
-          Forme.branche(
-            Forme.point(k * 0.002, 0.001, 0.004 - i * 0.003),
-            Forme.point(k * 0.0055, -0.001, 0.006 - i * 0.0045),
-            0.0006,
-            0.0003,
-            '#c08a48'
-          )
-        )
-      )
+      [Forme.sphere(0.0036, 8, 6), '#d8a860', Forme.place(0, 0.002, -0.0004, 0.85, 0.72, 1.6)],
+      ...[-0.0028, -0.0044].map((z, i) => [Forme.sphere(0.0029 - i * 0.0007, 7, 4), '#b07f3e', Forme.place(0, 0.002, z, 0.95, 0.84, 0.14)]),
+      [Forme.sphere(0.003, 8, 5), '#c8944c', Forme.place(0, 0.0024, 0.0055, 1.15, 0.8, 0.8)],
+      [Forme.sphere(0.0033, 6, 5), '#6a4420', Forme.place(0, 0.0027, 0.0018, 0.14, 0.82, 1.1)],
+      ...[1, -1].map(k => [Forme.sphere(0.001, 5, 4), '#f0cf96', Forme.place(k * 0.003, 0.003, 0.0068)]),
+      ...Modelage.pattes(3, {
+        z0: 0.005,
+        dz: 0.0026,
+        x: 0.0018,
+        y: 0.001,
+        X: 0.0058,
+        h: 0.0026,
+        e: 0.4,
+        sol: -0.001,
+        r: 0.0005,
+        c: '#c08a48'
+      })
     ]),
     12
   ),

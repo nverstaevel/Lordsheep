@@ -153,7 +153,7 @@ const bmEto = Forme.enNombreAvecContour(
   0.002
 );
 const bmAne = Forme.enNombreAvecContour(
-    Forme.assembler([[Forme.cylindre(0.012, 0.015, 0.018, 9), '#c03a4a', Forme.place(0, 0.009, 0)]]),
+    Forme.assembler([[Modelage.anemoneFermee(0.0138, 0.019), '#c03a4a', Forme.place(0, 0, 0)]]),
     BWN.an,
     0.002
   ),
@@ -186,21 +186,32 @@ const bmCoq = Forme.enNombreAvecContour(
   ),
   bmBer = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.009, 7, 5), '#e8683a', Forme.place(0, 0.01, 0.004, 0.95, 0.8, 1.3)],
+      [Forme.sphere(0.009, 8, 6), '#e8683a', Forme.place(0, 0.01, 0.004, 0.95, 0.8, 1.3)],
       ...[1, -1].flatMap(k => [
-        [Forme.sphere(k > 0 ? 0.0072 : 0.0055, 6, 4), '#f0804a', Forme.place(k * 0.009, 0.007, 0.0175, 0.8, 0.7, 1.4)],
+        ...Modelage.patte(
+          [Forme.point(k * 0.005, 0.009, 0.01), Forme.point(k * 0.0115, 0.0115, 0.013), Forme.point(k * 0.0095, 0.008, 0.018)],
+          0.0022,
+          0.0022,
+          '#e8683a'
+        ),
+        [Forme.sphere(k > 0 ? 0.0066 : 0.005, 7, 5), '#f0804a', Forme.place(k * 0.009, 0.0072, 0.0195, 0.75, 0.7, 1.3)],
+        [Forme.cone(0.0024, 0.0075, 4), '#fbe3cf', Forme.place(k * 0.0075, 0.0076, 0.0275, 1, 1, 0.7, Math.PI / 2, 0, 0)],
         [Forme.cylindre(0.0009, 0.0009, 0.011, 3), '#f0a878', Forme.place(k * 0.0035, 0.0175, 0.0125)],
-        [Forme.sphere(0.0024, 5, 4), '#17110d', Forme.place(k * 0.0035, 0.0235, 0.0125)],
-        ...[0, 1].map(i =>
-          Forme.branche(
-            Forme.point(k * 0.006, 0.009, 0.004 - i * 0.006),
-            Forme.point(k * 0.021, 0.0005, 0.009 - i * 0.012),
-            0.0019,
-            0.0011,
-            '#d85a30'
-          )
-        )
-      ])
+        [Forme.sphere(0.0024, 5, 4), '#17110d', Forme.place(k * 0.0035, 0.0235, 0.0125)]
+      ]),
+      ...Modelage.pattes(2, {
+        z0: 0.006,
+        dz: 0.006,
+        x: 0.006,
+        y: 0.009,
+        X: 0.022,
+        h: 0.0135,
+        e: 0.3,
+        sol: 0.0005,
+        r: 0.0019,
+        c: '#d85a30'
+      }),
+      ...Modelage.antennes(0.002, 0.013, 0.013, 0.018, 0.0005, '#f0a878', { leve: 0.8, ouvre: 0.6 })
     ]),
     6,
     0.0018

@@ -234,8 +234,8 @@ const muGorgone = Forme.enNombre(muEventail(), MUN.gorgones, Forme.matiereBD({ s
         [0.019, 0.006, 0.04, 0.011],
         [-0.014, 0.012, 0.034, 0.01]
       ].flatMap(([x, z, h, r]) => [
-        [Forme.cylindre(r, r * 0.62, h, 9), '#ffffff', Forme.place(x, h / 2, z)],
-        [Forme.cylindre(r * 0.62, r * 0.62, 0.002, 8), '#6a5a62', Forme.place(x, h + 0.0004, z)]
+        [Modelage.eponge(r, r * 0.66, h, 8), '#ffffff', Forme.place(x, 0, z)],
+        [Forme.cylindre(r * 0.75, r * 0.7, 0.001, 9), '#6a5a62', Forme.place(x, h * 0.955, z)]
       ])
     ),
     MUN.eponges

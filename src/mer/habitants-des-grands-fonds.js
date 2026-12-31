@@ -251,13 +251,19 @@ const dpMyC = teintesDuRecif.balancer(
   ),
   dpCrC = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.02, 8, 5), '#f0d8cc', Forme.place(0, 0.02, 0, 1.15, 0.6, 1)],
-      ...Array.from({ length: 8 }, (_, i) => {
-        const k = i % 2 ? 1 : -1,
-          z = (0.5 - (i >> 1) / 3) * 0.03;
-        return [Forme.cylindre(0.0022, 0.0016, 0.036, 3), '#e8c4b4', Forme.place(k * 0.029, 0.014, z, 1, 1, 1, 0, 0, k * 0.95)];
-      }),
-      ...[1, -1].map(k => [Forme.sphere(0.0075, 5, 4), '#f8e8e0', Forme.place(k * 0.017, 0.018, 0.024, 0.8, 0.8, 1.3)])
+      [Forme.sphere(0.02, 9, 6), '#f0d8cc', Forme.place(0, 0.02, 0, 1.12, 0.55, 0.95)],
+      [Forme.sphere(0.013, 7, 4), '#faece4', Forme.place(0, 0.026, -0.001, 1.15, 0.5, 1)],
+      ...Modelage.pattes(4, { z0: 0.01, dz: 0.0075, x: 0.017, y: 0.019, X: 0.05, h: 0.031, e: 0.45, sol: 0.001, r: 0.0022, c: '#e8c4b4' }),
+      ...[1, -1].flatMap(k => [
+        ...Modelage.patte(
+          [Forme.point(k * 0.014, 0.019, 0.012), Forme.point(k * 0.027, 0.023, 0.022), Forme.point(k * 0.017, 0.018, 0.031)],
+          0.0032,
+          0.0034,
+          '#f0d8cc'
+        ),
+        [Forme.sphere(0.006, 6, 5), '#f8e8e0', Forme.place(k * 0.0155, 0.018, 0.034, 0.75, 0.75, 1.35, 0, k * -0.3)],
+        [Forme.sphere(0.0024, 5, 4), '#2a2028', Forme.place(k * 0.006, 0.026, 0.0175)]
+      ])
     ]),
     DPN.cr,
     0.003
@@ -290,22 +296,8 @@ const dpVeC = teintesDuRecif.balancer(
   dpJaC = teintesDuRecif.balancer(
     Forme.enNombreAvecContour(
       Forme.assembler([
-        [Forme.cylindre(0.012, 0.016, 0.03, 7), '#ffffff', Forme.place(0, 0.013, 0)],
-        ...Array.from({ length: 9 }, (_, i) => [
-          Forme.cone(0.004, 0.03, 4),
-          '#ffffff',
-          Forme.place(
-            Math.cos(i * 0.698) * 0.013,
-            0.04,
-            Math.sin(i * 0.698) * 0.013,
-            1,
-            1,
-            1,
-            Math.sin(i * 0.698) * 0.5,
-            0,
-            -Math.cos(i * 0.698) * 0.5
-          )
-        ])
+        [Modelage.pied(0.0125, 0.03), '#ffffff', Forme.place(0, 0, 0)],
+        ...Modelage.tentacules(9, { r: 0.0095, y: 0.027, R: 0.026, h: 0.055, e: 0.0036, c: '#ffffff' })
       ]),
       DPN.ja,
       0.003

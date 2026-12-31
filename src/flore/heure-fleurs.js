@@ -201,8 +201,9 @@ const tsN = Forme.enNombreAvecContour(
   ),
   tsB = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.cone(0.02, 0.034, 7), '#ffffff', Forme.place(0, 0.008, 0, 1, 1, 1, Math.PI)],
-      [Forme.sphere(0.005, 5, 4), '#fff2a8', Forme.place(0, 0.024, 0)]
+      /* un liseron : l'entonnoir s'évase, son cœur est clair */
+      [Modelage.clochette(0.02, 0.036, 8), '#ffffff', Forme.place(0, 0.008, 0, 1, 1, 1, Math.PI)],
+      [Forme.sphere(0.0052, 6, 5), '#fff2a8', Forme.place(0, 0.0185, 0, 0.8, 1.5, 0.8)]
     ]),
     pourCeBois(60),
     0.0016

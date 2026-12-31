@@ -328,9 +328,16 @@ const knRaC = Forme.enNombreAvecContour(
   ),
   knAb = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.0068, 5, 4), '#ffc928', Forme.place(0, 0, 0, 0.8, 0.8, 1.3)],
-      [Forme.sphere(0.0052, 5, 4), '#2a1c10', Forme.place(0, 0, -0.006, 0.85, 0.85, 0.8)],
-      [Forme.sphere(0.0062, 5, 3), '#ffffff', Forme.place(0, 0.006, 0, 1.7, 0.2, 0.7)]
+      [Forme.sphere(0.00575, 8, 5), '#ffc928', Forme.place(0, 0, -0.005625, 0.9, 0.88, 1.45)],
+      ...[-0.0025, -0.0062, -0.0095].map((z, i) => [
+        Forme.sphere(0.00575, 8, 4),
+        '#2a1c10',
+        Forme.place(0, 0, z * 1.25, [0.94, 0.94, 0.68][i], [0.92, 0.92, 0.66][i], 0.2)
+      ]),
+      [Forme.sphere(0.004875, 7, 5), '#ffc928', Forme.place(0, 0.0005, 0.00275)],
+      [Forme.sphere(0.003875, 7, 5), '#2a1c10', Forme.place(0, 0.00025, 0.00825)],
+      ...Modelage.antennes(0.00125, 0.0025, 0.011, 0.005625, 0.000375, '#2a1c10'),
+      ...Modelage.ailettes(0.01313, 0.0055, 0.00125, 0.0045, 0.00275, '#f4f6ff', 1.15)
     ]),
     KNM.ab
   );

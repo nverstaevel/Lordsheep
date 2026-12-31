@@ -175,21 +175,25 @@ const _mE = [new THREE.Color('#d2f3ee'), new THREE.Color('#86d6dc'), new THREE.C
 /* ---------- ceux de la vase ---------- */
 const mgCr = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.boite(0.034, 0.015, 0.022), '#ffffff', Forme.place(0, 0.015, 0)],
-      [Forme.sphere(0.017, 8, 5), '#ffffff', Forme.place(0, 0.0215, 0, 1.05, 0.5, 0.72)],
+      /* une carapace plus large devant, comme un petit trapèze bombé */
+      [Forme.sphere(0.018, 9, 6), '#ffffff', Forme.place(0, 0.017, 0.002, 1.12, 0.55, 0.68)],
+      [Forme.sphere(0.0145, 8, 5), '#ffffff', Forme.place(0, 0.0195, -0.0035, 1, 0.55, 0.75)],
       ...[1, -1].flatMap(k => [
-        [Forme.cylindre(0.0014, 0.0014, 0.017, 4), '#e8c28a', Forme.place(k * 0.007, 0.032, 0.007)],
-        [Forme.sphere(0.0034, 6, 4), '#1a1412', Forme.place(k * 0.007, 0.0415, 0.007)],
-        ...[0, 1, 2].map(i =>
-          Forme.branche(
-            new V3(k * 0.015, 0.013, -0.007 + 0.007 * i),
-            new V3(k * 0.034, 0.001, -0.012 + 0.011 * i),
-            0.0025,
-            0.0014,
-            '#c98a5a'
-          )
-        )
-      ])
+        Forme.branche(Forme.point(k * 0.0055, 0.022, 0.0055), Forme.point(k * 0.007, 0.04, 0.007), 0.0015, 0.0013, '#e8c28a'),
+        [Forme.sphere(0.0034, 6, 4), '#1a1412', Forme.place(k * 0.007, 0.0415, 0.007)]
+      ]),
+      ...Modelage.pattes(3, {
+        z0: 0.006,
+        dz: 0.0065,
+        x: 0.014,
+        y: 0.015,
+        X: 0.037,
+        h: 0.0225,
+        e: 0.35,
+        sol: 0.0005,
+        r: 0.0023,
+        c: '#c98a5a'
+      })
     ]),
     14,
     0.0025
@@ -350,8 +354,22 @@ const mgArP = Forme.enNombreAvecContour(
   );
 const mgMo = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.006, 5, 4), '#26323a', Forme.place(0, 0.005, 0, 0.8, 0.8, 1.2)],
-      [Forme.sphere(0.0065, 5, 3), '#cfe8f4', Forme.place(0, 0.009, -0.003, 1.4, 0.15, 1)]
+      [Forme.sphere(0.00399, 7, 5), '#26323a', Forme.place(0, 0.006, 0.000475, 1, 0.95, 1.1)],
+      [Forme.sphere(0.00418, 7, 5), '#26323a', Forme.place(0, 0.00562, -0.00494, 0.95, 0.85, 1.25)],
+      ...[1, -1].map(k => [Forme.sphere(0.00247, 6, 4), '#8a2f2a', Forme.place(k * 0.00171, 0.006475, 0.00494, 0.9, 1.1, 0.9)]),
+      ...Modelage.ailettes(0.01188, 0.00494, 0.00133, 0.00961, 0.000475, '#dfe9f2'),
+      ...Modelage.pattes(3, {
+        z0: 0.00247,
+        dz: 0.00209,
+        x: 0.0019,
+        y: 0.003625,
+        X: 0.00627,
+        h: 0.00391,
+        e: 0.45,
+        sol: 0.00011,
+        r: 0.000399,
+        c: '#22262c'
+      })
     ]),
     2
   ),

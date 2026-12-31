@@ -4,7 +4,7 @@ const jaM = Forme.enNombreAvecContour(
   Forme.assembler([
     Forme.branche(Forme.point(0, 0, 0), Forme.point(0.012, 0.075, 0), 0.003, 0.002, '#5f9a48'),
     ...Array.from({ length: 7 }, (_, i) => [
-      Forme.cone(0.0085, 0.02, 5),
+      Modelage.clochette(0.0085, 0.019),
       i % 2 ? '#6f7fe0' : '#8a96f0',
       Forme.place(
         0.012 + 0.012 * Math.cos(i * 2.2) * (1 - i * 0.08),

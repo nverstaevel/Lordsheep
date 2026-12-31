@@ -138,10 +138,12 @@ const czPengGeo = Forme.assembler([
   [Forme.cone(0.015, 0.05, 5), PGO, Forme.place(0, 0.285, 0.075, 1, 1, 1, Math.PI / 2)],
   [Forme.sphere(0.011, 5, 4), '#ffffff', Forme.place(0.026, 0.31, 0.045)],
   [Forme.sphere(0.011, 5, 4), '#ffffff', Forme.place(-0.026, 0.31, 0.045)],
-  [Forme.boite(0.04, 0.01, 0.05), PGO, Forme.place(0.032, 0.005, 0.03)],
-  [Forme.boite(0.04, 0.01, 0.05), PGO, Forme.place(-0.032, 0.005, 0.03)],
-  [Forme.boite(0.015, 0.11, 0.05), PGB, Forme.place(0.083, 0.16, 0)],
-  [Forme.boite(0.015, 0.11, 0.05), PGB, Forme.place(-0.083, 0.16, 0)]
+  [Forme.sphere(0.0065, 5, 4), '#111111', Forme.place(0.0285, 0.311, 0.052)],
+  [Forme.sphere(0.0065, 5, 4), '#111111', Forme.place(-0.0285, 0.311, 0.052)],
+  [Forme.sphere(0.026, 7, 4), PGO, Forme.place(0.032, 0.006, 0.034, 0.82, 0.24, 1.15)],
+  [Forme.sphere(0.026, 7, 4), PGO, Forme.place(-0.032, 0.006, 0.034, 0.82, 0.24, 1.15)],
+  [Forme.sphere(0.06, 8, 6), PGB, Forme.place(0.083, 0.155, 0, 0.17, 1.1, 0.48, 0, 0, 0.16)],
+  [Forme.sphere(0.06, 8, 6), PGB, Forme.place(-0.083, 0.155, 0, 0.17, 1.1, 0.48, 0, 0, -0.16)]
 ]);
 const czBfBody = Forme.assembler([
   [Forme.cylindre(0.0045, 0.006, 0.062, 6), '#2b2320', Forme.place(0, 0, 0, 1, 1, 1, Math.PI / 2)],

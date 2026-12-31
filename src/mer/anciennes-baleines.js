@@ -210,24 +210,15 @@ const obOs = Forme.enNombreAvecContour(
   ),
   obAnemone = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.0085, 0.0065, 0.014, 8), '#ffffff', Forme.place(0, 0.007, 0)],
-      ...Array.from({ length: 9 }, (_, i) => {
-        const a = (i * TAU) / 9;
-        return Forme.branche(
-          Forme.point(0.006 * Math.sin(a), 0.013, 0.006 * Math.cos(a)),
-          Forme.point(0.016 * Math.sin(a), 0.026 - 0.004 * (i % 2), 0.016 * Math.cos(a)),
-          0.0019,
-          0.0008,
-          i % 2 ? '#ffffff' : '#fff0e0'
-        );
-      })
+      [Modelage.pied(0.0078, 0.0145, 6), '#ffffff', Forme.place(0, 0, 0)],
+      ...Modelage.tentacules(9, { r: 0.006, y: 0.013, R: 0.017, h: 0.0245, e: 0.0019, c: ['#ffffff', '#fff0e0'], faces: 3 })
     ]),
     OBN.fleurs * 3
   ),
   obEponge = Forme.enNombre(
     Forme.assembler([
-      [Forme.cylindre(0.012, 0.006, 0.028, 8), '#ffffff', Forme.place(0, 0.014, 0)],
-      [Forme.cylindre(0.0085, 0.0085, 0.002, 8), '#7a6a72', Forme.place(0, 0.0275, 0)]
+      [Modelage.eponge(0.012, 0.0068, 0.028, 7), '#ffffff', Forme.place(0, 0, 0)],
+      [Forme.cylindre(0.0089, 0.0085, 0.001, 9), '#7a6a72', Forme.place(0, 0.0264, 0)]
     ]),
     OBN.fleurs * 3
   ),

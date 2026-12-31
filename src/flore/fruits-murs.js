@@ -372,11 +372,16 @@ const fmM = Forme.enNombreAvecContour(
   ),
   fmG = Forme.enNombre(
     Forme.assembler([
-      [Forme.sphere(0.0034, 6, 5), '#f2c230', Forme.place(0, 0, -0.003, 0.8, 0.8, 1.6)],
-      [Forme.sphere(0.0035, 6, 5), '#231a12', Forme.place(0, 0, -0.0035, 0.82, 0.82, 0.35)],
-      [Forme.sphere(0.0026, 6, 5), '#231a12', Forme.place(0, 0.0004, 0.004)],
-      [Forme.sphere(0.0045, 5, 4), '#f4f6ff', Forme.place(0.0045, 0.003, -0.001, 1.1, 0.12, 0.5)],
-      [Forme.sphere(0.0045, 5, 4), '#f4f6ff', Forme.place(-0.0045, 0.003, -0.001, 1.1, 0.12, 0.5)]
+      [Forme.sphere(0.003956, 8, 5), '#f2c230', Forme.place(0, 0, -0.00387, 0.9, 0.88, 1.45)],
+      ...[-0.0025, -0.0062, -0.0095].map((z, i) => [
+        Forme.sphere(0.003956, 8, 4),
+        '#231a12',
+        Forme.place(0, 0, z * 0.86, [0.94, 0.94, 0.68][i], [0.92, 0.92, 0.66][i], 0.2)
+      ]),
+      [Forme.sphere(0.003354, 7, 5), '#f2c230', Forme.place(0, 0.000344, 0.001892)],
+      [Forme.sphere(0.002666, 7, 5), '#231a12', Forme.place(0, 0.000172, 0.005676)],
+      ...Modelage.antennes(0.00086, 0.00172, 0.007568, 0.00387, 0.000258, '#231a12'),
+      ...Modelage.ailettes(0.00903, 0.003784, 0.00086, 0.003096, 0.001892, '#f4f6ff', 1.15)
     ]),
     FMN * 6
   ),

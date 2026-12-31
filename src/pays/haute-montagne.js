@@ -587,7 +587,7 @@ const haFl = [
     Forme.assembler([
       [Forme.sphere(0.5, 6, 4), '#6a9a4a', Forme.place(0, 0.003, 0, 0.03, 0.008, 0.03)],
       ...[0, 1, 2].map(i => [
-        Forme.cone(0.0085, 0.024, 6),
+        Modelage.clochette(0.0085, 0.024),
         i ? '#3a5ad8' : '#2f4ac8',
         Forme.place(Math.cos(i * 2.1) * 0.009, 0.016, Math.sin(i * 2.1) * 0.009, 1, 1, 1, Math.PI)
       ])

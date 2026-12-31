@@ -262,10 +262,28 @@ const csCorps = Forme.enNombreAvecContour(csGros('#f2b92c', '#f2b92c', '#f6efe2'
   csRoux = Forme.enNombreAvecContour(csGros('#c8702c', '#8f5a34', '#b8622a'), CSFN, 0.0011),
   csSyr = Forme.enNombreAvecContour(
     Forme.assembler([
-      [Forme.sphere(0.0068, 8, 6), '#f5c730', Forme.place(0, 0, -0.008, 0.9, 0.62, 1.7)],
-      ...[-0.004, -0.009, -0.014].map(z => [Forme.sphere(0.007, 8, 5), '#2b2118', Forme.place(0, 0, z, 0.9, 0.62, 0.16)]),
-      [Forme.sphere(0.0058, 7, 5), '#6b5a2e', Forme.place(0, 0.001, 0.005)],
-      [Forme.sphere(0.0056, 7, 5), '#8a2f22', Forme.place(0, 0.001, 0.012, 1.15, 0.9, 0.7)]
+      [Forme.sphere(0.0068, 9, 6), '#f5c730', Forme.place(0, 0, -0.008, 0.9, 0.62, 1.7)],
+      ...[-0.004, -0.009, -0.014].map((z, i) => [
+        Forme.sphere(0.0068, 9, 5),
+        '#2b2118',
+        Forme.place(0, 0, z, 0.93 - 0.11 * Math.abs(i - 0.8), 0.665 - 0.085 * Math.abs(i - 0.8), 0.17)
+      ]),
+      [Forme.sphere(0.0058, 8, 6), '#6b5a2e', Forme.place(0, 0.001, 0.005)],
+      [Forme.sphere(0.0038, 6, 4), '#e8c25a', Forme.place(0, 0.0008, 0.0125, 1, 0.95, 0.9)],
+      ...[1, -1].map(k => [Forme.sphere(0.0044, 7, 5), '#8a2f22', Forme.place(k * 0.0031, 0.0018, 0.0115, 0.85, 1, 0.85)]),
+      ...Modelage.pattes(3, {
+        z0: 0.008,
+        dz: 0.003,
+        x: 0.003,
+        y: -0.003,
+        X: 0.009,
+        h: -0.0035,
+        e: 0.4,
+        sol: -0.0085,
+        r: 0.0005,
+        c: '#2b2118'
+      }),
+      ...Modelage.antennes(0.0008, 0.0035, 0.0145, 0.0035, 0.0004, '#2b2118')
     ]),
     CSFN,
     0.0008

@@ -130,18 +130,18 @@ function etAngle(k) {
    Chacune chante puis se repose. Entendre les autres avance ou retarde son tour (Kuramoto), et l'alarme court de tronc en tronc. */
 const cgC = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.013, 8, 6), '#4a4438', Forme.place(0, 0.009, 0, 0.95, 0.8, 1.5)],
-    [Forme.sphere(0.0125, 8, 6), '#6b6048', Forme.place(0, 0.0105, 0.015, 1.15, 0.8, 0.8)],
-    [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.place(0.0125, 0.012, 0.021)],
-    [Forme.sphere(0.0045, 5, 4), '#b8402a', Forme.place(-0.0125, 0.012, 0.021)],
-    [Forme.cone(0.008, 0.02, 6), '#8a7a58', Forme.place(0, 0.007, -0.022, 1, 1, 0.8, -Math.PI / 2)],
-    ...[1, -1].flatMap(k =>
-      [0, 1, 2].map(i => [
-        Forme.boite(0.014, 0.002, 0.002),
-        '#3a3428',
-        matriceTournee(k * 0.014, 0.003, 0.012 - i * 0.009, 1, 1, 1, 0, k * 0.4)
-      ])
-    )
+    /* la cigale : large front, yeux aux coins, abdomen annelé qui s'amincit */
+    [Forme.sphere(0.0125, 9, 7), '#5a5140', Forme.place(0, 0.009, -0.002, 0.95, 0.8, 1.25)],
+    [Forme.sphere(0.0092, 8, 6), '#5a5140', Forme.place(0, 0.0082, -0.0145, 0.85, 0.75, 1.25)],
+    [Forme.sphere(0.0125, 9, 6), '#6b6048', Forme.place(0, 0.0105, 0.0085, 1.1, 0.8, 0.8)],
+    [Forme.sphere(0.0098, 8, 6), '#6b6048', Forme.place(0, 0.0105, 0.0195, 1.35, 0.72, 0.62)],
+    ...[-0.0085, -0.0135, -0.0185].map((z, i) => [
+      Forme.sphere(0.0101 - i * 0.0013, 8, 5),
+      '#38332a',
+      Forme.place(0, 0.0086, z, 0.95, 0.82, 0.12)
+    ]),
+    ...[1, -1].map(k => [Forme.sphere(0.0041, 7, 5), '#b8402a', Forme.place(k * 0.0125, 0.0122, 0.0205)]),
+    ...Modelage.pattes(3, { z0: 0.0145, dz: 0.0075, x: 0.007, y: 0.005, X: 0.02, h: 0.0095, e: 0.3, r: 0.0013, c: '#3a3428' })
   ]),
   24,
   0.0022
@@ -159,15 +159,21 @@ const cgW = [1, -1].map(k => {
 });
 const cgX = Forme.enNombreAvecContour(
   Forme.assembler([
-    [Forme.sphere(0.0125, 7, 5), '#c08a4a', Forme.place(0, 0.009, 0, 0.95, 0.85, 1.45)],
-    [Forme.sphere(0.012, 7, 5), '#b07a3c', Forme.place(0, 0.01, 0.015, 1.05, 0.9, 0.85)],
-    [Forme.boite(0.004, 0.004, 0.03), '#5a3a1c', Forme.place(0, 0.0195, 0.006)],
-    [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.place(0.011, 0.012, 0.021)],
-    [Forme.sphere(0.004, 5, 4), '#e0b070', Forme.place(-0.011, 0.012, 0.021)],
-    ...[1, -1].flatMap(k => [
-      [Forme.boite(0.016, 0.005, 0.005), '#a87038', matriceTournee(k * 0.015, 0.004, 0.018, 1, 1, 1, 0, k * -0.6)],
-      [Forme.boite(0.013, 0.003, 0.003), '#a87038', matriceTournee(k * 0.014, 0.003, 0.002, 1, 1, 1, 0, k * 0.4)]
-    ])
+    /* la mue : la peau vide, le dos fendu, les pattes d'avant en crochet */
+    [Forme.sphere(0.0125, 9, 6), '#c08a4a', Forme.place(0, 0.009, -0.002, 0.95, 0.85, 1.35)],
+    ...[-0.009, -0.014].map((z, i) => [Forme.sphere(0.0116 - i * 0.0022, 8, 5), '#a06c34', Forme.place(0, 0.009, z, 0.95, 0.85, 0.12)]),
+    [Forme.sphere(0.0115, 9, 6), '#b07a3c', Forme.place(0, 0.01, 0.014, 1.05, 0.88, 0.85)],
+    [Forme.sphere(0.011, 6, 5), '#4a2c14', Forme.place(0, 0.0112, 0.0065, 0.16, 0.86, 1.05)],
+    ...[1, -1].map(k => [Forme.sphere(0.0038, 7, 5), '#e8bf85', Forme.place(k * 0.0106, 0.012, 0.0205)]),
+    ...[1, -1].flatMap(k =>
+      Modelage.patte(
+        [Forme.point(k * 0.007, 0.006, 0.017), Forme.point(k * 0.0165, 0.0095, 0.022), Forme.point(k * 0.0125, 0.001, 0.03)],
+        0.0028,
+        0.001,
+        '#a87038'
+      )
+    ),
+    ...Modelage.pattes(2, { z0: 0.008, dz: 0.007, x: 0.007, y: 0.005, X: 0.02, h: 0.009, e: 0.3, r: 0.0014, c: '#a87038' })
   ]),
   8,
   0.002

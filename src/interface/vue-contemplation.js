@@ -1503,14 +1503,16 @@ class VueContemplation {
       const b = plongee.pk;
       if (b) {
         direSousLeDoigt(b.t, sx, sy);
-        if (!Sons.voix(vxDe(b.k), b.p, b.t, 1.15)) Sons.bruit('soin', p);
+        if (b.muet || !Sons.voix(vxDe(b.k), b.p, b.t, 1.15)) Sons.bruit('soin', p);
         if (b.k) Carnet.inscrire(b.k);
-        Regard.suivre(b);
+        if (!b.muet) Regard.suivre(b);
       }
       return;
     }
     if (vieNocturne.on) best = null;
     if (cielDeNuit.k > 0.35 && toucherLeCiel(sx, sy)) return;
+    const muet = ceQuiSeTait.sousLeDoigt(p, a * 0.6, best ? best.p.angleTo(p) : 9);
+    if (muet) best = null;
     if (best) {
       direSousLeDoigt(best.t, sx, sy);
       if (!Sons.voix(vxDe(best.k), best.p, best.t, 1.15)) Sons.bruit('chime', p);
@@ -1521,6 +1523,7 @@ class VueContemplation {
     }
     Regard.suivre(null);
     if (dansLesNuages.taper(sx, sy)) return;
+    if (muet) direSousLeDoigt(muet, sx, sy);
     if (Planete.estMouille(p, 0.008)) {
       ruisseaux.taper(p);
       eauDuMonde.puce(p, sx, sy);

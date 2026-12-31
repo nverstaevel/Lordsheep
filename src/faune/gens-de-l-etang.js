@@ -792,21 +792,95 @@ function vieDesGensDeLEtang(dt) {
 const eaFish = Forme.enNombreAvecContour(
   Forme.assembler([
     [Forme.sphere(0.05, 10, 7), '#ffffff', Forme.place(0, 0, 0, 0.55, 0.85, 2.1)],
-    [Forme.sphere(0.036, 8, 6), '#a9b59a', Forme.place(0, 0, 0.085, 0.62, 0.85, 1.3)],
-    [Forme.boite(0.01, 0.085, 0.05), '#e6e6e6', Forme.place(0, 0.002, -0.125)],
-    [Forme.boite(0.008, 0.04, 0.05), '#dddddd', Forme.place(0, 0.05, -0.005, 1, 1, 1, -0.4)],
-    [Forme.sphere(0.008, 5, 4), '#111111', Forme.place(0.022, 0.012, 0.105)],
-    [Forme.sphere(0.008, 5, 4), '#111111', Forme.place(-0.022, 0.012, 0.105)]
+    [Forme.sphere(0.036, 9, 7), '#a9b59a', Forme.place(0, 0, 0.078, 0.66, 0.88, 1.35)],
+    [
+      Modelage.nageoire(
+        [
+          [-0.112, 0],
+          [-0.09, 0.018],
+          [-0.14, 0.05],
+          [-0.156, 0.046],
+          [-0.142, 0],
+          [-0.156, -0.046],
+          [-0.14, -0.05],
+          [-0.09, -0.018]
+        ],
+        0.008
+      ),
+      '#e6e6e6',
+      Forme.place(0, 0, 0)
+    ],
+    [
+      Modelage.nageoire(
+        [
+          [-0.005, 0.03],
+          [0.034, 0.036],
+          [0.012, 0.066],
+          [-0.012, 0.07],
+          [-0.034, 0.05],
+          [-0.046, 0.03]
+        ],
+        0.006
+      ),
+      '#dddddd',
+      Forme.place(0, 0, 0)
+    ],
+    [
+      Modelage.nageoire(
+        [
+          [-0.04, -0.03],
+          [-0.024, -0.034],
+          [-0.052, -0.058],
+          [-0.064, -0.05],
+          [-0.062, -0.026]
+        ],
+        0.005
+      ),
+      '#dddddd',
+      Forme.place(0, 0, 0)
+    ],
+    ...[1, -1].map(k => [
+      Modelage.nageoire(
+        [
+          [0.02, 0],
+          [0.02, -0.008],
+          [-0.012, -0.022],
+          [-0.02, -0.014],
+          [0.004, 0.004]
+        ],
+        0.003
+      ),
+      '#dddddd',
+      Forme.place(k * 0.026, -0.012, 0.03, 1, 1, 1, 0, 0, k * 0.55)
+    ]),
+    [Forme.sphere(0.008, 6, 5), '#111111', Forme.place(0.022, 0.012, 0.105)],
+    [Forme.sphere(0.008, 6, 5), '#111111', Forme.place(-0.022, 0.012, 0.105)]
   ]),
   48,
   0.009
 );
 const eaAl = Forme.enNombre(
   Forme.assembler([
-    [Forme.sphere(0.05, 7, 5), '#dbe6ee', Forme.place(0, 0, 0, 0.5, 0.7, 2.1)],
-    [Forme.boite(0.01, 0.07, 0.05), '#9fb4c2', Forme.place(0, 0, -0.12)],
-    [Forme.sphere(0.014, 5, 4), '#1b2430', Forme.place(0.018, 0.012, 0.07)],
-    [Forme.sphere(0.014, 5, 4), '#1b2430', Forme.place(-0.018, 0.012, 0.07)]
+    [Forme.sphere(0.05, 8, 6), '#dbe6ee', Forme.place(0, 0, 0, 0.5, 0.7, 2.1)],
+    [
+      Modelage.nageoire(
+        [
+          [-0.09, 0],
+          [-0.085, 0.014],
+          [-0.13, 0.04],
+          [-0.146, 0.032],
+          [-0.132, 0],
+          [-0.146, -0.032],
+          [-0.13, -0.04],
+          [-0.085, -0.014]
+        ],
+        0.006
+      ),
+      '#9fb4c2',
+      Forme.place(0, 0, 0)
+    ],
+    [Forme.sphere(0.0115, 6, 5), '#1b2430', Forme.place(0.018, 0.012, 0.07)],
+    [Forme.sphere(0.0115, 6, 5), '#1b2430', Forme.place(-0.018, 0.012, 0.07)]
   ]),
   16
 );

@@ -118,7 +118,7 @@ const otFaW = [1, -1].map(k =>
     Forme.assembler([
       [Forme.boite(0.1, 0.008, 0.075), '#56657a', Forme.place(k * 0.05, 0, 0)],
       [Forme.boite(0.1, 0.007, 0.05), '#435062', Forme.place(k * 0.14, 0, -0.016, 1, 1, 1, 0, k * 0.25)],
-      [Forme.cone(0.024, 0.1, 4), '#333e4d', Forme.place(k * 0.22, 0, -0.045, 1, 1, 0.3, 0, 0, (k * -Math.PI) / 2)]
+      [Forme.boite(0.09, 0.006, 0.026), '#333e4d', Forme.place(k * 0.222, 0, -0.045, 1, 1, 1, 0, k * 0.42)]
     ]),
     1,
     0.006

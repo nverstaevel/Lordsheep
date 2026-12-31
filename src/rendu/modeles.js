@@ -183,8 +183,19 @@ const beavGeo = Forme.assembler([
 const beavMesh = new THREE.InstancedMesh(beavGeo, Forme.matiere(1), MAXBV);
 const beavTail = new THREE.InstancedMesh(
   Forme.assembler([
-    [Forme.boite(0.11, 0.022, 0.2), '#4a2f1b', Forme.place(0, 0, -0.1)],
-    [Forme.boite(0.07, 0.024, 0.03), '#3a2414', Forme.place(0, 0, -0.05)]
+    [Forme.sphere(0.1, 11, 7), '#4a2f1b', Forme.place(0, 0, -0.112, 0.6, 0.12, 1.02)],
+    [Forme.sphere(0.034, 8, 6), '#6a4326', Forme.place(0, 0.002, -0.012, 0.85, 0.55, 1.2)],
+    /* les écailles : trois nervures en long, quatre en travers */
+    ...[-0.024, 0, 0.024].map(x => [
+      Forme.sphere(0.08, 5, 5),
+      '#33200f',
+      Forme.place(x, 0.0055, -0.115, 0.018, 0.095, 0.95 - 6 * Math.abs(x))
+    ]),
+    ...[-0.06, -0.095, -0.13, -0.165].map((z, i) => [
+      Forme.sphere(0.05, 6, 4),
+      '#33200f',
+      Forme.place(0, 0.0055, z, [0.9, 1.05, 1, 0.75][i], 0.15, 0.03)
+    ])
   ]),
   Forme.matiere(1),
   MAXBV
