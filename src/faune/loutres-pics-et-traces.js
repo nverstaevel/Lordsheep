@@ -46,12 +46,37 @@ const z3Sow = Forme.enNombreAvecContour(betesDesPays.formeDeSanglier(BOC, BOD), 
   z3WpR = Forme.enNombreAvecContour(betesDesPays.modeleAileDePic(-1), 3, 0);
 const z3Otter = Forme.enNombreAvecContour(z3OtterGeo, 3, 0.012),
   z3Liz = Forme.enNombreAvecContour(z3LizGeo, 4, 0.008);
+/* une nappe d'eau n'est jamais ronde : son bord ondule */
+const bordOndule = (r, y) => {
+  const bord = a => r * (1 + 0.13 * Math.sin(2 * a + 0.6) + 0.09 * Math.sin(3 * a + 2.1) + 0.04 * Math.sin(5 * a)),
+    N = 22,
+    pos = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * TAU,
+      b = ((i + 1) / N) * TAU;
+    pos.push(0, y, 0, Math.sin(a) * bord(a), y, Math.cos(a) * bord(a), Math.sin(b) * bord(b), y, Math.cos(b) * bord(b));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+};
 const z3Print = Forme.enNombreAvecContour(
     Forme.assembler([[Forme.cylindre(0.02, 0.02, 0.004, 7), '#ffffff', Forme.place(0, 0, 0, 1, 1, 1.4)]]),
     160,
     0
   ),
-  z3Pud = Forme.enNombreAvecContour(Forme.assembler([[Forme.cylindre(0.1, 0.1, 0.006, 14), '#ffffff', Forme.place(0, 0, 0)]]), 14, 0);
+  z3Pud = Forme.enNombreAvecContour(
+    /* un bord de terre mouillée, l'eau, et deux reflets du ciel */
+    Forme.assembler([
+      [bordOndule(0.108, 0), '#7d7a48', Forme.place(0, 0, 0)],
+      [bordOndule(0.094, 0.0015), '#79b6d3', Forme.place(0, 0, 0)],
+      [bordOndule(0.04, 0.003), '#a9d6e8', Forme.place(-0.03, 0, -0.022, 1.25, 1, 0.6)],
+      [bordOndule(0.017, 0.003), '#e4f4fa', Forme.place(0.034, 0, 0.034, 1.7, 1, 0.5)]
+    ]),
+    14,
+    0
+  );
 const z3Dig = Forme.enNombreAvecContour(
   Forme.assembler([
     [Forme.cylindre(0.05, 0.06, 0.008, 9), '#ffffff', Forme.place(0, 0, 0, 1, 1, 1.3)],
@@ -418,6 +443,7 @@ function z3Lizards(dt) {
   }
 }
 /* --- traces, souffle, flaques --- */
+const _platA = new V3();
 function z3Ground(dt) {
   const vc = contemplation.vc;
   plTraces(dt);
@@ -459,9 +485,16 @@ function z3Ground(dt) {
         0.13,
         q => {
           const h = Planete.altitude(q);
-          return h > NIVEAU_DES_TERRES + 0.004 && h < 0.1 && !Planete.estDesert(q) && !Planete.estPolaire(q);
+          return (
+            h > NIVEAU_DES_TERRES + 0.004 &&
+            h < 0.1 &&
+            !Planete.estDesert(q) &&
+            !Planete.estPolaire(q) &&
+            /* l'eau ne tient que dans le plat */
+            [0, 1.57, 3.14, 4.71].every(a => Math.abs(Planete.altitude(Sphere.decaler(q, 0.011, a, _platA)) - h) < 0.0014)
+          );
         },
-        6
+        14
       );
       if (q && !natureDesPays.champ(q) && !betesDesPays.puds.some(p => p.p.dot(q) > Math.cos(0.025)))
         betesDesPays.puds.push({ p: q, t: 0, life: rnd(120, 200) * (ecosysteme.si === 1 ? 0.55 : 1), s: rnd(0.6, 1.1) });

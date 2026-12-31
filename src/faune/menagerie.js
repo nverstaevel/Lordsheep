@@ -563,7 +563,8 @@ class Menagerie {
   dessiner(rdt, now, vc, day) {
     const va = vanim,
       nightV = vc.dot(directionDuSoleil) < -0.08;
-    let i = 0;
+    let i = 0,
+      boules = 0;
     for (const f of this.foxes) {
       if (!f.vp) f.vp = f.p.clone();
       else Dessin.suivreLeSol(f.vp, f.p, Math.min(1, rdt * 6));
@@ -600,6 +601,24 @@ class Menagerie {
           tp: run ? 0.15 : f.st === 'sit' ? -0.5 : slp ? 0 : -0.15
         },
         r = gestes.etape(f, rdt, 0.16 * f.sc, q);
+      /* une fois couché, il se roule en boule, la queue sur le museau */
+      f.boule = clamp((f.boule || 0) + (slp && r.f > 0.97 ? rdt * 2.5 : -9), 0, 1);
+      if (f.boule > 0) {
+        const s = Math.sin(now * 1.4 + f.ph),
+          b = 0.84 + 0.16 * f.boule;
+        Dessin.repereEn(
+          f.vp,
+          Dessin.tourDeFace(f.vp, f.head),
+          Planete.rayonDuSol(f.vp) - 0.004,
+          f.sc * (1.16 - 0.06 * b),
+          0,
+          0,
+          0,
+          b + 0.035 * s
+        );
+        z2FoxBoule.setMatrixAt(boules++, _zM);
+        continue;
+      }
       const lift =
           (f.st === 'pounce'
             ? Math.sin(Math.PI * k) * 0.28
@@ -644,6 +663,7 @@ class Menagerie {
       z2Fox.setMatrixAt(i++, _zM);
     }
     z2Fox.count = i;
+    z2FoxBoule.count = boules;
     i = 0;
     for (const b of this.bears) {
       if (b.tan) {

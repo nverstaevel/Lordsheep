@@ -617,9 +617,9 @@ class MenagerieDesPays {
       const k = p.t / p.life,
         s = p.s * Math.min(1, p.t / 4 + 0.3) * (k > 0.6 ? 1 - ((k - 0.6) / 0.4) * 0.9 : 1);
       _zt.copy(p.p).cross(UP);
-      Dessin.repereEn(p.p, _zt.lengthSq() > 1e-6 ? _zt.normalize() : directionStable(p.p), Planete.rayonDuSol(p.p) + 0.002, s);
+      Dessin.repereEn(p.p, _zt.lengthSq() > 1e-6 ? _zt.normalize() : directionStable(p.p), Planete.rayonDuSol(p.p) + 0.007, s);
       z3Pud.setMatrixAt(i, _zM);
-      z3Pud.setColorAt(i, _zc.set(ecosysteme.si === 3 ? '#dff1ff' : '#7fc4ef'));
+      z3Pud.setColorAt(i, _zc.set(ecosysteme.si === 3 ? '#f2fbff' : '#ffffff'));
       i++;
     }
     z3Pud.count = i;

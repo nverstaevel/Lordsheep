@@ -265,6 +265,48 @@ var Z2M = [
   z2OwlH,
   z2OwlLid
 ];
+/* le renard endormi : le dos en croissant, le museau sur la hanche, la queue ramenée par-dessus */
+const z2FoxBoule = Forme.enNombreAvecContour(
+  Forme.assembler([
+    ...Array.from({ length: 13 }, (_, i) => {
+      const u = i / 12,
+        a = -2.35 + u * 3.72,
+        r = 0.05 + 0.029 * Math.sin(Math.PI * (0.08 + 0.78 * u));
+      return [Forme.sphere(r, 9, 6), FOX, Forme.place(Math.sin(a) * 0.072, r * 0.86, -Math.cos(a) * 0.072, 1, 0.92, 1)];
+    }),
+    [Forme.sphere(0.066, 9, 7), FOX, Forme.place(0, 0.05, 0, 1, 0.9, 1)],
+    /* la queue, de la hanche au museau */
+    ...Array.from({ length: 13 }, (_, i) => {
+      const u = i / 12,
+        a = 1.25 + u * 2,
+        r = 0.026 + 0.019 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.83 * u));
+      return [
+        Forme.sphere(r, 8, 6),
+        u > 0.8 ? '#ffffff' : FOX,
+        Forme.place(Math.sin(a) * 0.125, r * 0.88, -Math.cos(a) * 0.125, 1, 0.92, 1)
+      ];
+    }),
+    /* la tête, posée */
+    [Forme.sphere(0.056, 10, 8), FOX, Forme.place(-0.075, 0.085, 0.068, 1, 0.84, 1)],
+    [Forme.cone(0.034, 0.082, 8), FOX, Forme.place(-0.016, 0.07, 0.112, 1, 1, 0.85, Math.PI / 2, 0.93)],
+    [Forme.sphere(0.028, 8, 6), '#ffffff', Forme.place(-0.038, 0.06, 0.1, 1.25, 0.7, 1, 0, 0.6)],
+    [Forme.sphere(0.0125, 7, 5), '#17120f', Forme.place(0.018, 0.069, 0.137)],
+    ...[
+      [-0.112, 0.062, 0.32],
+      [-0.066, 0.034, -0.16]
+    ].flatMap(([x, z, t]) => [
+      [Forme.cone(0.025, 0.062, 5), FOX, Forme.place(x, 0.142, z, 1, 1, 0.6, -0.12, 0.9, t)],
+      [Forme.cone(0.014, 0.04, 5), '#3a2620', Forme.place(x + 0.006, 0.14, z + 0.007, 1, 1, 0.6, -0.12, 0.9, t)]
+    ]),
+    /* les paupières closes : deux traits doux */
+    Forme.branche(Forme.point(-0.069, 0.103, 0.12), Forme.point(-0.049, 0.099, 0.117), 0.0032, 0.0026, '#2b1a12'),
+    Forme.branche(Forme.point(-0.026, 0.103, 0.082), Forme.point(-0.027, 0.099, 0.062), 0.0032, 0.0026, '#2b1a12')
+  ]),
+  7,
+  0.007
+);
+/* assez ronde pour se passer d'une version de près */
+delete z2FoxBoule.geometry.userData.parts;
 const okShore = q => {
   const h = Planete.altitude(q);
   return h > -0.006 && h < 0.03 && !Planete.estPolaire(q);

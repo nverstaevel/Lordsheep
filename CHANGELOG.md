@@ -7,6 +7,12 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- **Le renard qui dort se roule en boule**, la queue sur le museau et les yeux fermés. Avant, il restait à plat ventre, les yeux ouverts, comme coincé dans l'herbe.
+- Les loups et les ours ferment eux aussi les yeux quand ils dorment.
+- Les flaques d'après la pluie ont un bord de terre et des reflets, et ne se forment plus dans les pentes.
+
 ## 1.0.7 — 31 décembre 2026
 
 - **La mer est bien plus profonde.** Passé le plateau, le fond plonge : les baleines ont enfin la place de nager, et les plongées descendent dans le grand bleu.
