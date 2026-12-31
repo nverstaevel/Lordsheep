@@ -7,7 +7,7 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
-## À venir
+## 1.0.7 — 31 décembre 2026
 
 - **La mer est bien plus profonde.** Passé le plateau, le fond plonge : les baleines ont enfin la place de nager, et les plongées descendent dans le grand bleu.
 - **La baleine n'est plus coincée.** Elle nage au-dessus du fond, contourne les rives et se promène d'un bout à l'autre de son bassin au lieu de tourner sur place.
