@@ -20,6 +20,7 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 SRC = RACINE / 'src'
 REDIRECTION = 'page/redirection.html'
 INFOS = 'page/infos.html'
+TEMOIN = 'page/planete-temoin.js'  # citée par page/tete.html
 
 # Une seule retouche à une bibliothèque, faite dans la page et pas dans le fichier d'origine.
 # Three.js r128 redécrit la forme de chaque troupe (InstancedMesh) à chaque image, même quand elle n'a pas changé de tampons.
@@ -54,7 +55,7 @@ def assembler():
     """La page : tous les morceaux, bout à bout."""
     morceaux = (SRC / 'ordre.txt').read_text(encoding='utf-8').split()
     presents = {str(f.relative_to(SRC)) for f in SRC.rglob('*') if f.is_file()}
-    oublies = presents - set(morceaux) - {'ordre.txt', 'LISEZMOI.md', REDIRECTION, INFOS}
+    oublies = presents - set(morceaux) - {'ordre.txt', 'LISEZMOI.md', REDIRECTION, INFOS, TEMOIN}
     if oublies:
         sys.exit('Absents de src/ordre.txt : ' + ', '.join(sorted(oublies)))
     if len(set(morceaux)) != len(morceaux):

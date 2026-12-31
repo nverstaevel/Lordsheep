@@ -7,6 +7,10 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- Le test de fluidité lancé par un lien montre toujours la même planète, au même moment : deux relevés se comparent enfin. La vôtre n’est pas touchée.
+
 ## 1.0.3 — 31 décembre 2026
 
 - Les grandes bêtes se traversent beaucoup moins : un éléphant, une girafe, un dromadaire, un zèbre ou un cerf qui en touche un autre s’arrête au contact, puis passe à côté.

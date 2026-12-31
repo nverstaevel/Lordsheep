@@ -117,7 +117,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v492',
+      'Lordsheep v493',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -185,7 +185,7 @@ function mesurerDEmblee() {
     arrivee.finir();
     if (auMieux.p) Regard.viser(auMieux.p);
     /* le temps d'arriver au-dessus de ce lieu : c'est de là que partira chaque vue */
-    setTimeout(fuPart, 1500);
+    setTimeout(fuPart, 6000);
   }, 2500);
 }
 
@@ -262,5 +262,7 @@ function fuCopie() {
   $('fuC').addEventListener('click', fuCopie);
   $('fuF').addEventListener('click', () => {
     $('fuR').hidden = true;
+    /* la planète témoin ne sert qu'à mesurer : on retrouve la sienne */
+    if (/[?&#]mesure\b/.test(location.search + location.hash)) location.replace(location.pathname);
   });
 }

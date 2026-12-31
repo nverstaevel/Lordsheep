@@ -26,6 +26,11 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html contemplation.html infos.html .nojekyll _site/
+          # la version 1.0, pour la comparer à celle-ci avec ?mesure=versions ; son absence n'empêche pas de déployer
+          if git fetch --depth 1 origin tag v1.0 && git show v1.0:index.html | python3 tools/comparer.py > v1.0.html
+          then cp v1.0.html _site/
+          else echo "::warning::v1.0.html n'a pas pu être préparée"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
