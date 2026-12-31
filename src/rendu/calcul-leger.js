@@ -4,6 +4,28 @@ class GardeFousGraphiques {
   on = 0;
   vide = null;
 
+  /* faut-il vraiment envoyer ces nombres ? La copie est mise à jour au passage */
+  static aChange(copies, tampon, ou, d, de = 0, combien = 0) {
+    /* sans compte, ou avec zéro, la carte lit jusqu'au bout du tableau */
+    const n = combien || d.length - de;
+    if (!(d instanceof Float32Array) || n > 4096) {
+      copies.delete(tampon);
+      return true;
+    }
+    const o = ou / 4;
+    let c = copies.get(tampon);
+    if (!c || c.length < o + n) {
+      const plus = new Float32Array(Math.ceil((o + n) * 1.25)).fill(NaN);
+      if (c) plus.set(c);
+      copies.set(tampon, (c = plus));
+    }
+    let i = 0;
+    while (i < n && c[o + i] === d[de + i]) i++;
+    if (i === n) return false;
+    for (; i < n; i++) c[o + i] = d[de + i];
+    return true;
+  }
+
   filtrer() {
     const g = renderer.getContext();
     if (this.on || typeof WebGL2RenderingContext === 'undefined' || !(g instanceof WebGL2RenderingContext)) return;
@@ -21,7 +43,8 @@ class GardeFousGraphiques {
       'deleteVertexArray'
     ])
       O[k] = g[k].bind(g);
-    let W = new WeakMap(),
+    let copies = new WeakMap(),
+      W = new WeakMap(),
       nul = { A: [], el: undefined },
       V = nul,
       veut = null,
@@ -65,12 +88,20 @@ class GardeFousGraphiques {
       O.vertexAttribIPointer(i, ...r);
     };
     g.bufferData = (t, ...r) => {
-      if (t === AB) pose();
+      if (t === AB) {
+        if (veut) copies.delete(veut);
+        pose();
+      }
       O.bufferData(t, ...r);
     };
-    g.bufferSubData = (t, ...r) => {
-      if (t === AB) pose();
-      O.bufferSubData(t, ...r);
+    /* deux envois sur trois recopiaient ce que la carte avait déjà : on garde une copie, et l'on n'envoie que ce qui a changé */
+    g.bufferSubData = (t, ou, d, de, n) => {
+      if (t === AB) {
+        if (veut && !GardeFousGraphiques.aChange(copies, veut, ou, d, de, n)) return;
+        pose();
+      }
+      if (n === undefined) O.bufferSubData(t, ou, d);
+      else O.bufferSubData(t, ou, d, de, n);
     };
     g.deleteBuffer = b => {
       if (veut === b) veut = null;
@@ -87,6 +118,7 @@ class GardeFousGraphiques {
     O.bindVertexArray(null);
     renderer.resetState && renderer.resetState();
     this.vide = () => {
+      copies = new WeakMap();
       W = new WeakMap();
       V = nul = { A: [], el: undefined };
       veut = null;

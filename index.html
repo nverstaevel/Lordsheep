@@ -8789,6 +8789,9 @@ function surveillerLaCadence(ms) {
   performances.fps = Math.round(1000 / avg);
   performances.acc = performances.n = 0;
   if (document.hidden || confortDeVue.q !== 'auto' || fluidite.on || reposDeLEcran.k) return;
+  /* posé à trente images par seconde : ce rythme est voulu, seul un vrai ralentissement compte */
+  if (repitDuTelephone.pose && avg < 40) return;
+  repitDuTelephone.noter(avg, performance.now());
   if (avg > 26) {
     performances.fastT = 0;
     if (++performances.slowT >= 2 && performances.pr > 1) {
@@ -85426,7 +85429,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v493',
+      'Lordsheep v494',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -85604,6 +85607,57 @@ class FinesseDeLoin {
   }
 }
 const finesseDeLoin = new FinesseDeLoin();
+/* ================= v494 : le répit du téléphone =================
+   Un téléphone qui chauffe ralentit, et des images irrégulières se voient plus que des images moins nombreuses.
+   En « Image : auto », quand il ne tient plus quarante images par seconde, la planète se pose à trente, régulières : il refroidit.
+   Au bout de quelques minutes on réessaie ; s'il fatigue encore, on attend deux fois plus longtemps avant l'essai suivant. */
+class RepitDuTelephone {
+  static TROP_LENT = 25; /* millisecondes entre deux images */
+  static PATIENCE = 20; /* secondes de peine avant de se poser */
+  static PAUSE = 180; /* secondes de répit, la première fois */
+  static PAUSE_MAX = 1440;
+  static TIENT = 300; /* secondes sans peine pour oublier les répits passés */
+
+  pose = false;
+  peine = 0;
+  bien = 0;
+  pause = RepitDuTelephone.PAUSE;
+  jusque = 0;
+
+  permis() {
+    return SUR_TELEPHONE && confortDeVue.q === 'auto' && !fluidite.on;
+  }
+
+  /* combien de millisecondes attendre entre deux images */
+  attente(now) {
+    if (this.pose && now > this.jusque) this.reprendre();
+    return this.pose && this.permis() ? 31 : 0;
+  }
+
+  /* une fois par seconde, avec le temps moyen d'une image */
+  noter(moyenne, now) {
+    if (this.pose || !this.permis()) return;
+    if (moyenne > RepitDuTelephone.TROP_LENT) {
+      this.bien = 0;
+      if (++this.peine >= RepitDuTelephone.PATIENCE) this.poser(now);
+    } else {
+      this.peine = Math.max(0, this.peine - 1);
+      if (++this.bien >= RepitDuTelephone.TIENT) this.pause = RepitDuTelephone.PAUSE;
+    }
+  }
+
+  poser(now) {
+    this.pose = true;
+    this.jusque = now + this.pause * 1000;
+    this.pause = Math.min(RepitDuTelephone.PAUSE_MAX, this.pause * 2);
+  }
+
+  reprendre() {
+    this.pose = false;
+    this.peine = this.bien = 0;
+  }
+}
+const repitDuTelephone = new RepitDuTelephone();
 /* ================= v304 : la planète, plus légère =================
    Les boules de tous les nuages se dessinent ensemble, en deux traits : les corps, puis les contours. Et ce qui ne montre rien n'est plus envoyé à la carte graphique : un semis sans points, un halo éteint, un orage de l'autre côté du monde. */
 class NuagesDUnTrait {
@@ -97509,6 +97563,28 @@ class GardeFousGraphiques {
   on = 0;
   vide = null;
 
+  /* faut-il vraiment envoyer ces nombres ? La copie est mise à jour au passage */
+  static aChange(copies, tampon, ou, d, de = 0, combien = 0) {
+    /* sans compte, ou avec zéro, la carte lit jusqu'au bout du tableau */
+    const n = combien || d.length - de;
+    if (!(d instanceof Float32Array) || n > 4096) {
+      copies.delete(tampon);
+      return true;
+    }
+    const o = ou / 4;
+    let c = copies.get(tampon);
+    if (!c || c.length < o + n) {
+      const plus = new Float32Array(Math.ceil((o + n) * 1.25)).fill(NaN);
+      if (c) plus.set(c);
+      copies.set(tampon, (c = plus));
+    }
+    let i = 0;
+    while (i < n && c[o + i] === d[de + i]) i++;
+    if (i === n) return false;
+    for (; i < n; i++) c[o + i] = d[de + i];
+    return true;
+  }
+
   filtrer() {
     const g = renderer.getContext();
     if (this.on || typeof WebGL2RenderingContext === 'undefined' || !(g instanceof WebGL2RenderingContext)) return;
@@ -97526,7 +97602,8 @@ class GardeFousGraphiques {
       'deleteVertexArray'
     ])
       O[k] = g[k].bind(g);
-    let W = new WeakMap(),
+    let copies = new WeakMap(),
+      W = new WeakMap(),
       nul = { A: [], el: undefined },
       V = nul,
       veut = null,
@@ -97570,12 +97647,20 @@ class GardeFousGraphiques {
       O.vertexAttribIPointer(i, ...r);
     };
     g.bufferData = (t, ...r) => {
-      if (t === AB) pose();
+      if (t === AB) {
+        if (veut) copies.delete(veut);
+        pose();
+      }
       O.bufferData(t, ...r);
     };
-    g.bufferSubData = (t, ...r) => {
-      if (t === AB) pose();
-      O.bufferSubData(t, ...r);
+    /* deux envois sur trois recopiaient ce que la carte avait déjà : on garde une copie, et l'on n'envoie que ce qui a changé */
+    g.bufferSubData = (t, ou, d, de, n) => {
+      if (t === AB) {
+        if (veut && !GardeFousGraphiques.aChange(copies, veut, ou, d, de, n)) return;
+        pose();
+      }
+      if (n === undefined) O.bufferSubData(t, ou, d);
+      else O.bufferSubData(t, ou, d, de, n);
     };
     g.deleteBuffer = b => {
       if (veut === b) veut = null;
@@ -97592,6 +97677,7 @@ class GardeFousGraphiques {
     O.bindVertexArray(null);
     renderer.resetState && renderer.resetState();
     this.vide = () => {
+      copies = new WeakMap();
       W = new WeakMap();
       V = nul = { A: [], el: undefined };
       veut = null;
@@ -148994,7 +149080,7 @@ function boucle() {
       return;
     }
     {
-      const c = Math.max(performances.cap || 0, reposDeLEcran.avancer(now));
+      const c = Math.max(performances.cap || 0, repitDuTelephone.attente(now), reposDeLEcran.avancer(now));
       if (c && now - last < c) return;
     } /* économe : trente images par seconde, le téléphone reste froid */
     surveillerLaCadence(now - last);

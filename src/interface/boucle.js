@@ -86,7 +86,7 @@ function boucle() {
       return;
     }
     {
-      const c = Math.max(performances.cap || 0, reposDeLEcran.avancer(now));
+      const c = Math.max(performances.cap || 0, repitDuTelephone.attente(now), reposDeLEcran.avancer(now));
       if (c && now - last < c) return;
     } /* économe : trente images par seconde, le téléphone reste froid */
     surveillerLaCadence(now - last);

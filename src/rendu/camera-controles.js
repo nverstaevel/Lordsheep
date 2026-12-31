@@ -118,6 +118,9 @@ function surveillerLaCadence(ms) {
   performances.fps = Math.round(1000 / avg);
   performances.acc = performances.n = 0;
   if (document.hidden || confortDeVue.q !== 'auto' || fluidite.on || reposDeLEcran.k) return;
+  /* posé à trente images par seconde : ce rythme est voulu, seul un vrai ralentissement compte */
+  if (repitDuTelephone.pose && avg < 40) return;
+  repitDuTelephone.noter(avg, performance.now());
   if (avg > 26) {
     performances.fastT = 0;
     if (++performances.slowT >= 2 && performances.pr > 1) {

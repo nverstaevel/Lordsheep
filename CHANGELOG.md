@@ -9,6 +9,8 @@ Rien à installer : il suffit de recharger la page.
 
 ## À venir
 
+- Quand un téléphone chauffe et ralentit, la planète se pose à trente images par seconde, régulières, le temps qu’il refroidisse. C’est le réglage « Image : auto » ; les autres ne changent pas.
+- Deux fois sur trois, le jeu renvoyait à la puce graphique ce qu’elle avait déjà : il ne le fait plus.
 - Le test de fluidité lancé par un lien montre toujours la même planète, au même moment : deux relevés se comparent enfin. La vôtre n’est pas touchée.
 
 ## 1.0.3 — 31 décembre 2026
