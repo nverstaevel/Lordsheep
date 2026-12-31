@@ -3608,18 +3608,27 @@ class Renard extends Animal {
     return true;
   }
 
+  /* un repas, et la part des petits qui la suivent encore */
+  manger(q) {
+    this.en = Math.min(1, (this.en ?? 0.5) + q);
+    for (const f of betes.foxes) if (f.mom === this && f.sc < 1.35) f.en = Math.min(1, (f.en ?? 0.5) + q * 0.7);
+  }
+
   /* le renard qui mulote : il écoute, la tête penchée, puis bondit très haut et plonge le museau (même sous la neige) */
   muloter(dt) {
     const v = this.vole;
-    if (!v || v.st === 'hide') {
+    /* rentré sous l'herbe tout près de lui, le mulot s'entend encore */
+    if (!v || (v.st === 'hide' && Sphere.distance(this.p, v.p) > 0.08)) {
       this.st = 'sit';
       this.t = rnd(1, 2);
       this.vole = null;
-      this.cd = rnd(15, 25);
+      this.cd = rnd(15, 25) * (0.25 + 0.75 * (this.en ?? 1));
       return;
     }
     if (this.st === 'stalk') {
-      if (Animal.marcherVers(this, v.p, 0.007, dt, Planete.convientAuxCerfs) || this.p.dot(v.p) > Math.cos(0.016) || this.done) {
+      /* il trotte de loin, et ne se fait petit que tout près */
+      const pas = Sphere.distance(this.p, v.p) > 0.05 ? 0.016 : 0.007;
+      if (Animal.marcherVers(this, v.p, pas, dt, Planete.convientAuxCerfs) || this.p.dot(v.p) > Math.cos(0.016) || this.done) {
         this.done = false;
         this.st = 'listen';
         this.t = rnd(2, 3.5);
@@ -3633,13 +3642,16 @@ class Renard extends Animal {
     if ((this.t -= dt) <= 0) {
       this.st = 'pounce';
       this.jump = 0;
-      this.cd = rnd(30, 50);
+      /* le ventre vide, il n'attend pas : il écoute déjà un peu plus loin */
+      const faim = 1 - (this.en ?? 0.5);
+      this.cd = rnd(30, 50) - 28 * faim;
       this.vole = null;
       this.mouse = 1;
-      if (Math.random() < (v.sub ? 0.5 : 0.4)) {
+      if (Math.random() < (v.sub ? 0.5 : 0.4) + 0.2 * faim) {
         v.finirSaVie();
         this.meal = 1;
-        ((this.en = Math.min(1, (this.en ?? 0.5) + vegetationVivante.souris)), contemplation.evenement('foxmouse', this.p));
+        this.manger(vegetationVivante.souris);
+        contemplation.evenement('foxmouse', this.p);
       } else {
         if (!v.sub) v.st = 'flee';
         contemplation.evenement('foxmiss', this.p);
@@ -15263,13 +15275,13 @@ class Menagerie {
         if (f.p.dot(r.p) > Math.cos(0.02)) {
           f.st = 'pounce';
           f.jump = 0;
-          f.cd = vieDesPlantes.on ? 8 + 40 * (f.en ?? 0.5) : rnd(25, 40);
+          f.cd = vieDesPlantes.on ? 6 + 30 * (f.en ?? 0.5) : rnd(25, 40);
           r.stam = 2;
           if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : lapins.length > 16 ? 0.5 : 0.33) : 0.35)) {
             r.alive = false;
             f.meal = 1;
             if (vieDesPlantes.on) {
-              f.en = Math.min(1, (f.en ?? 0.5) + vegetationVivante.repas);
+              f.manger(vegetationVivante.repas);
               vieDesPlantes.st.meal++;
             }
             contemplation.evenement('foxmeal', f.p);
@@ -25723,9 +25735,9 @@ class VegetationVivante {
   herbe = 0.0075;
   faim = 1.7;
   renards = 5;
-  jeune = 0.0026;
+  jeune = 0.0012;
   repas = 0.45;
-  souris = 0.2;
+  souris = 0.3;
   sentier = 0.06;
   oubli = 900;
   attrait = 1;
@@ -25982,9 +25994,21 @@ class VieDesPlantes {
     if (f.leave)
       return Sphere.autourDe(f.p, 0.3, q => Planete.convientAuxCerfs(q) && q.dot(contemplation.vc) < f.p.dot(contemplation.vc), 20);
     if ((f.en ?? 1) > 0.85) return null;
-    const r = Sphere.plusProche(lapins, f.p, 0.7, r => r.alive);
+    const faim = f.en < 0.5,
+      loin = faim ? 3 : 0.7,
+      lapin = Sphere.plusProche(lapins, f.p, loin, r => r.alive),
+      mulot = faim && Sphere.plusProche(betesDesPays.voles, f.p, loin, v => v.st !== 'dead'),
+      r = mulot && (!lapin || Sphere.distance(mulot.p, f.p) < Sphere.distance(lapin.p, f.p)) ? mulot : lapin;
     if (!r) return null;
-    f.hc.lerp(r.p, 0.12).normalize();
+    f.hc.lerp(r.p, faim ? 0.3 : 0.12).normalize();
+    /* le ventre vide et rien autour : il change de territoire, par la terre ferme */
+    if (faim && Sphere.distance(r.p, f.p) > 0.3) {
+      const d = Sphere.distance(r.p, f.p);
+      return (
+        Sphere.autourDe(f.p, 0.3, q => Planete.convientAuxCerfs(q) && Sphere.distance(q, r.p) < d - 0.08, 20) ||
+        Sphere.autourDe(f.p, 0.3, Planete.convientAuxCerfs, 12)
+      );
+    }
     const q = _zt.copy(r.p).sub(f.p),
       a = Sphere.distance(r.p, f.p);
     return a < 0.06
@@ -44695,7 +44719,7 @@ function dessinDeLaLagune(rdt, now) {
     Dessin.repereEn(
       b.p,
       Dessin.tourDeFace(b.p, b.h),
-      b.y + (b.moving ? 0.012 * Math.abs(Math.sin(now * 11 + b.ph)) : 0),
+      b.y + (b.moving ? 0.004 * Math.abs(Math.sin(now * 11 + b.ph)) : 0),
       1.65,
       v ? 0.12 : b.g > 0 ? 1.05 * Math.sin(Math.PI * clamp(b.g / 0.5, 0, 1)) : b.moving ? 0.06 * Math.sin(now * 11 + b.ph) : 0,
       0,
@@ -51584,7 +51608,7 @@ class CielDeGrandeNuit {
         lancerGerbe(0, f.p, ['#ffffff', '#eaf4ff'], 8, 0.6, 1.2, 0.8, 0.05, 3);
         if (Math.random() < (f.nne ? this.nne : this.autre)) {
           f.meal = 1;
-          f.en = Math.min(1, (f.en ?? 0.5) + vegetationVivante.souris);
+          f.manger(vegetationVivante.souris);
           grandeNuitDHiver.noter('mulote', f.p);
         } else grandeNuitDHiver.noter('muloterate', f.p);
       }
@@ -85429,7 +85453,7 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v494',
+      'Lordsheep v495',
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
@@ -88782,7 +88806,7 @@ class ConcertDuMonde extends Systeme {
 }
 const concertDuMonde = new ConcertDuMonde();
 class RythmesDuConcert {
-  t = /^(grillon|cigale|sauterelle|frog|crapaud|dendrobate|woodpecker|castor|beaver|crabe|violoniste|crotale)$/;
+  t = /^(grillon|cigale|sauterelle|frog|crapaud|dendrobate|woodpecker|castor|beaver|crabe|violoniste)$/;
   m =
     /^(birds|merle|coucou|geai|huppe|moineau|martin|grebe|owl|hibou|harfang|mouette|goeland|sterne|courlis|becasseau|rougegorge|toucan|aras|colibri|cacatoes|kooka|swan|duck|canard|guepier|remiz|macareux|huitrier|gravelot|perdrix|crecerelle|faucon|eagle|milan|etourneau|jacana|jardinier|indicateur|dolph|tetras|lagopede|ibisrouge|murm|heron|peng|flamant)$/;
   b =
@@ -88888,7 +88912,7 @@ function ccBat(k, p, A, t, s, c, M, v) {
     q = b === 12 ? 3 : 2,
     fort = s === 0 || s === b / 2,
     on = s % q === 0;
-  if (k === 'grillon' || k === 'crotale') {
+  if (k === 'grillon') {
     if (!on) return;
     let f = mtof(muAc(A, c, fort ? 4 : 3));
     while (f < 2900) f *= 2;
@@ -117195,6 +117219,7 @@ for (const [m, h, z] of [
   [mgIbC, 0.1, 0.002],
   [ltCou, 0.058, -0.002],
   [tuLaC, 0.018, 0.002],
+  [svGaM, 0.06, 0],
   [vjPou, 0.055, 0],
   [bmGrC, 0.013, 0.002],
   [crowMesh, 0.07, 0]

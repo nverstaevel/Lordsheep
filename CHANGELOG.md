@@ -7,6 +7,12 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- Les renards ont deux fois moins souvent faim. Ils trottent vers les mulots au lieu de ramper de loin, les écoutent encore sous l’herbe, et cherchent un autre territoire quand il n’y a plus rien autour d’eux.
+- Une renarde qui mange partage avec ses petits.
+- Le garde-bœuf marche sur ses pattes au lieu de glisser derrière les éléphants.
+
 ## 1.0.4 — 31 décembre 2026
 
 - Quand un téléphone chauffe et ralentit, la planète se pose à trente images par seconde, régulières, le temps qu’il refroidisse. C’est le réglage « Image : auto » ; les autres ne changent pas.

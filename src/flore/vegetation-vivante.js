@@ -6,9 +6,9 @@ class VegetationVivante {
   herbe = 0.0075;
   faim = 1.7;
   renards = 5;
-  jeune = 0.0026;
+  jeune = 0.0012;
   repas = 0.45;
-  souris = 0.2;
+  souris = 0.3;
   sentier = 0.06;
   oubli = 900;
   attrait = 1;
@@ -265,9 +265,21 @@ class VieDesPlantes {
     if (f.leave)
       return Sphere.autourDe(f.p, 0.3, q => Planete.convientAuxCerfs(q) && q.dot(contemplation.vc) < f.p.dot(contemplation.vc), 20);
     if ((f.en ?? 1) > 0.85) return null;
-    const r = Sphere.plusProche(lapins, f.p, 0.7, r => r.alive);
+    const faim = f.en < 0.5,
+      loin = faim ? 3 : 0.7,
+      lapin = Sphere.plusProche(lapins, f.p, loin, r => r.alive),
+      mulot = faim && Sphere.plusProche(betesDesPays.voles, f.p, loin, v => v.st !== 'dead'),
+      r = mulot && (!lapin || Sphere.distance(mulot.p, f.p) < Sphere.distance(lapin.p, f.p)) ? mulot : lapin;
     if (!r) return null;
-    f.hc.lerp(r.p, 0.12).normalize();
+    f.hc.lerp(r.p, faim ? 0.3 : 0.12).normalize();
+    /* le ventre vide et rien autour : il change de territoire, par la terre ferme */
+    if (faim && Sphere.distance(r.p, f.p) > 0.3) {
+      const d = Sphere.distance(r.p, f.p);
+      return (
+        Sphere.autourDe(f.p, 0.3, q => Planete.convientAuxCerfs(q) && Sphere.distance(q, r.p) < d - 0.08, 20) ||
+        Sphere.autourDe(f.p, 0.3, Planete.convientAuxCerfs, 12)
+      );
+    }
     const q = _zt.copy(r.p).sub(f.p),
       a = Sphere.distance(r.p, f.p);
     return a < 0.06

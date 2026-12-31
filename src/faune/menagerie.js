@@ -249,13 +249,13 @@ class Menagerie {
         if (f.p.dot(r.p) > Math.cos(0.02)) {
           f.st = 'pounce';
           f.jump = 0;
-          f.cd = vieDesPlantes.on ? 8 + 40 * (f.en ?? 0.5) : rnd(25, 40);
+          f.cd = vieDesPlantes.on ? 6 + 30 * (f.en ?? 0.5) : rnd(25, 40);
           r.stam = 2;
           if (Math.random() < (vieDesPlantes.on ? (lapins.length < 7 ? 0.05 : lapins.length > 16 ? 0.5 : 0.33) : 0.35)) {
             r.alive = false;
             f.meal = 1;
             if (vieDesPlantes.on) {
-              f.en = Math.min(1, (f.en ?? 0.5) + vegetationVivante.repas);
+              f.manger(vegetationVivante.repas);
               vieDesPlantes.st.meal++;
             }
             contemplation.evenement('foxmeal', f.p);

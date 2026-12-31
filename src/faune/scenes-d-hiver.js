@@ -31,7 +31,7 @@ class CielDeGrandeNuit {
         lancerGerbe(0, f.p, ['#ffffff', '#eaf4ff'], 8, 0.6, 1.2, 0.8, 0.05, 3);
         if (Math.random() < (f.nne ? this.nne : this.autre)) {
           f.meal = 1;
-          f.en = Math.min(1, (f.en ?? 0.5) + vegetationVivante.souris);
+          f.manger(vegetationVivante.souris);
           grandeNuitDHiver.noter('mulote', f.p);
         } else grandeNuitDHiver.noter('muloterate', f.p);
       }

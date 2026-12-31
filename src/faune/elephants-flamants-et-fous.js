@@ -719,7 +719,7 @@ function dessinDeLaLagune(rdt, now) {
     Dessin.repereEn(
       b.p,
       Dessin.tourDeFace(b.p, b.h),
-      b.y + (b.moving ? 0.012 * Math.abs(Math.sin(now * 11 + b.ph)) : 0),
+      b.y + (b.moving ? 0.004 * Math.abs(Math.sin(now * 11 + b.ph)) : 0),
       1.65,
       v ? 0.12 : b.g > 0 ? 1.05 * Math.sin(Math.PI * clamp(b.g / 0.5, 0, 1)) : b.moving ? 0.06 * Math.sin(now * 11 + b.ph) : 0,
       0,

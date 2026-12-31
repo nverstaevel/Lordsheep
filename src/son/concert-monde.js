@@ -170,7 +170,7 @@ class ConcertDuMonde extends Systeme {
 }
 const concertDuMonde = new ConcertDuMonde();
 class RythmesDuConcert {
-  t = /^(grillon|cigale|sauterelle|frog|crapaud|dendrobate|woodpecker|castor|beaver|crabe|violoniste|crotale)$/;
+  t = /^(grillon|cigale|sauterelle|frog|crapaud|dendrobate|woodpecker|castor|beaver|crabe|violoniste)$/;
   m =
     /^(birds|merle|coucou|geai|huppe|moineau|martin|grebe|owl|hibou|harfang|mouette|goeland|sterne|courlis|becasseau|rougegorge|toucan|aras|colibri|cacatoes|kooka|swan|duck|canard|guepier|remiz|macareux|huitrier|gravelot|perdrix|crecerelle|faucon|eagle|milan|etourneau|jacana|jardinier|indicateur|dolph|tetras|lagopede|ibisrouge|murm|heron|peng|flamant)$/;
   b =
@@ -276,7 +276,7 @@ function ccBat(k, p, A, t, s, c, M, v) {
     q = b === 12 ? 3 : 2,
     fort = s === 0 || s === b / 2,
     on = s % q === 0;
-  if (k === 'grillon' || k === 'crotale') {
+  if (k === 'grillon') {
     if (!on) return;
     let f = mtof(muAc(A, c, fort ? 4 : 3));
     while (f < 2900) f *= 2;

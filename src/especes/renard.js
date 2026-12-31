@@ -163,18 +163,27 @@ class Renard extends Animal {
     return true;
   }
 
+  /* un repas, et la part des petits qui la suivent encore */
+  manger(q) {
+    this.en = Math.min(1, (this.en ?? 0.5) + q);
+    for (const f of betes.foxes) if (f.mom === this && f.sc < 1.35) f.en = Math.min(1, (f.en ?? 0.5) + q * 0.7);
+  }
+
   /* le renard qui mulote : il écoute, la tête penchée, puis bondit très haut et plonge le museau (même sous la neige) */
   muloter(dt) {
     const v = this.vole;
-    if (!v || v.st === 'hide') {
+    /* rentré sous l'herbe tout près de lui, le mulot s'entend encore */
+    if (!v || (v.st === 'hide' && Sphere.distance(this.p, v.p) > 0.08)) {
       this.st = 'sit';
       this.t = rnd(1, 2);
       this.vole = null;
-      this.cd = rnd(15, 25);
+      this.cd = rnd(15, 25) * (0.25 + 0.75 * (this.en ?? 1));
       return;
     }
     if (this.st === 'stalk') {
-      if (Animal.marcherVers(this, v.p, 0.007, dt, Planete.convientAuxCerfs) || this.p.dot(v.p) > Math.cos(0.016) || this.done) {
+      /* il trotte de loin, et ne se fait petit que tout près */
+      const pas = Sphere.distance(this.p, v.p) > 0.05 ? 0.016 : 0.007;
+      if (Animal.marcherVers(this, v.p, pas, dt, Planete.convientAuxCerfs) || this.p.dot(v.p) > Math.cos(0.016) || this.done) {
         this.done = false;
         this.st = 'listen';
         this.t = rnd(2, 3.5);
@@ -188,13 +197,16 @@ class Renard extends Animal {
     if ((this.t -= dt) <= 0) {
       this.st = 'pounce';
       this.jump = 0;
-      this.cd = rnd(30, 50);
+      /* le ventre vide, il n'attend pas : il écoute déjà un peu plus loin */
+      const faim = 1 - (this.en ?? 0.5);
+      this.cd = rnd(30, 50) - 28 * faim;
       this.vole = null;
       this.mouse = 1;
-      if (Math.random() < (v.sub ? 0.5 : 0.4)) {
+      if (Math.random() < (v.sub ? 0.5 : 0.4) + 0.2 * faim) {
         v.finirSaVie();
         this.meal = 1;
-        ((this.en = Math.min(1, (this.en ?? 0.5) + vegetationVivante.souris)), contemplation.evenement('foxmouse', this.p));
+        this.manger(vegetationVivante.souris);
+        contemplation.evenement('foxmouse', this.p);
       } else {
         if (!v.sub) v.st = 'flee';
         contemplation.evenement('foxmiss', this.p);

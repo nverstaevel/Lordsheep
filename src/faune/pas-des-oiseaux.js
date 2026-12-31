@@ -55,6 +55,7 @@ for (const [m, h, z] of [
   [mgIbC, 0.1, 0.002],
   [ltCou, 0.058, -0.002],
   [tuLaC, 0.018, 0.002],
+  [svGaM, 0.06, 0],
   [vjPou, 0.055, 0],
   [bmGrC, 0.013, 0.002],
   [crowMesh, 0.07, 0]
