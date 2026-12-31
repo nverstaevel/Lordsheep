@@ -482,14 +482,14 @@ const _jgA = new THREE.Color('#3f8a3c'),
   _ozC = new THREE.Color();
 function refresh() {
   if (relief.on) {
-    for (let i = 0; i < NV; i++) relief.h[vid[i]] = clamp(hv[i], HMIN, hTop);
+    for (let i = 0; i < NV; i++) relief.h[vid[i]] = clamp(hv[i], relief.on ? FOND_DES_MERS : HMIN, hTop);
     hauteursConnues.oublier();
   }
   const P = ppos.array,
     C = pgeo.attributes.color.array,
     N = pgeo.attributes.normal.array;
   for (let i = 0; i < NV; i++) {
-    const h = clamp(hv[i], HMIN, hTop),
+    const h = clamp(hv[i], relief.on ? FOND_DES_MERS : HMIN, hTop),
       r = R * (1 + h);
     P[i * 3] = dirs[i * 3] * r;
     P[i * 3 + 1] = dirs[i * 3 + 1] * r;

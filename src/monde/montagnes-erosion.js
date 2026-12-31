@@ -375,6 +375,7 @@ function* mtBuildG() {
     }
   if (!L.length) {
     hTop = HMAX;
+    for (let i = 0; i < NV; i++) hv[i] = creuserLeLarge(h[vid[i]]);
     refresh();
     return;
   }
@@ -458,7 +459,7 @@ function* mtBuildG() {
   }
   ruisseaux.creuserLit(h, rec, A, W, L);
   relief.F.push(Float32Array.from(h));
-  for (let i = 0; i < NV; i++) hv[i] = h[vid[i]];
+  for (let i = 0; i < NV; i++) hv[i] = creuserLeLarge(h[vid[i]]);
   refresh();
   mtRoute(h, rec, ord, fil);
   A.fill(cell);
@@ -670,7 +671,7 @@ function mtReplay(rdt) {
   if (k !== P.k) {
     P.k = k;
     const F = relief.F[k];
-    for (let i = 0; i < NV; i++) hv[i] = relief.W[vid[i]] > 0 ? F[vid[i]] : P.end[i];
+    for (let i = 0; i < NV; i++) hv[i] = relief.W[vid[i]] > 0 ? creuserLeLarge(F[vid[i]]) : P.end[i];
     refresh();
     mtSettle();
     if (confortDeVue.fol)

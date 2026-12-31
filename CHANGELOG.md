@@ -7,6 +7,12 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- **La mer est bien plus profonde.** Passé le plateau, le fond plonge : les baleines ont enfin la place de nager, et les plongées descendent dans le grand bleu.
+- **La baleine n'est plus coincée.** Elle nage au-dessus du fond, contourne les rives et se promène d'un bout à l'autre de son bassin au lieu de tourner sur place.
+- Sous l'eau, on ne se retrouve plus à l'intérieur de la baleine : la vue glisse le long de son flanc, et prend du recul quand on la suit.
+
 ## 1.0.6 — 31 décembre 2026
 
 - **Une cinquantaine de petites formes redessinées.** Les crabes ont des pattes coudées, les fourmis, les mouches et les cigales de vraies pattes, les coléoptères des antennes ; les jacinthes, les campanules et les gentianes des clochettes ; les anémones des tentacules souples ; le castor une queue à écailles. Les salpes sont plus rondes et plus fines.

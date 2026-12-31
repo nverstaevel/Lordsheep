@@ -183,6 +183,7 @@ class Recif {
         s = this.sol(S, x, y);
       if (
         s > R - 0.24 ||
+        s < R - 1.15 ||
         S.C.some(c => Math.hypot(c.x - x, c.y - y) < m + rcKR[c.k] * c.z) ||
         S.T.some(t => Math.hypot(t.x - x, t.y - y) < m + 0.05) ||
         S.A.some(t => Math.hypot(t.x - x, t.y - y) < m + 0.07)

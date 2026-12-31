@@ -74,6 +74,11 @@ function bumpAt(b, x, y, z) {
 const HMIN = -0.1,
   HMAX = 0.2,
   NIVEAU_DES_TERRES = 0.004;
+/* v498 : passé le plateau, la mer plonge ; une baleine tient debout entre le fond et les vagues */
+const PLATEAU = -0.022,
+  PENTE_DU_LARGE = 3,
+  FOND_DES_MERS = PLATEAU + (HMIN - PLATEAU) * PENTE_DU_LARGE,
+  creuserLeLarge = h => (h < PLATEAU ? PLATEAU + (h - PLATEAU) * PENTE_DU_LARGE : h);
 /* v64 : en Contemplation, le relief se lit directement sur le maillage (MT.on), montagnes comprises */
 class Relief {
   on = 0;

@@ -117,12 +117,13 @@ class VueContemplation {
       let q = null;
       for (let k = 0; k < 4000 && !q; k++) {
         const d = Sphere.lieuAuHasard();
-        if (Planete.altitude(d) < -0.055 && !Planete.estPolaire(d)) q = d;
+        if (Baleine.estAuLarge(d)) q = d;
       }
+      /* pas de grand bassin : l'eau la plus profonde qu'on trouve */
       if (!q)
-        for (let k = 0; k < 4000 && !q; k++) {
+        for (let k = 0; k < 900; k++) {
           const d = Sphere.lieuAuHasard();
-          if (Planete.altitude(d) < -0.03) q = d;
+          if (Math.abs(d.y) < Baleine.LIMITE - 0.06 && (!q || Planete.altitude(d) < Planete.altitude(q))) q = d;
         }
       if (q)
         this.whales.push(new Baleine({ p: q, h: Sphere.capAuHasard(q), st: 'swim', t: rnd(6, 20), r: R - 0.45, pitch: 0, roll: 0, id: i }));
@@ -283,21 +284,16 @@ class VueContemplation {
         w.soufflerSonFilet(dt);
         continue;
       }
-      const vk = naissances.cap(w, dt);
+      const vk = naissances.cap(w, dt),
+        enChemin = w.mg || w.flaner(dt);
       w.t -= dt;
       const ahead = _zt.copy(w.p).addScaledVector(w.h, 0.12).normalize();
-      if (
-        w.mg
-          ? Planete.altitude(ahead) > (Planete.merDuFroid(ahead) ? -0.037 : -0.018)
-          : Planete.altitude(ahead) > -0.035 ||
-            Planete.estPolaire(ahead) ||
-            (recif.on && recif.S.some(S => S.p.dot(ahead) > Math.cos(0.27))) ||
-            (plongee.on && faceAuCiel.dot(ahead) > Math.cos(0.16) && confortDeVue.fol?.o !== w)
-      )
-        Animal.faireTourner(w, dt * 0.9);
+      if (enChemin) {
+        /* son chemin évite déjà les hauts-fonds : un seul cap à la fois */
+      } else if (Planete.altitude(ahead) > Baleine.TIRANT || Planete.estPolaire(ahead)) Animal.faireTourner(w, dt * 0.9);
       else Animal.faireTourner(w, Math.sin(T * 0.05 + w.id * 3) * dt * 0.08);
       Animal.faireAvancer(w, (w.st === 'surface' ? 0.006 : 0.012) * vk, dt);
-      w.garderLeLarge(dt);
+      w.garderLeLarge(dt, enChemin);
       const tgR =
         w.st === 'swim'
           ? R - 0.62
@@ -340,8 +336,15 @@ class VueContemplation {
         continue;
       }
       w.ro = (w.ro || 0) * (1 - Math.min(1, dt * 1.5));
-      w.r += (tgR - w.r) * Math.min(1, dt * (w.st === 'dive' ? 0.6 : 0.5));
-      const tgP = w.st === 'rise' ? -0.12 : w.st === 'dive' ? (w.t > 2.3 ? 0.85 : 0.5) : w.st === 'surface' ? 0.02 * Math.sin(T * 0.8) : 0;
+      w.r += (w.auDessusDuFond(tgR) - w.r) * Math.min(1, dt * (w.st === 'dive' ? 0.6 : 0.5));
+      const tgP =
+        w.st === 'rise'
+          ? -0.12
+          : w.st === 'dive'
+            ? (w.t > 2.3 ? 0.85 : 0.5) * w.aisance()
+            : w.st === 'surface'
+              ? 0.02 * Math.sin(T * 0.8)
+              : 0;
       w.pitch += (tgP - w.pitch) * Math.min(1, dt * 1.2);
       if (w.st === 'surface') {
         const was = w.t + dt;

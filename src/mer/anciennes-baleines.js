@@ -27,11 +27,11 @@ class AnciennesBaleines extends Systeme {
     if (!S.length) {
       /* la première est tombée bien avant nous */
       const p = SousLesVagues.meilleur(600, 412, (q, h) => {
-        if (h > -0.05 || h < -0.08) return 0;
+        if (h > -0.05 || h < -0.16) return 0;
         for (const x of [remonteesDEauFroide.c, montsSousMarins.c, grandsFonds.F && grandsFonds.F.p, ...ocean.sm.map(f => f.p)])
           if (x && Sphere.distance(x, q) < 0.16) return 0;
         let s = 1;
-        for (let j = 0; j < 6; j++) s -= Math.abs(Planete.altitude(Sphere.decaler(q, 0.04, j * 1.047, _obA)) - h) * 8;
+        for (let j = 0; j < 6; j++) s -= Math.abs(Planete.altitude(Sphere.decaler(q, 0.04, j * 1.047, _obA)) - h) * 3;
         return Math.max(0, s);
       });
       if (!p) return;

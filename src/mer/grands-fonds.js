@@ -14,7 +14,7 @@ class GrandsFonds extends Systeme {
       const q = Sphere.lieuAuHasard();
       if (Math.abs(q.y) > 0.78 || Planete.altitude(q) > -0.045) continue;
       let s = 0;
-      for (let k = 0; k < 14; k++) s -= clamp(Planete.altitude(Sphere.decaler(q, k < 7 ? 0.08 : 0.16, k * 0.9, _d1)), -0.08, 0.02);
+      for (let k = 0; k < 14; k++) s -= clamp(Planete.altitude(Sphere.decaler(q, k < 7 ? 0.08 : 0.16, k * 0.9, _d1)), -0.2, 0.02);
       if (recif.on) for (const S of recif.S) if (Sphere.distance(S.p, q) < 0.3) s -= 0.5;
       if (s > bs) {
         bs = s;

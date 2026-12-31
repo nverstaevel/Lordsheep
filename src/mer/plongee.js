@@ -158,6 +158,52 @@ class Plongee {
     }
   }
 
+  /* jusqu'où l'on peut reculer dans cette direction sans qu'une butte cache la bête */
+  recul(angle, voulu) {
+    dvA.crossVectors(faceAuCiel, nordDeLaVue);
+    dvU.copy(nordDeLaVue).multiplyScalar(-Math.cos(angle)).addScaledVector(dvA, -Math.sin(angle));
+    let libre = 0.4;
+    for (let q = 0.8; q <= voulu + 0.01; q += 0.38) {
+      dvP
+        .copy(faceAuCiel)
+        .multiplyScalar(Math.cos(q / R))
+        .addScaledVector(dvU, Math.sin(q / R));
+      if (!this.convient(dvP)) break;
+      dvP.multiplyScalar(R - 0.1);
+      let vue = true;
+      for (const u of [0.35, 0.55, 0.75, 0.92]) {
+        dvL.copy(faceAuCiel).multiplyScalar(this.lk).lerp(dvP, u);
+        const r = dvL.length();
+        if (ocean.sol(dvL.divideScalar(r)) > r - 0.12) vue = false;
+      }
+      if (vue) libre = q;
+    }
+    return libre;
+  }
+
+  /* la côte est trop près : on tourne, par le plus court, vers l'eau libre */
+  chercherDuRecul(rdt, voulu, ici) {
+    if (ici > voulu * 0.85) {
+      this.virage = 0;
+      return;
+    }
+    if ((this.repense = (this.repense || 0) - rdt) <= 0 || !this.virage) {
+      let large = ici + 0.3;
+      this.repense = 1.5;
+      this.virage = 0;
+      for (let i = 1; i <= 8; i++)
+        for (const s of [1, -1]) {
+          const q = this.recul(s * i * 0.39, voulu);
+          if (q > large + 0.3) {
+            large = q;
+            this.virage = s;
+          }
+        }
+    }
+    nordDeLaVue.applyAxisAngle(faceAuCiel, this.virage * rdt * 0.6);
+    Regard.relireLesAngles();
+  }
+
   cadrer(rdt) {
     if (!this.on && this.k <= 0) {
       if (
@@ -202,11 +248,13 @@ class Plongee {
       if (recif.on) this.S = recif.S.find(S => S.p.dot(faceAuCiel) > Math.cos(0.15)) || null;
     }
     colonneDEau.couler(rdt);
-    this.d += (this.D - this.d) * Math.min(1, rdt * 5);
     const f = confortDeVue.fol,
+      grande = f && f.o instanceof Baleine ? 2 + 1.5 * (f.o.sc || 1) : 0,
       sol = ocean.sol(faceAuCiel),
       fr = f && f.o && (f.o.vr ?? f.o.r),
       lk = fr ? clamp(fr, sol + 0.03, R - 0.04) : Math.min(colonneDEau.viser(sol, this.d), R - 0.1);
+    /* une baleine se regarde avec du recul */
+    this.d += (this.D + grande - this.d) * Math.min(1, rdt * (grande ? 2 : 5));
     this.lk += (lk - this.lk) * Math.min(1, rdt * 2.2);
     let d = this.d;
     for (let i = 0; i < 7; i++) {
@@ -217,6 +265,10 @@ class Plongee {
         .normalize();
       if (Planete.altitude(dvP) < -0.017 && !Planete.estPolaire(dvP)) break;
       d *= 0.7;
+    }
+    if (grande) {
+      d = this.recul(0, this.d);
+      this.chercherDuRecul(rdt, this.d, d);
     }
     this.dd = (this.dd ?? d) + (d - (this.dd ?? d)) * Math.min(1, rdt * (d < (this.dd ?? d) ? 7 : 2));
     dvP
@@ -243,6 +295,7 @@ class Plongee {
     this.r += (rr - this.r) * Math.min(1, rdt * 2.4);
     const k = this.k * this.k * (3 - 2 * this.k);
     dvP.multiplyScalar(this.r + 0.008 * Math.sin(T * 0.7));
+    for (const w of contemplation.whales) w.contourner(dvP);
     dvL.copy(faceAuCiel).multiplyScalar(this.lk);
     dvU.copy(dvP).normalize();
     dvA.copy(faceAuCiel).multiplyScalar(R);

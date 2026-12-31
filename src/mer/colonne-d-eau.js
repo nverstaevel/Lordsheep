@@ -39,7 +39,7 @@ class ColonneDEau extends Systeme {
 
   /* la couleur de l'eau, du bleu clair au bleu de nuit */
   teinter(couleur, metres) {
-    return couleur.lerp(coeC, 0.85 * Sphere.adoucir(0.3, 0.95, metres));
+    return couleur.lerp(coeC, 0.85 * Sphere.adoucir(0.3, 1.5, metres));
   }
 
   /* le nuage qui monte : au fond le jour, à la surface la nuit, et chaque grain s'y allume un instant */

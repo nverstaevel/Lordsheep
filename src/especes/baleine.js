@@ -12,21 +12,96 @@ class Baleine extends Animal {
     [-0.09, 0],
     [-0.16, 0]
   ];
-  static FOND = -0.018;
+  /* il lui faut cette eau-là sous la quille : en chemin, au large, et le moins qu'elle supporte */
+  static GRAND_FOND = -0.14;
+  static TIRANT = -0.09;
+  static PASSAGE = -0.075;
+  static FOND = -0.07;
+  /* du milieu du corps au ventre */
+  static VENTRE = 0.47;
   /* quand elle respire, seul son dos sort de l'eau */
   static DOS = 0.24;
 
-  garderLeLarge(dt) {
+  garderLeLarge(dt, enChemin) {
     this.eviterLaBanquise(dt);
-    if (!this.sEcarterDeLaRive(dt)) this.chercherLeCreux(dt);
+    if (enChemin) this.laisserVoir(dt);
+    if (!this.sEcarterDeLaRive(dt, enChemin) && !enChemin) this.chercherLeCreux(dt);
     this.serree = this.touche ? (this.serree || 0) + dt : Math.max(0, (this.serree || 0) - dt * 2);
     if (this.serree > 6) this.gagnerLeLarge();
   }
 
+  /* pendant une plongée, elle passe à côté du regard, pas en travers */
+  laisserVoir(dt) {
+    if (!plongee.on || confortDeVue.fol?.o === this) return;
+    const d = Sphere.distance(this.p, faceAuCiel);
+    if (d > 0.24) return;
+    _vb.crossVectors(this.p, this.h);
+    const cote = this.p.dot(_vb) - faceAuCiel.dot(_vb) < 0 ? -1 : 1;
+    _va
+      .copy(this.p)
+      .addScaledVector(_vb, cote * 0.16)
+      .normalize();
+    if (Planete.altitude(_va) < Baleine.PASSAGE) this.p.addScaledVector(_vb, cote * dt * 0.03 * (1 - d / 0.24)).normalize();
+  }
+
+  /* le regard ne traverse jamais son corps : il glisse le long de son flanc */
+  contourner(oeil) {
+    const k = this.sc || 1;
+    _va.copy(oeil).addScaledVector(this.p, -this.r);
+    _vb.crossVectors(this.p, this.h);
+    const a = _va.dot(this.h) / (2.1 * k),
+      b = _va.dot(_vb) / (1.15 * k),
+      c = _va.dot(this.p) / (0.85 * k),
+      reste = 1 - a * a - c * c;
+    if (reste <= b * b) {
+      this.flanc = 0;
+      return;
+    }
+    this.flanc = this.flanc || (b < 0 ? -1 : 1);
+    oeil.addScaledVector(_vb, (this.flanc * Math.sqrt(reste) - b) * 1.15 * k);
+  }
+
   static estAuLarge(q) {
-    if (Planete.altitude(q) > -0.045 || Math.abs(q.y) > Baleine.LIMITE - 0.06) return false;
-    for (let i = 0; i < 8; i++) if (Planete.altitude(Sphere.decaler(q, 0.18, i * 0.785, _vb)) > -0.02) return false;
+    if (Planete.altitude(q) > -0.11 || Math.abs(q.y) > Baleine.LIMITE - 0.06) return false;
+    for (let i = 0; i < 8; i++) if (Planete.altitude(Sphere.decaler(q, 0.11, i * 0.785, _vb)) > Baleine.PASSAGE) return false;
     return true;
+  }
+
+  /* le point le plus haut du fond, du museau à la queue */
+  fondSousElle() {
+    const k = this.sc || 1;
+    let h = -1;
+    for (const a of [0.17, 0.09, 0, -0.09])
+      h = Math.max(
+        h,
+        Planete.altitude(
+          _va
+            .copy(this.p)
+            .addScaledVector(this.h, a * k)
+            .normalize()
+        )
+      );
+    return R * (1 + h);
+  }
+
+  /* la profondeur voulue, sans que le ventre touche le fond */
+  auDessusDuFond(r) {
+    const k = this.sc || 1;
+    return Math.max(r, Math.min(R - Baleine.DOS * k, this.fondSousElle() + Baleine.VENTRE * k));
+  }
+
+  /* 1 quand elle peut piquer franchement du nez, 0 quand le fond est tout proche */
+  aisance() {
+    return clamp((this.r - this.fondSousElle() - 0.6) / 0.8, 0, 1);
+  }
+
+  /* un chemin d'eau profonde jusque là-bas, ou à défaut le moins étroit */
+  routeVers(q) {
+    return (
+      ocean.eviterLaCote(this, q, Baleine.GRAND_FOND) ||
+      ocean.eviterLaCote(this, q, Baleine.TIRANT) ||
+      ocean.eviterLaCote(this, q, Baleine.PASSAGE)
+    );
   }
 
   /* prise dans un détroit trop étroit pour elle : elle prend la route du large ; si personne ne la regarde, elle y est déjà */
@@ -40,16 +115,60 @@ class Baleine extends Animal {
       this.mg = null;
       return;
     }
-    const route = ocean.eviterLaCote(this, q, -0.036);
+    const route = this.routeVers(q);
     if (!route) return;
-    this.mg = [];
+    this.mg = Baleine.etapes(route, q);
     this.mt = 0;
-    for (let i = 2; i < route.length; i += 3) this.mg.push(Planete.directionDuPoint(route[i], new V3()));
-    this.mg.push(q);
+  }
+
+  static etapes(route, q) {
+    const L = [];
+    for (let i = 2; i < route.length; i += 3) L.push(Planete.directionDuPoint(route[i], new V3()));
+    L.push(q);
+    return L;
+  }
+
+  /* sans voyage en cours, elle se promène d'un bout à l'autre de son bassin plutôt que de tourner sur place */
+  flaner(dt) {
+    this.lasse = (this.lasse || 0) - dt;
+    while (this.but && this.but.length && Sphere.distance(this.p, this.but[0]) < 0.08) this.but.shift();
+    if (!this.but || !this.but.length || this.lasse <= 0) {
+      this.but = this.choisirUnePromenade();
+      this.lasse = this.but ? 90 : 12;
+      if (!this.but) return false;
+    }
+    _va.copy(this.but[0]).addScaledVector(this.p, -this.p.dot(this.but[0])).normalize();
+    _vb.crossVectors(this.p, this.h);
+    Animal.faireTourner(this, clamp(Math.atan2(_va.dot(_vb), _va.dot(this.h)), -1, 1) * Math.min(1, dt * 0.45));
+    return true;
+  }
+
+  /* dans les grands fonds de préférence ; un bassin trop petit pour elle, et elle cherche la grande mer */
+  choisirUnePromenade() {
+    return this.promenadeDans(Baleine.GRAND_FOND) || this.promenadeDans(Baleine.TIRANT) || (this.gagnerLeLarge(), null);
+  }
+
+  promenadeDans(creux) {
+    const cases = ocean.bassin(this.p, creux);
+    let mieux = null,
+      note = 0.16;
+    for (let i = 0; i < 24; i++) {
+      const q = Planete.directionDuPoint(cases[(Math.random() * cases.length) | 0], new V3()),
+        d = Sphere.distance(this.p, q);
+      if (Math.abs(q.y) > Baleine.LIMITE - 0.04) continue;
+      const n = Math.min(d, 0.7) * rnd(0.7, 1.3);
+      if (n > note) {
+        note = n;
+        mieux = q;
+      }
+    }
+    if (!mieux) return null;
+    const route = ocean.eviterLaCote(this, mieux, creux);
+    return route && Baleine.etapes(route, mieux);
   }
 
   /* tout ce qui, de son corps, touche la rive ou une île la repousse vers le large */
-  sEcarterDeLaRive(dt) {
+  sEcarterDeLaRive(dt, enChemin) {
     const k = this.sc || 1;
     let touche = 0;
     _vb.crossVectors(this.p, this.h);
@@ -71,15 +190,17 @@ class Baleine extends Animal {
     /* coincée des deux côtés : le creux le plus proche décidera */
     if (_vc.length() < 0.3) return false;
     _vc.normalize();
-    this.p.addScaledVector(_vc, dt * 0.05);
+    /* en chemin, la rive la fait glisser de côté sans jamais l'arrêter */
+    if (enChemin) _vc.addScaledVector(this.h, -Math.min(0, _vc.dot(this.h)));
+    this.p.addScaledVector(_vc, dt * (enChemin ? 0.035 : 0.05));
     this.p.normalize();
-    Animal.prendreLeCap(this, _vc, dt * 0.7);
+    if (!enChemin) Animal.prendreLeCap(this, _vc, dt * 0.7);
     return true;
   }
 
   /* assez d'eau devant pour prendre son élan et retomber */
   peutSauter() {
-    return [0, 0.12, 0.2, 0.28, 0.34].every(a => Planete.altitude(_va.copy(this.p).addScaledVector(this.h, a).normalize()) < -0.03);
+    return [0, 0.12, 0.2, 0.28, 0.34].every(a => Planete.altitude(_va.copy(this.p).addScaledVector(this.h, a).normalize()) < -0.13);
   }
 
   chercherLeCreux(dt) {
@@ -88,7 +209,7 @@ class Baleine extends Animal {
         .copy(this.p)
         .addScaledVector(this.h, s * 1.15)
         .normalize();
-      if (Planete.altitude(_va) < (Planete.merDuFroid(_va) ? -0.042 : -0.034)) continue;
+      if (Planete.altitude(_va) < Baleine.TIRANT) continue;
       /* le fond remonte : elle cherche autour d'elle l'eau la plus profonde */
       let creux = 1;
       for (let i = 0; i < 10; i++) {
@@ -98,7 +219,7 @@ class Baleine extends Animal {
           _vc.copy(_vb);
         }
       }
-      if (creux > -0.02) return;
+      if (creux > -0.04) return;
       if (s >= 0) Animal.tournerVers(this, _vc, dt * 0.9);
       this.p.addScaledVector(_vc.sub(this.p), Math.min(1, dt * 0.17)).normalize();
       return;
@@ -139,10 +260,10 @@ class Baleine extends Animal {
     };
     if (this.sEcarterDeLaRive(dt) && f.k === 'va') f.t = 99;
     if (f.k === 'va') {
-      this.r += (R - 0.62 - this.r) * dt;
+      this.r += (this.auDessusDuFond(R - 0.62) - this.r) * dt;
       this.pitch *= 1 - Math.min(1, dt);
       go(S.p, 0.024, 1);
-      if (Planete.altitude(_oa.copy(this.p).addScaledVector(this.h, 0.1).normalize()) > -0.03 || f.t > 45) {
+      if (Planete.altitude(_oa.copy(this.p).addScaledVector(this.h, 0.1).normalize()) > Baleine.PASSAGE || f.t > 45) {
         this.fi = null;
         this.fcd = 40;
         this.st = 'swim';
@@ -171,7 +292,7 @@ class Baleine extends Animal {
       _oc.copy(this.p).sub(f.c);
       const a = Math.atan2(_oc.dot(_b2), _oc.dot(_b1));
       go(Sphere.decaler(f.c, o, a + 0.55 * f.s, new V3()), 0.042, 2.2);
-      this.r += (R - 0.5 - this.r) * dt * 1.5;
+      this.r += (this.auDessusDuFond(R - 0.5) - this.r) * dt * 1.5;
       this.pitch += (0 - this.pitch) * dt * 2;
       if ((f.b = (f.b || 0) - dt) <= 0) {
         f.b = SUR_TELEPHONE ? 0.13 : 0.075;
@@ -229,7 +350,7 @@ class Baleine extends Animal {
       .addScaledVector(_va, 0.062 * this.cx)
       .addScaledVector(m.h, -0.018 - 0.03 * (1 - Math.abs(this.cx)))
       .normalize();
-    if (Planete.altitude(_vb) > -0.02) _vb.copy(m.p).addScaledVector(m.h, -0.075).normalize();
+    if (Planete.altitude(_vb) > -0.05) _vb.copy(m.p).addScaledVector(m.h, -0.075).normalize();
     const d = Sphere.distance(this.p, _vb);
     if (d > 0.4) this.p.copy(_vb);
     else if (d > 1e-5) {
@@ -244,7 +365,8 @@ class Baleine extends Animal {
     const p2 = this.r;
     this.st = m.st === 'surface' ? 'surface' : 'swim';
     this.r +=
-      ((haut ? R - Baleine.DOS * this.sc : m.st === 'saut' ? R - 0.3 : Math.max(m.r + 0.22, R - 0.5)) - this.r) * Math.min(1, dt * 0.8);
+      ((haut ? R - Baleine.DOS * this.sc : m.st === 'saut' ? R - 0.3 : this.auDessusDuFond(Math.max(m.r + 0.22, R - 0.5))) - this.r) *
+      Math.min(1, dt * 0.8);
     this.pitch += (clamp(((p2 - this.r) / Math.max(dt, 0.01)) * 0.8, -0.4, 0.4) - this.pitch) * Math.min(1, dt * 1.5);
     if (this.st === 'surface' && (this.so = (this.so || 1.5) - dt) <= 0) {
       this.so = 3.2;

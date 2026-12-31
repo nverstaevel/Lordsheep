@@ -22,7 +22,7 @@ class RemonteesDEauFroide extends Systeme {
   peupler() {
     /* un tombant : profond, avec la terre pas loin */
     this.c = SousLesVagues.meilleur(700, 409, (q, h) => {
-      if (h < -0.085 || h > -0.045) return 0;
+      if (h < -0.2 || h > -0.045) return 0;
       let t = 0;
       for (let j = 0; j < 8; j++) t += Planete.altitude(Sphere.decaler(q, 0.13, j * 0.785, _rfA)) > 0.01 ? 1 : 0;
       return t && t < 5 ? 2 - Math.abs(t - 3) * 0.4 : 0;

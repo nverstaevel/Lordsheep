@@ -61,7 +61,7 @@ class Profondeurs extends Systeme {
     /* deux grottes, au fond, pas trop loin d'une forêt */
     const libre = q =>
       Planete.altitude(q) < -0.056 &&
-      Planete.altitude(q) > -0.096 &&
+      Planete.altitude(q) > -0.17 &&
       !Planete.estPolaire(q) &&
       this.G.every(g => Sphere.distance(g.p, q) > 0.5) &&
       this.F.every(F => Sphere.distance(F.c, q) > 0.12) &&
@@ -72,7 +72,7 @@ class Profondeurs extends Systeme {
       recif.S.every(S => Sphere.distance(S.p, q) > 0.14) &&
       [0, 1, 2, 3, 4, 5].every(i => {
         const h = Planete.altitude(Sphere.decaler(q, 0.055, i * 1.05, _pr1));
-        return h < -0.045 && Math.abs(h - Planete.altitude(q)) < 0.022;
+        return h < -0.045 && Math.abs(h - Planete.altitude(q)) < 0.05;
       });
     for (let i = 0; i < 2; i++) {
       const q =

@@ -1072,7 +1072,7 @@ class Ocean {
       if (!L.tg || Sphere.distance(a.p, L.tg) < 0.012)
         L.tg =
           Sphere.chercherLieu(
-            q => Planete.altitude(q) < -0.024 && Planete.altitude(q) > -0.08 && !Planete.estPolaire(q) && this.estLoin(q),
+            q => Planete.altitude(q) < -0.024 && Planete.altitude(q) > -0.1 && !Planete.estPolaire(q) && this.estLoin(q),
             60,
             a.p,
             0.12
@@ -1112,14 +1112,14 @@ class Ocean {
       if (
         !S ||
         !this.bouleDeSardines(S) ||
-        Planete.altitude(S.p) > -0.042 ||
+        Planete.altitude(S.p) > -0.11 ||
         Planete.estPolaire(S.p) ||
         (this.K && this.K.S === S && this.K.st === 'ronde') ||
         recif.S.some(r => r.p.dot(S.p) > Math.cos(0.25))
       )
         continue;
       let ok = 1;
-      for (let i = 0; i < 8; i++) if (Planete.altitude(Sphere.decaler(S.p, 0.09, i * 0.785, _oa)) > -0.03) ok = 0;
+      for (let i = 0; i < 8; i++) if (Planete.altitude(Sphere.decaler(S.p, 0.09, i * 0.785, _oa)) > Baleine.PASSAGE) ok = 0;
       if (ok) {
         w.st = 'filet';
         w.fi = { S, k: 'va', t: 0 };

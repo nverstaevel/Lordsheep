@@ -355,16 +355,12 @@ class Naissances {
         const sg = contemplation.whales[0].p.y < 0 ? -1 : 1;
         const q = Sphere.chercherLieu(
             q =>
-              Planete.altitude(q) < -0.045 &&
-              (wa === 'chaud' ? Math.abs(q.y) < 0.32 : q.y * sg > 0.5 && q.y * sg < 0.7) &&
-              !Planete.estGelee(q),
+              Baleine.estAuLarge(q) && (wa === 'chaud' ? Math.abs(q.y) < 0.32 : q.y * sg > 0.5 && q.y * sg < 0.7) && !Planete.estGelee(q),
             1200
           ),
-          P = q && Sphere.distance(q, w.p) > 0.25 && ocean.eviterLaCote(w, q, -0.036);
+          P = q && Sphere.distance(q, w.p) > 0.25 && w.routeVers(q);
         if (P) {
-          w.mg = [];
-          for (let i = 2; i < P.length; i += 3) w.mg.push(Planete.directionDuPoint(P[i], new V3()));
-          w.mg.push(q);
+          w.mg = Baleine.etapes(P, q);
           w.vers = wa;
           if (!w.id)
             this.noter(
