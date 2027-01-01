@@ -7,7 +7,7 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
-## À venir
+## 1.1.1 — 1er janvier 2027
 
 - **Une nouvelle icône : la nature qui se regarde.** Assis côte à côte, l'agneau regarde le renard, le renard regarde la lune, et un lièvre se cache dans ses taches. Sous eux, la planète passe du printemps à l'hiver, et une baleine souffle au large.
 - Le numéro de version est en bas du menu Pause, et la page des parents mène à la liste des nouveautés.
