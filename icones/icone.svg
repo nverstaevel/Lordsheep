@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- L'icône de Lordsheep : un mouton sur sa planète. Tout l'important tient dans le cercle du milieu, que les téléphones découpent à leur façon. -->
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fb5"/><stop offset="1" stop-color="#a5dcf2"/></linearGradient>
+    <clipPath id="rond"><circle cx="256" cy="470" r="212"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#ciel)"/>
+  <g fill="#fff"><circle cx="216" cy="74" r="5"/><circle cx="330" cy="66" r="6"/><circle cx="436" cy="118" r="5"/></g>
+  <g stroke="#1b1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="138" cy="114" r="27" fill="#ffd34f"/>
+    <g transform="rotate(-37 256 470)"><path d="M248 262v-20h16v20Z" fill="#7a5230"/><path d="M222 244L256 158L290 244Z" fill="#3f8f4b"/></g>
+    <g transform="rotate(40 256 470)"><path d="M248 262v-20h16v20Z" fill="#7a5230"/><path d="M226 244L256 170L286 244Z" fill="#3f8f4b"/></g>
+    <circle cx="256" cy="470" r="212" fill="#8ccf63"/>
+    <path clip-path="url(#rond)" fill="#4aa8e0" d="M20 420Q110 352 190 400Q262 440 330 388Q400 340 500 400V540H20Z"/>
+    <g fill="none" stroke="#fff" stroke-width="9"><path d="M150 438q12 -12 24 0q12 12 24 0M316 430q12 -12 24 0q12 12 24 0"/></g>
+    <g transform="translate(-76 -79) scale(1.3)" stroke-width="9">
+    <path d="M220 236V272M284 236V272" stroke-width="14"/>
+    <path fill="#fff" d="M196 244a30 30 0 0 1-18-52a33 33 0 0 1 36-44a38 38 0 0 1 66-6a34 34 0 0 1 46 38a31 31 0 0 1-10 60a34 34 0 0 1-46 10a40 40 0 0 1-44 0a30 30 0 0 1-30-6Z"/>
+    <path fill="#3b3733" d="M304 166q-26-8-30 8q8 14 26 10Z"/>
+    <ellipse cx="326" cy="190" rx="31" ry="35" fill="#3b3733"/>
+    <path fill="#fff" d="M300 158a17 17 0 0 1 16-18a19 19 0 0 1 32 4a15 15 0 0 1 4 24q-28-10-52-10Z"/>
+    <g fill="#fff" stroke="none"><circle cx="318" cy="188" r="7.500"/><circle cx="342" cy="188" r="7.500"/></g>
+    </g>
+  </g>
+</svg>

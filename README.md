@@ -30,6 +30,10 @@ Ce que vous avez vu se range tout seul dans le carnet.
 
 Téléchargez le dépôt et ouvrez `index.html` dans un navigateur récent. Tout est dans la page : elle marche sans connexion.
 
+## L’installer
+
+Depuis la [page en ligne](https://nverstaevel.github.io/Lordsheep/), la planète peut avoir son icône, s’ouvrir en plein écran et marcher sans connexion : menu Pause, puis « Installer sur cet appareil ». Sur iPhone et iPad : Partager, puis « Sur l’écran d’accueil ». [Le détail](https://nverstaevel.github.io/Lordsheep/infos.html#installer).
+
 ## Pour les enfants et leurs parents
 
 Conseillé à partir de 3 ans, avec un adulte. Pas de publicité, pas d’achat, pas de compte, pas de traceur : **aucune donnée personnelle n’est collectée**. Les souvenirs de la planète restent dans l’appareil.

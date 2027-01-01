@@ -507,5 +507,6 @@ souvenirs/stockage.js
 interface/dessins-du-menu.js
 interface/ce-qui-se-tait.js
 interface/choix-du-mode.js
+interface/installation.js
 interface/boucle.js
 page/fin.html

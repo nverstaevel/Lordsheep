@@ -8,8 +8,8 @@ Ce fichier dit ce que contient Lordsheep, d’où cela vient et ce que vous pouv
 
 | Quoi | Où | Licence |
 |---|---|---|
-| Le code | `src/`, `tests/`, `tools/`, `.github/`, et les pages assemblées | [GNU AGPL v3](LICENSE) |
-| Les textes, les haïku, les mélodies, les sons, les dessins, les images et la documentation | dans les mêmes fichiers, `apercu.jpg`, les fichiers `.md` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Le code | `src/`, `tests/`, `tools/`, `.github/`, `hors-connexion.js`, et les pages assemblées | [GNU AGPL v3](LICENSE) |
+| Les textes, les haïku, les mélodies, les sons, les dessins, les images et la documentation | dans les mêmes fichiers, `apercu.jpg`, `icones/`, les fichiers `.md` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 
 En pratique :
 

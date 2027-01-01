@@ -1,0 +1,19 @@
+{
+  "id": "/Lordsheep/",
+  "name": "Lordsheep, une petite planète à contempler",
+  "short_name": "Lordsheep",
+  "description": "Une petite planète en 3D qui vit sa vie, sans but ni score.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2f6fb5",
+  "theme_color": "#2f6fb5",
+  "categories": ["kids", "entertainment"],
+  "icons": [
+    { "src": "icones/arrondie-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/arrondie-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

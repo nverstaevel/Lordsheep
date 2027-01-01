@@ -7,6 +7,11 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- **La planète s'installe.** Elle peut avoir son icône sur l'écran d'accueil, s'ouvrir en plein écran, et marcher sans connexion. La proposition est dans le menu Pause, « Installer sur cet appareil » ; rien ne s'affiche tout seul.
+- La page des parents explique comment l'installer sur Android, iPhone, iPad et ordinateur.
+
 ## 1.0.8 — 1er janvier 2027
 
 - **Le renard qui dort se roule en boule**, la queue sur le museau et les yeux fermés. Avant, il restait à plat ventre, les yeux ouverts, comme coincé dans l'herbe.
