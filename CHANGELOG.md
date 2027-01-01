@@ -7,7 +7,7 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
-## À venir
+## 1.1 — 1er janvier 2027
 
 - **La planète s'installe.** Elle peut avoir son icône sur l'écran d'accueil, s'ouvrir en plein écran, et marcher sans connexion. La proposition est dans le menu Pause, « Installer sur cet appareil » ; rien ne s'affiche tout seul.
 - La page des parents explique comment l'installer sur Android, iPhone, iPad et ordinateur.
