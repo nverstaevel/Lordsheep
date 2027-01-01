@@ -454,5 +454,5 @@ function czFrame4(rdt, now) {
     z2Bone.setMatrixAt(i++, _zM);
   }
   z2Bone.count = i;
-  betesDesPays.dessinerLaSuite(rdt, now);
+  if (!cadenceAlternee.enTrois) betesDesPays.dessinerLaSuite(rdt, now);
 }

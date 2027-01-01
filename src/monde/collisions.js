@@ -383,6 +383,33 @@ class Collisions {
     return pire;
   }
 
+  /* les obstacles du coin : le décor compte des centaines d'arbres et de rochers, on les lit donc en nombres seuls */
+  aPortee(p, marge) {
+    const O = this.O,
+      n = O.length,
+      px = p.x,
+      py = p.y,
+      pz = p.z,
+      pres = [];
+    if (this.decorDe !== O || this.decor.length !== n * 4) {
+      this.decorDe = O;
+      const D = (this.decor = new Float64Array(n * 4));
+      for (let i = 0; i < n; i++) {
+        const o = O[i];
+        D[i * 4] = o.p.x;
+        D[i * 4 + 1] = o.p.y;
+        D[i * 4 + 2] = o.p.z;
+        D[i * 4 + 3] = o.r;
+      }
+    }
+    const D = this.decor;
+    for (let i = 0, k = 0; i < n; i++, k += 4) {
+      const m = D[k + 3] + marge;
+      if (px * D[k] + py * D[k + 1] + pz * D[k + 2] > 1 - m * m * 0.5) pres.push(O[i]);
+    }
+    return pres;
+  }
+
   propager(dt) {
     const A = this.presents,
       /* une fiche par bête présente, resservie d'une fois sur l'autre */
@@ -594,10 +621,7 @@ class Collisions {
       const ra = rx * Collisions.CORPS;
       if (x.obv !== this.v) {
         x.obv = this.v;
-        x.obl = O.filter(o => {
-          const m = o.r + ra + lx + 0.05;
-          return x.p.dot(o.p) > 1 - m * m * 0.5;
-        });
+        x.obl = this.aPortee(x.p, ra + lx + 0.05);
       }
       if (x.arrive) this.installer(x, rx + lx * 0.7);
       for (const o of x.obl) {

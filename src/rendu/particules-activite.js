@@ -439,6 +439,7 @@ function draw(rdt) {
   if (modePhoto.w) modePhoto.saisir();
   if (carnetDessine.main) carnetDessine.continuer();
   else if (carnetDessine.w) carnetDessine.saisir();
+  else if (carnetDessine.doute) carnetDessine.verifier();
   douceurDuDoigt.battre(rdt);
   camN.copy(camera.position).normalize();
 }

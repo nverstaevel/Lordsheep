@@ -67,6 +67,7 @@ function boucle() {
     if (commence) {
       if (part.gestes) Secours.tenter('gestes', (a, b) => contemplation.dessiner(a, b), part.gestes, rdt);
       else contemplation.cadrer(rdt);
+      if (part.suite) Secours.tenter('suite', a => betesDesPays.dessinerLaSuite(a, performance.now() / 1000), part.suite);
       if (part.pays) Secours.tenter('pays', a => betesDesPays.dessinerLesPays(a), part.pays);
       czNotes(rdt);
     }

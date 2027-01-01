@@ -90,6 +90,8 @@ class VuesAllegees {
     for (const g of P.values())
       if (!g.k._vuNon) {
         for (const m of g.M) {
+          /* la troupe ne bouge pas, ses bêtes oui : inutile de recalculer sa place à chaque image */
+          m.matrixAutoUpdate = false;
           const o = geo.get(m.geometry);
           if (o && o !== g) g.dbl = o.dbl = 1;
           geo.set(m.geometry, g);
@@ -173,15 +175,17 @@ class VuesAllegees {
     }
     const garder = this.triEncoreBon(),
       loin = hz ? Math.cos(Math.min(Math.PI, aD + 0.72)) : -2;
-    for (const g of this.G) {
+    for (let k = 0; k < this.G.length; k++) {
+      const g = this.G[k];
       if (g.non) continue;
       const M = g.M;
       let n = 0,
         ok = 1;
-      for (const m of M) {
-        if (!m.count) continue;
-        if (n && m.count !== n) ok = 0;
-        n = m.count;
+      for (let i = 0; i < M.length; i++) {
+        const c = M[i].count;
+        if (!c) continue;
+        if (n && c !== n) ok = 0;
+        n = c;
       }
       if (!n) continue;
       if (!ok || g.t * n < 24) {

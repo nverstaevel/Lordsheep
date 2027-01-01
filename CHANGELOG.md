@@ -7,6 +7,12 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- **Plus régulier sur les appareils lents.** Quand le calcul déborde, la planète répartit son travail sur trois images au lieu de deux. C'est surtout utile dans les navigateurs où l'optimisation de JavaScript est coupée, comme Chrome avec la protection avancée d'Android. Rien ne change sur un appareil rapide.
+- **Moins d'à-coups, pour tout le monde.** Le carnet illustré arrêtait l'image toutes les secondes et demie pour vérifier que rien ne cachait la bête à dessiner : il s'y prend maintenant petit à petit. Et les premières notes de chaque instrument sont prêtes d'avance.
+- Le relevé de fluidité dit quel navigateur est utilisé, et prévient quand celui-ci n'accélère pas le jeu.
+
 ## 1.1.1 — 1er janvier 2027
 
 - **Une nouvelle icône : la nature qui se regarde.** Assis côte à côte, l'agneau regarde le renard, le renard regarde la lune, et un lièvre se cache dans ses taches. Sous eux, la planète passe du printemps à l'hiver, et une baleine souffle au large.

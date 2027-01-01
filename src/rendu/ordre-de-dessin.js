@@ -40,9 +40,11 @@ class OrdreDeDessin {
 
   rang(matiere) {
     if (matiere._relu !== this.relecture || matiere._rang < 0) {
-      const programme = renderer.properties.get(matiere).currentProgram;
+      const reglages = renderer.properties.get(matiere),
+        programme = reglages.currentProgram;
       matiere._relu = this.relecture;
       matiere._rang = programme ? programme.id : -1;
+      matieresJumelles.famille(matiere, reglages);
     }
     return matiere._rang;
   }
@@ -52,6 +54,7 @@ class OrdreDeDessin {
       a.groupOrder - b.groupOrder ||
       a.renderOrder - b.renderOrder ||
       this.rang(a.material) - this.rang(b.material) ||
+      a.material._famille - b.material._famille ||
       a.material.id - b.material.id ||
       a.z - b.z ||
       a.id - b.id

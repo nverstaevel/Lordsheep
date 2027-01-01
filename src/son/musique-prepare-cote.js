@@ -6,6 +6,28 @@ class AtelierDeMusique {
   V = new Set();
   n = 0;
 
+  /* deux notes de chaque instrument, prêtes avant la première mesure : toutes les autres peuvent partir d'elles.
+     Sans cela, chaque instrument qui entrait arrêtait l'image, le temps de calculer son premier son */
+  static GRAVES = ['cello', 'cor', 'bourdon', 'choeur', 'bois'];
+  static AIGUS = ['celesta', 'boite', 'cloche', 'verre'];
+
+  reserve = [];
+
+  echauffer() {
+    for (const i of Object.keys(MUI))
+      for (const r of AtelierDeMusique.GRAVES.includes(i) ? [48, 64] : AtelierDeMusique.AIGUS.includes(i) ? [72, 88] : [60, 76])
+        this.reserve.push([i, r]);
+    this.avancer();
+  }
+
+  /* une à la fois : une note que l'on attend vraiment passe devant */
+  avancer() {
+    while (!this.V.size && this.reserve.length) {
+      const [i, r] = this.reserve.shift();
+      if (!musique.B[i + r] && !this.demander(i + r, i, r)) return;
+    }
+  }
+
   demander(k, i, r) {
     if (this.ko || this.V.has(k)) return this.ko ? 0 : 1;
     if (!this.w) {
@@ -33,11 +55,8 @@ class AtelierDeMusique {
           const [k, x] = e.data;
           this.V.delete(k);
           this.n++;
-          if (sortieAudio && sortieAudio.ctx && !musique.B[k]) {
-            const b = sortieAudio.ctx.createBuffer(1, x.length, MUR);
-            b.copyToChannel(x, 0);
-            musique.B[k] = b;
-          }
+          if (!musique.B[k]) musique.B[k] = enSon(x);
+          this.avancer();
         };
         this.w.onerror = () => {
           this.ko = 1;
@@ -54,10 +73,19 @@ class AtelierDeMusique {
   }
 }
 const atelierDeMusique = new AtelierDeMusique();
+/* une fois tous les instruments connus, et pendant que la planète se forme */
+setTimeout(() => atelierDeMusique.echauffer(), 0);
+
+/* des nombres au son ; il n'a pas besoin que la musique soit déjà ouverte */
+function enSon(x) {
+  const b = new AudioBuffer({ length: x.length, sampleRate: MUR });
+  b.copyToChannel(x, 0);
+  return b;
+}
 
 /* la note la plus proche déjà prête */
 function muProche(i, r) {
-  for (const d of [4, -4, 8, -8]) if (musique.B[i + (r + d)]) return r + d;
+  for (const d of [4, -4, 8, -8, 12, -12]) if (musique.B[i + (r + d)]) return r + d;
   return null;
 }
 /* le temps accéléré ne coûte plus quatre fois le prix : des pas plus longs, et jamais plus que ce que l'image peut porter */

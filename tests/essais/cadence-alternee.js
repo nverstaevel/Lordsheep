@@ -1,5 +1,5 @@
 /* Sur un téléphone, les bêtes des pays et les autres bougent à tour de rôle, dans deux images différentes. Un modèle que les deux
-   rempliraient clignoterait. On fait le tour des saisons et des lieux, et l'on note qui remplit ou vide chaque modèle. */
+   rempliraient clignoterait. Quand il peine vraiment, c'est à trois : la suite des gestes passe avec les pays. On fait le tour des saisons et des lieux, et l'on note qui remplit ou vide chaque modèle. */
 const ouvrir = require('../navigateur');
 
 ouvrir({ vp: { width: 300, height: 400 } }).then(async h => {
@@ -12,7 +12,7 @@ ouvrir({ vp: { width: 300, height: 400 } }).then(async h => {
       contours = new Set([...__ev('hulls')].map(x => x[1])),
       partages = new Set();
     for (const f of ['drawArraysInstanced', 'drawElementsInstanced', 'drawArrays', 'drawElements']) gl[f] = () => {};
-    cadence.decider = () => (cadence.on = true);
+    cadence.decider = () => (cadence.on = cadence.enTrois = true);
     let qui = null,
       vus = 0;
     const suivre = (objet, geste, nom) => {
@@ -25,6 +25,7 @@ ouvrir({ vp: { width: 300, height: 400 } }).then(async h => {
     };
     suivre(contemplation, 'dessiner', 'gestes');
     suivre(pays, 'dessinerLesPays', 'pays');
+    suivre(pays, 'dessinerLaSuite', 'suite');
     __frame(0.05);
     for (const [m] of __ev('carteGraphique').L) {
       if (contours.has(m)) continue;
@@ -40,7 +41,13 @@ ouvrir({ vp: { width: 300, height: 400 } }).then(async h => {
               .slice(2, 4)
               .map(l => l.trim().split(' ')[1])
               .join(' < ');
-            if (par.gestes && par.pays) partages.add(par.gestes + ' et ' + par.pays);
+            /* la suite et les pays se dessinent toujours dans la même image, à trois ; à deux, la suite va avec les gestes */
+            for (const [a, b] of [
+              ['gestes', 'pays'],
+              ['gestes', 'suite'],
+              ['suite', 'pays']
+            ])
+              if (par[a] && par[b]) partages.add(par[a] + ' et ' + par[b]);
           }
           n = v;
         }

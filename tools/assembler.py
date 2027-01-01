@@ -22,14 +22,21 @@ REDIRECTION = 'page/redirection.html'
 INFOS = 'page/infos.html'
 TEMOIN = 'page/planete-temoin.js'  # citée par page/tete.html
 
-# Une seule retouche à une bibliothèque, faite dans la page et pas dans le fichier d'origine.
-# Three.js r128 redécrit la forme de chaque troupe (InstancedMesh) à chaque image, même quand elle n'a pas changé de tampons.
+# Deux retouches à une bibliothèque, faites dans la page et pas dans le fichier d'origine.
+# 1. Three.js r128 redécrit la forme de chaque troupe (InstancedMesh) à chaque image, même quand elle n'a pas changé de tampons.
+# 2. Il renvoie tous les réglages entre deux matières identiques (src/rendu/matieres-jumelles.js).
 RETOUCHES = {
-    'bibliotheques/three.min.js': (
-        '!0===r.isInstancedMesh&&(_=!0)',
-        '!0===r.isInstancedMesh&&(c.jm=n.get(r.instanceMatrix),c.jc=r.instanceColor?n.get(r.instanceColor):null,'
-        'c.im===c.jm&&c.ic===c.jc||(_=!0,c.im=c.jm,c.ic=c.jc))',
-    )
+    'bibliotheques/three.min.js': [
+        (
+            '!0===r.isInstancedMesh&&(_=!0)',
+            '!0===r.isInstancedMesh&&(c.jm=n.get(r.instanceMatrix),c.jc=r.instanceColor?n.get(r.instanceColor):null,'
+            'c.im===c.jm&&c.ic===c.jc||(_=!0,c.im=c.jm,c.ic=c.jc))',
+        ),
+        (
+            'n.id!==w&&(w=n.id,g=!0)',
+            'n.id!==w&&(-1!==w&&f.jumelles&&f.jumelles(f.jumelleDAvant,n)||(g=!0),w=n.id,f.jumelleDAvant=n)',
+        ),
+    ]
 }
 
 
@@ -48,10 +55,10 @@ def integrer(texte):
             return base64.b64encode(contenu).decode()
         contenu = contenu.decode('utf-8')
         if m[2] in RETOUCHES:
-            avant, apres = RETOUCHES[m[2]]
-            if contenu.count(avant) != 1:
-                sys.exit(f'La retouche de {m[2]} ne trouve plus sa place')
-            contenu = contenu.replace(avant, apres)
+            for avant, apres in RETOUCHES[m[2]]:
+                if contenu.count(avant) != 1:
+                    sys.exit(f'Une retouche de {m[2]} ne trouve plus sa place')
+                contenu = contenu.replace(avant, apres)
         return html.escape(contenu, quote=False) if m[1] == 'html' else contenu
 
     return re.sub(r'\{\{(texte|html|base64):([\w./-]+)\}\}', fichier, texte)

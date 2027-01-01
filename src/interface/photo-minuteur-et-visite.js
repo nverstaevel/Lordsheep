@@ -422,11 +422,13 @@ class Vibrations {
       });
     }
     this.n = 0;
-    for (const m of this.L)
+    for (let i = 0; i < this.L.length; i++) {
+      const m = this.L[i];
       if (m.count === 0 && m.visible) {
         m.visible = false;
         this.h[this.n++] = m;
       }
+    }
   }
 
   ensuite() {

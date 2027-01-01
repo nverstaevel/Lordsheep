@@ -327,11 +327,19 @@ class CarteGraphique {
   L = [];
   n = 0;
   pas = 0;
+  /* les troupes qui ont quelqu'un à montrer, cette image-ci */
+  peuples = [];
+
+  static pareilles(L, K) {
+    return (
+      L.length === K.length && L.every(([m, A], i) => m === K[i][0] && A.length === K[i][1].length && A.every((a, j) => a === K[i][1][j]))
+    );
+  }
 
   trier() {
     if (this.pas-- <= 0) {
       this.pas = 90;
-      this.L = [];
+      const L = [];
       scene.traverse(m => {
         if (m.isInstancedMesh && !m.userData.verre) {
           const A = [m.instanceMatrix];
@@ -340,48 +348,62 @@ class CarteGraphique {
             const a = m.geometry.attributes[k];
             if (a.isInstancedBufferAttribute) A.push(a);
           }
-          this.L.push([m, A]);
+          L.push([m, A]);
         }
       });
+      /* presque toujours, rien n'a changé : garder la même liste évite de refaire toutes les troupes */
+      if (!CarteGraphique.pareilles(L, this.L)) this.L = L;
     }
     const n = ++this.n;
-    for (const [m, A] of this.L) {
-      m.layers.mask = m.count ? 1 : 0;
-      if (m.count)
-        for (const a of A) {
-          if (a._gn !== n) {
-            a._gn = n;
-            a._gc = m.count;
-          } else if (m.count > a._gc) a._gc = m.count;
-        }
+    /* des rangs, pas des « for of » : sans l'accélération du navigateur, déplier deux mille paires par image se sent */
+    const L = this.L,
+      P = this.peuples;
+    let np = 0;
+    for (let i = 0; i < L.length; i++) {
+      const e = L[i],
+        m = e[0],
+        c = m.count;
+      m.layers.mask = c ? 1 : 0;
+      if (!c) continue;
+      P[np++] = e;
+      const A = e[1];
+      for (let j = 0; j < A.length; j++) {
+        const a = A[j];
+        if (a._gn !== n) {
+          a._gn = n;
+          a._gc = c;
+        } else if (c > a._gc) a._gc = c;
+      }
     }
-    for (const [m, A] of this.L)
-      if (m.count)
-        for (const a of A) {
-          if (a._gv === n || a._gn !== n) continue;
-          a._gv = n;
-          const c = Math.min(a._gc, a.count);
-          if (a._ver === undefined) {
-            a._ver = a.version;
-            a._haut = a.count;
-          } /* premier envoi : tout */
-          /* triée à l'image d'avant et rien de neuf : vuesAllegees décide s'il faut la renvoyer */
-          if (cadenceAlternee.gestesAuRepos && a._haut === 0 && a.version === a._ver) continue;
-          if (a.version !== a._ver) a._haut = c;
-          else if (c > a._haut) {
-            a._haut = c;
-            a.needsUpdate = true;
-          } else continue;
+    for (let i = 0; i < np; i++) {
+      const A = P[i][1];
+      for (let j = 0; j < A.length; j++) {
+        const a = A[j];
+        if (a._gv === n) continue;
+        a._gv = n;
+        const c = Math.min(a._gc, a.count);
+        if (a._ver === undefined) {
           a._ver = a.version;
-          a.updateRange.offset = 0;
-          a.updateRange.count = c >= a.count ? -1 : c * a.itemSize;
-        }
+          a._haut = a.count;
+        } /* premier envoi : tout */
+        /* triée à l'image d'avant et rien de neuf : vuesAllegees décide s'il faut la renvoyer */
+        if (cadenceAlternee.gestesAuRepos && a._haut === 0 && a.version === a._ver) continue;
+        if (a.version !== a._ver) a._haut = c;
+        else if (c > a._haut) {
+          a._haut = c;
+          a.needsUpdate = true;
+        } else continue;
+        a._ver = a.version;
+        a.updateRange.offset = 0;
+        a.updateRange.count = c >= a.count ? -1 : c * a.itemSize;
+      }
+    }
   }
 }
 const carteGraphique = new CarteGraphique();
 
 const syncHulls = () => {
-  for (const [m, h] of hulls) h.count = m.count;
+  for (let i = 0; i < hulls.length; i++) hulls[i][1].count = hulls[i][0].count;
 };
 
 const UP = new V3(0, 1, 0);

@@ -104,7 +104,7 @@ class Fluidite {
         detail: [phrasesDeBallade.sim - this.vie0, this.gestes, this.image3D - this.envoi, this.envoi]
           .map(x => (x / L.length).toFixed(1))
           .join(' + '),
-        alterne: cadenceAlternee.on,
+        alterne: cadenceAlternee.enTrois ? 3 : cadenceAlternee.on ? 2 : 0,
         etalon: this.etalon.toFixed(1),
         calc: +(j.reduce((a, b) => a + b, 0) / j.length).toFixed(1),
         app: Math.round(this.appels / L.length),
@@ -117,13 +117,13 @@ class Fluidite {
 
   texte() {
     return [
-      'Lordsheep v502',
+      'Lordsheep v503, ' + fuOu(),
       innerWidth + 'x' + innerHeight + ' @' + +devicePixelRatio.toFixed(2) + ', image ' + confortDeVue.q,
       fuPuce(),
       phrasesDeBallade.ligne(),
       ...this.R.map(
         r =>
-          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}${r.alterne ? ', une image sur deux' : ''}`
+          `${r.v} : ${r.ips} i/s, pire ${r.pire} ms, calcul ${r.calc} ms, ${r.app} appels, ${r.tri}k tri, x${r.pr}\n   vie + gestes + tri + envoi : ${r.detail} ms, étalon ${r.etalon}${['', '', ', une image sur deux', ', une image sur trois'][r.alterne]}`
       )
     ].join('\n');
   }
@@ -206,7 +206,20 @@ function fuPuce() {
     return '?';
   }
 }
+/* quel navigateur, et dans un onglet ou en application : le même téléphone peut aller deux fois plus vite de l'un à l'autre */
+function fuOu() {
+  const u = navigator.userAgent,
+    n = /(Firefox|FxiOS|Edg|OPR|SamsungBrowser|CriOS|Chrome)\/(\d+)/.exec(u) || /(Version)\/(\d+).*Safari/.exec(u);
+  return (n ? n[1].replace('Version', 'Safari') + ' ' + n[2] : 'navigateur ?') + (installation.dedans ? ', application' : ', onglet');
+}
+/* un petit calcul en nombres entiers va d'ordinaire bien plus vite que l'étalon ; s'il traîne autant, le navigateur n'accélère pas le jeu */
+function sansAcceleration() {
+  const e = phnEntier();
+  return e > 5 && e > phnTest() * 0.45;
+}
 function fuAvis(R) {
+  if (sansAcceleration())
+    return 'Ce navigateur n’accélère pas le jeu : son optimisation de JavaScript est coupée. Dans Chrome : Paramètres, Confidentialité et sécurité. La planète s’allège pour rester régulière.';
   const n = R.slice(0, 3),
     bas = Math.min(...n.map(r => r.ips)),
     calc = Math.max(...n.map(r => r.calc)),

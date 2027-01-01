@@ -3,7 +3,7 @@ const { chromium } = require('playwright'),
   fs = require('fs');
 module.exports = async (opt = {}) => {
   const dir = opt.dir || process.env.PAGES,
-    b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+    b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', ...(opt.args || [])] });
   const p = await b.newPage({ viewport: opt.vp || { width: 900, height: 600 }, ...(opt.page || {}) }),
     errs = [];
   p.on('pageerror', e => errs.push('ERR ' + e.message + (e.stack || '').split('\n').slice(1, 3).join('|')));
@@ -14,12 +14,12 @@ module.exports = async (opt = {}) => {
     r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'application/javascript' })
   );
   await p.route('**/fonts.googleapis.com/**', r => r.abort());
-  await p.route('**/contemplation.html', r => {
+  await p.route(/\/contemplation\.html(\?.*)?$/, r => {
     let s = fs.readFileSync(dir + '/contemplation.html', 'utf8');
     s = s.replace('window.__lordsheep = ', 'window.__ev = s => eval(window.__tr ? __tr(s) : s); window.__lordsheep = ');
     r.fulfill({ body: s, contentType: 'text/html' });
   });
-  await p.goto('file://' + dir + '/contemplation.html');
+  await p.goto('file://' + dir + '/contemplation.html' + (opt.suite || ''));
   await p.waitForFunction(() => window.__lordsheep && __lordsheep.mode === 'cozy', null, { timeout: 40000 });
   await p.evaluate(() => {
     try {

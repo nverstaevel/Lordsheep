@@ -40,8 +40,10 @@ const isCo = (k, a) =>
   ilF = (p, h) => {
     h = av ? av(p, h) : h;
     if (!iles.on) return h;
-    for (const I of iles.L) {
-      const d = p.dot(I.c);
+    const L = iles.L;
+    for (let i = 0; i < L.length; i++) {
+      const I = L[i],
+        d = p.dot(I.c);
       if (d > 0.9957) return Math.max(h, isHa(I.k, Math.acos(Math.min(1, d)) * R, Math.atan2(p.dot(I.x), p.dot(I.h))) / R);
     }
     return h;

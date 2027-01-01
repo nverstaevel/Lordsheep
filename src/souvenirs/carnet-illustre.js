@@ -5,6 +5,11 @@ class CarnetDessine extends Systeme {
   D = {};
   Q = [];
   t = 6;
+  /* celui que l'on voudrait dessiner : on s'assure d'abord que rien ne le cache, un peu à chaque image */
+  doute = null;
+  /* ceux qui étaient cachés, et jusqu'à quand on les laisse tranquilles */
+  caches = new Map();
+  static PATIENCE = 12;
   w = null;
   lu = 0;
   i = 0;
@@ -19,7 +24,8 @@ class CarnetDessine extends Systeme {
 
   recommencer() {
     this.Q = [];
-    this.w = this.main = null;
+    this.w = this.main = this.doute = null;
+    this.caches.clear();
     this.t = 6;
   }
 
@@ -30,12 +36,12 @@ class CarnetDessine extends Systeme {
     for (const q of this.Q) q.t -= dt;
     while (this.Q.length && this.Q[0].t < 0) this.Q.shift();
     /* sous la loupe, on regarde ; le carnet dessinera après */
-    if (loupe.on || (this.t -= dt) > 0 || this.w || this.main || document.hidden || (plongee.k > 0 && plongee.k < 1)) return;
+    if (loupe.on || (this.t -= dt) > 0 || this.w || this.doute || this.main || document.hidden || (plongee.k > 0 && plongee.k < 1)) return;
     this.t = 1.4;
     /* d'abord ce qui vient de se passer, puis qui est là */
     for (const q of this.Q)
       if (!this.D[q.k] && contemplation.book[q.k] && dsVois(q.k, q.p)) {
-        this.w = q;
+        this.approcher(q);
         this.Q.splice(this.Q.indexOf(q), 1);
         return;
       }
@@ -46,6 +52,7 @@ class CarnetDessine extends Systeme {
           o.p &&
           PAGES_DU_CARNET[o.k] &&
           contemplation.book[o.k] &&
+          !(this.caches.get(o.k) > T) &&
           (!this.D[o.k] || (this.D[o.k].h === 3 && o.p.dot(directionDuSoleil) > 0.2))
       );
     let b = null,
@@ -59,7 +66,24 @@ class CarnetDessine extends Systeme {
         b = o;
       }
     }
-    if (b) this.w = { k: b.k, p: b.p };
+    if (b) this.approcher({ k: b.k, p: b.p });
+  }
+
+  approcher(q) {
+    this.doute = { q, regard: dsLibre(q.k, q.p) };
+  }
+
+  /* la planète compte des centaines de modèles : les essayer tous d'un coup arrêtait l'image, toutes les secondes et demie */
+  verifier() {
+    const { q, regard } = this.doute,
+      t0 = performance.now();
+    let x;
+    do x = regard.next();
+    while (!x.done && performance.now() - t0 < 1.5);
+    if (!x.done) return;
+    this.doute = null;
+    if (x.value) this.w = q;
+    else this.caches.set(q.k, T + CarnetDessine.PATIENCE);
   }
 
   garder(k) {
@@ -75,7 +99,7 @@ class CarnetDessine extends Systeme {
     this.w = null;
     if (!q || relief.play || (this.D[q.k] && this.D[q.k].h !== 3)) return;
     const v = dsVois(q.k, q.p);
-    if (!v || !dsLibre(q.k, q.p)) return;
+    if (!v) return;
     this.main = {
       q,
       G: dsPeindre(canvas, v),
@@ -287,7 +311,8 @@ function dsTouche(m, fil) {
   const E = m.instanceMatrix.array,
     b = geo.boundingSphere,
     O = fil.ray.origin,
-    D = fil.ray.direction;
+    D = fil.ray.direction,
+    large = b.center.length() + b.radius;
   _dsU.geometry = geo;
   _dsU.material = m.material;
   for (let i = 0; i < m.count; i++) {
@@ -299,7 +324,7 @@ function dsTouche(m, fil) {
           E[o + 8] ** 2 + E[o + 9] ** 2 + E[o + 10] ** 2
         )
       ),
-      r = (b.center.length() + b.radius) * s,
+      r = large * s,
       x = E[o + 12] - O.x,
       y = E[o + 13] - O.y,
       z = E[o + 14] - O.z,
@@ -332,7 +357,7 @@ function dsColline(fil) {
 }
 const _ds5 = new V3();
 /* rien devant ? on tend trois fils jusqu'à lui */
-function dsLibre(k, p) {
+function* dsLibre(k, p) {
   const G = Math.min(2.4, DSG[k] || 1),
     M = [];
   scene.traverseVisible(o => {
@@ -349,7 +374,8 @@ function dsLibre(k, p) {
     )
       M.push(o);
   });
-  const c = _ds4.copy(p).multiplyScalar(Math.max(R, Planete.rayonDuSol(p)) + 0.1 * Math.min(2, G)),
+  yield;
+  const c = p.clone().multiplyScalar(Math.max(R, Planete.rayonDuSol(p)) + 0.1 * Math.min(2, G)),
     L = c.distanceTo(camera.position),
     d = new V3(),
     x = new V3(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -362,7 +388,18 @@ function dsLibre(k, p) {
     _dsR.set(camera.position, d);
     _dsR.near = 0.02;
     _dsR.far = L - 0.2 * G - 0.06;
-    if ((dsColline(_dsR) || M.some(m => dsTouche(m, _dsR))) && ++n > 1) return false;
+    let cache = dsColline(_dsR);
+    for (let i = 0; i < M.length && !cache; i++) {
+      cache = dsTouche(M[i], _dsR);
+      if (i % 8 === 7) {
+        yield;
+        /* le carnet n'a qu'un fil, et un autre a pu s'en servir entre-temps */
+        _dsR.set(camera.position, d);
+        _dsR.near = 0.02;
+        _dsR.far = L - 0.2 * G - 0.06;
+      }
+    }
+    if (cache && ++n > 1) return false;
   }
   return true;
 }

@@ -37,9 +37,7 @@ class Musique {
     }
     if (!b) {
       const x = muCalc(i, r);
-      b = sortieAudio.ctx.createBuffer(1, x.length, MUR);
-      b.copyToChannel(x, 0);
-      this.B[k] = b;
+      this.B[k] = b = enSon(x);
     }
     return [b, Math.pow(2, (m - r) / 12)];
   }
