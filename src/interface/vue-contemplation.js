@@ -820,7 +820,7 @@ class VueContemplation {
         b.p,
         Dessin.tourDeFace(b.p, b.h),
         r,
-        (2.6 - 1.2 * vieNocturne.k) * b.k * ileVolcan.mesure(b.p),
+        (1.75 - 0.6 * vieNocturne.k) * b.k * ileVolcan.mesure(b.p),
         0,
         Math.sin(now * 3 + b.ph) * 0.2
       );
