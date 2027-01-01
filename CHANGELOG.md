@@ -7,7 +7,7 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
-## À venir
+## 1.1.3 — 1er janvier 2027
 
 - **Installer dès la première visite.** Un bouton « Installer sur cet appareil » accompagne le choix entre le mode enfants et le mode normal. S'il faut passer par le menu du navigateur, il montre le geste à faire.
 
