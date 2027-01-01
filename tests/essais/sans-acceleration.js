@@ -39,7 +39,7 @@ ouvrir({ vp: { width: 500, height: 715 }, suite: '?mesure', args: ['--js-flags=-
         if (!this.on) this.peine = false;
         return this.on;
       };
-    const choix = [4, 17, 40, 17, 13, 17, 4].map(ms => {
+    const choix = [4, 22, 40, 18, 15, 22, 4].map(ms => {
       fluidite.jm = ms;
       cadence.decider();
       return cadence.enTrois ? 3 : cadence.on ? 2 : 1;

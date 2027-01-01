@@ -32,8 +32,8 @@ class CadenceAlternee {
 
   /* le calcul moyen d'une image, en millisecondes : au-delà du premier, à deux on ne tient plus ;
      en deçà du second, on tiendrait aussi à deux, où chaque image pèse un tiers de plus : les gestes y sont plus doux */
-  static DEBORDE = 21;
-  static RESPIRE = 15;
+  static DEBORDE = 28;
+  static RESPIRE = 17;
 
   trois() {
     if (fluidite.jm > CadenceAlternee.DEBORDE) this.peine = true;
