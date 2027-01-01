@@ -82,6 +82,81 @@ const RACINE = path.join(__dirname, '..', '..'),
   verifier((await titre()).startsWith('deux') && Date.now() - t < 9000, 'un réseau trop lent fait attendre');
   lent = 0;
 
+  /* sous la question de la première visite : le même bouton, ou le geste à faire quand le navigateur n'a pas encore invité */
+  for (const [nom, agent, geste, tailles] of [
+    [
+      'Android',
+      'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36',
+      /menu du navigateur/,
+      [
+        [360, 640],
+        [411, 914],
+        [820, 1180],
+        [1180, 820],
+        [640, 360]
+      ]
+    ],
+    [
+      'iPhone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Version/18.0 Mobile Safari/604',
+      /Partager/,
+      [
+        [375, 667],
+        [414, 896]
+      ]
+    ],
+    ['ordinateur', undefined, null, [[1200, 800]]]
+  ]) {
+    const cx = await b.newContext({ viewport: { width: tailles[0][0], height: tailles[0][1] }, userAgent: agent }),
+      q = await cx.newPage();
+    if (nom === 'iPhone') await q.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: false }));
+    await q.goto(ici);
+    await q.waitForSelector('#modeQ[open]', { timeout: 40000 });
+    /* la réponse ne doit pas faire naître la planète ici : on ne regarde que la question */
+    const bouton = q.locator('#modeI'),
+      inviter = () =>
+        q.evaluate(() => {
+          const e = new Event('beforeinstallprompt', { cancelable: true });
+          e.prompt = () => (window.invite = 1);
+          dispatchEvent(e);
+        });
+    await q.waitForFunction(() => window.__lordsheep, null, { timeout: 40000 });
+    verifier((await bouton.isVisible()) === !!geste, nom + ' : le bouton n’est pas là où il faut');
+    if (geste) {
+      await bouton.click();
+      verifier(geste.test(await q.locator('#modeG').innerText()), nom + ' : le geste n’est pas montré');
+      verifier(await q.evaluate(() => document.getElementById('modeQ').open), nom + ' : la question s’est fermée');
+      for (const [width, height] of tailles) {
+        await q.setViewportSize({ width, height });
+        const t = await q.evaluate(() => {
+          const d = document.getElementById('modeQ'),
+            r = d.getBoundingClientRect();
+          /* rien de l'écran d'attente ne passe sous la question */
+          const dessous = [...document.querySelectorAll('#load h1,#load .sous,#load svg')].filter(e => {
+            const c = e.getBoundingClientRect();
+            return c.height > 0 && c.width > 0 && c.bottom > r.top + 8;
+          });
+          return {
+            sur: dessous.length,
+            dehors: r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth,
+            cache: d.scrollHeight - d.clientHeight
+          };
+        });
+        verifier(!t.sur, `${nom} ${width}x${height} : la question recouvre le titre ou la planète`);
+        verifier(!t.dehors && t.cache < 2, `${nom} ${width}x${height} : la question déborde de ${t.cache}`);
+        if (process.env.IMAGES) await q.screenshot({ path: `${process.env.IMAGES}/installer-${nom}-${width}.png` });
+      }
+    }
+    await inviter();
+    verifier((await bouton.isVisible()) && !(await q.locator('#modeG').isVisible()), nom + ' : l’invitation ne remplace pas le geste');
+    if (process.env.IMAGES && !geste) await q.screenshot({ path: `${process.env.IMAGES}/installer-${nom}.png` });
+    await bouton.click();
+    verifier(await q.evaluate(() => window.invite), nom + ' : le bouton n’installe pas');
+    await q.evaluate(() => dispatchEvent(new Event('appinstalled')));
+    verifier(!(await bouton.isVisible()), nom + ' : le bouton reste une fois la planète installée');
+    await cx.close();
+  }
+
   console.log(mal.length ? 'KO ' + mal.join(' | ') : 'oui la planète s’installe et s’ouvre sans connexion');
   await b.close();
   serveur.closeAllConnections();

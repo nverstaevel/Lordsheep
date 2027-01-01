@@ -24,8 +24,18 @@ class ChoixDuMode {
 #modeQ button svg{width:78px;height:78px}
 #modeQ b{display:block;font-size:21px;line-height:1.2;margin-bottom:3px}
 #modeQ p{margin:14px 0 0;text-wrap:balance;font-size:16px;color:#4a3f45}
+#modeQ #modeI{display:inline-flex;gap:8px;min-height:44px;margin:10px auto 0;padding:8px 18px;border-radius:22px;font-size:16px;font-weight:700}
+#modeQ #modeI[hidden]{display:none}
+/* le geste prend la place de l'autre ligne : la question ne grandit pas sous le doigt */
+#modeQ:has(#modeG:not([hidden])) #modeC{display:none}
+#modeQ #modeG{margin-top:8px}
+/* la place que prend le bouton, la planète qui tourne la rend */
+@media (min-width:680px){body.demande #load svg{max-width:calc(100dvh - 530px)}}
+@media (max-width:679px){body.demande #load svg{width:clamp(0px,calc(100dvh - 650px),300px)}}
+@media (max-height:760px) and (max-width:679px),(max-height:640px){body.demande #load svg{display:none}}
+@media (max-height:480px){body.demande #load .sous{display:none}}
 @media (max-width:679px){#modeQ .choix{grid-template-columns:1fr;gap:10px}#modeQ button{grid-template-columns:64px 1fr;padding:11px 14px}#modeQ button svg{width:64px;height:64px}#modeQ p{margin-top:10px}}
-@media (max-height:480px){#modeQ{margin-bottom:6px;font-size:16px}#modeQ h2{margin-bottom:8px}#modeQ .choix{grid-template-columns:1fr 1fr}#modeQ button{padding:8px 12px;grid-template-columns:48px 1fr}#modeQ button svg{width:48px;height:48px}#modeQ p{margin-top:6px}}
+@media (max-height:480px){#modeQ{margin-bottom:6px;font-size:16px}#modeQ h2{margin-bottom:8px}#modeQ .choix{grid-template-columns:1fr 1fr}#modeQ button{padding:8px 12px;grid-template-columns:48px 1fr}#modeQ button svg{width:48px;height:48px}#modeQ p{margin-top:6px}#modeQ #modeI{margin-top:6px}}
 </style>`
     );
     document.body.insertAdjacentHTML(
@@ -33,7 +43,8 @@ class ChoixDuMode {
       `<dialog id="modeQ" aria-labelledby="modeT"><h2 id="modeT" tabindex="-1" autofocus>Quelle planète aujourd’hui ?</h2>
 <div class="choix"><button data-m="enfants">${ChoixDuMode.AGNEAU}<span><b>Mode enfants</b>Pas de chasse, pas de mort, et moins d’effets à l’écran.</span></button>
 <button data-m="nature">${ChoixDuMode.LOUP}<span><b>Mode normal</b>La nature entière : des animaux chassent et meurent, et les orages font des éclairs.</span></button></div>
-<p>On peut changer quand on veut : Menu, puis Réglages.</p></dialog>`
+<p id="modeC">On peut changer quand on veut : Menu, puis Réglages.</p>
+<button id="modeI" hidden><span aria-hidden="true">📲</span> Installer sur cet appareil</button><p id="modeG" role="status" hidden></p></dialog>`
     );
     const q = $('modeQ');
     /* on répond, on ne passe pas à côté */

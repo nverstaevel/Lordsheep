@@ -7,6 +7,10 @@ Les nouveautés et les corrections, version par version, la plus récente en hau
 
 Rien à installer : il suffit de recharger la page.
 
+## À venir
+
+- **Installer dès la première visite.** Un bouton « Installer sur cet appareil » accompagne le choix entre le mode enfants et le mode normal. S'il faut passer par le menu du navigateur, il montre le geste à faire.
+
 ## 1.1.2 — 1er janvier 2027
 
 - **Plus régulier sur les appareils lents.** Quand le calcul déborde, la planète répartit son travail sur trois images au lieu de deux. C'est surtout utile dans les navigateurs où l'optimisation de JavaScript est coupée, comme Chrome avec la protection avancée d'Android. Rien ne change sur un appareil rapide.
