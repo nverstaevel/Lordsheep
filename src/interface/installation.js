@@ -17,8 +17,8 @@ class Installation {
     if (!Installation.possible()) return;
     document.head.insertAdjacentHTML(
       'beforeend',
-      `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icones/arrondie-192.png">
-<link rel="apple-touch-icon" href="icones/pleine-180.png"><meta name="apple-mobile-web-app-title" content="Lordsheep"><meta name="theme-color" content="#2f6fb5">`
+      `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icones/lune-192.png">
+<link rel="apple-touch-icon" href="icones/lune-180.png"><meta name="apple-mobile-web-app-title" content="Lordsheep"><meta name="theme-color" content="#23255f">`
     );
     if (this.dedans) {
       /* la planète va jusqu'aux bords ; les boutons, eux, évitent l'encoche */

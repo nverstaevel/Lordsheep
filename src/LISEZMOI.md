@@ -9,7 +9,7 @@ python3 tools/assembler.py              # refait la page
 python3 tools/assembler.py --verifier   # dit si elle est à jour
 ```
 
-**Elle s’installe.** À la racine du dépôt, `manifest.webmanifest` et `icones/` en font une application, `hors-connexion.js` en garde une copie dans l’appareil. Avec du réseau, c’est toujours la page en ligne qui s’ouvre. Les images viennent de `icones/icone.svg` (`node tools/icones.js`).
+**Elle s’installe.** À la racine du dépôt, `manifest.webmanifest` et `icones/` en font une application, `hors-connexion.js` en garde une copie dans l’appareil. Avec du réseau, c’est toujours la page en ligne qui s’ouvre. Les images viennent de `icones/icone.glsl` (`node tools/icones.js`).
 
 ## Où trouver quoi
 

@@ -2,7 +2,7 @@
    Avec du réseau, c'est toujours la page en ligne qui s'ouvre : recharger suffit pour avoir la dernière version.
    Sans réseau, ou s'il traîne trop, on ouvre la copie gardée dans l'appareil. Rien n'est noté, rien n'est envoyé. */
 const COPIE = 'lordsheep',
-  GARDEES = ['./', 'infos.html', 'manifest.webmanifest', 'icones/arrondie-192.png', 'icones/pleine-180.png'],
+  GARDEES = ['./', 'infos.html', 'manifest.webmanifest', 'icones/lune-192.png', 'icones/lune-180.png'],
   PATIENCE = 5000;
 
 const adresse = f => new URL(f, registration.scope).href,

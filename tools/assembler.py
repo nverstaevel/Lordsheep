@@ -7,7 +7,7 @@
 L'ordre des morceaux est dans src/ordre.txt : tout le code partage une seule portée,
 un morceau doit donc venir après ceux dont il se sert dès son chargement.
 Trois repères sont remplacés par un fichier du dépôt, pour que la page ne demande rien à personne :
-{{texte:…}} tel quel, {{html:…}} avec les signes < > & protégés, {{base64:…}} pour une police.
+{{texte:…}} tel quel, {{html:…}} avec les signes < > & protégés, {{base64:…}} pour une police. {{version}} vient de CHANGELOG.md.
 contemplation.html est l'ancienne adresse de la page : elle renvoie vers index.html.
 """
 import base64
@@ -33,8 +33,14 @@ RETOUCHES = {
 }
 
 
+def version():
+    """La dernière version du journal des changements."""
+    return re.search(r'^## (\d[\d.]*) ', (RACINE / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M)[1]
+
+
 def integrer(texte):
-    """Met dans la page les fichiers qu'elle cite."""
+    """Met dans la page les fichiers qu'elle cite, et son numéro de version."""
+    texte = texte.replace('{{version}}', version())
 
     def fichier(m):
         contenu = (RACINE / m[2]).read_bytes()

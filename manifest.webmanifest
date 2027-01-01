@@ -8,12 +8,12 @@
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#2f6fb5",
-  "theme_color": "#2f6fb5",
+  "background_color": "#23255f",
+  "theme_color": "#23255f",
   "categories": ["kids", "entertainment"],
   "icons": [
-    { "src": "icones/arrondie-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icones/arrondie-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icones/pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icones/lune-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/lune-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/lune-ronde-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
